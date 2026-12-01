@@ -93,5 +93,14 @@ function moveGroup(target){let map=groupPlan(target);if(!map)return msg('Posiç�
 function drawGroup(s){if(boxStart>=0&&boxEnd>=0){let x=Math.min(boxStart%W,boxEnd%W)-vx,y=Math.min(Math.floor(boxStart/W),Math.floor(boxEnd/W))-vy;g.fillStyle='#72c9ff44';g.fillRect(x*s,y*s,(Math.abs(boxStart%W-boxEnd%W)+1)*s,(Math.abs(Math.floor(boxStart/W)-Math.floor(boxEnd/W))+1)*s)}if(tool==='groupmove'&&preview>=0&&group.length){let base=group[0],dx=preview%W-base%W,dy=Math.floor(preview/W)-Math.floor(base/W);g.fillStyle=groupPlan(preview)?'#63ed8277':'#ff555577';for(let i of group){let m=grid[i];for(let q of [i,...(m?.type==='split'?[side(i,m.dir,m.flip)]:[])])g.fillRect((q%W+dx-vx)*s,(Math.floor(q/W)+dy-vy)*s,s,s)}}}
 $('regions').onclick=e=>{let b=e.target.closest('[data-region]');if(!b)return;let j=+b.dataset.region;vx=j%4*32;vy=Math.floor(j/4)*32;clamp();draw()};$('groupdelete').onclick=()=>{if(group.length&&confirm('Remover '+group.length+' estruturas?')){group.forEach(i=>remove(i));group=[];preview=-1;refresh();inspect();draw()}};
 
-init();try{let s=localStorage.getItem('fabrik09');if(s){let saved=JSON.parse(s);load(saved);if(saved.version===9)lastSavedSignature=saveSignature(s)}}catch(e){msg('Save local não carregado; use importação.',true)}setInterval(()=>{try{tick()}catch(e){msg('Erro na simulação: '+e.message,true)}},400);setInterval(()=>{if(!paused)phase=Math.min(1,phase+.125);draw()},80);setInterval(autosave,5000);window.addEventListener('pagehide',()=>autosave());
+const coalUseNotice=new WeakMap();
+function tickWithCoalNotice(){
+ if(paused)return;
+ const observed=[];
+ grid.forEach((m,i)=>{if(m?.type!=='mine')return;const p=dep(i);if(p?.k!=='coal')return;const transfer=!m.buf.coal&&!!m.out.coal;let coal=transfer?1:(m.buf.coal||0);if(!m.heat&&coal>0)coal--;observed.push({m,p,reserve:p.n,transfer,coal});});
+ tick();
+ for(const a of observed)if(a.transfer||(a.p.n<a.reserve&&!a.coal))coalUseNotice.set(a.m,clock+4);
+ live();
+}
+init();try{let s=localStorage.getItem('fabrik09');if(s){let saved=JSON.parse(s);load(saved);if(saved.version===9)lastSavedSignature=saveSignature(s)}}catch(e){msg('Save local não carregado; use importação.',true)}setInterval(()=>{try{tickWithCoalNotice()}catch(e){msg('Erro na simulação: '+e.message,true)}},400);setInterval(()=>{if(!paused)phase=Math.min(1,phase+.125);draw()},80);setInterval(autosave,5000);window.addEventListener('pagehide',()=>autosave());
 </script></html>
