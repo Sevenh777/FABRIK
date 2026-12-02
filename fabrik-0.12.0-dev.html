@@ -29,11 +29,14 @@ function createMarket(basePrice){
  const multipliers=Object.create(null);
  const pending=[];
  const carry=Object.create(null);
+ const BETA=.01,GAMMA=.45,DEMAND=100,FLOOR=.25,CEIL=1.6;
  const quote=(k,quantity=1)=>{
   if(!Number.isSafeInteger(quantity)||quantity<0)throw Error('Quantidade de mercado inválida');
   const unit=basePrice(k);
   if(!Number.isFinite(unit)||unit<0)throw Error('Preço-base inválido');
-  return {product:k,quantity,unitPrice:unit,total:unit*quantity};
+  const multiplier=multipliers[k]??1;
+  const unitPrice=Math.max(1,Math.round(unit*multiplier));
+  return {product:k,quantity,unitPrice,total:unitPrice*quantity};
  };
  const trade=(k,quantity,side)=>{
   if(side!=='buy'&&side!=='sell')throw Error('Operação de mercado inválida');
@@ -53,9 +56,13 @@ function createMarket(basePrice){
    if(!groups.has(order.product))groups.set(order.product,[]);
    groups.get(order.product).push(order);
   }
+  // Market recovers toward baseline after each completed tick.
+  for(const product of Object.keys(multipliers))multipliers[product]=Math.min(CEIL,Math.max(FLOOR,multipliers[product]+BETA*(1-multipliers[product])));
   for(const [product,orders] of groups){
    const quantity=orders.reduce((n,o)=>n+o.quantity,0);
    const total=quote(product,quantity).total;
+   const current=multipliers[product]??1;
+   multipliers[product]=Math.max(FLOOR,Math.min(CEIL,current-GAMMA*quantity/DEMAND));
    // Largest-remainder allocation: exact conservation of integer revenue.
    // Equal-sized orders are independent of arrival order; machine ID is a stable tie-break.
    const allocations=orders.map((o,i)=>{
@@ -71,7 +78,7 @@ function createMarket(basePrice){
  const snapshot=()=>({multipliers:{...multipliers},pending:pending.map(p=>({...p})),carry:{...carry}});
  const restore=state=>{
   if(!state||typeof state!=='object'||Array.isArray(state))throw Error('Estado de mercado inválido');
-  if(!state.multipliers||!state.carry||!Array.isArray(state.pending)||Object.keys(state.multipliers).length||Object.keys(state.carry).length)throw Error('Estado de mercado inválido');
+  if(!state.multipliers||!state.carry||!Array.isArray(state.pending)||Object.keys(state.carry).length||Object.entries(state.multipliers).some(([k,v])=>!Number.isFinite(basePrice(k))||!Number.isFinite(v)||v<FLOOR||v>CEIL))throw Error('Estado de mercado inválido');
   const orders=state.pending.map(o=>{
    if(!o||typeof o!=='object'||typeof o.product!=='string'||!Number.isSafeInteger(o.quantity)||o.quantity<=0||!['manual','auto'].includes(o.source)||!Number.isSafeInteger(o.machine)||o.machine< -1)throw Error('Venda pendente inválida');
    quote(o.product,o.quantity);
@@ -79,13 +86,14 @@ function createMarket(basePrice){
   });
   pending.splice(0,pending.length,...orders);
   for(const k of Object.keys(multipliers))delete multipliers[k];
+  for(const [k,v] of Object.entries(state.multipliers))multipliers[k]=v;
   for(const k of Object.keys(carry))delete carry[k];
  };
  return {quote,trade,enqueue,tick,snapshot,restore};
 }
 const market=createMarket(k=>I[k]?.[2]||P[k]);
 const SHOP_MARKUP=1.2;
-const idx=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1,near=(i,d)=>i<0?-1:idx(i%W+D[d][0],Math.floor(i/W)+D[d][1]),side=(i,d,f=false)=>near(i,(d+(f?3:1))%4),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),label=k=>I[k]?.[0]||N[k]||k,price=k=>I[k]?.[2]||P[k],buyprice=k=>Math.ceil(price(k)*SHOP_MARKUP),dep=i=>land[i]==null?null:deposits[land[i]],extract=m=>m&&['mine','forest'].includes(m.type),anchor=i=>grid[i]?.type==='part'?grid[i].owner:i;
+const idx=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1,near=(i,d)=>i<0?-1:idx(i%W+D[d][0],Math.floor(i/W)+D[d][1]),side=(i,d,f=false)=>near(i,(d+(f?3:1))%4),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),label=k=>I[k]?.[0]||N[k]||k,price=k=>I[k]?market.quote(k).unitPrice:P[k],buyprice=k=>Math.ceil((I[k]?.[2]||P[k])*SHOP_MARKUP),dep=i=>land[i]==null?null:deposits[land[i]],extract=m=>m&&['mine','forest'].includes(m.type),anchor=i=>grid[i]?.type==='part'?grid[i].owner:i;
 function msg(s,warn=false){$('msg').textContent=s;if(warn){$('alert').textContent=s;$('alert').hidden=false;clearTimeout(alertTimer);alertTimer=setTimeout(()=>$('alert').hidden=true,4500)}}
 function make(type,d,f=false){return {type,dir:d,flip:f,buf:{},out:{},stock:{},item:null,heat:0,t:0,recipe:recipes[type]?.[0]||null,export:false,filter:'all',filters:['all','all'],turn:0,status:'Aguardando',link:-1,role:null,revenue:0}}
 let guideProgress=[false,false,false],guideDismissed=false;try{guideDismissed=localStorage.getItem('fabrikGuideDismissed')==='1'}catch(e){}function updateGuide(){if(guideDismissed)return;const steps=['Coletar madeira','Construir uma mineradora','Vender um item na loja'];$('guideSteps').textContent=steps.map((t,i)=>(guideProgress[i]?'✓ ':'○ ')+(i+1)+'. '+t).join('\n');$('guideSteps').style.whiteSpace='pre-line';$('guide').hidden=false}function guideDone(i){if(!guideProgress[i]){guideProgress[i]=true;updateGuide()}}$('guideDismiss').onclick=()=>{guideDismissed=true;$('guide').hidden=true;try{localStorage.setItem('fabrikGuideDismissed','1')}catch(e){msg('Não foi possível salvar a preferência do guia.',true)}};function init(){market.restore({multipliers:{},pending:[],carry:{}});guideProgress=[false,false,false];updateGuide();inv=Object.fromEntries(Object.keys(I).map(k=>[k,0]));kit=Object.fromEntries(Object.keys(C).map(k=>[k,0]));land=Array(W*H).fill(null);grid=Array(W*H).fill(null);deposits=[];cash=sold=autoSold=clock=0;produced={};machineEfficiency=new WeakMap();sel=moving=pending=-1;group=[];preview=-1;vx=vy=0;paused=false;tool='hand';dir=0;flip=false;const kinds=['wood','stone','coal','iron','copper','limestone'];regions=Array.from({length:16},(_,j)=>({owned:j===0,k:j===0?'all':kinds[(j-1)%6],price:1500+Math.floor(j/4+j%4)*500}));for(let j=0;j<16;j++){let ox=j%4*32,oy=Math.floor(j/4)*32;for(let k of kinds){let count=regions[j].k===k?7:1;for(let z=0;z<count;z++){let cells=null;for(let t=0;t<300;t++){let x=ox+3+Math.floor(Math.random()*26),y=oy+3+Math.floor(Math.random()*26);let c=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>idx(x+a,y+b));if(c.every(i=>land[i]==null&&!grid[i])){cells=c;break}}if(!cells)continue;let n=({wood:35,stone:90,coal:300,iron:130,copper:100,limestone:90}[k])*(regions[j].k===k?2:1),id=deposits.length;let p={k,n:n*cells.length,max:n*cells.length,cells};cells.forEach(i=>land[i]=id);deposits.push(p)}}}refresh();inspect();draw()}
@@ -143,7 +151,7 @@ if(s.version===10){
  const m=s.market;
  if(!obj(m)||!obj(m.multipliers)||!obj(m.carry)||!Array.isArray(m.pending))fail('Mercado inválido');
  // Stage 4 accepts only inert market state; active positions require later migration.
- if(Object.keys(m.multipliers).length||Object.keys(m.carry).length)fail('Mercado dinâmico ainda não suportado');
+ if(Object.keys(m.carry).length||Object.entries(m.multipliers).some(([k,v])=>!own(I,k)||typeof v!=='number'||!Number.isFinite(v)||v<.25||v>1.6))fail('Mercado inválido');
  for(const o of m.pending){if(!obj(o)||!own(I,o.product)||!num(o.quantity)||o.quantity===0||!['manual','auto'].includes(o.source)||!Number.isInteger(o.machine)||o.machine< -1||o.machine>=W*H||(o.source==='manual'&&o.machine!==-1)||(o.source==='auto'&&o.machine===-1))fail('Venda pendente inválida')}
 }
 if(s.version===9||s.version===10)s={...s,version:8,grid:unpackCells(s.grid,W*H),land:unpackCells(s.land,W*H)};
