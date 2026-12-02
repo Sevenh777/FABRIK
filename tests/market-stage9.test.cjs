@@ -1,0 +1,3 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const html=fs.readFileSync(path.join(__dirname,'../fabrik-0.12.0-dev.html'),'utf8');
+test('shop indicators include trend, demand and pending sales',()=>{assert.match(html,/function marketStatus\(k\)/);assert.match(html,/Mercado \$\{trend\}/);assert.match(html,/Demanda \$\{demand\}%/);assert.match(html,/Vendas pendentes \$\{queued\}/);assert.match(html,/marketStatus\(k\)/)});
+test('market indicators read the same state used by save and settlement',()=>{assert.match(html,/const state=market\.snapshot\(\)/);assert.match(html,/market\.demand\(k,clock\)/);assert.match(html,/state\.pending\.filter\(o=>o\.product===k\)/)});
