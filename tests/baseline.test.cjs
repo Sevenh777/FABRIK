@@ -46,14 +46,14 @@ test('validateSave rejects malformed and unsupported versions without mutation',
  }
 });
 test('legacy coal deposits remain unchanged on repeated applySave',()=>{
- const noop=()=>{};const c=context({$:()=>({}),refresh:noop,inspect:noop,draw:noop,group:[]});
+ const noop=()=>{};const c=context({$:()=>({}),refresh:noop,inspect:noop,draw:noop,group:[],market:{restore:()=>{}}});
  vm.runInContext(extractFunction('applySave'),c);
  const state={inv:{},kit:{},grid:[],regions:[],land:[],deposits:[{k:'coal',max:100,n:50}],cash:0,produced:{},sold:0,autoSold:0,clock:0};
  c.state=state;
  for(let i=0;i<3;i++){vm.runInContext('applySave(state)',c);assert.equal(state.deposits[0].max,100);assert.equal(state.deposits[0].n,50)}
 });
 test('current 1500-unit coal deposit is not expanded by legacy condition',()=>{
- const noop=()=>{};const c=context({$:()=>({}),refresh:noop,inspect:noop,draw:noop,group:[]});
+ const noop=()=>{};const c=context({$:()=>({}),refresh:noop,inspect:noop,draw:noop,group:[],market:{restore:()=>{}}});
  vm.runInContext(extractFunction('applySave'),c);
  const state={inv:{},kit:{},grid:[],regions:[],land:[],deposits:[{k:'coal',max:1500,n:900}],cash:0,produced:{},sold:0,autoSold:0,clock:0};
  c.state=state;vm.runInContext('applySave(state)',c);
