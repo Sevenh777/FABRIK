@@ -28,8 +28,8 @@ function extractFunction(name){
  throw Error('Unterminated function '+name);
 }
 function context(vars={}){return vm.createContext({...vars});}
-test('baseline is save v9 with the expected market integration points',()=>{
- assert.match(extractFunction('snapshot'),/version:9/);
+test('baseline is save v10 with the expected market integration points',()=>{
+ assert.match(extractFunction('snapshot'),/version:10/);
  for(const name of ['validateSave','applySave','productionTick','transportTick','trade','accept'])assert.ok(extractFunction(name));
  assert.match(script,/price=k=>/);assert.match(script,/buyprice=k=>/);
 });
@@ -41,7 +41,7 @@ test('save signature excludes clock only',()=>{
 });
 test('validateSave rejects malformed and unsupported versions without mutation',()=>{
  const c=context({W:128,H:128});vm.runInContext(extractFunction('validateSave'),c);
- for(const input of [null,{}, {version:10,W:128,H:128},{version:9,W:1,H:1}]){
+ for(const input of [null,{}, {version:11,W:128,H:128},{version:9,W:1,H:1}]){
   c.input=input;assert.throws(()=>vm.runInContext('validateSave(input)',c));
  }
 });
