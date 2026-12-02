@@ -24,6 +24,34 @@ let regions=[],group=[],preview=-1,boxStart=-1,boxEnd=-1;
 const region=i=>W===128&&i>=0?regions[Math.floor(i/W/32)*4+Math.floor(i%W/32)]:null, unlocked=i=>i>=0&&(!region(i)||region(i).owned);
 const T={area:'Selecionar área',groupmove:'Mover grupo',groupcopy:'Copiar grupo',region:'Comprar região',hand:'Coletar',inspect:'Inspecionar',move:'Mover',...N,remove:'Remover'};
 let canvasDirty=true;const W=128,H=128; let inv,kit,land,deposits,grid,cash,produced,sold,autoSold,clock,dir=0,flip=false,tool='hand',sel=-1,moving=-1,pending=-1,vx=0,vy=0,cols=18,rows=12,paused=false,drag=null,phase=0,alertTimer;
+// Market 0.13.0 — inert foundation. Existing trade/price logic remains authoritative until migration.
+function createMarket(basePrice){
+ const multipliers=Object.create(null);
+ const pending=[];
+ const carry=Object.create(null);
+ const quote=(k,quantity=1)=>{
+  if(!Number.isSafeInteger(quantity)||quantity<0)throw Error('Quantidade de mercado inválida');
+  const unit=basePrice(k);
+  if(!Number.isFinite(unit)||unit<0)throw Error('Preço-base inválido');
+  return {product:k,quantity,unitPrice:unit,total:unit*quantity};
+ };
+ const trade=(k,quantity,side)=>{
+  if(side!=='buy'&&side!=='sell')throw Error('Operação de mercado inválida');
+  return {...quote(k,quantity),side}; // preview only; no inventory or cash mutation
+ };
+ const tick=()=>{}; // no price movement until the dynamic-pricing stage
+ const snapshot=()=>({multipliers:{...multipliers},pending:pending.map(p=>({...p})),carry:{...carry}});
+ const restore=state=>{
+  if(!state||typeof state!=='object'||Array.isArray(state))throw Error('Estado de mercado inválido');
+  if(Object.keys(state.multipliers||{}).length||state.pending?.length||Object.keys(state.carry||{}).length)
+   throw Error('Estado de mercado ativo ainda não suportado nesta etapa');
+  pending.length=0;
+  for(const k of Object.keys(multipliers))delete multipliers[k];
+  for(const k of Object.keys(carry))delete carry[k];
+ };
+ return {quote,trade,tick,snapshot,restore};
+}
+const market=createMarket(k=>I[k]?.[2]||P[k]);
 const SHOP_MARKUP=1.2;
 const idx=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1,near=(i,d)=>i<0?-1:idx(i%W+D[d][0],Math.floor(i/W)+D[d][1]),side=(i,d,f=false)=>near(i,(d+(f?3:1))%4),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),label=k=>I[k]?.[0]||N[k]||k,price=k=>I[k]?.[2]||P[k],buyprice=k=>Math.ceil(price(k)*SHOP_MARKUP),dep=i=>land[i]==null?null:deposits[land[i]],extract=m=>m&&['mine','forest'].includes(m.type),anchor=i=>grid[i]?.type==='part'?grid[i].owner:i;
 function msg(s,warn=false){$('msg').textContent=s;if(warn){$('alert').textContent=s;$('alert').hidden=false;clearTimeout(alertTimer);alertTimer=setTimeout(()=>$('alert').hidden=true,4500)}}
