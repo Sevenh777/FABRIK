@@ -1,0 +1,17 @@
+name: FABRIK 0.13.0 baseline tests
+on:
+  push:
+    branches: [dev/0.13.0-tests]
+  workflow_dispatch:
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run baseline regression tests
+        run: node --test tests/baseline.test.cjs
