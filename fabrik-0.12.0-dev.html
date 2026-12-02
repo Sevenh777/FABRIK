@@ -61,6 +61,7 @@ function createMarket(basePrice){
   }
   // Construction demand grows for the first 9000 simulation ticks (one hour).
   for(const product of new Set([...Object.keys(multipliers),...construction])){
+   if(!Number.isFinite(basePrice(product)))continue; // isolated catalogs may omit construction products
    const target=Math.min(CEIL,demand(product,clock)/DEMAND);
    const current=multipliers[product]??1;
    multipliers[product]=Math.min(CEIL,Math.max(FLOOR,current+BETA*(target-current)));
