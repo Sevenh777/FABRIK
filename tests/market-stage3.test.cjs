@@ -9,7 +9,7 @@ assert.ok(start>=0&&end>start,'market module not found');
 function make(){const ctx=vm.createContext({});vm.runInContext(html.slice(start,end),ctx);return vm.runInContext('createMarket(k=>({coal:5,iron:12})[k])',ctx)}
 test('market stage 3: prices remain at base, even after 1000 ticks',()=>{
  const market=make();assert.equal(market.quote('coal',3).total,15);
- for(let i=0;i<1000;i++)market.tick();
+ for(let i=0;i<1000;i++)market.tick(()=>{});
  assert.equal(market.quote('iron',2).total,24);
 });
 test('market stage 3: trade is a non-mutating preview',()=>{
