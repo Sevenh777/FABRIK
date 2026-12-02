@@ -7,7 +7,7 @@ test('v10 snapshot contains market state',()=>{
  assert.match(html,/function snapshot\(\)\{return JSON\.stringify\(\{version:10,/);
  assert.match(html,/clock,market:market\.snapshot\(\)/);
 });
-test('v10 validator recognizes v8 and v9 and rejects active market state',()=>{
+test('v10 validator recognizes v8 and v9 and rejects dynamic market state',()=>{
  assert.match(html,/\[8,9,10\]\.includes\(s\.version\)/);
  assert.match(html,/if\(s\.version===9\|\|s\.version===10\)/);
  assert.match(html,/if\(Object\.keys\(m\.multipliers\)\.length\|\|Object\.keys\(m\.carry\)\.length\|\|m\.pending\.length\)fail/);
