@@ -46,9 +46,27 @@ function createMarket(basePrice){
   return order;
  };
  const tick=settle=>{
-  // Drain a fixed batch; orders generated during this tick settle on the following tick.
+  // Snapshot first: newly enqueued orders always wait until the following tick.
   const batch=pending.splice(0);
-  for(const order of batch)settle({...order,...quote(order.product,order.quantity)});
+  const groups=new Map();
+  for(const order of batch){
+   if(!groups.has(order.product))groups.set(order.product,[]);
+   groups.get(order.product).push(order);
+  }
+  for(const [product,orders] of groups){
+   const quantity=orders.reduce((n,o)=>n+o.quantity,0);
+   const total=quote(product,quantity).total;
+   // Largest-remainder allocation: exact conservation of integer revenue.
+   // Equal-sized orders are independent of arrival order; machine ID is a stable tie-break.
+   const allocations=orders.map((o,i)=>{
+    const exact=total*o.quantity/quantity;
+    return {order:o,i,amount:Math.floor(exact),fraction:exact-Math.floor(exact)};
+   });
+   let remaining=Math.round(total)-allocations.reduce((n,a)=>n+a.amount,0);
+   const ranked=[...allocations].sort((a,b)=>b.fraction-a.fraction||a.order.source.localeCompare(b.order.source)||a.order.machine-b.order.machine||a.i-b.i);
+   for(let j=0;j<remaining;j++)ranked[j%ranked.length].amount++;
+   for(const a of allocations)settle({...a.order,unitPrice:total/quantity,total:a.amount});
+  }
  };
  const snapshot=()=>({multipliers:{...multipliers},pending:pending.map(p=>({...p})),carry:{...carry}});
  const restore=state=>{
