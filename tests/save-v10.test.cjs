@@ -7,10 +7,10 @@ test('v10 snapshot contains market state',()=>{
  assert.match(html,/function snapshot\(\)\{return JSON\.stringify\(\{version:10,/);
  assert.match(html,/clock,market:market\.snapshot\(\)/);
 });
-test('v10 validator recognizes v8 and v9 and rejects dynamic market state',()=>{
+test('v10 validator recognizes v8 and v9 and validates dynamic market state',()=>{
  assert.match(html,/\[8,9,10\]\.includes\(s\.version\)/);
  assert.match(html,/if\(s\.version===9\|\|s\.version===10\)/);
- assert.match(html,/if\(Object\.keys\(m\.multipliers\)\.length\|\|Object\.keys\(m\.carry\)\.length\)fail/);
+ assert.match(html,/Object\.entries\(m\.multipliers\)\.some/);
 });
 test('legacy save backup is written before first v10 autosave',()=>{
  const start=html.indexOf('function autosave()');const end=html.indexOf("$('saveOriginal')",start);
