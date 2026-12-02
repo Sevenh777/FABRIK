@@ -30,7 +30,8 @@ function extractFunction(name){
 function context(vars={}){return vm.createContext({...vars});}
 test('baseline is save v9 with the expected market integration points',()=>{
  assert.match(extractFunction('snapshot'),/version:9/);
- for(const name of ['validateSave','applySave','productionTick','transportTick','trade','accept'])assert.ok(extractFunction(name));\n assert.match(script,/price=k=>/);assert.match(script,/buyprice=k=>/);
+ for(const name of ['validateSave','applySave','productionTick','transportTick','trade','accept'])assert.ok(extractFunction(name));
+ assert.match(script,/price=k=>/);assert.match(script,/buyprice=k=>/);
 });
 test('save signature excludes clock only',()=>{
  const c=context();vm.runInContext(extractFunction('saveSignature'),c);
