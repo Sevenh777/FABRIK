@@ -18,6 +18,7 @@ function simulate(type,recipe,initial,extra={}){
  const ctx=vm.createContext({
   grid,produced,coalUseNotice,clock:0,
   extract:()=>false,
+  recipes:{blast:['pig'],steelworks:['steel']},
   R:{pig:[{crushed:2,limestone:1,coal:1},1],steel:[{pig:1},1]},
   waste:{pig:1,steel:1},
   powered:x=>x.type!=='blast',
