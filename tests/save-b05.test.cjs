@@ -21,7 +21,7 @@ function extract(name){
  throw Error('Unterminated '+name);
 }
 function loadThree(max,n){
- const ctx=vm.createContext({$:()=>({}),refresh:()=>{},inspect:()=>{},draw:()=>{},group:[]});
+ const ctx=vm.createContext({$:()=>({}),refresh:()=>{},inspect:()=>{},draw:()=>{},group:[],market:{restore:()=>{}}});
  vm.runInContext(extract('applySave'),ctx);
  const save={inv:{},kit:{},grid:[],regions:[],land:[],deposits:[{k:'coal',max,n}],cash:0,produced:{},sold:0,autoSold:0,clock:0};
  const observations=[];
