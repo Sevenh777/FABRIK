@@ -32,10 +32,10 @@ function loadThree(max,n){
  }
  return observations;
 }
-test('B-05 diagnostic: legacy coal save expands repeatedly (known defect, not a pass for idempotence)',()=>{
+test('B-05 regression: legacy coal save is idempotent',()=>{
  const values=loadThree(100,50);
  console.log('B-05 legacy:',JSON.stringify(values));
- assert.deepEqual(values,[{max:300,n:250},{max:900,n:850},{max:2700,n:2650}]);
+ assert.deepEqual(values,[{max:100,n:50},{max:100,n:50},{max:100,n:50}]);
 });
 test('B-05 diagnostic: current coal reserves remain unchanged',()=>{
  const values=loadThree(1500,900);
