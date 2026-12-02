@@ -30,6 +30,8 @@ function createMarket(basePrice){
  const pending=[];
  const carry=Object.create(null);
  const BETA=.01,GAMMA=.45,DEMAND=100,FLOOR=.25,CEIL=1.6;
+ const construction=new Set(['brick','gravel','sheet']); // steel bar is not in the current catalog
+ const demand=(k,clock)=>DEMAND*(construction.has(k)?Math.min(1.5,1+.5*clock/9000):1);
  const quote=(k,quantity=1)=>{
   if(!Number.isSafeInteger(quantity)||quantity<0)throw Error('Quantidade de mercado inválida');
   const unit=basePrice(k);
@@ -48,7 +50,8 @@ function createMarket(basePrice){
   if(quantity>0)pending.push({product:k,quantity,source,machine});
   return order;
  };
- const tick=settle=>{
+ const tick=(settle,clock=0)=>{
+  if(!Number.isSafeInteger(clock)||clock<0)throw Error('Relógio de mercado inválido');
   // Snapshot first: newly enqueued orders always wait until the following tick.
   const batch=pending.splice(0);
   const groups=new Map();
@@ -56,13 +59,17 @@ function createMarket(basePrice){
    if(!groups.has(order.product))groups.set(order.product,[]);
    groups.get(order.product).push(order);
   }
-  // Market recovers toward baseline after each completed tick.
-  for(const product of Object.keys(multipliers))multipliers[product]=Math.min(CEIL,Math.max(FLOOR,multipliers[product]+BETA*(1-multipliers[product])));
+  // Construction demand grows for the first 9000 simulation ticks (one hour).
+  for(const product of new Set([...Object.keys(multipliers),...construction])){
+   const target=Math.min(CEIL,demand(product,clock)/DEMAND);
+   const current=multipliers[product]??1;
+   multipliers[product]=Math.min(CEIL,Math.max(FLOOR,current+BETA*(target-current)));
+  }
   for(const [product,orders] of groups){
    const quantity=orders.reduce((n,o)=>n+o.quantity,0);
    const total=quote(product,quantity).total;
    const current=multipliers[product]??1;
-   multipliers[product]=Math.max(FLOOR,Math.min(CEIL,current-GAMMA*quantity/DEMAND));
+   multipliers[product]=Math.max(FLOOR,Math.min(CEIL,current-GAMMA*quantity/demand(product,clock)));
    // Largest-remainder allocation: exact conservation of integer revenue.
    // Equal-sized orders are independent of arrival order; machine ID is a stable tie-break.
    const allocations=orders.map((o,i)=>{
@@ -89,7 +96,7 @@ function createMarket(basePrice){
   for(const [k,v] of Object.entries(state.multipliers))multipliers[k]=v;
   for(const k of Object.keys(carry))delete carry[k];
  };
- return {quote,trade,enqueue,tick,snapshot,restore};
+ return {quote,trade,enqueue,tick,snapshot,restore,demand};
 }
 const market=createMarket(k=>I[k]?.[2]||P[k]);
 const SHOP_MARKUP=1.2;
@@ -204,7 +211,7 @@ function recordMachineEfficiency(m,units=0){let h=machineEfficiency.get(m);if(!h
 function machineEfficiencyStats(m){const h=machineEfficiency.get(m)||[];const ticks=h.length,produced=h.reduce((a,e)=>a+e.units,0),running=h.filter(e=>e.status==='Operando').length,waiting=h.filter(e=>e.status==='Saída bloqueada').length;return {ticks,produced,running,waiting,efficiency:ticks?Math.round(100*running/ticks):null}}
 function productionTick(active){active.forEach(i=>{const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))return;let producedHere=0;try{let p=extract(m)?extractionDeposit(i,m):null,rec=extract(m)?{}:R[m.recipe][0],n=extract(m)?1:R[m.recipe][1],auto=m.type==='mine'&&p?.k==='coal';if(auto&&!m.buf.coal&&m.out.coal){m.out.coal--;m.buf.coal=1;coalUseNotice.set(m,clock+4)}if(sum(m.out)+n+(waste[m.recipe]||0)>6){m.status='Saída bloqueada';return}if(extract(m)&&!p?.n){m.status='Jazida esgotada';return}if(!Object.entries(rec).every(([k,n])=>(m.buf[k]||0)>=n)){m.status='Sem matéria-prima';return}if(powered(m)&&!m.heat){let k=Object.keys(fuel).find(k=>(m.buf[k]||0)>(rec[k]||0));if(!k){m.status='Sem combustível';return}m.buf[k]--;m.heat=fuel[k]}m.status='Operando';if(++m.t<(m.type==='furnace'?6:4))return;m.t=0;if(powered(m))m.heat--;let k=extract(m)?p.k:m.recipe;if(extract(m))p.n--;for(let [a,b] of Object.entries(rec))m.buf[a]-=b;if(auto&&!m.buf.coal){m.buf.coal=1;coalUseNotice.set(m,clock+4)}else m.out[k]=(m.out[k]||0)+n;if(waste[m.recipe])m.out.slag=(m.out.slag||0)+waste[m.recipe];produced[k]=(produced[k]||0)+n;producedHere=n}finally{recordMachineEfficiency(m,producedHere)}})}
 function activeMachineIndices(){const active=[];for(let i=0;i<grid.length;i++){const m=grid[i];if(m&&m.type!=='part'&&m.type!=='shop')active.push(i)}return active}
-function tick(){if(paused)return;clock++;market.tick(order=>{cash+=order.total;sold+=order.total;if(order.source==='auto'){autoSold+=order.total;const m=grid[order.machine];if(m?.type==='ship')m.revenue+=order.total}});const active=activeMachineIndices();productionTick(active);transportTick(active);phase=0;refresh();live();draw()}
+function tick(){if(paused)return;clock++;market.tick(order=>{cash+=order.total;sold+=order.total;if(order.source==='auto'){autoSold+=order.total;const m=grid[order.machine];if(m?.type==='ship')m.revenue+=order.total}},clock);const active=activeMachineIndices();productionTick(active);transportTick(active);phase=0;refresh();live();draw()}
 function transportTick(active=activeMachineIndices()){const occupied=new Set(),moves=[];active.forEach(i=>{const m=grid[i];if(!m)return;let k,s;if(['belt','split','merge','tunnel'].includes(m.type)){k=m.item;s='item';if(k)occupied.add(i)}else if(m.type==='storage'&&m.export){k=m.filter==='all'?Object.keys(m.stock).find(k=>m.stock[k]>0):m.stock[m.filter]>0?m.filter:null;s='stock'}else if(m.out){k=Object.keys(m.out).find(k=>m.out[k]>0);s='out'}if(k)moves.push([i,k,s])});moves.sort((a,b)=>{const ma=grid[a[0]],mb=grid[b[0]];const targetA=ma?.type==='mine'?minePort(a[0],ma.dir):near(a[0],ma.dir),targetB=mb?.type==='mine'?minePort(b[0],mb.dir):near(b[0],mb.dir);const ia=targetA>=0?anchor(targetA):-1,ib=targetB>=0?anchor(targetB):-1,ta=ia>=0?grid[ia]:null,tb=ib>=0?grid[ib]:null;if(targetA===targetB&&ta?.type==='merge'){const preferred=ta.turn? (ta.dir+(ta.flip?1:3))%4:ta.dir;return Number(mb.dir===preferred)-Number(ma.dir===preferred)}return 0});for(let [i,k,s] of moves){let m=grid[i];if(m.type==='tunnel'&&m.role==='in'){let t=grid[m.link];if(t?.role==='out'&&!occupied.has(m.link)&&!t.item){t.item=k;m.item=null}continue}let ports=[{i:m.type==='mine'?minePort(i,m.dir):near(i,m.dir),j:0}];if(m.type==='split'){let order=[m.turn,1-m.turn].filter(j=>m.filters[j]==='all'||m.filters[j]===k);order.sort((a,b)=>Number(m.filters[b]===k)-Number(m.filters[a]===k));ports=order.map(j=>({i:near(j?side(i,m.dir,m.flip):i,m.dir),j}))}for(let port of ports)if(!occupied.has(anchor(port.i))&&accept(port.i,k,m.dir)){if(s==='item')m.item=null;else m[s][k]--;if(m.type==='split')m.turn=1-port.j;let target=grid[anchor(port.i)];if(target?.type==='merge')target.turn=target.turn?0:1;break}}}
 function dot(k,x,y,r=5){g.save();g.translate(x,y);g.scale(r/5,r/5);const c=I[k]?.[1]||'#fff';g.lineWidth=.65;g.lineJoin='round';function poly(p,col=c){g.fillStyle=col;g.strokeStyle='#182225';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke()}function rect(x,y,w,h,col=c){g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle='#182225';g.strokeRect(x,y,w,h)}function line(x,y,X,Y,col='#e0e4df',w=.8){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.lineWidth=.65}switch(k){case 'wood':rect(-6,-3,12,6);rect(3,-3,3,6,'#d5ad76');line(-5,-1,2,-1,'#67462e');break;case 'plank':rect(-6,-3,12,6);line(-5,-1,5,-1,'#795532');line(-5,1,5,1,'#795532');break;case 'crate':rect(-5,-5,10,10);line(-4,-4,4,4,'#795532',1.6);line(4,-4,-4,4,'#795532',1.6);break;case 'brick':rect(-6,-3,12,6);line(-5,-1,5,-1,'#e3a28a');break;case 'plate':case 'cuplate':case 'pig':case 'steel':poly([[-6,3],[-4,-4],[4,-4],[6,3],[4,5],[-4,5]]);line(-4,-3,4,-3,'#e5e5df');break;case 'sheet':case 'cusheet':case 'steelsheet':rect(-6,-4,12,8);line(-5,-3,5,-3,'#fff');break;case 'bar':rect(-7,-2,14,4);line(-6,-1,6,-1,'#fff');break;case 'wire':case 'steelwire':for(let a of [4.5,2.8,1.1]){g.strokeStyle=c;g.lineWidth=1.35;g.beginPath();g.arc(-.5,0,a,0,Math.PI*2);g.stroke()}line(4,0,6,4,c,1.4);break;case 'bolt':rect(-2,-1.7,8,3.4);poly([[-6,-2],[-4,-4],[-1,-3],[-1,3],[-4,4],[-6,2]]);for(let j=0;j<6;j+=2)line(j,-2,j-1,2,'#52636b');break;case 'gear':{let p=[];for(let j=0;j<32;j++){let a=j*Math.PI/16,d=j%4<2?6:4.4;p.push([Math.cos(a)*d,Math.sin(a)*d])}poly(p);g.fillStyle='#263033';g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();break}case 'gravel':case 'crushed':for(let [a,b] of [[-3,-2],[3,-1],[0,3]])poly([[a-2.5,b],[a-1,b-2.5],[a+2,b-1],[a+2,b+2],[a-1,b+2]]);break;default:poly([[-6,1],[-3,-5],[2,-5],[6,-1],[4,5],[-3,5]]);poly([[-6,1],[-3,-5],[2,-5],[0,0]],k==='coal'?'#62696d':k==='charcoal'?'#939398':k==='iron'?'#c3e1ed':k==='copper'?'#ffc18a':k==='slag'?'#b5a18a':'#d4d2bd');}g.restore()}function arrow(x,y){g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(x,y);g.lineTo(x-8,y-5);g.lineTo(x-8,y+5);g.fill()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return}await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){msg('Gire o celular para jogar em paisagem.')}}catch(e){msg('Tela cheia indisponível; gire o celular manualmente.')}};
