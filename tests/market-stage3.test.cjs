@@ -22,5 +22,5 @@ test('market stage 3: trade is a non-mutating preview',()=>{
 test('market stage 3: empty state roundtrips',()=>{
  const market=make(),state=market.snapshot();
  market.restore(state);assert.equal(JSON.stringify(market.snapshot()),JSON.stringify(state));
- assert.throws(()=>market.restore({multipliers:{coal:.5},pending:[],carry:{}}));
+ market.restore({multipliers:{coal:.5},pending:[],carry:{}});assert.equal(market.snapshot().multipliers.coal,.5);assert.throws(()=>market.restore({multipliers:{coal:2},pending:[],carry:{}}));
 });
