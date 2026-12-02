@@ -148,7 +148,7 @@ let indicatorHistory=[];
 function updateIndicators(){
 if(!$('indicators').open)return;
 const active=activeMachineIndices(),counts={working:0,blocked:0,inputs:0,fuel:0,empty:0},problems=[];
-for(const i of active){const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))continue;const status=m.status||'';if(status==='Operando')counts.working++;else if(status==='Saída bloqueada'){counts.blocked++;problems.push(m.type+' — saída bloqueada')}else if(status==='Sem matéria-prima'){counts.inputs++;problems.push(m.type+' — falta matéria-prima')}else if(status==='Sem combustível'){counts.fuel++;problems.push(m.type+' — falta combustível')}else if(status==='Jazida esgotada'){counts.empty++;problems.push(m.type+' — jazida esgotada')}}
+for(const i of active){const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))continue;const status=m.status||'';if(status==='Operando')counts.working++;else if(status==='Saída bloqueada'){counts.blocked++;problems.push((N[m.type]||m.type)+' — saída bloqueada')}else if(status==='Sem matéria-prima'){counts.inputs++;problems.push((N[m.type]||m.type)+' — falta matéria-prima')}else if(status==='Sem combustível'){counts.fuel++;problems.push((N[m.type]||m.type)+' — falta combustível')}else if(status==='Jazida esgotada'){counts.empty++;problems.push((N[m.type]||m.type)+' — jazida esgotada')}}
 const producedTotal=Object.values(produced).reduce((a,b)=>a+b,0);
 if(!indicatorHistory.length||indicatorHistory[indicatorHistory.length-1].clock!==clock)indicatorHistory.push({clock,produced:producedTotal,sold});
 while(indicatorHistory.length>1&&clock-indicatorHistory[0].clock>150)indicatorHistory.shift();
