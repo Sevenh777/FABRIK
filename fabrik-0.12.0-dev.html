@@ -100,6 +100,8 @@ function createMarket(basePrice){
  return {quote,trade,enqueue,tick,snapshot,restore,demand};
 }
 const market=createMarket(k=>I[k]?.[2]||P[k]);
+function marketStatus(k){const state=market.snapshot(),base=I[k]?.[2];if(base===undefined)return '';const multiplier=state.multipliers[k]??1;const trend=multiplier>1.005?'↑':multiplier<.995?'↓':'→';const demand=Math.round(market.demand(k,clock));const queued=state.pending.filter(o=>o.product===k).reduce((n,o)=>n+o.quantity,0);return `Mercado ${trend} ${(multiplier*100).toFixed(1)}% · Demanda ${demand}% · Vendas pendentes ${queued}`}
+
 const SHOP_MARKUP=1.2;
 const idx=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1,near=(i,d)=>i<0?-1:idx(i%W+D[d][0],Math.floor(i/W)+D[d][1]),side=(i,d,f=false)=>near(i,(d+(f?3:1))%4),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),label=k=>I[k]?.[0]||N[k]||k,price=k=>I[k]?market.quote(k).unitPrice:P[k],buyprice=k=>Math.ceil((I[k]?.[2]||P[k])*SHOP_MARKUP),dep=i=>land[i]==null?null:deposits[land[i]],extract=m=>m&&['mine','forest'].includes(m.type),anchor=i=>grid[i]?.type==='part'?grid[i].owner:i;
 function msg(s,warn=false){$('msg').textContent=s;if(warn){$('alert').textContent=s;$('alert').hidden=false;clearTimeout(alertTimer);alertTimer=setTimeout(()=>$('alert').hidden=true,4500)}}
@@ -142,7 +144,7 @@ function refresh(){
   for(let b of [...$('tools').children,...$('catalogGrid').children]){let k=b.dataset.k;if(!k){setActive(b,!!C[tool]);continue}let node=toolNodes.get(k);if(!node){let status=C[k]?document.createElement('small'):null;if(status)b.append(status);node={status};toolNodes.set(k,node)}setActive(b,tool===k);if(node.status&&(buildChanged||!b.dataset.ready)){let missing=shortage(k,k==='tunnel'?2:1);b.dataset.ready=missing?'no':'yes';setText(node.status,kit[k]?'×'+kit[k]:missing?'—':'✓')}}
   lastBuildInputs=buildInputs;
   setActive($('pan'),tool==='pan');setText($('rot'),'Saída '+A[dir]);setActive($('flip'),flip);$('rot').hidden=!C[tool];$('flip').hidden=tool!=='split';$('groupdelete').hidden=!group.length;$('cancel').hidden=!C[tool]&&!['move','area','groupmove','groupcopy'].includes(tool);
-  let k=$('product').value;setText($('prices'),`Compra $${buyprice(k)} · Venda $${price(k)} · Estoque ${C[k]?kit[k]:inv[k]}`);
+  let k=$('product').value;setText($('prices'),`Compra ${buyprice(k)} · Venda ${price(k)} · Estoque ${C[k]?kit[k]:inv[k]}${I[k]?' · '+marketStatus(k):''}`);
 }
 $('shopOpen').onclick=()=>{$('shop').open=true;$('shop').scrollIntoView({behavior:'smooth',block:'start'})};
 function trade(b,n){let k=$('product').value,o=C[k]?kit:inv;n=Math.min(n,b?Math.floor(cash/buyprice(k)):o[k]);if(b){cash-=n*buyprice(k);o[k]+=n}else{if(n>0){o[k]-=n;market.enqueue(k,n,'manual');guideDone(2)}}refresh()};$('product').onchange=refresh;$('b1').onclick=()=>trade(true,1);$('b10').onclick=()=>trade(true,10);$('s1').onclick=()=>trade(false,1);$('sa').onclick=()=>trade(false,Infinity);const qty=el=>Math.max(1,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(el.value)||1)));$('bc').onclick=()=>trade(true,qty($('tradeQty')));$('sc').onclick=()=>trade(false,qty($('tradeQty')));
