@@ -1,0 +1,7 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../fabrik-0.12.0-dev.html'),'utf8');const a=html.indexOf('function createMarket('),b=html.indexOf('\nconst market=createMarket(',a);assert.ok(a>=0&&b>a);
+function engine(prices={coal:5,iron:12}){const ctx=vm.createContext({prices});vm.runInContext(html.slice(a,b),ctx);return vm.runInContext('createMarket(k=>prices[k])',ctx)}
+function run(orders){const m=engine();for(const o of orders)m.enqueue(...o);const receipts=[];m.tick(o=>receipts.push({...o}));return receipts}
+test('batch settlement conserves revenue across manual and automatic orders',()=>{const receipts=run([['coal',2,'manual'],['coal',3,'auto',12],['iron',1,'auto',14]]);assert.equal(receipts.reduce((n,r)=>n+r.total,0),37);assert.equal(receipts.filter(r=>r.product==='coal').reduce((n,r)=>n+r.total,0),25)});
+test('order-independent attribution by machine for equal quantities',()=>{const a=run([['coal',1,'auto',5],['coal',1,'auto',2]]),b=run([['coal',1,'auto',2],['coal',1,'auto',5]]);const norm=r=>r.map(o=>[o.machine,o.total]).sort((x,y)=>x[0]-y[0]);assert.deepEqual(norm(a),norm(b))});
+test('batch settlement does not settle orders enqueued by callback',()=>{const m=engine();m.enqueue('coal',1);const receipts=[];m.tick(o=>{receipts.push(o);m.enqueue('coal',2)});assert.equal(receipts.length,1);assert.equal(m.snapshot().pending.length,1)});
