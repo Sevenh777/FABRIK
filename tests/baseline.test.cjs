@@ -45,17 +45,12 @@ test('validateSave rejects malformed and unsupported versions without mutation',
   c.input=input;assert.throws(()=>vm.runInContext('validateSave(input)',c));
  }
 });
-test('KNOWN DEFECT: legacy coal deposit is expanded again on repeated applySave',()=>{
- const noop=()=>{};const c=context({$:()=>({}),refresh:noop,inspect:noop,draw:noop,group:[],preview:-1,sel:-1,moving:-1,pending:-1,drag:null,vx:0,vy:0});
+test('legacy coal deposits remain unchanged on repeated applySave',()=>{
+ const noop=()=>{};const c=context({$:()=>({}),refresh:noop,inspect:noop,draw:noop,group:[]});
  vm.runInContext(extractFunction('applySave'),c);
  const state={inv:{},kit:{},grid:[],regions:[],land:[],deposits:[{k:'coal',max:100,n:50}],cash:0,produced:{},sold:0,autoSold:0,clock:0};
- c.state=state;vm.runInContext('applySave(state)',c);
- assert.equal(state.deposits[0].max,300);
- assert.equal(state.deposits[0].n,250);
- vm.runInContext('applySave(state)',c);
- // Second call does not trigger because max is now > 1000? For 100 -> 300 -> 900.
- assert.equal(state.deposits[0].max,900);
- assert.equal(state.deposits[0].n,850);
+ c.state=state;
+ for(let i=0;i<3;i++){vm.runInContext('applySave(state)',c);assert.equal(state.deposits[0].max,100);assert.equal(state.deposits[0].n,50)}
 });
 test('current 1500-unit coal deposit is not expanded by legacy condition',()=>{
  const noop=()=>{};const c=context({$:()=>({}),refresh:noop,inspect:noop,draw:noop,group:[]});
