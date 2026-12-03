@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FABRIK 0.13.6 · interface e fluidez</title>
+<title>FABRIK 0.13.7 · menu sem duplicações</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#121c20;color:#e1e7e3;font:13px/1.3 system-ui,-apple-system,sans-serif;
@@ -187,18 +187,18 @@ dialog::backdrop{background:#000a}
     <button id="dockInspect" type="button">⌕<small>Inspecionar</small></button>
     <button id="dockMove" type="button">✥<small>Mover</small></button>
     <button id="dockRemove" type="button">🗑<small>Remover</small></button>
-    <button id="dockMenu" type="button">☰<small>Menu</small></button>
+    <button id="dockMenu" type="button">☰<small>Mais</small></button>
   </nav>
 </div>
 
 <!-- Dialogs & legacy (JS still references these IDs) -->
 <dialog id="gameMenu">
-  <div class="menuHeading"><b>FABRIK · Menu</b><button id="menuClose" type="button">✕</button></div>
+  <div class="menuHeading"><b>FABRIK · Mais</b><button id="menuClose" type="button">✕</button></div>
   <div class="menuActions">
     <button id="menuInventory" type="button">Inventário</button>
     <button id="menuIndicators" type="button">Indicadores</button>
     <button id="menuShop" type="button">Loja</button>
-    <button id="menuAdvanced" type="button">Ferramentas</button>
+    <button id="menuAdvanced" type="button">Outras ferramentas</button>
     <button id="menuFullscreen" type="button">Tela cheia</button>
     <button id="menuPause" type="button">Pausar</button>
     <button id="menuSave" type="button">Salvar / carregar</button>
@@ -409,8 +409,8 @@ const buildDescriptions={mine:'Extrai minérios',forest:'Extrai madeira',belt:'T
 function toolIcon(k){return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#d9c49b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(toolArt[k]||'M4 4H28V28H4Z M8 11H24 M8 16H24 M8 21H24')+'"/></svg>'}
 function showCategory(name){for(const b of $('catalogGrid').children)b.hidden=!buildGroups[name].includes(b.dataset.k);for(const b of $('catalogTabs').children)b.classList.toggle('active',b.textContent===name)}
 for(const name of Object.keys(buildGroups)){let b=document.createElement('button');b.textContent=name;b.onclick=()=>showCategory(name);$('catalogTabs').append(b)}
-for(let [k,n] of Object.entries(T)){let b=document.createElement('button');b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n);b.innerHTML=toolIcon(k)+'<small>'+(C[k]?n:n)+'</small>';b.onclick=()=>{choose(k);if(C[k])$('catalog').close()};(C[k]?$('catalogGrid'):$('tools')).append(b)}
-let buildButton=document.createElement('button');buildButton.innerHTML=toolIcon('build')+'<small>Construir</small>';buildButton.onclick=()=>{showCategory(Object.keys(buildGroups).find(k=>buildGroups[k].includes(tool))||'Extração');$('catalog').showModal()};$('tools').append(buildButton);$('catalogClose').onclick=()=>$('catalog').close();for(let k of [...Object.keys(C),...manual]){let b=document.createElement('button');b.dataset.k=k;b.textContent=label(k);b.onclick=()=>{if(C[k]){let old=kit[k];kit[k]=0;if(acquire(k))kit[k]=old+1;else kit[k]=old}else{let [r,q]=R[k];if(!Object.entries(r).every(([a,n])=>inv[a]>=n)){msg('Faltam componentes',true);return}for(let [a,n] of Object.entries(r))inv[a]-=n;inv[k]+=q}refresh()};$('craft').append(b)}for(let k of [...Object.keys(I),...Object.keys(C)])$('product').add(new Option(label(k),k));
+for(let [k,n] of Object.entries(T)){if(['inspect','move','remove'].includes(k))continue;let b=document.createElement('button');b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n);b.innerHTML=toolIcon(k)+'<small>'+(C[k]?n:n)+'</small>';b.onclick=()=>{choose(k);if(C[k])$('catalog').close()};(C[k]?$('catalogGrid'):$('tools')).append(b)}
+$('catalogClose').onclick=()=>$('catalog').close();for(let k of [...Object.keys(C),...manual]){let b=document.createElement('button');b.dataset.k=k;b.textContent=label(k);b.onclick=()=>{if(C[k]){let old=kit[k];kit[k]=0;if(acquire(k))kit[k]=old+1;else kit[k]=old}else{let [r,q]=R[k];if(!Object.entries(r).every(([a,n])=>inv[a]>=n)){msg('Faltam componentes',true);return}for(let [a,n] of Object.entries(r))inv[a]-=n;inv[k]+=q}refresh()};$('craft').append(b)}for(let k of [...Object.keys(I),...Object.keys(C)])$('product').add(new Option(label(k),k));
 // Stable UI nodes: simulation ticks never replace interactive controls.
 const regionNodes=[], inventoryNodes=new Map(), toolNodes=new Map();
 let lastBuildInputs=null;
