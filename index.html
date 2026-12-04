@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FABRIK 0.16.6b · produção de motores elétricos</title>
+<title>FABRIK 0.16.7 · produção de motores elétricos</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#121c20;color:#e1e7e3;font:13px/1.3 system-ui,-apple-system,sans-serif;
@@ -363,9 +363,14 @@ function createMarket(basePrice){
   }
   for(const [product,orders] of groups){
    const quantity=orders.reduce((n,o)=>n+o.quantity,0);
-   const total=quote(product,quantity).total;
    const current=multipliers[product]??1;
-   multipliers[product]=Math.max(FLOOR,Math.min(CEIL,current-GAMMA*quantity/demand(product,clock)));
+   const step=GAMMA/demand(product,clock);
+   const base=basePrice(product);
+   // Cada unidade é liquidada pelo preço após o impacto das anteriores.
+   // Isso impede o prêmio artificial de vender tudo em um único lote.
+   let total=0;
+   for(let j=0;j<quantity;j++)total+=Math.max(1,Math.round(base*Math.max(FLOOR,current-step*j)));
+   multipliers[product]=Math.max(FLOOR,Math.min(CEIL,current-step*quantity));
    // Largest-remainder allocation: exact conservation of integer revenue.
    // Equal-sized orders are independent of arrival order; machine ID is a stable tie-break.
    const allocations=orders.map((o,i)=>{
