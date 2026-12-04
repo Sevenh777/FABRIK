@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FABRIK 0.16.5 · produção de motores elétricos</title>
+<title>FABRIK 0.16.6 · produção de motores elétricos</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#121c20;color:#e1e7e3;font:13px/1.3 system-ui,-apple-system,sans-serif;
@@ -511,26 +511,81 @@ function live(){let el=$('live'),m=grid[sel],p=extract(m)?extractionDeposit(sel,
 function accept(i,k,travel){let raw=i;i=anchor(i);let m=grid[i];if(!m||['shop','part'].includes(m.type))return false; if(raw!==i&&m.type!=='mine')return false;if(travel===(m.dir+2)%4)return false;if(m.type==='ship'){market.enqueue(k,1,'auto',i);return true}if(m.type==='storage'){if(sum(m.stock)>=100)return false;m.stock[k]=(m.stock[k]||0)+1;return true}if(['belt','split','merge','tunnel'].includes(m.type)){if(m.item)return false;if(m.type==='merge'&&travel!==m.dir&&travel!==(m.dir+(m.flip?1:3))%4)return false;if(m.type==='split'&&travel!==m.dir)return false;if(m.type==='tunnel'&&(m.role!=='in'||travel!==m.dir))return false;if(m.type==='belt'&&travel===(m.dir+2)%4)return false;m.item=k;return true}let ok=((powered(m)||m.type==='generator')&&Object.prototype.hasOwnProperty.call(fuel,k))||(!extract(m)&&R[m.recipe]?.[0][k]);if(ok&&(m.buf[k]||0)<20){m.buf[k]=(m.buf[k]||0)+1;return true}return false}
 let machineEfficiency=new WeakMap();
 let electricStatus={generation:0,demand:0,supplied:0,active:0};
-function electricOverlay(){const chosen=sel>=0?grid[anchor(sel)]:null;if(!chosen||!['pole','generator','battery'].includes(chosen.type))return;const source=anchor(sel),poles=activeMachineIndices().filter(i=>grid[i]?.type==='pole'),gens=activeMachineIndices().filter(i=>grid[i]?.type==='generator');const adjacent=(a,b)=>Math.abs(a%W-b%W)+Math.abs(Math.floor(a/W)-Math.floor(b/W))<=6;const nearGen=(a,b)=>Math.max(Math.abs(a%W-b%W),Math.abs(Math.floor(a/W)-Math.floor(b/W)))<=3;const connected=new Set([source]),queue=[source];if(chosen.type==='battery'){for(const i of poles)if(nearGen(source,i)){connected.add(i);queue.push(i)}for(const i of gens)if(nearGen(source,i)){connected.add(i);queue.push(i)}}for(let n=0;n<queue.length;n++){const a=queue[n],type=grid[a]?.type;if(type==='pole'){for(const b of poles)if(!connected.has(b)&&adjacent(a,b)){connected.add(b);queue.push(b)}for(const b of gens)if(!connected.has(b)&&nearGen(a,b)){connected.add(b);queue.push(b)}}else for(const b of poles)if(!connected.has(b)&&nearGen(a,b)){connected.add(b);queue.push(b)}}const scale=cv.width/cols,px=i=>(i%W-vx-panFractionX+.5)*scale,py=i=>(Math.floor(i/W)-vy-panFractionY+.5)*scale;g.save();for(const i of connected)if(grid[i]?.type==='pole'){const x=px(i),y=py(i),r=3*scale;g.fillStyle='rgba(71,225,217,.14)';g.fillRect(x-r,y-r,7*scale,7*scale);g.strokeStyle='rgba(102,247,235,.72)';g.lineWidth=1.5;g.strokeRect(x-r,y-r,7*scale,7*scale)}const edges=new Set();for(const i of connected){const m=grid[i];if(!m)continue;for(const j of connected){if(i===j)continue;const other=grid[j];if(!other)continue;const valid=m.type==='pole'&&other.type==='pole'?adjacent(i,j):m.type==='generator'&&other.type==='pole'||m.type==='pole'&&other.type==='generator'?nearGen(i,j):false;if(!valid)continue;const key=Math.min(i,j)+':'+Math.max(i,j);if(edges.has(key))continue;edges.add(key);g.strokeStyle=m.status==='Conectado'||other.status==='Conectado'||m.status==='Gerando energia'||other.status==='Gerando energia'?'rgba(118,246,226,.85)':'rgba(235,184,104,.7)';g.lineWidth=2.5;g.beginPath();g.moveTo(px(i),py(i));g.lineTo(px(j),py(j));g.stroke()}}for(const i of activeMachineIndices()){const machine=grid[i];if(!['electricfurnace','battery'].includes(machine?.type))continue;const candidate=[...connected].filter(j=>grid[j]?.type==='pole'&&nearGen(i,j)).sort((a,b)=>Math.hypot(i%W-a%W,Math.floor(i/W)-Math.floor(a/W))-Math.hypot(i%W-b%W,Math.floor(i/W)-Math.floor(b/W)))[0];const direct=candidate===undefined&&[...connected].find(j=>grid[j]?.type==='generator'&&nearGen(i,j));const origin=candidate??direct;if(origin===undefined)continue;g.strokeStyle=(machine.type==='battery'?machine.status!=='Sem conexão':machine.electricOn)?'rgba(116,255,177,.95)':'rgba(255,180,95,.95)';g.lineWidth=3;g.setLineDash([6,4]);g.beginPath();g.moveTo(px(origin),py(origin));g.lineTo(px(i),py(i));g.stroke();g.setLineDash([]);g.beginPath();g.arc(px(i),Math.max(0,py(i)),Math.max(3,scale*.15),0,Math.PI*2);g.fillStyle=(machine.type==='battery'?machine.status!=='Sem conexão':machine.electricOn)?'#83ffc0':'#ffb56b';g.fill()}for(const i of connected){g.beginPath();g.arc(px(i),py(i),Math.max(3,scale*.13),0,Math.PI*2);g.fillStyle=i===source?'#fff0a0':'#7af2df';g.fill()}g.restore()}
-
-function electricTick(active){
-const poles=active.filter(i=>grid[i]?.type==='pole'),generators=active.filter(i=>grid[i]?.type==='generator'),batteries=active.filter(i=>grid[i]?.type==='battery'),consumers=active.filter(i=>grid[i]?.type==='electricfurnace');
-const xy=i=>[i%W,Math.floor(i/W)],square=(a,b,r)=>{const [x,y]=xy(a),[u,v]=xy(b);return Math.max(Math.abs(x-u),Math.abs(y-v))<=r},reach=(a,b)=>{const [x,y]=xy(a),[u,v]=xy(b);return Math.abs(x-u)+Math.abs(y-v)<=6};
-for(const i of generators){const m=grid[i];if(!m.heat){const k=Object.keys(fuel).find(k=>(m.buf[k]||0)>0);if(k){m.buf[k]--;m.heat=fuel[k]*4}}if(m.heat>0){m.heat--;m.status='Gerando energia'}else m.status='Sem combustível'}
-const components=[],unseen=new Set(poles);
-while(unseen.size){const first=unseen.values().next().value;unseen.delete(first);const part=[first],queue=[first];for(let n=0;n<queue.length;n++){const a=queue[n];for(const b of [...unseen])if(reach(a,b)){unseen.delete(b);part.push(b);queue.push(b)}}components.push({poles:part,gens:[],bats:[],machines:[]})}
-const groups=[...components];for(const i of generators){let matches=groups.filter(c=>c.poles.some(p=>square(i,p,3)));if(!matches.length){matches=[{poles:[],gens:[],bats:[],machines:[]}];groups.push(matches[0])}for(const c of matches)c.gens.push(i)}
-// Componentes ligados ao mesmo gerador são a mesma rede.
-for(let a=0;a<groups.length;a++)for(let b=a+1;b<groups.length;b++)if(groups[a].gens.some(i=>groups[b].gens.includes(i))){groups[a].poles.push(...groups[b].poles);groups[a].gens.push(...groups[b].gens);groups.splice(b--,1)}
-for(const i of batteries){const m=grid[i];m.charge=Math.min(100,Math.max(0,Number.isFinite(m.charge)?m.charge:0));const matches=groups.filter(c=>c.poles.some(p=>square(i,p,3))||c.gens.some(p=>square(i,p,3)));if(!matches.length){m.status='Sem conexão';continue}matches[0].bats.push(i);for(let j=1;j<matches.length;j++){const c=matches[j];matches[0].poles.push(...c.poles);matches[0].gens.push(...c.gens);matches[0].bats.push(...c.bats);groups.splice(groups.indexOf(c),1)}}
-for(const i of consumers){const matches=groups.filter(c=>c.poles.some(p=>square(i,p,3))||c.gens.some(p=>square(i,p,3)));if(matches.length)matches[0].machines.push(i);else{grid[i].electricOn=false;grid[i].status='Sem energia'}}
-let totalSupply=0,totalDemand=0,totalUsed=0,activePoles=new Set();
-for(const c of groups){const supply=c.gens.filter(i=>grid[i].status==='Gerando energia').length*4;totalSupply+=supply;totalDemand+=c.machines.length;const batteryIds=[...new Set(c.bats)];let available=supply;let used=0;for(const i of c.machines){const m=grid[i],recipe=R[m.recipe],inputs=recipe?.[0]||{},amount=recipe?.[1]||1;const ready=recipe&&Object.entries(inputs).every(([k,n])=>(m.buf[k]||0)>=n)&&sum(m.out)+amount+(waste[m.recipe]||0)<=6;const finishing=ready&&m.t>=5;if(!ready){m.electricOn=true;continue}if(available>0){m.electricOn=true;used++;if(finishing)available--}else{const charged=batteryIds.find(j=>grid[j].charge>0);if(charged!==undefined){if(finishing)grid[charged].charge--;m.electricOn=true;used++}else{m.electricOn=false;m.status='Rede sem energia'}}}for(const i of batteryIds){const m=grid[i];if(available>0&&m.charge<100){if(clock%4===0){m.charge++;available--}m.status='Carregando'}else m.status=m.charge===100?'Carga completa':m.charge>0?'Em espera':'Descarregada'}for(const i of c.poles){activePoles.add(i);grid[i].status=supply>0||batteryIds.some(j=>grid[j].charge>0)?'Conectado':'Sem energia'}totalUsed+=used}
-electricStatus={generation:totalSupply,demand:totalDemand,supplied:totalUsed,active:[...activePoles].filter(i=>grid[i].status==='Conectado').length};
+// Topologia única: postes, geradores e baterias conduzem energia; consumidores não unem redes.
+const electricNear=(a,b)=>Math.max(Math.abs(a%W-b%W),Math.abs(Math.floor(a/W)-Math.floor(b/W)))<=3;
+const electricPoleNear=(a,b)=>Math.abs(a%W-b%W)+Math.abs(Math.floor(a/W)-Math.floor(b/W))<=6;
+let electricNetworkCache={version:-1,groups:[],byNode:new Map(),links:[]};
+function electricNetworks(active=activeMachineIndices()){
+ if(electricNetworkCache.version===gridVersion)return electricNetworkCache;
+ const nodes=active.filter(i=>['pole','generator','battery'].includes(grid[i]?.type));
+ const parent=new Map(nodes.map(i=>[i,i])),root=i=>{while(parent.get(i)!==i){parent.set(i,parent.get(parent.get(i)));i=parent.get(i)}return i};
+ const links=[];
+ for(let a=0;a<nodes.length;a++)for(let b=a+1;b<nodes.length;b++){
+  const i=nodes[a],j=nodes[b],ti=grid[i].type,tj=grid[j].type;
+  const connected=ti==='pole'&&tj==='pole'?electricPoleNear(i,j):electricNear(i,j);
+  if(!connected)continue;
+  parent.set(root(j),root(i));links.push([i,j]);
+ }
+ const groups=[],byRoot=new Map(),byNode=new Map();
+ for(const i of nodes){const r=root(i);if(!byRoot.has(r)){const g={nodes:[],poles:[],gens:[],bats:[],machines:[]};byRoot.set(r,g);groups.push(g)}const g=byRoot.get(r);g.nodes.push(i);if(grid[i].type==='pole')g.poles.push(i);if(grid[i].type==='generator')g.gens.push(i);if(grid[i].type==='battery')g.bats.push(i);byNode.set(i,g)}
+ for(const i of active)if(grid[i]?.type==='electricfurnace'){
+  const candidates=groups.filter(g=>g.nodes.some(j=>electricNear(i,j)));
+  if(candidates.length){const g=candidates.sort((a,b)=>b.gens.length-a.gens.length||b.bats.reduce((n,j)=>n+(grid[j].charge||0),0)-a.bats.reduce((n,j)=>n+(grid[j].charge||0),0))[0];g.machines.push(i);byNode.set(i,g)}
+ }
+ return electricNetworkCache={version:gridVersion,groups,byNode,links};
 }
-function recordMachineEfficiency(m,units=0){let h=machineEfficiency.get(m);if(!h){h=[];machineEfficiency.set(m,h)}h.push({clock,status:m.status,units});while(h.length&&clock-h[0].clock>=150)h.shift()}
-function machineEfficiencyStats(m){const h=machineEfficiency.get(m)||[];const ticks=h.length,produced=h.reduce((a,e)=>a+e.units,0),running=h.filter(e=>e.status==='Operando').length,waiting=h.filter(e=>e.status==='Saída bloqueada').length;return {ticks,produced,running,waiting,efficiency:ticks?Math.round(100*running/ticks):null}}
-// Carvão de mineradoras: bruto = todo carvão extraído; autoconsumo = carvão queimado pela própria mineradora (contado ao queimar); líquido = bruto − autoconsumo, que chega à saída.
+let electricStatus={generation:0,demand:0,supplied:0,active:0};
+function electricOverlay(){
+ const source=sel>=0?anchor(sel):-1,selected=grid[source];
+ if(!selected||!['pole','generator','battery'].includes(selected.type))return;
+ const network=electricNetworks(),group=network.byNode.get(source);if(!group)return;
+ const scale=cv.width/cols,px=i=>(i%W-vx-panFractionX+.5)*scale,py=i=>(Math.floor(i/W)-vy-panFractionY+.5)*scale;
+ g.save();
+ for(const i of group.poles){const x=px(i),y=py(i),r=3*scale;g.fillStyle='rgba(71,225,217,.14)';g.fillRect(x-r,y-r,7*scale,7*scale);g.strokeStyle='rgba(102,247,235,.72)';g.lineWidth=1.5;g.strokeRect(x-r,y-r,7*scale,7*scale)}
+ const members=new Set(group.nodes);
+ for(const [i,j] of network.links){if(!members.has(i)||!members.has(j))continue;g.strokeStyle='rgba(118,246,226,.85)';g.lineWidth=2.5;g.beginPath();g.moveTo(px(i),py(i));g.lineTo(px(j),py(j));g.stroke()}
+ for(const i of [...group.machines,...group.bats]){const machine=grid[i];const origin=group.nodes.filter(j=>j!==i&&electricNear(i,j)).sort((a,b)=>Math.hypot(i%W-a%W,Math.floor(i/W)-Math.floor(a/W))-Math.hypot(i%W-b%W,Math.floor(i/W)-Math.floor(b/W)))[0];if(origin===undefined)continue;g.strokeStyle=machine.type==='battery'?(machine.charge>0?'#83ffc0':'#ffb56b'):(machine.electricOn?'#83ffc0':'#ffb56b');g.lineWidth=3;g.setLineDash([6,4]);g.beginPath();g.moveTo(px(origin),py(origin));g.lineTo(px(i),py(i));g.stroke();g.setLineDash([])}
+ for(const i of group.nodes){g.beginPath();g.arc(px(i),py(i),Math.max(3,scale*.13),0,Math.PI*2);g.fillStyle=i===source?'#fff0a0':'#7af2df';g.fill()}g.restore();
+}
+function electricTick(active){
+ const network=electricNetworks(active);
+ let generation=0,demand=0,supplied=0,connected=0;
+ for(const i of active)if(grid[i]?.type==='electricfurnace'&&!network.byNode.has(i)){grid[i].electricOn=false;grid[i].status='Sem conexão'}
+ for(const group of network.groups){
+  const ready=[];
+  for(const i of group.machines){
+   const m=grid[i],recipe=R[m.recipe],inputs=recipe?.[0]||{},amount=recipe?.[1]||1;
+   const canWork=!!recipe&&Object.entries(inputs).every(([k,n])=>(m.buf[k]||0)>=n)&&sum(m.out)+amount+(waste[m.recipe]||0)<=6;
+   if(canWork)ready.push(i);else m.electricOn=true;
+  }
+  const batteries=group.bats.map(i=>grid[i]);
+  for(const m of batteries)m.charge=Math.min(100,Math.max(0,Number.isFinite(m.charge)?m.charge:0));
+  const chargeRoom=batteries.reduce((n,m)=>n+100-m.charge,0);
+  const workDemand=ready.filter(i=>grid[i].t>=5).length;
+  const need=workDemand+Math.min(chargeRoom,batteries.length);
+  let running=0;
+  for(const i of group.gens){
+   const m=grid[i];
+   if(need>running*4){
+    if(m.heat<=0){const k=Object.keys(fuel).find(k=>(m.buf[k]||0)>0);if(k){m.buf[k]--;m.heat=fuel[k]*4}}
+    if(m.heat>0){m.heat--;running++;m.status='Gerando energia'}else m.status='Sem combustível';
+   }else m.status='Em espera';
+  }
+  let available=running*4;
+  generation+=available;demand+=workDemand;
+  // Energia é debitada somente no ciclo produtivo concluído.
+  for(const i of ready){
+   const m=grid[i];
+   if(m.t<5){m.electricOn=available>0||batteries.some(b=>b.charge>0);if(!m.electricOn)m.status='Sem energia';continue}
+   if(available>0){available--;m.electricOn=true;supplied++}
+   else{const b=batteries.find(b=>b.charge>0);if(b){b.charge--;m.electricOn=true;supplied++}else{m.electricOn=false;m.status='Sem energia'}}
+  }
+  // Carregamento sem desperdício artificial: até 1 unidade por bateria e tick.
+  for(const m of batteries){if(available>0&&m.charge<100){const stored=Math.min(1,available,100-m.charge);m.charge+=stored;available-=stored;m.status='Carregando'}else m.status=m.charge===100?'Carga completa':m.charge>0?'Em espera':'Descarregada'}
+  for(const i of group.poles){grid[i].status=running>0||batteries.some(b=>b.charge>0)?'Conectado':'Sem energia';if(grid[i].status==='Conectado')connected++}
+ }
+ electricStatus={generation,demand,supplied,active:connected};
+}
 function productionTick(active){active.forEach(i=>{const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))return;let producedHere=0;try{if(m.type==='electricfurnace'&&!m.electricOn){m.status='Sem energia';return}let p=extract(m)?extractionDeposit(i,m):null,rec=extract(m)?{}:R[m.recipe][0],n=extract(m)?1:R[m.recipe][1],coalMine=m.type==='mine'&&p?.k==='coal';if(coalMine&&!Object.keys(fuel).some(k=>(m.buf[k]||0)>0)&&m.out.coal){m.out.coal--;m.buf.coal=1;coalUseNotice.set(m,clock+4)}if(sum(m.out)+n+(waste[m.recipe]||0)>6){m.status='Saída bloqueada';return}if(extract(m)&&!p?.n){m.status='Jazida esgotada';return}if(!Object.entries(rec).every(([k,n])=>(m.buf[k]||0)>=n)){m.status='Sem matéria-prima';return}if(powered(m)&&!m.heat){let k=Object.keys(fuel).find(k=>(m.buf[k]||0)>(rec[k]||0));if(k){m.buf[k]--;m.heat=fuel[k];if(coalMine&&k==='coal')selfUse.coal=(selfUse.coal||0)+1}else if(coalMine&&p.n>0){m.heat=fuel.coal;m.selfBurn=true}else{m.status='Sem combustível';return}}m.status='Operando';if(++m.t<(['furnace','electricfurnace'].includes(m.type)?6:4))return;m.t=0;if(powered(m))m.heat--;let k=extract(m)?p.k:m.recipe;if(extract(m))p.n--;for(let [a,b] of Object.entries(rec))m.buf[a]-=b;if(coalMine&&m.selfBurn){m.selfBurn=false;selfUse.coal=(selfUse.coal||0)+1}else m.out[k]=(m.out[k]||0)+n;if(waste[m.recipe])m.out.slag=(m.out.slag||0)+waste[m.recipe];produced[k]=(produced[k]||0)+n;producedHere=n}finally{recordMachineEfficiency(m,producedHere)}})}
 // Versão do grid: incrementada em qualquer instalação, remoção ou troca do mapa. Os caches abaixo dependem dela.
 let gridVersion=0,activeCache=[],activeVersion=-1,placeKey='',placeCache=new Map();
