@@ -534,7 +534,7 @@ function electricNetworks(active=activeMachineIndices()){
  }
  return electricNetworkCache={version:gridVersion,groups,byNode,links};
 }
-let electricStatus={generation:0,demand:0,supplied:0,active:0};
+
 function electricOverlay(){
  const source=sel>=0?anchor(sel):-1,selected=grid[source];
  if(!selected||!['pole','generator','battery'].includes(selected.type))return;
