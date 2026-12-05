@@ -168,7 +168,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.21.0-r3</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.21.0-r4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <div id="mapWrap">
@@ -885,7 +885,7 @@ dockSync();
  const notice=document.createElement('div');
  notice.style.cssText='position:fixed;z-index:1000;top:48px;right:8px;width:min(340px,calc(100vw - 16px));background:#223239;border:1px solid #a98b56;border-radius:8px;padding:12px;box-shadow:0 4px 18px #0008;color:#e1e7e3';
  notice.hidden=true;
- notice.innerHTML='<strong style="color:#edc482">Atualização disponível</strong><p style="margin:6px 0" data-version></p><p style="margin:6px 0" data-status>Sua partida será salva antes de atualizar.</p><div style="display:flex;gap:8px"><button data-later>Mais tarde</button><button data-update style="background:#876633">Salvar e atualizar</button></div>';
+ notice.innerHTML='<strong style="color:#edc482">Nova versão disponível</strong><p style="margin:6px 0" data-version></p><p style="margin:6px 0" data-status>Sua partida será salva antes de atualizar.</p><div style="display:flex;gap:8px"><button data-later>Mais tarde</button><button data-update style="background:#876633">Salvar e atualizar</button></div>';
  document.body.appendChild(notice);
  const status=notice.querySelector('[data-status]');
  notice.querySelector('[data-later]').onclick=()=>{dismissed=next;notice.hidden=true};
