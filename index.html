@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FABRIK 0.19.4 · brilho das máquinas elétricas</title>
+<title>FABRIK 0.19.5 · iluminação industrial</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#121c20;color:#e1e7e3;font:13px/1.3 system-ui,-apple-system,sans-serif;
@@ -745,10 +745,10 @@ function drawAmbientLighting(s){
    const m=grid[idx(xx,yy)];if(!m||m.type==='part')continue;
    if(!(isElectricConsumer(m)&&m.electricOn||m.status==='Gerando energia'||(m.type==='pole'&&m.status==='Conectado')))continue;
    const large=m.type==='electricmine', x=(xx-vx-panFractionX+(large?1:.5))*s,y=(yy-vy-panFractionY+(large?1:.5))*s;
-   const r=s*(large?1.15:.72);
+   const r=s*(large?2.1:1.35);
    const glow=g.createRadialGradient(x,y,0,x,y,r);
-   glow.addColorStop(0,'rgba(125,245,255,.52)');glow.addColorStop(.35,'rgba(75,220,255,.28)');glow.addColorStop(1,'rgba(75,220,255,0)');
-   g.fillStyle=glow;g.fillRect(x-r,y-r,2*r,2*r);
+   glow.addColorStop(0,'rgba(155,245,255,.78)');glow.addColorStop(.35,'rgba(95,220,255,.48)');glow.addColorStop(1,'rgba(75,220,255,0)');
+   g.globalCompositeOperation='screen';g.fillStyle=glow;g.fillRect(x-r,y-r,2*r,2*r);g.globalCompositeOperation='source-over';
    g.fillStyle='#c9ffff';g.beginPath();g.arc(x,y,Math.max(1.3,s*.065),0,Math.PI*2);g.fill();
   }
  }
