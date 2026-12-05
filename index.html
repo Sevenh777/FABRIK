@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>FABRIK 0.19.2 · ciclo visual de dia e noite</title>
+<title>FABRIK 0.19.3 · iluminação reforçada</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#121c20;color:#e1e7e3;font:13px/1.3 system-ui,-apple-system,sans-serif;
@@ -731,13 +731,14 @@ function drawElectricMachine(m){
 function drawAmbientLighting(s){
  const t=((clock%SOLAR_CYCLE_TICKS)+SOLAR_CYCLE_TICKS)%SOLAR_CYCLE_TICKS;
  const fade=75, smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- const night=smooth((t-SOLAR_DAY_TICKS)/fade)*smooth((SOLAR_CYCLE_TICKS-t)/fade);
+ const night=smooth((t-SOLAR_DAY_TICKS+fade)/fade)*smooth((SOLAR_CYCLE_TICKS-t)/fade);
  const dusk=Math.max(0,1-Math.abs(t-SOLAR_DAY_TICKS)/fade);
  const dawn=Math.max(0,1-Math.min(t,SOLAR_CYCLE_TICKS-t)/fade);
  g.save();
- if(night>0){g.fillStyle='rgba(12,26,65,'+(night*.48)+')';g.fillRect(0,0,cv.width,cv.height)}
+ if(night>0){g.fillStyle='rgba(12,26,65,'+(night*.65)+')';g.fillRect(0,0,cv.width,cv.height)}
  const warm=Math.max(dusk,dawn);
- if(warm>0){g.fillStyle='rgba(235,145,65,'+(warm*.13)+')';g.fillRect(0,0,cv.width,cv.height)}
+ if(t<SOLAR_DAY_TICKS){g.fillStyle='rgba(255,224,145,'+(.075*(1-warm))+')';g.fillRect(0,0,cv.width,cv.height)}
+ if(warm>0){g.fillStyle='rgba(235,145,65,'+(warm*.23)+')';g.fillRect(0,0,cv.width,cv.height)}
  if(night>.05){
   g.globalAlpha=night;
   for(let yy=Math.max(0,vy-1);yy<Math.min(H,vy+rows+1);yy++)for(let xx=Math.max(0,vx-1);xx<Math.min(W,vx+cols+1);xx++){
