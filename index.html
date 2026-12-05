@@ -178,7 +178,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.23.0-r4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.23.0-r5</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <div id="mapWrap">
@@ -401,7 +401,7 @@ function createMarket(basePrice){
  const recoveryMinutes=k=>raw.has(k)?2.5:processed.has(k)?4:complex.has(k)?10:6.5;
  const recoveryRate=k=>1-Math.pow(.05,1/(recoveryMinutes(k)*150));
  // Capacidades relativas: commodities e componentes de alto volume têm mercados maiores.
- const capacities={wood:180,stone:200,coal:180,charcoal:120,copper:150,iron:180,limestone:160,plate:150,cuplate:130,brick:180,gravel:200,sheet:150,plank:180,crate:100,gear:100,wire:180,crushed:150,pig:100,steel:130,bar:150,steelwire:180,bolt:220,slag:80,cusheet:130,steelsheet:150,housing:70,motor:55,dri:100,limepowder:150,quicklime:120,beam:100,nail:240,staple:220,rivet:220,nut:200,washer:240,spring:110,steelpipe:100,copperpipe:100,terminal:180,bearing:70,coil:80,pallet:100,reinforcedcrate:90,structure:55};
+ const capacities={wood:180,stone:200,coal:180,charcoal:120,copper:150,iron:180,limestone:160,plate:150,cuplate:130,brick:180,gravel:200,sheet:150,plank:180,crate:100,gear:100,wire:180,crushed:150,pig:100,steel:130,bar:150,steelwire:180,bolt:220,slag:80,cusheet:130,steelsheet:150,housing:70,motor:20,dri:100,limepowder:150,quicklime:120,beam:100,nail:240,staple:220,rivet:220,nut:200,washer:240,spring:110,steelpipe:100,copperpipe:100,terminal:180,bearing:70,coil:80,pallet:100,reinforcedcrate:90,structure:55};
  const construction=new Set(['brick','gravel','sheet','beam','structure','quicklime','steelpipe']);
  const phase=k=>Array.from(k).reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0)*Math.PI/180;
  const target=(k,clock)=>Math.min(CEIL,Math.max(.8,1+.15*Math.sin(clock/4500*2*Math.PI+phase(k))+(construction.has(k)?Math.min(.35,.35*clock/9000):0)));
@@ -443,7 +443,9 @@ function createMarket(basePrice){
   for(const [product,orders] of groups){
    const quantity=orders.reduce((n,o)=>n+o.quantity,0);
    const current=multipliers[product]??1;
-   const step=GAMMA/demand(product,clock);
+   // Calibrate continuous sales against the recovery rate: capacity is sustainable units/min.
+   const sustainable=demand(product,clock);
+   const step=recoveryRate(product)*150*.20/Math.max(1,sustainable);
    const base=basePrice(product);
    // Cada unidade é liquidada pelo preço após o impacto das anteriores.
    // Isso impede o prêmio artificial de vender tudo em um único lote.
@@ -481,7 +483,7 @@ function createMarket(basePrice){
  return {quote,trade,enqueue,tick,snapshot,restore,demand,detachMachine};
 }
 const market=createMarket(k=>I[k]?.[2]||P[k]);
-function marketStatus(k){const state=market.snapshot(),base=I[k]?.[2];if(base===undefined)return '';const multiplier=state.multipliers[k]??1;const trend=multiplier>1.005?'↑':multiplier<.995?'↓':'→';const demand=Math.round(market.demand(k,clock));const queued=state.pending.filter(o=>o.product===k).reduce((n,o)=>n+o.quantity,0);return `Mercado ${trend} ${(multiplier*100).toFixed(1)}% · Capacidade de mercado ${demand} · Vendas pendentes ${queued}`}
+function marketStatus(k){const state=market.snapshot(),base=I[k]?.[2];if(base===undefined)return '';const multiplier=state.multipliers[k]??1;const trend=multiplier>1.005?'↑':multiplier<.995?'↓':'→';const demand=Math.round(market.demand(k,clock));const queued=state.pending.filter(o=>o.product===k).reduce((n,o)=>n+o.quantity,0);return `Mercado ${trend} ${(multiplier*100).toFixed(1)}% · Demanda sustentável ${demand}/min · Vendas pendentes ${queued}`}
 
 const SHOP_MARKUP=1.2;
 
