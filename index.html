@@ -178,7 +178,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.24.0-r4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.24.0-r5</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <div id="mapWrap">
@@ -578,7 +578,7 @@ if(!Array.isArray(s.regions)||s.regions.length!==16||s.regions.some(r=>!obj(r)||
 if(!Array.isArray(s.deposits)||s.deposits.length>W*H)fail('Jazidas inválidas');
 const seen=new Set();s.deposits.forEach((p,j)=>{if(!obj(p)||!own(I,p.k)||!num(p.n)||!num(p.max)||p.max===0||p.n>p.max||!Array.isArray(p.cells)||!p.cells.length)fail('Jazida inválida');for(const i of p.cells){if(!cell(i)||seen.has(i)||s.land[i]!==j)fail('Célula de jazida inválida');seen.add(i)}});
 s.land.forEach((v,i)=>{if(v!==null&&(!num(v)||v>=s.deposits.length||!seen.has(i)))fail('Terreno inválido')});
-const ng=s.grid.map((m,i)=>{if(m===null)return null;if(!obj(m))fail('Máquina inválida');if(m.type==='shop')return {type:'shop'};if(m.type==='part'){if(!cell(m.owner))fail('Parte inválida');return {type:'part',owner:m.owner}}if(!own(C,m.type)||!num(m.dir)||m.dir>3)fail('Tipo ou direção inválida');let n={...make(m.type,m.dir),...m};if(isShip(n.type)&&n.salesPaused!==undefined&&typeof n.salesPaused!=='boolean')fail('Estado da expedição inválido');for(const k of ['buf','out','stock'])counts(n[k],I,k);for(const field of ['fluids','fluidOut'])if(n[field]!==undefined){counts(n[field],FLUID,field);if(Object.values(n[field]).reduce((a,b)=>a+b,0)>(n.type==='tank'?100:60))fail('Volume de fluido inválido')}for(const k of ['heat','t','revenue'])if(!num(n[k]))fail('Estado de máquina inválido');if(typeof n.flip!=='boolean'||typeof n.export!=='boolean'||![0,1].includes(n.turn)||!(n.item===null||own(I,n.item))||!(n.filter==='all'||own(I,n.filter))||!Array.isArray(n.filters)||n.filters.length!==2||n.filters.some(k=>k!=='all'&&!own(I,k)))fail('Configuração de máquina inválida');if(recipes[n.type]&&!recipes[n.type].includes(n.recipe))n.recipe=recipes[n.type][0];return n});
+const ng=s.grid.map((m,i)=>{if(m===null)return null;if(!obj(m))fail('Máquina inválida');if(m.type==='shop')return {type:'shop'};if(m.type==='part'){if(!cell(m.owner))fail('Parte inválida');return {type:'part',owner:m.owner}}if(!own(C,m.type)||!num(m.dir)||m.dir>3)fail('Tipo ou direção inválida');let n={...make(m.type,m.dir),...m};if(isShip(n.type)&&n.salesPaused!==undefined&&typeof n.salesPaused!=='boolean')fail('Estado da expedição inválido');if(n.backupCharging!==undefined&&typeof n.backupCharging!=='boolean')fail('Estado do gerador inválido');for(const k of ['buf','out','stock'])counts(n[k],I,k);for(const field of ['fluids','fluidOut'])if(n[field]!==undefined){counts(n[field],FLUID,field);if(Object.values(n[field]).reduce((a,b)=>a+b,0)>(n.type==='tank'?100:60))fail('Volume de fluido inválido')}for(const k of ['heat','t','revenue'])if(!num(n[k]))fail('Estado de máquina inválido');if(typeof n.flip!=='boolean'||typeof n.export!=='boolean'||![0,1].includes(n.turn)||!(n.item===null||own(I,n.item))||!(n.filter==='all'||own(I,n.filter))||!Array.isArray(n.filters)||n.filters.length!==2||n.filters.some(k=>k!=='all'&&!own(I,k)))fail('Configuração de máquina inválida');if(recipes[n.type]&&!recipes[n.type].includes(n.recipe))n.recipe=recipes[n.type][0];return n});
 if(ng.filter(m=>m?.type==='shop').length>1)fail('Loja duplicada');
 for(let i=0;i<ng.length;i++)if(ng[i]?.type==='shop')ng[i]=null;
 ng.forEach((m,i)=>{if(!m)return;if(m.type==='part'){const a=ng[m.owner];if(!a||!['mine','electricmine','split','shiplarge'].includes(a.type)||!footprint(m.owner,a.type,a.dir,a.flip).slice(1).includes(i))fail('Parte órfã');return}if(['mine','electricmine','split','shiplarge'].includes(m.type)&&footprint(i,m.type,m.dir,m.flip).slice(1).some(j=>!cell(j)||ng[j]?.type!=='part'||ng[j].owner!==i))fail('Estrutura incompleta');if(m.type==='tunnel'){const a=ng[m.link];if(!cell(m.link)||!['in','out'].includes(m.role)||a?.type!=='tunnel'||a.link!==i||a.role!==(m.role==='in'?'out':'in')||a.dir!==m.dir)fail('Túnel inválido');const start=m.role==='in'?i:m.link,end=m.role==='in'?m.link:i;let j=start,ok=false;for(let d=1;d<=6;d++){j=near(j,m.dir);if(d>=2&&j===end)ok=true}if(!ok)fail('Distância de túnel inválida')}});
@@ -683,7 +683,16 @@ function electricTick(active){
   const workDemand=ready.reduce((n,i)=>n+(ELECTRIC_POWER[grid[i].type]||1),0);
   const solarPower=group.solars.length*solarOutput();
   for(const i of group.solars)grid[i].status=solarDay()?'Gerando energia solar · '+weatherAt(clock).name:'Sem luz solar';
-  const need=Math.max(0,workDemand+Math.min(chargeRoom,batteries.length)-solarPower);
+  const storedEnergy=batteries.reduce((n,b)=>n+b.charge,0);
+  const chargeRatio=batteries.length?storedEnergy/(100*batteries.length):0;
+  let backup=!!(batteries.length&&group.gens.some(i=>grid[i].backupCharging===true));
+  if(chargeRatio<=.20)backup=true;
+  if(chargeRatio>=.80||!batteries.length)backup=false;
+  for(const i of group.gens)grid[i].backupCharging=backup;
+  const cycleDemand=ready.reduce((n,i)=>n+(grid[i].t>=machineDef(grid[i].type).craftTicks-1?(ELECTRIC_POWER[grid[i].type]||1):0),0);
+  const immediate=Math.max(0,cycleDemand-solarPower-storedEnergy);
+  const startup=Math.max(0,...ready.map(i=>(ELECTRIC_POWER[grid[i].type]||1)-solarPower-storedEnergy));
+  const need=backup?Math.max(immediate,startup,cycleDemand+Math.min(chargeRoom,batteries.length)-solarPower):Math.max(immediate,startup);
   let running=0;
   for(const i of group.gens){
    const m=grid[i];
