@@ -163,17 +163,27 @@ dialog::backdrop{background:#000a}
   #gameDock{max-width:520px;margin:0 auto;border-radius:10px 10px 0 0;border:1px solid #40565a;border-bottom:none}
   #mapWrap{margin:0 10px}
 }
+#sideShop{position:absolute;right:8px;top:12px;z-index:5;width:44px;height:44px;padding:8px;color:#edc482;background:#25373eea;display:grid;place-items:center}
+#legacyDialog:has([data-panel="shop"]:not([hidden])){width:min(94vw,620px);max-height:88dvh;overflow:auto}
+#shopSearch{width:100%;margin:8px 0;font-size:16px}
+#shopTabs{margin-bottom:8px}
+#shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;max-height:38dvh;overflow:auto;overscroll-behavior:contain;padding:2px}
+#shopGrid button[hidden]{display:none}
+#shopGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:88px;padding:6px 3px;text-align:center;overflow-wrap:anywhere}
+#shopGrid svg,#shopGrid img{width:32px;height:32px;object-fit:contain}
+#shopGrid small{font-size:11px;color:#edc482}
+#shopSelected{font-weight:700;color:#edc482;margin-top:10px}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.22.0-r9</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.22.0-r10</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <div id="mapWrap">
     <canvas id="map" width="720" height="480"></canvas>
-    <div id="msg"></div>
+    <button id="sideShop" type="button" aria-label="Abrir loja" title="Loja"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 3h3l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg></button><div id="msg"></div>
     <div id="inspect" class="panel"></div>
     <div id="contextBar" hidden>
       <button id="rot" type="button">Saída →</button>
@@ -222,7 +232,7 @@ dialog::backdrop{background:#000a}
   </div>
   <div class="legacyPanel" data-panel="shop" hidden>
     <b>Loja</b>
-    <select id="product"></select>
+    <select id="product" hidden style="display:none"></select><input id="shopSearch" type="search" placeholder="Pesquisar materiais ou máquinas..." aria-label="Pesquisar na loja" autocomplete="off"><div id="shopTabs" class="bar"><button data-filter="all" class="active">Todos</button><button data-filter="items">Materiais</button><button data-filter="machines">Máquinas</button></div><div id="shopGrid"></div><div id="shopSelected"></div>
     <div id="prices"></div>
     <div class="bar">
       <input id="tradeQty" type="number" min="1" step="1" value="100" aria-label="Quantidade" style="width:85px">
@@ -505,7 +515,7 @@ function refresh(){
   for(let b of [...$('tools').children,...$('catalogGrid').children]){let k=b.dataset.k;if(!k){setActive(b,!!C[tool]);continue}let node=toolNodes.get(k);if(!node){let status=C[k]?document.createElement('small'):null;if(status)b.append(status);node={status};toolNodes.set(k,node)}setActive(b,tool===k);if(node.status&&(buildChanged||!b.dataset.ready)){let missing=shortage(k,k==='tunnel'?2:1);b.dataset.ready=missing?'no':'yes';setText(node.status,kit[k]?'×'+kit[k]:missing?'—':'✓')}}
   lastBuildInputs=buildInputs;
   setActive($('pan'),tool==='pan');setText($('rot'),'Saída '+A[dir]);setActive($('flip'),flip);$('rot').hidden=!C[tool];$('flip').hidden=tool!=='split';$('groupdelete').hidden=!group.length;$('cancel').hidden=!C[tool]&&!['move','area','groupmove','groupcopy'].includes(tool);
-  let k=$('product').value;setText($('prices'),`Compra ${buyprice(k)} · Venda ${price(k)} · Estoque ${C[k]?kit[k]:inv[k]}${I[k]?' · '+marketStatus(k):''}`);
+  let k=$('product').value;if($('legacyDialog').open&&!document.querySelector('[data-panel="shop"]').hidden)refreshShop();setText($('prices'),`Compra ${buyprice(k)} · Venda ${price(k)} · Estoque ${C[k]?kit[k]:inv[k]}${I[k]?' · '+marketStatus(k):''}`);
 }
 $('shopOpen').onclick=()=>openLegacy('shop');
 function trade(b,n){let k=$('product').value,o=C[k]?kit:inv;n=Math.min(n,b?Math.floor(cash/buyprice(k)):o[k]);if(b){cash-=n*buyprice(k);o[k]+=n}else{if(n>0){o[k]-=n;market.enqueue(k,n,'manual');guideDone(2)}}refresh()};$('product').onchange=refresh;$('b1').onclick=()=>trade(true,1);$('b10').onclick=()=>trade(true,10);$('s1').onclick=()=>trade(false,1);$('sa').onclick=()=>trade(false,Infinity);const qty=el=>Math.max(1,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(el.value)||1)));$('bc').onclick=()=>trade(true,qty($('tradeQty')));$('sc').onclick=()=>trade(false,qty($('tradeQty')));
@@ -712,7 +722,7 @@ function tick(){if(paused)return;clock++;document.getElementById('solarClock').t
 function armCell(i,d,reach){let j=i;for(let n=0;n<reach;n++){j=near(j,d);if(j<0)return -1}return j}
 function inserterTick(active){for(const i of active){const arm=grid[i];if(!arm||!['inserter','longinserter'].includes(arm.type))continue;const reach=arm.type==='longinserter'?2:1;const sourceIndex=armCell(i,(arm.dir+2)%4,reach),targetIndex=armCell(i,arm.dir,reach);if(sourceIndex<0||targetIndex<0)continue;const si=anchor(sourceIndex),ti=anchor(targetIndex);if(si<0||ti<0||si===ti)continue;const source=grid[si],target=grid[ti];if(!source||!target||['inserter','longinserter'].includes(source.type)){arm.status='Aguardando origem e destino';continue}let key=null,kind=null;if(['belt','split','merge','tunnel'].includes(source.type)&&source.item){key=source.item;kind='item'}else if(source.type==='storage'){key=Object.keys(source.stock).find(k=>source.stock[k]>0);kind='stock'}else if(source.out){key=Object.keys(source.out).find(k=>source.out[k]>0);kind='out'}if(!key){arm.status='Aguardando item';continue}if(accept(targetIndex,key,arm.dir)){if(kind==='item')source.item=null;else source[kind][key]--;arm.item=key;arm.t=clock;arm.status='Operando';if(target.type==='belt')beltVisualMoves.delete(ti)}else arm.status='Saída bloqueada';}}
 function transportTick(active=activeMachineIndices()){beltVisualMoves=new Map();const occupied=new Set(),moves=[];active.forEach(i=>{const m=grid[i];if(!m)return;let k,s;if(['belt','split','merge','tunnel'].includes(m.type)){k=m.item;s='item';if(k)occupied.add(i)}else if(m.type==='storage'&&m.export){k=m.filter==='all'?Object.keys(m.stock).find(k=>m.stock[k]>0):m.stock[m.filter]>0?m.filter:null;s='stock'}else if(m.out){k=Object.keys(m.out).find(k=>m.out[k]>0);s='out'}if(k)moves.push([i,k,s])});moves.sort((a,b)=>{const ma=grid[a[0]],mb=grid[b[0]];const targetA=['mine','electricmine'].includes(ma?.type)?minePort(a[0],ma.dir):near(a[0],ma.dir),targetB=['mine','electricmine'].includes(mb?.type)?minePort(b[0],mb.dir):near(b[0],mb.dir);const ia=targetA>=0?anchor(targetA):-1,ib=targetB>=0?anchor(targetB):-1,ta=ia>=0?grid[ia]:null,tb=ib>=0?grid[ib]:null;if(targetA===targetB&&ta?.type==='merge'){const preferred=ta.turn? (ta.dir+(ta.flip?1:3))%4:ta.dir;return Number(mb.dir===preferred)-Number(ma.dir===preferred)}return 0});for(let [i,k,s] of moves){let m=grid[i];if(m.type==='tunnel'&&m.role==='in'){let t=grid[m.link];if(t?.role==='out'&&!occupied.has(m.link)&&!t.item){t.item=k;m.item=null}continue}let ports=['mine','electricmine'].includes(m.type)?minePorts(i,m.dir).map(j=>({i:j,j:0})):[{i:near(i,m.dir),j:0}];if(m.type==='split'){let order=[m.turn,1-m.turn].filter(j=>m.filters[j]==='all'||m.filters[j]===k);order.sort((a,b)=>Number(m.filters[b]===k)-Number(m.filters[a]===k));ports=order.map(j=>({i:near(j?side(i,m.dir,m.flip):i,m.dir),j}))}for(let port of ports)if(!occupied.has(anchor(port.i))&&accept(port.i,k,m.dir)){const destination=anchor(port.i);if(destination>=0&&grid[destination]?.type==='belt')beltVisualMoves.set(destination,{from:i,item:k});if(s==='item')m.item=null;else m[s][k]--;if(m.type==='split')m.turn=1-port.j;let target=grid[anchor(port.i)];if(target?.type==='merge')target.turn=target.turn?0:1;break}}}
-function dot(k,x,y,r=5){g.save();g.translate(x,y);g.scale(r/5,r/5);const c=I[k]?.[1]||'#fff';g.lineWidth=.65;g.lineJoin='round';function poly(p,col=c){g.fillStyle=col;g.strokeStyle='#182225';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke()}function rect(x,y,w,h,col=c){g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle='#182225';g.strokeRect(x,y,w,h)}function line(x,y,X,Y,col='#e0e4df',w=.8){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.lineWidth=.65}switch(k){case 'wood':rect(-6,-3,12,6);rect(3,-3,3,6,'#d5ad76');line(-5,-1,2,-1,'#67462e');break;case 'plank':rect(-6,-3,12,6);line(-5,-1,5,-1,'#795532');line(-5,1,5,1,'#795532');break;case 'crate':rect(-5,-5,10,10);line(-4,-4,4,4,'#795532',1.6);line(4,-4,-4,4,'#795532',1.6);break;case 'brick':rect(-6,-3,12,6);line(-5,-1,5,-1,'#e3a28a');break;case 'plate':case 'cuplate':case 'pig':case 'steel':poly([[-6,3],[-4,-4],[4,-4],[6,3],[4,5],[-4,5]]);line(-4,-3,4,-3,'#e5e5df');break;case 'sheet':case 'cusheet':case 'steelsheet':rect(-6,-4,12,8);line(-5,-3,5,-3,'#fff');break;case 'bar':rect(-7,-2,14,4);line(-6,-1,6,-1,'#fff');break;case 'wire':case 'steelwire':for(let a of [4.5,2.8,1.1]){g.strokeStyle=c;g.lineWidth=1.35;g.beginPath();g.arc(-.5,0,a,0,Math.PI*2);g.stroke()}line(4,0,6,4,c,1.4);break;case 'bolt':rect(-2,-1.7,8,3.4);poly([[-6,-2],[-4,-4],[-1,-3],[-1,3],[-4,4],[-6,2]]);for(let j=0;j<6;j+=2)line(j,-2,j-1,2,'#52636b');break;case 'gear':{let p=[];for(let j=0;j<32;j++){let a=j*Math.PI/16,d=j%4<2?6:4.4;p.push([Math.cos(a)*d,Math.sin(a)*d])}poly(p);g.fillStyle='#263033';g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();break}case 'limepowder':for(let j=0;j<7;j++)rect((j%3)*3-4,Math.floor(j/3)*3-4,2,2);break;
+function dot(k,x,y,r=5,gctx=g){const g=gctx;g.save();g.translate(x,y);g.scale(r/5,r/5);const c=I[k]?.[1]||'#fff';g.lineWidth=.65;g.lineJoin='round';function poly(p,col=c){g.fillStyle=col;g.strokeStyle='#182225';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke()}function rect(x,y,w,h,col=c){g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle='#182225';g.strokeRect(x,y,w,h)}function line(x,y,X,Y,col='#e0e4df',w=.8){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke();g.lineWidth=.65}switch(k){case 'wood':rect(-6,-3,12,6);rect(3,-3,3,6,'#d5ad76');line(-5,-1,2,-1,'#67462e');break;case 'plank':rect(-6,-3,12,6);line(-5,-1,5,-1,'#795532');line(-5,1,5,1,'#795532');break;case 'crate':rect(-5,-5,10,10);line(-4,-4,4,4,'#795532',1.6);line(4,-4,-4,4,'#795532',1.6);break;case 'brick':rect(-6,-3,12,6);line(-5,-1,5,-1,'#e3a28a');break;case 'plate':case 'cuplate':case 'pig':case 'steel':poly([[-6,3],[-4,-4],[4,-4],[6,3],[4,5],[-4,5]]);line(-4,-3,4,-3,'#e5e5df');break;case 'sheet':case 'cusheet':case 'steelsheet':rect(-6,-4,12,8);line(-5,-3,5,-3,'#fff');break;case 'bar':rect(-7,-2,14,4);line(-6,-1,6,-1,'#fff');break;case 'wire':case 'steelwire':for(let a of [4.5,2.8,1.1]){g.strokeStyle=c;g.lineWidth=1.35;g.beginPath();g.arc(-.5,0,a,0,Math.PI*2);g.stroke()}line(4,0,6,4,c,1.4);break;case 'bolt':rect(-2,-1.7,8,3.4);poly([[-6,-2],[-4,-4],[-1,-3],[-1,3],[-4,4],[-6,2]]);for(let j=0;j<6;j+=2)line(j,-2,j-1,2,'#52636b');break;case 'gear':{let p=[];for(let j=0;j<32;j++){let a=j*Math.PI/16,d=j%4<2?6:4.4;p.push([Math.cos(a)*d,Math.sin(a)*d])}poly(p);g.fillStyle='#263033';g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();break}case 'limepowder':for(let j=0;j<7;j++)rect((j%3)*3-4,Math.floor(j/3)*3-4,2,2);break;
 case 'quicklime':poly([[-5,4],[-4,-3],[0,-5],[5,-2],[5,4]]);line(-3,1,3,1,'#fff');break;
 case 'beam':rect(-6,-5,12,2);rect(-1,-3,2,6);rect(-6,3,12,2);break;
 case 'nail':line(-4,-4,4,4,c,2);line(-6,-2,-2,-6,c,2);break;
@@ -894,7 +904,22 @@ $('menuPause').onclick=()=>menuGo(()=>$('pause').click());
 $('menuSave').onclick=()=>menuGo(()=>openLegacy('save'));
 $('menuRegions').onclick=()=>menuGo(()=>openLegacy('regions'));
 $('menuCraft').onclick=()=>menuGo(()=>openLegacy('craft'));
+let shopFilter='all';const shopCards=new Map();
+function shopNorm(v){return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function renderShop(){
+ const q=shopNorm($('shopSearch').value),grid=$('shopGrid'),keys=[...new Set([...Object.keys(I),...Object.keys(C)])];
+ const score=k=>{const n=shopNorm(label(k));return !q?0:n===q?0:n.startsWith(q)?1:n.includes(q)?2:3};
+ const list=keys.filter(k=>shopFilter==='all'||(shopFilter==='items'?!!I[k]:!!C[k])).sort((a,b)=>score(a)-score(b)||label(a).localeCompare(label(b),'pt-BR'));
+ for(const k of list){let card=shopCards.get(k);if(!card){const b=document.createElement('button');b.type='button';if(C[k])b.innerHTML=toolIcon(k);else{const c=document.createElement('canvas');c.width=c.height=64;dot(k,32,32,20,c.getContext('2d'));const im=document.createElement('img');im.src=c.toDataURL();im.alt='';b.append(im)}const name=document.createElement('span'),info=document.createElement('small');name.textContent=label(k);b.append(name,info);b.onclick=()=>{$('product').value=k;refresh();refreshShop()};card={b,info};shopCards.set(k,card)}grid.append(card.b)}
+ for(const [k,c] of shopCards)c.b.hidden=!list.includes(k);
+ grid.scrollTop=0;refreshShop();
+}
+function refreshShop(){const selected=$('product').value;setText($('shopSelected'),label(selected));for(const [k,c] of shopCards){setActive(c.b,k===selected);setText(c.info,'$'+buyprice(k)+' · ×'+(C[k]?kit[k]:inv[k]))}}
+$('sideShop').onclick=()=>openLegacy('shop');
+$('shopSearch').oninput=renderShop;
+$('shopTabs').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;shopFilter=b.dataset.filter;for(const x of $('shopTabs').children)setActive(x,x===b);renderShop()};
 function openLegacy(id){
+  if(id==='shop')renderShop();
   document.querySelectorAll('#legacyDialog .legacyPanel').forEach(p=>{p.hidden=p.dataset.panel!==id});
   if(!$('legacyDialog').open)$('legacyDialog').showModal();
 }
