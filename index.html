@@ -129,7 +129,7 @@ dialog::backdrop{background:#000a}
 #indicatorGrid>div{background:#29383c;padding:10px;border-radius:7px;min-height:70px}
 #indicatorGrid strong{display:block;font-size:clamp(14px,3.8vw,18px);color:#edc482;font-variant-numeric:tabular-nums}
 #indicatorProblems{max-height:100px;overflow:auto}
-#salesByProduct table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#salesByProduct th,#salesByProduct td{padding:7px 5px;text-align:right;border-bottom:1px solid #415155;white-space:nowrap}#salesByProduct th:first-child,#salesByProduct td:first-child{text-align:left}#salesByProduct th{color:#c3d3d3}
+#productRates table,#salesByProduct table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#productRates th,#productRates td,#salesByProduct th,#salesByProduct td{padding:7px 5px;text-align:right;border-bottom:1px solid #415155;white-space:nowrap}#salesByProduct th:first-child,#salesByProduct td:first-child{text-align:left}#salesByProduct th{color:#c3d3d3}
 .efficiencyRow{margin:8px 0;padding:6px 8px;background:#29383c;border-radius:6px}
 .efficiencyTrack{height:6px;background:#182225;border-radius:4px;overflow:hidden;margin:4px 0}
 .efficiencyFill{height:100%;background:#64c7a3;border-radius:4px}
@@ -178,7 +178,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.23.0-r3</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.23.0-r4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <div id="mapWrap">
@@ -266,6 +266,8 @@ dialog::backdrop{background:#000a}
   <h4 style="margin:12px 0 6px">Vendas por produto</h4>
   <small>Vendas liquidadas desde a ativação do registro. Inclui vendas manuais e expedição.</small>
   <div id="salesByProduct" style="overflow-x:auto;margin-top:7px"></div>
+<h4>Desempenho por produto</h4><small>Últimos 60 segundos de simulação · coleta contínua nesta sessão</small>
+<select id="productIndicatorSelect" style="width:100%;margin:6px 0"></select><div id="productMarketInfo"></div><canvas id="productPriceChart" width="320" height="100" style="width:100%;height:100px"></canvas><div id="productRates" style="overflow-x:auto"></div>
   <h4 style="margin:12px 0 6px">Eficiência das máquinas</h4>
   <small>Tempo em operação nos últimos 60 s. Não equivale à capacidade produtiva.</small>
   <div id="machineEfficiencyPanel"></div>
@@ -869,16 +871,31 @@ const coalUseNotice=new WeakMap();
 
 init();try{pruneBackups();let s=localStorage.getItem('fabrik0103');originalSave=s;if(s!==null){let saved=JSON.parse(s);load(saved);if(saved.version===11)lastSavedSignature=saveSignature(s)}}catch(e){blockSave();msg('Save local não carregado; use importação.',true)}let lastFrame=performance.now(),tickAccum=0;function simulationFrame(now){const elapsed=Math.max(0,now-lastFrame);lastFrame=now;if(paused)tickAccum=0;else{tickAccum=Math.min(2000,tickAccum+elapsed);while(tickAccum>=400){tickAccum-=400;try{tick()}catch(e){paused=true;tickAccum=0;msg('Simulação pausada após erro: '+e.message+'. Exporte o save antes de continuar.',true);console.error('FABRIK simulation error',e);break}}}requestAnimationFrame(simulationFrame)}requestAnimationFrame(simulationFrame);let lastVisualFrame=performance.now();function visualFrame(now){const dt=Math.min(100,Math.max(0,now-lastVisualFrame));lastVisualFrame=now;if(!paused){phase=Math.min(1,tickAccum/400);if(visibleAnimation())draw();if(activeMachineIndices().some(i=>['inserter','longinserter'].includes(grid[i]?.type)&&clock===grid[i].t))draw();if(visibleMiner()){minerVisualTime+=dt;draw()}}if(canvasDirty){canvasDirty=false;renderCanvas()}requestAnimationFrame(visualFrame)}requestAnimationFrame(visualFrame);setInterval(autosave,5000);window.addEventListener('pagehide',()=>autosave());document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()});
 
+function sampleProductHistory(){
+ if(!indicatorHistory.length||indicatorHistory.at(-1).clock!==clock){const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice]}indicatorHistory.push({clock,produced:Object.values(produced).reduce((a,b)=>a+b,0),sold,coalGross:produced.coal||0,coalSelf:selfUse.coal||0,products})}
+ while(indicatorHistory.length>1&&clock-indicatorHistory[0].clock>750)indicatorHistory.shift();
+}
+function productRates(first,last,k){const a=first.products[k],b=last.products[k],dt=last.clock-first.clock;return dt>0?b.slice(0,3).map((v,i)=>(v-a[i])*150/dt):null}
+function renderProductIndicators(){
+ const last=indicatorHistory.at(-1),first=indicatorHistory.find(h=>clock-h.clock<=150)||last;
+ const select=$('productIndicatorSelect');if(!select.options.length)for(const k of Object.keys(I).sort((a,b)=>I[a][0].localeCompare(I[b][0]))){const o=document.createElement('option');o.value=k;o.textContent=I[k][0];select.append(o)}
+ const table=document.createElement('table'),head=document.createElement('tr');for(const t of ['Produto','Prod./min','Venda/min','Receita/min']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);
+ const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});const rows=Object.keys(I).map(k=>({k,r:productRates(first,last,k)})).filter(x=>x.r?.some(v=>v>0)||x.k===select.value).sort((a,b)=>(b.r?.[2]||0)-(a.r?.[2]||0));
+ for(const {k,r} of rows){const tr=document.createElement('tr');for(const v of [I[k][0],r?fmt(r[0]):'—',r?fmt(r[1]):'—',r?'$'+fmt(r[2]):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td)}table.append(tr)}$('productRates').replaceChildren(table);
+ const k=select.value,q=market.quote(k).unitPrice;$('productMarketInfo').textContent='Preço atual $'+q+' · '+marketStatus(k)+' · Janela '+Math.round((last.clock-first.clock)*.4)+' s';
+ const cv=$('productPriceChart'),g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);const points=indicatorHistory.filter((p,i)=>i%5===0||p===last);const values=points.map(p=>p.products[k][3]);const lo=Math.min(...values),hi=Math.max(...values);g.strokeStyle='#79c9bc';g.lineWidth=2;g.beginPath();points.forEach((p,i)=>{const x=8+(w-16)*(p.clock-points[0].clock)/Math.max(1,last.clock-points[0].clock),y=h-18-(h-30)*(values[i]-lo)/Math.max(1,hi-lo);if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});g.stroke();g.fillStyle='#c9d6d6';g.font='12px sans-serif';g.fillText('Mín $'+lo+' · Máx $'+hi+' · até 5 min',8,12);
+}
 function updateIndicators(){
+sampleProductHistory();
 if(!$('indicators').open)return;
+renderProductIndicators();
 const rows=Object.entries(salesByProduct).filter(([k,v])=>I[k]&&v.quantity>0).sort((a,b)=>b[1].revenue-a[1].revenue);const table=document.createElement('table');const head=document.createElement('tr');for(const t of ['Produto','Qtd.','Manual','Expedição','Receita']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);for(const [k,v] of rows){const tr=document.createElement('tr');for(const val of [I[k][0],v.quantity,v.manual,v.auto,'R$ '+v.revenue.toLocaleString('pt-BR')]){const td=document.createElement('td');td.textContent=val;tr.append(td)}table.append(tr)}$('salesByProduct').replaceChildren(rows.length?table:document.createTextNode('Nenhuma venda registrada desde a atualização.'));
 
 const active=activeMachineIndices(),counts={working:0,waiting:0,inputs:0,fuel:0,empty:0},problems=[];
 for(const i of active){const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))continue;const status=m.status||'';if(status==='Operando')counts.working++;else if(status==='Saída bloqueada'){counts.waiting++}else if(status==='Sem matéria-prima'){counts.inputs++;problems.push((N[m.type]||m.type)+' — falta matéria-prima')}else if(status==='Sem combustível'){counts.fuel++;problems.push((N[m.type]||m.type)+' — falta combustível')}else if(status==='Jazida esgotada'){counts.empty++;problems.push((N[m.type]||m.type)+' — jazida esgotada')}}
 const producedTotal=Object.values(produced).reduce((a,b)=>a+b,0);
-if(!indicatorHistory.length||indicatorHistory[indicatorHistory.length-1].clock!==clock)indicatorHistory.push({clock,produced:producedTotal,sold,coalGross:produced.coal||0,coalSelf:selfUse.coal||0});
-while(indicatorHistory.length>1&&clock-indicatorHistory[0].clock>150)indicatorHistory.shift();
-const first=indicatorHistory[0],last=indicatorHistory[indicatorHistory.length-1],seconds=(last.clock-first.clock)*.4,rate=n=>seconds>0?(n*60/seconds).toFixed(1):'—';
+
+const first=indicatorHistory.find(h=>clock-h.clock<=150)||indicatorHistory.at(-1),last=indicatorHistory.at(-1),seconds=(last.clock-first.clock)*.4,rate=n=>seconds>0?(n*60/seconds).toFixed(1):'—';
 const total=Object.values(counts).reduce((a,b)=>a+b,0);
 const efficiencyRows=active.map(i=>({i,m:grid[i]})).filter(({m})=>m&&(extract(m)||recipes[m.type])).map(({i,m})=>({i,m,stats:machineEfficiencyStats(m)})).filter(({stats})=>stats.ticks>0);
 const averageEfficiency=efficiencyRows.length?Math.round(efficiencyRows.reduce((sum,row)=>sum+row.stats.running,0)*100/efficiencyRows.reduce((sum,row)=>sum+row.stats.ticks,0)):null;
@@ -892,7 +909,7 @@ const cards=[['Saldo','$'+cash],['Vendas acumuladas','$'+sold],['Vendas automát
 $('indicatorGrid').replaceChildren(...cards.map(([title,value])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('strong');sm.textContent=title;b.textContent=value;d.append(sm,b);return d}));
 $('indicatorProblems').replaceChildren(...(problems.length?problems.slice(0,12):['Nenhum problema de abastecimento ou jazida identificado.']).map(t=>{const p=document.createElement('p');p.textContent=t;p.style.margin='4px 0';return p}));
 }
-$('indicatorsOpen').onclick=()=>{$('indicators').showModal();indicatorHistory=[];updateIndicators()};
+$('indicatorsOpen').onclick=()=>{$('indicators').showModal();updateIndicators()};
 $('indicatorClose').onclick=()=>$('indicators').close();
 setInterval(updateIndicators,400);
 
