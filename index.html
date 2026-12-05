@@ -168,7 +168,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.22.0-r8</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.22.0-r9</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <div id="mapWrap">
@@ -351,7 +351,7 @@ const isElectricConsumer=m=>machineDef(m?.type)?.energy.mode==='electric';
 const powered=m=>machineDef(m?.type)?.energy.mode==='fuel';
 let regions=[],group=[],preview=-1,boxStart=-1,boxEnd=-1,indicatorHistory=[];
 const region=i=>W===128&&i>=0?regions[Math.floor(i/W/32)*4+Math.floor(i%W/32)]:null, unlocked=i=>i>=0&&(!region(i)||region(i).owned);
-const T={area:'Selecionar área',groupmove:'Mover grupo',groupcopy:'Copiar grupo',region:'Comprar região',hand:'Coletar',inspect:'Inspecionar',move:'Mover',...N,remove:'Remover'};
+const T={area:'Selecionar área',groupmove:'Mover grupo',groupcopy:'Copiar grupo',hand:'Coletar',inspect:'Inspecionar',move:'Mover',...N,remove:'Remover'};
 let beltVisualMoves=new Map();let canvasDirty=true;const W=128,H=128; let water=Array(W*H).fill(0); const waterAt=i=>water[i]||0;
 function generateHydrology(existing=false){
  const next=Array(W*H).fill(0),blocked=i=>i<0||i>=W*H||!!grid[i]||land[i]!==null;
