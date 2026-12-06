@@ -183,6 +183,34 @@ dialog::backdrop{background:#000a}
 #achievementToast{top:108px!important;max-width:90%}
 #gameDock button{min-width:0;flex:1}
 #inspect .bar{display:flex!important}
+
+/* FABRIK mobile industrial UI — visual layer only */
+:root{--ui-metal:#182429;--ui-edge:#52646b;--ui-accent:#e2ae61;--ui-text:#e8eee9}
+#header{background:linear-gradient(180deg,#26363b 0%,#172328 100%);border-bottom:1px solid #52646b;box-shadow:0 2px 12px #0008}
+#header h2{font-weight:800;letter-spacing:.14em;text-shadow:0 1px 1px #000}
+#gameDock{background:linear-gradient(180deg,#2a3b40,#142126);border-top:2px solid #64747a;box-shadow:0 -4px 18px #0008}
+#gameDock button{background:linear-gradient(160deg,#35494e,#24353b);border:1px solid #64767a;box-shadow:inset 0 1px #ffffff1b,0 2px 4px #0005;font-weight:700}
+#gameDock button.active{background:linear-gradient(160deg,#795d34,#493a28);border-color:#e2ae61;box-shadow:inset 0 0 0 1px #e2ae6155}
+#catalog,#gameMenu,#indicators{background:linear-gradient(145deg,#26363c,#172429);border:1px solid #6a797b;box-shadow:0 16px 45px #000b}
+#catalogTabs button,.menuActions button{background:linear-gradient(155deg,#35484d,#23343a);border-color:#64767a;font-weight:650}
+#catalogGrid button{background:linear-gradient(150deg,#35474a,#202f34);border:1px solid #5d7074;border-radius:9px;box-shadow:inset 0 1px #ffffff17,0 2px 5px #0005}
+#catalogGrid button:active{transform:translateY(1px)}
+#inspect{background:linear-gradient(145deg,#293b40f7,#17272cf7);border-color:#758386;box-shadow:0 6px 20px #000a}
+#mapWrap{border-color:#67786f;box-shadow:inset 0 0 0 1px #0008}
+@media(max-width:600px){
+ #header{min-height:42px;padding:7px 10px}
+ #mapWrap{margin:0 3px;border-radius:5px}
+ #gameDock{gap:4px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0))}
+ #gameDock button{min-height:56px;padding:7px 2px;border-radius:8px}
+ #gameDock button small{font-size:10px}
+ #catalog{width:calc(100vw - 12px);max-height:86dvh;padding:12px}
+ #catalogGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #catalogGrid button{min-height:92px;font-size:12px}
+ #catalogGrid svg{width:32px;height:32px}
+ #inspect{left:6px;right:6px;width:auto;max-height:min(29dvh,190px);bottom:6px}
+ #contextBar{right:6px;bottom:6px;max-width:50vw}
+ dialog{max-width:calc(100vw - 12px)}
+}
 </style>
 </head>
 <body>
