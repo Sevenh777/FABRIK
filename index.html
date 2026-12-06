@@ -919,8 +919,25 @@ if(cols>42){
   }
   for(let yy=0;yy<Math.min(rows,H-vy);yy++)for(let xx=0;xx<Math.min(cols,W-vx);xx++){
     const i=(yy+vy)*W+xx+vx;const m=grid[i];if(!m)continue;
-    g.fillStyle=m.status==='Operando'?'#70d49a':m.status==='Saída bloqueada'?'#e5ac59':m.status&&m.status.startsWith('Sem ')?'#e76d6d':'#a8b6b7';
-    g.fillRect(xx*s,yy*s,Math.max(1,s),Math.max(1,s));
+    const px=xx*s,py=yy*s,sz=Math.max(1,s);
+    const t=m.type||'';
+    // Miniaturas top-down por função, sem sprites ou efeitos caros.
+    const belt=t==='belt'||t==='tunnel'||t==='splitter'||t==='merger'||t==='combiner';
+    const mine=t.includes('mine')||t.includes('extract')||t==='well';
+    const furnace=t.includes('furnace')||t.includes('smelt')||t==='kiln';
+    const storage=t.includes('storage')||t.includes('depot')||t==='tank'||t==='warehouse';
+    const power=t.includes('generator')||t.includes('battery')||t.includes('pole');
+    g.fillStyle=belt?'#b9a46e':mine?'#d2b77e':furnace?'#c7805c':storage?'#83b9c9':power?'#e0d06b':'#a5b6bb';
+    if(belt){g.fillRect(px+sz*.08,py+sz*.35,sz*.84,Math.max(1,sz*.3));}
+    else if(mine){g.fillRect(px+sz*.1,py+sz*.1,sz*.8,sz*.8);g.fillStyle='#344b50';g.fillRect(px+sz*.32,py+sz*.32,sz*.36,sz*.36);}
+    else if(furnace){g.fillRect(px+sz*.08,py+sz*.08,sz*.84,sz*.84);g.fillStyle='#eec18b';g.fillRect(px+sz*.3,py+sz*.3,sz*.4,sz*.4);}
+    else if(storage){g.fillRect(px+sz*.1,py+sz*.1,sz*.8,sz*.8);g.fillStyle='#304950';g.fillRect(px+sz*.25,py+sz*.25,sz*.5,sz*.12);}
+    else if(power){g.fillRect(px+sz*.18,py+sz*.18,sz*.64,sz*.64);g.fillStyle='#4c553b';g.fillRect(px+sz*.42,py+sz*.05,sz*.16,sz*.9);}
+    else {g.fillRect(px+sz*.13,py+sz*.13,sz*.74,sz*.74);}
+    if(sz>=5&&m.status&&m.status!=='Operando'){
+      g.fillStyle=m.status==='Saída bloqueada'?'#f2ae50':m.status.startsWith('Sem ')||m.status==='Jazida esgotada'?'#ff6262':'#9ca8ad';
+      g.fillRect(px+sz*.67,py+sz*.05,Math.max(2,sz*.25),Math.max(2,sz*.25));
+    }
   }
   return;
 }
