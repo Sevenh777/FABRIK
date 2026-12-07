@@ -217,11 +217,11 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.26.4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.26.5</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
-    <canvas id="map" width="720" height="480"></canvas>
+    <canvas id="map" width="720" height="480"></canvas><div id="fabrikDecision" hidden style="position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:90;background:#24383d;border:1px solid #89a3a0;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 16px)"><span id="fabrikDecisionText" style="min-width:0;overflow-wrap:anywhere"></span><button id="fabrikDecisionYes" style="background:#257a48;flex:none;min-width:40px" aria-label="Confirmar">✓</button><button id="fabrikDecisionNo" style="background:#843f3f;flex:none;min-width:40px" aria-label="Cancelar">✕</button></div><style>#fabrikDecision[hidden]{display:none!important}</style>
     <button id="sideShop" type="button" aria-label="Abrir loja" title="Loja"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 3h3l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg></button><div id="msg"></div>
     <div id="inspect" class="panel"></div>
     <div id="contextBar" hidden>
@@ -1230,5 +1230,5 @@ const menu=by('gameMenu');if(menu){const b=document.createElement('button');b.te
 setInterval(render,900);render();
 })();
 </script>
-<div id="fabrikDecision" hidden style="position:fixed;left:50%;bottom:75px;transform:translateX(-50%);z-index:90;background:#24383d;border:1px solid #89a3a0;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;max-width:95vw"><span id="fabrikDecisionText"></span><button id="fabrikDecisionYes" style="background:#257a48">✓</button><button id="fabrikDecisionNo" style="background:#843f3f">✕</button></div><style>#fabrikDecision[hidden]{display:none!important}</style><script>document.getElementById('fabrikDecisionYes').onclick=commitDecision;document.getElementById('fabrikDecisionNo').onclick=clearDecision;</script></body>
+<script>document.getElementById('fabrikDecisionYes').onclick=commitDecision;document.getElementById('fabrikDecisionNo').onclick=clearDecision;</script></body>
 </html>
