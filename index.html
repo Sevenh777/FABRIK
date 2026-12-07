@@ -175,7 +175,8 @@ dialog::backdrop{background:#000a}
 #shopSelected{font-weight:700;color:#edc482;margin-top:10px}
 #app{grid-template-rows:auto auto minmax(0,1fr) auto}
 #tutorialStrip{display:flex;align-items:center;gap:5px;padding:4px 6px;background:#192629}
-#tutorialStrip:has(#achievementGoal[hidden]){display:none}
+#tutorialStrip:has(#achievementGoal[hidden]) #tutorialLocate{display:none}
+#fabToggle{flex:none;padding:6px 8px;font-size:11px}
 #tutorialStrip #achievementGoal{position:static!important;max-width:none!important;flex:1;min-width:0;white-space:normal;line-height:1.35}
 #tutorialLocate{font-size:11px;flex:none}
 #contextBar{top:6px!important;bottom:auto!important;right:60px;max-width:calc(100% - 70px)}
@@ -216,10 +217,10 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.26.3</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.26.4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
-  <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
+  <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
     <canvas id="map" width="720" height="480"></canvas>
     <button id="sideShop" type="button" aria-label="Abrir loja" title="Loja"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 3h3l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg></button><div id="msg"></div>
     <div id="inspect" class="panel"></div>
@@ -1191,12 +1192,12 @@ dockSync();
 </script>
 <script>document.title='FABRIK '+document.getElementById('buildVersion').textContent.trim();</script>
 <style>
-#fabHelp{position:absolute;left:8px;bottom:8px;z-index:7;width:min(315px,calc(100% - 16px));background:#21343aef;border:1px solid #78908d;border-radius:10px;padding:10px;box-shadow:0 3px 12px #0008;font-size:12px}
+#fabHelp{margin:auto;width:min(315px,calc(100% - 16px));background:#21343aef;border:1px solid #78908d;border-radius:10px;padding:10px;box-shadow:0 3px 12px #0008;font-size:12px}
 #fabHelp b{color:#edc482}#fabHelp p{margin:6px 0}#fabHelp small{display:block;line-height:1.45}#fabHelp button{padding:5px 8px}
-#fabHelp.min{width:auto}#fabHelp.min .fabDetail{display:none}
+#fabHelp::backdrop{background:#0008}
 #fabEncyclopedia{width:min(560px,95vw);max-height:85vh;overflow:auto;margin:auto}#fabEncyclopedia .fabEntry{padding:8px;border-bottom:1px solid #465b5e}#fabEncyclopedia button{margin:2px;padding:5px 8px}#fabEncyclopedia input{width:100%}
 </style>
-<div id="fabHelp" class="min"><div style="display:flex;justify-content:space-between;gap:8px"><b>📘 Primeiros passos</b><button id="fabToggle">Abrir</button></div><div class="fabDetail"><p id="fabTask"></p><small id="fabHint"></small><div style="display:flex;gap:6px;margin-top:8px"><button id="fabSkip">Pular etapa</button><button id="fabGuide">Guia industrial</button></div></div></div>
+<dialog id="fabHelp"><div style="display:flex;justify-content:space-between;gap:8px"><b>📘 Primeiros passos</b><button id="fabHelpClose" type="button" aria-label="Fechar">✕</button></div><div class="fabDetail"><p id="fabTask"></p><small id="fabHint"></small><div style="display:flex;gap:6px;margin-top:8px"><button id="fabSkip">Pular etapa</button><button id="fabGuide">Guia industrial</button></div></div></dialog>
 <dialog id="fabEncyclopedia"><div style="display:flex;justify-content:space-between;align-items:center"><b>📖 Guia industrial</b><button id="fabClose">✕</button></div><input id="fabSearch" placeholder="Pesquisar item ou máquina..." aria-label="Pesquisar item ou máquina"><div id="fabResults"></div></dialog>
 <script>
 (function(){
@@ -1217,11 +1218,12 @@ let step=0,baseline=0;try{step=Math.max(0,Math.min(tasks.length,Number(localStor
 function render(){if(step>=tasks.length){by('fabTask').textContent='Tutorial concluído! Sua indústria pode continuar crescendo.';by('fabHint').textContent='Consulte o Guia industrial para descobrir novas receitas.';return}const t=tasks[step];let n=0;try{n=t[2]()}catch(e){}by('fabTask').textContent=(step+1)+'/'+tasks.length+' · '+t[0]+' ('+Math.min(n,t[3])+'/'+t[3]+')';by('fabHint').textContent=t[1];if(n>=t[3])advance()}
 function advance(){step++;try{localStorage.setItem('fabrikLearningStep',step)}catch(e){}render()}
 by('fabSkip').onclick=advance;
-by('fabToggle').onclick=()=>{const p=by('fabHelp');p.classList.toggle('min');by('fabToggle').textContent=p.classList.contains('min')?'Abrir':'Minimizar'};
+by('fabToggle').onclick=()=>by('fabHelp').showModal();
+by('fabHelpClose').onclick=()=>by('fabHelp').close();
 function label(k){return I[k]?.[0]||N[k]||k}
 function openGuide(term=''){by('fabEncyclopedia').showModal();by('fabSearch').value=term;search()}
 function search(){const q=by('fabSearch').value.toLocaleLowerCase('pt-BR');const root=by('fabResults');root.replaceChildren();let keys=[...Object.keys(I),...Object.keys(N)].filter(k=>label(k).toLocaleLowerCase('pt-BR').includes(q)).slice(0,80);for(const k of keys){const div=document.createElement('div');div.className='fabEntry';const title=document.createElement('b');title.textContent=label(k);div.append(title);if(R[k]){const p=document.createElement('p');p.textContent='Produção: '+R[k][1]+' unidade(s) · Máquina: '+Object.keys(recipes).filter(t=>recipes[t].includes(k)).map(label).join(', ');div.append(p);for(const [ingredient,amount] of Object.entries(R[k][0])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else if(C[k]){const p=document.createElement('p');p.textContent='Construção:';div.append(p);for(const [ingredient,amount] of Object.entries(C[k])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else{const p=document.createElement('p');p.textContent='Recurso de coleta ou material sem receita de fabricação cadastrada.';div.append(p)}root.append(div)}if(!keys.length)root.textContent='Nenhum item encontrado.'}
-by('fabGuide').onclick=()=>openGuide();
+by('fabGuide').onclick=()=>{by('fabHelp').close();openGuide()};
 by('fabClose').onclick=()=>by('fabEncyclopedia').close();
 by('fabSearch').oninput=search;
 const menu=by('gameMenu');if(menu){const b=document.createElement('button');b.textContent='📖 Guia industrial';b.onclick=()=>{menu.close();openGuide()};menu.querySelector('.menuActions')?.append(b)}
