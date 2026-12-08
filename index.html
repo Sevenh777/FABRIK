@@ -220,7 +220,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.29.0</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.29.1</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -274,14 +274,7 @@ dialog::backdrop{background:#000a}
   </div>
   <div class="legacyPanel" data-panel="shop" hidden>
     <b>Loja</b>
-    <select id="product" hidden style="display:none"></select><input id="shopSearch" type="search" placeholder="Pesquisar materiais ou máquinas..." aria-label="Pesquisar na loja" autocomplete="off"><div id="shopTabs" class="bar"><button data-filter="all" class="active">Todos</button><button data-filter="items">Materiais</button><button data-filter="machines">Máquinas</button></div><div id="shopGrid"></div><div id="shopSelected"></div>
-    <div id="prices"></div>
-    <div class="bar">
-      <input id="tradeQty" type="number" min="1" step="1" value="100" aria-label="Quantidade" style="width:85px">
-      <button id="bc">Comprar qtd.</button><button id="sc">Vender qtd.</button>
-      <button id="b1">Comprar 1</button><button id="b10">Comprar 10</button>
-      <button id="s1">Vender 1</button><button id="sa">Vender tudo</button>
-    </div>
+    <select id="product" hidden style="display:none"></select><input id="shopSearch" type="search" placeholder="Pesquisar materiais ou máquinas..." aria-label="Pesquisar na loja" autocomplete="off"><div id="shopTabs" class="bar"><button data-filter="all" class="active">Todos</button><button data-filter="items">Materiais</button><button data-filter="machines">Máquinas</button></div><div id="shopGrid"></div><section id="shopTrade" hidden><div class="shopTradeHead"><b id="shopSelected"></b><button id="shopTradeClose">✕</button></div><div id="prices" hidden></div><small id="shopStock"></small><div class="shopQuote"><div><small>Compra / un</small><b id="shopBuyPrice"></b></div><div><small>Venda / un</small><b id="shopSellPrice"></b></div></div><div class="bar"><button id="shopMinus">−</button><input id="tradeQty" type="number" min="1" step="1" value="1" aria-label="Quantidade"><button id="shopPlus">+</button><button id="shopMax">Máx.</button></div><div class="shopTradeActions"><button id="bc">Comprar</button><button id="sc">Vender</button></div><div hidden><button id="b1"></button><button id="b10"></button><button id="s1"></button><button id="sa"></button></div></section>
   </div>
   <div class="legacyPanel" data-panel="save" hidden>
     <b>Salvar / carregar</b>
@@ -1122,16 +1115,16 @@ function renderShop(){
  const q=shopNorm($('shopSearch').value),grid=$('shopGrid'),keys=[...new Set([...Object.keys(I),...Object.keys(C).filter(k=>!isShip(k))])];
  const score=k=>{const n=shopNorm(label(k));return !q?0:n===q?0:n.startsWith(q)?1:n.includes(q)?2:3};
  const list=keys.filter(k=>shopFilter==='all'||(shopFilter==='items'?!!I[k]:!!C[k])).sort((a,b)=>score(a)-score(b)||label(a).localeCompare(label(b),'pt-BR'));
- for(const k of list){let card=shopCards.get(k);if(!card){const b=document.createElement('button');b.type='button';if(C[k])b.innerHTML=toolIcon(k);else{const c=document.createElement('canvas');c.width=c.height=64;dot(k,32,32,20,c.getContext('2d'));const im=document.createElement('img');im.src=c.toDataURL();im.alt='';b.append(im)}const name=document.createElement('span'),info=document.createElement('small');name.textContent=label(k);b.append(name,info);b.onclick=()=>{$('product').value=k;refresh();refreshShop()};card={b,info};shopCards.set(k,card)}grid.append(card.b)}
+ for(const k of list){let card=shopCards.get(k);if(!card){const b=document.createElement('button');b.type='button';if(C[k])b.innerHTML=toolIcon(k);else{const c=document.createElement('canvas');c.width=c.height=64;dot(k,32,32,20,c.getContext('2d'));const im=document.createElement('img');im.src=c.toDataURL();im.alt='';b.append(im)}const name=document.createElement('span'),info=document.createElement('small');name.textContent=label(k);b.append(name,info);b.onclick=()=>{$('product').value=k;$('shopTrade').hidden=false;$('tradeQty').value=1;refresh();refreshShop()};card={b,info};shopCards.set(k,card)}grid.append(card.b)}
  for(const [k,c] of shopCards)c.b.hidden=!list.includes(k);
  grid.scrollTop=0;refreshShop();
 }
-function refreshShop(){const selected=$('product').value;setText($('shopSelected'),label(selected));for(const [k,c] of shopCards){setActive(c.b,k===selected);setText(c.info,'$'+buyprice(k)+' · ×'+(C[k]?kit[k]:inv[k]))}}
-$('sideShop').onclick=()=>openLegacy('shop');
+function refreshShop(){const selected=$('product').value;if(!$('shopTrade').hidden){const stock=(C[selected]?kit[selected]:inv[selected])||0,n=Math.max(1,Math.floor(Number($('tradeQty').value)||1)),bp=buyprice(selected),sp=price(selected);setText($('shopStock'),'Estoque: '+stock+' un');setText($('shopBuyPrice'),'$'+bp);setText($('shopSellPrice'),'$'+sp);setText($('bc'),'Comprar · $'+n*bp);setText($('sc'),'Vender · $'+n*sp);$('bc').disabled=n*bp>cash;$('sc').disabled=n>stock;}setText($('shopSelected'),label(selected));for(const [k,c] of shopCards){setActive(c.b,!$('shopTrade').hidden&&k===selected);setText(c.info,'$'+buyprice(k)+' · ×'+(C[k]?kit[k]:inv[k]))}}
+$('shopTradeClose').onclick=()=>{$('shopTrade').hidden=true;refreshShop()};$('tradeQty').oninput=refreshShop;$('shopMinus').onclick=()=>{$('tradeQty').value=Math.max(1,qty($('tradeQty'))-1);refreshShop()};$('shopPlus').onclick=()=>{$('tradeQty').value=Math.min(Number.MAX_SAFE_INTEGER,qty($('tradeQty'))+1);refreshShop()};$('shopMax').onclick=()=>{const k=$('product').value;$('tradeQty').value=Math.max(1,(C[k]?kit[k]:inv[k])||0);refreshShop()};$('sideShop').onclick=()=>openLegacy('shop');
 $('shopSearch').oninput=renderShop;
 $('shopTabs').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;shopFilter=b.dataset.filter;for(const x of $('shopTabs').children)setActive(x,x===b);renderShop()};
 function openLegacy(id){
-  if(id==='shop')renderShop();
+  if(id==='shop'){$('shopTrade').hidden=true;renderShop();}
   document.querySelectorAll('#legacyDialog .legacyPanel').forEach(p=>{p.hidden=p.dataset.panel!==id});
   if(!$('legacyDialog').open)$('legacyDialog').showModal();
 }
@@ -1260,5 +1253,5 @@ search.oninput=render;dlg.querySelector('[data-close]').onclick=()=>dlg.close();
 })();
 </script><style>
 dialog:not(#visualSelector){box-sizing:border-box;background:#1c2b30;border:1px solid #506763;border-radius:14px;color:#e3ece8;padding:14px;box-shadow:0 12px 40px #0009;max-width:96vw}dialog::backdrop{background:#091216b8}dialog .menuHeading{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #405653;color:#e2bf7b;font-size:15px}dialog button,#inspect button,#inspect select{border-radius:8px;border:1px solid #506763;background:#2b3e42;color:#e3ece8;min-height:36px}dialog input,dialog select{border-radius:8px;border:1px solid #506763;background:#152328;color:#e3ece8;padding:8px;box-sizing:border-box}dialog progress{width:100%;height:8px;accent-color:#d6b477}dialog p{line-height:1.45}#achievementList{display:grid;grid-template-columns:1fr;gap:8px}.achievementCard{padding:12px!important;border-radius:9px!important;background:#233439!important;border:1px solid #435953!important}.achievementCard.earned{border-left:3px solid #85d69b!important}.achievementCard.earned b{color:#85d69b}.achievementCard.locked b{color:#d6b477}.achievementCard p{font-size:12px;color:#afc0bd;margin:6px 0 0}.achievementProgress{margin-bottom:6px}#achievementCount{font-weight:700;color:#d6b477}#fabHelp{width:min(420px,94vw);font-size:14px;padding:14px}#fabHelp .fabDetail{background:#15252a;border:1px solid #425953;border-radius:10px;padding:12px;margin-top:12px}#fabStage{color:#d6b477;font-weight:700;letter-spacing:.04em}#fabTask{font-size:17px;font-weight:700;color:#e4ece8}#fabHint{color:#b2c4c0}#fabEncyclopedia .fabEntry{background:#233439;border:1px solid #405653;border-radius:9px;padding:12px;margin:8px 0}#fabSearch{margin:12px 0}.fabEntryHead,.inspectHeading{display:flex;align-items:center;gap:9px}.fabEntryHead canvas,.fabMachineIcon,.inspectIcon{width:36px;height:36px;flex:none;background:#30443f;border-radius:7px}.fabMachineIcon svg,.inspectIcon svg{width:100%;height:100%}.fabEntryHead b,.inspectHeading b{color:#e2bf7b}#inspect{border-radius:12px!important;background:#17272deF!important;border:1px solid #506763!important}#inspect #live{padding:7px 0;color:#b7cbc6;line-height:1.4}#inspect details{border-top:1px solid #405653;padding-top:6px;margin-top:6px}#energyBody>p,#contractBody>p,#projectBody>p{background:#233439;border-radius:7px;padding:8px 10px}#fabrikDecision{box-shadow:0 8px 24px #0008}#achievementToast{border-left:4px solid #d6b477!important}
-</style></body>
+</style><style>#shopTrade[hidden],#shopTrade [hidden]{display:none!important}#shopTrade{padding:10px;background:#17262b;border:1px solid #425953;border-radius:10px;margin-top:8px}.shopTradeHead{display:flex;align-items:center;justify-content:space-between}.shopQuote,.shopTradeActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.shopQuote small,.shopQuote b{display:block}.shopQuote small,#shopStock{color:#afc0bd;font-size:12px}.shopQuote b{font-size:18px}.shopQuote>div:last-child b{color:#8fdda5}#shopTrade .bar{display:flex;flex-wrap:nowrap;gap:5px}#tradeQty{width:0;flex:1;min-width:45px}#bc{background:#806334!important}#sc{background:#29483b!important}#shopTrade button:disabled{opacity:.45}</style></body>
 </html>
