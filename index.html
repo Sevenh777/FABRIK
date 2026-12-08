@@ -220,7 +220,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.30.3</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.30.4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -977,7 +977,7 @@ function drawCrusherProcedural(m){
  g.save();rect(-19,-19,38,38,'#20292d');rect(-18,-18,36,36,'#58656b');rect(-17,-17,34,1,'#a7b3b8');
  for(const y of [-17,14]){rect(-17,y,34,3,accent);for(let x=-16;x<15;x+=5)rect(x,y,2,3,'#30383f')}
  rect(-12,-11,24,22,'#20292d');rect(-11,-10,22,20,'#30383f');
- for(const sign of [-1,1]){const x=sign*5.4;g.save();g.translate(x,0);g.rotate(sign*p);disc(0,0,5,'#78858e');for(let j=0;j<8;j++){g.save();g.rotate(j*Math.PI/4);rect(-1.3,-6,2.6,3,'#aab6bb');g.restore()}disc(0,0,2.1,'#263239');disc(0,0,1,'#b8c3c8');g.restore()}
+ for(const sign of [-1,1]){const y=sign*5.4;g.save();g.translate(0,y);g.rotate(sign*p);disc(0,0,5,'#78858e');for(let j=0;j<8;j++){g.save();g.rotate(j*Math.PI/4);rect(-1.3,-6,2.6,3,'#aab6bb');g.restore()}disc(0,0,2.1,'#263239');disc(0,0,1,'#b8c3c8');g.restore()}
  rect(-18,-5,5,10,'#263239');rect(13,-5,5,10,'#263239');
  if(active){const input=Object.keys(R[m.recipe]?.[0]||{})[0];if(input&&I[input])dot(input,-14+5*phase,0,2.2);for(let j=0;j<3;j++){const q=(phase+j/3)%1;disc(12+q*4,(j-1)*2,0.7,I[m.recipe]?.[1]||'#aab6bb')}}
  rect(10,-13,6,5,'#263239');disc(13,-10.5,3,'#263239');disc(13,-10.5,2.2,'#78858e');g.restore();
