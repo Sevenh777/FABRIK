@@ -223,7 +223,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.9</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.10</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -558,7 +558,7 @@ const ACH=[
 ['sale','Primeira venda','Abra o carrinho da loja, escolha o recurso coletado e venda. Aguarde o pagamento.'],
 ['furnace','Primeira fornalha','Colete 5 pedras. Em Construir, escolha Fornalha e toque em terreno livre.'],
 ['iron','Revolução metalúrgica','Coloque minério de ferro e combustível na fornalha, selecione Ferro e aguarde a produção.'],
-['mine','Era da mineração','Construa uma mineradora sobre uma jazida (4 pedras, 4 ferros e 1 engrenagem).'],
+['mine','Era da mineração','Reúna 4 pedras e 4 ferros. Na loja (carrinho), busque Engrenagem e compre 1 unidade. Em Construir, escolha Mineradora e posicione sobre uma jazida.'],
 ['extract','Extração automática','Abasteça a mineradora com combustível e aguarde a extração.'],
 ['belt','Logística básica','Construa uma esteira na saída da máquina e faça um item chegar nela.'],
 ['gear','Engrenando','Fabrique uma engrenagem com 2 ferros na fabricação manual ou na montadora.'],
@@ -1402,7 +1402,7 @@ const tasks=[
 ['Construa um depósito','Abra Construir e escolha Depósito. Ele guarda materiais.',()=>grid.filter(m=>m?.type==='storage').length,1],
 ['Construa uma fornalha','Abra Construir, escolha Fornalha e posicione em terreno livre.',()=>grid.filter(m=>m?.type==='furnace').length,1],
 ['Produza ferro','Inspecione a fornalha, adicione minério e combustível e escolha a receita de ferro.',()=>((inv.plate||0)+grid.reduce((n,m)=>n+(m?.out?.plate||0)+(m?.items?.plate||0),0)),1],
-['Construa uma mineradora','Posicione a mineradora sobre uma jazida de recursos.',()=>grid.filter(m=>m?.type==='mine').length,1],
+['Construa uma mineradora','Reúna 4 pedras e 4 ferros. Abra a loja pelo carrinho, busque Engrenagem, selecione o item e compre 1 unidade. Em Construir, escolha Mineradora e posicione sobre uma jazida.',()=>grid.filter(m=>m?.type==='mine').length,1],
 ['Instale uma esteira','Conecte a saída de uma máquina à entrada de outra.',()=>grid.filter(m=>m?.type==='belt').length,1],
 ['Realize uma venda automática','Conecte sua produção à expedição regional para vender automaticamente.',()=>autoSold>0?1:0,1]
 ];
@@ -1764,7 +1764,7 @@ const tasks=[
 ['Construa um depósito','Abra Construir e escolha Depósito. Ele guarda materiais.',()=>grid.filter(m=>m?.type==='storage').length,1],
 ['Construa uma fornalha','Abra Construir, escolha Fornalha e posicione em terreno livre.',()=>grid.filter(m=>m?.type==='furnace').length,1],
 ['Produza ferro','Inspecione a fornalha, adicione minério e combustível e escolha a receita de ferro.',()=>((inv.plate||0)+grid.reduce((n,m)=>n+(m?.out?.plate||0)+(m?.items?.plate||0),0)),1],
-['Construa uma mineradora','Posicione a mineradora sobre uma jazida de recursos.',()=>grid.filter(m=>m?.type==='mine').length,1],
+['Construa uma mineradora','Reúna 4 pedras e 4 ferros. Abra a loja pelo carrinho, busque Engrenagem, selecione o item e compre 1 unidade. Em Construir, escolha Mineradora e posicione sobre uma jazida.',()=>grid.filter(m=>m?.type==='mine').length,1],
 ['Instale uma esteira','Conecte a saída de uma máquina à entrada de outra.',()=>grid.filter(m=>m?.type==='belt').length,1],
 ['Realize uma venda automática','Conecte sua produção à expedição regional para vender automaticamente.',()=>autoSold>0?1:0,1]
 ];
@@ -1996,7 +1996,7 @@ const tasks=[
 ['Construa um depósito','Abra Construir e escolha Depósito. Ele guarda materiais.',()=>grid.filter(m=>m?.type==='storage').length,1],
 ['Construa uma fornalha','Abra Construir, escolha Fornalha e posicione em terreno livre.',()=>grid.filter(m=>m?.type==='furnace').length,1],
 ['Produza ferro','Inspecione a fornalha, adicione minério e combustível e escolha a receita de ferro.',()=>((inv.plate||0)+grid.reduce((n,m)=>n+(m?.out?.plate||0)+(m?.items?.plate||0),0)),1],
-['Construa uma mineradora','Posicione a mineradora sobre uma jazida de recursos.',()=>grid.filter(m=>m?.type==='mine').length,1],
+['Construa uma mineradora','Reúna 4 pedras e 4 ferros. Abra a loja pelo carrinho, busque Engrenagem, selecione o item e compre 1 unidade. Em Construir, escolha Mineradora e posicione sobre uma jazida.',()=>grid.filter(m=>m?.type==='mine').length,1],
 ['Instale uma esteira','Conecte a saída de uma máquina à entrada de outra.',()=>grid.filter(m=>m?.type==='belt').length,1],
 ['Realize uma venda automática','Conecte sua produção à expedição regional para vender automaticamente.',()=>autoSold>0?1:0,1]
 ];
@@ -2358,7 +2358,7 @@ const tasks=[
 ['Construa um depósito','Abra Construir e escolha Depósito. Ele guarda materiais.',()=>grid.filter(m=>m?.type==='storage').length,1],
 ['Construa uma fornalha','Abra Construir, escolha Fornalha e posicione em terreno livre.',()=>grid.filter(m=>m?.type==='furnace').length,1],
 ['Produza ferro','Inspecione a fornalha, adicione minério e combustível e escolha a receita de ferro.',()=>((inv.plate||0)+grid.reduce((n,m)=>n+(m?.out?.plate||0)+(m?.items?.plate||0),0)),1],
-['Construa uma mineradora','Posicione a mineradora sobre uma jazida de recursos.',()=>grid.filter(m=>m?.type==='mine').length,1],
+['Construa uma mineradora','Reúna 4 pedras e 4 ferros. Abra a loja pelo carrinho, busque Engrenagem, selecione o item e compre 1 unidade. Em Construir, escolha Mineradora e posicione sobre uma jazida.',()=>grid.filter(m=>m?.type==='mine').length,1],
 ['Instale uma esteira','Conecte a saída de uma máquina à entrada de outra.',()=>grid.filter(m=>m?.type==='belt').length,1],
 ['Realize uma venda automática','Conecte sua produção à expedição regional para vender automaticamente.',()=>autoSold>0?1:0,1]
 ];
