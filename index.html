@@ -220,7 +220,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.3</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -1034,7 +1034,19 @@ function drawLogisticsArt(m,i){
 const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},junction=['merge','split'].includes(m.type);
 g.save();if(junction&&m.flip)g.scale(1,-1);
 const track=(pts)=>{g.lineJoin='round';g.lineCap='butt';for(const [w,col] of [[27,'#20292d'],[23,'#89989e'],[19,'#303c42']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}for(let j=1;j<pts.length;j++){const [x,y]=pts[j-1],[X,Y]=pts[j],len=Math.hypot(X-x,Y-y);g.save();g.translate(x,y);g.rotate(Math.atan2(Y-y,X-x));for(let d=4;d<len;d+=7)r(d,-8,2,16,'#64747a');g.restore()}};
-if(junction){r(-19,-19,38,78,'#20292d');r(-18,-18,36,76,'#58656b');track([[-20,0],[20,0]]);track(m.type==='merge'?[[-20,40],[0,40],[0,0]]:[[0,0],[0,40],[20,40]]);r(-6,14,12,12,'#29383c');r(-4,16,8,8,'#d5a43c');if(m.type==='merge')arrow(-12,40);else arrow(18,40);arrow(18,0);if(m.item)dot(m.item,0,0)}
+if(junction){
+const merge=m.type==='merge',accent=merge?'#659da9':'#d5a43c';
+r(-19,-19,38,78,'#20292d');r(-18,-18,36,76,'#58656b');r(-17,-17,34,1,'#a7b3b8');
+for(const x of [-17,14]){r(x,-14,3,68,accent);for(let y=-13;y<54;y+=7)r(x,y,3,2,'#30383f')}
+r(-13,-12,26,64,'#263239');
+for(const y of [0,40]){r(-13,y-8,26,16,'#39474d');r(-12,y-7,24,2,'#78888e');r(-12,y+5,24,2,'#78888e')}
+r(-20,-7,10,14,'#303c42');r(10,-7,10,14,'#303c42');r(merge?-20:10,33,10,14,'#303c42');
+g.strokeStyle='#82949b';g.lineWidth=8;g.lineJoin='round';g.beginPath();g.moveTo(merge?-12:12,40);g.lineTo(0,40);g.lineTo(0,0);g.lineTo(merge?12:-12,0);g.stroke();
+g.fillStyle='#aebcc0';g.beginPath();g.arc(0,0,10,0,Math.PI*2);g.fill();g.fillStyle='#34454a';g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.fill();
+g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.moveTo(merge?-5:5,0);g.lineTo(0,0);g.lineTo(0,merge?-5:5);g.stroke();
+r(-7,15,14,10,'#20292d');r(-5,17,10,6,accent);r(-3,18,6,1,'#cbd5d6');
+if(merge)arrow(-12,40);else arrow(18,40);arrow(18,0);if(m.item)dot(m.item,0,0)
+}
 else{track([[-20,0],[20,0]]);if(m.type==='tunnel'){const x=m.role==='in'?0:-19;r(x,-17,19,34,'#58656b');r(x,-17,19,3,'#d5a43c');r(x,14,19,3,'#d5a43c');for(let j=2;j<18;j+=5){r(x+j,-17,2,3,'#30383f');r(x+j,14,2,3,'#30383f')}}if(m.item&&!beltVisualMoves.has(i)&&!activeInserterDelivery(i))dot(m.item,0,0);arrow(19,0)}g.restore()}
 function drawRemainingIndustrial(m){
 const t=ELECTRIC_BASE[m.type]||m.type,active=['Operando','Gerando energia','Descartando oxigênio'].includes(m.status),a=active?(clock+phase)*.7:0,accent=ELECTRIC_BASE[m.type]||['battery','solar','pole'].includes(t)?'#55a8b1':'#d5a43c';
