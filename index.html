@@ -223,7 +223,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.21</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.22</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -548,9 +548,12 @@ function createMarket(basePrice){
 const market=createMarket(k=>I[k]?.[2]||P[k]);
 function marketStatus(k){const state=market.snapshot(),base=I[k]?.[2];if(base===undefined)return '';const multiplier=state.multipliers[k]??1;const trend=multiplier>1.005?'↑':multiplier<.995?'↓':'→';const demand=Math.round(market.demand(k,clock));const queued=state.pending.filter(o=>o.product===k).reduce((n,o)=>n+o.quantity,0);return `Mercado ${trend} ${(multiplier*100).toFixed(1)}% · Demanda sustentável ${demand}/min · Vendas pendentes ${queued}`}
 
-const SHOP_MARKUP=1.2;
+// Retail premiums encourage local production while preserving the initial gear purchase.
+const SHOP_RAW=new Set(['wood','stone','coal','copper','iron','limestone']);
+const SHOP_ADVANCED=new Set(['motor','bearing','coil','structure','reinforcedcrate','housing','beam','steel','steelsheet','bar','steelwire','bolt','steelpipe','copperpipe','dri']);
+const shopMarkup=k=>C[k]?6:k==='gear'?2:SHOP_RAW.has(k)?2.5:SHOP_ADVANCED.has(k)?6:4;
 
-const idx=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1,near=(i,d)=>i<0?-1:idx(i%W+D[d][0],Math.floor(i/W)+D[d][1]),side=(i,d,f=false)=>near(i,(d+(f?3:1))%4),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),label=k=>I[k]?.[0]||N[k]||k,price=k=>I[k]?market.quote(k).unitPrice:P[k],buyprice=k=>Math.max(Math.ceil((I[k]?.[2]||P[k])*SHOP_MARKUP),Math.round((I[k]?.[2]||P[k])*MARKET_PRICE_CEILING)+1),dep=i=>land[i]==null?null:deposits[land[i]],extract=m=>m&&['mine','forest','electricmine','electricforest'].includes(m.type),anchor=i=>grid[i]?.type==='part'?grid[i].owner:i;
+const idx=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1,near=(i,d)=>i<0?-1:idx(i%W+D[d][0],Math.floor(i/W)+D[d][1]),side=(i,d,f=false)=>near(i,(d+(f?3:1))%4),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),label=k=>I[k]?.[0]||N[k]||k,price=k=>I[k]?market.quote(k).unitPrice:P[k],buyprice=k=>Math.max(Math.ceil((I[k]?.[2]||P[k])*shopMarkup(k)),Math.round((I[k]?.[2]||P[k])*MARKET_PRICE_CEILING)+1),dep=i=>land[i]==null?null:deposits[land[i]],extract=m=>m&&['mine','forest','electricmine','electricforest'].includes(m.type),anchor=i=>grid[i]?.type==='part'?grid[i].owner:i;
 let msgTimer;function msg(s,warn=false){clearTimeout(msgTimer);clearTimeout(alertTimer);$('msg').textContent=s;$('alert').hidden=true;if(warn){msgTimer=setTimeout(()=>{if($('msg').textContent===s)$('msg').textContent=''},4500)}}
 function make(type,d,f=false){return {type,dir:d,flip:f,buf:{},out:{},stock:{},item:null,heat:0,t:0,recipe:machineDef(type)?.recipes[0]||null,export:false,filter:'all',filters:['all','all'],turn:0,status:'Aguardando',link:-1,role:null,revenue:0}}
 const ACH=[
