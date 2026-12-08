@@ -220,7 +220,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.0</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.1</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -1030,18 +1030,980 @@ function drawSawProcedural(m){
  if(active)for(let j=0;j<4;j++){const q=(phase+j/4)%1;rect(3+q*9,5+q*5+(j%2),.8,.8,'#d5aa70')}
  rect(10,-13,6,5,'#263239');g.restore();
 }
+function drawLogisticsArt(m,i){
+const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},junction=['merge','split'].includes(m.type);
+g.save();if(junction&&m.flip)g.scale(1,-1);
+const track=(pts)=>{g.lineJoin='round';g.lineCap='butt';for(const [w,col] of [[27,'#20292d'],[23,'#89989e'],[19,'#303c42']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}for(let j=1;j<pts.length;j++){const [x,y]=pts[j-1],[X,Y]=pts[j],len=Math.hypot(X-x,Y-y);g.save();g.translate(x,y);g.rotate(Math.atan2(Y-y,X-x));for(let d=4;d<len;d+=7)r(d,-8,2,16,'#64747a');g.restore()}};
+if(junction){r(-19,-19,38,78,'#20292d');r(-18,-18,36,76,'#58656b');track([[-20,0],[20,0]]);track(m.type==='merge'?[[-20,40],[0,40],[0,0]]:[[0,0],[0,40],[20,40]]);r(-6,14,12,12,'#29383c');r(-4,16,8,8,'#d5a43c');if(m.type==='merge')arrow(-12,40);else arrow(18,40);arrow(18,0);if(m.item)dot(m.item,0,0)}
+else{track([[-20,0],[20,0]]);if(m.type==='tunnel'){const x=m.role==='in'?0:-19;r(x,-17,19,34,'#58656b');r(x,-17,19,3,'#d5a43c');r(x,14,19,3,'#d5a43c');for(let j=2;j<18;j+=5){r(x+j,-17,2,3,'#30383f');r(x+j,14,2,3,'#30383f')}}if(m.item&&!beltVisualMoves.has(i)&&!activeInserterDelivery(i))dot(m.item,0,0);arrow(19,0)}g.restore()}
 function drawRemainingIndustrial(m){
 const t=ELECTRIC_BASE[m.type]||m.type,active=['Operando','Gerando energia','Descartando oxigênio'].includes(m.status),a=active?(clock+phase)*.7:0,accent=ELECTRIC_BASE[m.type]||['battery','solar','pole'].includes(t)?'#55a8b1':'#d5a43c';
 const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},disk=(x,y,d,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,d,0,Math.PI*2);g.fill()},rotor=(x,y,d)=>{disk(x,y,d,'#263239');disk(x,y,d-1,'#82949b');g.save();g.translate(x,y);g.rotate(a);for(let j=0;j<6;j++){g.rotate(Math.PI/3);r(-1,2,2,d-3,'#35434a')}g.restore();disk(x,y,2,'#c4cfd2')};
-g.save();r(-19,-19,38,38,'#20292d');r(-18,-18,36,36,'#58656b');r(-17,-17,34,1,'#a7b3b8');for(const y of [-16,14]){r(-16,y,32,2,accent);for(let x=-15;x<15;x+=5)r(x,y,2,2,'#30383f')}
+g.save();if(t!=='pole'){r(-19,-19,38,38,'#20292d');r(-18,-18,36,36,'#58656b');r(-17,-17,34,1,'#a7b3b8');for(const y of [-16,14]){r(-16,y,32,2,accent);for(let x=-15;x<15;x+=5)r(x,y,2,2,'#30383f')}}
 switch(t){
 case 'blast':case 'steelworks':{r(-16,-5,32,10,'#29363b');disk(-2,0,13,'#263239');disk(-2,0,11,'#a3afb3');disk(-2,0,8,'#59483d');disk(-2,0,6,active?'#e99545':'#423b37');if(active)disk(-3,1,3+Math.sin(a)*.8,'#ffd18a');for(const y of [-10,8]){r(-13,y,5,3,'#a7b4b9');r(7,y,5,3,'#a7b4b9')}r(9,-4,8,8,'#798b91');if(t==='steelworks'){r(-4,-14,4,11,'#c4cdd0');r(-7,-5,10,3,'#65777e')}else{r(-16,-12,5,24,'#74858b');for(let y=-10;y<12;y+=5)r(-16,y,5,1,'#bdc7ca')}break}
 case 'forest':r(-16,-9,32,18,'#263239');r(-15,-4,19,8,'#8d653d');rotor(0,-7,8);rotor(0,7,8);r(9,-5,8,10,'#b88a55');break;
 case 'generator':r(-15,-10,11,20,'#263239');for(let y=-8;y<10;y+=4)r(-13,y,7,2,'#7d898d');r(-4,-5,5,10,'#a9b6ba');rotor(7,0,10);r(11,-13,4,5,active?'#75d8cf':'#45565d');break;
 case 'battery':for(let x=-13;x<12;x+=9){r(x,-11,7,22,'#263239');r(x+1,-9,5,18,'#70838c');r(x+1,9-18*Math.min(1,(m.charge||0)/100),5,18*Math.min(1,(m.charge||0)/100),'#63c9a5')}r(-10,-13,20,2,'#b6c2c5');break;
 case 'solar':r(-16,-12,32,24,'#202e3b');for(let x=-14;x<14;x+=7)for(let y=-10;y<10;y+=5){r(x,y,6,4,solarDay()?'#397c9a':'#28475f');r(x,y,6,.6,'#86aab7')}r(-4,12,8,3,'#a9b6ba');break;
-case 'pole':disk(0,0,10,'#263239');disk(0,0,7,'#87999f');r(-2,-13,4,26,'#b1bec2');r(-12,-8,24,4,'#778b91');for(const x of [-10,8])r(x,-10,3,8,'#d3c6a0');break;
-case 'storage':case 'ship':r(-13,-12,26,24,'#263239');for(let y=-10;y<10;y+=7)for(let x=-11;x<11;x+=8){r(x,y,6,5,t==='ship'?'#8b9c92':'#aa895e');r(x,y,6,1,'#c4b49a')}r(-12,12,24,2,t==='ship'?(m.salesPaused?'#a85d42':'#70c69b'):'#77868e');break;
+case 'pole':r(-2,-15,4,30,'#263239');r(-1,-14,2,28,'#aab8ba');r(-12,-9,24,3,'#87999f');for(const x of [-10,8])r(x,-11,3,7,'#d3c6a0');break;
+case 'ship':r(-15,-12,30,24,'#29383c');r(-13,-10,26,9,'#759780');for(let x=-13;x<13;x+=6)r(x,-10,3,9,'#d8d9b9');r(-10,1,20,10,'#9b815c');r(-8,3,16,5,'#c5b18c');g.fillStyle='#e5d5a2';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(m.salesPaused?'Ⅱ':'r(-13,-12,26,24,'#263239');for(let y=-10;y<10;y+=7)for(let x=-11;x<11;x+=8){r(x,y,6,5,t==='ship'?'#8b9c92':'#aa895e');r(x,y,6,1,'#c4b49a')}r(-12,12,24,2,t==='ship'?(m.salesPaused?'#a85d42':'#70c69b'):'#77868e');break;
+}g.restore()}
+function drawElectricMachine(m){
+ const base=ELECTRIC_BASE[m.type]||'furnace',running=m.electricOn&&m.status==='Operando';
+ const pulse=running?0.65+0.35*Math.sin(clock*0.8+phase*2):0;
+ g.fillStyle='#173b46';g.fillRect(-15,-15,30,30);
+ g.strokeStyle='#5cabb4';g.lineWidth=2;g.strokeRect(-14,-14,28,28);
+ // Silhuetas específicas por processo industrial.
+ g.fillStyle='#427b86';g.strokeStyle='#a0c4c8';g.lineWidth=2;
+ if(base==='forest'){g.fillStyle='#285f64';g.beginPath();g.moveTo(0,-13);g.lineTo(-12,8);g.lineTo(12,8);g.closePath();g.fill();g.stroke();g.fillStyle='#86d8d1';g.fillRect(-3,7,6,7);g.strokeStyle='#7cf4e5';g.beginPath();g.moveTo(-10,12);g.lineTo(10,12);g.stroke();}else if(base==='crusher'){
+  g.beginPath();g.moveTo(-11,-10);g.lineTo(11,-10);g.lineTo(7,10);g.lineTo(-7,10);g.closePath();g.fill();g.stroke();
+  g.strokeStyle='#142e38';g.lineWidth=3;g.beginPath();g.moveTo(-8,-5);g.lineTo(7,5);g.moveTo(8,-5);g.lineTo(-7,5);g.stroke();
+ }else if(base==='blast'){
+  g.fillRect(-9,-13,18,26);g.fillStyle='#16333e';g.fillRect(-6,-7,12,15);g.strokeRect(-6,-7,12,15);
+ }else if(base==='steelworks'){
+  g.beginPath();g.arc(0,0,12,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#17313b';g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.fill();
+ }else if(base==='rolling'){
+  g.fillRect(-13,-11,26,22);for(const y of [-6,6]){g.fillStyle='#193943';g.beginPath();g.arc(0,y,5,0,Math.PI*2);g.fill();g.stroke()}
+ }else if(base==='drawing'){
+  g.fillRect(-13,-10,26,20);g.strokeStyle='#b1d5d7';g.lineWidth=3;for(const y of [-6,0,6]){g.beginPath();g.moveTo(-10,y);g.lineTo(10,y);g.stroke()}
+ }else if(base==='forming'){
+  g.fillRect(-13,-12,26,24);g.fillStyle='#16343f';g.fillRect(-8,-9,16,6);g.fillRect(-8,4,16,6);g.fillStyle='#91c8cf';g.fillRect(-3,-3,6,7);
+ }else if(base==='assembler'){
+  g.beginPath();g.arc(0,0,11,0,Math.PI*2);g.fill();g.stroke();for(let a=0;a<4;a++){g.save();g.rotate(a*Math.PI/2);g.fillRect(-3,-15,6,6);g.restore()}g.fillStyle='#15343d';g.beginPath();g.arc(0,0,5,0,Math.PI*2);g.fill();
+ }else if(base==='saw'){
+  g.beginPath();for(let a=0;a<16;a++){const r=a%2?9:13,ang=a*Math.PI/8;const x=Math.cos(ang)*r,y=Math.sin(ang)*r;if(!a)g.moveTo(x,y);else g.lineTo(x,y)}g.closePath();g.fill();g.stroke();g.fillStyle='#183943';g.beginPath();g.arc(0,0,4,0,Math.PI*2);g.fill();
+ }else{
+  g.fillRect(-12,-12,24,24);g.fillStyle='#183a44';g.fillRect(-8,-8,16,16);g.fillStyle='#599eab';g.fillRect(-5,-5,10,10);
+ }
+ // Faixas de condução e indicador animado.
+ g.strokeStyle=running?'#75f9e6':'#39727c';g.lineWidth=2;g.beginPath();g.moveTo(-15,13);g.lineTo(-7,13);g.moveTo(7,13);g.lineTo(15,13);g.stroke();
+ g.fillStyle=running?'rgba(113,255,227,'+(0.55+0.45*pulse)+')':m.electricOn?'#4dafa9':'#4d5f66';
+ g.fillRect(9,-15,6,6);g.fillStyle='#142d36';g.fillRect(11,-13,2,2);
+}
+// Visual-only lighting, synchronized with the existing solar cycle.
+function drawRegionLabels(s){if(W===128){g.save();g.textAlign='center';g.textBaseline='middle';const fs=Math.max(10,Math.min(16,s*.38));g.font='bold '+fs+'px sans-serif';for(let j=0;j<regions.length;j++){const r=regions[j];if(r.owned)continue;const l=Math.max(0,(j%4*32-vx-panFractionX)*s),t=Math.max(0,(Math.floor(j/4)*32-vy-panFractionY)*s),rr=Math.min(cv.width,(j%4*32+32-vx-panFractionX)*s),bb=Math.min(cv.height,(Math.floor(j/4)*32+32-vy-panFractionY)*s);if(rr<=l||bb<=t)continue;const cx=(j%4*32+16-vx-panFractionX)*s,cy=(Math.floor(j/4)*32+16-vy-panFractionY)*s,name=regionName(r),w=Math.max(g.measureText(name).width,g.measureText('$'+regionPrice(r)).width)+16;g.fillStyle='#17272ed9';g.fillRect(cx-w/2,cy-fs-5,w,fs*2+10);g.fillStyle='#e4c88a';g.fillText(name,cx,cy-fs*.55,w-8);g.fillStyle='#e2eadd';g.fillText('$'+regionPrice(r),cx,cy+fs*.65,w-8)}g.restore()}}
+function drawAmbientLighting(s){
+ const t=((clock%SOLAR_CYCLE_TICKS)+SOLAR_CYCLE_TICKS)%SOLAR_CYCLE_TICKS;
+ const fade=75, smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const night=smooth((t-SOLAR_DAY_TICKS+fade)/fade)*smooth((SOLAR_CYCLE_TICKS-t)/fade);
+ const dusk=Math.max(0,1-Math.abs(t-SOLAR_DAY_TICKS)/fade);
+ const dawn=Math.max(0,1-Math.min(t,SOLAR_CYCLE_TICKS-t)/fade);
+ g.save();
+ if(night>0){g.fillStyle='rgba(12,26,65,'+(night*.65)+')';g.fillRect(0,0,cv.width,cv.height)}
+ const warm=Math.max(dusk,dawn);
+ if(t<SOLAR_DAY_TICKS){g.fillStyle='rgba(255,224,145,'+(.075*(1-warm))+')';g.fillRect(0,0,cv.width,cv.height)}
+ if(warm>0){g.fillStyle='rgba(235,145,65,'+(warm*.23)+')';g.fillRect(0,0,cv.width,cv.height)}
+ if(night>.05){
+  g.globalAlpha=night;
+  for(let yy=Math.max(0,vy-1);yy<Math.min(H,vy+rows+1);yy++)for(let xx=Math.max(0,vx-2);xx<Math.min(W,vx+cols+1);xx++){
+   const m=grid[idx(xx,yy)];if(!m||m.type==='part')continue;
+   if(!(isElectricConsumer(m)&&m.electricOn||m.status==='Gerando energia'||(m.type==='pole'&&m.status==='Conectado')))continue;
+   const large=m.type==='electricmine', x=(xx-vx-panFractionX+(large?1:.5))*s,y=(yy-vy-panFractionY+(large?1:.5))*s;
+   const r=s*(large?1.25:.72);
+   const glow=g.createRadialGradient(x,y,0,x,y,r);
+   glow.addColorStop(0,'rgba(155,245,255,.30)');glow.addColorStop(.35,'rgba(95,220,255,.15)');glow.addColorStop(1,'rgba(75,220,255,0)');
+   g.globalCompositeOperation='screen';g.fillStyle=glow;g.fillRect(x-r,y-r,2*r,2*r);g.globalCompositeOperation='source-over';
+   g.fillStyle='rgba(175,235,245,.55)';g.beginPath();g.arc(x,y,Math.max(.7,s*.035),0,Math.PI*2);g.fill();
+  }
+ }
+ g.restore();
+}
+function drawFluidEquipment(m){
+g.save();const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},circle=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()},pipe=(points,c,w=4)=>{g.strokeStyle='#17262b';g.lineWidth=w+2;g.lineJoin='round';g.lineCap='round';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+rect(-19,-19,38,38,'#20292d');rect(-18,-18,36,36,'#58656b');rect(-17,-17,34,1,'#a7b3b8');rect(-14,-14,28,28,'#30434a');for(const y of [-17,15]){rect(-16,y,32,2,'#55a8b1');for(let x=-15;x<15;x+=5)rect(x,y,2,2,'#30383f')}for(const x of [-14,12])for(const y of [-14,12])rect(x,y,2,2,'#c4d0d0');
+const steel='#a7b9bc',dark='#25363d',blue='#54bde9',hyd='#a8f1e8',oxy='#f0b36a';
+if(m.type==='pump'||m.type==='well'){
+pipe([[0,0],[15,0]],blue,5);if(m.type==='well'){circle(-3,0,11,'#172b33');circle(-3,0,9,steel);circle(-3,0,6,'#32647b');circle(-3,0,3,'#192e39');rect(-12,-12,18,3,steel);rect(-12,9,18,3,steel);rect(-5,-9,4,18,'#9bb0b6')}else{rect(-12,-7,10,14,'#83969d');for(let x=-11;x<-3;x+=3)rect(x,-6,1,12,dark);circle(3,0,9,dark);circle(3,0,7,steel);circle(3,0,5,'#427b91');for(let j=0;j<4;j++){g.save();g.translate(3,0);g.rotate(j*Math.PI/2+(clock+phase)*.3);rect(-1,-5,2,4,'#b6d9e2');g.restore()}circle(3,0,2,dark)}
+}else if(m.type==='electrolyzer'){
+const [w,h,o]=fluidPortSides(m);for(const [d,c] of [[w,blue],[h,hyd],[o,oxy]]){g.save();g.rotate(d*Math.PI/2);pipe([[8,0],[15,0]],c,4);g.restore()}rect(-10,-11,20,22,steel);rect(-8,-9,16,18,dark);for(let j=0;j<4;j++){rect(-7+j*4,-8,2,16,j%2?oxy:hyd);rect(-7+j*4,-8,1,16,'#d6e3df')}rect(-10,-11,20,3,'#84979d');rect(-10,8,20,3,'#84979d');circle(-5,-5,1.5,'#d9f5ed');circle(4,4,1.5,'#e7bd82');
+}else if(m.type==='tank'){
+const b=m.fluids||{},k=Object.keys(b).find(k=>b[k]>0),v=Math.min(100,sum(b));for(let d=0;d<4;d++){g.save();g.rotate(d*Math.PI/2);pipe([[10,0],[15,0]],steel,4);g.restore()}circle(0,0,12,'#1b2b31');circle(0,0,11,steel);circle(0,0,9,'#203740');g.save();g.beginPath();g.arc(0,0,8,0,Math.PI*2);g.clip();rect(-8,8-16*v/100,16,16*v/100,FC[k]||'#718895');g.restore();circle(-5,-5,1.4,'#dce8e5');g.fillStyle='#f0f6f5';g.font='bold 7px sans-serif';g.textAlign='center';
+}else if(m.type==='vent'){
+pipe([[-15,0],[-5,0]],oxy,5);rect(-7,-8,14,16,steel);circle(0,0,7,dark);circle(0,0,5,'#bd945e');g.strokeStyle='#e4c18c';g.lineWidth=2;g.beginPath();g.moveTo(-4,4);g.lineTo(4,-4);g.stroke();rect(6,-10,5,20,'#aab9bc');for(let y=-8;y<=8;y+=4)rect(7,y,5,2,dark);if(m.status==='Descartando oxigênio'){for(let j=0;j<3;j++)circle(12+phase*3,(j-1)*5,1.5,'#efad6388')}
+}else if(m.type==='hydrogenfurnace'){
+const p=fluidPortSides(m)[0];g.save();g.rotate(p*Math.PI/2);pipe([[7,0],[15,0]],hyd,5);g.restore();rect(-11,-12,22,24,'#87999d');rect(-9,-10,18,20,'#39464a');rect(-6,-8,12,16,'#182b32');for(let y=-7;y<8;y+=4)rect(-5,y,10,2,m.status==='Operando'?'#e6a55e':'#7e7770');rect(-11,-12,22,3,steel);rect(-11,9,22,3,steel);pipe([[8,0],[15,0]],'#aab8ba',4);circle(-8,-7,2,hyd);
+}g.restore()}
+function drawMachinePorts(m){
+ const mark=(d,mode,color,label)=>{g.save();g.rotate(d*Math.PI/2);g.translate(16,0);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle=color;g.beginPath();const a=mode==='in'?-1:1;g.moveTo(a*3,0);g.lineTo(-a*3,-4);g.lineTo(-a*3,4);g.fill();if(mode==='both'){g.fillRect(-3,-2,6,4)}if(label){g.translate(-9,0);g.rotate(-(d+m.dir)*Math.PI/2);g.font='bold 6px sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeStyle='#17272e';g.lineWidth=2;g.strokeText(label,0,0);g.fillText(label,0,0)}g.restore()};
+ const solid='#ffe0a0',water='#54bde9',h='#a8f1e8',o='#f0b36a',t=m.type;
+ if(t==='pump'||t==='well')mark(0,'out',water);
+ else if(t==='electrolyzer'){const [w,hh,oo]=fluidPortSides(m);mark(w,'in',water);mark(hh,'out',h);mark(oo,'out',o)}
+ else if(t==='hydrogenfurnace'){const p=fluidPortSides(m)[0];mark(p,'in',h);for(let d=1;d<4;d++)if(d!==p)mark(d,'in',solid);mark(0,'out',solid)}
+ else if(t==='vent')mark(2,'in',o);
+ else if(['crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(t)){mark(2,'in',solid);mark(0,'out',solid);if(powered(m))mark(m.flip?3:1,'in','#f2ae50')}
+ else if(t==='tank'){for(let d=0;d<4;d++)mark(d,'both','#9ac9db')}
+ else if(t==='generator'||t==='ship'||t==='storage'||recipes[t]?.length||t==='forest'){if(t!=='forest')for(let d=1;d<4;d++)mark(d,'in',solid);if(!['generator','ship'].includes(t))mark(0,'out',solid)}
+}
+function drawWeather(){
+ const f=weatherFactor(),w=cv.width,h=cv.height;g.save();
+ g.fillStyle='rgba(39,53,69,'+((1-f)*.20)+')';g.fillRect(0,0,w,h);
+ const rain=Math.max(0,(.5-f)/.4);if(rain>0){g.strokeStyle='rgba(181,215,234,'+(.18+rain*.16)+')';g.lineWidth=1;g.beginPath();const n=Math.min(130,Math.ceil(w*h/9000*rain));for(let i=0;i<n;i++){const x=((i*137.51+clock*7+phase*7)%(w+40))-20,y=(i*91.73+clock*29+phase*29)%(h+24)-12;g.moveTo(x,y);g.lineTo(x-5,y+13)}g.stroke()}g.restore();
+}
+function drawProjectSite(i,s){const x=(i%W-vx-panFractionX)*s,y=(Math.floor(i/W)-vy-panFractionY)*s;g.save();g.translate(x,y);g.scale(s,s);const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};rect(0,0,12,12,'#796c50');rect(.18,.18,11.64,11.64,'#343e3c');rect(.45,.45,11.1,11.1,'#9b896a');const ratio=j=>j<project.stage?1:j>project.stage?0:Object.entries(PROJECT_STAGES[j].items).reduce((a,[k,n])=>a+Math.min(n,project.delivered[k]||0),0)/Object.values(PROJECT_STAGES[j].items).reduce((a,n)=>a+n,0);const f=ratio(0),b=ratio(1),c=ratio(2);for(let j=0;j<100;j++)if(j<Math.ceil(f*100))rect(1+j%10,1+Math.floor(j/10),.97,.97,'#b9b7a9');for(let j=0;j<24;j++)if(j<Math.ceil(b*24)){const hall=Math.floor(j/12),q=j%12;rect(1.3+hall*5+q%3*1.45,1.5+Math.floor(q/3)*2.5,.18,.22,'#344d55');rect(1.4+hall*5+q%3*1.45,1.5+Math.floor(q/3)*2.5,1.35,.12,'#647e87')}for(let j=0;j<16;j++)if(j<Math.ceil(c*16)){const hall=Math.floor(j/8),q=j%8;rect(1.2+hall*5,1.2+q*1.15,4.5,1.1,'#537780');rect(1.3+hall*5,1.2+q*1.15,4.3,.08,'#9ab4b7')}if(project.state==='completed'){rect(.45,.45,11.1,11.1,'#444b49');for(const x of [1,6.5]){rect(x,1,4.5,6.7,'#26363b');rect(x+.15,1.15,4.2,6.35,'#72858a');for(let j=0;j<5;j++){rect(x+.25,1.4+j*1.18,4,.13,'#b4c3c2');rect(x+.4,1.7+j*1.18,1.2,.45,'#405b68')}for(let j=0;j<3;j++){rect(x+.35+j*1.35,7.7,1.1,.7,'#b5a47b');rect(x+.45+j*1.35,7.85,.9,.35,'#283b40')}}rect(5.65,1,.65,7.5,'#b59b69');for(let j=0;j<3;j++){const x=2+j*3.5;rect(x,8.8,1.2,1.2,'#28363a');g.fillStyle='#a2a9a5';g.beginPath();g.arc(x+.6,9.4,.48,0,Math.PI*2);g.fill();g.fillStyle='#39474a';g.beginPath();g.arc(x+.6,9.4,.29,0,Math.PI*2);g.fill()}for(let j=0;j<10;j++)rect(1+j,10.25,.22,.13,solarDay()?'#a88e5e':'#ffe3a0');}for(let j=0;j<12;j++){for(const [px,py,d] of [[j+.5,.22,1],[j+.5,11.78,3],[.22,j+.5,0],[11.78,j+.5,2]]){g.save();g.translate(px,py);g.rotate(d*Math.PI/2);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(.16,0);g.lineTo(-.12,-.12);g.lineTo(-.12,.12);g.fill();g.restore()}}g.fillStyle='#202c30';g.fillRect(1,10.6,10,.65);g.fillStyle='#e9f2e9';g.font='bold .42px sans-serif';g.textAlign='center';g.fillText(project.state==='completed'?'COMPLEXO INDUSTRIAL':('CANTEIRO · '+Math.floor((f+b+c)/3*100)+'%'),6,11.08);g.restore()}
+let overviewLastFrame=0,overviewLastView='';
+function renderCanvas(){syncCanvasSize();let s=cv.width/cols;const tutorialKind=achievementHidden?null:tutorialResource();
+if(cols>42){const now=performance.now(),view=[cols,rows,vx,vy,cv.width,cv.height].join(':');if(view===overviewLastView&&now-overviewLastFrame<180)return;overviewLastFrame=now;overviewLastView=view;}
+g.clearRect(0,0,cv.width,cv.height);
+if(cols>42){
+  // Visão estratégica: desenho agregado, sem sprites, efeitos ou milhares de ícones.
+  g.fillStyle='#506343';g.fillRect(0,0,cv.width,cv.height);
+  const step=cols>90?3:2;
+  for(let yy=0;yy<rows;yy+=step)for(let xx=0;xx<cols;xx+=step){
+    const i=idx(xx+vx,yy+vy);if(i<0)continue;
+    const water=waterAt(i);if(water){g.fillStyle=water===1?'#256b8a':water===2?'#205978':'#5f918b';g.fillRect(xx*s,yy*s,step*s+.5,step*s+.5)}
+  }
+  for(let yy=0;yy<Math.min(rows,H-vy);yy++)for(let xx=0;xx<Math.min(cols,W-vx);xx++){
+    const i=(yy+vy)*W+xx+vx;const m=grid[i];if(!m)continue;
+    const px=xx*s,py=yy*s,sz=Math.max(1,s);
+    const t=m.type||'';
+    // Miniaturas top-down por função, sem sprites ou efeitos caros.
+    const belt=t==='belt'||t==='tunnel'||t==='splitter'||t==='merger'||t==='combiner';
+    const mine=t.includes('mine')||t.includes('extract')||t==='well';
+    const furnace=t.includes('furnace')||t.includes('smelt')||t==='kiln';
+    const storage=t.includes('storage')||t.includes('depot')||t==='tank'||t==='warehouse';
+    const power=t.includes('generator')||t.includes('battery')||t.includes('pole');
+    g.fillStyle=belt?'#b9a46e':mine?'#d2b77e':furnace?'#c7805c':storage?'#83b9c9':power?'#e0d06b':'#a5b6bb';
+    if(belt){g.fillRect(px+sz*.08,py+sz*.35,sz*.84,Math.max(1,sz*.3));}
+    else if(mine){g.fillRect(px+sz*.1,py+sz*.1,sz*.8,sz*.8);g.fillStyle='#344b50';g.fillRect(px+sz*.32,py+sz*.32,sz*.36,sz*.36);}
+    else if(furnace){g.fillRect(px+sz*.08,py+sz*.08,sz*.84,sz*.84);g.fillStyle='#eec18b';g.fillRect(px+sz*.3,py+sz*.3,sz*.4,sz*.4);}
+    else if(storage){g.fillRect(px+sz*.1,py+sz*.1,sz*.8,sz*.8);g.fillStyle='#304950';g.fillRect(px+sz*.25,py+sz*.25,sz*.5,sz*.12);}
+    else if(power){g.fillRect(px+sz*.18,py+sz*.18,sz*.64,sz*.64);g.fillStyle='#4c553b';g.fillRect(px+sz*.42,py+sz*.05,sz*.16,sz*.9);}
+    else {g.fillRect(px+sz*.13,py+sz*.13,sz*.74,sz*.74);}
+    if(sz>=5&&m.status&&m.status!=='Operando'){
+      g.fillStyle=m.status==='Saída bloqueada'?'#f2ae50':m.status.startsWith('Sem ')||m.status==='Jazida esgotada'?'#ff6262':'#9ca8ad';
+      g.fillRect(px+sz*.67,py+sz*.05,Math.max(2,sz*.25),Math.max(2,sz*.25));
+    }
+  }
+  return;
+}
+for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){let i=idx(x+vx,y+vy);if(i<0)continue;let p=dep(i),X=(x-panFractionX)*s,Y=(y-panFractionY)*s;g.fillStyle=waterAt(i)===1?'#256b8a':waterAt(i)===2?'#205978':['#526446','#4c6043','#506343','#4b5d40'][((i*17)^(i>>3))&3];g.fillRect(X,Y,s,s);if(waterAt(i)===1||waterAt(i)===2){g.fillStyle='#ffffff16';g.fillRect(X,Y+((i+clock)%5)*s/6,s,s/8)}else if(waterAt(i)===3){g.fillStyle='#5f918b';g.fillRect(X+s*.3,Y+s*.3,s*.4,s*.4)}g.strokeStyle='#39473a';g.strokeRect(X,Y,s,s);if(p?.n){if(tutorialKind===p.k&&unlocked(i)&&!grid[i]){g.strokeStyle='#ffe29a';g.lineWidth=2;g.strokeRect(X+2,Y+2,s-4,s-4);g.lineWidth=1}for(let j=0;j<Math.max(1,Math.ceil(7*p.n/p.max));j++)resource(p.k,X+s*((i*7+j*13)%29+5)/40,Y+s*((i*11+j*17)%29+5)/40,s*.10)}if(!unlocked(i)){g.fillStyle='#10182035';g.fillRect(X,Y,s,s)}if((x+vx)%32===0&&x+vx>0&&(!unlocked(i)||!unlocked(near(i,2)))){g.strokeStyle='#d9b96a';g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y+s);g.stroke()}if((y+vy)%32===0&&y+vy>0&&(!unlocked(i)||!unlocked(near(i,3)))){g.strokeStyle='#d9b96a';g.beginPath();g.moveTo(X,Y);g.lineTo(X+s,Y);g.stroke()}if(['mine','forest','electricmine','electricforest'].includes(tool)&&!grid[i]&&isPlaceable(i)){g.fillStyle='#65e58b33';g.fillRect(X,Y,s,s)}}for(let yy=Math.max(0,vy-11);yy<Math.min(H,vy+rows+1);yy++)for(let xx=Math.max(0,vx-11);xx<Math.min(W,vx+cols+1);xx++){let i=idx(xx,yy),m=grid[i];if(m?.type==='projectsite')drawProjectSite(i,s)}for(let yy=Math.max(0,vy-1);yy<Math.min(H,vy+rows+1);yy++)for(let xx=Math.max(0,vx-1);xx<Math.min(W,vx+cols+1);xx++){let i=idx(xx,yy),m=grid[i];if(!m||m.type==='part'||m.type==='projectsite')continue;let x=i%W-vx-panFractionX,y=Math.floor(i/W)-vy-panFractionY;g.save();g.translate((x+(['mine','electricmine'].includes(m.type)?1:.5))*s,(y+(['mine','electricmine'].includes(m.type)?1:.5))*s);g.scale(s/40*(['mine','electricmine'].includes(m.type)?2:1),s/40*(['mine','electricmine'].includes(m.type)?2:1));if(m.type==='warehouse'){g.fillStyle='#344d55';g.fillRect(-18,-18,76,76);g.strokeStyle='#83b9c9';g.strokeRect(-18,-18,76,76);g.fillStyle='#182b32';g.fillRect(-12,-10,64,42);g.fillStyle='#d6e8e9';g.font='bold 10px sans-serif';g.textAlign='center';for(let y=-6;y<30;y+=12)for(let x=-8;x<48;x+=14){g.fillStyle='#9b815c';g.fillRect(x,y,11,9);g.fillStyle='#c5b18c';g.fillRect(x,y,11,2)}g.fillStyle='#182b32';g.fillRect(-10,40,60,8);g.fillStyle=sum(m.stock)>=1000?'#e5a24e':'#70c69b';g.fillRect(-10,40,60*Math.min(1,sum(m.stock)/1000),8);for(let d=0;d<4;d++){const pts=d===0?[[56,0],[56,40]]:d===1?[[0,56],[40,56]]:d===2?[[-16,0],[-16,40]]:[[0,-16],[40,-16]];for(const [x,y] of pts){g.save();g.translate(x,y);g.rotate(d*Math.PI/2);g.fillStyle='#ffe0a0';g.beginPath();const a=d===m.dir?1:-1;g.moveTo(a*4,0);g.lineTo(-a*4,-4);g.lineTo(-a*4,4);g.fill();g.restore()}}g.restore();continue}if(m.type==='shiplarge'){g.fillStyle='#253b35';g.fillRect(-19,-19,118,78);g.strokeStyle='#8ba99b';g.strokeRect(-18,-18,116,76);g.fillStyle=m.salesPaused?'#a85d42':'#769b75';g.fillRect(-12,-12,104,64);g.fillStyle='#e2eadd';g.textAlign='center';g.font='bold 24px sans-serif';for(let x=0;x<85;x+=28){g.fillStyle='#29383c';g.fillRect(x,-7,20,54);g.fillStyle='#8c9c9e';g.fillRect(x+2,-4,16,25);g.fillStyle='#c1a16d';g.fillRect(x+3,24,14,17)}g.fillStyle='#345b4c';g.fillRect(25,7,30,25);g.fillStyle='#e5d5a2';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText(m.salesPaused?'Ⅱ':'for(const [x,y,d] of [[0,-16,3],[80,-16,3],[0,56,1],[80,56,1],[-16,0,2],[-16,40,2],[96,0,0],[96,40,0]]){g.save();g.translate(x,y);g.rotate(d*Math.PI/2);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(-3,0);g.lineTo(3,-4);g.lineTo(3,4);g.fill();g.restore()}g.restore();continue}if(m.type==='shop'){g.fillStyle='#c6a35e';g.fillRect(-19,-17,38,34);g.fillStyle='#202c2b';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('LOJA',0,3)}else{g.rotate(m.dir*Math.PI/2);if(m.type==='underpipe'){g.fillStyle='#263b46';g.fillRect(-18,-12,36,24);g.strokeStyle='#9ac9db';g.strokeRect(-18,-12,36,24);g.fillStyle=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)]||'#718895';g.fillRect(-20,-5,20,10);g.beginPath();g.arc(4,0,8,0,Math.PI*2);g.fill();g.strokeStyle='#17272e';g.lineWidth=2;g.stroke();}else if(m.type==='pipe'){g.rotate(-m.dir*Math.PI/2);g.strokeStyle='#263b46';g.lineWidth=12;g.lineCap='round';const pipeColor=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)];for(let d=0;d<4;d++){if(!['pipe','underpipe','tank','pump','well','electrolyzer','hydrogenfurnace','vent'].includes(grid[near(i,d)]?.type))continue;g.beginPath();g.moveTo(0,0);g.lineTo(D[d][0]*20,D[d][1]*20);g.stroke();if(pipeColor){g.save();g.strokeStyle=pipeColor;g.lineWidth=6;g.stroke();g.restore()}}g.fillStyle=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)]||'#718895';g.beginPath();g.arc(0,0,7,0,7);g.fill()}else if(['vent','tank','pump','well','electrolyzer','hydrogenfurnace'].includes(m.type)){drawFluidEquipment(m)}else if(['merge','split','belt','tunnel'].includes(m.type)){drawLogisticsArt(m,i)}else if(['mine','electricmine'].includes(m.type)){drawMinerProcedural(m)}else{if(m.type!=='pole'){g.fillStyle='#253033';g.fillRect(-19,-19,38,38);g.fillStyle={mine:'#879b9b',forest:'#719354',furnace:'#99704c',assembler:'#698b83',storage:'#a68a58',saw:'#b29b68',ship:'#769b75',crusher:'#777e83'}[m.type];g.fillRect(-16,-16,32,32);g.strokeStyle='#b9c0ae';g.strokeRect(-16,-16,32,32);}if(['battery','generator','pole','solar','forest','electricforest','blast','electricblast','steelworks','electricsteelworks','storage','ship'].includes(m.type)){drawRemainingIndustrial(m)}else if(m.type==='inserter'||m.type==='longinserter'){drawInserter(m)}else if(['saw','electricsaw'].includes(m.type)){drawSawProcedural(m)}else if(['forming','electricforming'].includes(m.type)){drawFormingProcedural(m)}else if(['drawing','electricdrawing'].includes(m.type)){drawDrawingProcedural(m)}else if(['rolling','electricrolling'].includes(m.type)){drawRollingProcedural(m)}else if(['crusher','electriccrusher'].includes(m.type)){drawCrusherProcedural(m)}else if(['assembler','electricassembler'].includes(m.type)){drawAssemblerProcedural(m)}else if(m.type==='electricfurnace'){drawFurnaceProcedural(m)}else if(isElectricConsumer(m)){drawElectricMachine(m)}else if(m.type==='blast'){g.fillStyle='#6b4939';g.fillRect(-12,-14,24,28);g.fillStyle='#b79b83';g.fillRect(-9,-11,18,22);g.fillStyle=m.status==='Operando'?'#ff9a42':'#523a2d';g.fillRect(-6,-8,12,16);g.fillStyle='#353b40';g.fillRect(-13,-3,5,6);g.fillRect(8,-3,5,6)}else if(m.type==='steelworks'){g.fillStyle='#536b78';g.fillRect(-14,-13,28,26);g.fillStyle='#20292d';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.fillStyle=m.status==='Operando'?'#ffd477':'#87664a';g.beginPath();g.arc(0,0,7,0,7);g.fill();g.fillStyle='#b9c7cd';g.fillRect(-15,-2,5,4);g.fillRect(10,-2,5,4)}else if(m.type==='furnace'){drawFurnaceProcedural(m)}else if(['storage','ship'].includes(m.type)){g.fillStyle=m.type==='ship'&&m.salesPaused?'#a85d42':'#263c30';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText(m.type==='ship'?(m.salesPaused?'Ⅱ':'$'):'▣',0,7)}else{machine(m)}let k=Object.keys(m.out||{}).find(k=>m.out[k]);if(k&&!['assembler','electricassembler','crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(m.type))dot(k,10,10,4);if(m.type!=='ship'&&!recipes[m.type]?.length&&!['generator','pole','battery','solar','storage','forest'].includes(m.type))arrow(19,0)}}drawMachinePorts(m);g.restore();if(['mine','electricmine'].includes(m.type)){for(const port of activeMinePorts(i,m)){let px=port%W-vx-panFractionX,py=Math.floor(port/W)-vy-panFractionY;g.save();g.translate((px+.5-D[m.dir][0]*.6)*s,(py+.5-D[m.dir][1]*.6)*s);g.scale(s/40,s/40);g.rotate(m.dir*Math.PI/2);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(3,0);g.lineTo(-3,-4);g.lineTo(-3,4);g.fill();g.restore()}}const machineLed=(status)=>{switch(status){case 'Operando':case 'Gerando energia':case 'Descartando oxigênio':case 'Conectado':return ['#64e58b',''];case 'Saída bloqueada':return ['#f2ae50','📦'];case 'Sem energia':return ['#ff6262','⚡'];case 'Sem combustível':return ['#ff6262','🔥'];case 'Sem matéria-prima':return ['#ff6262','📦'];case 'Jazida esgotada':return ['#ff6262','⛏'];case 'Conflito de fluidos':return ['#ff6262','💧'];case 'Em espera':case 'Aguardando':return ['#9ca8ad',''];default:return null}};const led=['storage','warehouse','belt','tunnel','split','merge','ship','shiplarge'].includes(m.type)?null:machineLed(m.status);if(led){const miner=['mine','electricmine'].includes(m.type),angle=m.dir*Math.PI/2,dx=2.5*Math.cos(angle)-7*Math.sin(angle),dy=2.5*Math.sin(angle)+7*Math.cos(angle);const furnace=['furnace','electricfurnace'].includes(m.type),fx=-12*Math.cos(angle)+10*Math.sin(angle),fy=-12*Math.sin(angle)-10*Math.cos(angle);const assembler=['assembler','electricassembler'].includes(m.type),ax=12.5*Math.cos(angle)+10.5*Math.sin(angle),ay=12.5*Math.sin(angle)-10.5*Math.cos(angle);const crusher=['crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(m.type),cx=13*Math.cos(angle)+10.5*Math.sin(angle),cy=13*Math.sin(angle)-10.5*Math.cos(angle);const lx=crusher?(x+.5+cx/40)*s:assembler?(x+.5+ax/40)*s:miner?(x+1+dx/20)*s:furnace?(x+.5+fx/40)*s:(x+.82)*s,ly=crusher?(y+.5+cy/40)*s:assembler?(y+.5+ay/40)*s:miner?(y+1+dy/20)*s:furnace?(y+.5+fy/40)*s:(y+.18)*s;const ledScale=Math.sqrt(footprint(i,m.type,m.dir,m.flip).length),ledRadius=s*.055*ledScale;g.save();g.beginPath();g.fillStyle='#182225';g.arc(lx,ly,ledRadius*1.35,0,Math.PI*2);g.fill();g.beginPath();g.fillStyle=led[0];g.arc(lx,ly,ledRadius,0,Math.PI*2);g.fill();g.restore()}}drawAmbientLighting(s);drawWeather();drawRegionLabels(s);electricOverlay();for(let i of new Set([...group,sel,moving,pending].map(i=>i>=0?anchor(i):i)))if(i>=0){g.strokeStyle='#ffe0a0';g.lineWidth=2;const cells=footprint(i,grid[i]?.type,grid[i]?.dir,grid[i]?.flip);if(cells.length){const minX=Math.min(...cells.map(j=>j%W)),maxX=Math.max(...cells.map(j=>j%W)),minY=Math.min(...cells.map(j=>Math.floor(j/W))),maxY=Math.max(...cells.map(j=>Math.floor(j/W)));g.strokeRect((minX-vx-panFractionX)*s+1,(minY-vy-panFractionY)*s+1,(maxX-minX+1)*s-2,(maxY-minY+1)*s-2)}}for(const [destination,motion] of beltVisualMoves){const m=grid[destination];if(!m||m.type!=='belt'||m.item!==motion.item)continue;const from=motion.from;if(from<0)continue;const fx=from%W-vx-panFractionX+.5,fy=Math.floor(from/W)-vy-panFractionY+.5,tx=destination%W-vx-panFractionX+.5,ty=Math.floor(destination/W)-vy-panFractionY+.5;if(Math.abs(tx-fx)>3||Math.abs(ty-fy)>3)continue;const p=Math.min(1,Math.max(0,phase));const px=(fx+(tx-fx)*p)*s,py=(fy+(ty-fy)*p)*s;if(px< -s||py< -s||px>cv.width+s||py>cv.height+s)continue;g.save();g.translate(px,py);g.scale(s/40,s/40);dot(motion.item,0,0);g.restore()}drawGroup(s);if((tool==='belt'&&drag?.mode==='belt')||pendingBelt){const path=pendingBelt||drag.path;for(let j=0;j<path.length;j++){const i=path[j],d=beltPathDirection(path,j),x=(i%W-vx-panFractionX)*s,y=(Math.floor(i/W)-vy-panFractionY)*s;g.fillStyle=(grid[i]&&!(grid[i].type==='belt'&&grid[i].dir===d))||(!grid[i]&&valid('belt',i,d,false))?'#ff626288':'#64e58b88';g.fillRect(x+2,y+2,s-4,s-4);g.save();g.translate(x+s/2,y+s/2);g.rotate(d*Math.PI/2);g.fillStyle='#e8f6df';g.beginPath();g.moveTo(s*.28,0);g.lineTo(-s*.18,-s*.18);g.lineTo(-s*.18,s*.18);g.fill();g.restore()}}}
+function extendBeltPath(path,end){if(end<0||!path.length)return;let at=path[path.length-1];while(at!==end){const dx=end%W-at%W,dy=Math.floor(end/W)-Math.floor(at/W);const d=Math.abs(dx)>=Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);const next=near(at,d);if(next<0)break;const old=path.indexOf(next);if(old>=0)path.splice(old+1);else path.push(next);at=next}}
+function beltPathDirection(path,j){const a=path[j],b=path[j+1];if(b!==undefined)return [0,1,2,3].find(d=>near(a,d)===b)??dir;if(j>0)return beltPathDirection(path,j-1);return dir}
+function buildBeltPath(path){let count=0;for(let j=0;j<path.length;j++){const i=path[j],d=beltPathDirection(path,j);if(grid[i]?.type==='belt'&&grid[i].dir===d)continue;if(grid[i]||valid('belt',i,d,false)||!acquire('belt')){msg('Construção interrompida: '+count+' esteiras instaladas.',true);break}install(i,make('belt',d,false));count++}sel=path[0];refresh();inspect();draw();autosave()}
+function cell(e){let b=cv.getBoundingClientRect();return idx(Math.max(0,Math.min(W-1,vx+Math.floor((e.clientX-b.left)/b.width*cols+panFractionX))),Math.max(0,Math.min(H-1,vy+Math.floor((e.clientY-b.top)/b.height*rows+panFractionY))))}
+function area(a,b){if(a<0||b<0)return [];let out=new Set();for(let y=Math.min(Math.floor(a/W),Math.floor(b/W));y<=Math.max(Math.floor(a/W),Math.floor(b/W));y++)for(let x=Math.min(a%W,b%W);x<=Math.max(a%W,b%W);x++){let i=anchor(idx(x,y)),m=grid[i];if(m&&m.type!=='shop'){out.add(i);if(['tunnel','underpipe'].includes(m.type))out.add(m.link)}}return [...out]}
+function rotateGroup(){if(!group.length)return;const old=new Set(group),occupied=new Set(),map=new Map(),dirs=new Map(),cells=group.flatMap(i=>footprint(i,grid[i].type,grid[i].dir,grid[i].flip));const x0=Math.min(...cells.map(i=>i%W)),y0=Math.min(...cells.map(i=>Math.floor(i/W))),h=Math.max(...cells.map(i=>Math.floor(i/W)))-y0+1;const rot=i=>idx(x0+h-1-(Math.floor(i/W)-y0),y0+i%W-x0);for(const i of group){const m=grid[i];if(!m||isShip(m.type)||['projectsite','shiplarge'].includes(m.type)||(['tunnel','underpipe'].includes(m.type)&&!old.has(m.link)))return msg('Grupo contém estrutura não girável ou ligação incompleta',true);const d=(m.dir+1)%4,rc=footprint(i,m.type,m.dir,m.flip).map(rot);if(rc.some(q=>q<0))return msg('Rotação fora do mapa',true);const j=['mine','electricmine','warehouse'].includes(m.type)?idx(Math.min(...rc.map(q=>q%W)),Math.min(...rc.map(q=>Math.floor(q/W)))):rot(i);const fp=footprint(j,m.type,d,m.flip);if(fp.length!==rc.length||fp.some(q=>!rc.includes(q)||!unlocked(q)||occupied.has(q)||(grid[q]&&!old.has(anchor(q)))||(m.type==='pump'?![1,2].includes(waterAt(q)):m.type==='well'?waterAt(q)!==3:[1,2].includes(waterAt(q)))))return msg('Área indisponível para girar grupo',true);fp.forEach(q=>occupied.add(q));if(extract(m)){const ids=availableDeposits(j,m.type,d,m.flip,old);if(!ids.includes(m.depositId))return msg('Rotação retiraria extratora da jazida',true);map.extraction??=new Map();map.extraction.set(i,m.depositId)}map.set(i,j);dirs.set(i,d)}if(!confirm('Girar '+group.length+' estruturas em 90°?'))return;const ms=group.map(i=>[i,grid[i]]);ms.forEach(([i,m])=>detach(i,m));ms.forEach(([i,m])=>{m.dir=dirs.get(i);installGroupMember(i,m,map)});group=[...map.values()];finishGroupChange();autosave();msg('Grupo girado 90°')}
+$('groupRotateAction').onclick=rotateGroup;
+function groupPlan(target,copy=false){if(!group.length)return null;let base=group[0],dx=target%W-base%W,dy=Math.floor(target/W)-Math.floor(base/W),occupied=new Set(),old=new Set(copy?[]:group),deps=new Set(),map=new Map();for(let i of group){let m=grid[i];if(!m||isShip(m.type)||!C[m.type]||(copy&&m.type==='projectsite')||(['tunnel','underpipe'].includes(m.type)&&!group.includes(m.link)))return null;let j=idx(i%W+dx,Math.floor(i/W)+dy);map.set(i,j);for(let q of footprint(j,m.type,m.dir,m.flip)){if(!unlocked(q)||occupied.has(q)||(grid[q]&&!old.has(anchor(q)))||(m.type==='pump'?![1,2].includes(waterAt(q)):m.type==='well'?waterAt(q)!==3:[1,2].includes(waterAt(q))))return null;occupied.add(q)}if(extract(m)){let ids=availableDeposits(j,m.type,m.dir,m.flip,old,deps);if(!ids.length)return null;let id=ids.includes(m.depositId)?m.depositId:ids[0];deps.add(id);map.extraction??=new Map();map.extraction.set(i,id)}}return map}
+function installGroupMember(i,m,map){if(['tunnel','underpipe'].includes(m.type))m.link=map.get(m.link);if(extract(m))m.depositId=map.extraction.get(i);install(map.get(i),m)}function finishGroupChange(){tool='area';preview=-1;sel=-1;refresh();inspect();draw()}function copyGroup(target){let map=groupPlan(target,true);if(!map)return msg('Posição inválida para copiar grupo',true);let counts={};for(let i of group){let k=grid[i].type;counts[k]=(counts[k]||0)+1}let savedInv={...inv},savedKit={...kit};for(let [k,n] of Object.entries(counts)){if(!acquire(k,n)){inv=savedInv;kit=savedKit;refresh();return}}for(let i of group){let m=grid[i],n=make(m.type,m.dir,m.flip);n.recipe=m.recipe;if(m.fluidPorts)n.fluidPorts=[...m.fluidPorts];n.export=m.export;n.filter=m.filter;n.filters=[...(m.filters||['all','all'])];n.role=m.role;if(['tunnel','underpipe'].includes(m.type))n.link=m.link;installGroupMember(i,n,map)}finishGroupChange();msg(group.length+' estruturas copiadas')}function moveGroup(target){let map=groupPlan(target);if(!map)return msg('Posição inválida para o grupo',true);let ms=group.map(i=>[i,grid[i]]);ms.forEach(([i,m])=>detach(i,m));ms.forEach(([i,m])=>installGroupMember(i,m,map));group=[...map.values()];finishGroupChange()}
+function drawGroup(s){if(drag?.mode==='structure'){let m=grid[drag.source],j=drag.end;if(m){g.fillStyle=valid(m.type,j,m.dir,m.flip,drag.source)?'#ff555577':'#63ed8277';for(let q of footprint(j,m.type,m.dir,m.flip))if(q>=0)g.fillRect((q%W-vx)*s,(Math.floor(q/W)-vy)*s,s,s)}}if(boxStart>=0&&boxEnd>=0){let x=Math.min(boxStart%W,boxEnd%W)-vx,y=Math.min(Math.floor(boxStart/W),Math.floor(boxEnd/W))-vy;g.fillStyle='#72c9ff44';g.fillRect(x*s,y*s,(Math.abs(boxStart%W-boxEnd%W)+1)*s,(Math.abs(Math.floor(boxStart/W)-Math.floor(boxEnd/W))+1)*s)}if((tool==='groupmove'||tool==='groupcopy')&&preview>=0&&group.length){let base=group[0],dx=preview%W-base%W,dy=Math.floor(preview/W)-Math.floor(base/W);g.fillStyle=groupPlan(preview,tool==='groupcopy')?'#63ed8277':'#ff555577';for(let i of group){let m=grid[i];for(let q of footprint(i,m?.type,m?.dir,m?.flip))g.fillRect((q%W+dx-vx)*s,(Math.floor(q/W)+dy-vy)*s,s,s)}}}
+$('regions').onclick=e=>{let b=e.target.closest('[data-region]');if(!b)return;let j=+b.dataset.region;vx=j%4*32;vy=Math.floor(j/4)*32;clamp();draw()};$('groupCopyAction').onclick=()=>{if(group.length){choose('groupcopy');msg('Escolha onde copiar o grupo')}};function deleteSelectedGroup(){const targets=[...new Set(group.map(anchor))].filter(i=>grid[i]&&grid[i].type!=='shop'&&grid[i].type!=='projectsite'&&!isShip(grid[i].type));if(!targets.length){msg('Nenhuma estrutura removível selecionada',true);return}if(!confirm('Remover '+targets.length+' estruturas?'))return;targets.forEach(i=>remove(i));group=[];sel=preview=moving=-1;refresh();inspect();dockSync();draw();autosave();msg('Grupo removido')} 
+
+const coalUseNotice=new WeakMap();
+
+init();try{pruneBackups();let s=localStorage.getItem('fabrik0103');originalSave=s;if(s!==null){let saved=JSON.parse(s);load(saved);if(saved.version===11)lastSavedSignature=saveSignature(s)}}catch(e){blockSave();msg('Save local não carregado; use importação.',true)}let lastFrame=performance.now(),tickAccum=0;function simulationFrame(now){const elapsed=Math.max(0,now-lastFrame);lastFrame=now;if(paused)tickAccum=0;else{tickAccum=Math.min(2000,tickAccum+elapsed);while(tickAccum>=400){tickAccum-=400;try{tick()}catch(e){paused=true;tickAccum=0;msg('Simulação pausada após erro: '+e.message+'. Exporte o save antes de continuar.',true);console.error('FABRIK simulation error',e);break}}}requestAnimationFrame(simulationFrame)}requestAnimationFrame(simulationFrame);let lastVisualFrame=performance.now();function visualFrame(now){const dt=Math.min(100,Math.max(0,now-lastVisualFrame));lastVisualFrame=now;if(!paused){phase=Math.min(1,tickAccum/400);if(visibleAnimation())draw();if(activeMachineIndices().some(i=>['inserter','longinserter'].includes(grid[i]?.type)&&clock===grid[i].t))draw();if(visibleMiner()){minerVisualTime+=dt;draw()}}if(canvasDirty){canvasDirty=false;renderCanvas()}requestAnimationFrame(visualFrame)}requestAnimationFrame(visualFrame);setInterval(autosave,5000);window.addEventListener('pagehide',()=>autosave());document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()});
+
+function sampleProductHistory(){
+ if(!indicatorHistory.length||indicatorHistory.at(-1).clock!==clock){const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice]}indicatorHistory.push({clock,produced:Object.values(produced).reduce((a,b)=>a+b,0),sold,coalGross:produced.coal||0,coalSelf:selfUse.coal||0,operating:operating.total,products})}
+ while(indicatorHistory.length>1&&clock-indicatorHistory[0].clock>750)indicatorHistory.shift();
+}
+function productRates(first,last,k){const a=first.products[k],b=last.products[k],dt=last.clock-first.clock;return dt>0?b.slice(0,3).map((v,i)=>(v-a[i])*150/dt):null}
+function renderProductIndicators(){
+ const last=indicatorHistory.at(-1),first=indicatorHistory.find(h=>clock-h.clock<=150)||last;
+ const select=$('productIndicatorSelect');if(!select.options.length)for(const k of Object.keys(I).sort((a,b)=>I[a][0].localeCompare(I[b][0]))){const o=document.createElement('option');o.value=k;o.textContent=I[k][0];select.append(o)}
+ const table=document.createElement('table'),head=document.createElement('tr');for(const t of ['Produto','Prod./min','Venda/min','Receita/min']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);
+ const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});const rows=Object.keys(I).map(k=>({k,r:productRates(first,last,k)})).filter(x=>x.r?.some(v=>v>0)||x.k===select.value).sort((a,b)=>(b.r?.[2]||0)-(a.r?.[2]||0));
+ for(const {k,r} of rows){const tr=document.createElement('tr');for(const v of [I[k][0],r?fmt(r[0]):'—',r?fmt(r[1]):'—',r?'$'+fmt(r[2]):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td)}table.append(tr)}$('productRates').replaceChildren(table);
+ const k=select.value,q=market.quote(k).unitPrice;$('productMarketInfo').textContent='Preço atual $'+q+' · '+marketStatus(k)+' · Janela '+Math.round((last.clock-first.clock)*.4)+' s';
+ const cv=$('productPriceChart'),g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);const points=indicatorHistory.filter((p,i)=>i%5===0||p===last);const values=points.map(p=>p.products[k][3]);const lo=Math.min(...values),hi=Math.max(...values);g.strokeStyle='#79c9bc';g.lineWidth=2;g.beginPath();points.forEach((p,i)=>{const x=8+(w-16)*(p.clock-points[0].clock)/Math.max(1,last.clock-points[0].clock),y=h-18-(h-30)*(values[i]-lo)/Math.max(1,hi-lo);if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});g.stroke();g.fillStyle='#c9d6d6';g.font='12px sans-serif';g.fillText('Mín $'+lo+' · Máx $'+hi+' · até 5 min',8,12);
+}
+function updateIndicators(){
+sampleProductHistory();
+if(!$('indicators').open)return;
+renderProductIndicators();
+const rows=Object.entries(salesByProduct).filter(([k,v])=>I[k]&&v.quantity>0).sort((a,b)=>b[1].revenue-a[1].revenue);const table=document.createElement('table');const head=document.createElement('tr');for(const t of ['Produto','Qtd.','Manual','Expedição','Receita']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);for(const [k,v] of rows){const tr=document.createElement('tr');for(const val of [I[k][0],v.quantity,v.manual,v.auto,'R$ '+v.revenue.toLocaleString('pt-BR')]){const td=document.createElement('td');td.textContent=val;tr.append(td)}table.append(tr)}$('salesByProduct').replaceChildren(rows.length?table:document.createTextNode('Nenhuma venda registrada desde a atualização.'));
+
+const active=activeMachineIndices(),counts={working:0,waiting:0,inputs:0,fuel:0,empty:0},problems=[];
+for(const i of active){const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))continue;const status=m.status||'';if(status==='Operando')counts.working++;else if(status==='Saída bloqueada'){counts.waiting++}else if(status==='Sem matéria-prima'){counts.inputs++;problems.push((N[m.type]||m.type)+' — falta matéria-prima')}else if(status==='Sem combustível'){counts.fuel++;problems.push((N[m.type]||m.type)+' — falta combustível')}else if(status==='Jazida esgotada'){counts.empty++;problems.push((N[m.type]||m.type)+' — jazida esgotada')}}
+const producedTotal=Object.values(produced).reduce((a,b)=>a+b,0);
+
+const first=indicatorHistory.find(h=>clock-h.clock<=150)||indicatorHistory.at(-1),last=indicatorHistory.at(-1),seconds=(last.clock-first.clock)*.4,rate=n=>seconds>0?(n*60/seconds).toFixed(1):'—';
+const total=Object.values(counts).reduce((a,b)=>a+b,0);
+const efficiencyRows=active.map(i=>({i,m:grid[i]})).filter(({m})=>m&&(extract(m)||recipes[m.type])).map(({i,m})=>({i,m,stats:machineEfficiencyStats(m)})).filter(({stats})=>stats.ticks>0);
+const averageEfficiency=efficiencyRows.length?Math.round(efficiencyRows.reduce((sum,row)=>sum+row.stats.running,0)*100/efficiencyRows.reduce((sum,row)=>sum+row.stats.ticks,0)):null;
+const lowEfficiency=efficiencyRows.slice().sort((a,b)=>a.stats.efficiency-b.stats.efficiency||a.i-b.i).slice(0,6);
+const efficiencyPanel=$('machineEfficiencyPanel');
+efficiencyPanel.replaceChildren();
+const avg=document.createElement('p');avg.textContent='Tempo em operação médio: '+(averageEfficiency===null?'Aguardando dados':averageEfficiency+'%')+' · '+efficiencyRows.length+' máquinas monitoradas';efficiencyPanel.append(avg);
+if(!lowEfficiency.length){const p=document.createElement('p');p.textContent='Aguardando dados de produção.';efficiencyPanel.append(p)}
+for(const row of lowEfficiency){const wrap=document.createElement('div'),heading=document.createElement('div'),bar=document.createElement('div'),fill=document.createElement('div'),note=document.createElement('small');wrap.className='efficiencyRow';heading.className='efficiencyHeading';bar.className='efficiencyTrack';fill.className='efficiencyFill';fill.style.width=row.stats.efficiency+'%';heading.textContent=(N[row.m.type]||row.m.type)+' (X '+(row.i%W+1)+', Y '+(Math.floor(row.i/W)+1)+') — '+row.stats.efficiency+'%';note.textContent='Produzido: '+row.stats.produced+' un. · Aguardando saída: '+Math.round(row.stats.waiting*100/row.stats.ticks)+'%';bar.append(fill);wrap.append(heading,bar,note);efficiencyPanel.append(wrap)}
+const cards=[['Saldo','$'+cash],['Vendas acumuladas','$'+sold],['Vendas automáticas','$'+autoSold],['Produção/min',rate(last.produced-first.produced)+' un.'],['Receita/min','$'+rate(last.sold-first.sold)],['Manutenção/min','$'+rate(last.operating-first.operating)],['Receita menos manutenção/min','$'+rate(last.sold-first.sold-last.operating+first.operating)],['Manutenção acumulada','$'+operating.total],['Manutenção a pagar','$'+operating.debt],['Carvão bruto/min',rate(last.coalGross-first.coalGross)+' un.'],['Autoconsumo de carvão/min',rate(last.coalSelf-first.coalSelf)+' un.'],['Carvão líquido/min',rate((last.coalGross-last.coalSelf)-(first.coalGross-first.coalSelf))+' un.'],['Carvão bruto (total)',(produced.coal||0)+' un.'],['Autoconsumo (total)',(selfUse.coal||0)+' un.'],['Carvão líquido (total)',((produced.coal||0)-(selfUse.coal||0))+' un.'],['Operando',counts.working+' / '+total],['Tempo em operação médio',averageEfficiency===null?'—':averageEfficiency+'%'],['Aguardando saída',counts.waiting],['Sem matéria-prima',counts.inputs],['Sem combustível',counts.fuel],['Jazidas esgotadas',counts.empty]];
+$('indicatorGrid').replaceChildren(...cards.map(([title,value])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('strong');sm.textContent=title;b.textContent=value;d.append(sm,b);return d}));
+$('indicatorProblems').replaceChildren(...(problems.length?problems.slice(0,12):['Nenhum problema de abastecimento ou jazida identificado.']).map(t=>{const p=document.createElement('p');p.textContent=t;p.style.margin='4px 0';return p}));
+}
+$('indicatorsOpen').onclick=()=>{$('indicators').showModal();updateIndicators()};
+$('indicatorClose').onclick=()=>$('indicators').close();
+setInterval(updateIndicators,400);
+
+
+// Keep the camera and the backing canvas at the same aspect ratio as the displayed viewport.
+// The old fixed 720x480 canvas stretched square cells on landscape Android.
+function visibleRows(){const b=cv.getBoundingClientRect();return Math.max(4,Math.min(H,Math.round(cols*(b.height||480)/(b.width||720))))}
+function syncCanvasSize(){const b=cv.getBoundingClientRect();const w=Math.max(1,Math.round(b.width)),h=Math.max(1,Math.round(b.height));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const n=visibleRows();if(rows!==n){rows=n;vx=Math.max(0,Math.min(W-cols,vx));vy=Math.max(0,Math.min(H-rows,vy))}}
+window.addEventListener('resize',()=>{rows=visibleRows();clamp()});
+window.addEventListener('orientationchange',()=>{requestAnimationFrame(()=>{rows=visibleRows();clamp()})});
+
+/* Compact dock: only one Construir button; secondary controls stay inside Menu. */
+const dockMenu=$('gameMenu'),dockButtons={hand:$('dockHand'),inspect:$('dockInspect'),move:$('dockMove'),remove:$('dockRemove')};
+function dockSync(){for(const [k,b] of Object.entries(dockButtons))b.classList.toggle('active',(tool===k||(k==='move'&&tool==='groupmove')));$('dockBuild').classList.toggle('active',!!C[tool])}
+function dockChoose(k){choose(k);dockSync();if(k==='inspect'){inspect()}else if(k!=='hand'&&k!=='move'){sel=-1;inspect()}}
+$('dockBuild').onclick=()=>{showCategory(Object.keys(buildGroups).find(k=>buildGroups[k].includes(tool))||'Extração');$('catalog').showModal()};
+$('dockHand').onclick=()=>{dockChoose('hand');sel=-1;inspect()};$('dockInspect').onclick=()=>dockChoose('inspect');
+$('dockMove').onclick=()=>{if(group.length){choose('groupmove');msg('Escolha o destino do grupo')}else dockChoose('move')};
+$('dockRemove').onclick=()=>{if(group.length)deleteSelectedGroup();else dockChoose('remove')};
+$('dockMenu').onclick=()=>dockMenu.showModal();
+$('menuClose').onclick=()=>dockMenu.close();
+$('menuInventory').onclick=()=>{const panel=$('menuInventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('inv'));$('menuAdvancedPanel').hidden=true}};
+$('menuAdvanced').onclick=()=>{const panel=$('menuAdvancedPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('tools'));$('menuInventoryPanel').hidden=true}};
+function menuGo(fn){dockMenu.close();fn()}
+$('menuIndicators').onclick=()=>menuGo(()=>$('indicatorsOpen').click());$('menuEnergy').onclick=()=>menuGo(()=>{$('energyDialog').showModal();renderEnergy()});$('energyClose').onclick=()=>$('energyDialog').close();$('energyNetwork').onchange=renderEnergy;$('energyApply').onclick=setEnergyLimits;setInterval(()=>{if($('energyDialog').open)renderEnergy()},1000);$('menuProject').onclick=()=>menuGo(()=>{renderProject();$('projectDialog').showModal()});$('projectClose').onclick=()=>$('projectDialog').close();$('menuContracts').onclick=()=>menuGo(()=>{renderContracts();$('contractsDialog').showModal()});$('contractClose').onclick=()=>$('contractsDialog').close();
+$('menuShop').onclick=()=>menuGo(()=>openLegacy('shop'));
+$('menuFullscreen').onclick=()=>menuGo(()=>$('full').click());
+$('menuPause').onclick=()=>menuGo(()=>$('pause').click());
+$('menuSave').onclick=()=>menuGo(()=>openLegacy('save'));
+$('menuRegions').onclick=()=>menuGo(()=>openLegacy('regions'));
+$('menuCraft').onclick=()=>menuGo(()=>openLegacy('craft'));
+let shopFilter='all';const shopCards=new Map();
+function shopNorm(v){return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function renderShop(){
+ const q=shopNorm($('shopSearch').value),grid=$('shopGrid'),keys=[...new Set([...Object.keys(I),...Object.keys(C).filter(k=>!isShip(k))])];
+ const score=k=>{const n=shopNorm(label(k));return !q?0:n===q?0:n.startsWith(q)?1:n.includes(q)?2:3};
+ const list=keys.filter(k=>shopFilter==='all'||(shopFilter==='items'?!!I[k]:!!C[k])).sort((a,b)=>score(a)-score(b)||label(a).localeCompare(label(b),'pt-BR'));
+ for(const k of list){let card=shopCards.get(k);if(!card){const b=document.createElement('button');b.type='button';if(C[k])b.innerHTML=toolIcon(k);else{const c=document.createElement('canvas');c.width=c.height=64;dot(k,32,32,20,c.getContext('2d'));const im=document.createElement('img');im.src=c.toDataURL();im.alt='';b.append(im)}const name=document.createElement('span'),info=document.createElement('small');name.textContent=label(k);b.append(name,info);b.onclick=()=>{$('product').value=k;shopTradeView(true);$('tradeQty').value=1;refresh();refreshShop()};card={b,info};shopCards.set(k,card)}grid.append(card.b)}
+ for(const [k,c] of shopCards)c.b.hidden=!list.includes(k);
+ grid.scrollTop=0;refreshShop();
+}
+function refreshShop(){const selected=$('product').value;if(!$('shopTrade').hidden){const stock=(C[selected]?kit[selected]:inv[selected])||0,n=Math.max(1,Math.floor(Number($('tradeQty').value)||1)),bp=buyprice(selected),sp=price(selected);setText($('shopStock'),'Estoque: '+stock+' un');setText($('shopBuyPrice'),'$'+bp);setText($('shopSellPrice'),'$'+sp);setText($('bc'),'Comprar · $'+n*bp);setText($('sc'),'Vender · $'+n*sp);$('bc').disabled=n*bp>cash;$('sc').disabled=n>stock;}setText($('shopSelected'),label(selected));for(const [k,c] of shopCards){setActive(c.b,!$('shopTrade').hidden&&k===selected);setText(c.info,'$'+buyprice(k)+' · ×'+(C[k]?kit[k]:inv[k]))}}
+function shopTradeView(open){const panel=$('shopTrade').parentElement;panel.classList.toggle('trading',open);$('shopTrade').hidden=!open;$('legacyDialog').scrollTop=0;panel.scrollTop=0;}$('shopTradeClose').onclick=()=>{shopTradeView(false);refreshShop()};$('tradeQty').oninput=refreshShop;$('shopMinus').onclick=()=>{$('tradeQty').value=Math.max(1,qty($('tradeQty'))-1);refreshShop()};$('shopPlus').onclick=()=>{$('tradeQty').value=Math.min(Number.MAX_SAFE_INTEGER,qty($('tradeQty'))+1);refreshShop()};$('shopMax').onclick=()=>{const k=$('product').value;$('tradeQty').value=Math.max(1,(C[k]?kit[k]:inv[k])||0);refreshShop()};$('sideShop').onclick=()=>openLegacy('shop');
+$('shopSearch').oninput=renderShop;
+$('shopTabs').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;shopFilter=b.dataset.filter;for(const x of $('shopTabs').children)setActive(x,x===b);renderShop()};
+function openLegacy(id){
+  if(id==='shop'){shopTradeView(false);renderShop();}
+  document.querySelectorAll('#legacyDialog .legacyPanel').forEach(p=>{p.hidden=p.dataset.panel!==id});
+  if(!$('legacyDialog').open)$('legacyDialog').showModal();
+}
+$('legacyClose').onclick=()=>$('legacyDialog').close();
+dockSync();
+
+(function(){
+ const current=$('buildVersion').textContent.trim();
+ let next='',dismissed='',checking=false;
+ const notice=document.createElement('div');
+ notice.style.cssText='position:fixed;z-index:1000;top:48px;right:8px;width:min(340px,calc(100vw - 16px));background:#223239;border:1px solid #a98b56;border-radius:8px;padding:12px;box-shadow:0 4px 18px #0008;color:#e1e7e3';
+ notice.hidden=true;
+ notice.innerHTML='<strong style="color:#edc482">Nova versão disponível</strong><p style="margin:6px 0" data-version></p><p style="margin:6px 0" data-status>Sua partida será salva antes de atualizar.</p><div style="display:flex;gap:8px"><button data-later>Mais tarde</button><button data-update style="background:#876633">Salvar e atualizar</button></div>';
+ document.body.appendChild(notice);
+ const status=notice.querySelector('[data-status]');
+ notice.querySelector('[data-later]').onclick=()=>{dismissed=next;notice.hidden=true};
+ const parts=v=>v.replace(/^v/,'').split(/[.\-r]+/).map(Number);
+ const newer=(a,b)=>{const x=parts(a),y=parts(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+ async function check(){
+  if(checking||document.hidden)return;checking=true;
+  try{const url=new URL('index.html',location.href);url.searchParams.set('check',Date.now());const response=await fetch(url,{cache:'no-store'});if(!response.ok)return;const html=await response.text();const version=new DOMParser().parseFromString(html,'text/html').getElementById('buildVersion')?.textContent.trim();if(version&&/^v\d+\.\d+\.\d+(?:-r\d+)?$/.test(version)&&newer(version,current)&&version!==dismissed){next=version;notice.querySelector('[data-version]').textContent='FABRIK '+version;notice.hidden=false}}catch(e){}finally{checking=false}
+ }
+ notice.querySelector('[data-update]').onclick=()=>{
+  try{if(saveBlocked)throw Error('Salvamento bloqueado. Importe ou exporte sua partida antes de atualizar.');const raw=snapshot();validateSave(JSON.parse(raw));localStorage.setItem('fabrik0103',raw);if(localStorage.getItem('fabrik0103')!==raw)throw Error('Não foi possível confirmar o salvamento.');const url=new URL('index.html',location.href);url.searchParams.set('v',next);url.searchParams.set('reload',Date.now());location.replace(url.href)}catch(e){status.textContent='Atualização cancelada: '+e.message}
+ };
+ setInterval(check,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});check();
+})();
+
+</script>
+<script>
+/* UI bridge – mantém a barra de contexto sincronizada sem tocar na simulação */
+(function(){
+  const contextBar = document.getElementById('contextBar');
+  const rot = document.getElementById('rot');
+  const flipBtn = document.getElementById('flip');
+  const groupdelete = document.getElementById('groupdelete');
+  const cancel = document.getElementById('cancel');
+  // Re-bind the original handlers that were on #context buttons
+  // The original script already assigned onclick to the IDs that still exist in DOM
+  // (rot, flip, groupdelete, cancel are present both in old hidden and new visible places? 
+  //  We only have one set of IDs now – the visible ones.)
+  function syncContextBar(){
+    if(!contextBar) return;
+    const showRot = typeof C !== 'undefined' && C[tool];
+    const showFlip = tool === 'split';
+    const showGroup = typeof group !== 'undefined' && group.length > 0;
+    const showCancel = showRot || ['move','area','groupmove','groupcopy'].includes(tool) || moving >= 0 || pending >= 0;
+    rot.hidden = !showRot;
+    flipBtn.hidden = !showFlip;
+    
+    
+    document.getElementById('groupCopyAction').hidden=!showGroup;document.getElementById('groupRotateAction').hidden=!showGroup;
+    cancel.hidden = !showCancel;
+    contextBar.hidden = !(showRot || showFlip || showGroup || showCancel);
+    if(showRot) rot.textContent = 'Saída ' + (typeof A !== 'undefined' ? A[dir] : '→');
+    flipBtn.classList.toggle('active', flip === true);
+  }
+  // Hook into existing refresh if possible
+  const origRefresh = typeof refresh === 'function' ? refresh : null;
+  if(origRefresh){
+    window.refresh = function(){
+      origRefresh.apply(this, arguments);
+      try{ syncContextBar(); }catch(e){}
+    };
+  }
+  // Also sync after dock actions
+  ['dockBuild','dockInspect','dockMove','dockRemove'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', ()=> setTimeout(syncContextBar, 30));
+  });
+  // Initial
+  setTimeout(syncContextBar, 100);
+})();
+</script>
+<script>document.title='FABRIK '+document.getElementById('buildVersion').textContent.trim();</script>
+<style>
+#fabHelp{margin:auto;width:min(315px,calc(100% - 16px));background:#21343aef;border:1px solid #78908d;border-radius:10px;padding:10px;box-shadow:0 3px 12px #0008;font-size:12px}
+#fabHelp b{color:#edc482}#fabHelp p{margin:6px 0}#fabHelp small{display:block;line-height:1.45}#fabHelp button{padding:5px 8px}
+#fabHelp::backdrop{background:#0008}
+#fabEncyclopedia{width:min(560px,95vw);max-height:85vh;overflow:auto;margin:auto}#fabEncyclopedia .fabEntry{padding:8px;border-bottom:1px solid #465b5e}#fabEncyclopedia button{margin:2px;padding:5px 8px}#fabEncyclopedia input{width:100%}
+</style>
+<dialog id="fabHelp"><div style="display:flex;justify-content:space-between;gap:8px"><b>📘 Primeiros passos</b><button id="fabHelpClose" type="button" aria-label="Fechar">✕</button></div><div class="fabDetail"><small id="fabStage"></small><progress id="fabProgress" max="10" value="0"></progress><p id="fabTask"></p><small id="fabHint"></small><div style="display:flex;gap:6px;margin-top:8px"><button id="fabSkip">Pular etapa</button><button id="fabGuide">Guia industrial</button></div></div></dialog>
+<dialog id="fabEncyclopedia"><div style="display:flex;justify-content:space-between;align-items:center"><b>📖 Guia industrial</b><button id="fabClose">✕</button></div><input id="fabSearch" placeholder="Pesquisar item ou máquina..." aria-label="Pesquisar item ou máquina"><div id="fabResults"></div></dialog>
+<script>
+(function(){
+const by=id=>document.getElementById(id);
+const tasks=[
+['Colete 10 madeiras','Selecione Coletar e toque em árvores ou jazidas de madeira.',()=>inv.wood||0,10],
+['Colete 10 pedras','Use Coletar em uma jazida de pedra.',()=>inv.stone||0,10],
+['Colete 10 carvões','Procure uma jazida de carvão mineral.',()=>inv.coal||0,10],
+['Colete 10 minérios de ferro','Encontre uma jazida de minério de ferro.',()=>inv.iron||0,10],
+['Construa um depósito','Abra Construir e escolha Depósito. Ele guarda materiais.',()=>grid.filter(m=>m?.type==='storage').length,1],
+['Construa uma fornalha','Abra Construir, escolha Fornalha e posicione em terreno livre.',()=>grid.filter(m=>m?.type==='furnace').length,1],
+['Produza ferro','Inspecione a fornalha, adicione minério e combustível e escolha a receita de ferro.',()=>((inv.plate||0)+grid.reduce((n,m)=>n+(m?.out?.plate||0)+(m?.items?.plate||0),0)),1],
+['Construa uma mineradora','Posicione a mineradora sobre uma jazida de recursos.',()=>grid.filter(m=>m?.type==='mine').length,1],
+['Instale uma esteira','Conecte a saída de uma máquina à entrada de outra.',()=>grid.filter(m=>m?.type==='belt').length,1],
+['Realize uma venda automática','Conecte sua produção à expedição regional para vender automaticamente.',()=>autoSold>0?1:0,1]
+];
+let step=0,baseline=0;try{step=Math.max(0,Math.min(tasks.length,Number(localStorage.getItem('fabrikLearningStep')||0)))}catch(e){}
+function render(){by('fabStage').textContent='TREINAMENTO INDUSTRIAL · '+Math.min(step+1,tasks.length)+'/'+tasks.length;by('fabProgress').value=Math.min(step,tasks.length);if(step>=tasks.length){by('fabTask').textContent='Tutorial concluído! Sua indústria pode continuar crescendo.';by('fabHint').textContent='Consulte o Guia industrial para descobrir novas receitas.';return}const t=tasks[step];let n=0;try{n=t[2]()}catch(e){}by('fabTask').textContent=(step+1)+'/'+tasks.length+' · '+t[0]+' ('+Math.min(n,t[3])+'/'+t[3]+')';by('fabHint').textContent=t[1];if(n>=t[3])advance()}
+function advance(){step++;try{localStorage.setItem('fabrikLearningStep',step)}catch(e){}render()}
+by('fabSkip').onclick=advance;
+by('fabToggle').onclick=()=>by('fabHelp').showModal();
+by('fabHelpClose').onclick=()=>by('fabHelp').close();
+function label(k){return I[k]?.[0]||N[k]||k}
+function openGuide(term=''){by('fabEncyclopedia').showModal();by('fabSearch').value=term;search()}
+function search(){const q=by('fabSearch').value.toLocaleLowerCase('pt-BR');const root=by('fabResults');root.replaceChildren();let keys=[...Object.keys(I),...Object.keys(N)].filter(k=>label(k).toLocaleLowerCase('pt-BR').includes(q)).slice(0,80);for(const k of keys){const div=document.createElement('div');div.className='fabEntry';const title=document.createElement('b');title.textContent=label(k);const head=document.createElement('div');head.className='fabEntryHead';if(I[k]){const c=document.createElement('canvas');c.width=c.height=40;dot(k,20,20,14,c.getContext('2d'));head.append(c)}else if(C[k]){const icon=document.createElement('span');icon.className='fabMachineIcon';icon.innerHTML=toolIcon(k);head.append(icon)}head.append(title);div.append(head);if(R[k]){const p=document.createElement('p');p.textContent='Produção: '+R[k][1]+' unidade(s) · Máquina: '+Object.keys(recipes).filter(t=>recipes[t].includes(k)).map(label).join(', ');div.append(p);for(const [ingredient,amount] of Object.entries(R[k][0])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else if(C[k]){const p=document.createElement('p');p.textContent='Construção:';div.append(p);for(const [ingredient,amount] of Object.entries(C[k])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else{const p=document.createElement('p');p.textContent='Recurso de coleta ou material sem receita de fabricação cadastrada.';div.append(p)}root.append(div)}if(!keys.length)root.textContent='Nenhum item encontrado.'}
+by('fabGuide').onclick=()=>{by('fabHelp').close();openGuide()};
+by('fabClose').onclick=()=>by('fabEncyclopedia').close();
+by('fabSearch').oninput=search;
+const menu=by('gameMenu');if(menu){const b=document.createElement('button');b.textContent='📖 Guia industrial';b.onclick=()=>{menu.close();openGuide()};menu.querySelector('.menuActions')?.append(b)}
+setInterval(render,900);render();
+})();
+</script>
+<script>document.getElementById('fabrikDecisionYes').onclick=commitDecision;document.getElementById('fabrikDecisionNo').onclick=clearDecision;
+(function(){
+const dlg=document.createElement('dialog');dlg.id='visualSelector';dlg.style.cssText='width:min(92vw,460px);max-height:85vh;padding:12px;background:#202d31;color:#e4ece8;border:1px solid #697b77;border-radius:12px;z-index:9999';
+dlg.innerHTML='<div style="display:flex;align-items:center;gap:8px"><strong style="flex:1">Selecionar opção</strong><button type="button" data-close>✕</button></div><input type="search" placeholder="Pesquisar..." style="box-sizing:border-box;width:100%;margin:10px 0;padding:10px;background:#152226;color:#fff;border:1px solid #657772;border-radius:6px"><div data-options style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;max-height:55vh;overflow:auto"></div>';
+document.body.append(dlg);const search=dlg.querySelector('input'),list=dlg.querySelector('[data-options]');let source=null;const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function render(){list.replaceChildren();if(!source)return;const q=norm(search.value);for(const o of source.options){if(o.hidden||!norm(o.textContent).includes(q))continue;const b=document.createElement('button');b.type='button';b.disabled=o.disabled;b.style.cssText='min-height:62px;display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border:1px solid '+(o.selected?'#e2bf78':'#526663')+';background:'+(o.selected?'#405448':'#293a3e')+';border-radius:7px;color:#e4ece8';if(I[o.value]){const c=document.createElement('canvas');c.width=c.height=40;c.style.cssText='width:32px;height:32px;flex:none';dot(o.value,20,20,13,c.getContext('2d'));b.append(c)}else if(C[o.value]){const icon=document.createElement('span');icon.style.cssText='width:32px;flex:none';icon.innerHTML=toolIcon(o.value);b.append(icon)}const t=document.createElement('span');t.textContent=o.textContent;b.append(t);b.onclick=()=>{const target=source;target.selectedIndex=o.index;dlg.close();target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))};list.append(b)}if(!list.children.length)list.textContent='Nenhuma opção encontrada.'}
+function open(el){if(el.disabled||el.multiple||el.size>1)return;source=el;search.value='';render();if(!dlg.open)dlg.showModal();search.blur()}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest?.('select');if(!el||el.disabled||el.multiple||el.size>1)return;e.preventDefault();open(el)},true);
+document.addEventListener('click',e=>{const el=e.target.closest?.('select');if(!el||el.disabled||el.multiple||el.size>1)return;e.preventDefault();if(!dlg.open)open(el)},true);
+document.addEventListener('keydown',e=>{const el=e.target.closest?.('select');if(el&&!el.disabled&&!el.multiple&&el.size<=1&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(el)}},true);
+search.oninput=render;dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{source=null});
+})();
+</script><style>
+dialog:not(#visualSelector){box-sizing:border-box;background:#1c2b30;border:1px solid #506763;border-radius:14px;color:#e3ece8;padding:14px;box-shadow:0 12px 40px #0009;max-width:96vw}dialog::backdrop{background:#091216b8}dialog .menuHeading{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #405653;color:#e2bf7b;font-size:15px}dialog button,#inspect button,#inspect select{border-radius:8px;border:1px solid #506763;background:#2b3e42;color:#e3ece8;min-height:36px}dialog input,dialog select{border-radius:8px;border:1px solid #506763;background:#152328;color:#e3ece8;padding:8px;box-sizing:border-box}dialog progress{width:100%;height:8px;accent-color:#d6b477}dialog p{line-height:1.45}#achievementList{display:grid;grid-template-columns:1fr;gap:8px}.achievementCard{padding:12px!important;border-radius:9px!important;background:#233439!important;border:1px solid #435953!important}.achievementCard.earned{border-left:3px solid #85d69b!important}.achievementCard.earned b{color:#85d69b}.achievementCard.locked b{color:#d6b477}.achievementCard p{font-size:12px;color:#afc0bd;margin:6px 0 0}.achievementProgress{margin-bottom:6px}#achievementCount{font-weight:700;color:#d6b477}#fabHelp{width:min(420px,94vw);font-size:14px;padding:14px}#fabHelp .fabDetail{background:#15252a;border:1px solid #425953;border-radius:10px;padding:12px;margin-top:12px}#fabStage{color:#d6b477;font-weight:700;letter-spacing:.04em}#fabTask{font-size:17px;font-weight:700;color:#e4ece8}#fabHint{color:#b2c4c0}#fabEncyclopedia .fabEntry{background:#233439;border:1px solid #405653;border-radius:9px;padding:12px;margin:8px 0}#fabSearch{margin:12px 0}.fabEntryHead,.inspectHeading{display:flex;align-items:center;gap:9px}.fabEntryHead canvas,.fabMachineIcon,.inspectIcon{width:36px;height:36px;flex:none;background:#30443f;border-radius:7px}.fabMachineIcon svg,.inspectIcon svg{width:100%;height:100%}.fabEntryHead b,.inspectHeading b{color:#e2bf7b}#inspect{border-radius:12px!important;background:#17272deF!important;border:1px solid #506763!important}#inspect #live{padding:7px 0;color:#b7cbc6;line-height:1.4}#inspect details{border-top:1px solid #405653;padding-top:6px;margin-top:6px}#energyBody>p,#contractBody>p,#projectBody>p{background:#233439;border-radius:7px;padding:8px 10px}#fabrikDecision{box-shadow:0 8px 24px #0008}#achievementToast{border-left:4px solid #d6b477!important}
+</style><style>#shopTrade[hidden],#shopTrade [hidden]{display:none!important}#shopTrade{padding:10px;background:#17262b;border:1px solid #425953;border-radius:10px;margin-top:8px}.shopTradeHead{display:flex;align-items:center;justify-content:space-between}.shopQuote,.shopTradeActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.shopQuote small,.shopQuote b{display:block}.shopQuote small,#shopStock{color:#afc0bd;font-size:12px}.shopQuote b{font-size:18px}.shopQuote>div:last-child b{color:#8fdda5}#shopTrade .bar{display:flex;flex-wrap:nowrap;gap:5px}#tradeQty{width:0;flex:1;min-width:45px}#bc{background:#806334!important}#sc{background:#29483b!important}#shopTrade button:disabled{opacity:.45}</style><style>[data-panel="shop"].trading #shopSearch,[data-panel="shop"].trading #shopTabs,[data-panel="shop"].trading #shopGrid{display:none!important}[data-panel="shop"].trading #shopTrade{margin-top:8px;max-height:none;overflow:visible}[data-panel="shop"].trading .shopTradeActions button{min-height:48px;font-weight:700;white-space:normal}[data-panel="shop"].trading .shopTradeHead{gap:8px}#shopTradeClose{white-space:nowrap}</style></body>
+</html>,0,10);break;case 'storage':r(-13,-12,26,24,'#263239');for(let y=-10;y<10;y+=7)for(let x=-11;x<11;x+=8){r(x,y,6,5,t==='ship'?'#8b9c92':'#aa895e');r(x,y,6,1,'#c4b49a')}r(-12,12,24,2,t==='ship'?(m.salesPaused?'#a85d42':'#70c69b'):'#77868e');break;
+}g.restore()}
+function drawElectricMachine(m){
+ const base=ELECTRIC_BASE[m.type]||'furnace',running=m.electricOn&&m.status==='Operando';
+ const pulse=running?0.65+0.35*Math.sin(clock*0.8+phase*2):0;
+ g.fillStyle='#173b46';g.fillRect(-15,-15,30,30);
+ g.strokeStyle='#5cabb4';g.lineWidth=2;g.strokeRect(-14,-14,28,28);
+ // Silhuetas específicas por processo industrial.
+ g.fillStyle='#427b86';g.strokeStyle='#a0c4c8';g.lineWidth=2;
+ if(base==='forest'){g.fillStyle='#285f64';g.beginPath();g.moveTo(0,-13);g.lineTo(-12,8);g.lineTo(12,8);g.closePath();g.fill();g.stroke();g.fillStyle='#86d8d1';g.fillRect(-3,7,6,7);g.strokeStyle='#7cf4e5';g.beginPath();g.moveTo(-10,12);g.lineTo(10,12);g.stroke();}else if(base==='crusher'){
+  g.beginPath();g.moveTo(-11,-10);g.lineTo(11,-10);g.lineTo(7,10);g.lineTo(-7,10);g.closePath();g.fill();g.stroke();
+  g.strokeStyle='#142e38';g.lineWidth=3;g.beginPath();g.moveTo(-8,-5);g.lineTo(7,5);g.moveTo(8,-5);g.lineTo(-7,5);g.stroke();
+ }else if(base==='blast'){
+  g.fillRect(-9,-13,18,26);g.fillStyle='#16333e';g.fillRect(-6,-7,12,15);g.strokeRect(-6,-7,12,15);
+ }else if(base==='steelworks'){
+  g.beginPath();g.arc(0,0,12,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#17313b';g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.fill();
+ }else if(base==='rolling'){
+  g.fillRect(-13,-11,26,22);for(const y of [-6,6]){g.fillStyle='#193943';g.beginPath();g.arc(0,y,5,0,Math.PI*2);g.fill();g.stroke()}
+ }else if(base==='drawing'){
+  g.fillRect(-13,-10,26,20);g.strokeStyle='#b1d5d7';g.lineWidth=3;for(const y of [-6,0,6]){g.beginPath();g.moveTo(-10,y);g.lineTo(10,y);g.stroke()}
+ }else if(base==='forming'){
+  g.fillRect(-13,-12,26,24);g.fillStyle='#16343f';g.fillRect(-8,-9,16,6);g.fillRect(-8,4,16,6);g.fillStyle='#91c8cf';g.fillRect(-3,-3,6,7);
+ }else if(base==='assembler'){
+  g.beginPath();g.arc(0,0,11,0,Math.PI*2);g.fill();g.stroke();for(let a=0;a<4;a++){g.save();g.rotate(a*Math.PI/2);g.fillRect(-3,-15,6,6);g.restore()}g.fillStyle='#15343d';g.beginPath();g.arc(0,0,5,0,Math.PI*2);g.fill();
+ }else if(base==='saw'){
+  g.beginPath();for(let a=0;a<16;a++){const r=a%2?9:13,ang=a*Math.PI/8;const x=Math.cos(ang)*r,y=Math.sin(ang)*r;if(!a)g.moveTo(x,y);else g.lineTo(x,y)}g.closePath();g.fill();g.stroke();g.fillStyle='#183943';g.beginPath();g.arc(0,0,4,0,Math.PI*2);g.fill();
+ }else{
+  g.fillRect(-12,-12,24,24);g.fillStyle='#183a44';g.fillRect(-8,-8,16,16);g.fillStyle='#599eab';g.fillRect(-5,-5,10,10);
+ }
+ // Faixas de condução e indicador animado.
+ g.strokeStyle=running?'#75f9e6':'#39727c';g.lineWidth=2;g.beginPath();g.moveTo(-15,13);g.lineTo(-7,13);g.moveTo(7,13);g.lineTo(15,13);g.stroke();
+ g.fillStyle=running?'rgba(113,255,227,'+(0.55+0.45*pulse)+')':m.electricOn?'#4dafa9':'#4d5f66';
+ g.fillRect(9,-15,6,6);g.fillStyle='#142d36';g.fillRect(11,-13,2,2);
+}
+// Visual-only lighting, synchronized with the existing solar cycle.
+function drawRegionLabels(s){if(W===128){g.save();g.textAlign='center';g.textBaseline='middle';const fs=Math.max(10,Math.min(16,s*.38));g.font='bold '+fs+'px sans-serif';for(let j=0;j<regions.length;j++){const r=regions[j];if(r.owned)continue;const l=Math.max(0,(j%4*32-vx-panFractionX)*s),t=Math.max(0,(Math.floor(j/4)*32-vy-panFractionY)*s),rr=Math.min(cv.width,(j%4*32+32-vx-panFractionX)*s),bb=Math.min(cv.height,(Math.floor(j/4)*32+32-vy-panFractionY)*s);if(rr<=l||bb<=t)continue;const cx=(j%4*32+16-vx-panFractionX)*s,cy=(Math.floor(j/4)*32+16-vy-panFractionY)*s,name=regionName(r),w=Math.max(g.measureText(name).width,g.measureText('$'+regionPrice(r)).width)+16;g.fillStyle='#17272ed9';g.fillRect(cx-w/2,cy-fs-5,w,fs*2+10);g.fillStyle='#e4c88a';g.fillText(name,cx,cy-fs*.55,w-8);g.fillStyle='#e2eadd';g.fillText('$'+regionPrice(r),cx,cy+fs*.65,w-8)}g.restore()}}
+function drawAmbientLighting(s){
+ const t=((clock%SOLAR_CYCLE_TICKS)+SOLAR_CYCLE_TICKS)%SOLAR_CYCLE_TICKS;
+ const fade=75, smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const night=smooth((t-SOLAR_DAY_TICKS+fade)/fade)*smooth((SOLAR_CYCLE_TICKS-t)/fade);
+ const dusk=Math.max(0,1-Math.abs(t-SOLAR_DAY_TICKS)/fade);
+ const dawn=Math.max(0,1-Math.min(t,SOLAR_CYCLE_TICKS-t)/fade);
+ g.save();
+ if(night>0){g.fillStyle='rgba(12,26,65,'+(night*.65)+')';g.fillRect(0,0,cv.width,cv.height)}
+ const warm=Math.max(dusk,dawn);
+ if(t<SOLAR_DAY_TICKS){g.fillStyle='rgba(255,224,145,'+(.075*(1-warm))+')';g.fillRect(0,0,cv.width,cv.height)}
+ if(warm>0){g.fillStyle='rgba(235,145,65,'+(warm*.23)+')';g.fillRect(0,0,cv.width,cv.height)}
+ if(night>.05){
+  g.globalAlpha=night;
+  for(let yy=Math.max(0,vy-1);yy<Math.min(H,vy+rows+1);yy++)for(let xx=Math.max(0,vx-2);xx<Math.min(W,vx+cols+1);xx++){
+   const m=grid[idx(xx,yy)];if(!m||m.type==='part')continue;
+   if(!(isElectricConsumer(m)&&m.electricOn||m.status==='Gerando energia'||(m.type==='pole'&&m.status==='Conectado')))continue;
+   const large=m.type==='electricmine', x=(xx-vx-panFractionX+(large?1:.5))*s,y=(yy-vy-panFractionY+(large?1:.5))*s;
+   const r=s*(large?1.25:.72);
+   const glow=g.createRadialGradient(x,y,0,x,y,r);
+   glow.addColorStop(0,'rgba(155,245,255,.30)');glow.addColorStop(.35,'rgba(95,220,255,.15)');glow.addColorStop(1,'rgba(75,220,255,0)');
+   g.globalCompositeOperation='screen';g.fillStyle=glow;g.fillRect(x-r,y-r,2*r,2*r);g.globalCompositeOperation='source-over';
+   g.fillStyle='rgba(175,235,245,.55)';g.beginPath();g.arc(x,y,Math.max(.7,s*.035),0,Math.PI*2);g.fill();
+  }
+ }
+ g.restore();
+}
+function drawFluidEquipment(m){
+g.save();const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},circle=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()},pipe=(points,c,w=4)=>{g.strokeStyle='#17262b';g.lineWidth=w+2;g.lineJoin='round';g.lineCap='round';g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.strokeStyle=c;g.lineWidth=w;g.stroke()};
+rect(-19,-19,38,38,'#20292d');rect(-18,-18,36,36,'#58656b');rect(-17,-17,34,1,'#a7b3b8');rect(-14,-14,28,28,'#30434a');for(const y of [-17,15]){rect(-16,y,32,2,'#55a8b1');for(let x=-15;x<15;x+=5)rect(x,y,2,2,'#30383f')}for(const x of [-14,12])for(const y of [-14,12])rect(x,y,2,2,'#c4d0d0');
+const steel='#a7b9bc',dark='#25363d',blue='#54bde9',hyd='#a8f1e8',oxy='#f0b36a';
+if(m.type==='pump'||m.type==='well'){
+pipe([[0,0],[15,0]],blue,5);if(m.type==='well'){circle(-3,0,11,'#172b33');circle(-3,0,9,steel);circle(-3,0,6,'#32647b');circle(-3,0,3,'#192e39');rect(-12,-12,18,3,steel);rect(-12,9,18,3,steel);rect(-5,-9,4,18,'#9bb0b6')}else{rect(-12,-7,10,14,'#83969d');for(let x=-11;x<-3;x+=3)rect(x,-6,1,12,dark);circle(3,0,9,dark);circle(3,0,7,steel);circle(3,0,5,'#427b91');for(let j=0;j<4;j++){g.save();g.translate(3,0);g.rotate(j*Math.PI/2+(clock+phase)*.3);rect(-1,-5,2,4,'#b6d9e2');g.restore()}circle(3,0,2,dark)}
+}else if(m.type==='electrolyzer'){
+const [w,h,o]=fluidPortSides(m);for(const [d,c] of [[w,blue],[h,hyd],[o,oxy]]){g.save();g.rotate(d*Math.PI/2);pipe([[8,0],[15,0]],c,4);g.restore()}rect(-10,-11,20,22,steel);rect(-8,-9,16,18,dark);for(let j=0;j<4;j++){rect(-7+j*4,-8,2,16,j%2?oxy:hyd);rect(-7+j*4,-8,1,16,'#d6e3df')}rect(-10,-11,20,3,'#84979d');rect(-10,8,20,3,'#84979d');circle(-5,-5,1.5,'#d9f5ed');circle(4,4,1.5,'#e7bd82');
+}else if(m.type==='tank'){
+const b=m.fluids||{},k=Object.keys(b).find(k=>b[k]>0),v=Math.min(100,sum(b));for(let d=0;d<4;d++){g.save();g.rotate(d*Math.PI/2);pipe([[10,0],[15,0]],steel,4);g.restore()}circle(0,0,12,'#1b2b31');circle(0,0,11,steel);circle(0,0,9,'#203740');g.save();g.beginPath();g.arc(0,0,8,0,Math.PI*2);g.clip();rect(-8,8-16*v/100,16,16*v/100,FC[k]||'#718895');g.restore();circle(-5,-5,1.4,'#dce8e5');g.fillStyle='#f0f6f5';g.font='bold 7px sans-serif';g.textAlign='center';
+}else if(m.type==='vent'){
+pipe([[-15,0],[-5,0]],oxy,5);rect(-7,-8,14,16,steel);circle(0,0,7,dark);circle(0,0,5,'#bd945e');g.strokeStyle='#e4c18c';g.lineWidth=2;g.beginPath();g.moveTo(-4,4);g.lineTo(4,-4);g.stroke();rect(6,-10,5,20,'#aab9bc');for(let y=-8;y<=8;y+=4)rect(7,y,5,2,dark);if(m.status==='Descartando oxigênio'){for(let j=0;j<3;j++)circle(12+phase*3,(j-1)*5,1.5,'#efad6388')}
+}else if(m.type==='hydrogenfurnace'){
+const p=fluidPortSides(m)[0];g.save();g.rotate(p*Math.PI/2);pipe([[7,0],[15,0]],hyd,5);g.restore();rect(-11,-12,22,24,'#87999d');rect(-9,-10,18,20,'#39464a');rect(-6,-8,12,16,'#182b32');for(let y=-7;y<8;y+=4)rect(-5,y,10,2,m.status==='Operando'?'#e6a55e':'#7e7770');rect(-11,-12,22,3,steel);rect(-11,9,22,3,steel);pipe([[8,0],[15,0]],'#aab8ba',4);circle(-8,-7,2,hyd);
+}g.restore()}
+function drawMachinePorts(m){
+ const mark=(d,mode,color,label)=>{g.save();g.rotate(d*Math.PI/2);g.translate(16,0);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle=color;g.beginPath();const a=mode==='in'?-1:1;g.moveTo(a*3,0);g.lineTo(-a*3,-4);g.lineTo(-a*3,4);g.fill();if(mode==='both'){g.fillRect(-3,-2,6,4)}if(label){g.translate(-9,0);g.rotate(-(d+m.dir)*Math.PI/2);g.font='bold 6px sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeStyle='#17272e';g.lineWidth=2;g.strokeText(label,0,0);g.fillText(label,0,0)}g.restore()};
+ const solid='#ffe0a0',water='#54bde9',h='#a8f1e8',o='#f0b36a',t=m.type;
+ if(t==='pump'||t==='well')mark(0,'out',water);
+ else if(t==='electrolyzer'){const [w,hh,oo]=fluidPortSides(m);mark(w,'in',water);mark(hh,'out',h);mark(oo,'out',o)}
+ else if(t==='hydrogenfurnace'){const p=fluidPortSides(m)[0];mark(p,'in',h);for(let d=1;d<4;d++)if(d!==p)mark(d,'in',solid);mark(0,'out',solid)}
+ else if(t==='vent')mark(2,'in',o);
+ else if(['crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(t)){mark(2,'in',solid);mark(0,'out',solid);if(powered(m))mark(m.flip?3:1,'in','#f2ae50')}
+ else if(t==='tank'){for(let d=0;d<4;d++)mark(d,'both','#9ac9db')}
+ else if(t==='generator'||t==='ship'||t==='storage'||recipes[t]?.length||t==='forest'){if(t!=='forest')for(let d=1;d<4;d++)mark(d,'in',solid);if(!['generator','ship'].includes(t))mark(0,'out',solid)}
+}
+function drawWeather(){
+ const f=weatherFactor(),w=cv.width,h=cv.height;g.save();
+ g.fillStyle='rgba(39,53,69,'+((1-f)*.20)+')';g.fillRect(0,0,w,h);
+ const rain=Math.max(0,(.5-f)/.4);if(rain>0){g.strokeStyle='rgba(181,215,234,'+(.18+rain*.16)+')';g.lineWidth=1;g.beginPath();const n=Math.min(130,Math.ceil(w*h/9000*rain));for(let i=0;i<n;i++){const x=((i*137.51+clock*7+phase*7)%(w+40))-20,y=(i*91.73+clock*29+phase*29)%(h+24)-12;g.moveTo(x,y);g.lineTo(x-5,y+13)}g.stroke()}g.restore();
+}
+function drawProjectSite(i,s){const x=(i%W-vx-panFractionX)*s,y=(Math.floor(i/W)-vy-panFractionY)*s;g.save();g.translate(x,y);g.scale(s,s);const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};rect(0,0,12,12,'#796c50');rect(.18,.18,11.64,11.64,'#343e3c');rect(.45,.45,11.1,11.1,'#9b896a');const ratio=j=>j<project.stage?1:j>project.stage?0:Object.entries(PROJECT_STAGES[j].items).reduce((a,[k,n])=>a+Math.min(n,project.delivered[k]||0),0)/Object.values(PROJECT_STAGES[j].items).reduce((a,n)=>a+n,0);const f=ratio(0),b=ratio(1),c=ratio(2);for(let j=0;j<100;j++)if(j<Math.ceil(f*100))rect(1+j%10,1+Math.floor(j/10),.97,.97,'#b9b7a9');for(let j=0;j<24;j++)if(j<Math.ceil(b*24)){const hall=Math.floor(j/12),q=j%12;rect(1.3+hall*5+q%3*1.45,1.5+Math.floor(q/3)*2.5,.18,.22,'#344d55');rect(1.4+hall*5+q%3*1.45,1.5+Math.floor(q/3)*2.5,1.35,.12,'#647e87')}for(let j=0;j<16;j++)if(j<Math.ceil(c*16)){const hall=Math.floor(j/8),q=j%8;rect(1.2+hall*5,1.2+q*1.15,4.5,1.1,'#537780');rect(1.3+hall*5,1.2+q*1.15,4.3,.08,'#9ab4b7')}if(project.state==='completed'){rect(.45,.45,11.1,11.1,'#444b49');for(const x of [1,6.5]){rect(x,1,4.5,6.7,'#26363b');rect(x+.15,1.15,4.2,6.35,'#72858a');for(let j=0;j<5;j++){rect(x+.25,1.4+j*1.18,4,.13,'#b4c3c2');rect(x+.4,1.7+j*1.18,1.2,.45,'#405b68')}for(let j=0;j<3;j++){rect(x+.35+j*1.35,7.7,1.1,.7,'#b5a47b');rect(x+.45+j*1.35,7.85,.9,.35,'#283b40')}}rect(5.65,1,.65,7.5,'#b59b69');for(let j=0;j<3;j++){const x=2+j*3.5;rect(x,8.8,1.2,1.2,'#28363a');g.fillStyle='#a2a9a5';g.beginPath();g.arc(x+.6,9.4,.48,0,Math.PI*2);g.fill();g.fillStyle='#39474a';g.beginPath();g.arc(x+.6,9.4,.29,0,Math.PI*2);g.fill()}for(let j=0;j<10;j++)rect(1+j,10.25,.22,.13,solarDay()?'#a88e5e':'#ffe3a0');}for(let j=0;j<12;j++){for(const [px,py,d] of [[j+.5,.22,1],[j+.5,11.78,3],[.22,j+.5,0],[11.78,j+.5,2]]){g.save();g.translate(px,py);g.rotate(d*Math.PI/2);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(.16,0);g.lineTo(-.12,-.12);g.lineTo(-.12,.12);g.fill();g.restore()}}g.fillStyle='#202c30';g.fillRect(1,10.6,10,.65);g.fillStyle='#e9f2e9';g.font='bold .42px sans-serif';g.textAlign='center';g.fillText(project.state==='completed'?'COMPLEXO INDUSTRIAL':('CANTEIRO · '+Math.floor((f+b+c)/3*100)+'%'),6,11.08);g.restore()}
+let overviewLastFrame=0,overviewLastView='';
+function renderCanvas(){syncCanvasSize();let s=cv.width/cols;const tutorialKind=achievementHidden?null:tutorialResource();
+if(cols>42){const now=performance.now(),view=[cols,rows,vx,vy,cv.width,cv.height].join(':');if(view===overviewLastView&&now-overviewLastFrame<180)return;overviewLastFrame=now;overviewLastView=view;}
+g.clearRect(0,0,cv.width,cv.height);
+if(cols>42){
+  // Visão estratégica: desenho agregado, sem sprites, efeitos ou milhares de ícones.
+  g.fillStyle='#506343';g.fillRect(0,0,cv.width,cv.height);
+  const step=cols>90?3:2;
+  for(let yy=0;yy<rows;yy+=step)for(let xx=0;xx<cols;xx+=step){
+    const i=idx(xx+vx,yy+vy);if(i<0)continue;
+    const water=waterAt(i);if(water){g.fillStyle=water===1?'#256b8a':water===2?'#205978':'#5f918b';g.fillRect(xx*s,yy*s,step*s+.5,step*s+.5)}
+  }
+  for(let yy=0;yy<Math.min(rows,H-vy);yy++)for(let xx=0;xx<Math.min(cols,W-vx);xx++){
+    const i=(yy+vy)*W+xx+vx;const m=grid[i];if(!m)continue;
+    const px=xx*s,py=yy*s,sz=Math.max(1,s);
+    const t=m.type||'';
+    // Miniaturas top-down por função, sem sprites ou efeitos caros.
+    const belt=t==='belt'||t==='tunnel'||t==='splitter'||t==='merger'||t==='combiner';
+    const mine=t.includes('mine')||t.includes('extract')||t==='well';
+    const furnace=t.includes('furnace')||t.includes('smelt')||t==='kiln';
+    const storage=t.includes('storage')||t.includes('depot')||t==='tank'||t==='warehouse';
+    const power=t.includes('generator')||t.includes('battery')||t.includes('pole');
+    g.fillStyle=belt?'#b9a46e':mine?'#d2b77e':furnace?'#c7805c':storage?'#83b9c9':power?'#e0d06b':'#a5b6bb';
+    if(belt){g.fillRect(px+sz*.08,py+sz*.35,sz*.84,Math.max(1,sz*.3));}
+    else if(mine){g.fillRect(px+sz*.1,py+sz*.1,sz*.8,sz*.8);g.fillStyle='#344b50';g.fillRect(px+sz*.32,py+sz*.32,sz*.36,sz*.36);}
+    else if(furnace){g.fillRect(px+sz*.08,py+sz*.08,sz*.84,sz*.84);g.fillStyle='#eec18b';g.fillRect(px+sz*.3,py+sz*.3,sz*.4,sz*.4);}
+    else if(storage){g.fillRect(px+sz*.1,py+sz*.1,sz*.8,sz*.8);g.fillStyle='#304950';g.fillRect(px+sz*.25,py+sz*.25,sz*.5,sz*.12);}
+    else if(power){g.fillRect(px+sz*.18,py+sz*.18,sz*.64,sz*.64);g.fillStyle='#4c553b';g.fillRect(px+sz*.42,py+sz*.05,sz*.16,sz*.9);}
+    else {g.fillRect(px+sz*.13,py+sz*.13,sz*.74,sz*.74);}
+    if(sz>=5&&m.status&&m.status!=='Operando'){
+      g.fillStyle=m.status==='Saída bloqueada'?'#f2ae50':m.status.startsWith('Sem ')||m.status==='Jazida esgotada'?'#ff6262':'#9ca8ad';
+      g.fillRect(px+sz*.67,py+sz*.05,Math.max(2,sz*.25),Math.max(2,sz*.25));
+    }
+  }
+  return;
+}
+for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){let i=idx(x+vx,y+vy);if(i<0)continue;let p=dep(i),X=(x-panFractionX)*s,Y=(y-panFractionY)*s;g.fillStyle=waterAt(i)===1?'#256b8a':waterAt(i)===2?'#205978':['#526446','#4c6043','#506343','#4b5d40'][((i*17)^(i>>3))&3];g.fillRect(X,Y,s,s);if(waterAt(i)===1||waterAt(i)===2){g.fillStyle='#ffffff16';g.fillRect(X,Y+((i+clock)%5)*s/6,s,s/8)}else if(waterAt(i)===3){g.fillStyle='#5f918b';g.fillRect(X+s*.3,Y+s*.3,s*.4,s*.4)}g.strokeStyle='#39473a';g.strokeRect(X,Y,s,s);if(p?.n){if(tutorialKind===p.k&&unlocked(i)&&!grid[i]){g.strokeStyle='#ffe29a';g.lineWidth=2;g.strokeRect(X+2,Y+2,s-4,s-4);g.lineWidth=1}for(let j=0;j<Math.max(1,Math.ceil(7*p.n/p.max));j++)resource(p.k,X+s*((i*7+j*13)%29+5)/40,Y+s*((i*11+j*17)%29+5)/40,s*.10)}if(!unlocked(i)){g.fillStyle='#10182035';g.fillRect(X,Y,s,s)}if((x+vx)%32===0&&x+vx>0&&(!unlocked(i)||!unlocked(near(i,2)))){g.strokeStyle='#d9b96a';g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y+s);g.stroke()}if((y+vy)%32===0&&y+vy>0&&(!unlocked(i)||!unlocked(near(i,3)))){g.strokeStyle='#d9b96a';g.beginPath();g.moveTo(X,Y);g.lineTo(X+s,Y);g.stroke()}if(['mine','forest','electricmine','electricforest'].includes(tool)&&!grid[i]&&isPlaceable(i)){g.fillStyle='#65e58b33';g.fillRect(X,Y,s,s)}}for(let yy=Math.max(0,vy-11);yy<Math.min(H,vy+rows+1);yy++)for(let xx=Math.max(0,vx-11);xx<Math.min(W,vx+cols+1);xx++){let i=idx(xx,yy),m=grid[i];if(m?.type==='projectsite')drawProjectSite(i,s)}for(let yy=Math.max(0,vy-1);yy<Math.min(H,vy+rows+1);yy++)for(let xx=Math.max(0,vx-1);xx<Math.min(W,vx+cols+1);xx++){let i=idx(xx,yy),m=grid[i];if(!m||m.type==='part'||m.type==='projectsite')continue;let x=i%W-vx-panFractionX,y=Math.floor(i/W)-vy-panFractionY;g.save();g.translate((x+(['mine','electricmine'].includes(m.type)?1:.5))*s,(y+(['mine','electricmine'].includes(m.type)?1:.5))*s);g.scale(s/40*(['mine','electricmine'].includes(m.type)?2:1),s/40*(['mine','electricmine'].includes(m.type)?2:1));if(m.type==='warehouse'){g.fillStyle='#344d55';g.fillRect(-18,-18,76,76);g.strokeStyle='#83b9c9';g.strokeRect(-18,-18,76,76);g.fillStyle='#182b32';g.fillRect(-12,-10,64,42);g.fillStyle='#d6e8e9';g.font='bold 10px sans-serif';g.textAlign='center';for(let y=-6;y<30;y+=12)for(let x=-8;x<48;x+=14){g.fillStyle='#9b815c';g.fillRect(x,y,11,9);g.fillStyle='#c5b18c';g.fillRect(x,y,11,2)}g.fillStyle='#182b32';g.fillRect(-10,40,60,8);g.fillStyle=sum(m.stock)>=1000?'#e5a24e':'#70c69b';g.fillRect(-10,40,60*Math.min(1,sum(m.stock)/1000),8);for(let d=0;d<4;d++){const pts=d===0?[[56,0],[56,40]]:d===1?[[0,56],[40,56]]:d===2?[[-16,0],[-16,40]]:[[0,-16],[40,-16]];for(const [x,y] of pts){g.save();g.translate(x,y);g.rotate(d*Math.PI/2);g.fillStyle='#ffe0a0';g.beginPath();const a=d===m.dir?1:-1;g.moveTo(a*4,0);g.lineTo(-a*4,-4);g.lineTo(-a*4,4);g.fill();g.restore()}}g.restore();continue}if(m.type==='shiplarge'){g.fillStyle='#253b35';g.fillRect(-19,-19,118,78);g.strokeStyle='#8ba99b';g.strokeRect(-18,-18,116,76);g.fillStyle=m.salesPaused?'#a85d42':'#769b75';g.fillRect(-12,-12,104,64);g.fillStyle='#e2eadd';g.textAlign='center';g.font='bold 24px sans-serif';for(let x=0;x<85;x+=28){g.fillStyle='#29383c';g.fillRect(x,-7,20,54);g.fillStyle='#8c9c9e';g.fillRect(x+2,-4,16,25);g.fillStyle='#c1a16d';g.fillRect(x+3,24,14,17)}for(const [x,y,d] of [[0,-16,3],[80,-16,3],[0,56,1],[80,56,1],[-16,0,2],[-16,40,2],[96,0,0],[96,40,0]]){g.save();g.translate(x,y);g.rotate(d*Math.PI/2);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(-3,0);g.lineTo(3,-4);g.lineTo(3,4);g.fill();g.restore()}g.restore();continue}if(m.type==='shop'){g.fillStyle='#c6a35e';g.fillRect(-19,-17,38,34);g.fillStyle='#202c2b';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('LOJA',0,3)}else{g.rotate(m.dir*Math.PI/2);if(m.type==='underpipe'){g.fillStyle='#263b46';g.fillRect(-18,-12,36,24);g.strokeStyle='#9ac9db';g.strokeRect(-18,-12,36,24);g.fillStyle=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)]||'#718895';g.fillRect(-20,-5,20,10);g.beginPath();g.arc(4,0,8,0,Math.PI*2);g.fill();g.strokeStyle='#17272e';g.lineWidth=2;g.stroke();}else if(m.type==='pipe'){g.rotate(-m.dir*Math.PI/2);g.strokeStyle='#263b46';g.lineWidth=12;g.lineCap='round';const pipeColor=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)];for(let d=0;d<4;d++){if(!['pipe','underpipe','tank','pump','well','electrolyzer','hydrogenfurnace','vent'].includes(grid[near(i,d)]?.type))continue;g.beginPath();g.moveTo(0,0);g.lineTo(D[d][0]*20,D[d][1]*20);g.stroke();if(pipeColor){g.save();g.strokeStyle=pipeColor;g.lineWidth=6;g.stroke();g.restore()}}g.fillStyle=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)]||'#718895';g.beginPath();g.arc(0,0,7,0,7);g.fill()}else if(['vent','tank','pump','well','electrolyzer','hydrogenfurnace'].includes(m.type)){drawFluidEquipment(m)}else if(m.type==='merge'){if(m.flip)g.scale(1,-1);g.fillStyle='#b18e50';g.fillRect(-19,-19,38,78);g.strokeStyle='#29373c';g.lineWidth=12;g.beginPath();g.moveTo(-20,0);g.lineTo(20,0);g.moveTo(-20,40);g.lineTo(0,40);g.lineTo(0,0);g.stroke();arrow(-17,0);arrow(-17,40);arrow(18,0);if(m.item)dot(m.item,0,0)}else if(m.type==='split'){if(m.flip)g.scale(1,-1);g.fillStyle='#b18e50';g.fillRect(-19,-19,38,78);g.strokeStyle='#29373c';g.lineWidth=12;g.beginPath();g.moveTo(-20,0);g.lineTo(20,0);g.moveTo(0,0);g.lineTo(0,40);g.lineTo(20,40);g.stroke();arrow(18,0);arrow(18,40);if(m.item)dot(m.item,0,0)}else if(['belt','tunnel'].includes(m.type)){g.fillStyle='#263033';g.fillRect(-20,-13,40,26);g.fillStyle='#536267';for(let a=-16;a<=16;a+=8)g.fillRect(a,-11,2,22);if(m.type==='tunnel'){g.fillStyle='#c1a15b';g.fillRect(m.role==='in'?0:-19,-17,19,34)}if(m.item&&!beltVisualMoves.has(i)&&!activeInserterDelivery(i))dot(m.item,0,0);arrow(19,0)}else if(['mine','electricmine'].includes(m.type)){drawMinerProcedural(m)}else{g.fillStyle='#253033';g.fillRect(-19,-19,38,38);g.fillStyle={mine:'#879b9b',forest:'#719354',furnace:'#99704c',assembler:'#698b83',storage:'#a68a58',saw:'#b29b68',ship:'#769b75',crusher:'#777e83'}[m.type];g.fillRect(-16,-16,32,32);g.strokeStyle='#b9c0ae';g.strokeRect(-16,-16,32,32);if(['battery','generator','pole','solar','forest','electricforest','blast','electricblast','steelworks','electricsteelworks','storage','ship'].includes(m.type)){drawRemainingIndustrial(m)}else if(m.type==='inserter'||m.type==='longinserter'){drawInserter(m)}else if(['saw','electricsaw'].includes(m.type)){drawSawProcedural(m)}else if(['forming','electricforming'].includes(m.type)){drawFormingProcedural(m)}else if(['drawing','electricdrawing'].includes(m.type)){drawDrawingProcedural(m)}else if(['rolling','electricrolling'].includes(m.type)){drawRollingProcedural(m)}else if(['crusher','electriccrusher'].includes(m.type)){drawCrusherProcedural(m)}else if(['assembler','electricassembler'].includes(m.type)){drawAssemblerProcedural(m)}else if(m.type==='electricfurnace'){drawFurnaceProcedural(m)}else if(isElectricConsumer(m)){drawElectricMachine(m)}else if(m.type==='blast'){g.fillStyle='#6b4939';g.fillRect(-12,-14,24,28);g.fillStyle='#b79b83';g.fillRect(-9,-11,18,22);g.fillStyle=m.status==='Operando'?'#ff9a42':'#523a2d';g.fillRect(-6,-8,12,16);g.fillStyle='#353b40';g.fillRect(-13,-3,5,6);g.fillRect(8,-3,5,6)}else if(m.type==='steelworks'){g.fillStyle='#536b78';g.fillRect(-14,-13,28,26);g.fillStyle='#20292d';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.fillStyle=m.status==='Operando'?'#ffd477':'#87664a';g.beginPath();g.arc(0,0,7,0,7);g.fill();g.fillStyle='#b9c7cd';g.fillRect(-15,-2,5,4);g.fillRect(10,-2,5,4)}else if(m.type==='furnace'){drawFurnaceProcedural(m)}else if(['storage','ship'].includes(m.type)){g.fillStyle=m.type==='ship'&&m.salesPaused?'#a85d42':'#263c30';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText(m.type==='ship'?(m.salesPaused?'Ⅱ':'$'):'▣',0,7)}else{machine(m)}let k=Object.keys(m.out||{}).find(k=>m.out[k]);if(k&&!['assembler','electricassembler','crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(m.type))dot(k,10,10,4);if(m.type!=='ship'&&!recipes[m.type]?.length&&!['generator','pole','battery','solar','storage','forest'].includes(m.type))arrow(19,0)}}drawMachinePorts(m);g.restore();if(['mine','electricmine'].includes(m.type)){for(const port of activeMinePorts(i,m)){let px=port%W-vx-panFractionX,py=Math.floor(port/W)-vy-panFractionY;g.save();g.translate((px+.5-D[m.dir][0]*.6)*s,(py+.5-D[m.dir][1]*.6)*s);g.scale(s/40,s/40);g.rotate(m.dir*Math.PI/2);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(3,0);g.lineTo(-3,-4);g.lineTo(-3,4);g.fill();g.restore()}}const machineLed=(status)=>{switch(status){case 'Operando':case 'Gerando energia':case 'Descartando oxigênio':case 'Conectado':return ['#64e58b',''];case 'Saída bloqueada':return ['#f2ae50','📦'];case 'Sem energia':return ['#ff6262','⚡'];case 'Sem combustível':return ['#ff6262','🔥'];case 'Sem matéria-prima':return ['#ff6262','📦'];case 'Jazida esgotada':return ['#ff6262','⛏'];case 'Conflito de fluidos':return ['#ff6262','💧'];case 'Em espera':case 'Aguardando':return ['#9ca8ad',''];default:return null}};const led=['storage','warehouse','belt','tunnel','split','merge','ship','shiplarge'].includes(m.type)?null:machineLed(m.status);if(led){const miner=['mine','electricmine'].includes(m.type),angle=m.dir*Math.PI/2,dx=2.5*Math.cos(angle)-7*Math.sin(angle),dy=2.5*Math.sin(angle)+7*Math.cos(angle);const furnace=['furnace','electricfurnace'].includes(m.type),fx=-12*Math.cos(angle)+10*Math.sin(angle),fy=-12*Math.sin(angle)-10*Math.cos(angle);const assembler=['assembler','electricassembler'].includes(m.type),ax=12.5*Math.cos(angle)+10.5*Math.sin(angle),ay=12.5*Math.sin(angle)-10.5*Math.cos(angle);const crusher=['crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(m.type),cx=13*Math.cos(angle)+10.5*Math.sin(angle),cy=13*Math.sin(angle)-10.5*Math.cos(angle);const lx=crusher?(x+.5+cx/40)*s:assembler?(x+.5+ax/40)*s:miner?(x+1+dx/20)*s:furnace?(x+.5+fx/40)*s:(x+.82)*s,ly=crusher?(y+.5+cy/40)*s:assembler?(y+.5+ay/40)*s:miner?(y+1+dy/20)*s:furnace?(y+.5+fy/40)*s:(y+.18)*s;const ledScale=Math.sqrt(footprint(i,m.type,m.dir,m.flip).length),ledRadius=s*.055*ledScale;g.save();g.beginPath();g.fillStyle='#182225';g.arc(lx,ly,ledRadius*1.35,0,Math.PI*2);g.fill();g.beginPath();g.fillStyle=led[0];g.arc(lx,ly,ledRadius,0,Math.PI*2);g.fill();g.restore()}}drawAmbientLighting(s);drawWeather();drawRegionLabels(s);electricOverlay();for(let i of new Set([...group,sel,moving,pending].map(i=>i>=0?anchor(i):i)))if(i>=0){g.strokeStyle='#ffe0a0';g.lineWidth=2;const cells=footprint(i,grid[i]?.type,grid[i]?.dir,grid[i]?.flip);if(cells.length){const minX=Math.min(...cells.map(j=>j%W)),maxX=Math.max(...cells.map(j=>j%W)),minY=Math.min(...cells.map(j=>Math.floor(j/W))),maxY=Math.max(...cells.map(j=>Math.floor(j/W)));g.strokeRect((minX-vx-panFractionX)*s+1,(minY-vy-panFractionY)*s+1,(maxX-minX+1)*s-2,(maxY-minY+1)*s-2)}}for(const [destination,motion] of beltVisualMoves){const m=grid[destination];if(!m||m.type!=='belt'||m.item!==motion.item)continue;const from=motion.from;if(from<0)continue;const fx=from%W-vx-panFractionX+.5,fy=Math.floor(from/W)-vy-panFractionY+.5,tx=destination%W-vx-panFractionX+.5,ty=Math.floor(destination/W)-vy-panFractionY+.5;if(Math.abs(tx-fx)>3||Math.abs(ty-fy)>3)continue;const p=Math.min(1,Math.max(0,phase));const px=(fx+(tx-fx)*p)*s,py=(fy+(ty-fy)*p)*s;if(px< -s||py< -s||px>cv.width+s||py>cv.height+s)continue;g.save();g.translate(px,py);g.scale(s/40,s/40);dot(motion.item,0,0);g.restore()}drawGroup(s);if((tool==='belt'&&drag?.mode==='belt')||pendingBelt){const path=pendingBelt||drag.path;for(let j=0;j<path.length;j++){const i=path[j],d=beltPathDirection(path,j),x=(i%W-vx-panFractionX)*s,y=(Math.floor(i/W)-vy-panFractionY)*s;g.fillStyle=(grid[i]&&!(grid[i].type==='belt'&&grid[i].dir===d))||(!grid[i]&&valid('belt',i,d,false))?'#ff626288':'#64e58b88';g.fillRect(x+2,y+2,s-4,s-4);g.save();g.translate(x+s/2,y+s/2);g.rotate(d*Math.PI/2);g.fillStyle='#e8f6df';g.beginPath();g.moveTo(s*.28,0);g.lineTo(-s*.18,-s*.18);g.lineTo(-s*.18,s*.18);g.fill();g.restore()}}}
+function extendBeltPath(path,end){if(end<0||!path.length)return;let at=path[path.length-1];while(at!==end){const dx=end%W-at%W,dy=Math.floor(end/W)-Math.floor(at/W);const d=Math.abs(dx)>=Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);const next=near(at,d);if(next<0)break;const old=path.indexOf(next);if(old>=0)path.splice(old+1);else path.push(next);at=next}}
+function beltPathDirection(path,j){const a=path[j],b=path[j+1];if(b!==undefined)return [0,1,2,3].find(d=>near(a,d)===b)??dir;if(j>0)return beltPathDirection(path,j-1);return dir}
+function buildBeltPath(path){let count=0;for(let j=0;j<path.length;j++){const i=path[j],d=beltPathDirection(path,j);if(grid[i]?.type==='belt'&&grid[i].dir===d)continue;if(grid[i]||valid('belt',i,d,false)||!acquire('belt')){msg('Construção interrompida: '+count+' esteiras instaladas.',true);break}install(i,make('belt',d,false));count++}sel=path[0];refresh();inspect();draw();autosave()}
+function cell(e){let b=cv.getBoundingClientRect();return idx(Math.max(0,Math.min(W-1,vx+Math.floor((e.clientX-b.left)/b.width*cols+panFractionX))),Math.max(0,Math.min(H-1,vy+Math.floor((e.clientY-b.top)/b.height*rows+panFractionY))))}
+function area(a,b){if(a<0||b<0)return [];let out=new Set();for(let y=Math.min(Math.floor(a/W),Math.floor(b/W));y<=Math.max(Math.floor(a/W),Math.floor(b/W));y++)for(let x=Math.min(a%W,b%W);x<=Math.max(a%W,b%W);x++){let i=anchor(idx(x,y)),m=grid[i];if(m&&m.type!=='shop'){out.add(i);if(['tunnel','underpipe'].includes(m.type))out.add(m.link)}}return [...out]}
+function rotateGroup(){if(!group.length)return;const old=new Set(group),occupied=new Set(),map=new Map(),dirs=new Map(),cells=group.flatMap(i=>footprint(i,grid[i].type,grid[i].dir,grid[i].flip));const x0=Math.min(...cells.map(i=>i%W)),y0=Math.min(...cells.map(i=>Math.floor(i/W))),h=Math.max(...cells.map(i=>Math.floor(i/W)))-y0+1;const rot=i=>idx(x0+h-1-(Math.floor(i/W)-y0),y0+i%W-x0);for(const i of group){const m=grid[i];if(!m||isShip(m.type)||['projectsite','shiplarge'].includes(m.type)||(['tunnel','underpipe'].includes(m.type)&&!old.has(m.link)))return msg('Grupo contém estrutura não girável ou ligação incompleta',true);const d=(m.dir+1)%4,rc=footprint(i,m.type,m.dir,m.flip).map(rot);if(rc.some(q=>q<0))return msg('Rotação fora do mapa',true);const j=['mine','electricmine','warehouse'].includes(m.type)?idx(Math.min(...rc.map(q=>q%W)),Math.min(...rc.map(q=>Math.floor(q/W)))):rot(i);const fp=footprint(j,m.type,d,m.flip);if(fp.length!==rc.length||fp.some(q=>!rc.includes(q)||!unlocked(q)||occupied.has(q)||(grid[q]&&!old.has(anchor(q)))||(m.type==='pump'?![1,2].includes(waterAt(q)):m.type==='well'?waterAt(q)!==3:[1,2].includes(waterAt(q)))))return msg('Área indisponível para girar grupo',true);fp.forEach(q=>occupied.add(q));if(extract(m)){const ids=availableDeposits(j,m.type,d,m.flip,old);if(!ids.includes(m.depositId))return msg('Rotação retiraria extratora da jazida',true);map.extraction??=new Map();map.extraction.set(i,m.depositId)}map.set(i,j);dirs.set(i,d)}if(!confirm('Girar '+group.length+' estruturas em 90°?'))return;const ms=group.map(i=>[i,grid[i]]);ms.forEach(([i,m])=>detach(i,m));ms.forEach(([i,m])=>{m.dir=dirs.get(i);installGroupMember(i,m,map)});group=[...map.values()];finishGroupChange();autosave();msg('Grupo girado 90°')}
+$('groupRotateAction').onclick=rotateGroup;
+function groupPlan(target,copy=false){if(!group.length)return null;let base=group[0],dx=target%W-base%W,dy=Math.floor(target/W)-Math.floor(base/W),occupied=new Set(),old=new Set(copy?[]:group),deps=new Set(),map=new Map();for(let i of group){let m=grid[i];if(!m||isShip(m.type)||!C[m.type]||(copy&&m.type==='projectsite')||(['tunnel','underpipe'].includes(m.type)&&!group.includes(m.link)))return null;let j=idx(i%W+dx,Math.floor(i/W)+dy);map.set(i,j);for(let q of footprint(j,m.type,m.dir,m.flip)){if(!unlocked(q)||occupied.has(q)||(grid[q]&&!old.has(anchor(q)))||(m.type==='pump'?![1,2].includes(waterAt(q)):m.type==='well'?waterAt(q)!==3:[1,2].includes(waterAt(q))))return null;occupied.add(q)}if(extract(m)){let ids=availableDeposits(j,m.type,m.dir,m.flip,old,deps);if(!ids.length)return null;let id=ids.includes(m.depositId)?m.depositId:ids[0];deps.add(id);map.extraction??=new Map();map.extraction.set(i,id)}}return map}
+function installGroupMember(i,m,map){if(['tunnel','underpipe'].includes(m.type))m.link=map.get(m.link);if(extract(m))m.depositId=map.extraction.get(i);install(map.get(i),m)}function finishGroupChange(){tool='area';preview=-1;sel=-1;refresh();inspect();draw()}function copyGroup(target){let map=groupPlan(target,true);if(!map)return msg('Posição inválida para copiar grupo',true);let counts={};for(let i of group){let k=grid[i].type;counts[k]=(counts[k]||0)+1}let savedInv={...inv},savedKit={...kit};for(let [k,n] of Object.entries(counts)){if(!acquire(k,n)){inv=savedInv;kit=savedKit;refresh();return}}for(let i of group){let m=grid[i],n=make(m.type,m.dir,m.flip);n.recipe=m.recipe;if(m.fluidPorts)n.fluidPorts=[...m.fluidPorts];n.export=m.export;n.filter=m.filter;n.filters=[...(m.filters||['all','all'])];n.role=m.role;if(['tunnel','underpipe'].includes(m.type))n.link=m.link;installGroupMember(i,n,map)}finishGroupChange();msg(group.length+' estruturas copiadas')}function moveGroup(target){let map=groupPlan(target);if(!map)return msg('Posição inválida para o grupo',true);let ms=group.map(i=>[i,grid[i]]);ms.forEach(([i,m])=>detach(i,m));ms.forEach(([i,m])=>installGroupMember(i,m,map));group=[...map.values()];finishGroupChange()}
+function drawGroup(s){if(drag?.mode==='structure'){let m=grid[drag.source],j=drag.end;if(m){g.fillStyle=valid(m.type,j,m.dir,m.flip,drag.source)?'#ff555577':'#63ed8277';for(let q of footprint(j,m.type,m.dir,m.flip))if(q>=0)g.fillRect((q%W-vx)*s,(Math.floor(q/W)-vy)*s,s,s)}}if(boxStart>=0&&boxEnd>=0){let x=Math.min(boxStart%W,boxEnd%W)-vx,y=Math.min(Math.floor(boxStart/W),Math.floor(boxEnd/W))-vy;g.fillStyle='#72c9ff44';g.fillRect(x*s,y*s,(Math.abs(boxStart%W-boxEnd%W)+1)*s,(Math.abs(Math.floor(boxStart/W)-Math.floor(boxEnd/W))+1)*s)}if((tool==='groupmove'||tool==='groupcopy')&&preview>=0&&group.length){let base=group[0],dx=preview%W-base%W,dy=Math.floor(preview/W)-Math.floor(base/W);g.fillStyle=groupPlan(preview,tool==='groupcopy')?'#63ed8277':'#ff555577';for(let i of group){let m=grid[i];for(let q of footprint(i,m?.type,m?.dir,m?.flip))g.fillRect((q%W+dx-vx)*s,(Math.floor(q/W)+dy-vy)*s,s,s)}}}
+$('regions').onclick=e=>{let b=e.target.closest('[data-region]');if(!b)return;let j=+b.dataset.region;vx=j%4*32;vy=Math.floor(j/4)*32;clamp();draw()};$('groupCopyAction').onclick=()=>{if(group.length){choose('groupcopy');msg('Escolha onde copiar o grupo')}};function deleteSelectedGroup(){const targets=[...new Set(group.map(anchor))].filter(i=>grid[i]&&grid[i].type!=='shop'&&grid[i].type!=='projectsite'&&!isShip(grid[i].type));if(!targets.length){msg('Nenhuma estrutura removível selecionada',true);return}if(!confirm('Remover '+targets.length+' estruturas?'))return;targets.forEach(i=>remove(i));group=[];sel=preview=moving=-1;refresh();inspect();dockSync();draw();autosave();msg('Grupo removido')} 
+
+const coalUseNotice=new WeakMap();
+
+init();try{pruneBackups();let s=localStorage.getItem('fabrik0103');originalSave=s;if(s!==null){let saved=JSON.parse(s);load(saved);if(saved.version===11)lastSavedSignature=saveSignature(s)}}catch(e){blockSave();msg('Save local não carregado; use importação.',true)}let lastFrame=performance.now(),tickAccum=0;function simulationFrame(now){const elapsed=Math.max(0,now-lastFrame);lastFrame=now;if(paused)tickAccum=0;else{tickAccum=Math.min(2000,tickAccum+elapsed);while(tickAccum>=400){tickAccum-=400;try{tick()}catch(e){paused=true;tickAccum=0;msg('Simulação pausada após erro: '+e.message+'. Exporte o save antes de continuar.',true);console.error('FABRIK simulation error',e);break}}}requestAnimationFrame(simulationFrame)}requestAnimationFrame(simulationFrame);let lastVisualFrame=performance.now();function visualFrame(now){const dt=Math.min(100,Math.max(0,now-lastVisualFrame));lastVisualFrame=now;if(!paused){phase=Math.min(1,tickAccum/400);if(visibleAnimation())draw();if(activeMachineIndices().some(i=>['inserter','longinserter'].includes(grid[i]?.type)&&clock===grid[i].t))draw();if(visibleMiner()){minerVisualTime+=dt;draw()}}if(canvasDirty){canvasDirty=false;renderCanvas()}requestAnimationFrame(visualFrame)}requestAnimationFrame(visualFrame);setInterval(autosave,5000);window.addEventListener('pagehide',()=>autosave());document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()});
+
+function sampleProductHistory(){
+ if(!indicatorHistory.length||indicatorHistory.at(-1).clock!==clock){const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice]}indicatorHistory.push({clock,produced:Object.values(produced).reduce((a,b)=>a+b,0),sold,coalGross:produced.coal||0,coalSelf:selfUse.coal||0,operating:operating.total,products})}
+ while(indicatorHistory.length>1&&clock-indicatorHistory[0].clock>750)indicatorHistory.shift();
+}
+function productRates(first,last,k){const a=first.products[k],b=last.products[k],dt=last.clock-first.clock;return dt>0?b.slice(0,3).map((v,i)=>(v-a[i])*150/dt):null}
+function renderProductIndicators(){
+ const last=indicatorHistory.at(-1),first=indicatorHistory.find(h=>clock-h.clock<=150)||last;
+ const select=$('productIndicatorSelect');if(!select.options.length)for(const k of Object.keys(I).sort((a,b)=>I[a][0].localeCompare(I[b][0]))){const o=document.createElement('option');o.value=k;o.textContent=I[k][0];select.append(o)}
+ const table=document.createElement('table'),head=document.createElement('tr');for(const t of ['Produto','Prod./min','Venda/min','Receita/min']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);
+ const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});const rows=Object.keys(I).map(k=>({k,r:productRates(first,last,k)})).filter(x=>x.r?.some(v=>v>0)||x.k===select.value).sort((a,b)=>(b.r?.[2]||0)-(a.r?.[2]||0));
+ for(const {k,r} of rows){const tr=document.createElement('tr');for(const v of [I[k][0],r?fmt(r[0]):'—',r?fmt(r[1]):'—',r?'$'+fmt(r[2]):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td)}table.append(tr)}$('productRates').replaceChildren(table);
+ const k=select.value,q=market.quote(k).unitPrice;$('productMarketInfo').textContent='Preço atual $'+q+' · '+marketStatus(k)+' · Janela '+Math.round((last.clock-first.clock)*.4)+' s';
+ const cv=$('productPriceChart'),g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);const points=indicatorHistory.filter((p,i)=>i%5===0||p===last);const values=points.map(p=>p.products[k][3]);const lo=Math.min(...values),hi=Math.max(...values);g.strokeStyle='#79c9bc';g.lineWidth=2;g.beginPath();points.forEach((p,i)=>{const x=8+(w-16)*(p.clock-points[0].clock)/Math.max(1,last.clock-points[0].clock),y=h-18-(h-30)*(values[i]-lo)/Math.max(1,hi-lo);if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});g.stroke();g.fillStyle='#c9d6d6';g.font='12px sans-serif';g.fillText('Mín $'+lo+' · Máx $'+hi+' · até 5 min',8,12);
+}
+function updateIndicators(){
+sampleProductHistory();
+if(!$('indicators').open)return;
+renderProductIndicators();
+const rows=Object.entries(salesByProduct).filter(([k,v])=>I[k]&&v.quantity>0).sort((a,b)=>b[1].revenue-a[1].revenue);const table=document.createElement('table');const head=document.createElement('tr');for(const t of ['Produto','Qtd.','Manual','Expedição','Receita']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);for(const [k,v] of rows){const tr=document.createElement('tr');for(const val of [I[k][0],v.quantity,v.manual,v.auto,'R$ '+v.revenue.toLocaleString('pt-BR')]){const td=document.createElement('td');td.textContent=val;tr.append(td)}table.append(tr)}$('salesByProduct').replaceChildren(rows.length?table:document.createTextNode('Nenhuma venda registrada desde a atualização.'));
+
+const active=activeMachineIndices(),counts={working:0,waiting:0,inputs:0,fuel:0,empty:0},problems=[];
+for(const i of active){const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))continue;const status=m.status||'';if(status==='Operando')counts.working++;else if(status==='Saída bloqueada'){counts.waiting++}else if(status==='Sem matéria-prima'){counts.inputs++;problems.push((N[m.type]||m.type)+' — falta matéria-prima')}else if(status==='Sem combustível'){counts.fuel++;problems.push((N[m.type]||m.type)+' — falta combustível')}else if(status==='Jazida esgotada'){counts.empty++;problems.push((N[m.type]||m.type)+' — jazida esgotada')}}
+const producedTotal=Object.values(produced).reduce((a,b)=>a+b,0);
+
+const first=indicatorHistory.find(h=>clock-h.clock<=150)||indicatorHistory.at(-1),last=indicatorHistory.at(-1),seconds=(last.clock-first.clock)*.4,rate=n=>seconds>0?(n*60/seconds).toFixed(1):'—';
+const total=Object.values(counts).reduce((a,b)=>a+b,0);
+const efficiencyRows=active.map(i=>({i,m:grid[i]})).filter(({m})=>m&&(extract(m)||recipes[m.type])).map(({i,m})=>({i,m,stats:machineEfficiencyStats(m)})).filter(({stats})=>stats.ticks>0);
+const averageEfficiency=efficiencyRows.length?Math.round(efficiencyRows.reduce((sum,row)=>sum+row.stats.running,0)*100/efficiencyRows.reduce((sum,row)=>sum+row.stats.ticks,0)):null;
+const lowEfficiency=efficiencyRows.slice().sort((a,b)=>a.stats.efficiency-b.stats.efficiency||a.i-b.i).slice(0,6);
+const efficiencyPanel=$('machineEfficiencyPanel');
+efficiencyPanel.replaceChildren();
+const avg=document.createElement('p');avg.textContent='Tempo em operação médio: '+(averageEfficiency===null?'Aguardando dados':averageEfficiency+'%')+' · '+efficiencyRows.length+' máquinas monitoradas';efficiencyPanel.append(avg);
+if(!lowEfficiency.length){const p=document.createElement('p');p.textContent='Aguardando dados de produção.';efficiencyPanel.append(p)}
+for(const row of lowEfficiency){const wrap=document.createElement('div'),heading=document.createElement('div'),bar=document.createElement('div'),fill=document.createElement('div'),note=document.createElement('small');wrap.className='efficiencyRow';heading.className='efficiencyHeading';bar.className='efficiencyTrack';fill.className='efficiencyFill';fill.style.width=row.stats.efficiency+'%';heading.textContent=(N[row.m.type]||row.m.type)+' (X '+(row.i%W+1)+', Y '+(Math.floor(row.i/W)+1)+') — '+row.stats.efficiency+'%';note.textContent='Produzido: '+row.stats.produced+' un. · Aguardando saída: '+Math.round(row.stats.waiting*100/row.stats.ticks)+'%';bar.append(fill);wrap.append(heading,bar,note);efficiencyPanel.append(wrap)}
+const cards=[['Saldo','$'+cash],['Vendas acumuladas','$'+sold],['Vendas automáticas','$'+autoSold],['Produção/min',rate(last.produced-first.produced)+' un.'],['Receita/min','$'+rate(last.sold-first.sold)],['Manutenção/min','$'+rate(last.operating-first.operating)],['Receita menos manutenção/min','$'+rate(last.sold-first.sold-last.operating+first.operating)],['Manutenção acumulada','$'+operating.total],['Manutenção a pagar','$'+operating.debt],['Carvão bruto/min',rate(last.coalGross-first.coalGross)+' un.'],['Autoconsumo de carvão/min',rate(last.coalSelf-first.coalSelf)+' un.'],['Carvão líquido/min',rate((last.coalGross-last.coalSelf)-(first.coalGross-first.coalSelf))+' un.'],['Carvão bruto (total)',(produced.coal||0)+' un.'],['Autoconsumo (total)',(selfUse.coal||0)+' un.'],['Carvão líquido (total)',((produced.coal||0)-(selfUse.coal||0))+' un.'],['Operando',counts.working+' / '+total],['Tempo em operação médio',averageEfficiency===null?'—':averageEfficiency+'%'],['Aguardando saída',counts.waiting],['Sem matéria-prima',counts.inputs],['Sem combustível',counts.fuel],['Jazidas esgotadas',counts.empty]];
+$('indicatorGrid').replaceChildren(...cards.map(([title,value])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('strong');sm.textContent=title;b.textContent=value;d.append(sm,b);return d}));
+$('indicatorProblems').replaceChildren(...(problems.length?problems.slice(0,12):['Nenhum problema de abastecimento ou jazida identificado.']).map(t=>{const p=document.createElement('p');p.textContent=t;p.style.margin='4px 0';return p}));
+}
+$('indicatorsOpen').onclick=()=>{$('indicators').showModal();updateIndicators()};
+$('indicatorClose').onclick=()=>$('indicators').close();
+setInterval(updateIndicators,400);
+
+
+// Keep the camera and the backing canvas at the same aspect ratio as the displayed viewport.
+// The old fixed 720x480 canvas stretched square cells on landscape Android.
+function visibleRows(){const b=cv.getBoundingClientRect();return Math.max(4,Math.min(H,Math.round(cols*(b.height||480)/(b.width||720))))}
+function syncCanvasSize(){const b=cv.getBoundingClientRect();const w=Math.max(1,Math.round(b.width)),h=Math.max(1,Math.round(b.height));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const n=visibleRows();if(rows!==n){rows=n;vx=Math.max(0,Math.min(W-cols,vx));vy=Math.max(0,Math.min(H-rows,vy))}}
+window.addEventListener('resize',()=>{rows=visibleRows();clamp()});
+window.addEventListener('orientationchange',()=>{requestAnimationFrame(()=>{rows=visibleRows();clamp()})});
+
+/* Compact dock: only one Construir button; secondary controls stay inside Menu. */
+const dockMenu=$('gameMenu'),dockButtons={hand:$('dockHand'),inspect:$('dockInspect'),move:$('dockMove'),remove:$('dockRemove')};
+function dockSync(){for(const [k,b] of Object.entries(dockButtons))b.classList.toggle('active',(tool===k||(k==='move'&&tool==='groupmove')));$('dockBuild').classList.toggle('active',!!C[tool])}
+function dockChoose(k){choose(k);dockSync();if(k==='inspect'){inspect()}else if(k!=='hand'&&k!=='move'){sel=-1;inspect()}}
+$('dockBuild').onclick=()=>{showCategory(Object.keys(buildGroups).find(k=>buildGroups[k].includes(tool))||'Extração');$('catalog').showModal()};
+$('dockHand').onclick=()=>{dockChoose('hand');sel=-1;inspect()};$('dockInspect').onclick=()=>dockChoose('inspect');
+$('dockMove').onclick=()=>{if(group.length){choose('groupmove');msg('Escolha o destino do grupo')}else dockChoose('move')};
+$('dockRemove').onclick=()=>{if(group.length)deleteSelectedGroup();else dockChoose('remove')};
+$('dockMenu').onclick=()=>dockMenu.showModal();
+$('menuClose').onclick=()=>dockMenu.close();
+$('menuInventory').onclick=()=>{const panel=$('menuInventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('inv'));$('menuAdvancedPanel').hidden=true}};
+$('menuAdvanced').onclick=()=>{const panel=$('menuAdvancedPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('tools'));$('menuInventoryPanel').hidden=true}};
+function menuGo(fn){dockMenu.close();fn()}
+$('menuIndicators').onclick=()=>menuGo(()=>$('indicatorsOpen').click());$('menuEnergy').onclick=()=>menuGo(()=>{$('energyDialog').showModal();renderEnergy()});$('energyClose').onclick=()=>$('energyDialog').close();$('energyNetwork').onchange=renderEnergy;$('energyApply').onclick=setEnergyLimits;setInterval(()=>{if($('energyDialog').open)renderEnergy()},1000);$('menuProject').onclick=()=>menuGo(()=>{renderProject();$('projectDialog').showModal()});$('projectClose').onclick=()=>$('projectDialog').close();$('menuContracts').onclick=()=>menuGo(()=>{renderContracts();$('contractsDialog').showModal()});$('contractClose').onclick=()=>$('contractsDialog').close();
+$('menuShop').onclick=()=>menuGo(()=>openLegacy('shop'));
+$('menuFullscreen').onclick=()=>menuGo(()=>$('full').click());
+$('menuPause').onclick=()=>menuGo(()=>$('pause').click());
+$('menuSave').onclick=()=>menuGo(()=>openLegacy('save'));
+$('menuRegions').onclick=()=>menuGo(()=>openLegacy('regions'));
+$('menuCraft').onclick=()=>menuGo(()=>openLegacy('craft'));
+let shopFilter='all';const shopCards=new Map();
+function shopNorm(v){return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function renderShop(){
+ const q=shopNorm($('shopSearch').value),grid=$('shopGrid'),keys=[...new Set([...Object.keys(I),...Object.keys(C).filter(k=>!isShip(k))])];
+ const score=k=>{const n=shopNorm(label(k));return !q?0:n===q?0:n.startsWith(q)?1:n.includes(q)?2:3};
+ const list=keys.filter(k=>shopFilter==='all'||(shopFilter==='items'?!!I[k]:!!C[k])).sort((a,b)=>score(a)-score(b)||label(a).localeCompare(label(b),'pt-BR'));
+ for(const k of list){let card=shopCards.get(k);if(!card){const b=document.createElement('button');b.type='button';if(C[k])b.innerHTML=toolIcon(k);else{const c=document.createElement('canvas');c.width=c.height=64;dot(k,32,32,20,c.getContext('2d'));const im=document.createElement('img');im.src=c.toDataURL();im.alt='';b.append(im)}const name=document.createElement('span'),info=document.createElement('small');name.textContent=label(k);b.append(name,info);b.onclick=()=>{$('product').value=k;shopTradeView(true);$('tradeQty').value=1;refresh();refreshShop()};card={b,info};shopCards.set(k,card)}grid.append(card.b)}
+ for(const [k,c] of shopCards)c.b.hidden=!list.includes(k);
+ grid.scrollTop=0;refreshShop();
+}
+function refreshShop(){const selected=$('product').value;if(!$('shopTrade').hidden){const stock=(C[selected]?kit[selected]:inv[selected])||0,n=Math.max(1,Math.floor(Number($('tradeQty').value)||1)),bp=buyprice(selected),sp=price(selected);setText($('shopStock'),'Estoque: '+stock+' un');setText($('shopBuyPrice'),'$'+bp);setText($('shopSellPrice'),'$'+sp);setText($('bc'),'Comprar · $'+n*bp);setText($('sc'),'Vender · $'+n*sp);$('bc').disabled=n*bp>cash;$('sc').disabled=n>stock;}setText($('shopSelected'),label(selected));for(const [k,c] of shopCards){setActive(c.b,!$('shopTrade').hidden&&k===selected);setText(c.info,'$'+buyprice(k)+' · ×'+(C[k]?kit[k]:inv[k]))}}
+function shopTradeView(open){const panel=$('shopTrade').parentElement;panel.classList.toggle('trading',open);$('shopTrade').hidden=!open;$('legacyDialog').scrollTop=0;panel.scrollTop=0;}$('shopTradeClose').onclick=()=>{shopTradeView(false);refreshShop()};$('tradeQty').oninput=refreshShop;$('shopMinus').onclick=()=>{$('tradeQty').value=Math.max(1,qty($('tradeQty'))-1);refreshShop()};$('shopPlus').onclick=()=>{$('tradeQty').value=Math.min(Number.MAX_SAFE_INTEGER,qty($('tradeQty'))+1);refreshShop()};$('shopMax').onclick=()=>{const k=$('product').value;$('tradeQty').value=Math.max(1,(C[k]?kit[k]:inv[k])||0);refreshShop()};$('sideShop').onclick=()=>openLegacy('shop');
+$('shopSearch').oninput=renderShop;
+$('shopTabs').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;shopFilter=b.dataset.filter;for(const x of $('shopTabs').children)setActive(x,x===b);renderShop()};
+function openLegacy(id){
+  if(id==='shop'){shopTradeView(false);renderShop();}
+  document.querySelectorAll('#legacyDialog .legacyPanel').forEach(p=>{p.hidden=p.dataset.panel!==id});
+  if(!$('legacyDialog').open)$('legacyDialog').showModal();
+}
+$('legacyClose').onclick=()=>$('legacyDialog').close();
+dockSync();
+
+(function(){
+ const current=$('buildVersion').textContent.trim();
+ let next='',dismissed='',checking=false;
+ const notice=document.createElement('div');
+ notice.style.cssText='position:fixed;z-index:1000;top:48px;right:8px;width:min(340px,calc(100vw - 16px));background:#223239;border:1px solid #a98b56;border-radius:8px;padding:12px;box-shadow:0 4px 18px #0008;color:#e1e7e3';
+ notice.hidden=true;
+ notice.innerHTML='<strong style="color:#edc482">Nova versão disponível</strong><p style="margin:6px 0" data-version></p><p style="margin:6px 0" data-status>Sua partida será salva antes de atualizar.</p><div style="display:flex;gap:8px"><button data-later>Mais tarde</button><button data-update style="background:#876633">Salvar e atualizar</button></div>';
+ document.body.appendChild(notice);
+ const status=notice.querySelector('[data-status]');
+ notice.querySelector('[data-later]').onclick=()=>{dismissed=next;notice.hidden=true};
+ const parts=v=>v.replace(/^v/,'').split(/[.\-r]+/).map(Number);
+ const newer=(a,b)=>{const x=parts(a),y=parts(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+ async function check(){
+  if(checking||document.hidden)return;checking=true;
+  try{const url=new URL('index.html',location.href);url.searchParams.set('check',Date.now());const response=await fetch(url,{cache:'no-store'});if(!response.ok)return;const html=await response.text();const version=new DOMParser().parseFromString(html,'text/html').getElementById('buildVersion')?.textContent.trim();if(version&&/^v\d+\.\d+\.\d+(?:-r\d+)?$/.test(version)&&newer(version,current)&&version!==dismissed){next=version;notice.querySelector('[data-version]').textContent='FABRIK '+version;notice.hidden=false}}catch(e){}finally{checking=false}
+ }
+ notice.querySelector('[data-update]').onclick=()=>{
+  try{if(saveBlocked)throw Error('Salvamento bloqueado. Importe ou exporte sua partida antes de atualizar.');const raw=snapshot();validateSave(JSON.parse(raw));localStorage.setItem('fabrik0103',raw);if(localStorage.getItem('fabrik0103')!==raw)throw Error('Não foi possível confirmar o salvamento.');const url=new URL('index.html',location.href);url.searchParams.set('v',next);url.searchParams.set('reload',Date.now());location.replace(url.href)}catch(e){status.textContent='Atualização cancelada: '+e.message}
+ };
+ setInterval(check,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});check();
+})();
+
+</script>
+<script>
+/* UI bridge – mantém a barra de contexto sincronizada sem tocar na simulação */
+(function(){
+  const contextBar = document.getElementById('contextBar');
+  const rot = document.getElementById('rot');
+  const flipBtn = document.getElementById('flip');
+  const groupdelete = document.getElementById('groupdelete');
+  const cancel = document.getElementById('cancel');
+  // Re-bind the original handlers that were on #context buttons
+  // The original script already assigned onclick to the IDs that still exist in DOM
+  // (rot, flip, groupdelete, cancel are present both in old hidden and new visible places? 
+  //  We only have one set of IDs now – the visible ones.)
+  function syncContextBar(){
+    if(!contextBar) return;
+    const showRot = typeof C !== 'undefined' && C[tool];
+    const showFlip = tool === 'split';
+    const showGroup = typeof group !== 'undefined' && group.length > 0;
+    const showCancel = showRot || ['move','area','groupmove','groupcopy'].includes(tool) || moving >= 0 || pending >= 0;
+    rot.hidden = !showRot;
+    flipBtn.hidden = !showFlip;
+    
+    
+    document.getElementById('groupCopyAction').hidden=!showGroup;document.getElementById('groupRotateAction').hidden=!showGroup;
+    cancel.hidden = !showCancel;
+    contextBar.hidden = !(showRot || showFlip || showGroup || showCancel);
+    if(showRot) rot.textContent = 'Saída ' + (typeof A !== 'undefined' ? A[dir] : '→');
+    flipBtn.classList.toggle('active', flip === true);
+  }
+  // Hook into existing refresh if possible
+  const origRefresh = typeof refresh === 'function' ? refresh : null;
+  if(origRefresh){
+    window.refresh = function(){
+      origRefresh.apply(this, arguments);
+      try{ syncContextBar(); }catch(e){}
+    };
+  }
+  // Also sync after dock actions
+  ['dockBuild','dockInspect','dockMove','dockRemove'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', ()=> setTimeout(syncContextBar, 30));
+  });
+  // Initial
+  setTimeout(syncContextBar, 100);
+})();
+</script>
+<script>document.title='FABRIK '+document.getElementById('buildVersion').textContent.trim();</script>
+<style>
+#fabHelp{margin:auto;width:min(315px,calc(100% - 16px));background:#21343aef;border:1px solid #78908d;border-radius:10px;padding:10px;box-shadow:0 3px 12px #0008;font-size:12px}
+#fabHelp b{color:#edc482}#fabHelp p{margin:6px 0}#fabHelp small{display:block;line-height:1.45}#fabHelp button{padding:5px 8px}
+#fabHelp::backdrop{background:#0008}
+#fabEncyclopedia{width:min(560px,95vw);max-height:85vh;overflow:auto;margin:auto}#fabEncyclopedia .fabEntry{padding:8px;border-bottom:1px solid #465b5e}#fabEncyclopedia button{margin:2px;padding:5px 8px}#fabEncyclopedia input{width:100%}
+</style>
+<dialog id="fabHelp"><div style="display:flex;justify-content:space-between;gap:8px"><b>📘 Primeiros passos</b><button id="fabHelpClose" type="button" aria-label="Fechar">✕</button></div><div class="fabDetail"><small id="fabStage"></small><progress id="fabProgress" max="10" value="0"></progress><p id="fabTask"></p><small id="fabHint"></small><div style="display:flex;gap:6px;margin-top:8px"><button id="fabSkip">Pular etapa</button><button id="fabGuide">Guia industrial</button></div></div></dialog>
+<dialog id="fabEncyclopedia"><div style="display:flex;justify-content:space-between;align-items:center"><b>📖 Guia industrial</b><button id="fabClose">✕</button></div><input id="fabSearch" placeholder="Pesquisar item ou máquina..." aria-label="Pesquisar item ou máquina"><div id="fabResults"></div></dialog>
+<script>
+(function(){
+const by=id=>document.getElementById(id);
+const tasks=[
+['Colete 10 madeiras','Selecione Coletar e toque em árvores ou jazidas de madeira.',()=>inv.wood||0,10],
+['Colete 10 pedras','Use Coletar em uma jazida de pedra.',()=>inv.stone||0,10],
+['Colete 10 carvões','Procure uma jazida de carvão mineral.',()=>inv.coal||0,10],
+['Colete 10 minérios de ferro','Encontre uma jazida de minério de ferro.',()=>inv.iron||0,10],
+['Construa um depósito','Abra Construir e escolha Depósito. Ele guarda materiais.',()=>grid.filter(m=>m?.type==='storage').length,1],
+['Construa uma fornalha','Abra Construir, escolha Fornalha e posicione em terreno livre.',()=>grid.filter(m=>m?.type==='furnace').length,1],
+['Produza ferro','Inspecione a fornalha, adicione minério e combustível e escolha a receita de ferro.',()=>((inv.plate||0)+grid.reduce((n,m)=>n+(m?.out?.plate||0)+(m?.items?.plate||0),0)),1],
+['Construa uma mineradora','Posicione a mineradora sobre uma jazida de recursos.',()=>grid.filter(m=>m?.type==='mine').length,1],
+['Instale uma esteira','Conecte a saída de uma máquina à entrada de outra.',()=>grid.filter(m=>m?.type==='belt').length,1],
+['Realize uma venda automática','Conecte sua produção à expedição regional para vender automaticamente.',()=>autoSold>0?1:0,1]
+];
+let step=0,baseline=0;try{step=Math.max(0,Math.min(tasks.length,Number(localStorage.getItem('fabrikLearningStep')||0)))}catch(e){}
+function render(){by('fabStage').textContent='TREINAMENTO INDUSTRIAL · '+Math.min(step+1,tasks.length)+'/'+tasks.length;by('fabProgress').value=Math.min(step,tasks.length);if(step>=tasks.length){by('fabTask').textContent='Tutorial concluído! Sua indústria pode continuar crescendo.';by('fabHint').textContent='Consulte o Guia industrial para descobrir novas receitas.';return}const t=tasks[step];let n=0;try{n=t[2]()}catch(e){}by('fabTask').textContent=(step+1)+'/'+tasks.length+' · '+t[0]+' ('+Math.min(n,t[3])+'/'+t[3]+')';by('fabHint').textContent=t[1];if(n>=t[3])advance()}
+function advance(){step++;try{localStorage.setItem('fabrikLearningStep',step)}catch(e){}render()}
+by('fabSkip').onclick=advance;
+by('fabToggle').onclick=()=>by('fabHelp').showModal();
+by('fabHelpClose').onclick=()=>by('fabHelp').close();
+function label(k){return I[k]?.[0]||N[k]||k}
+function openGuide(term=''){by('fabEncyclopedia').showModal();by('fabSearch').value=term;search()}
+function search(){const q=by('fabSearch').value.toLocaleLowerCase('pt-BR');const root=by('fabResults');root.replaceChildren();let keys=[...Object.keys(I),...Object.keys(N)].filter(k=>label(k).toLocaleLowerCase('pt-BR').includes(q)).slice(0,80);for(const k of keys){const div=document.createElement('div');div.className='fabEntry';const title=document.createElement('b');title.textContent=label(k);const head=document.createElement('div');head.className='fabEntryHead';if(I[k]){const c=document.createElement('canvas');c.width=c.height=40;dot(k,20,20,14,c.getContext('2d'));head.append(c)}else if(C[k]){const icon=document.createElement('span');icon.className='fabMachineIcon';icon.innerHTML=toolIcon(k);head.append(icon)}head.append(title);div.append(head);if(R[k]){const p=document.createElement('p');p.textContent='Produção: '+R[k][1]+' unidade(s) · Máquina: '+Object.keys(recipes).filter(t=>recipes[t].includes(k)).map(label).join(', ');div.append(p);for(const [ingredient,amount] of Object.entries(R[k][0])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else if(C[k]){const p=document.createElement('p');p.textContent='Construção:';div.append(p);for(const [ingredient,amount] of Object.entries(C[k])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else{const p=document.createElement('p');p.textContent='Recurso de coleta ou material sem receita de fabricação cadastrada.';div.append(p)}root.append(div)}if(!keys.length)root.textContent='Nenhum item encontrado.'}
+by('fabGuide').onclick=()=>{by('fabHelp').close();openGuide()};
+by('fabClose').onclick=()=>by('fabEncyclopedia').close();
+by('fabSearch').oninput=search;
+const menu=by('gameMenu');if(menu){const b=document.createElement('button');b.textContent='📖 Guia industrial';b.onclick=()=>{menu.close();openGuide()};menu.querySelector('.menuActions')?.append(b)}
+setInterval(render,900);render();
+})();
+</script>
+<script>document.getElementById('fabrikDecisionYes').onclick=commitDecision;document.getElementById('fabrikDecisionNo').onclick=clearDecision;
+(function(){
+const dlg=document.createElement('dialog');dlg.id='visualSelector';dlg.style.cssText='width:min(92vw,460px);max-height:85vh;padding:12px;background:#202d31;color:#e4ece8;border:1px solid #697b77;border-radius:12px;z-index:9999';
+dlg.innerHTML='<div style="display:flex;align-items:center;gap:8px"><strong style="flex:1">Selecionar opção</strong><button type="button" data-close>✕</button></div><input type="search" placeholder="Pesquisar..." style="box-sizing:border-box;width:100%;margin:10px 0;padding:10px;background:#152226;color:#fff;border:1px solid #657772;border-radius:6px"><div data-options style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;max-height:55vh;overflow:auto"></div>';
+document.body.append(dlg);const search=dlg.querySelector('input'),list=dlg.querySelector('[data-options]');let source=null;const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function render(){list.replaceChildren();if(!source)return;const q=norm(search.value);for(const o of source.options){if(o.hidden||!norm(o.textContent).includes(q))continue;const b=document.createElement('button');b.type='button';b.disabled=o.disabled;b.style.cssText='min-height:62px;display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border:1px solid '+(o.selected?'#e2bf78':'#526663')+';background:'+(o.selected?'#405448':'#293a3e')+';border-radius:7px;color:#e4ece8';if(I[o.value]){const c=document.createElement('canvas');c.width=c.height=40;c.style.cssText='width:32px;height:32px;flex:none';dot(o.value,20,20,13,c.getContext('2d'));b.append(c)}else if(C[o.value]){const icon=document.createElement('span');icon.style.cssText='width:32px;flex:none';icon.innerHTML=toolIcon(o.value);b.append(icon)}const t=document.createElement('span');t.textContent=o.textContent;b.append(t);b.onclick=()=>{const target=source;target.selectedIndex=o.index;dlg.close();target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))};list.append(b)}if(!list.children.length)list.textContent='Nenhuma opção encontrada.'}
+function open(el){if(el.disabled||el.multiple||el.size>1)return;source=el;search.value='';render();if(!dlg.open)dlg.showModal();search.blur()}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest?.('select');if(!el||el.disabled||el.multiple||el.size>1)return;e.preventDefault();open(el)},true);
+document.addEventListener('click',e=>{const el=e.target.closest?.('select');if(!el||el.disabled||el.multiple||el.size>1)return;e.preventDefault();if(!dlg.open)open(el)},true);
+document.addEventListener('keydown',e=>{const el=e.target.closest?.('select');if(el&&!el.disabled&&!el.multiple&&el.size<=1&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(el)}},true);
+search.oninput=render;dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{source=null});
+})();
+</script><style>
+dialog:not(#visualSelector){box-sizing:border-box;background:#1c2b30;border:1px solid #506763;border-radius:14px;color:#e3ece8;padding:14px;box-shadow:0 12px 40px #0009;max-width:96vw}dialog::backdrop{background:#091216b8}dialog .menuHeading{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #405653;color:#e2bf7b;font-size:15px}dialog button,#inspect button,#inspect select{border-radius:8px;border:1px solid #506763;background:#2b3e42;color:#e3ece8;min-height:36px}dialog input,dialog select{border-radius:8px;border:1px solid #506763;background:#152328;color:#e3ece8;padding:8px;box-sizing:border-box}dialog progress{width:100%;height:8px;accent-color:#d6b477}dialog p{line-height:1.45}#achievementList{display:grid;grid-template-columns:1fr;gap:8px}.achievementCard{padding:12px!important;border-radius:9px!important;background:#233439!important;border:1px solid #435953!important}.achievementCard.earned{border-left:3px solid #85d69b!important}.achievementCard.earned b{color:#85d69b}.achievementCard.locked b{color:#d6b477}.achievementCard p{font-size:12px;color:#afc0bd;margin:6px 0 0}.achievementProgress{margin-bottom:6px}#achievementCount{font-weight:700;color:#d6b477}#fabHelp{width:min(420px,94vw);font-size:14px;padding:14px}#fabHelp .fabDetail{background:#15252a;border:1px solid #425953;border-radius:10px;padding:12px;margin-top:12px}#fabStage{color:#d6b477;font-weight:700;letter-spacing:.04em}#fabTask{font-size:17px;font-weight:700;color:#e4ece8}#fabHint{color:#b2c4c0}#fabEncyclopedia .fabEntry{background:#233439;border:1px solid #405653;border-radius:9px;padding:12px;margin:8px 0}#fabSearch{margin:12px 0}.fabEntryHead,.inspectHeading{display:flex;align-items:center;gap:9px}.fabEntryHead canvas,.fabMachineIcon,.inspectIcon{width:36px;height:36px;flex:none;background:#30443f;border-radius:7px}.fabMachineIcon svg,.inspectIcon svg{width:100%;height:100%}.fabEntryHead b,.inspectHeading b{color:#e2bf7b}#inspect{border-radius:12px!important;background:#17272deF!important;border:1px solid #506763!important}#inspect #live{padding:7px 0;color:#b7cbc6;line-height:1.4}#inspect details{border-top:1px solid #405653;padding-top:6px;margin-top:6px}#energyBody>p,#contractBody>p,#projectBody>p{background:#233439;border-radius:7px;padding:8px 10px}#fabrikDecision{box-shadow:0 8px 24px #0008}#achievementToast{border-left:4px solid #d6b477!important}
+</style><style>#shopTrade[hidden],#shopTrade [hidden]{display:none!important}#shopTrade{padding:10px;background:#17262b;border:1px solid #425953;border-radius:10px;margin-top:8px}.shopTradeHead{display:flex;align-items:center;justify-content:space-between}.shopQuote,.shopTradeActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.shopQuote small,.shopQuote b{display:block}.shopQuote small,#shopStock{color:#afc0bd;font-size:12px}.shopQuote b{font-size:18px}.shopQuote>div:last-child b{color:#8fdda5}#shopTrade .bar{display:flex;flex-wrap:nowrap;gap:5px}#tradeQty{width:0;flex:1;min-width:45px}#bc{background:#806334!important}#sc{background:#29483b!important}#shopTrade button:disabled{opacity:.45}</style><style>[data-panel="shop"].trading #shopSearch,[data-panel="shop"].trading #shopTabs,[data-panel="shop"].trading #shopGrid{display:none!important}[data-panel="shop"].trading #shopTrade{margin-top:8px;max-height:none;overflow:visible}[data-panel="shop"].trading .shopTradeActions button{min-height:48px;font-weight:700;white-space:normal}[data-panel="shop"].trading .shopTradeHead{gap:8px}#shopTradeClose{white-space:nowrap}</style></body>
+</html>,40,27);for(const [x,y,d] of [[0,-16,3],[80,-16,3],[0,56,1],[80,56,1],[-16,0,2],[-16,40,2],[96,0,0],[96,40,0]]){g.save();g.translate(x,y);g.rotate(d*Math.PI/2);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(-3,0);g.lineTo(3,-4);g.lineTo(3,4);g.fill();g.restore()}g.restore();continue}if(m.type==='shop'){g.fillStyle='#c6a35e';g.fillRect(-19,-17,38,34);g.fillStyle='#202c2b';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('LOJA',0,3)}else{g.rotate(m.dir*Math.PI/2);if(m.type==='underpipe'){g.fillStyle='#263b46';g.fillRect(-18,-12,36,24);g.strokeStyle='#9ac9db';g.strokeRect(-18,-12,36,24);g.fillStyle=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)]||'#718895';g.fillRect(-20,-5,20,10);g.beginPath();g.arc(4,0,8,0,Math.PI*2);g.fill();g.strokeStyle='#17272e';g.lineWidth=2;g.stroke();}else if(m.type==='pipe'){g.rotate(-m.dir*Math.PI/2);g.strokeStyle='#263b46';g.lineWidth=12;g.lineCap='round';const pipeColor=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)];for(let d=0;d<4;d++){if(!['pipe','underpipe','tank','pump','well','electrolyzer','hydrogenfurnace','vent'].includes(grid[near(i,d)]?.type))continue;g.beginPath();g.moveTo(0,0);g.lineTo(D[d][0]*20,D[d][1]*20);g.stroke();if(pipeColor){g.save();g.strokeStyle=pipeColor;g.lineWidth=6;g.stroke();g.restore()}}g.fillStyle=FC[Object.keys(FLUID).find(k=>FLUID[k]===m.status)]||'#718895';g.beginPath();g.arc(0,0,7,0,7);g.fill()}else if(['vent','tank','pump','well','electrolyzer','hydrogenfurnace'].includes(m.type)){drawFluidEquipment(m)}else if(m.type==='merge'){if(m.flip)g.scale(1,-1);g.fillStyle='#b18e50';g.fillRect(-19,-19,38,78);g.strokeStyle='#29373c';g.lineWidth=12;g.beginPath();g.moveTo(-20,0);g.lineTo(20,0);g.moveTo(-20,40);g.lineTo(0,40);g.lineTo(0,0);g.stroke();arrow(-17,0);arrow(-17,40);arrow(18,0);if(m.item)dot(m.item,0,0)}else if(m.type==='split'){if(m.flip)g.scale(1,-1);g.fillStyle='#b18e50';g.fillRect(-19,-19,38,78);g.strokeStyle='#29373c';g.lineWidth=12;g.beginPath();g.moveTo(-20,0);g.lineTo(20,0);g.moveTo(0,0);g.lineTo(0,40);g.lineTo(20,40);g.stroke();arrow(18,0);arrow(18,40);if(m.item)dot(m.item,0,0)}else if(['belt','tunnel'].includes(m.type)){g.fillStyle='#263033';g.fillRect(-20,-13,40,26);g.fillStyle='#536267';for(let a=-16;a<=16;a+=8)g.fillRect(a,-11,2,22);if(m.type==='tunnel'){g.fillStyle='#c1a15b';g.fillRect(m.role==='in'?0:-19,-17,19,34)}if(m.item&&!beltVisualMoves.has(i)&&!activeInserterDelivery(i))dot(m.item,0,0);arrow(19,0)}else if(['mine','electricmine'].includes(m.type)){drawMinerProcedural(m)}else{g.fillStyle='#253033';g.fillRect(-19,-19,38,38);g.fillStyle={mine:'#879b9b',forest:'#719354',furnace:'#99704c',assembler:'#698b83',storage:'#a68a58',saw:'#b29b68',ship:'#769b75',crusher:'#777e83'}[m.type];g.fillRect(-16,-16,32,32);g.strokeStyle='#b9c0ae';g.strokeRect(-16,-16,32,32);if(['battery','generator','pole','solar','forest','electricforest','blast','electricblast','steelworks','electricsteelworks','storage','ship'].includes(m.type)){drawRemainingIndustrial(m)}else if(m.type==='inserter'||m.type==='longinserter'){drawInserter(m)}else if(['saw','electricsaw'].includes(m.type)){drawSawProcedural(m)}else if(['forming','electricforming'].includes(m.type)){drawFormingProcedural(m)}else if(['drawing','electricdrawing'].includes(m.type)){drawDrawingProcedural(m)}else if(['rolling','electricrolling'].includes(m.type)){drawRollingProcedural(m)}else if(['crusher','electriccrusher'].includes(m.type)){drawCrusherProcedural(m)}else if(['assembler','electricassembler'].includes(m.type)){drawAssemblerProcedural(m)}else if(m.type==='electricfurnace'){drawFurnaceProcedural(m)}else if(isElectricConsumer(m)){drawElectricMachine(m)}else if(m.type==='blast'){g.fillStyle='#6b4939';g.fillRect(-12,-14,24,28);g.fillStyle='#b79b83';g.fillRect(-9,-11,18,22);g.fillStyle=m.status==='Operando'?'#ff9a42':'#523a2d';g.fillRect(-6,-8,12,16);g.fillStyle='#353b40';g.fillRect(-13,-3,5,6);g.fillRect(8,-3,5,6)}else if(m.type==='steelworks'){g.fillStyle='#536b78';g.fillRect(-14,-13,28,26);g.fillStyle='#20292d';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.fillStyle=m.status==='Operando'?'#ffd477':'#87664a';g.beginPath();g.arc(0,0,7,0,7);g.fill();g.fillStyle='#b9c7cd';g.fillRect(-15,-2,5,4);g.fillRect(10,-2,5,4)}else if(m.type==='furnace'){drawFurnaceProcedural(m)}else if(['storage','ship'].includes(m.type)){g.fillStyle=m.type==='ship'&&m.salesPaused?'#a85d42':'#263c30';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText(m.type==='ship'?(m.salesPaused?'Ⅱ':'$'):'▣',0,7)}else{machine(m)}let k=Object.keys(m.out||{}).find(k=>m.out[k]);if(k&&!['assembler','electricassembler','crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(m.type))dot(k,10,10,4);if(m.type!=='ship'&&!recipes[m.type]?.length&&!['generator','pole','battery','solar','storage','forest'].includes(m.type))arrow(19,0)}}drawMachinePorts(m);g.restore();if(['mine','electricmine'].includes(m.type)){for(const port of activeMinePorts(i,m)){let px=port%W-vx-panFractionX,py=Math.floor(port/W)-vy-panFractionY;g.save();g.translate((px+.5-D[m.dir][0]*.6)*s,(py+.5-D[m.dir][1]*.6)*s);g.scale(s/40,s/40);g.rotate(m.dir*Math.PI/2);g.fillStyle='#17272e';g.fillRect(-6,-7,10,14);g.fillStyle='#ffe0a0';g.beginPath();g.moveTo(3,0);g.lineTo(-3,-4);g.lineTo(-3,4);g.fill();g.restore()}}const machineLed=(status)=>{switch(status){case 'Operando':case 'Gerando energia':case 'Descartando oxigênio':case 'Conectado':return ['#64e58b',''];case 'Saída bloqueada':return ['#f2ae50','📦'];case 'Sem energia':return ['#ff6262','⚡'];case 'Sem combustível':return ['#ff6262','🔥'];case 'Sem matéria-prima':return ['#ff6262','📦'];case 'Jazida esgotada':return ['#ff6262','⛏'];case 'Conflito de fluidos':return ['#ff6262','💧'];case 'Em espera':case 'Aguardando':return ['#9ca8ad',''];default:return null}};const led=['storage','warehouse','belt','tunnel','split','merge','ship','shiplarge'].includes(m.type)?null:machineLed(m.status);if(led){const miner=['mine','electricmine'].includes(m.type),angle=m.dir*Math.PI/2,dx=2.5*Math.cos(angle)-7*Math.sin(angle),dy=2.5*Math.sin(angle)+7*Math.cos(angle);const furnace=['furnace','electricfurnace'].includes(m.type),fx=-12*Math.cos(angle)+10*Math.sin(angle),fy=-12*Math.sin(angle)-10*Math.cos(angle);const assembler=['assembler','electricassembler'].includes(m.type),ax=12.5*Math.cos(angle)+10.5*Math.sin(angle),ay=12.5*Math.sin(angle)-10.5*Math.cos(angle);const crusher=['crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(m.type),cx=13*Math.cos(angle)+10.5*Math.sin(angle),cy=13*Math.sin(angle)-10.5*Math.cos(angle);const lx=crusher?(x+.5+cx/40)*s:assembler?(x+.5+ax/40)*s:miner?(x+1+dx/20)*s:furnace?(x+.5+fx/40)*s:(x+.82)*s,ly=crusher?(y+.5+cy/40)*s:assembler?(y+.5+ay/40)*s:miner?(y+1+dy/20)*s:furnace?(y+.5+fy/40)*s:(y+.18)*s;const ledScale=Math.sqrt(footprint(i,m.type,m.dir,m.flip).length),ledRadius=s*.055*ledScale;g.save();g.beginPath();g.fillStyle='#182225';g.arc(lx,ly,ledRadius*1.35,0,Math.PI*2);g.fill();g.beginPath();g.fillStyle=led[0];g.arc(lx,ly,ledRadius,0,Math.PI*2);g.fill();g.restore()}}drawAmbientLighting(s);drawWeather();drawRegionLabels(s);electricOverlay();for(let i of new Set([...group,sel,moving,pending].map(i=>i>=0?anchor(i):i)))if(i>=0){g.strokeStyle='#ffe0a0';g.lineWidth=2;const cells=footprint(i,grid[i]?.type,grid[i]?.dir,grid[i]?.flip);if(cells.length){const minX=Math.min(...cells.map(j=>j%W)),maxX=Math.max(...cells.map(j=>j%W)),minY=Math.min(...cells.map(j=>Math.floor(j/W))),maxY=Math.max(...cells.map(j=>Math.floor(j/W)));g.strokeRect((minX-vx-panFractionX)*s+1,(minY-vy-panFractionY)*s+1,(maxX-minX+1)*s-2,(maxY-minY+1)*s-2)}}for(const [destination,motion] of beltVisualMoves){const m=grid[destination];if(!m||m.type!=='belt'||m.item!==motion.item)continue;const from=motion.from;if(from<0)continue;const fx=from%W-vx-panFractionX+.5,fy=Math.floor(from/W)-vy-panFractionY+.5,tx=destination%W-vx-panFractionX+.5,ty=Math.floor(destination/W)-vy-panFractionY+.5;if(Math.abs(tx-fx)>3||Math.abs(ty-fy)>3)continue;const p=Math.min(1,Math.max(0,phase));const px=(fx+(tx-fx)*p)*s,py=(fy+(ty-fy)*p)*s;if(px< -s||py< -s||px>cv.width+s||py>cv.height+s)continue;g.save();g.translate(px,py);g.scale(s/40,s/40);dot(motion.item,0,0);g.restore()}drawGroup(s);if((tool==='belt'&&drag?.mode==='belt')||pendingBelt){const path=pendingBelt||drag.path;for(let j=0;j<path.length;j++){const i=path[j],d=beltPathDirection(path,j),x=(i%W-vx-panFractionX)*s,y=(Math.floor(i/W)-vy-panFractionY)*s;g.fillStyle=(grid[i]&&!(grid[i].type==='belt'&&grid[i].dir===d))||(!grid[i]&&valid('belt',i,d,false))?'#ff626288':'#64e58b88';g.fillRect(x+2,y+2,s-4,s-4);g.save();g.translate(x+s/2,y+s/2);g.rotate(d*Math.PI/2);g.fillStyle='#e8f6df';g.beginPath();g.moveTo(s*.28,0);g.lineTo(-s*.18,-s*.18);g.lineTo(-s*.18,s*.18);g.fill();g.restore()}}}
+function extendBeltPath(path,end){if(end<0||!path.length)return;let at=path[path.length-1];while(at!==end){const dx=end%W-at%W,dy=Math.floor(end/W)-Math.floor(at/W);const d=Math.abs(dx)>=Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);const next=near(at,d);if(next<0)break;const old=path.indexOf(next);if(old>=0)path.splice(old+1);else path.push(next);at=next}}
+function beltPathDirection(path,j){const a=path[j],b=path[j+1];if(b!==undefined)return [0,1,2,3].find(d=>near(a,d)===b)??dir;if(j>0)return beltPathDirection(path,j-1);return dir}
+function buildBeltPath(path){let count=0;for(let j=0;j<path.length;j++){const i=path[j],d=beltPathDirection(path,j);if(grid[i]?.type==='belt'&&grid[i].dir===d)continue;if(grid[i]||valid('belt',i,d,false)||!acquire('belt')){msg('Construção interrompida: '+count+' esteiras instaladas.',true);break}install(i,make('belt',d,false));count++}sel=path[0];refresh();inspect();draw();autosave()}
+function cell(e){let b=cv.getBoundingClientRect();return idx(Math.max(0,Math.min(W-1,vx+Math.floor((e.clientX-b.left)/b.width*cols+panFractionX))),Math.max(0,Math.min(H-1,vy+Math.floor((e.clientY-b.top)/b.height*rows+panFractionY))))}
+function area(a,b){if(a<0||b<0)return [];let out=new Set();for(let y=Math.min(Math.floor(a/W),Math.floor(b/W));y<=Math.max(Math.floor(a/W),Math.floor(b/W));y++)for(let x=Math.min(a%W,b%W);x<=Math.max(a%W,b%W);x++){let i=anchor(idx(x,y)),m=grid[i];if(m&&m.type!=='shop'){out.add(i);if(['tunnel','underpipe'].includes(m.type))out.add(m.link)}}return [...out]}
+function rotateGroup(){if(!group.length)return;const old=new Set(group),occupied=new Set(),map=new Map(),dirs=new Map(),cells=group.flatMap(i=>footprint(i,grid[i].type,grid[i].dir,grid[i].flip));const x0=Math.min(...cells.map(i=>i%W)),y0=Math.min(...cells.map(i=>Math.floor(i/W))),h=Math.max(...cells.map(i=>Math.floor(i/W)))-y0+1;const rot=i=>idx(x0+h-1-(Math.floor(i/W)-y0),y0+i%W-x0);for(const i of group){const m=grid[i];if(!m||isShip(m.type)||['projectsite','shiplarge'].includes(m.type)||(['tunnel','underpipe'].includes(m.type)&&!old.has(m.link)))return msg('Grupo contém estrutura não girável ou ligação incompleta',true);const d=(m.dir+1)%4,rc=footprint(i,m.type,m.dir,m.flip).map(rot);if(rc.some(q=>q<0))return msg('Rotação fora do mapa',true);const j=['mine','electricmine','warehouse'].includes(m.type)?idx(Math.min(...rc.map(q=>q%W)),Math.min(...rc.map(q=>Math.floor(q/W)))):rot(i);const fp=footprint(j,m.type,d,m.flip);if(fp.length!==rc.length||fp.some(q=>!rc.includes(q)||!unlocked(q)||occupied.has(q)||(grid[q]&&!old.has(anchor(q)))||(m.type==='pump'?![1,2].includes(waterAt(q)):m.type==='well'?waterAt(q)!==3:[1,2].includes(waterAt(q)))))return msg('Área indisponível para girar grupo',true);fp.forEach(q=>occupied.add(q));if(extract(m)){const ids=availableDeposits(j,m.type,d,m.flip,old);if(!ids.includes(m.depositId))return msg('Rotação retiraria extratora da jazida',true);map.extraction??=new Map();map.extraction.set(i,m.depositId)}map.set(i,j);dirs.set(i,d)}if(!confirm('Girar '+group.length+' estruturas em 90°?'))return;const ms=group.map(i=>[i,grid[i]]);ms.forEach(([i,m])=>detach(i,m));ms.forEach(([i,m])=>{m.dir=dirs.get(i);installGroupMember(i,m,map)});group=[...map.values()];finishGroupChange();autosave();msg('Grupo girado 90°')}
+$('groupRotateAction').onclick=rotateGroup;
+function groupPlan(target,copy=false){if(!group.length)return null;let base=group[0],dx=target%W-base%W,dy=Math.floor(target/W)-Math.floor(base/W),occupied=new Set(),old=new Set(copy?[]:group),deps=new Set(),map=new Map();for(let i of group){let m=grid[i];if(!m||isShip(m.type)||!C[m.type]||(copy&&m.type==='projectsite')||(['tunnel','underpipe'].includes(m.type)&&!group.includes(m.link)))return null;let j=idx(i%W+dx,Math.floor(i/W)+dy);map.set(i,j);for(let q of footprint(j,m.type,m.dir,m.flip)){if(!unlocked(q)||occupied.has(q)||(grid[q]&&!old.has(anchor(q)))||(m.type==='pump'?![1,2].includes(waterAt(q)):m.type==='well'?waterAt(q)!==3:[1,2].includes(waterAt(q))))return null;occupied.add(q)}if(extract(m)){let ids=availableDeposits(j,m.type,m.dir,m.flip,old,deps);if(!ids.length)return null;let id=ids.includes(m.depositId)?m.depositId:ids[0];deps.add(id);map.extraction??=new Map();map.extraction.set(i,id)}}return map}
+function installGroupMember(i,m,map){if(['tunnel','underpipe'].includes(m.type))m.link=map.get(m.link);if(extract(m))m.depositId=map.extraction.get(i);install(map.get(i),m)}function finishGroupChange(){tool='area';preview=-1;sel=-1;refresh();inspect();draw()}function copyGroup(target){let map=groupPlan(target,true);if(!map)return msg('Posição inválida para copiar grupo',true);let counts={};for(let i of group){let k=grid[i].type;counts[k]=(counts[k]||0)+1}let savedInv={...inv},savedKit={...kit};for(let [k,n] of Object.entries(counts)){if(!acquire(k,n)){inv=savedInv;kit=savedKit;refresh();return}}for(let i of group){let m=grid[i],n=make(m.type,m.dir,m.flip);n.recipe=m.recipe;if(m.fluidPorts)n.fluidPorts=[...m.fluidPorts];n.export=m.export;n.filter=m.filter;n.filters=[...(m.filters||['all','all'])];n.role=m.role;if(['tunnel','underpipe'].includes(m.type))n.link=m.link;installGroupMember(i,n,map)}finishGroupChange();msg(group.length+' estruturas copiadas')}function moveGroup(target){let map=groupPlan(target);if(!map)return msg('Posição inválida para o grupo',true);let ms=group.map(i=>[i,grid[i]]);ms.forEach(([i,m])=>detach(i,m));ms.forEach(([i,m])=>installGroupMember(i,m,map));group=[...map.values()];finishGroupChange()}
+function drawGroup(s){if(drag?.mode==='structure'){let m=grid[drag.source],j=drag.end;if(m){g.fillStyle=valid(m.type,j,m.dir,m.flip,drag.source)?'#ff555577':'#63ed8277';for(let q of footprint(j,m.type,m.dir,m.flip))if(q>=0)g.fillRect((q%W-vx)*s,(Math.floor(q/W)-vy)*s,s,s)}}if(boxStart>=0&&boxEnd>=0){let x=Math.min(boxStart%W,boxEnd%W)-vx,y=Math.min(Math.floor(boxStart/W),Math.floor(boxEnd/W))-vy;g.fillStyle='#72c9ff44';g.fillRect(x*s,y*s,(Math.abs(boxStart%W-boxEnd%W)+1)*s,(Math.abs(Math.floor(boxStart/W)-Math.floor(boxEnd/W))+1)*s)}if((tool==='groupmove'||tool==='groupcopy')&&preview>=0&&group.length){let base=group[0],dx=preview%W-base%W,dy=Math.floor(preview/W)-Math.floor(base/W);g.fillStyle=groupPlan(preview,tool==='groupcopy')?'#63ed8277':'#ff555577';for(let i of group){let m=grid[i];for(let q of footprint(i,m?.type,m?.dir,m?.flip))g.fillRect((q%W+dx-vx)*s,(Math.floor(q/W)+dy-vy)*s,s,s)}}}
+$('regions').onclick=e=>{let b=e.target.closest('[data-region]');if(!b)return;let j=+b.dataset.region;vx=j%4*32;vy=Math.floor(j/4)*32;clamp();draw()};$('groupCopyAction').onclick=()=>{if(group.length){choose('groupcopy');msg('Escolha onde copiar o grupo')}};function deleteSelectedGroup(){const targets=[...new Set(group.map(anchor))].filter(i=>grid[i]&&grid[i].type!=='shop'&&grid[i].type!=='projectsite'&&!isShip(grid[i].type));if(!targets.length){msg('Nenhuma estrutura removível selecionada',true);return}if(!confirm('Remover '+targets.length+' estruturas?'))return;targets.forEach(i=>remove(i));group=[];sel=preview=moving=-1;refresh();inspect();dockSync();draw();autosave();msg('Grupo removido')} 
+
+const coalUseNotice=new WeakMap();
+
+init();try{pruneBackups();let s=localStorage.getItem('fabrik0103');originalSave=s;if(s!==null){let saved=JSON.parse(s);load(saved);if(saved.version===11)lastSavedSignature=saveSignature(s)}}catch(e){blockSave();msg('Save local não carregado; use importação.',true)}let lastFrame=performance.now(),tickAccum=0;function simulationFrame(now){const elapsed=Math.max(0,now-lastFrame);lastFrame=now;if(paused)tickAccum=0;else{tickAccum=Math.min(2000,tickAccum+elapsed);while(tickAccum>=400){tickAccum-=400;try{tick()}catch(e){paused=true;tickAccum=0;msg('Simulação pausada após erro: '+e.message+'. Exporte o save antes de continuar.',true);console.error('FABRIK simulation error',e);break}}}requestAnimationFrame(simulationFrame)}requestAnimationFrame(simulationFrame);let lastVisualFrame=performance.now();function visualFrame(now){const dt=Math.min(100,Math.max(0,now-lastVisualFrame));lastVisualFrame=now;if(!paused){phase=Math.min(1,tickAccum/400);if(visibleAnimation())draw();if(activeMachineIndices().some(i=>['inserter','longinserter'].includes(grid[i]?.type)&&clock===grid[i].t))draw();if(visibleMiner()){minerVisualTime+=dt;draw()}}if(canvasDirty){canvasDirty=false;renderCanvas()}requestAnimationFrame(visualFrame)}requestAnimationFrame(visualFrame);setInterval(autosave,5000);window.addEventListener('pagehide',()=>autosave());document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()});
+
+function sampleProductHistory(){
+ if(!indicatorHistory.length||indicatorHistory.at(-1).clock!==clock){const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice]}indicatorHistory.push({clock,produced:Object.values(produced).reduce((a,b)=>a+b,0),sold,coalGross:produced.coal||0,coalSelf:selfUse.coal||0,operating:operating.total,products})}
+ while(indicatorHistory.length>1&&clock-indicatorHistory[0].clock>750)indicatorHistory.shift();
+}
+function productRates(first,last,k){const a=first.products[k],b=last.products[k],dt=last.clock-first.clock;return dt>0?b.slice(0,3).map((v,i)=>(v-a[i])*150/dt):null}
+function renderProductIndicators(){
+ const last=indicatorHistory.at(-1),first=indicatorHistory.find(h=>clock-h.clock<=150)||last;
+ const select=$('productIndicatorSelect');if(!select.options.length)for(const k of Object.keys(I).sort((a,b)=>I[a][0].localeCompare(I[b][0]))){const o=document.createElement('option');o.value=k;o.textContent=I[k][0];select.append(o)}
+ const table=document.createElement('table'),head=document.createElement('tr');for(const t of ['Produto','Prod./min','Venda/min','Receita/min']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);
+ const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});const rows=Object.keys(I).map(k=>({k,r:productRates(first,last,k)})).filter(x=>x.r?.some(v=>v>0)||x.k===select.value).sort((a,b)=>(b.r?.[2]||0)-(a.r?.[2]||0));
+ for(const {k,r} of rows){const tr=document.createElement('tr');for(const v of [I[k][0],r?fmt(r[0]):'—',r?fmt(r[1]):'—',r?'$'+fmt(r[2]):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td)}table.append(tr)}$('productRates').replaceChildren(table);
+ const k=select.value,q=market.quote(k).unitPrice;$('productMarketInfo').textContent='Preço atual $'+q+' · '+marketStatus(k)+' · Janela '+Math.round((last.clock-first.clock)*.4)+' s';
+ const cv=$('productPriceChart'),g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);const points=indicatorHistory.filter((p,i)=>i%5===0||p===last);const values=points.map(p=>p.products[k][3]);const lo=Math.min(...values),hi=Math.max(...values);g.strokeStyle='#79c9bc';g.lineWidth=2;g.beginPath();points.forEach((p,i)=>{const x=8+(w-16)*(p.clock-points[0].clock)/Math.max(1,last.clock-points[0].clock),y=h-18-(h-30)*(values[i]-lo)/Math.max(1,hi-lo);if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});g.stroke();g.fillStyle='#c9d6d6';g.font='12px sans-serif';g.fillText('Mín $'+lo+' · Máx $'+hi+' · até 5 min',8,12);
+}
+function updateIndicators(){
+sampleProductHistory();
+if(!$('indicators').open)return;
+renderProductIndicators();
+const rows=Object.entries(salesByProduct).filter(([k,v])=>I[k]&&v.quantity>0).sort((a,b)=>b[1].revenue-a[1].revenue);const table=document.createElement('table');const head=document.createElement('tr');for(const t of ['Produto','Qtd.','Manual','Expedição','Receita']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);for(const [k,v] of rows){const tr=document.createElement('tr');for(const val of [I[k][0],v.quantity,v.manual,v.auto,'R$ '+v.revenue.toLocaleString('pt-BR')]){const td=document.createElement('td');td.textContent=val;tr.append(td)}table.append(tr)}$('salesByProduct').replaceChildren(rows.length?table:document.createTextNode('Nenhuma venda registrada desde a atualização.'));
+
+const active=activeMachineIndices(),counts={working:0,waiting:0,inputs:0,fuel:0,empty:0},problems=[];
+for(const i of active){const m=grid[i];if(!m||(!extract(m)&&!recipes[m.type]))continue;const status=m.status||'';if(status==='Operando')counts.working++;else if(status==='Saída bloqueada'){counts.waiting++}else if(status==='Sem matéria-prima'){counts.inputs++;problems.push((N[m.type]||m.type)+' — falta matéria-prima')}else if(status==='Sem combustível'){counts.fuel++;problems.push((N[m.type]||m.type)+' — falta combustível')}else if(status==='Jazida esgotada'){counts.empty++;problems.push((N[m.type]||m.type)+' — jazida esgotada')}}
+const producedTotal=Object.values(produced).reduce((a,b)=>a+b,0);
+
+const first=indicatorHistory.find(h=>clock-h.clock<=150)||indicatorHistory.at(-1),last=indicatorHistory.at(-1),seconds=(last.clock-first.clock)*.4,rate=n=>seconds>0?(n*60/seconds).toFixed(1):'—';
+const total=Object.values(counts).reduce((a,b)=>a+b,0);
+const efficiencyRows=active.map(i=>({i,m:grid[i]})).filter(({m})=>m&&(extract(m)||recipes[m.type])).map(({i,m})=>({i,m,stats:machineEfficiencyStats(m)})).filter(({stats})=>stats.ticks>0);
+const averageEfficiency=efficiencyRows.length?Math.round(efficiencyRows.reduce((sum,row)=>sum+row.stats.running,0)*100/efficiencyRows.reduce((sum,row)=>sum+row.stats.ticks,0)):null;
+const lowEfficiency=efficiencyRows.slice().sort((a,b)=>a.stats.efficiency-b.stats.efficiency||a.i-b.i).slice(0,6);
+const efficiencyPanel=$('machineEfficiencyPanel');
+efficiencyPanel.replaceChildren();
+const avg=document.createElement('p');avg.textContent='Tempo em operação médio: '+(averageEfficiency===null?'Aguardando dados':averageEfficiency+'%')+' · '+efficiencyRows.length+' máquinas monitoradas';efficiencyPanel.append(avg);
+if(!lowEfficiency.length){const p=document.createElement('p');p.textContent='Aguardando dados de produção.';efficiencyPanel.append(p)}
+for(const row of lowEfficiency){const wrap=document.createElement('div'),heading=document.createElement('div'),bar=document.createElement('div'),fill=document.createElement('div'),note=document.createElement('small');wrap.className='efficiencyRow';heading.className='efficiencyHeading';bar.className='efficiencyTrack';fill.className='efficiencyFill';fill.style.width=row.stats.efficiency+'%';heading.textContent=(N[row.m.type]||row.m.type)+' (X '+(row.i%W+1)+', Y '+(Math.floor(row.i/W)+1)+') — '+row.stats.efficiency+'%';note.textContent='Produzido: '+row.stats.produced+' un. · Aguardando saída: '+Math.round(row.stats.waiting*100/row.stats.ticks)+'%';bar.append(fill);wrap.append(heading,bar,note);efficiencyPanel.append(wrap)}
+const cards=[['Saldo','$'+cash],['Vendas acumuladas','$'+sold],['Vendas automáticas','$'+autoSold],['Produção/min',rate(last.produced-first.produced)+' un.'],['Receita/min','$'+rate(last.sold-first.sold)],['Manutenção/min','$'+rate(last.operating-first.operating)],['Receita menos manutenção/min','$'+rate(last.sold-first.sold-last.operating+first.operating)],['Manutenção acumulada','$'+operating.total],['Manutenção a pagar','$'+operating.debt],['Carvão bruto/min',rate(last.coalGross-first.coalGross)+' un.'],['Autoconsumo de carvão/min',rate(last.coalSelf-first.coalSelf)+' un.'],['Carvão líquido/min',rate((last.coalGross-last.coalSelf)-(first.coalGross-first.coalSelf))+' un.'],['Carvão bruto (total)',(produced.coal||0)+' un.'],['Autoconsumo (total)',(selfUse.coal||0)+' un.'],['Carvão líquido (total)',((produced.coal||0)-(selfUse.coal||0))+' un.'],['Operando',counts.working+' / '+total],['Tempo em operação médio',averageEfficiency===null?'—':averageEfficiency+'%'],['Aguardando saída',counts.waiting],['Sem matéria-prima',counts.inputs],['Sem combustível',counts.fuel],['Jazidas esgotadas',counts.empty]];
+$('indicatorGrid').replaceChildren(...cards.map(([title,value])=>{const d=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('strong');sm.textContent=title;b.textContent=value;d.append(sm,b);return d}));
+$('indicatorProblems').replaceChildren(...(problems.length?problems.slice(0,12):['Nenhum problema de abastecimento ou jazida identificado.']).map(t=>{const p=document.createElement('p');p.textContent=t;p.style.margin='4px 0';return p}));
+}
+$('indicatorsOpen').onclick=()=>{$('indicators').showModal();updateIndicators()};
+$('indicatorClose').onclick=()=>$('indicators').close();
+setInterval(updateIndicators,400);
+
+
+// Keep the camera and the backing canvas at the same aspect ratio as the displayed viewport.
+// The old fixed 720x480 canvas stretched square cells on landscape Android.
+function visibleRows(){const b=cv.getBoundingClientRect();return Math.max(4,Math.min(H,Math.round(cols*(b.height||480)/(b.width||720))))}
+function syncCanvasSize(){const b=cv.getBoundingClientRect();const w=Math.max(1,Math.round(b.width)),h=Math.max(1,Math.round(b.height));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const n=visibleRows();if(rows!==n){rows=n;vx=Math.max(0,Math.min(W-cols,vx));vy=Math.max(0,Math.min(H-rows,vy))}}
+window.addEventListener('resize',()=>{rows=visibleRows();clamp()});
+window.addEventListener('orientationchange',()=>{requestAnimationFrame(()=>{rows=visibleRows();clamp()})});
+
+/* Compact dock: only one Construir button; secondary controls stay inside Menu. */
+const dockMenu=$('gameMenu'),dockButtons={hand:$('dockHand'),inspect:$('dockInspect'),move:$('dockMove'),remove:$('dockRemove')};
+function dockSync(){for(const [k,b] of Object.entries(dockButtons))b.classList.toggle('active',(tool===k||(k==='move'&&tool==='groupmove')));$('dockBuild').classList.toggle('active',!!C[tool])}
+function dockChoose(k){choose(k);dockSync();if(k==='inspect'){inspect()}else if(k!=='hand'&&k!=='move'){sel=-1;inspect()}}
+$('dockBuild').onclick=()=>{showCategory(Object.keys(buildGroups).find(k=>buildGroups[k].includes(tool))||'Extração');$('catalog').showModal()};
+$('dockHand').onclick=()=>{dockChoose('hand');sel=-1;inspect()};$('dockInspect').onclick=()=>dockChoose('inspect');
+$('dockMove').onclick=()=>{if(group.length){choose('groupmove');msg('Escolha o destino do grupo')}else dockChoose('move')};
+$('dockRemove').onclick=()=>{if(group.length)deleteSelectedGroup();else dockChoose('remove')};
+$('dockMenu').onclick=()=>dockMenu.showModal();
+$('menuClose').onclick=()=>dockMenu.close();
+$('menuInventory').onclick=()=>{const panel=$('menuInventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('inv'));$('menuAdvancedPanel').hidden=true}};
+$('menuAdvanced').onclick=()=>{const panel=$('menuAdvancedPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('tools'));$('menuInventoryPanel').hidden=true}};
+function menuGo(fn){dockMenu.close();fn()}
+$('menuIndicators').onclick=()=>menuGo(()=>$('indicatorsOpen').click());$('menuEnergy').onclick=()=>menuGo(()=>{$('energyDialog').showModal();renderEnergy()});$('energyClose').onclick=()=>$('energyDialog').close();$('energyNetwork').onchange=renderEnergy;$('energyApply').onclick=setEnergyLimits;setInterval(()=>{if($('energyDialog').open)renderEnergy()},1000);$('menuProject').onclick=()=>menuGo(()=>{renderProject();$('projectDialog').showModal()});$('projectClose').onclick=()=>$('projectDialog').close();$('menuContracts').onclick=()=>menuGo(()=>{renderContracts();$('contractsDialog').showModal()});$('contractClose').onclick=()=>$('contractsDialog').close();
+$('menuShop').onclick=()=>menuGo(()=>openLegacy('shop'));
+$('menuFullscreen').onclick=()=>menuGo(()=>$('full').click());
+$('menuPause').onclick=()=>menuGo(()=>$('pause').click());
+$('menuSave').onclick=()=>menuGo(()=>openLegacy('save'));
+$('menuRegions').onclick=()=>menuGo(()=>openLegacy('regions'));
+$('menuCraft').onclick=()=>menuGo(()=>openLegacy('craft'));
+let shopFilter='all';const shopCards=new Map();
+function shopNorm(v){return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function renderShop(){
+ const q=shopNorm($('shopSearch').value),grid=$('shopGrid'),keys=[...new Set([...Object.keys(I),...Object.keys(C).filter(k=>!isShip(k))])];
+ const score=k=>{const n=shopNorm(label(k));return !q?0:n===q?0:n.startsWith(q)?1:n.includes(q)?2:3};
+ const list=keys.filter(k=>shopFilter==='all'||(shopFilter==='items'?!!I[k]:!!C[k])).sort((a,b)=>score(a)-score(b)||label(a).localeCompare(label(b),'pt-BR'));
+ for(const k of list){let card=shopCards.get(k);if(!card){const b=document.createElement('button');b.type='button';if(C[k])b.innerHTML=toolIcon(k);else{const c=document.createElement('canvas');c.width=c.height=64;dot(k,32,32,20,c.getContext('2d'));const im=document.createElement('img');im.src=c.toDataURL();im.alt='';b.append(im)}const name=document.createElement('span'),info=document.createElement('small');name.textContent=label(k);b.append(name,info);b.onclick=()=>{$('product').value=k;shopTradeView(true);$('tradeQty').value=1;refresh();refreshShop()};card={b,info};shopCards.set(k,card)}grid.append(card.b)}
+ for(const [k,c] of shopCards)c.b.hidden=!list.includes(k);
+ grid.scrollTop=0;refreshShop();
+}
+function refreshShop(){const selected=$('product').value;if(!$('shopTrade').hidden){const stock=(C[selected]?kit[selected]:inv[selected])||0,n=Math.max(1,Math.floor(Number($('tradeQty').value)||1)),bp=buyprice(selected),sp=price(selected);setText($('shopStock'),'Estoque: '+stock+' un');setText($('shopBuyPrice'),'$'+bp);setText($('shopSellPrice'),'$'+sp);setText($('bc'),'Comprar · $'+n*bp);setText($('sc'),'Vender · $'+n*sp);$('bc').disabled=n*bp>cash;$('sc').disabled=n>stock;}setText($('shopSelected'),label(selected));for(const [k,c] of shopCards){setActive(c.b,!$('shopTrade').hidden&&k===selected);setText(c.info,'$'+buyprice(k)+' · ×'+(C[k]?kit[k]:inv[k]))}}
+function shopTradeView(open){const panel=$('shopTrade').parentElement;panel.classList.toggle('trading',open);$('shopTrade').hidden=!open;$('legacyDialog').scrollTop=0;panel.scrollTop=0;}$('shopTradeClose').onclick=()=>{shopTradeView(false);refreshShop()};$('tradeQty').oninput=refreshShop;$('shopMinus').onclick=()=>{$('tradeQty').value=Math.max(1,qty($('tradeQty'))-1);refreshShop()};$('shopPlus').onclick=()=>{$('tradeQty').value=Math.min(Number.MAX_SAFE_INTEGER,qty($('tradeQty'))+1);refreshShop()};$('shopMax').onclick=()=>{const k=$('product').value;$('tradeQty').value=Math.max(1,(C[k]?kit[k]:inv[k])||0);refreshShop()};$('sideShop').onclick=()=>openLegacy('shop');
+$('shopSearch').oninput=renderShop;
+$('shopTabs').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;shopFilter=b.dataset.filter;for(const x of $('shopTabs').children)setActive(x,x===b);renderShop()};
+function openLegacy(id){
+  if(id==='shop'){shopTradeView(false);renderShop();}
+  document.querySelectorAll('#legacyDialog .legacyPanel').forEach(p=>{p.hidden=p.dataset.panel!==id});
+  if(!$('legacyDialog').open)$('legacyDialog').showModal();
+}
+$('legacyClose').onclick=()=>$('legacyDialog').close();
+dockSync();
+
+(function(){
+ const current=$('buildVersion').textContent.trim();
+ let next='',dismissed='',checking=false;
+ const notice=document.createElement('div');
+ notice.style.cssText='position:fixed;z-index:1000;top:48px;right:8px;width:min(340px,calc(100vw - 16px));background:#223239;border:1px solid #a98b56;border-radius:8px;padding:12px;box-shadow:0 4px 18px #0008;color:#e1e7e3';
+ notice.hidden=true;
+ notice.innerHTML='<strong style="color:#edc482">Nova versão disponível</strong><p style="margin:6px 0" data-version></p><p style="margin:6px 0" data-status>Sua partida será salva antes de atualizar.</p><div style="display:flex;gap:8px"><button data-later>Mais tarde</button><button data-update style="background:#876633">Salvar e atualizar</button></div>';
+ document.body.appendChild(notice);
+ const status=notice.querySelector('[data-status]');
+ notice.querySelector('[data-later]').onclick=()=>{dismissed=next;notice.hidden=true};
+ const parts=v=>v.replace(/^v/,'').split(/[.\-r]+/).map(Number);
+ const newer=(a,b)=>{const x=parts(a),y=parts(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+ async function check(){
+  if(checking||document.hidden)return;checking=true;
+  try{const url=new URL('index.html',location.href);url.searchParams.set('check',Date.now());const response=await fetch(url,{cache:'no-store'});if(!response.ok)return;const html=await response.text();const version=new DOMParser().parseFromString(html,'text/html').getElementById('buildVersion')?.textContent.trim();if(version&&/^v\d+\.\d+\.\d+(?:-r\d+)?$/.test(version)&&newer(version,current)&&version!==dismissed){next=version;notice.querySelector('[data-version]').textContent='FABRIK '+version;notice.hidden=false}}catch(e){}finally{checking=false}
+ }
+ notice.querySelector('[data-update]').onclick=()=>{
+  try{if(saveBlocked)throw Error('Salvamento bloqueado. Importe ou exporte sua partida antes de atualizar.');const raw=snapshot();validateSave(JSON.parse(raw));localStorage.setItem('fabrik0103',raw);if(localStorage.getItem('fabrik0103')!==raw)throw Error('Não foi possível confirmar o salvamento.');const url=new URL('index.html',location.href);url.searchParams.set('v',next);url.searchParams.set('reload',Date.now());location.replace(url.href)}catch(e){status.textContent='Atualização cancelada: '+e.message}
+ };
+ setInterval(check,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});check();
+})();
+
+</script>
+<script>
+/* UI bridge – mantém a barra de contexto sincronizada sem tocar na simulação */
+(function(){
+  const contextBar = document.getElementById('contextBar');
+  const rot = document.getElementById('rot');
+  const flipBtn = document.getElementById('flip');
+  const groupdelete = document.getElementById('groupdelete');
+  const cancel = document.getElementById('cancel');
+  // Re-bind the original handlers that were on #context buttons
+  // The original script already assigned onclick to the IDs that still exist in DOM
+  // (rot, flip, groupdelete, cancel are present both in old hidden and new visible places? 
+  //  We only have one set of IDs now – the visible ones.)
+  function syncContextBar(){
+    if(!contextBar) return;
+    const showRot = typeof C !== 'undefined' && C[tool];
+    const showFlip = tool === 'split';
+    const showGroup = typeof group !== 'undefined' && group.length > 0;
+    const showCancel = showRot || ['move','area','groupmove','groupcopy'].includes(tool) || moving >= 0 || pending >= 0;
+    rot.hidden = !showRot;
+    flipBtn.hidden = !showFlip;
+    
+    
+    document.getElementById('groupCopyAction').hidden=!showGroup;document.getElementById('groupRotateAction').hidden=!showGroup;
+    cancel.hidden = !showCancel;
+    contextBar.hidden = !(showRot || showFlip || showGroup || showCancel);
+    if(showRot) rot.textContent = 'Saída ' + (typeof A !== 'undefined' ? A[dir] : '→');
+    flipBtn.classList.toggle('active', flip === true);
+  }
+  // Hook into existing refresh if possible
+  const origRefresh = typeof refresh === 'function' ? refresh : null;
+  if(origRefresh){
+    window.refresh = function(){
+      origRefresh.apply(this, arguments);
+      try{ syncContextBar(); }catch(e){}
+    };
+  }
+  // Also sync after dock actions
+  ['dockBuild','dockInspect','dockMove','dockRemove'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', ()=> setTimeout(syncContextBar, 30));
+  });
+  // Initial
+  setTimeout(syncContextBar, 100);
+})();
+</script>
+<script>document.title='FABRIK '+document.getElementById('buildVersion').textContent.trim();</script>
+<style>
+#fabHelp{margin:auto;width:min(315px,calc(100% - 16px));background:#21343aef;border:1px solid #78908d;border-radius:10px;padding:10px;box-shadow:0 3px 12px #0008;font-size:12px}
+#fabHelp b{color:#edc482}#fabHelp p{margin:6px 0}#fabHelp small{display:block;line-height:1.45}#fabHelp button{padding:5px 8px}
+#fabHelp::backdrop{background:#0008}
+#fabEncyclopedia{width:min(560px,95vw);max-height:85vh;overflow:auto;margin:auto}#fabEncyclopedia .fabEntry{padding:8px;border-bottom:1px solid #465b5e}#fabEncyclopedia button{margin:2px;padding:5px 8px}#fabEncyclopedia input{width:100%}
+</style>
+<dialog id="fabHelp"><div style="display:flex;justify-content:space-between;gap:8px"><b>📘 Primeiros passos</b><button id="fabHelpClose" type="button" aria-label="Fechar">✕</button></div><div class="fabDetail"><small id="fabStage"></small><progress id="fabProgress" max="10" value="0"></progress><p id="fabTask"></p><small id="fabHint"></small><div style="display:flex;gap:6px;margin-top:8px"><button id="fabSkip">Pular etapa</button><button id="fabGuide">Guia industrial</button></div></div></dialog>
+<dialog id="fabEncyclopedia"><div style="display:flex;justify-content:space-between;align-items:center"><b>📖 Guia industrial</b><button id="fabClose">✕</button></div><input id="fabSearch" placeholder="Pesquisar item ou máquina..." aria-label="Pesquisar item ou máquina"><div id="fabResults"></div></dialog>
+<script>
+(function(){
+const by=id=>document.getElementById(id);
+const tasks=[
+['Colete 10 madeiras','Selecione Coletar e toque em árvores ou jazidas de madeira.',()=>inv.wood||0,10],
+['Colete 10 pedras','Use Coletar em uma jazida de pedra.',()=>inv.stone||0,10],
+['Colete 10 carvões','Procure uma jazida de carvão mineral.',()=>inv.coal||0,10],
+['Colete 10 minérios de ferro','Encontre uma jazida de minério de ferro.',()=>inv.iron||0,10],
+['Construa um depósito','Abra Construir e escolha Depósito. Ele guarda materiais.',()=>grid.filter(m=>m?.type==='storage').length,1],
+['Construa uma fornalha','Abra Construir, escolha Fornalha e posicione em terreno livre.',()=>grid.filter(m=>m?.type==='furnace').length,1],
+['Produza ferro','Inspecione a fornalha, adicione minério e combustível e escolha a receita de ferro.',()=>((inv.plate||0)+grid.reduce((n,m)=>n+(m?.out?.plate||0)+(m?.items?.plate||0),0)),1],
+['Construa uma mineradora','Posicione a mineradora sobre uma jazida de recursos.',()=>grid.filter(m=>m?.type==='mine').length,1],
+['Instale uma esteira','Conecte a saída de uma máquina à entrada de outra.',()=>grid.filter(m=>m?.type==='belt').length,1],
+['Realize uma venda automática','Conecte sua produção à expedição regional para vender automaticamente.',()=>autoSold>0?1:0,1]
+];
+let step=0,baseline=0;try{step=Math.max(0,Math.min(tasks.length,Number(localStorage.getItem('fabrikLearningStep')||0)))}catch(e){}
+function render(){by('fabStage').textContent='TREINAMENTO INDUSTRIAL · '+Math.min(step+1,tasks.length)+'/'+tasks.length;by('fabProgress').value=Math.min(step,tasks.length);if(step>=tasks.length){by('fabTask').textContent='Tutorial concluído! Sua indústria pode continuar crescendo.';by('fabHint').textContent='Consulte o Guia industrial para descobrir novas receitas.';return}const t=tasks[step];let n=0;try{n=t[2]()}catch(e){}by('fabTask').textContent=(step+1)+'/'+tasks.length+' · '+t[0]+' ('+Math.min(n,t[3])+'/'+t[3]+')';by('fabHint').textContent=t[1];if(n>=t[3])advance()}
+function advance(){step++;try{localStorage.setItem('fabrikLearningStep',step)}catch(e){}render()}
+by('fabSkip').onclick=advance;
+by('fabToggle').onclick=()=>by('fabHelp').showModal();
+by('fabHelpClose').onclick=()=>by('fabHelp').close();
+function label(k){return I[k]?.[0]||N[k]||k}
+function openGuide(term=''){by('fabEncyclopedia').showModal();by('fabSearch').value=term;search()}
+function search(){const q=by('fabSearch').value.toLocaleLowerCase('pt-BR');const root=by('fabResults');root.replaceChildren();let keys=[...Object.keys(I),...Object.keys(N)].filter(k=>label(k).toLocaleLowerCase('pt-BR').includes(q)).slice(0,80);for(const k of keys){const div=document.createElement('div');div.className='fabEntry';const title=document.createElement('b');title.textContent=label(k);const head=document.createElement('div');head.className='fabEntryHead';if(I[k]){const c=document.createElement('canvas');c.width=c.height=40;dot(k,20,20,14,c.getContext('2d'));head.append(c)}else if(C[k]){const icon=document.createElement('span');icon.className='fabMachineIcon';icon.innerHTML=toolIcon(k);head.append(icon)}head.append(title);div.append(head);if(R[k]){const p=document.createElement('p');p.textContent='Produção: '+R[k][1]+' unidade(s) · Máquina: '+Object.keys(recipes).filter(t=>recipes[t].includes(k)).map(label).join(', ');div.append(p);for(const [ingredient,amount] of Object.entries(R[k][0])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else if(C[k]){const p=document.createElement('p');p.textContent='Construção:';div.append(p);for(const [ingredient,amount] of Object.entries(C[k])){const b=document.createElement('button');b.textContent=amount+' × '+label(ingredient);b.onclick=()=>{by('fabSearch').value=label(ingredient);search()};div.append(b)}}else{const p=document.createElement('p');p.textContent='Recurso de coleta ou material sem receita de fabricação cadastrada.';div.append(p)}root.append(div)}if(!keys.length)root.textContent='Nenhum item encontrado.'}
+by('fabGuide').onclick=()=>{by('fabHelp').close();openGuide()};
+by('fabClose').onclick=()=>by('fabEncyclopedia').close();
+by('fabSearch').oninput=search;
+const menu=by('gameMenu');if(menu){const b=document.createElement('button');b.textContent='📖 Guia industrial';b.onclick=()=>{menu.close();openGuide()};menu.querySelector('.menuActions')?.append(b)}
+setInterval(render,900);render();
+})();
+</script>
+<script>document.getElementById('fabrikDecisionYes').onclick=commitDecision;document.getElementById('fabrikDecisionNo').onclick=clearDecision;
+(function(){
+const dlg=document.createElement('dialog');dlg.id='visualSelector';dlg.style.cssText='width:min(92vw,460px);max-height:85vh;padding:12px;background:#202d31;color:#e4ece8;border:1px solid #697b77;border-radius:12px;z-index:9999';
+dlg.innerHTML='<div style="display:flex;align-items:center;gap:8px"><strong style="flex:1">Selecionar opção</strong><button type="button" data-close>✕</button></div><input type="search" placeholder="Pesquisar..." style="box-sizing:border-box;width:100%;margin:10px 0;padding:10px;background:#152226;color:#fff;border:1px solid #657772;border-radius:6px"><div data-options style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;max-height:55vh;overflow:auto"></div>';
+document.body.append(dlg);const search=dlg.querySelector('input'),list=dlg.querySelector('[data-options]');let source=null;const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function render(){list.replaceChildren();if(!source)return;const q=norm(search.value);for(const o of source.options){if(o.hidden||!norm(o.textContent).includes(q))continue;const b=document.createElement('button');b.type='button';b.disabled=o.disabled;b.style.cssText='min-height:62px;display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border:1px solid '+(o.selected?'#e2bf78':'#526663')+';background:'+(o.selected?'#405448':'#293a3e')+';border-radius:7px;color:#e4ece8';if(I[o.value]){const c=document.createElement('canvas');c.width=c.height=40;c.style.cssText='width:32px;height:32px;flex:none';dot(o.value,20,20,13,c.getContext('2d'));b.append(c)}else if(C[o.value]){const icon=document.createElement('span');icon.style.cssText='width:32px;flex:none';icon.innerHTML=toolIcon(o.value);b.append(icon)}const t=document.createElement('span');t.textContent=o.textContent;b.append(t);b.onclick=()=>{const target=source;target.selectedIndex=o.index;dlg.close();target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}))};list.append(b)}if(!list.children.length)list.textContent='Nenhuma opção encontrada.'}
+function open(el){if(el.disabled||el.multiple||el.size>1)return;source=el;search.value='';render();if(!dlg.open)dlg.showModal();search.blur()}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest?.('select');if(!el||el.disabled||el.multiple||el.size>1)return;e.preventDefault();open(el)},true);
+document.addEventListener('click',e=>{const el=e.target.closest?.('select');if(!el||el.disabled||el.multiple||el.size>1)return;e.preventDefault();if(!dlg.open)open(el)},true);
+document.addEventListener('keydown',e=>{const el=e.target.closest?.('select');if(el&&!el.disabled&&!el.multiple&&el.size<=1&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open(el)}},true);
+search.oninput=render;dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{source=null});
+})();
+</script><style>
+dialog:not(#visualSelector){box-sizing:border-box;background:#1c2b30;border:1px solid #506763;border-radius:14px;color:#e3ece8;padding:14px;box-shadow:0 12px 40px #0009;max-width:96vw}dialog::backdrop{background:#091216b8}dialog .menuHeading{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #405653;color:#e2bf7b;font-size:15px}dialog button,#inspect button,#inspect select{border-radius:8px;border:1px solid #506763;background:#2b3e42;color:#e3ece8;min-height:36px}dialog input,dialog select{border-radius:8px;border:1px solid #506763;background:#152328;color:#e3ece8;padding:8px;box-sizing:border-box}dialog progress{width:100%;height:8px;accent-color:#d6b477}dialog p{line-height:1.45}#achievementList{display:grid;grid-template-columns:1fr;gap:8px}.achievementCard{padding:12px!important;border-radius:9px!important;background:#233439!important;border:1px solid #435953!important}.achievementCard.earned{border-left:3px solid #85d69b!important}.achievementCard.earned b{color:#85d69b}.achievementCard.locked b{color:#d6b477}.achievementCard p{font-size:12px;color:#afc0bd;margin:6px 0 0}.achievementProgress{margin-bottom:6px}#achievementCount{font-weight:700;color:#d6b477}#fabHelp{width:min(420px,94vw);font-size:14px;padding:14px}#fabHelp .fabDetail{background:#15252a;border:1px solid #425953;border-radius:10px;padding:12px;margin-top:12px}#fabStage{color:#d6b477;font-weight:700;letter-spacing:.04em}#fabTask{font-size:17px;font-weight:700;color:#e4ece8}#fabHint{color:#b2c4c0}#fabEncyclopedia .fabEntry{background:#233439;border:1px solid #405653;border-radius:9px;padding:12px;margin:8px 0}#fabSearch{margin:12px 0}.fabEntryHead,.inspectHeading{display:flex;align-items:center;gap:9px}.fabEntryHead canvas,.fabMachineIcon,.inspectIcon{width:36px;height:36px;flex:none;background:#30443f;border-radius:7px}.fabMachineIcon svg,.inspectIcon svg{width:100%;height:100%}.fabEntryHead b,.inspectHeading b{color:#e2bf7b}#inspect{border-radius:12px!important;background:#17272deF!important;border:1px solid #506763!important}#inspect #live{padding:7px 0;color:#b7cbc6;line-height:1.4}#inspect details{border-top:1px solid #405653;padding-top:6px;margin-top:6px}#energyBody>p,#contractBody>p,#projectBody>p{background:#233439;border-radius:7px;padding:8px 10px}#fabrikDecision{box-shadow:0 8px 24px #0008}#achievementToast{border-left:4px solid #d6b477!important}
+</style><style>#shopTrade[hidden],#shopTrade [hidden]{display:none!important}#shopTrade{padding:10px;background:#17262b;border:1px solid #425953;border-radius:10px;margin-top:8px}.shopTradeHead{display:flex;align-items:center;justify-content:space-between}.shopQuote,.shopTradeActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.shopQuote small,.shopQuote b{display:block}.shopQuote small,#shopStock{color:#afc0bd;font-size:12px}.shopQuote b{font-size:18px}.shopQuote>div:last-child b{color:#8fdda5}#shopTrade .bar{display:flex;flex-wrap:nowrap;gap:5px}#tradeQty{width:0;flex:1;min-width:45px}#bc{background:#806334!important}#sc{background:#29483b!important}#shopTrade button:disabled{opacity:.45}</style><style>[data-panel="shop"].trading #shopSearch,[data-panel="shop"].trading #shopTabs,[data-panel="shop"].trading #shopGrid{display:none!important}[data-panel="shop"].trading #shopTrade{margin-top:8px;max-height:none;overflow:visible}[data-panel="shop"].trading .shopTradeActions button{min-height:48px;font-weight:700;white-space:normal}[data-panel="shop"].trading .shopTradeHead{gap:8px}#shopTradeClose{white-space:nowrap}</style></body>
+</html>,0,10);break;case 'storage':r(-13,-12,26,24,'#263239');for(let y=-10;y<10;y+=7)for(let x=-11;x<11;x+=8){r(x,y,6,5,t==='ship'?'#8b9c92':'#aa895e');r(x,y,6,1,'#c4b49a')}r(-12,12,24,2,t==='ship'?(m.salesPaused?'#a85d42':'#70c69b'):'#77868e');break;
 }g.restore()}
 function drawElectricMachine(m){
  const base=ELECTRIC_BASE[m.type]||'furnace',running=m.electricOn&&m.status==='Operando';
