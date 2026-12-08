@@ -402,7 +402,7 @@ const MACHINE_DEFS=Object.freeze(Object.fromEntries(Object.keys(C).map(type=>[ty
 const machineDef=type=>MACHINE_DEFS[type]||null;
 const isElectricConsumer=m=>machineDef(m?.type)?.energy.mode==='electric';
 const powered=m=>machineDef(m?.type)?.energy.mode==='fuel';
-const machineFuelKeys=m=>Object.keys(fuel).filter(k=>m.type!=='saw'||k!=='wood');
+const machineFuelKeys=m=>Object.keys(fuel).sort((a,b)=>fuel[b]-fuel[a]);
 function regionPrice(r,ownedCount=regions.filter(q=>q.owned).length){return Math.round(r.price*Math.pow(1.5,Math.max(0,ownedCount-1))/100)*100}
 let regions=[],group=[],preview=-1,boxStart=-1,boxEnd=-1,indicatorHistory=[];
 const region=i=>W===128&&i>=0?regions[Math.floor(i/W/32)*4+Math.floor(i%W/32)]:null, unlocked=i=>i>=0&&(!region(i)||region(i).owned);
