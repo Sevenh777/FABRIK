@@ -220,7 +220,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.30.12</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.30.13</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -1112,7 +1112,7 @@ function drawMachinePorts(m){
  else if(t==='electrolyzer'){const [w,hh,oo]=fluidPortSides(m);mark(w,'in',water,'H₂O');mark(hh,'out',h,'H₂');mark(oo,'out',o,'O₂')}
  else if(t==='hydrogenfurnace'){const p=fluidPortSides(m)[0];mark(p,'in',h,'H₂');for(let d=1;d<4;d++)if(d!==p)mark(d,'in',solid);mark(0,'out',solid)}
  else if(t==='vent')mark(2,'in',o,'O₂');
- else if(['crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(t)){mark(2,'in',solid);mark(0,'out',solid);if(powered(m))mark(m.flip?3:1,'in','#f2ae50','F')}
+ else if(['crusher','electriccrusher','rolling','electricrolling','drawing','electricdrawing','forming','electricforming','saw','electricsaw'].includes(t)){mark(2,'in',solid);mark(0,'out',solid);if(powered(m))mark(m.flip?3:1,'in','#f2ae50')}
  else if(t==='tank'){for(let d=0;d<4;d++)mark(d,'both','#9ac9db')}
  else if(t==='generator'||t==='ship'||t==='storage'||recipes[t]?.length||t==='forest'){if(t!=='forest')for(let d=1;d<4;d++)mark(d,'in',solid);if(!['generator','ship'].includes(t))mark(0,'out',solid)}
 }
