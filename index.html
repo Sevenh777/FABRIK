@@ -223,7 +223,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.26</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.31.27</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -719,8 +719,8 @@ function commitDecision(){
 if(pendingRemoval>=0){let i=pendingRemoval;clearDecision();remove(i);sel=-1;refresh();inspect();dockSync();draw();autosave();return}
 if(!pendingBelt)return;let path=[...pendingBelt],needed=0;
 for(let j=0;j<path.length;j++){let i=path[j],d=beltPathDirection(path,j);if(grid[i]?.type==='belt'&&grid[i].dir===d)continue;let err=grid[i]?'Terreno ocupado':valid('belt',i,d,false);if(err){msg('Esteira não construída: '+err,true);return}needed++}
-let missing=Object.entries(C.belt).filter(([k,v])=>(inv[k]||0)<v*needed).map(([k,v])=>label(k)+': faltam '+(v*needed-(inv[k]||0)));
-if(missing.length){msg('Materiais insuficientes: '+missing.join(', '),true);return}
+const missing=needed>0?plan('belt',needed).missing:{};
+if(sum(missing)){msg('Materiais insuficientes: '+missingText(missing),true);return}
 clearDecision();buildBeltPath(path);refresh();dockSync();draw();autosave()
 }
 cv.addEventListener('pointerdown',e=>{if(pendingBelt||pendingRemoval>=0)return;if(e.button!==0&&e.button!==1)return;e.preventDefault();cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,point(e));if(fingers.size>=2){startPinch();return}if(pinch)return;let start=cell(e),i=anchor(start),m=grid[i];drag={id:e.pointerId,x:e.clientX,y:e.clientY,vx,vy,start,end:start,mode:e.button===1?'pan':'pending',path:[start],source:i};holdTimer=setTimeout(()=>{if(!drag||drag.id!==e.pointerId||drag.mode!=='pending')return;if(tool==='belt'){drag.mode='belt';draw()}else if(m&&C[m.type]&&!['groupmove','groupcopy'].includes(tool)){tool='area';group=[];sel=-1;preview=-1;drag.mode='area';boxStart=boxEnd=start;inspect();refresh();dockSync()}else return;draw()},300)});
