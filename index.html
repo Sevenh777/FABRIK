@@ -220,7 +220,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.29.4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.29.5</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -891,24 +891,36 @@ function drawInserter(m){const reach=m.type==='longinserter'?2:1;const active=m.
 function machine(m){let active=m.status==='Operando',a=active?(clock+phase)*.9:0;function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}function wheel(x,y,r){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#aab8ba';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#34454a';g.lineWidth=2;for(let j=0;j<6;j++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(r,0);g.stroke()}g.restore()}rect(-15,-15,30,30,'#344249');rect(-14,-14,28,5,'#c9a052');switch(m.type){case 'mine':rect(-12,-8,17,16,'#d3a64c');rect(-10,-6,10,12,'#53636a');for(let j=0;j<4;j++)rect(3+j*3,-8+j,2,16-j*2,active&&((clock+j)%2)?'#e0e5e3':'#87999e');break;case 'projectsite':rect(-15,-12,30,26,'#826c4d');rect(-12,8,24,5,'#b8b3a2');if(project.stage>=1)for(const x of [-11,7])rect(x,-10,4,18,'#aab8ba');if(project.stage>=2)rect(-12,-10,24,5,'#879b9b');if(project.state==='completed')rect(-12,-5,24,12,'#669b87');break;case 'solar':rect(-15,-12,30,24,'#173d63');for(let x=-12;x<13;x+=8)for(let y=-9;y<10;y+=8){rect(x,y,6,6,solarDay()?'#3c9bb5':'#244c6b')}rect(-2,12,4,3,'#d4d7cb');rect(-15,12,4,4,solarOutput()>0?'#42534b':'#ff514b');rect(10,12,4,4,solarOutput()>0?'#58ff8b':'#493d3d');break;case 'forest':rect(-12,-8,12,17,'#679654');wheel(5,0,10);break;case 'saw':rect(-12,-7,24,14,'#9d7445');wheel(0,0,10);break;case 'assembler':wheel(-6,-2,8);wheel(7,5,7);rect(-13,10,26,3,'#d1a54c');break;case 'crusher':rect(-12,-9,24,18,'#242c30');wheel(-6,0,7);wheel(6,0,7);break;case 'rolling':rect(-14,-11,28,22,'#25343a');rect(-15,-3,30,6,'#c9d5dc');for(let y of [-9,5]){rect(-11,y,22,5,'#91b9c9');rect(-11,y,22,1,'#e2f2f7')}break;case 'drawing':rect(-14,-11,28,22,'#394c42');rect(-15,-1,30,2,'#f0bd68');for(let j=0;j<3;j++){let h=18-j*5;rect(-10+j*9,-h/2,4,h,'#a5c9a0');rect(-10+j*9,-1,4,2,'#25343a')}break;case 'forming':rect(-14,-11,28,22,'#493b35');rect(-8,-10,16,7,'#d49b65');rect(-3,-3,6,6,'#dce0df');rect(-8,5,16,5,'#d49b65');rect(8,-2,6,4,'#bfcbd0');break;default:wheel(0,0,10)}rect(-14,11,4,4,active?'#8ce39a':'#d77b62')}
 function draw(){canvasDirty=true}
 function visibleAnimation(){if(weatherFactor()<.5)return true;for(let y=vy;y<Math.min(H,vy+rows);y++)for(let x=vx;x<Math.min(W,vx+cols);x++){let m=grid[idx(x,y)];if(m&&['belt','tunnel'].includes(m.type))return true}return false}
-const minerBody=new Image(),minerDrum=new Image();function trimSprite(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const a=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,r=0,t=c.height,b=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]>32){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r>=l&&b>=t?[l,t,r-l+1,b-t+1]:[0,0,c.width,c.height]}let bodyCrop,drumCrop;minerBody.onload=()=>{bodyCrop=trimSprite(minerBody);draw()};minerDrum.onload=()=>{drumCrop=trimSprite(minerDrum);draw()};minerBody.onerror=minerDrum.onerror=()=>console.warn('Sprite do minerador não carregou; usando desenho genérico.');minerBody.src='file_00000000ad48820eb2d47653d4afbba5.png';minerDrum.src='file_00000000b418820e927ae7e18a14e828.png';let minerVisualTime=0;function minerArt(m){const active=m.status==='Operando'||m.status==='Saída bloqueada',t=minerVisualTime;g.drawImage(minerBody,...bodyCrop,-13,-19,32,38);g.drawImage(minerDrum,...drumCrop,-20,-13,12,26);if(active){g.save();g.beginPath();g.rect(-19,-12,10,24);g.clip();for(let j=-1;j<6;j++){let x=-20+(t/35+j*4)%24;g.strokeStyle='rgba(25,35,39,.65)';g.lineWidth=1.8;g.beginPath();g.moveTo(x,-13);g.lineTo(x+4,13);g.stroke();g.strokeStyle='rgba(230,235,235,.65)';g.lineWidth=.8;g.beginPath();g.moveTo(x+1.5,-13);g.lineTo(x+5.5,13);g.stroke()}g.restore();for(let j=0;j<6;j++){let p=(t/1700+j/6)%1,x=8+p*9+Math.sin(p*5+j)*1.5,y=-12-p*16,r=1.8+p*4.5;let fog=g.createRadialGradient(x,y,0,x,y,r);fog.addColorStop(0,'rgba(225,230,228,'+(.65*(1-p))+')');fog.addColorStop(1,'rgba(170,180,180,0)');g.fillStyle=fog;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}}}function visibleMiner(){for(let y=Math.max(0,vy-1);y<Math.min(H,vy+rows+1);y++)for(let x=Math.max(0,vx-1);x<Math.min(W,vx+cols+1);x++){let m=grid[idx(x,y)];if(m?.type==='mine'&&(m.status==='Operando'||m.status==='Saída bloqueada'))return true}return false}
+const minerBody=new Image(),minerDrum=new Image();function trimSprite(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const a=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,r=0,t=c.height,b=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]>32){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r>=l&&b>=t?[l,t,r-l+1,b-t+1]:[0,0,c.width,c.height]}let bodyCrop,drumCrop;minerBody.onload=()=>{bodyCrop=trimSprite(minerBody);draw()};minerDrum.onload=()=>{drumCrop=trimSprite(minerDrum);draw()};minerBody.onerror=minerDrum.onerror=()=>console.warn('Sprite do minerador não carregou; usando desenho genérico.');minerBody.src='file_00000000ad48820eb2d47653d4afbba5.png';minerDrum.src='file_00000000b418820e927ae7e18a14e828.png';let minerVisualTime=0;function minerArt(m){const active=m.status==='Operando'||m.status==='Saída bloqueada',t=minerVisualTime;g.drawImage(minerBody,...bodyCrop,-13,-19,32,38);g.drawImage(minerDrum,...drumCrop,-20,-13,12,26);if(active){g.save();g.beginPath();g.rect(-19,-12,10,24);g.clip();for(let j=-1;j<6;j++){let x=-20+(t/35+j*4)%24;g.strokeStyle='rgba(25,35,39,.65)';g.lineWidth=1.8;g.beginPath();g.moveTo(x,-13);g.lineTo(x+4,13);g.stroke();g.strokeStyle='rgba(230,235,235,.65)';g.lineWidth=.8;g.beginPath();g.moveTo(x+1.5,-13);g.lineTo(x+5.5,13);g.stroke()}g.restore();for(let j=0;j<6;j++){let p=(t/1700+j/6)%1,x=8+p*9+Math.sin(p*5+j)*1.5,y=-12-p*16,r=1.8+p*4.5;let fog=g.createRadialGradient(x,y,0,x,y,r);fog.addColorStop(0,'rgba(225,230,228,'+(.65*(1-p))+')');fog.addColorStop(1,'rgba(170,180,180,0)');g.fillStyle=fog;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}}}function visibleMiner(){for(let y=Math.max(0,vy-1);y<Math.min(H,vy+rows+1);y++)for(let x=Math.max(0,vx-1);x<Math.min(W,vx+cols+1);x++){let m=grid[idx(x,y)];if(['mine','electricmine'].includes(m?.type)&&m.status==='Operando')return true}return false}
 function drawMinerProcedural(m){
- const electric=m.type==='electricmine',active=m.status==='Operando',pulse=active?0.65+0.35*Math.sin(clock*.75+phase*2):0;
- g.fillStyle=electric?'#183d48':'#454d4c';g.fillRect(-19,-19,38,38);
- g.fillStyle=electric?'#347782':'#9b8c65';g.fillRect(-16,-16,32,32);
- g.strokeStyle=electric?'#8ae3d9':'#d0b780';g.lineWidth=2;g.strokeRect(-16,-16,32,32);
- // Tambor de perfuração, dentes e estrutura vistos de cima.
- g.fillStyle='#1b2c31';g.fillRect(-18,-11,11,22);
- g.fillStyle=electric?'#6ebfc8':'#b5a37b';g.fillRect(-16,-9,7,18);
- g.strokeStyle='#1e3339';g.lineWidth=2;
- for(let y=-8;y<=8;y+=4){g.beginPath();g.moveTo(-16,y);g.lineTo(-9,y+(active?(clock%2):0));g.stroke()}
- g.fillStyle=electric?'#17414c':'#55554b';g.fillRect(-4,-11,17,22);
- g.strokeStyle=electric?'#6fc5c9':'#b6b5a1';g.strokeRect(-4,-11,17,22);
- g.fillStyle='#23343a';g.beginPath();g.arc(4,0,7,0,Math.PI*2);g.fill();
- g.strokeStyle=electric?'#8cf6e5':'#d8ad62';g.lineWidth=3;g.beginPath();g.arc(4,0,4,0,Math.PI*2);g.stroke();
- g.fillStyle=electric?(active?'rgba(111,255,230,'+(0.6+0.4*pulse)+')':'#4b7276'):'#d3a45d';
- g.fillRect(10,-16,5,5);
- g.fillStyle='#25383b';g.fillRect(-12,14,25,3);
+ const electric=m.type==='electricmine',active=m.status==='Operando';
+ const accent=electric?'#55a8b1':'#d5a43c',light=electric?'#a1d7d9':'#f1cf78';
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ const disc=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()};
+ const panel=(x,y,w,h,c)=>{rect(x,y,w,h,'#20292d');rect(x+.7,y+.7,w-1.4,h-1.4,c);rect(x+1,y+1,w-2,.8,'#a7b3b8');rect(x+w-1.5,y+1, .8,h-2,'#30383f')};
+ g.save();
+ // Heavy chassis, recessed drill bay and reinforced side rails.
+ rect(-18,-18,38,38,'#17212588');
+ panel(-19,-19,38,38,'#58656b');
+ panel(-17,-17,34,5,accent);panel(-17,12,34,5,accent);
+ for(const y of [-16,13])for(let x=-15;x<15;x+=5){g.fillStyle='#30383f';g.beginPath();g.moveTo(x,y);g.lineTo(x+2,y);g.lineTo(x+4,y+3);g.lineTo(x+2,y+3);g.closePath();g.fill()}
+ rect(-18,-11,13,22,'#182225');rect(-17,-10,11,20,'#39464c');
+ // Transverse cutting drum: moving helical teeth only during extraction.
+ rect(-16,-9,9,18,'#78858e');rect(-16,-9,2,18,'#aeb9bf');rect(-8,-9,1,18,'#30383f');
+ g.save();g.beginPath();g.rect(-16,-9,9,18);g.clip();
+ const shift=active?(minerVisualTime/90)%5:0;
+ for(let y=-14;y<13;y+=5){g.fillStyle='#263239';g.beginPath();g.moveTo(-16,y+shift);g.lineTo(-7,y+shift+3);g.lineTo(-7,y+shift+5);g.lineTo(-16,y+shift+2);g.closePath();g.fill();g.strokeStyle='#c5cdd0';g.lineWidth=.7;g.beginPath();g.moveTo(-16,y+shift);g.lineTo(-7,y+shift+3);g.stroke()}
+ g.restore();panel(-18,-12,13,3,'#66747b');panel(-18,9,13,3,'#66747b');
+ // Drive motor, cooling fins and transmission.
+ panel(-4,-11,13,13,'#78858e');rect(-2,-9,9,9,'#30383f');
+ for(let x=-1;x<=6;x+=2){rect(x,-8,1,7,'#9ba9ae')}
+ panel(-4,3,13,8,'#536169');disc(2.5,7,3.3,'#263239');disc(2.5,7,2.3,'#aab6bb');disc(2.5,7,1,'#30383f');
+ rect(-7,-1,4,3,'#b97848');rect(-7,-1,4,.7,'#e1a675');
+ // Twin discharge channels, aligned with existing output direction.
+ for(const y of [-10,3]){panel(10,y,8,7,'#78858e');rect(11,y+1,7,5,'#20292d');for(let x=12;x<18;x+=2)rect(x,y+1,1,5,'#536169');rect(17,y,1,7,light)}
+ // Fasteners and access cover; existing status overlay remains authoritative.
+ for(const x of [-17,16])for(const y of [-17,16]){disc(x,y,1.1,'#263239');disc(x-.2,y-.2,.55,'#c4cdd0')}
+ g.restore();
 }
 function drawElectricMachine(m){
  const base=ELECTRIC_BASE[m.type]||'furnace',running=m.electricOn&&m.status==='Operando';
