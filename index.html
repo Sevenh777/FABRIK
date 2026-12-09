@@ -619,7 +619,32 @@ let guideProgress=[false,false,false],guideDismissed=false;try{guideDismissed=lo
 let companies=[],companyCells=new Map();
 function companyFoot(i){return Array.from({length:16},(_,j)=>i+j%4+Math.floor(j/4)*W)}
 function setupCompanies(saved=[]){companies=[];companyCells=new Map();for(let k=0;k<5;k++){let old=saved.find(c=>c.kind===k),i=old?.i;const free=q=>Number.isInteger(q)&&q>=0&&q%W<=W-4&&Math.floor(q/W)<=H-4&&companyFoot(q).every(j=>!grid[j]&&land[j]==null&&!waterAt(j)&&!companyCells.has(j));if(!free(i)){i=undefined;const preferred=[1,4,7,10,15][k];for(let n=0;n<16&&i===undefined;n++){const region=(preferred+n)%16,ox=region%4*32,oy=Math.floor(region/4)*32;for(let y=oy+8;y<oy+26&&i===undefined;y++)for(let x=ox+8;x<ox+26;x++)if(free(y*W+x)){i=y*W+x;break}}}if(i===undefined)continue;const c={kind:k,i,next:old?.next??0,last:old?.last??null,offer:old?.offer??null,active:old?.active??null,completed:old?.completed??0,rep:Number.isFinite(old?.rep)?Math.max(0,Math.min(100,Math.floor(old.rep))):Math.min(100,Math.max(0,(old?.completed||0)*5))};companies.push(c);for(const j of companyFoot(i))companyCells.set(j,c)}}
-function drawCompanies(s,overview=false){for(const c of companies){const x=(c.i%W-vx-(overview?0:panFractionX))*s,y=(Math.floor(c.i/W)-vy-(overview?0:panFractionY))*s;if(x+4*s<0||y+4*s<0||x>cv.width||y>cv.height)continue;const [name,items,color]=COMPANY_TYPES[c.kind];g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#26383c';g.fillRect(.04,.04,3.92,3.92);g.fillStyle=color;g.fillRect(.2,.2,3.6,2.65);g.fillStyle='#aab9b9';for(let j=0;j<3;j++)g.fillRect(.35+j*1.15,.35,.95,2.25);g.fillStyle='#40545a';for(let j=0;j<3;j++)g.fillRect(.45+j*1.15,.5,.75,.35);g.fillStyle='#d3ad65';for(let j=0;j<2;j++)g.fillRect(1+j,3.05,.85,.9);g.fillStyle='#eef2e8';g.font='bold .32px sans-serif';g.textAlign='center';g.fillText(name,2,2.75,3.5);if(!overview){g.fillStyle='#243237';g.fillRect(1,-.42,2,.4);g.strokeStyle=companyColor(c.rep);g.lineWidth=.035;g.strokeRect(1,-.42,2,.4);g.fillStyle=companyColor(c.rep);g.font='bold .27px sans-serif';g.fillText(c.rep+'/100',2,-.12)}g.restore()}}
+function drawCompanies(s,overview=false){for(const c of companies){const x=(c.i%W-vx-(overview?0:panFractionX))*s,y=(Math.floor(c.i/W)-vy-(overview?0:panFractionY))*s;if(x+4*s<0||y+4*s<0||x>cv.width||y>cv.height)continue;const [name,items,color]=COMPANY_TYPES[c.kind];g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#26383c';g.fillRect(.04,.04,3.92,3.92);
+if(c.kind===0){
+ // Madeireira: pátio de toras, galpão de corte e pilhas de tábuas, em vista superior.
+ g.fillStyle='#49544a';g.fillRect(.15,.15,3.7,3.7);
+ g.fillStyle='#786344';g.fillRect(.22,.22,3.56,2.65);
+ g.fillStyle='#9c835a';g.fillRect(.3,.3,3.4,2.45);
+ // Telhado metálico do galpão, com nervuras e claraboia.
+ g.fillStyle='#566b6b';g.fillRect(.35,.36,2.15,1.65);
+ g.fillStyle='#344a50';g.fillRect(.46,.48,1.92,1.4);
+ g.strokeStyle='#83989a';g.lineWidth=.055;for(let j=0;j<5;j++){g.beginPath();g.moveTo(.53+j*.37,.49);g.lineTo(.53+j*.37,1.87);g.stroke()}
+ g.fillStyle='#a4b6ac';g.fillRect(1.35,.5,.24,1.34);
+ // Área de serragem aberta, disco circular e bancada.
+ g.fillStyle='#29383b';g.fillRect(.45,2.08,2.03,.7);
+ g.fillStyle='#a67d4c';g.fillRect(.55,2.19,1.82,.46);
+ g.fillStyle='#c6c9b9';g.beginPath();g.arc(1.44,2.41,.28,0,Math.PI*2);g.fill();
+ g.fillStyle='#58696b';g.beginPath();g.arc(1.44,2.41,.17,0,Math.PI*2);g.fill();
+ g.strokeStyle='#edf0d9';g.lineWidth=.055;for(let j=0;j<8;j++){const t=j*Math.PI/4;g.beginPath();g.moveTo(1.44+Math.cos(t)*.21,2.41+Math.sin(t)*.21);g.lineTo(1.44+Math.cos(t)*.31,2.41+Math.sin(t)*.31);g.stroke()}
+ // Toras empilhadas: madeira longitudinal com anéis visíveis nas extremidades.
+ for(let j=0;j<4;j++){const yy=.45+j*.43;g.fillStyle=j%2?'#75502e':'#8f633a';g.fillRect(2.66,yy,.83,.3);g.fillStyle='#d4ab70';g.beginPath();g.ellipse(3.49,yy+.15,.14,.15,0,0,Math.PI*2);g.fill();g.strokeStyle='#9c7247';g.lineWidth=.027;g.beginPath();g.ellipse(3.49,yy+.15,.075,.09,0,0,Math.PI*2);g.stroke()}
+ // Tábuas prontas, separadas em duas pilhas.
+ for(let j=0;j<3;j++){g.fillStyle=j%2?'#d6ad6b':'#b88a50';g.fillRect(.38,3.02+j*.16,1.33,.12);g.fillRect(2.1,3.02+j*.16,1.42,.12);g.fillStyle='#775b3b';g.fillRect(.61,3.02+j*.16,.045,.12);g.fillRect(2.4,3.02+j*.16,.045,.12)}
+ g.fillStyle='#e2d5a6';g.font='bold .29px sans-serif';g.textAlign='center';g.fillText('MADEIREIRA',2,2.97,2.8);
+}else{
+ g.fillStyle=color;g.fillRect(.2,.2,3.6,2.65);g.fillStyle='#aab9b9';for(let j=0;j<3;j++)g.fillRect(.35+j*1.15,.35,.95,2.25);g.fillStyle='#40545a';for(let j=0;j<3;j++)g.fillRect(.45+j*1.15,.5,.75,.35);g.fillStyle='#d3ad65';for(let j=0;j<2;j++)g.fillRect(1+j,3.05,.85,.9);g.fillStyle='#eef2e8';g.font='bold .32px sans-serif';g.textAlign='center';g.fillText(name,2,2.75,3.5);
+}
+if(!overview){g.fillStyle='#243237';g.fillRect(1,-.42,2,.4);g.strokeStyle=companyColor(c.rep);g.lineWidth=.035;g.strokeRect(1,-.42,2,.4);g.fillStyle=companyColor(c.rep);g.font='bold .27px sans-serif';g.textAlign='center';g.fillText(c.rep+'/100',2,-.12)}g.restore()}}
 const COMPANY_PRODUCTS=[['plank','crate','pallet'],['gravel','brick','quicklime','structure'],['sheet','bar','steelsheet','steeltube'],['gear','spring','bearing','motor'],['wire','coil','terminal','motor']];
 let selectedCompany=null;
 const COMPANY_LEVELS=['Desconhecido','Fornecedor iniciante','Fornecedor confiável','Fornecedor preferencial','Parceiro estratégico'];
