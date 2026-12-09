@@ -223,7 +223,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.34.2</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.34.3</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -297,12 +297,7 @@ dialog::backdrop{background:#000a}
   <div id="catalogGrid"></div><p id="catalogEmpty" hidden>Nenhuma construção encontrada.</p>
 </dialog>
 
-<dialog id="expeditionMarket" style="width:min(94vw,600px);max-height:85vh;overflow:auto"><button type="button" id="expeditionMarketClose">Fechar</button><h3 style="margin:8px 0">Mercado e produtos</h3>  <h4 style="margin:12px 0 6px">Vendas por produto</h4>
-  <small>Vendas liquidadas desde a ativação do registro. Inclui vendas manuais e expedição.</small>
-  <div id="salesByProduct" style="overflow-x:auto;margin-top:7px"></div>
-<h4>Desempenho por produto</h4><small>Últimos 60 segundos de simulação · coleta contínua nesta sessão</small>
-<select id="productIndicatorSelect" style="width:100%;margin:6px 0"></select><div id="productMarketInfo"></div><canvas id="productPriceChart" width="320" height="100" style="width:100%;height:100px"></canvas><div id="productRates" style="overflow-x:auto"></div>
-</dialog>
+<style>#expeditionMarket{box-sizing:border-box;margin:auto;padding:14px;border-radius:16px}#expeditionMarket .mkRow{display:flex;align-items:center;justify-content:space-between;gap:8px}#expeditionMarket .mkIdentity{display:flex;align-items:center;gap:8px}#expeditionMarket .mkIcon{width:44px;height:44px}#productMarketInfo{display:grid;gap:10px;padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff07;margin-bottom:8px}#expeditionMarket .mkMuted{font-size:.8rem;opacity:.8}#expeditionMarket .mkPrice{display:block;font-size:1.4rem}#expeditionMarket .mkUp{color:#8bd3a5}#expeditionMarket .mkDown{color:#eaa093}#expeditionMarket .mkMetrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #ffffff22;padding-top:10px}#expeditionMarket .mkTrack{height:10px;background:#101a1d;border-radius:8px;overflow:hidden}#expeditionMarket .mkFill{height:100%;border-radius:8px}#expeditionMarket details{margin-top:12px;border:1px solid #ffffff22;border-radius:10px;padding:10px}#expeditionMarket summary{cursor:pointer;font-weight:bold}</style><dialog id="expeditionMarket" style="width:min(94vw,600px);max-height:85vh;overflow:auto"><div class="mkRow"><h3>Mercado e produtos</h3><button type="button" id="expeditionMarketClose" aria-label="Fechar">×</button></div><select id="productIndicatorSelect" style="width:100%;margin:10px 0"></select><div id="productMarketInfo"></div><canvas id="productPriceChart" width="320" height="100" style="width:100%;height:100px;background:#18272c"></canvas><details><summary>Desempenho por produto</summary><small>Últimos 60 segundos de simulação</small><div id="productRates" style="overflow-x:auto"></div></details><details><summary>Histórico de vendas</summary><div id="salesByProduct" style="overflow-x:auto;margin-top:7px"></div></details></dialog>
 <dialog id="indicators">
   <button id="indicatorClose" type="button">Fechar</button>
   <h3 style="margin:8px 0">Gestão da fábrica</h3>
@@ -557,7 +552,7 @@ function createMarket(basePrice){
  return {quote,trade,enqueue,tick,snapshot,restore,demand,detachMachine,retailPressure,purchase,recordPurchase};
 }
 const market=createMarket(k=>I[k]?.[2]||P[k]);
-function marketStatus(k){const state=market.snapshot(),base=I[k]?.[2];if(base===undefined)return '';const multiplier=state.multipliers[k]??1;const trend=multiplier>1.005?'↑':multiplier<.995?'↓':'→';const demand=Math.round(market.demand(k,clock));const queued=state.pending.filter(o=>o.product===k).reduce((n,o)=>n+o.quantity,0);return `Mercado ${trend} ${(multiplier*100).toFixed(1)}% · Demanda sustentável ${demand}/min · Vendas pendentes ${queued}`}
+function marketStatus(k){const state=market.snapshot(),base=I[k]?.[2];if(base===undefined)return '';const multiplier=state.multipliers[k]??1;const trend=multiplier>1.005?'↑':multiplier<.995?'↓':'→';const demand=Math.round(market.demand(k,clock));const queued=state.pending.filter(o=>o.product===k).reduce((n,o)=>n+o.quantity,0);return `Preço-base: ${multiplier>=1?'+':''}${((multiplier-1)*100).toFixed(1)}% · Demanda sustentável ${demand}/min · Vendas pendentes ${queued}`}
 
 // Retail premiums encourage local production while preserving the initial gear purchase.
 const SHOP_RAW=new Set(['wood','stone','coal','copper','iron','limestone']);
@@ -1280,7 +1275,13 @@ function renderProductIndicators(){
  const table=document.createElement('table'),head=document.createElement('tr');for(const t of ['Produto','Prod./min','Venda/min','Receita/min']){const th=document.createElement('th');th.textContent=t;head.append(th)}table.append(head);
  const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});const rows=Object.keys(I).map(k=>({k,r:productRates(first,last,k)})).filter(x=>x.r?.some(v=>v>0)||x.k===select.value).sort((a,b)=>(b.r?.[2]||0)-(a.r?.[2]||0));
  for(const {k,r} of rows){const tr=document.createElement('tr');for(const v of [I[k][0],r?fmt(r[0]):'—',r?fmt(r[1]):'—',r?'$'+fmt(r[2]):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td)}table.append(tr)}$('productRates').replaceChildren(table);
- const k=select.value,q=market.quote(k).unitPrice;$('productMarketInfo').textContent='Preço atual $'+q+' · '+marketStatus(k)+' · Janela '+Math.round((last.clock-first.clock)*.4)+' s';
+ const k=select.value,q=market.quote(k).unitPrice,state=market.snapshot(),delta=((state.multipliers[k]??1)-1)*100,capacity=market.demand(k,clock),rates=productRates(first,last,k),sales=rates?.[1],usage=sales==null?null:100*sales/capacity,info=$('productMarketInfo');info.replaceChildren();
+ const node=(tag,cls,t,parent=info)=>{const e=document.createElement(tag);e.className=cls;if(t!==undefined)e.textContent=t;parent.append(e);return e};
+ const top=node('div','mkRow');const identity=node('div','mkIdentity',undefined,top),icon=node('canvas','mkIcon',undefined,identity);icon.width=icon.height=48;dot(k,24,24,17,icon.getContext('2d'));node('strong','',label(k),identity);node('strong','mkPrice','$'+q,top);
+ const change=node('div','mkRow');node('span','mkMuted','Variação sobre preço-base',change);node('strong',delta<-.05?'mkDown':delta>.05?'mkUp':'', (delta>0?'+':'')+fmt(delta)+'%',change);
+ const earlier=indicatorHistory.find(h=>last.clock-h.clock<=150)||last,previous=earlier.products[k][3],diff=q-previous;node('div','mkMuted',earlier===last?'Tendência: coletando dados':diff>0?'↑ Preço subindo':diff<0?'↓ Preço caindo':'→ Preço estável (últimos 60 s)');
+ const metrics=node('div','mkMetrics');for(const [title,value] of [['Vendas/min',sales==null?'—':fmt(sales)],['Demanda/min',fmt(capacity)]]){const m=node('div','',undefined,metrics);node('span','mkMuted',title,m);node('strong','mkPrice',value,m)}
+ const row=node('div','mkRow');node('strong','','Ocupação do mercado',row);node('strong','',usage==null?'—':fmt(usage)+'%',row);const track=node('div','mkTrack'),fill=node('div','mkFill',undefined,track);fill.style.width=Math.min(100,Math.max(0,usage??0))+'%';fill.style.background=usage>100?'#e18b78':usage>=80?'#d5b57c':'#59ac82';node('div','mkMuted',usage==null?'Coletando dados…':usage>100?'Mercado acima da demanda · excedente '+fmt(sales-capacity)+'/min':'Capacidade restante estimada: '+fmt(Math.max(0,capacity-sales))+'/min');
  const cv=$('productPriceChart'),g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);const points=indicatorHistory.filter((p,i)=>i%5===0||p===last);const values=points.map(p=>p.products[k][3]);const lo=Math.min(...values),hi=Math.max(...values);g.strokeStyle='#79c9bc';g.lineWidth=2;g.beginPath();points.forEach((p,i)=>{const x=8+(w-16)*(p.clock-points[0].clock)/Math.max(1,last.clock-points[0].clock),y=h-18-(h-30)*(values[i]-lo)/Math.max(1,hi-lo);if(i===0)g.moveTo(x,y);else g.lineTo(x,y)});g.stroke();g.fillStyle='#c9d6d6';g.font='12px sans-serif';g.fillText('Mín $'+lo+' · Máx $'+hi+' · até 5 min',8,12);
 }
 function updateIndicators(){
