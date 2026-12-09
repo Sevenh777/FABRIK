@@ -630,7 +630,33 @@ $('achievementGoal').onclick=()=>$('fabHelp').showModal();$('menuAchievements').
 let guideProgress=[false,false,false],guideDismissed=false;try{guideDismissed=localStorage.getItem('fabrikGuideDismissed')==='1'}catch(e){}function updateGuide(){if(true)return;const steps=['Coletar madeira','Construir uma mineradora','Vender um item na loja'];$('guideSteps').textContent=steps.map((t,i)=>(guideProgress[i]?'✓ ':'○ ')+(i+1)+'. '+t).join('\n');$('guideSteps').style.whiteSpace='pre-line';$('guide').hidden=false}function guideDone(i){if(!guideProgress[i]){guideProgress[i]=true;updateGuide()}}$('guideDismiss').onclick=()=>{guideDismissed=true;$('guide').hidden=true;try{localStorage.setItem('fabrikGuideDismissed','1')}catch(e){msg('Não foi possível salvar a preferência do guia.',true)}};const COMPANY_TYPES=[['Madeireira','Tábuas, caixas e paletes','#92754c'],['Construtora','Brita, tijolos e cal','#b18b59'],['Metalúrgica','Chapas, barras e tubos','#728d9c'],['Automobilística','Motores, molas e rolamentos','#647e8b'],['Eletrotécnica','Fios, bobinas e terminais','#698e77']];
 let companies=[],companyCells=new Map();
 function companyFoot(i){return Array.from({length:16},(_,j)=>i+j%4+Math.floor(j/4)*W)}
-function setupCompanies(saved=[]){companies=[];companyCells=new Map();for(let k=0;k<5;k++){let old=saved.find(c=>c.kind===k),i=old?.i;const free=q=>Number.isInteger(q)&&q>=0&&q%W<=W-4&&Math.floor(q/W)<=H-4&&companyFoot(q).every(j=>!grid[j]&&land[j]==null&&!waterAt(j)&&!companyCells.has(j));if(!free(i)){i=undefined;const preferred=[1,4,7,10,15][k];for(let n=0;n<16&&i===undefined;n++){const region=(preferred+n)%16,ox=region%4*32,oy=Math.floor(region/4)*32;for(let y=oy+8;y<oy+26&&i===undefined;y++)for(let x=ox+8;x<ox+26;x++)if(free(y*W+x)){i=y*W+x;break}}}if(i===undefined)continue;const c={kind:k,i,next:old?.next??0,last:old?.last??null,offer:old?.offer??null,active:old?.active??null,completed:old?.completed??0,rep:Number.isFinite(old?.rep)?Math.max(0,Math.min(100,Math.floor(old.rep))):Math.min(100,Math.max(0,(old?.completed||0)*5))};companies.push(c);for(const j of companyFoot(i))companyCells.set(j,c)}}
+function setupCompanies(saved=[]){
+ companies=[];companyCells=new Map();
+ const usedRegions=new Set();
+ const regionOf=i=>Math.floor((i%W)/32)+4*Math.floor(Math.floor(i/W)/32);
+ const free=q=>Number.isInteger(q)&&q>=0&&q%W<=W-4&&Math.floor(q/W)<=H-4&&companyFoot(q).every(j=>!grid[j]&&land[j]==null&&!waterAt(j)&&!companyCells.has(j));
+ const findSpot=region=>{const ox=region%4*32,oy=Math.floor(region/4)*32;const spots=[];for(let y=oy+5;y<oy+25;y++)for(let x=ox+5;x<ox+25;x++){const i=y*W+x;if(free(i))spots.push(i)}return spots.length?spots[Math.floor(Math.random()*spots.length)]:undefined};
+ const resourceScore=(region,kind)=>{let total=0;for(const d of deposits){if(d.k!==kind)continue;for(const i of d.cells||[])if(regionOf(i)===region)total+=(d.n||0)/(d.cells.length||1)}return total};
+ const scores=[
+  ()=>0,
+  r=>resourceScore(r,'stone')+resourceScore(r,'limestone'),
+  r=>resourceScore(r,'iron'),
+  r=>resourceScore(r,'iron')+resourceScore(r,'copper'),
+  r=>resourceScore(r,'copper')
+ ];
+ for(let k=0;k<5;k++){
+  const old=saved.find(c=>c.kind===k);
+  let i=old?.i;
+  if(!free(i)||usedRegions.has(regionOf(i))){
+   i=undefined;
+   const regions=k===0?[0]:Array.from({length:15},(_,j)=>j+1).sort((a,b)=>scores[k](b)-scores[k](a)||Math.random()-.5);
+   for(const region of regions){if(usedRegions.has(region))continue;i=findSpot(region);if(i!==undefined)break}
+  }
+  if(i===undefined)continue;
+  const c={kind:k,i,next:old?.next??0,last:old?.last??null,offer:old?.offer??null,active:old?.active??null,completed:old?.completed??0,rep:Number.isFinite(old?.rep)?Math.max(0,Math.min(100,Math.floor(old.rep))):Math.min(100,Math.max(0,(old?.completed||0)*5))};
+  companies.push(c);usedRegions.add(regionOf(i));for(const j of companyFoot(i))companyCells.set(j,c);
+ }
+}
 function drawCompanies(s,overview=false){for(const c of companies){const x=(c.i%W-vx-(overview?0:panFractionX))*s,y=(Math.floor(c.i/W)-vy-(overview?0:panFractionY))*s;if(x+4*s<0||y+4*s<0||x>cv.width||y>cv.height)continue;const [name,items,color]=COMPANY_TYPES[c.kind];g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#26383c';g.fillRect(.04,.04,3.92,3.92);
 if(c.kind===0){
  // Madeireira: pátio de toras, galpão de corte e pilhas de tábuas, em vista superior.
