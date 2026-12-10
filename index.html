@@ -234,16 +234,16 @@ dialog::backdrop{background:#000a}
 #opportunityRail .enterprise{--accent:#79c9df}
 .opportunityBadge canvas{width:40px;height:40px;pointer-events:none}.opportunityBadge span{font-size:12px;font-weight:700;line-height:14px;pointer-events:none}.opportunityBadge i{position:absolute;top:1px;right:2px;border-radius:50%;width:15px;height:15px;background:var(--accent);color:#203238;font-size:11px;font-weight:800;font-style:normal;line-height:15px;pointer-events:none}
 @keyframes opportunityIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}@keyframes opportunityPulse{0%,100%{box-shadow:inset 0 0 4px var(--accent)}50%{box-shadow:inset 0 0 13px var(--accent),0 0 5px var(--accent)}}@media(prefers-reduced-motion:reduce){#opportunityRail .opportunityBadge{animation:none}}
-</style></head>
+</style><style>#sideInventory{position:absolute;left:8px;top:12px;z-index:5;width:44px;height:44px;padding:8px;color:#edc482;background:#25373eea;display:grid;place-items:center}#collectFeedback{top:64px!important}#buildMode button,#inventoryMode button{flex:1}#catalogGrid[hidden],#catalogTabs[hidden],#craft[hidden],#inv[hidden],#inventoryEquipment[hidden]{display:none!important}#craft{display:grid;gap:6px}#craft button{display:flex;align-items:center;gap:8px;text-align:left;min-height:60px}#craft button>span:last-child{display:grid;gap:3px;flex:1}#craft button[data-ready=yes]{border-color:#75a982}#craft button[data-ready=no]{border-color:#886d55}#craft button small{font-size:11px}#craftFeedback{font-size:12px;color:#edc482;margin-top:6px}#inventoryDialog{width:min(94vw,500px);max-height:85dvh;overflow:auto;padding:12px}#inventorySearch{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;font-size:16px}#inventoryDialog #inv,#inventoryEquipment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}#inventoryDialog .item{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px}#inventoryDialog .item span{flex:1;overflow-wrap:anywhere}#inventoryDialog .item canvas,#inventoryDialog .item img{width:30px;height:30px;flex:none}</style></head>
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.34.12</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.34.13</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
     <div id="collectFeedback" hidden role="status"></div><canvas id="map" width="720" height="480"></canvas><div id="fabrikDecision" hidden style="position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:90;background:#24383d;border:1px solid #89a3a0;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 16px)"><span id="fabrikDecisionText" style="min-width:0;overflow-wrap:anywhere"></span><button id="fabrikDecisionYes" style="background:#257a48;flex:none;min-width:40px" aria-label="Confirmar">✓</button><button id="fabrikDecisionNo" style="background:#843f3f;flex:none;min-width:40px" aria-label="Cancelar">✕</button></div><style>#fabrikDecision[hidden]{display:none!important}</style>
-    <button id="sideShop" type="button" aria-label="Abrir loja" title="Loja"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 3h3l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg></button><div id="msg"></div>
+    <button id="sideInventory" type="button" aria-label="Abrir inventário" title="Inventário"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7l9-4 9 4v13H3z M3 7l9 4 9-4 M12 11v9 M8 5l9 4"/></svg></button><button id="sideShop" type="button" aria-label="Abrir loja" title="Loja"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 3h3l3 12h12l2-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg></button><div id="msg"></div>
     <div id="inspect" class="panel"></div>
     <div id="contextBar" hidden>
       <button id="rot" type="button">Saída →</button>
@@ -274,7 +274,7 @@ dialog::backdrop{background:#000a}
     <button id="menuPause" type="button">Pausar</button>
     <button id="menuSave" type="button">Salvar / carregar</button>
     <button id="menuRegions" type="button" hidden style="display:none">Regiões</button>
-    <button id="menuCraft" type="button">Fabricação manual</button>
+    
   </div>
   <div id="menuInventoryPanel" hidden></div>
   <div id="menuAdvancedPanel" hidden></div>
@@ -286,10 +286,7 @@ dialog::backdrop{background:#000a}
     <b>Regiões</b>
     <div id="regions" class="grid"></div>
   </div>
-  <div class="legacyPanel" data-panel="craft" hidden>
-    <b>Fabricação manual</b>
-    <div id="craft" class="grid"></div>
-  </div>
+  
   <div class="legacyPanel" data-panel="shop" hidden>
     <b>Loja</b>
     <select id="product" hidden style="display:none"></select><div id="shopMode" class="bar"><button data-mode="buy" class="active">Comprar</button><button data-mode="sell">Vender</button></div><button id="shopCartButton" type="button">Carrinho (0)</button><section id="cartPanel" hidden></section><input id="shopSearch" type="search" placeholder="Pesquisar materiais ou máquinas..." aria-label="Pesquisar na loja" autocomplete="off"><div id="shopTabs" class="bar"><button data-filter="all" class="active">Todos</button><button data-filter="items">Materiais</button><button data-filter="machines">Máquinas</button></div><div id="shopGrid"></div><p id="shopEmpty" hidden></p><section id="shopTrade" hidden><div class="shopTradeHead"><b id="shopSelected"></b><button id="shopTradeClose">‹ Catálogo</button></div><div id="prices" hidden></div><small id="shopStock"></small><div class="shopQuote"><div><small>Compra / un</small><b id="shopBuyPrice"></b></div><div><small>Venda / un</small><b id="shopSellPrice"></b></div></div><div class="bar"><button id="shopMinus">−</button><input id="tradeQty" type="number" min="1" step="1" value="1" aria-label="Quantidade"><button id="shopPlus">+</button><button id="shopMax">Máx.</button></div><div class="shopTradeActions"><button id="bc">Comprar</button><button id="sc">Vender</button></div><div hidden><button id="b1"></button><button id="b10"></button><button id="s1"></button><button id="sa"></button></div></section>
@@ -306,10 +303,10 @@ dialog::backdrop{background:#000a}
   </div>
 </dialog>
 <dialog id="catalog" aria-label="Construções">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b>Construções</b><button id="catalogClose" type="button" aria-label="Fechar">✕</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Construir</b><button id="catalogClose" type="button" aria-label="Fechar">✕</button></div>
   <input id="catalogSearch" type="search" placeholder="Buscar construção..." aria-label="Buscar construção" autocomplete="off" enterkeyhint="search">
-  <div id="catalogTabs"></div>
-  <div id="catalogGrid"></div><p id="catalogEmpty" hidden>Nenhuma construção encontrada.</p>
+  <div id="buildMode" class="bar"><button type="button" data-mode="structures" class="active">Estruturas</button><button type="button" data-mode="products">Produtos</button><button type="button" data-mode="equipment">Equipamentos</button></div><div id="catalogTabs"></div>
+  <div id="catalogGrid"></div><div id="craft" hidden></div><div id="craftFeedback" role="status"></div><p id="catalogEmpty" hidden>Nenhuma construção encontrada.</p>
 </dialog>
 
 <style>#expeditionMarket{box-sizing:border-box;margin:auto;padding:14px;border-radius:16px}#expeditionMarket .mkRow{display:flex;align-items:center;justify-content:space-between;gap:8px}#expeditionMarket .mkIdentity{display:flex;align-items:center;gap:8px}#expeditionMarket .mkHelp{padding:6px 9px;min-height:36px;font-size:12px;font-weight:600;white-space:nowrap;background:#3b382c;border:1px solid #a58a53;color:#edc482;border-radius:7px}#expeditionMarket .mkIcon{width:44px;height:44px}#productMarketInfo{display:grid;gap:10px;padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff07;margin-bottom:8px}#expeditionMarket .mkMuted{font-size:.8rem;opacity:.8}#expeditionMarket .mkPrice{display:block;font-size:1.4rem}#expeditionMarket .mkUp{color:#8bd3a5}#expeditionMarket .mkDown{color:#eaa093}#expeditionMarket .mkMetrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #ffffff22;padding-top:10px}#expeditionMarket .mkTrack{height:10px;background:#101a1d;border-radius:8px;overflow:hidden}#expeditionMarket .mkFill{height:100%;border-radius:8px}#expeditionMarket details{margin-top:12px;border:1px solid #ffffff22;border-radius:10px;padding:10px}#expeditionMarket summary{cursor:pointer;font-weight:bold}</style><dialog id="expeditionMarket" style="width:min(94vw,600px);max-height:85vh;overflow:auto"><div class="mkRow"><h3>Mercado e produtos</h3><button type="button" id="expeditionMarketClose" aria-label="Fechar">×</button></div><select id="productIndicatorSelect" hidden></select><div style="margin:10px 0"><button id="marketPickerToggle" type="button" style="width:100%;text-align:left" aria-expanded="false">Pesquisar produto</button><div id="marketPickerPanel" hidden><input id="marketPickerSearch" type="search" placeholder="Pesquisar produto..." autocomplete="off" style="width:100%;margin:6px 0;font-size:16px"><div id="marketPickerResults" style="max-height:180px;overflow:auto;display:grid;gap:4px"></div></div></div><div id="productMarketInfo"></div><canvas id="productPriceChart" width="360" height="180" style="width:100%;height:180px;background:#18272c"></canvas><details><summary>Desempenho por produto</summary><small>Últimos 60 segundos de simulação</small><div id="productRates" style="overflow-x:auto"></div></details><details><summary>Histórico de vendas</summary><div id="salesByProduct" style="overflow-x:auto;margin-top:7px"></div></details></dialog>
@@ -326,7 +323,7 @@ dialog::backdrop{background:#000a}
 </dialog>
 
 <!-- Hidden but required by existing JS -->
-<div id="inv" class="grid" style="display:none"></div>
+<dialog id="inventoryDialog"><div class="menuHeading"><b>Inventário</b><button id="inventoryClose" type="button">✕</button></div><input id="inventorySearch" type="search" placeholder="Buscar no inventário..." aria-label="Buscar no inventário"><div id="inventoryMode" class="bar"><button type="button" data-mode="materials" class="active">Materiais</button><button type="button" data-mode="equipment">Equipamentos</button></div><div id="inv" class="grid"></div><div id="inventoryEquipment" hidden></div><p id="inventoryEmpty" hidden>Nenhum item encontrado.</p></dialog>
 <div class="bar" style="display:none">
   <button id="plus">+ Zoom</button>
   <button id="minus">− Zoom</button>
@@ -762,12 +759,23 @@ function machineThumb(k){if(machineThumbs.has(k))return machineThumbs.get(k);con
 function toolIcon(k){if(!C[k])return legacyToolIcon(k);const url=machineThumbs.get(k);if(url)return '<img class="machineThumb" alt="" src="'+url+'">';queueMicrotask(()=>{const src=machineThumb(k);if(src)for(const node of document.querySelectorAll('[data-machine-thumb="'+k+'"]')){const im=document.createElement('img');im.className='machineThumb';im.alt='';im.src=src;node.replaceWith(im)}});return '<span data-machine-thumb="'+k+'">'+legacyToolIcon(k)+'</span>'}
 let catalogCategory='Extração';
 const catalogNormalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-function filterCatalog(){const q=catalogNormalize($('catalogSearch').value);let count=0;for(const b of $('catalogGrid').children){const k=b.dataset.k;b.hidden=q?!catalogNormalize(b.title+' '+k).includes(q):!buildGroups[catalogCategory].includes(k);if(!b.hidden)count++}for(const b of $('catalogTabs').children)b.classList.toggle('active',!q&&b.textContent===catalogCategory);$('catalogEmpty').hidden=count!==0}
+let buildMode='structures';
+function filterCatalog(){const q=catalogNormalize($('catalogSearch').value);let count=0;const structures=buildMode==='structures';$('catalogGrid').hidden=!structures;$('catalogTabs').hidden=!structures;$('craft').hidden=structures;for(const b of $('catalogGrid').children){const k=b.dataset.k;b.hidden=!structures||(q?!catalogNormalize(b.title+' '+k).includes(q):!buildGroups[catalogCategory].includes(k));if(!b.hidden)count++}for(const b of $('craft').children){const k=b.dataset.k;b.hidden=structures||(buildMode==='products'?!!C[k]:!C[k])||!catalogNormalize(label(k)+' '+k).includes(q);if(!b.hidden)count++}for(const b of $('catalogTabs').children)b.classList.toggle('active',!q&&b.textContent===catalogCategory);$('catalogEmpty').textContent='Nenhum item encontrado.';$('catalogEmpty').hidden=count!==0}
+function setBuildMode(mode){buildMode=mode;for(const b of $('buildMode').children)b.classList.toggle('active',b.dataset.mode===mode);$('catalogSearch').placeholder=mode==='structures'?'Buscar construção...':'Buscar item...';$('catalogSearch').value='';$('craftFeedback').textContent='';filterCatalog()}
+$('buildMode').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)setBuildMode(b.dataset.mode)};
 function showCategory(name){catalogCategory=name;$('catalogSearch').value='';filterCatalog()}
 $('catalogSearch').addEventListener('input',filterCatalog);
 for(const name of Object.keys(buildGroups)){let b=document.createElement('button');b.textContent=name;b.onclick=()=>showCategory(name);$('catalogTabs').append(b)}
 for(let [k,n] of Object.entries(T)){if(['inspect','move','remove'].includes(k))continue;let b=document.createElement('button');b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n);b.innerHTML=toolIcon(k)+'<small>'+(C[k]?n:n)+'</small>';b.onclick=()=>{choose(k);if(C[k])$('catalog').close()};(C[k]?$('catalogGrid'):$('tools')).append(b)}
-$('catalogClose').onclick=()=>$('catalog').close();for(let k of [...Object.keys(C).filter(k=>!isShip(k)),...manual]){let b=document.createElement('button');b.dataset.k=k;b.textContent=label(k);b.onclick=()=>{if(C[k]){const p=plan(k,1,true);if(sum(p.missing)){msg('Materiais insuficientes — '+label(k)+'\\n'+missingText(p.missing),true);return}inv=p.v;kit[k]=(kit[k]||0)+1;autosave()}else{let [r,q]=R[k];if(!Object.entries(r).every(([a,n])=>inv[a]>=n)){msg('Faltam componentes',true);return}for(let [a,n] of Object.entries(r))inv[a]-=n;inv[k]+=q}refresh()};$('craft').append(b)}for(let k of [...Object.keys(I),...Object.keys(C).filter(k=>!isShip(k))])$('product').add(new Option(label(k),k));
+$('catalogClose').onclick=()=>$('catalog').close();
+const craftCards=new Map();
+for(const k of [...Object.keys(C).filter(k=>!isShip(k)),...manual]){
+ const card=document.createElement('button');card.type='button';card.dataset.k=k;const icon=document.createElement('span');if(C[k])icon.innerHTML=toolIcon(k);else{const cv=document.createElement('canvas');cv.width=cv.height=40;dot(k,20,20,14,cv.getContext('2d'));icon.append(cv)}
+ const body=document.createElement('span'),name=document.createElement('b'),cost=document.createElement('small'),stock=document.createElement('small');name.textContent=label(k)+(C[k]?'':' ×'+R[k][1]);body.append(name,cost,stock);card.append(icon,body);$('craft').append(card);craftCards.set(k,{card,cost,stock});
+ card.onclick=()=>{const req=C[k]||R[k][0];if(!Object.entries(req).every(([a,n])=>(inv[a]||0)>=n)){$('craftFeedback').textContent='Materiais insuficientes';return}if(C[k]){const p=plan(k,1,true);if(sum(p.missing))return;inv=p.v;kit[k]=(kit[k]||0)+1}else{for(const [a,n] of Object.entries(req))inv[a]-=n;inv[k]=(inv[k]||0)+R[k][1]}$('craftFeedback').textContent='Fabricado: '+label(k);autosave();refresh()};
+}
+function refreshCraft(){for(const [k,{card,cost,stock}] of craftCards){const req=C[k]||R[k][0];const ready=Object.entries(req).every(([a,n])=>(inv[a]||0)>=n);card.dataset.ready=ready?'yes':'no';setText(cost,Object.entries(req).map(([a,n])=>label(a)+' '+(inv[a]||0)+'/'+n).join(' · '));setText(stock,'Estoque: '+((C[k]?kit[k]:inv[k])||0))}}
+for(let k of [...Object.keys(I),...Object.keys(C).filter(k=>!isShip(k))])$('product').add(new Option(label(k),k));
 // Stable UI nodes: simulation ticks never replace interactive controls.
 const regionNodes=[], inventoryNodes=new Map(), toolNodes=new Map();
 let lastBuildInputs=null;
@@ -783,13 +791,14 @@ function refresh(){
   });
   for(let k of Object.keys(I)){
     let node=inventoryNodes.get(k);
-    if(!node){let item=document.createElement('div'),name=document.createElement('span'),value=document.createElement('b');item.className='item';name.textContent=label(k);item.append(name,value);$('inv').append(item);node={item,value};inventoryNodes.set(k,node)}
-    let visible=inv[k]>0||['wood','stone','coal','iron','copper','plate'].includes(k);let display=visible?'':'none';if(node.item.style.display!==display)node.item.style.display=display;
+    if(!node){let item=document.createElement('div'),name=document.createElement('span'),value=document.createElement('b');item.className='item';name.textContent=label(k);const cv=document.createElement('canvas');cv.width=cv.height=32;dot(k,16,16,11,cv.getContext('2d'));item.append(cv,name,value);$('inv').append(item);node={item,value};inventoryNodes.set(k,node)}
+    let visible=(inv[k]>0||['wood','stone','coal','iron','copper','plate'].includes(k))&&catalogNormalize(label(k)).includes(catalogNormalize($('inventorySearch').value));let display=visible?'':'none';if(node.item.style.display!==display)node.item.style.display=display;
     setText(node.value,inv[k]);
   }
   setText($('money'),'$'+cash);
   let buildInputs=JSON.stringify([inv,kit]),buildChanged=buildInputs!==lastBuildInputs;
   for(let b of [...$('tools').children,...$('catalogGrid').children]){let k=b.dataset.k;if(!k){setActive(b,!!C[tool]);continue}let node=toolNodes.get(k);if(!node){let status=C[k]?document.createElement('small'):null;if(status)b.append(status);node={status};toolNodes.set(k,node)}setActive(b,tool===k);if(node.status&&(buildChanged||!b.dataset.ready)){let missing=shortage(k,k==='tunnel'?2:1);b.dataset.ready=missing?'no':'yes';setText(node.status,kit[k]?'×'+kit[k]:missing?'—':'✓')}}
+  if($('catalog').open&&buildChanged)refreshCraft();if($('inventoryDialog').open&&buildChanged)refreshInventory();
   lastBuildInputs=buildInputs;
   setActive($('pan'),tool==='pan');setText($('rot'),'Saída '+A[dir]);setActive($('flip'),flip);$('rot').hidden=!C[tool]&&tool!=='move';$('rot').disabled=tool==='move'&&moving<0;$('flip').hidden=tool!=='split'&&tool!=='merge'&&!(['crusher','rolling','drawing','forming','saw'].includes(tool)&&powered({type:tool}));$('groupCopyAction').hidden=!group.length;$('groupRotateAction').hidden=!group.length;$('cancel').hidden=!C[tool]&&!['move','area','groupmove','groupcopy'].includes(tool);
   let k=$('product').value;if($('legacyDialog').open&&!document.querySelector('[data-panel="shop"]').hidden)refreshShop();setText($('prices'),`Compra ${buyprice(k)} · Venda ${price(k)} · Estoque ${C[k]?kit[k]:inv[k]}${I[k]?' · '+marketStatus(k):''}`);
@@ -1495,13 +1504,16 @@ const dockMenu=$('gameMenu'),dockButtons={hand:$('dockHand'),inspect:$('dockInsp
 $('manualClose').onclick=()=>$('manualDialog').close();
 function dockSync(){for(const [k,b] of Object.entries(dockButtons))b.classList.toggle('active',(tool===k||(k==='move'&&tool==='groupmove')));$('dockBuild').classList.toggle('active',!!C[tool])}
 function dockChoose(k){choose(k);dockSync();if(k==='inspect'){inspect()}else if(k!=='hand'&&k!=='move'){sel=-1;inspect()}}
-$('dockBuild').onclick=()=>{showCategory(Object.keys(buildGroups).find(k=>buildGroups[k].includes(tool))||'Extração');$('catalog').showModal()};
+$('dockBuild').onclick=()=>{setBuildMode('structures');showCategory(Object.keys(buildGroups).find(k=>buildGroups[k].includes(tool))||'Extração');$('catalog').showModal();refreshCraft()};
 $('dockHand').onclick=()=>{dockChoose('hand');sel=-1;inspect()};$('dockInspect').onclick=()=>dockChoose('inspect');
 $('dockMove').onclick=()=>{if(group.length){choose('groupmove');msg('Escolha o destino do grupo')}else dockChoose('move')};
 $('dockRemove').onclick=()=>{if(group.length)deleteSelectedGroup();else dockChoose('remove')};
 $('dockMenu').onclick=()=>dockMenu.showModal();
 $('menuClose').onclick=()=>dockMenu.close();
-$('menuInventory').onclick=()=>{const panel=$('menuInventoryPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('inv'));$('menuAdvancedPanel').hidden=true}};
+let inventoryMode='materials';
+function refreshInventory(){const q=catalogNormalize($('inventorySearch').value);let count=0;for(const [k,node] of inventoryNodes){const visible=(inv[k]>0||['wood','stone','coal','iron','copper','plate'].includes(k))&&catalogNormalize(label(k)).includes(q);node.item.style.display=visible?'':'none';if(visible&&inventoryMode==='materials')count++}const root=$('inventoryEquipment');root.replaceChildren();if(inventoryMode==='equipment')for(const k of Object.keys(C)){if(!(kit[k]>0)||!catalogNormalize(label(k)).includes(q))continue;const item=document.createElement('div');item.className='item';const icon=document.createElement('span');icon.innerHTML=toolIcon(k);const name=document.createElement('span');name.textContent=label(k);const qty=document.createElement('b');qty.textContent=kit[k];item.append(icon,name,qty);root.append(item);count++}$('inv').hidden=inventoryMode!=='materials';root.hidden=inventoryMode!=='equipment';$('inventoryEmpty').hidden=count>0}
+function openInventory(){if($('gameMenu').open)$('gameMenu').close();$('inventorySearch').value='';refreshInventory();if(!$('inventoryDialog').open)$('inventoryDialog').showModal()}
+$('sideInventory').onclick=openInventory;$('menuInventory').onclick=openInventory;$('inventoryClose').onclick=()=>$('inventoryDialog').close();$('inventorySearch').oninput=refreshInventory;$('inventoryMode').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;inventoryMode=b.dataset.mode;for(const x of $('inventoryMode').children)x.classList.toggle('active',x===b);refreshInventory()};
 $('menuAdvanced').onclick=()=>{const panel=$('menuAdvancedPanel');panel.hidden=!panel.hidden;if(!panel.hidden){panel.append($('tools'));$('menuInventoryPanel').hidden=true}};
 function menuGo(fn){dockMenu.close();fn()}
 $('menuIndicators').onclick=()=>menuGo(()=>$('indicatorsOpen').click());$('menuEnergy').onclick=()=>menuGo(()=>{$('energyDialog').showModal();renderEnergy()});$('energyClose').onclick=()=>$('energyDialog').close();$('energyNetwork').onchange=renderEnergy;$('energyApply').onclick=setEnergyLimits;setInterval(()=>{if($('energyDialog').open)renderEnergy()},1000);$('menuProject').onclick=()=>menuGo(()=>{renderProject();$('projectDialog').showModal()});$('projectClose').onclick=()=>$('projectDialog').close();$('menuContracts').onclick=()=>menuGo(()=>{renderContracts();$('contractsDialog').showModal()});$('contractClose').onclick=()=>$('contractsDialog').close();
@@ -1510,7 +1522,7 @@ $('menuFullscreen').onclick=()=>menuGo(()=>$('full').click());
 $('menuPause').onclick=()=>menuGo(()=>$('pause').click());
 $('menuSave').onclick=()=>menuGo(()=>openLegacy('save'));
 $('menuRegions').onclick=()=>menuGo(()=>openLegacy('regions'));
-$('menuCraft').onclick=()=>menuGo(()=>openLegacy('craft'));
+
 let shopFilter='all',shopMode='buy';const shopCards=new Map();
 function shopNorm(v){return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function renderShop(){
