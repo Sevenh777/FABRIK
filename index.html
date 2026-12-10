@@ -782,7 +782,7 @@ function refresh(){
   });
   for(let k of Object.keys(I)){
     let node=inventoryNodes.get(k);
-    if(!node){let item=document.createElement('div'),name=document.createElement('span'),value=document.createElement('b');item.className='item';name.textContent=label(k);const cv=document.createElement('canvas');cv.width=cv.height=32;dot(k,16,16,11,cv.getContext('2d'));item.append(cv,name,value);$('inv').append(item);node={item,value};inventoryNodes.set(k,node)}
+    if(!node){let item=document.createElement('div'),name=document.createElement('span'),value=document.createElement('b');item.className='item';name.textContent=label(k);const cv=document.createElement('canvas');cv.width=cv.height=64;dot(k,32,32,20,cv.getContext('2d'));const icon=document.createElement('img');icon.src=cv.toDataURL();icon.alt='';item.append(icon,name,value);$('inv').append(item);node={item,value};inventoryNodes.set(k,node)}
     let visible=(inv[k]>0||['wood','stone','coal','iron','copper','plate'].includes(k))&&catalogNormalize(label(k)).includes(catalogNormalize($('inventorySearch').value));let display=visible?'':'none';if(node.item.style.display!==display)node.item.style.display=display;
     setText(node.value,inv[k]);
   }
