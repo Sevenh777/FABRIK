@@ -238,7 +238,7 @@ dialog::backdrop{background:#000a}
 <body>
 <div id="app">
   <header id="header">
-    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.37.3</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
+    <h2>FABRIK <span id="buildVersion" style="font-size:10px;letter-spacing:0;color:#a9b9b9;white-space:nowrap">v0.37.4</span> <span id="money"></span> <span id="solarClock" style="font-size:11px;color:#b9d8d3;white-space:nowrap"></span></h2>
   </header>
 
   <section id="tutorialStrip"><button id="achievementGoal" type="button" style="position:absolute;top:6px;left:6px;z-index:4;max-width:65%;text-align:left;font-size:11px;background:#223239ed;padding:5px 8px"></button><button id="tutorialLocate" type="button">Localizar</button><button id="fabToggle" type="button" aria-label="Primeiros passos" title="Primeiros passos">📘</button></section><div id="mapWrap"><div id="achievementToast" hidden role="status" style="position:absolute;top:48px;left:6px;z-index:6;background:#223239;border:1px solid #a98b56;padding:8px;border-radius:6px;pointer-events:none"></div>
@@ -1418,7 +1418,7 @@ $('regions').onclick=e=>{let b=e.target.closest('[data-region]');if(!b)return;le
 const coalUseNotice=new WeakMap();
 
 init();try{pruneBackups();let s=localStorage.getItem('fabrik0103');originalSave=s;if(s!==null){let saved=JSON.parse(s);load(saved);if(saved.version===11)lastSavedSignature=saveSignature(s)}}catch(e){blockSave();msg('Não foi possível abrir sua partida. Importe um arquivo de salvamento.',true)}let simulationStage='início';
-function reportSimulationError(e){const detail='v0.37.2 · tick '+clock+' · '+simulationStage+' · '+(e?.message||String(e));console.error('FABRIK simulation error',detail,e);try{localStorage.setItem('fabrikLastSimulationError',JSON.stringify({detail,stack:e?.stack||'',date:new Date().toISOString()}))}catch(_){}$('pause').textContent='Continuar';$('menuPause').textContent='Continuar';const d=$('simulationErrorDialog');$('simulationErrorDetail').textContent=detail;if(!d.open)d.showModal()}
+function reportSimulationError(e){const detail='v0.37.4 · tick '+clock+' · '+simulationStage+' · '+(e?.message||String(e));console.error('FABRIK simulation error',detail,e);try{localStorage.setItem('fabrikLastSimulationError',JSON.stringify({detail,stack:e?.stack||'',date:new Date().toISOString()}))}catch(_){}$('pause').textContent='Continuar';$('menuPause').textContent='Continuar';const d=$('simulationErrorDialog');$('simulationErrorDetail').textContent=detail;if(!d.open)d.showModal()}
 $('simulationErrorClose').onclick=()=>$('simulationErrorDialog').close();
 $('simulationErrorCopy').onclick=async()=>{try{await navigator.clipboard.writeText(localStorage.getItem('fabrikLastSimulationError')||$('simulationErrorDetail').textContent);$('simulationErrorCopy').textContent='Copiado'}catch(e){$('simulationErrorDetail').style.userSelect='text'}};
 $('simulationErrorHistory').onclick=()=>{let detail='Nenhum erro registrado.';try{detail=JSON.parse(localStorage.getItem('fabrikLastSimulationError')||'null')?.detail||detail}catch(_){}$('simulationErrorDetail').textContent=detail;if($('gameMenu').open)$('gameMenu').close();$('simulationErrorDialog').showModal()};
