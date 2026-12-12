@@ -9,7 +9,7 @@ const cap=4;
 export class Factory{
   constructor(lines=1){this.reset(lines);}
   reset(lines=1){
-    if(!Number.isInteger(lines)||lines<1||lines>100)throw Error('Carga inválida');
+    if(!Number.isInteger(lines)||lines<1||lines>200)throw Error('Carga inválida (1–200 linhas)');
     this.lines=lines;this.width=16;this.height=lines*3+2;this.cells=new Map();this.deposits=new Set();this.tick=0;this.total={ore:0,iron:0,gear:0,stored:0};this.discarded=0;
     for(let z=1;z<this.height-1;z+=3){
       for(const x of [1,2])this.deposits.add(key(x,z));
