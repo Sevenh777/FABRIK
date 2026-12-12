@@ -79,3 +79,46 @@ export function makeParts(){
   const ore=colored(new T.DodecahedronGeometry(.105,0),paint.ore,[0,0,0],[.2,.4,.1]);
   return {body:merged(staticParts),head:merged(headParts),drill:merged(drillParts),pistons:merged(pistonParts),roller:merged(rollerParts),ore};
 }
+
+// Lower detail models retain the same footprint, palette, silhouette and output direction.
+// The far model is static; the medium model retains a rotating drill and moving ore.
+export function makeLowParts(level){
+  if(level!==1&&level!==2)throw Error('LOD inválido');
+  const far=level===2,body=[],drill=[];
+  const add=(arr,g,c,p,r)=>arr.push(colored(g,paint[c]??c,p,r));
+  const box=(arr,x,y,z,p,c,r)=>add(arr,B(x,y,z),c,p,r);
+  const leg=(a,b)=>{
+    const A=new T.Vector3(...a),D=new T.Vector3(...b).sub(A);
+    const g=B(.24,D.length(),.24);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),D.clone().normalize()));
+    add(body,g,'metal',A.addScaledVector(D,.5).toArray());
+  };
+  if(far)box(body,2,.19,2,[0,.12,0],'metal');
+  else{
+    for(const x of [-.72,.72])box(body,.52,.19,2,[x,.12,0],'metal');
+    for(const z of [-.72,.72])box(body,.92,.19,.52,[0,.12,z],'metal');
+  }
+  for(const x of [-1,1])for(const z of [-1,1]){
+    if(!far)box(body,.35,.28,.35,[x*.77,.31,z*.77],'yellow');
+    leg([x*.77,.23,z*.77],[x*.53,1.58,z*.53]);
+  }
+  box(body,1.52,.25,1.36,[0,1.68,0],'yellow');
+  box(body,1.31,.23,1.12,[0,1.91,0],'metal');
+  box(body,.56,.24,.88,[0,.26,1.11],'dark');
+  if(far){
+    add(body,C(.25,1.12,4,.10),'steel',[0,.67,0]);
+    return {body:merged(body)};
+  }
+  box(body,.84,.09,.62,[0,2.07,0],'dark');
+  box(body,.45,.62,.61,[-.71,.53,-.41],'metal');
+  for(const x of [-.27,.27])box(body,.06,.12,.88,[x,.36,1.11],'yellow');
+  add(body,C(.35,.42,8),'dark',[0,1.36,0]);
+  add(body,C(.31,.12,8),'yellow',[0,1.08,0]);
+  box(body,.085,.065,.025,[.33,1.52,.73],'green');
+  add(drill,C(.12,1.0,8),'steel',[0,.60,0]);
+  // Simplified spiral: four crossed fins at successive heights, visibly rotating.
+  for(let i=0;i<4;i++)box(drill,.59,.10,.15,[0,.22+i*.21,0],'steel',[0,i*Math.PI/3,.18]);
+  add(drill,C(.16,.18,6,.005),'dark',[0,.04,0]);
+  const ore=colored(new T.OctahedronGeometry(.105,0),paint.ore,[0,0,0]);
+  return {body:merged(body),drill:merged(drill),ore};
+}
