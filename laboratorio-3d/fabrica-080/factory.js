@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeParts,makeLowParts} from '../machines.js?v=020';
 import {chooseLOD,projectedSize,copies} from '../lod.js?v=020';
-import {Benchmark} from '../benchmark.js';
+import {Benchmark} from '../benchmark.js?v=084';
 import {Factory,TICK,SIZE,DIR,TYPES,MATERIALS,NAMES} from './simulation.js?v=080';
 const $=id=>document.getElementById(id),view=$('view'),sim=new Factory(),bench=new Benchmark();
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
