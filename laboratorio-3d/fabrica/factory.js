@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id),view=$('view'),sim=new Factory(),bench=n
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.type=T.PCFSoftShadowMap;view.prepend(renderer.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x95a499);
-const camera=new T.OrthographicCamera(-8,8,5,-5,.1,2000),controls=new OrbitControls(camera,renderer.domElement);
+const camera=new T.OrthographicCamera(-8,8,5,-5,.1,10000),controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=.12;controls.minPolarAngle=.35;controls.maxPolarAngle=1.22;controls.minZoom=.2;controls.maxZoom=30;
 scene.add(new T.HemisphereLight(0xeaf4ff,0x77705a,2));
 const sun=new T.DirectionalLight(0xffebc6,2.1);scene.add(sun,sun.target);sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.035;sun.shadow.bias=-.0004;
@@ -63,7 +63,7 @@ function model(type,l){
 const models=[0,1,2].map(l=>({miner:l===0?makeParts():makeLowParts(l),...Object.fromEntries(TYPES.filter(t=>t!=='miner').map(t=>[t,model(t,l)]))}));
 const itemGeos={ore:colored(new T.DodecahedronGeometry(.15,0),'ore'),iron:box(.33,.13,.22,[0,0,0],'steel'),gear:gearGeo()};
 const gear=gearGeo(),glow=box(.62,.36,.12,[0,0,0],'orange'),dummy=new T.Object3D();
-let activeLOD=0,groups=[],items={},selected=null,tool='inspect',direction=1,paused=false,acc=0,time=0,last=0,lastHud=0,half=8,fitMode='near',measuring=false,lastReport='',skipFrame=true,dirty=true;
+let activeLOD=0,groups=[],items={},selected=null,tool='inspect',direction=1,paused=false,acc=0,time=0,last=0,lastHud=0,half=8,fitMode='near',visibleBatchCount=0,visibleStructureCount=0,measuring=false,lastReport='',skipFrame=true,dirty=true;
 const fmt=n=>Math.round(n).toLocaleString('pt-BR'),X=x=>(x-(sim.width-1)/2)*SIZE,Z=z=>(z-(sim.height-1)/2)*SIZE;
 function matrix(m,i,x,y,z,angle=0,s=1){dummy.position.set(x,y,z);dummy.rotation.set(0,angle,0);dummy.scale.setScalar(s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}
 function make(g,n,dynamic=false){const m=new T.InstancedMesh(g,mat,Math.max(1,n));m.count=n;m.castShadow=true;m.receiveShadow=true;m.instanceMatrix.setUsage(dynamic?T.DynamicDrawUsage:T.StaticDrawUsage);world.add(m);return m;}
@@ -93,9 +93,11 @@ function rebuild(){
  dirty=false;updateDynamic(0,true);
 }
 function updateDynamic(alpha,force=false){
+ visibleBatchCount=0;visibleStructureCount=0;
  const animate=$('anim').checked&&!paused;
  for(const batch of groups){
   const visible=force||frustum.intersectsBox(batch.bounds);
+  if(visible){visibleBatchCount++;visibleStructureCount+=batch.cells.length;}
   for(const m of Object.values(batch.meshes))m.visible=visible;
   if(!visible)continue;
   const {cells,meshes:m}=batch;
@@ -139,6 +141,7 @@ const marker=new T.Mesh(new T.BoxGeometry(2.60,.035,2.60),new T.MeshBasicMateria
 function setCamera(mode){
  fitMode=mode;const target=mode==='near'?new T.Vector3(X(6),.5,Z(1)):new T.Vector3(0,0,0);
  controls.target.copy(target);camera.zoom=1;half=mode==='near'?9:Math.max(sim.width,sim.height)*SIZE*.71;
+ camera.far=Math.max(10000,Math.max(sim.width,sim.height)*SIZE*8);camera.updateProjectionMatrix();
  const d=mode==='near'?45:Math.max(45,Math.max(sim.width,sim.height)*SIZE*1.2);camera.position.copy(target).add(new T.Vector3(d,d*.95,d));camera.lookAt(target);controls.update();resize();
 }
 function resize(){const w=Math.max(1,view.clientWidth),h=Math.max(1,view.clientHeight),a=w/h;renderer.setSize(w,h,false);const v=a<1?half/a:half;camera.top=v;camera.bottom=-v;camera.left=-v*a;camera.right=v*a;camera.updateProjectionMatrix();}
@@ -180,8 +183,8 @@ renderer.domElement.addEventListener('pointerup',e=>{
 function shadows(){renderer.shadowMap.enabled=$('shadow').checked;sun.castShadow=$('shadow').checked;mat.needsUpdate=true;}
 function light(){const r=Math.min(100,Math.max(14,half/camera.zoom*1.6));sun.target.position.copy(controls.target);sun.target.position.y=0;sun.position.copy(sun.target.position).add(new T.Vector3(-r*.65,r,r*.55));Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:.5,far:r*4});sun.shadow.camera.updateProjectionMatrix();}
 function reset(){cancel('Fábrica reiniciada.');sim.reset(Number($('lines').value));acc=0;time=0;paused=false;$('pause').textContent='Pausar';selected=null;marker.visible=false;inspect();makeTerrain();setCamera(sim.lines===1?'near':'fit');dirty=true;}
-function cfg(){return {lines:sim.lines,structures:sim.cells.size,lod:activeLOD,lodMode:$('lod').value,anim:$('anim').checked,shadow:$('shadow').checked,paused,width:renderer.domElement.width,height:renderer.domElement.height,zoom:camera.zoom.toFixed(2),tri:renderer.info.render.triangles,calls:renderer.info.render.calls,startTick:sim.tick,startGear:sim.summary().stock.gear};}
-function result(r){measuring=false;$('measure').disabled=false;const s=sim.summary();lastReport=['FABRIK LAB 0.3.0 · '+r.lines+' linhas · '+r.structures+' estruturas','FPS médio: '+r.fps.toFixed(1)+' | 1% low: '+r.low1.toFixed(1),'Quadro médio: '+r.ms.toFixed(1)+' ms | P95: '+r.p95.toFixed(1)+' ms','LOD '+r.lod+' ('+r.lodMode+') · Anim.: '+r.anim+' · Sombras: '+r.shadow+' · Pausado: '+r.paused,'Resolução: '+r.width+' × '+r.height+' · Zoom '+r.zoom,'Quadro inicial: '+fmt(r.tri)+' triângulos · '+r.calls+' draw calls','Ticks durante teste: '+(sim.tick-r.startTick)+' · Engrenagens armazenadas: '+(s.stock.gear-r.startGear),r.count+' quadros · '+r.duration.toFixed(1)+' s',navigator.userAgent].join('\n');$('reportText').textContent=lastReport;$('report').hidden=false;$('status').textContent='Medição concluída.';}
+function cfg(){return {lines:sim.lines,structures:sim.cells.size,camera:fitMode,visibleBatches:visibleBatchCount,visibleStructures:visibleStructureCount,lod:activeLOD,lodMode:$('lod').value,anim:$('anim').checked,shadow:$('shadow').checked,paused,width:renderer.domElement.width,height:renderer.domElement.height,zoom:camera.zoom.toFixed(2),tri:renderer.info.render.triangles,calls:renderer.info.render.calls,startTick:sim.tick,startGear:sim.summary().stock.gear};}
+function result(r){measuring=false;$('measure').disabled=false;const s=sim.summary();lastReport=['FABRIK LAB 0.4.0 · '+r.lines+' linhas · '+r.structures+' estruturas','Câmera: '+(r.camera==='fit'?'Fábrica inteira':'Aproximada')+' · Lotes visíveis: '+r.visibleBatches+' · Estruturas nos lotes: '+r.visibleStructures,'FPS médio: '+r.fps.toFixed(1)+' | 1% low: '+r.low1.toFixed(1),'Quadro médio: '+r.ms.toFixed(1)+' ms | P95: '+r.p95.toFixed(1)+' ms','LOD '+r.lod+' ('+r.lodMode+') · Anim.: '+r.anim+' · Sombras: '+r.shadow+' · Pausado: '+r.paused,'Resolução: '+r.width+' × '+r.height+' · Zoom '+r.zoom,'Quadro inicial: '+fmt(r.tri)+' triângulos · '+r.calls+' draw calls','Ticks durante teste: '+(sim.tick-r.startTick)+' · Engrenagens armazenadas: '+(s.stock.gear-r.startGear),r.count+' quadros · '+r.duration.toFixed(1)+' s',navigator.userAgent].join('\n');$('reportText').textContent=lastReport;$('report').hidden=false;$('status').textContent='Medição concluída.';}
 function frame(now){
  requestAnimationFrame(frame);if(document.hidden){last=0;return;}
  const dt=last?now-last:0;last=now;
@@ -191,7 +194,7 @@ function frame(now){
  if(level!==activeLOD){if(measuring)cancel('Medição cancelada: LOD alterado.');activeLOD=level;dirty=true;}
  if(dirty)rebuild();updateDynamic(acc/TICK);if($('shadow').checked)light();renderer.render(scene,camera);
  if(skipFrame)skipFrame=false;else if(dt>0){const r=bench.add(now,dt);if(r)result(r);}
- if(now-lastHud>350){lastHud=now;const s=sim.summary(),live=bench.live();$('fps').textContent=live.count?live.fps.toFixed(1):'—';$('ms').textContent=live.count?live.ms.toFixed(1):'—';$('gears').textContent=fmt(s.stock.gear);$('ore').textContent=fmt(sim.total.ore);$('iron').textContent=fmt(sim.total.iron);$('running').textContent=fmt(s.running);$('info').textContent=fmt(s.structures)+' estruturas · '+fmt(s.items)+' itens nas esteiras · tick '+s.tick;$('geo').textContent='LOD '+activeLOD+' · '+fmt(renderer.info.render.triangles)+' tri · '+renderer.info.render.calls+' calls';inspect();if(measuring)$('status').textContent='Medindo… '+Math.max(0,Math.ceil(12-(now-bench.active.start)/1000))+' s';}
+ if(now-lastHud>350){lastHud=now;const s=sim.summary(),live=bench.live();$('fps').textContent=live.count?live.fps.toFixed(1):'—';$('ms').textContent=live.count?live.ms.toFixed(1):'—';$('gears').textContent=fmt(s.stock.gear);$('ore').textContent=fmt(sim.total.ore);$('iron').textContent=fmt(sim.total.iron);$('running').textContent=fmt(s.running);$('info').textContent=fmt(s.structures)+' estruturas · '+fmt(s.items)+' itens nas esteiras · tick '+s.tick;$('geo').textContent='LOD '+activeLOD+' · '+fmt(renderer.info.render.triangles)+' tri · '+renderer.info.render.calls+' calls';inspect();$('visible').textContent='Culling: '+visibleBatchCount+'/'+groups.length+' lotes · '+fmt(visibleStructureCount)+' estruturas em lotes visíveis';if(measuring)$('status').textContent='Medindo… '+Math.max(0,Math.ceil(12-(now-bench.active.start)/1000))+' s';}
 }
 $('lines').onchange=reset;$('reset').onclick=reset;$('pause').onclick=()=>{cancel('Simulação alterada.');paused=!paused;$('pause').textContent=paused?'Continuar':'Pausar';};
 for(const id of ['anim','shadow','lod'])$(id).onchange=()=>{cancel('Configuração alterada.');shadows();for(const b of groups)b.needsSync=true;};
