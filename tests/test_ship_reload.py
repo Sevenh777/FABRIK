@@ -1,4 +1,4 @@
-"""Regression: a regional ship that is away on expedition (not on grid) must not be re-created on reload."""
+"""Regression (rule 0.44.9): after a regional expedition is removed from a region, reloading must leave exactly one in that region, never more."""
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 import run
@@ -13,7 +13,9 @@ TEST = """
   const beforeLoad = countShips();
   load(JSON.parse(snapshot()));
   const afterLoad = countShips();
-  return {before0, beforeLoad, afterLoad, duplicatedOnReload: afterLoad > beforeLoad};
+  const perBlock = Array(16).fill(0);
+  grid.forEach((m, j) => { if (m && m.type === 'shiplarge') { const x = j % W, y = Math.floor(j / W); perBlock[Math.floor(y / 32) * 4 + Math.floor(x / 32)]++; } });
+  return {before0, beforeLoad, afterLoad, everyRegionHasExactlyOne: perBlock.every(v => v === 1)};
 }
 """
 async def main():

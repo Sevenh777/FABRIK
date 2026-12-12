@@ -39,7 +39,7 @@ DRIVER = """
   const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; };
   const hashState = () => { const s = snapshot(); return { len: s.length, fnv: fnv(s) }; };
   paused = false;
-  const skip = new Set(['part', 'projectsite', 'shop', 'underpipe', 'tunnel']);  // paired structures need links
+  const skip = new Set(['part', 'projectsite', 'shop', 'underpipe', 'tunnel', 'shiplarge']);  // regional expedition is fixed per region  // paired structures need links
   const types = Object.keys(C).filter(k => !skip.has(k)); types.push('belt', 'generator', 'pole', 'pole');
   for (const k of Object.keys(I)) inv[k] = (inv[k] || 0) + 500;
   const cells = W * H;
