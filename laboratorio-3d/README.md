@@ -1,4 +1,4 @@
-# FABRIK · Laboratório 3D (0.2.0)
+# FABRIK · Laboratório 3D (0.4.0)
 
 Experimento independente: não importa scripts do jogo oficial, não usa localStorage e não altera saves nem versão do jogo.
 
@@ -14,5 +14,8 @@ Escolha carga, clique em Ver todas, aguarde estabilizar, clique em Medir 12 s e 
 
 Alvo: 60 FPS em carga normal, 30 FPS ou mais sob carga alta. Um benchmark isolado não garante o desempenho do jogo completo.
 
-## Fábrica funcional — LAB 0.3.0
-Acesse `fabrica/`. O benchmark 0.2.0 permanece disponível. Simulação independente a 400 ms por tick, minério → ferro → engrenagem → depósito; 1/10/50/100 linhas (10/100/500/1000 estruturas). Construção livre de custo em células de teste, direção de saída, giro, remoção, inspeção e pausa. Cada máquina ocupa uma célula experimental de 2,75 unidades; jazidas infinitas, sem combustível, economia, caminhões ou saves nesta versão. Esteiras de capacidade 1, transferências direcionais por snapshot, sem saltos de células. LOD automático, materiais instanciados oriundos do estado das esteiras, benchmark com ticks e engrenagens entregues durante a medição. Use Linha 1 e zoom para edição; toque no chão da célula. A fábrica é uma simulação simplificada e não reutiliza o motor oficial.
+## Fábrica funcional — LAB 0.4.0
+Acesse `fabrica/`. O benchmark 0.2.0 permanece disponível. Simulação independente a 400 ms por tick, minério → ferro → engrenagem → depósito; 1/10/50/100/200 linhas (10/100/500/1000/2000 estruturas). Construção livre de custo em células de teste, direção de saída, giro, remoção, inspeção e pausa. Cada máquina ocupa uma célula experimental de 2,75 unidades; jazidas infinitas, sem combustível, economia, caminhões ou saves nesta versão. Esteiras de capacidade 1, transferências direcionais por snapshot, sem saltos de células. LOD automático, materiais instanciados oriundos do estado das esteiras, benchmark com ticks e engrenagens entregues durante a medição. Use Linha 1 e zoom para edição; toque no chão da célula. A fábrica é uma simulação simplificada e não reutiliza o motor oficial.
+
+### Teste de culling — 200 linhas
+Selecione 200 linhas e aguarde a reconstrução. Faça uma medição de 12 s com **Ver tudo**; depois clique em **Linha 1** e faça outra medição sem alterar LOD, animação ou sombras. O relatório registra o enquadramento, lotes visíveis e estruturas contidas nesses lotes, além de FPS, 1% low, triângulos e draw calls. O HUD mostra a proporção de lotes visíveis em tempo real. A câmera distante também amplia o plano de corte para não recortar a fábrica no enquadramento total. Compare os resultados no mesmo aparelho e na mesma orientação de tela. A simulação industrial continua atualizando todas as máquinas; o culling reduz somente o trabalho de renderização.
