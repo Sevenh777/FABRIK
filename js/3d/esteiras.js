@@ -99,17 +99,43 @@ function ajustarCamera() {
   cam.updateProjectionMatrix();
 }
 
-// Arrastar para mover e roda do mouse para aproximar/afastar.
-let arrastando = null;
-canvas3d.addEventListener('pointerdown', (e) => { arrastando = { x: e.clientX, z: e.clientY, ax: alvoX, az: alvoZ }; });
-window.addEventListener('pointerup', () => { arrastando = null; });
-window.addEventListener('pointermove', (e) => {
-  if (!arrastando) return;
-  const escala = alturaVisivel / window.innerHeight;
-  alvoX = arrastando.ax - (e.clientX - arrastando.x) * escala;
-  alvoZ = arrastando.az - (e.clientY - arrastando.z) * escala;
-  ajustarCamera();
+// Toque: um dedo arrasta o mapa; dois dedos aproximam ou afastam (pinça).
+// Mouse: arrastar e roda continuam funcionando no computador.
+const ponteiros = new Map();
+let arrastando = null, distanciaAnterior = null;
+const ancorar = (p) => { const id = [...ponteiros.keys()][0]; const q = ponteiros.get(id); arrastando = { x: q.x, z: q.y, ax: alvoX, az: alvoZ }; };
+canvas3d.addEventListener('pointerdown', (e) => {
+  canvas3d.setPointerCapture(e.pointerId);
+  ponteiros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  distanciaAnterior = null;
+  ancorar();
 });
+canvas3d.addEventListener('pointermove', (e) => {
+  if (!ponteiros.has(e.pointerId)) return;
+  ponteiros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ponteiros.size >= 2) {
+    const [a, b] = [...ponteiros.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (distanciaAnterior && d > 0) {
+      alturaVisivel = Math.min(140, Math.max(8, alturaVisivel * (distanciaAnterior / d)));
+      ajustarCamera();
+    }
+    distanciaAnterior = d;
+  } else if (arrastando) {
+    const escala = alturaVisivel / window.innerHeight;
+    alvoX = arrastando.ax - (e.clientX - arrastando.x) * escala;
+    alvoZ = arrastando.az - (e.clientY - arrastando.z) * escala;
+    ajustarCamera();
+  }
+});
+const soltar = (e) => {
+  ponteiros.delete(e.pointerId);
+  distanciaAnterior = null;
+  if (ponteiros.size === 0) arrastando = null;
+  else { ancorar(); const [q] = [...ponteiros.values()]; arrastando = { x: q.x, z: q.y, ax: alvoX, az: alvoZ }; }
+};
+canvas3d.addEventListener('pointerup', soltar);
+canvas3d.addEventListener('pointercancel', soltar);
 canvas3d.addEventListener('wheel', (e) => {
   e.preventDefault();
   alturaVisivel = Math.min(140, Math.max(8, alturaVisivel * (e.deltaY > 0 ? 1.1 : 0.9)));
