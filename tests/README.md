@@ -15,6 +15,7 @@ Congela o comportamento atual do jogo para detectar regressões durante a refato
     python3 tests/sweep.py 1 15     # round-trip de save em 15 sementes
     python3 tests/test_ship_reload.py          # regressão: navio em expedição não reaparece ao carregar
     python3 tests/test_autosave_electric.py    # regressão: autosave com máquina elétrica em andamento
+    python3 tests/test_stuck_tab_update.py <caminho_versao_antiga>   # aba antiga não consegue atualizar; exportação deve carregar na nova
     python3 tests/diagnose_roundtrip.py 8      # diferenças de estado após load para uma semente
     FABRIK_URL=file:///caminho/index.html python3 tests/run.py --check   # testar outra versão
 
@@ -22,6 +23,7 @@ Congela o comportamento atual do jogo para detectar regressões durante a refato
 - Baseline gravada a partir da 0.44.7.
 - Execuções repetidas são determinísticas (duas checagens consecutivas: MATCH).
 - Round-trip: passa em todas as sementes testadas (1 a 15).
+- Baseline da 0.44.8: sem mudança em relação à 0.44.7 (a tolerância só afeta estados já inválidos).
 
 ## Histórico de correções durante a caracterização
 Na semente 3, o primeiro `load` de um estado jogado move as entradas de estruturas de múltiplas células
