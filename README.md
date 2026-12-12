@@ -14,7 +14,6 @@ O jogo salva a partida no próprio navegador e avisa quando há uma nova versão
 - `js/0.44.10/`: código do jogo, dividido em arquivos numerados (`01-` a `29-`) que são carregados nessa ordem.
 - `tests/`: testes automatizados e harness de caracterização (veja abaixo).
 - `*.png` (`file_*.png`): imagens usadas pelo desenho procedural do minerador (`18-desenho-procedural.js`).
-- `fabrik-0.11.0.html` a `fabrik-0.19.1.html`: versões antigas publicadas. São mantidas para que quem ainda tenha esses links ou cache consiga carregá-las.
 - `.gitignore`: ignora caches do Python.
 
 ## Testes
@@ -35,7 +34,11 @@ Rode a partir da raiz do repositório:
     python3 tests/test_cross_version_load.py <URL_da_versao_antiga>  # save de versão antiga carrega na atual
     python3 tests/diagnose_roundtrip.py 8         # diferenças de estado após load para uma semente
 
-Os dois últimos recebem a **URL** (não o caminho) de uma versão antiga, por exemplo `file:///caminho/fabrik-0.19.1.html` ou o endereço publicado no GitHub Pages.
+Os dois últimos recebem a **URL** (não o caminho) de uma versão antiga. As versões antigas (`fabrik-0.11.0.html` a `fabrik-0.19.1.html`) não estão mais na árvore. Para obtê-las, recupere do histórico Git, por exemplo:
+
+    git show 398680f:fabrik-0.19.1.html > /caminho/fabrik-0.19.1.html
+
+e use `file:///caminho/fabrik-0.19.1.html` como URL.
 
 Observação: `test_cross_version_load.py` acusa `CROSS-VERSION FAILED` contra `fabrik-0.19.1.html` (campo `everyRegionExactlyOne`). Essa falha já existia antes da limpeza e ainda não foi investigada.
 
