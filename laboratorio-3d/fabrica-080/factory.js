@@ -205,7 +205,7 @@ $('fit').onclick=()=>{cancel('Câmera alterada.');setCamera('fit');};$('near').o
 $('orbit').onclick=()=>{cancel('Câmera alterada.');const d=camera.position.clone().sub(controls.target).applyAxisAngle(new T.Vector3(0,1,0),Math.PI/2);camera.position.copy(controls.target).add(d);controls.update();};
 for(const [id,f] of [['plus',1.35],['minus',1/1.35]])$(id).onclick=()=>{cancel('Câmera alterada.');camera.zoom=T.MathUtils.clamp(camera.zoom*f,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix();};
 controls.addEventListener('start',()=>{if(measuring)cancel('Medição cancelada: câmera movimentada.');});
-$('measure').onclick=()=>{if(measuring||warming)return;$('report').hidden=true;sim.reset(Number($('lines').value));acc=0;time=0;dirty=true;warming=true;measuring=false;warmupStart=performance.now();perfSamples=[];simSamples=[];$('measure').disabled=true;$('status').textContent='Reiniciando simulação e estabilizando renderização…';};
+$('measure').onclick=()=>{if(measuring||warming)return;$('report').hidden=true;sim.reset(Number($('lines').value));acc=0;time=0;paused=false;$('pause').textContent='Pausar';dirty=true;warming=true;measuring=false;warmupStart=performance.now();perfSamples=[];simSamples=[];$('measure').disabled=true;$('status').textContent='Reiniciando simulação e estabilizando renderização…';};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastReport);$('status').textContent='Resultado copiado.';}catch{const r=document.createRange();r.selectNodeContents($('reportText'));getSelection().removeAllRanges();getSelection().addRange(r);}};
 $('dismiss').onclick=()=>$('report').hidden=true;
 new ResizeObserver(()=>{cancel('Tela redimensionada.');resize();}).observe(view);
