@@ -4,16 +4,15 @@ FABRIK é um jogo de fábrica 2D feito em HTML e canvas, sem dependências de bu
 
 ## Jogar
 
-Versão atual (v0.44.10): **https://sevenh777.github.io/FABRIK/**
+Versão atual (v0.44.11): **https://sevenh777.github.io/FABRIK/**
 
 O jogo salva a partida no próprio navegador e avisa quando há uma nova versão disponível.
 
 ## Estrutura do repositório
 
 - `index.html`: página do jogo. Carrega os scripts de `js/`.
-- `js/0.44.10/`: código do jogo, dividido em arquivos numerados (`01-` a `29-`) que são carregados nessa ordem.
+- `js/0.44.11/`: código do jogo, dividido em arquivos numerados (`01-` a `29-`) que são carregados nessa ordem.
 - `tests/`: testes automatizados e harness de caracterização (veja abaixo).
-- `*.png` (`file_*.png`): imagens usadas pelo desenho procedural do minerador (`18-desenho-procedural.js`).
 - `.gitignore`: ignora caches do Python.
 
 ## Testes
