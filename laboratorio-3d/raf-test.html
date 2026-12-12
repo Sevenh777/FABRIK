@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FABRIK LAB · Teste de atualização</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#071b20;color:#e5f5f5}
+*{box-sizing:border-box}body{margin:0;padding:22px;max-width:720px;margin-inline:auto}
+h1{font-size:1.35rem;margin:0 0 8px}p{color:#a9c4c7;line-height:1.45}
+.panel{background:#102d33;border:1px solid #28515a;border-radius:14px;padding:16px;margin:14px 0}
+.big{font-size:3.2rem;font-weight:750;letter-spacing:-2px;color:#69e5d2}
+small{color:#9bb8bc}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#0a2228;padding:12px;border-radius:10px}.value{font-size:1.35rem;font-weight:650}
+button{border:0;border-radius:10px;background:#49cdbb;color:#052326;font-weight:700;padding:12px 18px;font-size:1rem}
+#status{font-weight:600;color:#69e5d2}code{color:#9cecdf}
+</style>
+</head>
+<body>
+<h1>FABRIK LAB · Teste isolado de RAF</h1>
+<p>Este teste não carrega Three.js, modelos ou simulação. Ele mede somente a cadência com que o navegador chama <code>requestAnimationFrame</code>.</p>
+<section class="panel">
+  <small>CADÊNCIA MEDIDA</small>
+  <div class="big"><span id="hz">—</span><small> Hz</small></div>
+  <div id="status">Pronto para iniciar</div>
+  <p><button id="start">Iniciar teste de 15 segundos</button></p>
+</section>
+<section class="panel grid">
+  <div class="metric"><small>Intervalo mediano</small><div class="value" id="median">—</div></div>
+  <div class="metric"><small>P95 do intervalo</small><div class="value" id="p95">—</div></div>
+  <div class="metric"><small>Abaixo de 10 ms</small><div class="value" id="fast">—</div></div>
+  <div class="metric"><small>Entre 10 e 12 ms</small><div class="value" id="mid">—</div></div>
+  <div class="metric"><small>Entre 12 e 17 ms</small><div class="value" id="sixty">—</div></div>
+  <div class="metric"><small>17 ms ou mais</small><div class="value" id="slow">—</div></div>
+</section>
+<section class="panel">
+  <small>AMOSTRA</small>
+  <div id="count" class="value">0 quadros</div>
+  <p id="note">Durante o teste, mantenha esta página em primeiro plano e não toque na tela.</p>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+let running=false,frames=[],last=0,startTime=0,rafId=0;
+const percentile=(a,p)=>a.length?a[Math.min(a.length-1,Math.ceil(a.length*p)-1)]:0;
+const median=a=>{if(!a.length)return 0;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function frame(t){
+  if(!running)return;
+  if(last)frames.push(t-last);
+  last=t;
+  if(t-startTime>=15000){finish();return}
+  rafId=requestAnimationFrame(frame);
+}
+function finish(){
+  running=false;cancelAnimationFrame(rafId);
+  const a=frames.slice().sort((x,y)=>x-y),med=median(a),p=percentile(a,.95);
+  $('hz').textContent=med?(1000/med).toFixed(1):'—';
+  $('median').textContent=med.toFixed(2)+' ms';
+  $('p95').textContent=p.toFixed(2)+' ms';
+  $('fast').textContent=a.filter(x=>x<10).length;
+  $('mid').textContent=a.filter(x=>x>=10&&x<12).length;
+  $('sixty').textContent=a.filter(x=>x>=12&&x<17).length;
+  $('slow').textContent=a.filter(x=>x>=17).length;
+  $('count').textContent=frames.length+' intervalos medidos';
+  $('status').textContent='Teste concluído · 15 segundos';
+  $('start').disabled=false;$('start').textContent='Repetir teste';
+}
+$('start').addEventListener('click',()=>{
+  if(running)return;
+  frames=[];last=0;startTime=performance.now();running=true;
+  $('hz').textContent='…';$('status').textContent='Medindo…';
+  $('start').disabled=true;$('start').textContent='Teste em andamento';
+  rafId=requestAnimationFrame(frame);
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&running){running=false;cancelAnimationFrame(rafId);$('status').textContent='Teste interrompido: página saiu de primeiro plano. Inicie novamente.';$('start').disabled=false;$('start').textContent='Iniciar teste de 15 segundos'}
+});
+</script>
+</body>
+</html>
