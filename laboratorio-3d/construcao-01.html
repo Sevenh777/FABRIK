@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.11 · Construção</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.12 · Construção</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -39,7 +39,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.11 · Prévia de construção</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.12 · Gestos sem trocar ferramentas</span></div><button id="close" title="Recolher painel">−</button></div>
 <div id="info"><div id="status">Selecione uma máquina e toque no terreno para construir.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -62,7 +62,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <div id="modeDock" aria-label="Controles do mapa">
 <button id="modeMove" class="active">✥ Mover mapa</button>
 <button id="modeRotate">↻ Girar câmera</button>
-<button id="modeBuild">✎ Construir</button>
+<button id="modeBuild">✎ Usar Esteira</button>
 </div>
 <div id="placementDock" hidden aria-label="Prévia da construção">
 <span id="placementInfo">Posicione uma estrutura</span>
@@ -322,6 +322,7 @@ function setMode(next,announce=true){
  for(const [name,id] of [['move','modeMove'],['rotate','modeRotate'],['build','modeBuild']])
   document.getElementById(id).classList.toggle('active',mode===name);
  updateHeading();
+ document.querySelector('#modeBuild').textContent='✎ '+(names[selected]||({inspect:'Inspecionar',remove:'Remover',rotate:'Girar',mirror:'Espelhar'}[selected]||'Construir'));
  const instructions=mode==='move'?'Arraste com um dedo para mover o mapa; pinça para zoom.':
  mode==='rotate'?'Arraste com um dedo para girar a câmera; pinça para zoom.':
  selected==='belt'?'Desenhe um caminho arrastando o dedo. Toques isolados não constroem.':
@@ -639,15 +640,30 @@ function finishDrag(){
   notice(result.built+' esteiras construídas'+(result.reused?' · '+result.reused+' conexões preservadas':'')+'. Curvas automáticas.');
  }else notice(result.reason||'Não foi possível construir esta linha',true);
 }
+// Gestos de dois dedos nunca mudam o modo ativo ou a ferramenta selecionada.
+// No modo de construção, a pinça controla somente o zoom. Os objetos continuam
+// selecionados e o gesto não instala/remove nenhuma estrutura.
 let pointerDown=null;
 const canvas=renderer.domElement;
+const activePointers=new Map();
+let pinchDistance=0,dualGesture=false;
+function activeTouchDistance(){
+ const a=[...activePointers.values()];
+ return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+}
 canvas.addEventListener('pointerdown',e=>{
- if(mode!=='build')return; // Mover e Girar ficam 100% a cargo dos controles da câmera.
- if(dragPointer!==null){
-  cancelDrag();setMode('move',false);
-  notice('Gesto com dois dedos: modo Mover mapa ativado. Use a pinça para zoom.');
+ if(mode!=='build')return;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+ if(activePointers.size>=2){
+  dualGesture=true;
+  cancelDrag();
+  pointerDown=null;
+  pinchDistance=activeTouchDistance();
+  notice('Zoom por pinça. A ferramenta '+(names[selected]||selected)+' continua selecionada.');
   return;
  }
+ if(dualGesture)return;
  dragPointer=e.pointerId;
  pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};
  if(selected==='belt'){
@@ -655,10 +671,20 @@ canvas.addEventListener('pointerdown',e=>{
   dragPath=start?[start]:[];
   renderRoute();
  }
- try{canvas.setPointerCapture(e.pointerId);}catch(_){}
 });
 canvas.addEventListener('pointermove',e=>{
  if(mode!=='build')return;
+ if(activePointers.has(e.pointerId)){
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ }
+ if(dualGesture){
+  const distance=activeTouchDistance();
+  if(distance>0&&pinchDistance>0){
+   zoom(Math.max(.65,Math.min(1.54,pinchDistance/distance)));
+   pinchDistance=distance;
+  }
+  return;
+ }
  if(dragPointer===e.pointerId){
   if(selected==='belt'){
    appendDrag(pointOnMap(e.clientX,e.clientY));
@@ -669,7 +695,16 @@ canvas.addEventListener('pointermove',e=>{
  if(e.pointerType==='mouse'&&dragPointer===null)showPreview(pointOnMap(e.clientX,e.clientY));
 });
 canvas.addEventListener('pointerup',e=>{
- if(mode!=='build'||e.pointerId!==dragPointer)return;
+ if(mode!=='build')return;
+ activePointers.delete(e.pointerId);
+ if(dualGesture){
+  if(activePointers.size===0){
+   dualGesture=false;pinchDistance=0;cancelDrag();pointerDown=null;
+   notice('Zoom concluído. '+(names[selected]||selected)+' continua selecionada.');
+  }
+  return;
+ }
+ if(e.pointerId!==dragPointer)return;
  if(selected==='belt'){
   const wasBlocked=dragBlocked;
   const dx=e.clientX-(pointerDown?.x??e.clientX),dy=e.clientY-(pointerDown?.y??e.clientY);
@@ -686,8 +721,13 @@ canvas.addEventListener('pointerup',e=>{
   dragPointer=null;pointerDown=null;
  }
 });
-canvas.addEventListener('pointercancel',e=>{if(dragPointer===e.pointerId)cancelDrag();});
-canvas.addEventListener('lostpointercapture',e=>{if(dragPointer===e.pointerId)cancelDrag();});
+function endInterruptedPointer(e){
+ activePointers.delete(e.pointerId);
+ if(dragPointer===e.pointerId)cancelDrag();
+ if(activePointers.size===0){dualGesture=false;pinchDistance=0;pointerDown=null;}
+}
+canvas.addEventListener('pointercancel',endInterruptedPointer);
+canvas.addEventListener('lostpointercapture',endInterruptedPointer);
 const timer=new THREE.Clock();focusFactory();rebuild();setMode('move');notice('Mapa pronto: arraste para mover, use Girar câmera ou toque em Construir.');
 function loop(){
  requestAnimationFrame(loop);
