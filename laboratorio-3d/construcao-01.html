@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.9 · Construção</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.10 · Construção</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -31,7 +31,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.9 · Mover, girar e construir</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.10 · Ferramenta ativa</span></div><button id="close" title="Recolher painel">−</button></div>
 <div id="info"><div id="status">Selecione uma máquina e toque no terreno para construir.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -324,15 +324,20 @@ document.querySelector('#clear').onclick=()=>{
 };
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'+':'−';};
 document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>{
- selected=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));
- setMode(mode,false);
- notice(mode!=='build'?'Ferramenta '+(names[selected]||selected)+' selecionada. Toque em Construir para usar.':
- selected==='belt'?'Arraste para desenhar as esteiras. Um toque isolado não constrói.':
- selected==='mine'?'Coloque a mineradora sobre carvão ou minério.':
+ selected=btn.dataset.tool;
+ document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));
+ // Selecionar uma ferramenta JÁ ativa o seu uso. Mover/Girar continuam disponíveis.
+ setMode('build',false);
+ notice(selected==='belt'?'Arraste para desenhar as esteiras. Um toque isolado não constrói.':
+ selected==='mine'?'Toque sobre a jazida para instalar uma mineradora.':
+ selected==='furnace'?'Fornalha selecionada: toque numa célula vazia para instalar.':
+ selected==='assembler'?'Montadora selecionada: toque numa célula vazia para instalar.':
+ selected==='storage'?'Depósito selecionado: toque numa célula vazia para instalar.':
  selected==='inspect'?'Toque em uma estrutura para inspecionar.':
  selected==='remove'?'Toque na estrutura para remover.':
  selected==='rotate'?'Toque na estrutura para girar.':
- selected==='mirror'?'Toque na montadora ou divisor para espelhar.':'Toque no terreno para construir.');
+ selected==='mirror'?'Toque na montadora ou divisor para espelhar.':
+ 'Toque no terreno para construir.');
 });
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function pointOnMap(clientX,clientY){
