@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FABRIK 3D — Esteira padrão</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18252d;color:#edf2f5;font:14px system-ui}canvas{display:block}#ui{position:absolute;top:10px;left:10px;right:10px;max-width:370px;background:#101d27e8;border:1px solid #60717c;border-radius:12px;padding:12px}h3{margin:0 0 6px}p{margin:5px 0 9px;color:#c4d1d7}button{border:1px solid #6a8291;background:#304e60;color:#fff;padding:9px;border-radius:8px;margin:2px}button.on{background:#bd7a2e}#info{font-size:12px;color:#c3d1d6;margin-top:7px}#hint{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;text-shadow:0 1px 4px black;pointer-events:none}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
+<body><div id="ui"><h3>FABRIK 3D · Esteira padrão</h3><p>Asset 01 · Transporte reto, roletes e carga animada.</p><button id="toggle" class="on">Em movimento</button><button id="cargo" class="on">Carga visível</button><button id="camera">Reiniciar câmera</button><div id="info">Iniciando...</div></div><div id="hint">Arraste para girar · Pinça para zoom</div>
+<script type="module">
+import * as T from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const scene=new T.Scene();scene.background=new T.Color(0x8298a2);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);camera.position.set(5.8,5.4,8);
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.55,0);controls.minDistance=2.8;controls.maxDistance=16;controls.maxPolarAngle=1.48;
+scene.add(new T.HemisphereLight(0xeaf4ff,0x515b5b,2.3));const sun=new T.DirectionalLight(0xffedcd,2.8);sun.position.set(5,10,7);scene.add(sun);
+const mat=(color,metalness=.2,roughness=.7)=>new T.MeshStandardMaterial({color,metalness,roughness});
+const frame=mat(0x46565e,.8,.42),edge=mat(0xe2a331,.45,.48),rubber=mat(0x232a2d,.08,.94),rollerMat=mat(0x98a8ae,.85,.35),feet=mat(0x28333a,.6,.6),oreMat=mat(0xa27c60,.15,.92),ironMat=mat(0xb6c3c9,.72,.35);
+function add(g,m,x,y,z,parent=scene){const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
+function box(w,h,d,x,y,z,m,parent){return add(new T.BoxGeometry(w,h,d),m,x,y,z,parent)}
+function cyl(r,h,x,y,z,m,parent){return add(new T.CylinderGeometry(r,r,h,12),m,x,y,z,parent)}
+box(60,.15,60,0,-.12,0,mat(0x69796e));
+const beltGroup=new T.Group();scene.add(beltGroup);
+const rollers=[],cargo=[],length=4.5,segments=5,spacing=.93;
+for(let s=0;s<segments;s++){
+ const z=(s-(segments-1)/2)*spacing;
+ box(1.42,.16,.91,0,.37,z,frame,beltGroup);
+ box(1.12,.065,.91,0,.505,z,rubber,beltGroup);
+ for(const x of [-.66,.66])box(.12,.27,.96,x,.57,z,edge,beltGroup);
+ for(const x of [-.48,.48])for(const dz of [-.33,.33])box(.13,.3,.13,x,.15,z+dz,feet,beltGroup);
+ for(const dz of [-.38,.38]){const r=cyl(.095,1.1,0,.515,z+dz,rollerMat,beltGroup);r.rotation.z=Math.PI/2;rollers.push(r);}
+ if(s===0||s===segments-1){const cap=cyl(.14,1.18,0,.50,z+(s===0?-.43:.43),frame,beltGroup);cap.rotation.z=Math.PI/2;rollers.push(cap);}
+ for(const x of [-.54,.54])box(.08,.12,.75,x,.30,z,rollerMat,beltGroup);
+}
+for(let i=0;i<5;i++){const m=i%2===0?oreMat:ironMat;const o=add(i%2===0?new T.DodecahedronGeometry(.22,0):new T.BoxGeometry(.34,.18,.3),m,0,.76,0,beltGroup);cargo.push(o);}
+let running=true,showCargo=true,travel=0;const speed=1.15;
+document.querySelector('#toggle').onclick=e=>{running=!running;e.target.textContent=running?'Em movimento':'Pausada';e.target.classList.toggle('on',running)};
+document.querySelector('#cargo').onclick=e=>{showCargo=!showCargo;e.target.classList.toggle('on',showCargo)};
+document.querySelector('#camera').onclick=()=>{camera.position.set(5.8,5.4,8);controls.target.set(0,.55,0);controls.update()};
+const clock=new T.Clock();let frames=0,last=performance.now();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(running)travel+=dt*speed;
+ for(const r of rollers)r.rotation.x=travel*5;
+ for(let i=0;i<cargo.length;i++){const z=((i*1.05+travel)%5.25)-2.625;cargo[i].position.set(0,.76,z);cargo[i].visible=showCargo&&z>-2.38&&z<2.38;cargo[i].rotation.y=0;}
+ controls.update();renderer.render(scene,camera);frames++;const now=performance.now();if(now-last>1000){document.querySelector('#info').textContent='FPS: '+Math.round(frames*1000/(now-last))+' · Draw calls: '+renderer.info.render.calls+' · 5 módulos conectados';frames=0;last=now;}}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
