@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.22 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.23 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -86,10 +86,55 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 @media(prefers-reduced-motion:reduce){button,#economy[open]{transition:none;animation:none}}
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
+
+/* LAB 0.1.23 — mobile-first industrial HUD */
+:root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:system-ui,-apple-system,sans-serif}
+#top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
+#header{display:grid;grid-template-columns:minmax(0,1fr) auto auto 40px 40px;gap:5px;align-items:stretch}
+#header>div:first-child{margin:0;align-self:center;min-width:0;padding-left:3px}
+#header h3{font-size:clamp(10px,3.2vw,16px);font-weight:850;letter-spacing:.07em;color:#fff;white-space:nowrap}
+#version{font-size:9px;color:#edf3f5;white-space:nowrap}
+#header button{min-width:0;min-height:44px;padding:5px 7px;background:linear-gradient(155deg,#344650,#1b2932);border:1px solid #5b707a;border-radius:11px;box-shadow:0 3px 0 #0e1920,0 5px 12px #0005;font-size:18px;display:flex;align-items:center;justify-content:center}
+#header button.hudMetric{flex-direction:column;align-items:flex-start;gap:1px;min-width:66px;padding:4px 8px;font-size:14px;font-weight:800;line-height:1.15;white-space:nowrap}
+#header button.hudMetric small{font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#b5c6cd}
+#header button#wallet{color:#f9d785;padding:4px 8px;font-size:14px}
+#header #inventoryShortcut{color:#91e1cc}
+#header .hudGlyph{width:21px;height:21px;display:block}
+#training{margin:10px auto 0;background:linear-gradient(120deg,#253b43f5,#182a32f5);border:1px solid #69808a!important;box-shadow:0 4px 12px #0005;border-radius:10px;padding:7px 10px!important}
+#trainingTask{font-size:12px;line-height:1.25}
+#trainingLocate{min-height:36px;min-width:36px;background:#2b4249;color:#f9d785}
+#bar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(9px + var(--safe-bottom));width:min(430px,calc(100% - 20px));padding:6px;gap:6px;background:linear-gradient(160deg,#30424a,#16262d);border:1px solid #607680;border-radius:17px;box-shadow:0 4px 0 #0c181d,0 9px 22px #0006}
+#bar button{position:relative;min-height:60px;background:linear-gradient(155deg,#394f59,#24353e);border:1px solid #4c626d;border-radius:12px;color:#dbe7eb;font-size:11px;font-weight:750;gap:3px;box-shadow:0 2px 0 #152229}
+#bar button .toolIcon{height:27px;line-height:1}
+#bar button svg{width:26px;height:26px;display:block}
+#bar button.active{background:linear-gradient(155deg,#ffdc8d,#dca044);color:#24271e;border:1px solid #ffe5ad;box-shadow:0 2px 0 #8d622e}
+#bar button[data-tool=build]:not(.active){color:#f9d785;border-color:#ac884c}
+#placementDock,#directionDock{bottom:calc(91px + var(--safe-bottom));background:#1d3039f5;border-color:#9a8155;box-shadow:0 6px 20px #0006}
+#placementDock{max-width:520px;margin:auto}
+#buildConfirm{background:#82d6a2!important;color:#14261d!important}
+#status.toast{top:calc(112px + env(safe-area-inset-top,0px));max-width:90vw;background:#182a32ed;border-color:#91a6ad;color:#f1f5f5}
+#economy{background:linear-gradient(155deg,#23333c,#132129)!important;border-color:#627781!important;border-radius:18px!important;max-height:80dvh!important;overscroll-behavior:contain}
+#economyTitle{font-size:20px;color:#f4d18d}
+#economy .ui-card{background:linear-gradient(155deg,#2b414a,#20333d);border-color:#435b66;border-radius:12px}
+#economy .ui-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#economy .ui-tabs button{min-width:0;font-size:11px;padding:7px 2px}
+#economyBody button.buyAction{background:#663b36;color:#ffd9cc;border:1px solid #b46b59}
+#economyBody button.sellAction{background:#254c3a;color:#b7f2ca;border:1px solid #52866b}
+#economyBody .ui-card .ui-title strong{color:#a0e5cf}
+#economyBody .ui-metric{font-size:27px}
+#buildCatalog{gap:8px}
+#buildCatalog b{color:#f4d18d;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+#buildCatalog button{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;min-height:57px;background:linear-gradient(145deg,#354b55,#1f3038);border:1px solid #4a626d}
+#buildCatalog button .catalogGlyph{font-size:23px;min-width:25px;text-align:center;color:#f4c66b}
+#top.minimized #info>.controls{top:49px}
+@media(max-width:370px){#header{grid-template-columns:minmax(0,1fr) auto auto 34px 34px;gap:4px}#header button.hudMetric{min-width:54px;padding:4px 5px;font-size:12px}#header button#wallet{font-size:12px;padding:4px 5px}#version{font-size:8px}#header h3{letter-spacing:0}#top{left:6px;right:6px}}
+@media(max-height:450px){#bar button{min-height:48px}#bar button svg{width:21px;height:21px}#bar button .toolIcon{height:22px}#placementDock{bottom:calc(74px + var(--safe-bottom))}#training{margin-top:5px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.22 · Região 64 × 64</span></div><button id="wallet" title="Loja e inventário" aria-label="Loja e inventário">💰</button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial">📖</button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.23</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -141,7 +186,8 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);
-orbit.enableDamping=false;orbit.minDistance=2.3;orbit.maxDistance=850;orbit.maxPolarAngle=1.5;
+orbit.enableDamping=false;orbit.minDistance=6;orbit.maxDistance=mapZoomLimit();orbit.minPolarAngle=.28;orbit.maxPolarAngle=1.30;
+function mapZoomLimit(){return Math.max(80,Math.max(45,37/Math.max(.37,innerWidth/Math.max(1,innerHeight)))*(Math.max(core.W,core.H)/32)*1.13);}
 orbit.enabled=false;orbit.enablePan=true;orbit.screenSpacePanning=true;
 orbit.touches.ONE=THREE.TOUCH.PAN;orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
 orbit.mouseButtons.LEFT=THREE.MOUSE.PAN;
@@ -283,7 +329,7 @@ function rebuild(){
  machineGroup.clear();animated.length=0;beltIndices.length=0;
  for(let i=0;i<core.grid.length;i++){
   const m=core.grid[i];if(!m||m.type==='part')continue;
-  const p=core.coords(i);
+  const p=core.coords(i),firstChild=machineGroup.children.length;
   if(m.type==='belt'){conveyor(p.x,p.z,m.dir);beltIndices.push(i);}
   else if(m.type==='mine')animated.push(makeMiner(m,p.x,p.z));
   else if(m.type==='furnace')animated.push(makeFurnace(m,p.x,p.z));
@@ -291,6 +337,7 @@ function rebuild(){
   else if(m.type==='storage')makeStorage(m,p.x,p.z);
   else if(m.type==='split')animated.push(makeSplit(m,p.x,p.z));
   else {const cells=[i,...core.grid.flatMap((v,j)=>v?.type==='part'&&v.owner===i?[j]:[])];for(const j of cells){const q=core.coords(j);box(.94,.72,.94,q.x,.40,q.z,m.type==='shiplarge'?yellow:steel,machineGroup);}const label=makeLabel(m.type==='shiplarge'?'EXPEDIÇÃO':(core.N[m.type]||m.type).toUpperCase());label.position.set(p.x+(m.type==='shiplarge'?1:0),.90,p.z);machineGroup.add(label);}
+  for(let j=firstChild;j<machineGroup.children.length;j++)machineGroup.children[j].userData.machineIndex=i;
  }
 }
 // Materials from actual tick state, not a fake item generator.
@@ -315,7 +362,7 @@ function focusMap(){
  camera.position.set(t.x+dist*.42,dist*.72,t.z+dist*.57);orbit.update();
 }
 function zoom(mult){const t=orbit.target,cameraOffset=camera.position.clone().sub(t);cameraOffset.multiplyScalar(mult);
- const d=cameraOffset.length();if(d<orbit.minDistance||d>orbit.maxDistance)return;
+ const d=cameraOffset.length();cameraOffset.setLength(Math.max(orbit.minDistance,Math.min(orbit.maxDistance,d)));
  trainingZoom=true;camera.position.copy(t).add(cameraOffset);orbit.update();}
 document.querySelector('#viewFactory').onclick=focusFactory;
 document.querySelector('#viewMap').onclick=focusMap;
@@ -353,8 +400,21 @@ document.querySelector('#close').onclick=e=>{const u=document.querySelector('#to
 document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>setTool(btn.dataset.tool));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function pointOnMap(clientX,clientY){
+ camera.updateMatrixWorld();
  pointer.set(clientX/innerWidth*2-1,-(clientY/innerHeight*2-1));
  raycaster.setFromCamera(pointer,camera);
+ if(selected==='inspect'||selected==='hand'){
+  machineGroup.updateMatrixWorld(true);
+  const hits=raycaster.intersectObjects(machineGroup.children,true);
+  for(const hit of hits){
+   if(hit.object.isSprite)continue;
+   let o=hit.object;
+   while(o&&o!==machineGroup){
+    if(Number.isInteger(o.userData.machineIndex))return core.coords(o.userData.machineIndex);
+    o=o.parent;
+   }
+  }
+ }
  const hit=new THREE.Vector3();
  if(!raycaster.ray.intersectPlane(floorPlane,hit))return null;
  const x=Math.floor(hit.x+.5),z=Math.floor(hit.z+.5);
@@ -626,7 +686,7 @@ function commitRoute(){
 const canvas=renderer.domElement,activePointers=new Map();
 let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const TAP_SLOP=5,TURN_SLOP=.055,ZOOM_SLOP=.035,SLIDE_SLOP=9;
+const TAP_SLOP=7,TURN_SLOP=.14,ZOOM_SLOP=.045,SLIDE_SLOP=13;
 function groundAt(x,y){
  camera.updateMatrixWorld();
  const rect=canvas.getBoundingClientRect();
@@ -636,7 +696,8 @@ function groundAt(x,y){
 }
 function translateCamera(delta){
  if(!delta||delta.length()>80)return;
- orbit.target.add(delta);camera.position.add(delta);orbit.update();
+ const bounded=new THREE.Vector3(clamp(orbit.target.x+delta.x,0,core.W-1),orbit.target.y,clamp(orbit.target.z+delta.z,0,core.H-1)).sub(orbit.target);
+ orbit.target.add(bounded);camera.position.add(bounded);orbit.update();
 }
 function panCamera(a,b){
  const first=groundAt(a.x,a.y),last=groundAt(b.x,b.y);
@@ -661,7 +722,8 @@ function gestureKind(start,end){
  // Pinça e giro não provocam inclinação incidental.
  if(parallelY&&Math.abs(dy)>=SLIDE_SLOP&&Math.abs(dy)>Math.abs(dx)*1.25&&angle<.09&&scale<.065)return 'tilt';
  if(parallelX&&Math.abs(dx)>=SLIDE_SLOP&&Math.abs(dx)>Math.abs(dy)*1.25&&angle<.09&&scale<.065)return 'pan';
- if(angle>=TURN_SLOP||scale>=ZOOM_SLOP)return 'orbit';
+ // Lock the dominant intentional gesture until both fingers are released.
+ if(angle>=TURN_SLOP||scale>=ZOOM_SLOP)return scale/ZOOM_SLOP>=angle/TURN_SLOP?'zoom':'turn';
  return null;
 }
 function transformCamera(before,after,g){
@@ -671,20 +733,18 @@ function transformCamera(before,after,g){
  const offset=camera.position.clone().sub(orbit.target);
  const spherical=new THREE.Spherical().setFromVector3(offset);
  if(g.kind==='tilt'){
-  spherical.phi=clamp(spherical.phi+(after.y-before.y)*.004,.25,1.42);
- }else{
-  // Cada componente da pinça/giro só começa após seu próprio limiar.
-  if(!g.turn&&Math.abs(angleDelta(g.start.angle,after.angle))>=TURN_SLOP)g.turn=true;
-  if(!g.zoom&&Math.abs(Math.log(after.distance/g.start.distance))>=ZOOM_SLOP)g.zoom=true;
-  if(g.turn)spherical.theta+=angleDelta(before.angle,after.angle);
-  if(g.zoom)trainingZoom=true;
-  if(g.zoom)spherical.radius=clamp(spherical.radius*before.distance/after.distance,orbit.minDistance,orbit.maxDistance);
+  spherical.phi=clamp(spherical.phi+(after.y-before.y)*.003,.28,1.30);
+ }else if(g.kind==='turn'){
+  spherical.theta+=angleDelta(before.angle,after.angle)*.72;
+ }else if(g.kind==='zoom'){
+  trainingZoom=true;
+  spherical.radius=clamp(spherical.radius*Math.pow(before.distance/after.distance,.94),orbit.minDistance,orbit.maxDistance);
  }
  camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));
  orbit.update();
  // Mantém o mesmo ponto do terreno sob o centro dos dedos durante a pinça/giro.
  // A inclinação usa o pivô da câmera, sem arrastar o terreno junto.
- if(anchor&&g.kind==='orbit'){
+ if(anchor&&(g.kind==='zoom'||g.kind==='turn')){
   const now=groundAt(after.x,after.y);
   if(now)translateCamera(anchor.sub(now));
  }
@@ -692,7 +752,7 @@ function transformCamera(before,after,g){
 function resetGesture(){
  if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
  const p=pair();
- gesture=p?{start:p,last:p,kind:null,turn:false,zoom:false}:null;
+ gesture=p?{start:p,last:p,kind:null}:null;
 }
 function flushGesture(){
  if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
@@ -771,23 +831,34 @@ const dlg=document.querySelector('#economy'),body=document.querySelector('#econo
 function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(label==='Remover')b.className='danger';if(label==='Recolher')b.className='primary';return b;}
 function line(label,...buttons){const row=document.createElement('div');row.className='ui-card ui-row';const t=document.createElement('span');t.textContent=label;row.append(t,...buttons);body.append(row);}
 function element(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;}
+const numberBR=new Intl.NumberFormat('pt-BR');
+const money=n=>'R$ '+numberBR.format(n);
+const stockCount=()=>Object.values(core.inv).reduce((sum,n)=>sum+(Number(n)||0),0);
+function renderHUD(){
+ const cash=money(core.getCash()),stock=numberBR.format(stockCount())+' itens';
+ const cashEl=document.querySelector('#cashValue'),stockEl=document.querySelector('#inventoryValue');
+ if(cashEl.textContent!==cash)cashEl.textContent=cash;
+ if(stockEl.textContent!==stock)stockEl.textContent=stock;
+}
 let shopTab='inventory',shopQuery='';
-function openShop(){body.replaceChildren();document.querySelector('#economyTitle').textContent='Loja e inventário';
- const balance=element('div','ui-card');balance.append(element('span','ui-caption','Saldo'),element('strong','ui-metric','$'+core.getCash()),element('span','ui-caption','Atualização a cada ciclo'));body.append(balance);
- const tabs=element('div','ui-tabs');for(const [id,label] of [['inventory','Inventário'],['buy','Comprar'],['machines','Máquinas']]){const b=button(label,()=>{shopTab=id;shopQuery='';openShop();});b.classList.toggle('active',shopTab===id);tabs.append(b);}body.append(tabs);
- const search=element('input');search.type='search';search.placeholder='Buscar';search.value=shopQuery;search.setAttribute('aria-label','Buscar item');body.append(search);
+function showShop(tab){shopTab=tab;shopQuery='';openShop();}
+function openShop(){renderHUD();body.replaceChildren();document.querySelector('#economyTitle').textContent='Central de comércio';
+ const balance=element('div','ui-card');balance.append(element('span','ui-caption','Saldo disponível'),element('strong','ui-metric',money(core.getCash())),element('span','ui-caption','Inventário · '+numberBR.format(stockCount())+' unidades'));body.append(balance);
+ const tabs=element('div','ui-tabs');for(const [id,label] of [['inventory','Inventário'],['buy','Comprar'],['sell','Vender'],['machines','Máquinas']]){const b=button(label,()=>showShop(id));b.classList.toggle('active',shopTab===id);tabs.append(b);}body.append(tabs);
+ const search=element('input');search.type='search';search.placeholder='Buscar produto';search.value=shopQuery;search.setAttribute('aria-label','Buscar item');body.append(search);
  const list=element('div','ui-catalog');body.append(list);
  function render(){list.replaceChildren();const q=shopQuery.toLocaleLowerCase('pt-BR');const keys=shopTab==='machines'?core.TYPES:Object.keys(core.I);
  for(const k of keys){const machine=shopTab==='machines',name=machine?(names[k]||k):core.I[k][0],n=machine?(core.kit[k]||0):(core.inv[k]||0);
- if(!name.toLocaleLowerCase('pt-BR').includes(q)||(shopTab==='inventory'&&!n))continue;
- const card=element('div','ui-card'),head=element('div','ui-title');head.append(element('b','',name),element('strong','',String(n)));card.append(head);
+ if(!name.toLocaleLowerCase('pt-BR').includes(q)||(['inventory','sell'].includes(shopTab)&&!n))continue;
+ const card=element('div','ui-card'),head=element('div','ui-title');head.append(element('b','',name),element('strong','',numberBR.format(n)));card.append(head);
  const actions=element('div','ui-actions');
- if(shopTab==='inventory'){const one=button('Vender 1 · $'+core.sellPrice(k),()=>{core.sell(k,1);openShop();});const all=button('Vender tudo',()=>{core.sell(k,n);openShop();});actions.append(one,all);}
- else{const buy=button('Comprar · $'+core.buyPrice(k),()=>{if(!core.buy(k,1)){const msg=element('p','','Saldo insuficiente');card.append(msg);return;}openShop();});buy.className='primary';actions.append(buy);}
+ if(shopTab==='inventory'){const sell=button('Ir para venda',()=>{shopTab='sell';shopQuery=name;openShop();});sell.className='sellAction';actions.append(sell);}
+ else if(shopTab==='sell'){const one=button('Vender 1 · '+money(core.sellPrice(k)),()=>{core.sell(k,1);openShop();});const all=button('Vender tudo',()=>{core.sell(k,core.inv[k]);openShop();});one.className=all.className='sellAction';actions.append(one,all);}
+ else{const buy=button('Comprar · '+money(core.buyPrice(k)),()=>{if(!core.buy(k,1)){notice('Saldo insuficiente',true);const msg=element('p','','Saldo insuficiente');card.append(msg);return;}openShop();});buy.className='buyAction';actions.append(buy);}
  card.append(actions);list.append(card);}
- if(!list.children.length)list.append(element('p','ui-caption',shopTab==='inventory'?'Inventário vazio':'Nenhum resultado'));}
+ if(!list.children.length)list.append(element('p','ui-caption',['inventory','sell'].includes(shopTab)?'Nenhum item disponível':'Nenhum resultado'));}
  search.oninput=()=>{shopQuery=search.value;render();};render();if(!dlg.open)dlg.showModal();}
-function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status){const card=element('div','ui-card');card.append(element('span','ui-caption','Estado'),element('strong','ui-price',m.status));body.append(card);}if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita $'+(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
+function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status){const card=element('div','ui-card');card.append(element('span','ui-caption','Estado'),element('strong','ui-price',m.status));body.append(card);}if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita '+money(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
 document.querySelector('#economyClose').onclick=()=>dlg.close();
 let trainingStep=0, trainingPan=false, trainingZoom=false;
 const trainingMachines=()=>core.grid.filter(m=>m&&m.type!=='part');
@@ -806,7 +877,7 @@ const trainingTasks=[
 ['Abasteça a fornalha','Inspecione e adicione carvão.',()=>+(trainingFurnaces().some(trainingFuel)||core.snapshots().platesProduced>0),1],
 ['Produza seu primeiro ferro','Aguarde a produção.',()=>core.snapshots().platesProduced,1],
 ['Recolha cinco ferros','Use Coletar na fornalha.',()=>core.inv.plate,5],
-['Venda seu primeiro ferro','Abra Loja / inventário, venda 1 Ferro e aguarde o pagamento.',()=>core.tutorialStatus().sales.manual.plate||0,1],
+['Venda seu primeiro ferro','Abra o saldo ou inventário, escolha Vender, venda 1 Ferro e aguarde o pagamento.',()=>core.tutorialStatus().sales.manual.plate||0,1],
 ['Obtenha uma engrenagem','Consulte o Guia industrial. Na versão atual, compre na loja ou produza na Montadora se disponível.',()=>core.inv.gear,1],
 ['Prepare a mineradora','Colete mais pedras.',()=>core.inv.stone,4,'stone'],
 ['Construa a mineradora de ferro','Posicione sobre uma jazida. Confira o custo no Guia.',()=>trainingMiners().length,1,'iron'],
@@ -857,20 +928,22 @@ function openIndustrialGuide(){
 }
 document.querySelector('#industrialGuide').onclick=openIndustrialGuide;
 document.querySelector('#guideShortcut').onclick=openIndustrialGuide;
-document.querySelector('#wallet').onclick=openShop;
+document.querySelector('#wallet').onclick=()=>showShop('buy');
+document.querySelector('#inventoryShortcut').onclick=()=>showShop('inventory');
 trainingLocate.textContent='◎';trainingLocate.title='Localizar recurso';trainingLocate.setAttribute('aria-label','Localizar recurso');
 const toolPictures={inspect:['✋','Livre'],hand:['⛏','Coletar'],mine:['⚙','Minerar'],belt:['⇥','Esteira'],furnace:['♨','Forno'],assembler:['🔧','Montar'],storage:['📦','Depósito'],split:['⑂','Divisor'],forest:['🌲','Extratora'],merge:['⇉','Combinar'],saw:['🪚','Serraria'],crusher:['◈','Britador'],blast:['♨','Alto-forno'],steelworks:['▣','Aciaria'],rolling:['▤','Laminar'],drawing:['〰','Trefilar'],forming:['▥','Conformar'],warehouse:['▦','Armazém']};
 const bar=document.querySelector('#bar');
 const catalogTools=[...bar.querySelectorAll('[data-tool]')].map(b=>b.dataset.tool).filter(k=>!['inspect','hand'].includes(k));
 bar.replaceChildren();
-function mainTool(k,icon,label,fn){const b=document.createElement('button');b.dataset.tool=k;b.title=label;b.setAttribute('aria-label',label);const i=element('span','toolIcon',icon);b.append(i,element('span','',label));b.onclick=fn;bar.append(b);return b;}
+const dockGlyphs={inspect:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M10 7v6m-3-3h6"/>',hand:'<path d="m4 21 12-12M7 3c6-1 12 3 14 9l-4 2C14 9 10 6 4 6z"/>',build:'<path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M8 5l9 5"/> '};
+function mainTool(k,icon,label,fn){const b=document.createElement('button');b.dataset.tool=k;b.title=label;b.setAttribute('aria-label',label);const i=element('span','toolIcon');i.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+dockGlyphs[k]+'</svg>';b.append(i,element('span','',label));b.onclick=fn;bar.append(b);return b;}
 mainTool('inspect','⌕','Inspecionar',()=>setTool('inspect'));
 mainTool('hand','⛏','Coletar',()=>setTool('hand'));
 const buildMenu=mainTool('build','＋','Construir',openBuildCatalog);
-function openBuildCatalog(){body.replaceChildren();document.querySelector('#economyTitle').textContent='Construir';const catalog=element('div');catalog.id='buildCatalog';const groups=[['Extração',['mine','forest']],['Logística',['belt','storage','split','merge','warehouse']],['Produção',['furnace','assembler','saw','crusher','blast','steelworks','rolling','drawing','forming']]];for(const [title,keys] of groups){const h=element('b','',title);h.style.gridColumn='1 / -1';catalog.append(h);for(const k of keys.filter(k=>catalogTools.includes(k))){const b=button((toolPictures[k]?.[0]||'')+' '+(names[k]||k),()=>{dlg.close();setTool(k);});catalog.append(b);}}body.append(catalog);if(!dlg.open)dlg.showModal();}
+function openBuildCatalog(){body.replaceChildren();document.querySelector('#economyTitle').textContent='Construir';const catalog=element('div');catalog.id='buildCatalog';const groups=[['Extração',['mine','forest']],['Logística',['belt','storage','split','merge','warehouse']],['Produção',['furnace','assembler','saw','crusher','blast','steelworks','rolling','drawing','forming']]];for(const [title,keys] of groups){const h=element('b','',title);h.style.gridColumn='1 / -1';catalog.append(h);for(const k of keys.filter(k=>catalogTools.includes(k))){const b=button('',()=>{dlg.close();setTool(k);});b.append(element('span','catalogGlyph',toolPictures[k]?.[0]||'▣'),element('span','',names[k]||k));catalog.append(b);}}body.append(catalog);if(!dlg.open)dlg.showModal();}
 const originalClear=document.querySelector('#clear').onclick;
 document.querySelector('#clear').onclick=()=>{const before=core;originalClear();if(core!==before){trainingStep=0;trainingPan=false;trainingZoom=false;renderTraining();}};
-setInterval(renderTraining,500);renderTraining();
+setInterval(renderTraining,500);renderTraining();renderHUD();
 const timer=new THREE.Clock();focusFactory();rebuild();setTool('inspect',false);notice('Região inicial: toque nos recursos para coletar. Arraste para navegar.');
 function loop(){
  requestAnimationFrame(loop);
@@ -907,12 +980,12 @@ function loop(){
  frames++;const now=performance.now();
  if(now-last>1100){
   fps=Math.round(frames*1000/(now-last));const st=core.snapshots();
-  document.querySelector('#wallet').textContent='$'+st.cash;document.querySelector('#stats').textContent=' · Estruturas '+st.structures+
+  renderHUD();document.querySelector('#stats').textContent=' · Estruturas '+st.structures+
   ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
   ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100 · '+core.W+'×'+core.H;
   last=now;frames=0;
  }
 }
 loop();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;orbit.maxDistance=mapZoomLimit();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script></body></html>
