@@ -901,15 +901,7 @@ function loop(){
  frames++;const now=performance.now();
  if(now-last>1100){
   fps=Math.round(frames*1000/(now-last));const st=core.snapshots();
-  document.querySelector('#wallet').textContent=''+st.structures+
-  ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
-  ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100 · '+core.W+'×'+core.H;
-  last=now;frames=0;
- }
-}
-loop();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-</script></body></html>+st.cash;document.querySelector('#stats').textContent=' · Estruturas '+st.structures+
+  document.querySelector('#wallet').textContent='$'+st.cash;document.querySelector('#stats').textContent=' · Estruturas '+st.structures+
   ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
   ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100 · '+core.W+'×'+core.H;
   last=now;frames=0;
