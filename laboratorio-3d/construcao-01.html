@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.23 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.24 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
 
-/* LAB 0.1.23 — mobile-first industrial HUD */
+/* LAB 0.1.24 — mobile-first industrial HUD */
 :root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{font-family:system-ui,-apple-system,sans-serif}
 #top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
@@ -134,7 +134,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.23</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.24</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -686,7 +686,7 @@ function commitRoute(){
 const canvas=renderer.domElement,activePointers=new Map();
 let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const TAP_SLOP=7,TURN_SLOP=.14,ZOOM_SLOP=.045,SLIDE_SLOP=13;
+const TAP_SLOP=7,TURN_SLOP=.075,ZOOM_SLOP=.065,SLIDE_SLOP=13;
 function groundAt(x,y){
  camera.updateMatrixWorld();
  const rect=canvas.getBoundingClientRect();
@@ -722,8 +722,12 @@ function gestureKind(start,end){
  // Pinça e giro não provocam inclinação incidental.
  if(parallelY&&Math.abs(dy)>=SLIDE_SLOP&&Math.abs(dy)>Math.abs(dx)*1.25&&angle<.09&&scale<.065)return 'tilt';
  if(parallelX&&Math.abs(dx)>=SLIDE_SLOP&&Math.abs(dx)>Math.abs(dy)*1.25&&angle<.09&&scale<.065)return 'pan';
- // Lock the dominant intentional gesture until both fingers are released.
- if(angle>=TURN_SLOP||scale>=ZOOM_SLOP)return scale/ZOOM_SLOP>=angle/TURN_SLOP?'zoom':'turn';
+ // Compare angular and radial changes in the same dimensionless units.
+ // The sign is never used for classification: clockwise and counterclockwise are identical.
+ if(angle>=TURN_SLOP&&angle>=scale*.95)return 'turn';
+ if(scale>=ZOOM_SLOP&&scale>angle*1.2)return 'zoom';
+ if(angle>=.16)return 'turn';
+ if(scale>=.14)return 'zoom';
  return null;
 }
 function transformCamera(before,after,g){
@@ -735,7 +739,8 @@ function transformCamera(before,after,g){
  if(g.kind==='tilt'){
   spherical.phi=clamp(spherical.phi+(after.y-before.y)*.003,.28,1.30);
  }else if(g.kind==='turn'){
-  spherical.theta+=angleDelta(before.angle,after.angle)*.72;
+  // Signed shortest angular displacement: preserve either direction and reversal.
+  spherical.theta+=angleDelta(before.angle,after.angle)*.85;
  }else if(g.kind==='zoom'){
   trainingZoom=true;
   spherical.radius=clamp(spherical.radius*Math.pow(before.distance/after.distance,.94),orbit.minDistance,orbit.maxDistance);
@@ -752,13 +757,24 @@ function transformCamera(before,after,g){
 function resetGesture(){
  if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
  const p=pair();
- gesture=p?{start:p,last:p,kind:null}:null;
+ gesture=p?{start:p,last:p,kind:null,reference:p}:null;
 }
 function flushGesture(){
  if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
  const end=pair(),g=gesture;
  if(!g||!end)return;
- if(!g.kind){g.kind=gestureKind(g.start,end);if(!g.kind)return;}
+ if(!g.kind){
+  g.kind=gestureKind(g.start,end);if(!g.kind)return;
+  g.reference=end;
+ }else if(g.kind!=='turn'){
+  // If a small initial pinch or parallel drag won the classification, allow
+  // a clearly intentional twist to take over, without applying an old delta.
+  const ref=g.reference;
+  const angle=Math.abs(angleDelta(ref.angle,end.angle));
+  const scale=Math.abs(Math.log(end.distance/ref.distance));
+  if(angle>=.15&&angle>scale*1.5){g.kind='turn';g.last=end;g.reference=end;return;}
+  if(g.kind==='zoom'&&scale>.12&&angle<.045)g.reference=end;
+ }
  transformCamera(g.last,end,g);g.last=end;
 }
 function scheduleGesture(){
