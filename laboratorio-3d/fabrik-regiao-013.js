@@ -862,7 +862,7 @@ function build(type,x,z,dir=0,flip=false){
  * Os trechos reaproveitados nunca são sobrescritos; valida tudo antes de construir.
  * Pontos de máquinas no começo/fim do gesto são conexões, não construções.
  */
-function buildBeltPath(points,defaultDir=0){
+function buildBeltPath(points,defaultDir=0,previewOnly=false){
  if(!Array.isArray(points)||!points.length||points.length>256)
    return {ok:false,reason:'Caminho inválido (máximo 256 células)'};
  const cells=[];
@@ -906,6 +906,7 @@ function buildBeltPath(points,defaultDir=0){
   jobs.push({x:p.x,z:p.z,dir});
  }
  if(!canBuild('belt',jobs.length))return {ok:false,reason:'Materiais insuficientes para '+jobs.length+' esteiras'};
+ if(previewOnly)return {ok:true,built:jobs.length,reused,directions:jobs.map(j=>j.dir)};
  // Transação: nenhuma alteração de mapa até todas as verificações passarem.
  for(const job of jobs){
   const result=build('belt',job.x,job.z,job.dir);
@@ -1033,5 +1034,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {beltCurveSide,exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {beltCurveSide,exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
