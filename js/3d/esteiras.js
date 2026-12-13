@@ -16,8 +16,8 @@ const corDoItem = (k) => {
 
 const canvas3d = document.createElement('canvas');
 canvas3d.id = 'map3d';
-canvas3d.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;touch-action:none;background:#18272c';
-document.body.appendChild(canvas3d);
+canvas3d.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;background:#18272c';
+cv.parentNode.insertBefore(canvas3d, cv); // ocupa o lugar do mapa 2D, sem cobrir a interface
 const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
@@ -103,7 +103,7 @@ function atualizarItens() {
 }
 
 function ajustarCamera() {
-  const w = window.innerWidth, h = window.innerHeight, aspecto = w / h;
+  const w = canvas3d.clientWidth || 1, h = canvas3d.clientHeight || 1, aspecto = w / h;
   const meiaAltura = alturaVisivel / 2, meiaLargura = meiaAltura * aspecto;
   cam.left = -meiaLargura; cam.right = meiaLargura;
   cam.top = meiaAltura; cam.bottom = -meiaAltura;
@@ -135,7 +135,7 @@ canvas3d.addEventListener('pointermove', (e) => {
     }
     distanciaAnterior = d;
   } else if (arrastando) {
-    const escala = alturaVisivel / window.innerHeight;
+    const escala = alturaVisivel / (canvas3d.clientHeight || 1);
     alvoX = arrastando.ax - (e.clientX - arrastando.x) * escala;
     alvoZ = arrastando.az - (e.clientY - arrastando.z) * escala;
     ajustarCamera();
@@ -154,9 +154,9 @@ canvas3d.addEventListener('wheel', (e) => {
   alturaVisivel = Math.min(140, Math.max(8, alturaVisivel * (e.deltaY > 0 ? 1.1 : 0.9)));
   ajustarCamera();
 }, { passive: false });
-window.addEventListener('resize', () => { renderer.setSize(window.innerWidth, window.innerHeight, false); ajustarCamera(); });
+new ResizeObserver(() => { renderer.setSize(canvas3d.clientWidth || 1, canvas3d.clientHeight || 1, false); ajustarCamera(); }).observe(canvas3d);
 
-renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.setSize(canvas3d.clientWidth || 1, canvas3d.clientHeight || 1, false);
 ajustarCamera();
 
 function quadro() {
