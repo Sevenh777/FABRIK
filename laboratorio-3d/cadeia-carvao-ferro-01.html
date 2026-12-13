@@ -43,8 +43,8 @@ const vent=box(.92,.16,.35,-1.15,3.15,.45,dark);for(let i=0;i<4;i++)box(.11,.18,
 const material=(c,m=.3,r=.72)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const frame=material(0x495b64,.8,.45),yellowRail=material(0xe2a22d,.4,.5),coalMat=material(0x202527,.18,.92),ironMat=material(0x87a5ba,.3,.65),plateMat=material(0xc6d2d6,.65,.42),fuelOre=material(0x424648,.2,.83);
 const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d');cx.fillStyle='#242d32';cx.fillRect(0,0,64,64);for(let y=0;y<64;y+=16){cx.fillStyle='#526068';cx.fillRect(0,y,64,5);cx.fillStyle='#172024';cx.fillRect(0,y+8,64,2);}const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const tread=new THREE.MeshStandardMaterial({map:tex,roughness:.9});
-function box(w,h,d,x,y,z,mat,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);parent.add(o);return o}
-function belt(x,z,axis){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=axis==='x'?Math.PI/2:0;scene.add(g);box(.97,.15,.98,0,.25,0,frame,g);box(.81,.04,.98,0,.355,0,tread,g);for(const side of [-.45,.45])box(.09,.18,.98,side,.43,0,yellowRail,g);}
+function beltBox(w,h,d,x,y,z,mat,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);parent.add(o);return o}
+function belt(x,z,axis){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=axis==='x'?Math.PI/2:0;scene.add(g);beltBox(.97,.15,.98,0,.25,0,frame,g);beltBox(.81,.04,.98,0,.355,0,tread,g);for(const side of [-.45,.45])beltBox(.09,.18,.98,side,.43,0,yellowRail,g);}
 const tracks=[
  {id:'coal-to-miner',points:[[-3.35,-2.7],[-1.9,-2.7],[-1.9,-.1],[-4.7,-.1],[-4.7,1.7]]},
  {id:'coal-to-furnace',points:[[-1.9,-2.7],[3.9,-2.7],[3.9,1.65]]},
