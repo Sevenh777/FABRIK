@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.8 · Construção</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.9 · Construção</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -15,21 +15,23 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 #bar{position:absolute;z-index:5;left:7px;right:7px;bottom:7px;display:flex;gap:5px;padding:7px;background:#101d26e9;border:1px solid #526771;border-radius:11px;overflow-x:auto;scrollbar-width:none}
 #bar button{padding:9px 12px;min-height:43px}
 #bar::-webkit-scrollbar{display:none}
-#directionDock{position:absolute;z-index:6;bottom:81px;right:8px;display:flex;align-items:center;gap:5px;padding:6px 7px;background:#11242bea;border:1px solid #607681;border-radius:10px;box-shadow:0 3px 12px #0007}
+#modeDock{position:absolute;z-index:7;left:8px;right:8px;bottom:78px;display:flex;gap:5px;padding:6px;background:#11242bef;border:1px solid #667e8d;border-radius:11px;box-shadow:0 3px 13px #0008}
+#modeDock button{flex:1;min-width:0;padding:8px 4px;font-size:12px;min-height:43px;white-space:nowrap}
+#modeDock button.active{background:#ae7735;border-color:#e7b974;color:white;font-weight:650}
+
+#directionDock{position:absolute;z-index:6;bottom:143px;right:8px;display:flex;align-items:center;gap:5px;padding:6px 7px;background:#11242bea;border:1px solid #607681;border-radius:10px;box-shadow:0 3px 12px #0007}
 #directionDock[hidden]{display:none}
 #directionDock .headingLabel{font-weight:650;font-size:12px;color:#e9d09b;padding:0 6px;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #directionDock button{font-size:20px;line-height:1;padding:4px 10px;min-width:42px;min-height:39px}
 #directionDock button.active{background:#ae7735;border-color:#e7b974}
-#hint{bottom:139px}
-
-#hint{position:absolute;z-index:2;bottom:72px;left:8px;right:8px;text-align:center;color:white;text-shadow:0 1px 4px #001;pointer-events:none;font-size:11px}
+#hint{position:absolute;z-index:2;bottom:137px;left:8px;right:8px;text-align:center;color:white;text-shadow:0 1px 4px #001;pointer-events:none;font-size:11px}
 #close{min-height:26px;padding:2px 7px}
 #top.minimized #info{display:none}
-@media(max-height:500px){#top{max-width:535px}#status{margin:4px 0}#hint{bottom:135px}}
+@media(max-height:500px){#top{max-width:535px}#status{margin:4px 0}#hint{bottom:134px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.8 · Esteiras por arraste</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.9 · Mover, girar e construir</span></div><button id="close" title="Recolher painel">−</button></div>
 <div id="info"><div id="status">Selecione uma máquina e toque no terreno para construir.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -38,7 +40,6 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <button id="example">Montar exemplo</button><button id="clear">Limpar mapa</button>
 </div></div></div>
 <div id="bar">
-<button data-tool="camera">✥ Câmera</button>
 <button data-tool="inspect">Inspecionar</button>
 <button data-tool="mine">⛏ Mineradora</button>
 <button data-tool="belt" class="active">Esteira</button>
@@ -50,13 +51,18 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <button data-tool="mirror">⇄ Espelhar</button>
 <button data-tool="remove">Remover</button>
 </div>
+<div id="modeDock" aria-label="Controles do mapa">
+<button id="modeMove" class="active">✥ Mover mapa</button>
+<button id="modeRotate">↻ Girar câmera</button>
+<button id="modeBuild">✎ Construir</button>
+</div>
 <div id="directionDock" aria-label="Direção da próxima estrutura"><span id="headingLabel" class="headingLabel">Esteira →</span>
 <button data-heading="3" title="Construir para cima">↑</button>
 <button data-heading="2" title="Construir para a esquerda">←</button>
 <button data-heading="1" title="Construir para baixo">↓</button>
 <button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
-<div id="hint">Esteira: arraste para desenhar · Câmera: toque em ✥ Câmera para girar e usar pinça</div>
+<div id="hint">Mover: arraste o mapa · Girar: arraste a câmera · Construir: desenhe as esteiras</div>
 <script>
 (function(){
  const show=function(msg){const s=document.querySelector('#status');if(s){s.textContent='Erro: '+msg;s.style.color='#ffad94';}};
@@ -77,7 +83,10 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);
-orbit.enableDamping=true;orbit.minDistance=2.3;orbit.maxDistance=850;orbit.maxPolarAngle=1.5;orbit.enabled=false;
+orbit.enableDamping=true;orbit.minDistance=2.3;orbit.maxDistance=850;orbit.maxPolarAngle=1.5;
+orbit.enabled=true;orbit.enablePan=true;orbit.screenSpacePanning=true;
+orbit.touches.ONE=THREE.TOUCH.PAN;orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
+orbit.mouseButtons.LEFT=THREE.MOUSE.PAN;
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x4a514c,2.4));
 const sun=new THREE.DirectionalLight(0xffefcb,2.7);sun.position.set(12,28,15);scene.add(sun);
 const material=(color,metalness=.3,roughness=.72)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
@@ -250,7 +259,7 @@ const plateGeo=new THREE.BoxGeometry(.33,.13,.27);
 const gearGeo=new THREE.TorusGeometry(.17,.06,5,12);
 const itemPool=[];
 for(let i=0;i<150;i++){const obj=new THREE.Mesh(mineralGeo,coal);obj.visible=false;cargoGroup.add(obj);itemPool.push(obj);}
-let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now(),fps=0,selected='belt',orientation=0,flipped=false;
+let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now(),fps=0,selected='belt',orientation=0,flipped=false,mode='move';
 const icons=['→','↓','←','↑'];
 const status=document.querySelector('#status');
 function notice(message,error=false){status.textContent=message;status.style.color=error?'#ffb39d':'#d5e0e4';}
@@ -275,7 +284,7 @@ document.querySelector('#zoomOut').onclick=()=>zoom(1.5);
 const names={belt:'Esteira',mine:'Mineradora',furnace:'Fornalha',assembler:'Montadora',split:'Divisor',storage:'Depósito'};
 function updateHeading(){
  const dock=document.querySelector('#directionDock');
- dock.hidden=selected==='belt'||!Object.prototype.hasOwnProperty.call(names,selected);
+ dock.hidden=mode!=='build'||selected==='belt'||!Object.prototype.hasOwnProperty.call(names,selected);
  document.querySelector('#headingLabel').textContent=(names[selected]||'Estrutura')+' '+icons[orientation];
  document.querySelectorAll('[data-heading]').forEach(b=>b.classList.toggle('active',Number(b.dataset.heading)===orientation));
 }
@@ -284,6 +293,29 @@ document.querySelectorAll('[data-heading]').forEach(btn=>btn.onclick=()=>{
  updateHeading();
  notice('Próxima '+(names[selected]||'estrutura')+': '+icons[orientation]+'. Toque no terreno para construir.');
 });
+function setMode(next,announce=true){
+ mode=next;
+ const controlsActive=mode!=='build';
+ orbit.enabled=controlsActive;
+ orbit.touches.ONE=mode==='rotate'?THREE.TOUCH.ROTATE:THREE.TOUCH.PAN;
+ orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
+ orbit.mouseButtons.LEFT=mode==='rotate'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
+ cancelDrag();
+ preview.visible=false;previewArrow.visible=false;
+ for(const [name,id] of [['move','modeMove'],['rotate','modeRotate'],['build','modeBuild']])
+  document.getElementById(id).classList.toggle('active',mode===name);
+ updateHeading();
+ const instructions=mode==='move'?'Arraste com um dedo para mover o mapa; pinça para zoom.':
+ mode==='rotate'?'Arraste com um dedo para girar a câmera; pinça para zoom.':
+ selected==='belt'?'Desenhe um caminho arrastando o dedo. Toques isolados não constroem.':
+ 'Toque no terreno para usar '+(names[selected]||selected)+'.';
+ document.querySelector('#hint').textContent=instructions;
+ if(announce)notice(instructions);
+}
+document.querySelector('#modeMove').onclick=()=>setMode('move');
+document.querySelector('#modeRotate').onclick=()=>setMode('rotate');
+document.querySelector('#modeBuild').onclick=()=>setMode('build');
+
 document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
 document.querySelector('#example').onclick=()=>{core=createFabrik3DCore();rebuild();focusFactory();notice('Cadeia de produção de exemplo instalada. Você pode alterar as estruturas.');};
 document.querySelector('#clear').onclick=()=>{
@@ -293,12 +325,14 @@ document.querySelector('#clear').onclick=()=>{
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'+':'−';};
 document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>{
  selected=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));
- orbit.enabled=selected==='camera';cancelDrag();updateHeading();
- document.querySelector('#hint').textContent=selected==='camera'?
- 'Câmera: arraste para girar · Pinça para zoom · Selecione Esteira para voltar':
- selected==='belt'?'Esteira: arraste para desenhar · Toque em ✥ Câmera para mover a visão':
- 'Toque no terreno para '+(selected==='remove'?'remover':selected==='inspect'?'inspecionar':'usar a ferramenta');
- notice(selected==='camera'?'Modo câmera: arraste para girar e use dois dedos para zoom.':selected==='belt'?'Arraste pelo terreno; curvas e direções serão automáticas.':selected==='mine'?'Coloque a mineradora sobre carvão ou minério.':selected==='inspect'?'Toque em uma estrutura para ver seu estado.':selected==='remove'?'Toque na estrutura para remover.':selected==='rotate'?'Toque na estrutura para girar.':selected==='mirror'?'Toque na montadora ou divisor para espelhar.':'Toque em uma célula livre para construir.');
+ setMode(mode,false);
+ notice(mode!=='build'?'Ferramenta '+(names[selected]||selected)+' selecionada. Toque em Construir para usar.':
+ selected==='belt'?'Arraste para desenhar as esteiras. Um toque isolado não constrói.':
+ selected==='mine'?'Coloque a mineradora sobre carvão ou minério.':
+ selected==='inspect'?'Toque em uma estrutura para inspecionar.':
+ selected==='remove'?'Toque na estrutura para remover.':
+ selected==='rotate'?'Toque na estrutura para girar.':
+ selected==='mirror'?'Toque na montadora ou divisor para espelhar.':'Toque no terreno para construir.');
 });
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function pointOnMap(clientX,clientY){
@@ -314,7 +348,7 @@ const preview=new THREE.Mesh(sharedBox,previewMaterial);scene.add(preview);previ
 const previewArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.58,0xffd26f,.22,.15);
 scene.add(previewArrow);previewArrow.visible=false;
 function showPreview(p){
- if(!p||['inspect','remove','rotate','mirror','camera'].includes(selected)){
+ if(mode!=='build'||!p||['inspect','remove','rotate','mirror'].includes(selected)){
   preview.visible=false;previewArrow.visible=false;return;
  }
  const side=selected==='mine'?2:1;
@@ -438,7 +472,10 @@ function inferredSingleDirection(p){
  return orientation;
 }
 function finishDrag(){
- if(!dragPath.length){cancelDrag();return;}
+ if(dragPath.length<2){
+  cancelDrag();notice('Para construir esteiras, arraste o dedo por duas ou mais células.');
+  return;
+ }
  const points=dragPath.slice(),dir=points.length===1?inferredSingleDirection(points[0]):orientation;
  cancelDrag();
  const result=core.buildBeltPath(points,dir);
@@ -450,19 +487,23 @@ function finishDrag(){
 let pointerDown=null;
 const canvas=renderer.domElement;
 canvas.addEventListener('pointerdown',e=>{
- if(selected==='camera')return;
- if(dragPointer!==null){dragBlocked=true;clearRouteOverlay();return;}
+ if(mode!=='build')return; // Mover e Girar ficam 100% a cargo dos controles da câmera.
+ if(dragPointer!==null){
+  cancelDrag();setMode('move',false);
+  notice('Gesto com dois dedos: modo Mover mapa ativado. Use a pinça para zoom.');
+  return;
+ }
  dragPointer=e.pointerId;
  pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};
  if(selected==='belt'){
   const start=pointOnMap(e.clientX,e.clientY);
-  if(start){dragPath=[start];renderRoute();}
-  else dragPath=[];
+  dragPath=start?[start]:[];
+  renderRoute();
  }
  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
 });
 canvas.addEventListener('pointermove',e=>{
- if(selected==='camera')return;
+ if(mode!=='build')return;
  if(dragPointer===e.pointerId){
   if(selected==='belt'){
    appendDrag(pointOnMap(e.clientX,e.clientY));
@@ -473,21 +514,26 @@ canvas.addEventListener('pointermove',e=>{
  if(e.pointerType==='mouse'&&dragPointer===null)showPreview(pointOnMap(e.clientX,e.clientY));
 });
 canvas.addEventListener('pointerup',e=>{
- if(selected==='camera')return;
- if(e.pointerId!==dragPointer)return;
- const wasBlocked=dragBlocked;
+ if(mode!=='build'||e.pointerId!==dragPointer)return;
  if(selected==='belt'){
-  if(!wasBlocked){appendDrag(pointOnMap(e.clientX,e.clientY));finishDrag();}
-  else{cancelDrag();notice('Gesto cancelado: use apenas um dedo para construir.',true);}
+  const wasBlocked=dragBlocked;
+  const dx=e.clientX-(pointerDown?.x??e.clientX),dy=e.clientY-(pointerDown?.y??e.clientY);
+  if(!wasBlocked&&Math.hypot(dx,dy)>=14){
+   appendDrag(pointOnMap(e.clientX,e.clientY));
+   finishDrag();
+  }else{
+   cancelDrag();
+   notice(wasBlocked?'Traçado cancelado. Faça linhas menores.':'Arraste para desenhar as esteiras. Um toque não constrói.');
+  }
  }else{
-  const dx=e.clientX-(pointerDown?.x||e.clientX),dy=e.clientY-(pointerDown?.y||e.clientY);
+  const dx=e.clientX-(pointerDown?.x??e.clientX),dy=e.clientY-(pointerDown?.y??e.clientY);
   if(Math.hypot(dx,dy)<12)interact(pointOnMap(e.clientX,e.clientY));
   dragPointer=null;pointerDown=null;
  }
 });
 canvas.addEventListener('pointercancel',e=>{if(dragPointer===e.pointerId)cancelDrag();});
 canvas.addEventListener('lostpointercapture',e=>{if(dragPointer===e.pointerId)cancelDrag();});
-const timer=new THREE.Clock();focusFactory();rebuild();updateHeading();notice('Mapa vazio: selecione Esteira e arraste para desenhar. Toque em ✥ Câmera para girar.');
+const timer=new THREE.Clock();focusFactory();rebuild();setMode('move');notice('Mapa pronto: arraste para mover, use Girar câmera ou toque em Construir.');
 function loop(){
  requestAnimationFrame(loop);
  const dt=Math.min(timer.getDelta(),.05);
