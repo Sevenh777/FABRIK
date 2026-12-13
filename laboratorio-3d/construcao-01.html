@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.10 · Construção</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.11 · Construção</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -18,6 +18,14 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 #modeDock{position:absolute;z-index:7;left:8px;right:8px;bottom:78px;display:flex;gap:5px;padding:6px;background:#11242bef;border:1px solid #667e8d;border-radius:11px;box-shadow:0 3px 13px #0008}
 #modeDock button{flex:1;min-width:0;padding:8px 4px;font-size:12px;min-height:43px;white-space:nowrap}
 #modeDock button.active{background:#ae7735;border-color:#e7b974;color:white;font-weight:650}
+#placementDock{position:absolute;z-index:8;left:8px;right:8px;bottom:143px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px;background:#13252ef4;border:1px solid #b9a16f;border-radius:11px;box-shadow:0 3px 16px #0009}
+#placementDock[hidden]{display:none}
+#placementInfo{flex:1;min-width:118px;font-size:12px;line-height:1.3;color:#ffebc2}
+#placementDock button{min-height:36px;padding:6px 10px;font-weight:600}
+#placementDock button:disabled{opacity:.4}
+#buildConfirm{background:#267953;border-color:#6cde9d}
+#hint.previewActive{bottom:230px}
+
 
 #directionDock{position:absolute;z-index:6;bottom:143px;right:8px;display:flex;align-items:center;gap:5px;padding:6px 7px;background:#11242bea;border:1px solid #607681;border-radius:10px;box-shadow:0 3px 12px #0007}
 #directionDock[hidden]{display:none}
@@ -31,7 +39,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.10 · Ferramenta ativa</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.11 · Prévia de construção</span></div><button id="close" title="Recolher painel">−</button></div>
 <div id="info"><div id="status">Selecione uma máquina e toque no terreno para construir.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -55,6 +63,13 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <button id="modeMove" class="active">✥ Mover mapa</button>
 <button id="modeRotate">↻ Girar câmera</button>
 <button id="modeBuild">✎ Construir</button>
+</div>
+<div id="placementDock" hidden aria-label="Prévia da construção">
+<span id="placementInfo">Posicione uma estrutura</span>
+<button id="previewRotate">↻ Girar</button>
+<button id="previewFlip" hidden>⇄ Espelhar</button>
+<button id="buildConfirm" disabled>✓ Construir</button>
+<button id="previewCancel">Cancelar</button>
 </div>
 <div id="directionDock" aria-label="Direção da próxima estrutura"><span id="headingLabel" class="headingLabel">Esteira →</span>
 <button data-heading="3" title="Construir para cima">↑</button>
@@ -196,7 +211,7 @@ const vent=box(.92,.16,.35,-1.15,3.15,.45,dark);for(let i=0;i<4;i++)box(.11,.18,
 }
 const furnacePrefab=makeFurnacePrefab();
 function makeFurnace(m,x,z){
- const group=furnacePrefab.group.clone(true);group.scale.setScalar(.275);group.position.set(x,0,z);
+ const group=furnacePrefab.group.clone(true);group.scale.setScalar(.20);group.position.set(x,0,z);
  group.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;
  const glow=furnacePrefab.glass.clone(),molten=furnacePrefab.molten.material.clone();
  group.traverse(o=>{if(!o.isMesh)return;
@@ -284,7 +299,8 @@ document.querySelector('#zoomOut').onclick=()=>zoom(1.5);
 const names={belt:'Esteira',mine:'Mineradora',furnace:'Fornalha',assembler:'Montadora',split:'Divisor',storage:'Depósito'};
 function updateHeading(){
  const dock=document.querySelector('#directionDock');
- dock.hidden=mode!=='build'||selected==='belt'||!Object.prototype.hasOwnProperty.call(names,selected);
+ // Os controles ficam na prévia: não há direção oculta na barra da interface.
+ dock.hidden=true;
  document.querySelector('#headingLabel').textContent=(names[selected]||'Estrutura')+' '+icons[orientation];
  document.querySelectorAll('[data-heading]').forEach(b=>b.classList.toggle('active',Number(b.dataset.heading)===orientation));
 }
@@ -301,6 +317,7 @@ function setMode(next,announce=true){
  orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
  orbit.mouseButtons.LEFT=mode==='rotate'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
  cancelDrag();
+ clearPlacement();
  preview.visible=false;previewArrow.visible=false;
  for(const [name,id] of [['move','modeMove'],['rotate','modeRotate'],['build','modeBuild']])
   document.getElementById(id).classList.toggle('active',mode===name);
@@ -353,7 +370,7 @@ const preview=new THREE.Mesh(sharedBox,previewMaterial);scene.add(preview);previ
 const previewArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.58,0xffd26f,.22,.15);
 scene.add(previewArrow);previewArrow.visible=false;
 function showPreview(p){
- if(mode!=='build'||!p||['inspect','remove','rotate','mirror'].includes(selected)){
+ if(mode!=='build'||pendingPlacement||!p||['inspect','remove','rotate','mirror'].includes(selected)){
   preview.visible=false;previewArrow.visible=false;return;
  }
  const side=selected==='mine'?2:1;
@@ -380,11 +397,142 @@ function interact(p){
     m.buf?' · Entrada: '+JSON.stringify(m.buf)+' · Saída: '+JSON.stringify(m.out):m.stock?' · Estoque: '+JSON.stringify(m.stock):'';
   notice(m.type+' ('+m.position.x+','+m.position.z+') · '+(m.status||'')+info);return;
  }
- else result=core.build(selected,p.x,p.z,orientation,flipped);
+ else {stagePlacement(p);return;}
  if(result.ok){rebuild();notice((selected==='remove'?'Removida':selected==='rotate'?'Girada':selected==='mirror'?'Espelhada':'Construída')+' · '+p.x+', '+p.z);}
  else notice(result.reason||'Não foi possível',true);
  showPreview(p);
 }
+// Construção em duas etapas: tocar no mapa apenas POSICIONA; confirmar constrói.
+let pendingPlacement=null;
+const previewScene=new THREE.Group();scene.add(previewScene);previewScene.visible=false;
+const footprintTileGeo=new THREE.BoxGeometry(.96,.065,.96);
+const previewValidMat=new THREE.MeshBasicMaterial({color:0x2fe69e,transparent:true,opacity:.44,depthWrite:false});
+const previewInvalidMat=new THREE.MeshBasicMaterial({color:0xfd665f,transparent:true,opacity:.63,depthWrite:false});
+const footprintMeshes=[];
+const ghostScene=new THREE.Group();previewScene.add(ghostScene);
+const previewOutput=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.78,0xfbc25e,.22,.15);
+const previewInput=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.46,0x75c8ff,.16,.1);
+previewScene.add(previewOutput,previewInput);
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+function makePortLabel(text,color){
+ const cv=document.createElement('canvas');cv.width=384;cv.height=96;
+ const c=cv.getContext('2d');c.fillStyle='#152c37e8';c.fillRect(0,0,384,96);
+ c.textAlign='center';c.textBaseline='middle';c.font='bold 43px system-ui';c.fillStyle=color;c.fillText(text,192,52);
+ const tex=new THREE.CanvasTexture(cv);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ sprite.scale.set(1.45,.37,1);previewScene.add(sprite);return sprite;
+}
+const outputLabel=makePortLabel('SAÍDA','orange'),inputLabel=makePortLabel('ENTRADA','#8dcfff');
+const directions3D=[[1,0],[0,1],[-1,0],[0,-1]];
+function footprintPositions(p){
+ const a=[{x:p.x,z:p.z}];
+ if(p.type==='mine')a.push({x:p.x+1,z:p.z},{x:p.x,z:p.z+1},{x:p.x+1,z:p.z+1});
+ if(p.type==='split'){
+  const d=(p.dir+(p.flip?1:3))%4;
+  a.push({x:p.x+directions3D[d][0],z:p.z+directions3D[d][1]});
+ }
+ return a;
+}
+function footprintDimensions(type,dir,flip){
+ if(type==='mine')return '2 × 2';
+ if(type==='split')return '2 células';
+ return '1 × 1';
+}
+function clearPlacement(){
+ pendingPlacement=null;previewScene.visible=false;ghostScene.clear();
+ for(const v of footprintMeshes)v.visible=false;
+ document.querySelector('#placementDock').hidden=true;
+ document.querySelector('#hint').classList.remove('previewActive');
+}
+function previewGeometry(type,p){
+ // A representação semi-transparente utiliza as mesmas dimensões de construção.
+ // O modelo de fornalha (asset provisório) cabe agora em uma célula de jogo.
+ if(type==='furnace'){
+  const m=furnacePrefab.group.clone(true);m.scale.setScalar(.20);
+  m.traverse(obj=>{if(obj.isMesh){obj.material=obj.material.clone();obj.material.transparent=true;obj.material.opacity=.52;obj.material.depthWrite=false;}});
+  ghostScene.add(m);
+ }else if(type==='mine'){
+  const model=new THREE.Group();
+  for(const key of ['body','head','drill','pistons']){
+   const mesh=new THREE.Mesh(minerParts[key],vertexMaterial.clone());mesh.material.transparent=true;mesh.material.opacity=.50;model.add(mesh);
+  }
+  model.position.set(.5,0,.5);ghostScene.add(model);
+ }else if(type==='assembler'){
+  const g=new THREE.Group();ghostScene.add(g);
+  const m=previewValidMat.clone();m.opacity=.48;
+  box(.9,.9,.8,0,.5,0,m,g);box(.6,.3,.55,0,1.0,0,m,g);
+ }else{
+  const g=new THREE.Group();ghostScene.add(g);
+  box(type==='split'?1.8:.9,.38,.85,type==='split'?.5:0,.35,0,previewValidMat,g);
+ }
+}
+function renderPlacement(){
+ const p=pendingPlacement;if(!p)return;
+ const check=core.plan(p.type,p.x,p.z,p.dir,p.flip);
+ const valid=check.ok;
+ const cells=footprintPositions(p);
+ previewScene.visible=true;
+ for(let i=0;i<cells.length;i++){
+  let tile=footprintMeshes[i];
+  if(!tile){tile=new THREE.Mesh(footprintTileGeo,previewValidMat);footprintMeshes.push(tile);previewScene.add(tile);}
+  tile.position.set(cells[i].x,.12,cells[i].z);tile.material=valid?previewValidMat:previewInvalidMat;tile.visible=true;
+ }
+ for(let i=cells.length;i<footprintMeshes.length;i++)footprintMeshes[i].visible=false;
+ ghostScene.clear();
+ previewGeometry(p.type,p);
+ ghostScene.position.set(p.x,0,p.z);
+ ghostScene.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][p.dir]||0;
+ const [dx,dz]=directions3D[p.dir];
+ previewOutput.position.set(p.x+dx*.23,.52,p.z+dz*.23);
+ previewOutput.setDirection(new THREE.Vector3(dx,0,dz));
+ previewOutput.setColor(valid?0xfbc25e:0xee6c6a);
+ previewInput.position.set(p.x-dx*.83,.51,p.z-dz*.83);
+ previewInput.setDirection(new THREE.Vector3(dx,0,dz));
+ previewInput.setColor(valid?0x75c8ff:0xee6c6a);
+ outputLabel.position.set(p.x+dx*1.24,1.02,p.z+dz*1.24);
+ inputLabel.position.set(p.x-dx*1.26,1.02,p.z-dz*1.26);
+ previewInput.visible=p.type!=='storage'&&p.type!=='mine';
+ inputLabel.visible=previewInput.visible;outputLabel.visible=p.type!=='storage';
+ previewOutput.visible=p.type!=='storage';
+ const dims=footprintDimensions(p.type,p.dir,p.flip);
+ const statusText=(names[p.type]||p.type)+' · '+dims+' · Saída '+icons[p.dir];
+ document.querySelector('#placementInfo').textContent=valid?statusText:statusText+' · '+check.reason;
+ document.querySelector('#placementInfo').style.color=valid?'#ffebc2':'#ffb0a0';
+ document.querySelector('#buildConfirm').disabled=!valid;
+ document.querySelector('#previewFlip').hidden=!['assembler','split'].includes(p.type);
+ notice(valid?statusText+' · Confirme ou gire antes de construir.':check.reason,!valid);
+}
+function stagePlacement(point){
+ const p={type:selected,x:point.x,z:point.z,dir:orientation,flip:flipped};
+ pendingPlacement=p;
+ document.querySelector('#placementDock').hidden=false;
+ document.querySelector('#hint').classList.add('previewActive');
+ preview.visible=false;previewArrow.visible=false;
+ renderPlacement();
+}
+document.querySelector('#previewRotate').onclick=()=>{
+ if(!pendingPlacement)return;
+ pendingPlacement.dir=(pendingPlacement.dir+1)%4;
+ orientation=pendingPlacement.dir;
+ renderPlacement();
+};
+document.querySelector('#previewFlip').onclick=()=>{
+ if(!pendingPlacement)return;
+ pendingPlacement.flip=!pendingPlacement.flip;
+ flipped=pendingPlacement.flip;renderPlacement();
+};
+document.querySelector('#previewCancel').onclick=()=>{
+ clearPlacement();notice('Posicionamento cancelado. Toque no terreno para escolher outro local.');
+};
+document.querySelector('#buildConfirm').onclick=()=>{
+ const p=pendingPlacement;if(!p)return;
+ const result=core.build(p.type,p.x,p.z,p.dir,p.flip);
+ if(!result.ok){renderPlacement();notice(result.reason,true);return;}
+ const name=names[p.type]||p.type;
+ clearPlacement();rebuild();
+ notice(name+' instalada em '+p.x+', '+p.z+' · Saída '+icons[p.dir]+'.');
+};
+
 // A linha de esteiras é definida no sistema de coordenadas do MAPA, não da câmera.
 const ghostOK=new THREE.MeshBasicMaterial({color:0x58d99b,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
 const ghostError=new THREE.MeshBasicMaterial({color:0xf06d60,transparent:true,opacity:.56,depthWrite:false,side:THREE.DoubleSide});
