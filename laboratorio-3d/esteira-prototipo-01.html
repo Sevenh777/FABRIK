@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FABRIK 3D — Esteira padrão</title>
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18252d;color:#edf2f5;font:14px system-ui}canvas{display:block}#ui{position:absolute;top:10px;left:10px;right:10px;max-width:370px;background:#101d27e8;border:1px solid #60717c;border-radius:12px;padding:12px}h3{margin:0 0 6px}p{margin:5px 0 9px;color:#c4d1d7}button{border:1px solid #6a8291;background:#304e60;color:#fff;padding:9px;border-radius:8px;margin:2px}button.on{background:#bd7a2e}#info{font-size:12px;color:#c3d1d6;margin-top:7px}#hint{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;text-shadow:0 1px 4px black;pointer-events:none}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
-<body><div id="ui"><h3>FABRIK 3D · Esteira padrão</h3><p>Asset 01 · Correia e carga animadas, estrutura fixa.</p><button id="toggle" class="on">Em movimento</button><button id="cargo" class="on">Carga visível</button><button id="camera">Reiniciar câmera</button><div id="info">Iniciando...</div></div><div id="hint">Arraste para girar · Pinça para zoom</div>
+<body><div id="ui"><h3>FABRIK 3D · Esteira padrão</h3><p>Asset 01 · Travessas contrastantes em movimento, mesmo sem carga.</p><button id="toggle" class="on">Em movimento</button><button id="cargo" class="on">Carga visível</button><button id="camera">Reiniciar câmera</button><div id="info">Iniciando...</div></div><div id="hint">Arraste para girar · Pinça para zoom</div>
 <script type="module">
 import * as T from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const scene=new T.Scene();scene.background=new T.Color(0x8298a2);const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);camera.position.set(5.8,5.4,8);
@@ -18,8 +18,8 @@ box(60,.15,60,0,-.12,0,mat(0x69796e));
 const beltGroup=new T.Group();scene.add(beltGroup);
 const rollers=[],cargo=[],length=4.5,segments=5,spacing=.93;
 // Instanced tread ribs make belt movement visible even with all cargo hidden.
-const ribCount=54,ribStep=4.65/ribCount,ribDummy=new T.Object3D();
-const ribs=new T.InstancedMesh(new T.BoxGeometry(1.08,.018,.043),mat(0x465158,.14,.84),ribCount);
+const ribCount=34,ribStep=4.65/ribCount,ribDummy=new T.Object3D();
+const ribs=new T.InstancedMesh(new T.BoxGeometry(1.10,.035,.075),mat(0x84949b,.45,.62),ribCount);
 ribs.instanceMatrix.setUsage(T.DynamicDrawUsage);beltGroup.add(ribs);
 for(let s=0;s<segments;s++){
  const z=(s-(segments-1)/2)*spacing;
@@ -39,8 +39,8 @@ document.querySelector('#camera').onclick=()=>{camera.position.set(5.8,5.4,8);co
 const clock=new T.Clock();let frames=0,last=performance.now();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(running)travel+=dt*speed;
  // Moving tread markers loop seamlessly over the five fixed conveyor modules.
- for(let i=0;i<ribCount;i++){const z=((i*ribStep+travel)%4.65)-2.325;ribDummy.position.set(0,.55,z);ribDummy.rotation.set(0,0,0);ribDummy.updateMatrix();ribs.setMatrixAt(i,ribDummy.matrix);}ribs.instanceMatrix.needsUpdate=true;
- for(const r of rollers)r.rotation.x=travel*5;
+ for(let i=0;i<ribCount;i++){const z=((i*ribStep+travel)%4.65)-2.325;ribDummy.position.set(0,.568,z);ribDummy.rotation.set(0,0,0);ribDummy.updateMatrix();ribs.setMatrixAt(i,ribDummy.matrix);}ribs.instanceMatrix.needsUpdate=true;
+ for(const r of rollers)r.rotation.y=travel*5;
  for(let i=0;i<cargo.length;i++){const z=((i*1.05+travel)%5.25)-2.625;cargo[i].position.set(0,.76,z);cargo[i].visible=showCargo&&z>-2.38&&z<2.38;cargo[i].rotation.y=0;}
  controls.update();renderer.render(scene,camera);frames++;const now=performance.now();if(now-last>1000){document.querySelector('#info').textContent='FPS: '+Math.round(frames*1000/(now-last))+' · Draw calls: '+renderer.info.render.calls+' · correia animada · 5 módulos';frames=0;last=now;}}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
