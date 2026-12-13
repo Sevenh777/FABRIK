@@ -583,6 +583,7 @@ const W=options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(n
 const inv=Object.fromEntries(Object.keys(I).map(k=>[k,0])),kit=Object.fromEntries(TYPES.map(k=>[k,0])),produced={},selfUse={},coalUseNotice=new Map();
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
 function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*MARKET_PRICE_CEILING)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*1.25)+1:0);}
+const tutorialSales={manual:{},auto:{}};
 let clock=0,beltVisualMoves=new Map(),tutorialIronProduced=false,tutorialIronDelivered=false;
 const idx=(x,y)=>x<0||y<0||x>=W||y>=H?-1:y*W+x;
 const coords=i=>({x:i%W,z:Math.floor(i/W)});
@@ -822,7 +823,7 @@ function transportTick(active = activeMachineIndices()) {
       }
   }
 }
-function tick(){clock++;market.tick(o=>{cash+=o.total;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();productionTick(active);transportTick(active);}
+function tick(){clock++;market.tick(o=>{cash+=o.total;const sales=tutorialSales[o.source];if(sales)sales[o.product]=(sales[o.product]||0)+o.quantity;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();productionTick(active);transportTick(active);}
 function snapshots(){return {clock,cash,structures:activeMachineIndices().length,coalExtracted:produced.coal||0,platesProduced:produced.plate||0,gearsProduced:produced.gear||0,stored:grid.filter(m=>m?.type==='storage').reduce((n,m)=>n+(m.stock.gear||0),0)};}
 const allowedTypes=new Set(TYPES);
 function plan(type,x,z,dir=0,flip=false,ignore=-1){
@@ -945,5 +946,5 @@ function flipAt(x,z){
  return {ok:true,flip:m.flip};
 }
 function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:j,position:coords(j)}:null;}
-return {grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
