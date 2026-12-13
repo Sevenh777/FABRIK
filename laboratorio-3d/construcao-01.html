@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.15 · Gestos livres</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.16 · Gestos naturais</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -39,7 +39,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.15 · Gestos livres</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.16 · Gestos naturais</span></div><button id="close" title="Recolher painel">−</button></div>
 <div id="info"><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -291,7 +291,7 @@ function setTool(next,announce=true){
  const msg=selected==='inspect'?'Toque para inspecionar ou coletar na jazida. Arraste para mover.':
  selected==='hand'?'Toque nos recursos ou produtos para coletar.':
  selected==='belt'?'Toque no início da esteira e depois no destino.':
- 'Toque no terreno para posicionar '+(names[selected]||selected)+'.';
+ 'Toque no terreno; arraste a prévia para ajustar '+(names[selected]||selected)+'.';
  document.querySelector('#hint').textContent=msg;
  if(announce)notice(msg);
 }
@@ -427,7 +427,7 @@ function renderPlacement(){
  document.querySelector('#placementInfo').style.color=valid?'#ffebc2':'#ffb0a0';
  document.querySelector('#buildConfirm').disabled=!valid;
  document.querySelector('#previewFlip').hidden=!['assembler','split','merge','blast','crusher','rolling','drawing','forming','saw'].includes(p.type);
- notice(valid?statusText+' · Confirme ou gire antes de construir.':check.reason,!valid);
+ notice(valid?statusText+' · Arraste a prévia, gire ou confirme.':check.reason,!valid);
 }
 function stagePlacement(point){
  const p={type:selected,x:point.x,z:point.z,dir:orientation,flip:flipped};
@@ -570,10 +570,12 @@ function commitRoute(){
  setTool('inspect',false);rebuild();
  notice(r.built+' esteiras construídas · '+r.reused+' conexões preservadas.');
 }
-// Navegação independente da ferramenta. Nenhuma ação de jogo ocorre durante arrasto ou multitoque.
+// Gestos móveis: arrasto ancorado no terreno, pinça/giro pelo centro dos dedos,
+// inclinação isolada. Nenhum gesto de câmera confirma uma construção.
 const canvas=renderer.domElement,activePointers=new Map();
-let touchStart=null,dragged=false,multi=false;
+let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TAP_SLOP=5,TURN_SLOP=.055,ZOOM_SLOP=.035,SLIDE_SLOP=9;
 function groundAt(x,y){
  camera.updateMatrixWorld();
  const rect=canvas.getBoundingClientRect();
@@ -581,56 +583,134 @@ function groundAt(x,y){
  raycaster.setFromCamera(pointer,camera);
  return raycaster.ray.intersectPlane(floorPlane,new THREE.Vector3());
 }
+function translateCamera(delta){
+ if(!delta||delta.length()>80)return;
+ orbit.target.add(delta);camera.position.add(delta);orbit.update();
+}
 function panCamera(a,b){
  const first=groundAt(a.x,a.y),last=groundAt(b.x,b.y);
- if(!first||!last)return;
- const delta=first.sub(last);
- if(delta.length()>80)return;
- orbit.target.add(delta);camera.position.add(delta);orbit.update();
+ if(first&&last)translateCamera(first.sub(last));
 }
 function pair(){
  const [a,b]=activePointers.values();
- if(!b)return null;
- return {distance:Math.hypot(b.x-a.x,b.y-a.y),angle:Math.atan2(b.y-a.y,b.x-a.x),y:(a.y+b.y)/2};
+ if(!a||!b||activePointers.size!==2)return null;
+ return {a,b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(b.x-a.x,b.y-a.y),angle:Math.atan2(b.y-a.y,b.x-a.x)};
 }
-function transformCamera(before,after){
+function angleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a));}
+function gestureKind(start,end){
+ if(!start||!end||start.distance<12||end.distance<12)return null;
+ const angle=Math.abs(angleDelta(start.angle,end.angle));
+ const scale=Math.abs(Math.log(end.distance/start.distance));
+ const dx=end.x-start.x,dy=end.y-start.y;
+ const ay=end.a.y-start.a.y,by=end.b.y-start.b.y;
+ const ax=end.a.x-start.a.x,bx=end.b.x-start.b.x;
+ const parallelY=ay*by>0&&Math.min(Math.abs(ay),Math.abs(by))>3;
+ const parallelX=ax*bx>0&&Math.min(Math.abs(ax),Math.abs(bx))>3;
+ // Dois dedos em paralelo inclinam (vertical) ou deslocam (horizontal).
+ // Pinça e giro não provocam inclinação incidental.
+ if(parallelY&&Math.abs(dy)>=SLIDE_SLOP&&Math.abs(dy)>Math.abs(dx)*1.25&&angle<.09&&scale<.065)return 'tilt';
+ if(parallelX&&Math.abs(dx)>=SLIDE_SLOP&&Math.abs(dx)>Math.abs(dy)*1.25&&angle<.09&&scale<.065)return 'pan';
+ if(angle>=TURN_SLOP||scale>=ZOOM_SLOP)return 'orbit';
+ return null;
+}
+function transformCamera(before,after,g){
  if(!before||!after||before.distance<12||after.distance<12)return;
+ if(g.kind==='pan'){panCamera(before,after);return;}
+ const anchor=groundAt(before.x,before.y);
  const offset=camera.position.clone().sub(orbit.target);
  const spherical=new THREE.Spherical().setFromVector3(offset);
- const angle=after.angle-before.angle;
- spherical.theta+=Math.atan2(Math.sin(angle),Math.cos(angle));
- spherical.phi=clamp(spherical.phi+(after.y-before.y)*.004,.25,1.42);
- spherical.radius=clamp(spherical.radius*before.distance/after.distance,orbit.minDistance,orbit.maxDistance);
+ if(g.kind==='tilt'){
+  spherical.phi=clamp(spherical.phi+(after.y-before.y)*.004,.25,1.42);
+ }else{
+  // Cada componente da pinça/giro só começa após seu próprio limiar.
+  if(!g.turn&&Math.abs(angleDelta(g.start.angle,after.angle))>=TURN_SLOP)g.turn=true;
+  if(!g.zoom&&Math.abs(Math.log(after.distance/g.start.distance))>=ZOOM_SLOP)g.zoom=true;
+  if(g.turn)spherical.theta+=angleDelta(before.angle,after.angle);
+  if(g.zoom)spherical.radius=clamp(spherical.radius*before.distance/after.distance,orbit.minDistance,orbit.maxDistance);
+ }
  camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));
  orbit.update();
+ // Mantém o mesmo ponto do terreno sob o centro dos dedos durante a pinça/giro.
+ // A inclinação usa o pivô da câmera, sem arrastar o terreno junto.
+ if(anchor&&g.kind==='orbit'){
+  const now=groundAt(after.x,after.y);
+  if(now)translateCamera(anchor.sub(now));
+ }
+}
+function resetGesture(){
+ if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
+ const p=pair();
+ gesture=p?{start:p,last:p,kind:null,turn:false,zoom:false}:null;
+}
+function flushGesture(){
+ if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
+ const end=pair(),g=gesture;
+ if(!g||!end)return;
+ if(!g.kind){g.kind=gestureKind(g.start,end);if(!g.kind)return;}
+ transformCamera(g.last,end,g);g.last=end;
+}
+function scheduleGesture(){
+ if(!gestureFrame)gestureFrame=requestAnimationFrame(()=>{gestureFrame=0;flushGesture();});
+}
+function grabPreview(x,y){
+ if(!pendingPlacement||!previewScene.visible)return null;
+ const hit=groundAt(x,y);
+ if(!hit)return null;
+ const cell=footprintPositions(pendingPlacement).some(p=>Math.abs(hit.x-p.x)<=.5&&Math.abs(hit.z-p.z)<=.5);
+ const modelHit=raycaster.intersectObjects(ghostScene.children,true).length>0;
+ if(!cell&&!modelHit)return null;
+ return {dx:pendingPlacement.x-hit.x,dz:pendingPlacement.z-hit.z};
+}
+function movePreview(point){
+ if(!pendingPlacement||!previewGrab)return;
+ const hit=groundAt(point.x,point.y);if(!hit)return;
+ const x=Math.round(hit.x+previewGrab.dx),z=Math.round(hit.z+previewGrab.dz);
+ if(x<0||z<0||x>=32||z>=32||(x===pendingPlacement.x&&z===pendingPlacement.z))return;
+ pendingPlacement.x=x;pendingPlacement.z=z;renderPlacement();
 }
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(activePointers.size===2)flushGesture();
  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
- if(activePointers.size===1){touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};dragged=false;multi=false;}
- else {multi=true;dragged=true;}
+ if(activePointers.size===1){
+  touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};dragged=false;multi=false;
+  previewGrab=grabPreview(e.clientX,e.clientY);
+ }else{multi=true;dragged=true;previewGrab=null;resetGesture();}
 });
 canvas.addEventListener('pointermove',e=>{
  const old=activePointers.get(e.pointerId);if(!old)return;
- const before=pair(),next={x:e.clientX,y:e.clientY};
+ const next={x:e.clientX,y:e.clientY};
  activePointers.set(e.pointerId,next);
- if(activePointers.size===2){transformCamera(before,pair());return;}
- if(multi||activePointers.size!==1||!touchStart)return;
- if(!dragged&&Math.hypot(next.x-touchStart.x,next.y-touchStart.y)>9){dragged=true;panCamera(touchStart,next);}
- else if(dragged)panCamera(old,next);
+ if(activePointers.size===2){scheduleGesture();return;}
+ if(activePointers.size!==1||!touchStart)return;
+ if(!dragged&&Math.hypot(next.x-touchStart.x,next.y-touchStart.y)>TAP_SLOP){
+  dragged=true;
+  if(previewGrab)movePreview(next);else panCamera(touchStart,next);
+ }else if(dragged){
+  if(previewGrab)movePreview(next);else panCamera(old,next);
+ }
 });
+function rebaseRemaining(){
+ previewGrab=null;resetGesture();
+ if(activePointers.size===1){
+  const [id,p]=activePointers.entries().next().value;
+  touchStart={...p,id};dragged=true;multi=true;
+ }else if(!activePointers.size){touchStart=null;dragged=false;multi=false;}
+}
 canvas.addEventListener('pointerup',e=>{
  if(!activePointers.has(e.pointerId))return;
- const tap=!multi&&!dragged&&touchStart?.id===e.pointerId&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<=9;
+ const tap=!multi&&!dragged&&touchStart?.id===e.pointerId&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<=TAP_SLOP;
+ if(activePointers.size===2){
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});flushGesture();
+ }else if(activePointers.size===1&&dragged&&previewGrab)movePreview({x:e.clientX,y:e.clientY});
  activePointers.delete(e.pointerId);
  if(tap)interact(pointOnMap(e.clientX,e.clientY));
- if(!activePointers.size){touchStart=null;dragged=false;multi=false;}
+ rebaseRemaining();
 });
 function endInterruptedPointer(e){
  if(!activePointers.has(e.pointerId))return;
- activePointers.delete(e.pointerId);dragged=true;
- if(!activePointers.size){touchStart=null;dragged=false;multi=false;}
+ activePointers.delete(e.pointerId);dragged=true;multi=true;rebaseRemaining();
 }
 canvas.addEventListener('pointercancel',endInterruptedPointer);
 canvas.addEventListener('lostpointercapture',endInterruptedPointer);
