@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.16 · Gestos naturais</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.17 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -39,7 +39,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.16 · Gestos naturais</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.17 · Região 64 × 64</span></div><button id="close" title="Recolher painel">−</button></div>
 <div id="info"><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -82,9 +82,9 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts} from './machines.js';
-import {createFabrik3DCore} from './fabrik-regiao-013.js?v=013';
+import {createFabrik3DCore} from './fabrik-regiao-013.js?v=017';
 
-let core=createFabrik3DCore({empty:true});
+let core=createFabrik3DCore({empty:true,size:64});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x859ca4);
 const camera=new THREE.PerspectiveCamera(47,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -106,10 +106,11 @@ scene.add(machineGroup,cargoGroup);
 function box(w,h,d,x,y,z,mat,parent){
  const m=new THREE.Mesh(sharedBox,mat);m.position.set(x,y,z);m.scale.set(w,h,d);(parent||machineGroup).add(m);return m;
 }
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(32,32),material(0x677d70,.05,1));
-floor.rotation.x=-Math.PI/2;floor.position.set(15.5,-.21,15.5);scene.add(floor);
-const grid=new THREE.GridHelper(32,32,0x91aaa2,0x536d64);
-grid.position.set(15.5,-.17,15.5);grid.material.transparent=true;grid.material.opacity=.34;scene.add(grid);
+const mapCenterX=(core.W-1)/2,mapCenterZ=(core.H-1)/2;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(core.W,core.H),material(0x677d70,.05,1));
+floor.rotation.x=-Math.PI/2;floor.position.set(mapCenterX,-.21,mapCenterZ);scene.add(floor);
+const grid=new THREE.GridHelper(core.W,core.W,0x91aaa2,0x536d64);
+grid.position.set(mapCenterX,-.17,mapCenterZ);grid.material.transparent=true;grid.material.opacity=.34;scene.add(grid);
 function makeLabel(str){
  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
  g.fillStyle='#14252c';g.fillRect(0,0,256,64);g.font='bold 30px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f0d596';g.fillText(str,128,34);
@@ -253,14 +254,14 @@ const icons=['→','↓','←','↑'];
 const status=document.querySelector('#status');
 function notice(message,error=false){status.textContent=message;status.style.color=error?'#ffb39d':'#d5e0e4';}
 function focusFactory(){
- const t=new THREE.Vector3(15.5,.4,15.5);
+ const t=new THREE.Vector3(mapCenterX,.4,mapCenterZ);
  orbit.target.copy(t);
  camera.position.set(t.x+17,t.y+19,t.z+24);orbit.update();
 }
 function focusMap(){
- const t=new THREE.Vector3(15.5,0,15.5),aspect=innerWidth/Math.max(1,innerHeight);
+ const t=new THREE.Vector3(mapCenterX,0,mapCenterZ),aspect=innerWidth/Math.max(1,innerHeight);
  orbit.target.copy(t);
- const dist=Math.max(45,37/Math.max(.37,aspect));
+ const dist=Math.max(45,37/Math.max(.37,aspect))*(Math.max(core.W,core.H)/32);
  camera.position.set(t.x+dist*.42,dist*.72,t.z+dist*.57);orbit.update();
 }
 function zoom(mult){const t=orbit.target,cameraOffset=camera.position.clone().sub(t);cameraOffset.multiplyScalar(mult);
@@ -297,7 +298,7 @@ function setTool(next,announce=true){
 }
 document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
 document.querySelector('#trade').onclick=()=>openShop();
-document.querySelector('#clear').onclick=()=>{if(!confirm('Começar nova partida?'))return;setTool('inspect',false);core=createFabrik3DCore({empty:true});depositGroup.clear();core.deposits.forEach(markDeposit);rebuild();focusFactory();notice('Nova região. Escolha Coletar.');};
+document.querySelector('#clear').onclick=()=>{if(!confirm('Começar nova partida?'))return;setTool('inspect',false);core=createFabrik3DCore({empty:true,size:64});depositGroup.clear();core.deposits.forEach(markDeposit);rebuild();focusFactory();notice('Nova região. Escolha Coletar.');};
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'+':'−';};
 document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>setTool(btn.dataset.tool));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -307,7 +308,7 @@ function pointOnMap(clientX,clientY){
  const hit=new THREE.Vector3();
  if(!raycaster.ray.intersectPlane(floorPlane,hit))return null;
  const x=Math.floor(hit.x+.5),z=Math.floor(hit.z+.5);
- return x>=0&&z>=0&&x<32&&z<32?{x,z}:null;
+ return x>=0&&z>=0&&x<core.W&&z<core.H?{x,z}:null;
 }
 const previewMaterial=new THREE.MeshBasicMaterial({color:0x88e7ba,transparent:true,opacity:.30,depthWrite:false});
 const preview=new THREE.Mesh(sharedBox,previewMaterial);scene.add(preview);preview.visible=false;
@@ -665,7 +666,7 @@ function movePreview(point){
  if(!pendingPlacement||!previewGrab)return;
  const hit=groundAt(point.x,point.y);if(!hit)return;
  const x=Math.round(hit.x+previewGrab.dx),z=Math.round(hit.z+previewGrab.dz);
- if(x<0||z<0||x>=32||z>=32||(x===pendingPlacement.x&&z===pendingPlacement.z))return;
+ if(x<0||z<0||x>=core.W||z>=core.H||(x===pendingPlacement.x&&z===pendingPlacement.z))return;
  pendingPlacement.x=x;pendingPlacement.z=z;renderPlacement();
 }
 canvas.addEventListener('pointerdown',e=>{
@@ -759,7 +760,7 @@ function loop(){
   fps=Math.round(frames*1000/(now-last));const st=core.snapshots();
   document.querySelector('#stats').textContent='$'+st.cash+' · Estruturas '+st.structures+
   ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
-  ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100';
+  ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100 · '+core.W+'×'+core.H;
   last=now;frames=0;
  }
 }
