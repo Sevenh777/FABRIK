@@ -579,7 +579,7 @@ const shopMarkup = (k) =>
 
 const TYPES=['mine','forest','belt','split','merge','furnace','assembler','storage','saw','crusher','blast','steelworks','rolling','drawing','forming','warehouse'];
 export function createFabrik3DCore(options={}){
-const W=32,H=32,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
+const W=options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
 const inv=Object.fromEntries(Object.keys(I).map(k=>[k,0])),kit=Object.fromEntries(TYPES.map(k=>[k,0])),produced={},selfUse={},coalUseNotice=new Map();
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
 function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*MARKET_PRICE_CEILING)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*1.25)+1:0);}
@@ -588,12 +588,16 @@ const idx=(x,y)=>x<0||y<0||x>=W||y>=H?-1:y*W+x;
 const coords=i=>({x:i%W,z:Math.floor(i/W)});
 for(const k of ['coal','iron','wood','stone','copper','limestone']){
  let cells;
- for(let t=0;t<300&&!cells;t++){const x=3+Math.floor(Math.random()*26),z=3+Math.floor(Math.random()*26),a=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>idx(x+dx,z+dz));if(a.every(i=>land[i]===null))cells=a;}
+  // Recursos iniciais próximos do centro na região ampliada.
+  const starter=W===64&&['coal','iron','wood'].includes(k);
+  const lo=starter?Math.floor(W/2)-12:3,hi=starter?Math.floor(W/2)+12:W-3;
+  for(let t=0;t<300&&!cells;t++){const x=lo+Math.floor(Math.random()*(hi-lo)),z=lo+Math.floor(Math.random()*(hi-lo)),a=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>idx(x+dx,z+dz));if(a.every(i=>i>=0&&land[i]===null))cells=a;}
  if(!cells)throw Error('Geração de recursos');
  const id=deposits.length;deposits.push({k,n:6750,max:6750,cells});for(const i of cells)land[i]=id;
 }
 const shipCells=(x,z)=>[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]].map(([a,b])=>idx(x+a,z+b));
-const ship=Array.from({length:W*H},(_,i)=>i).filter(i=>{const p=coords(i);return p.x>=1&&p.x<=28&&p.z>=1&&p.z<=29&&shipCells(p.x,p.z).every(j=>land[j]===null);}).sort((a,b)=>{const p=coords(a),q=coords(b);return Math.abs(p.x-25)+Math.abs(p.z-25)-Math.abs(q.x-25)-Math.abs(q.z-25);})[0];
+const shipTarget=Math.floor(W/2)+9;
+ const ship=Array.from({length:W*H},(_,i)=>i).filter(i=>{const p=coords(i);return p.x>=1&&p.x<=W-4&&p.z>=1&&p.z<=H-3&&shipCells(p.x,p.z).every(j=>j>=0&&land[j]===null);}).sort((a,b)=>{const p=coords(a),q=coords(b);return Math.abs(p.x-shipTarget)+Math.abs(p.z-shipTarget)-Math.abs(q.x-shipTarget)-Math.abs(q.z-shipTarget);})[0];
 grid[ship]={type:'shiplarge',dir:0,revenue:0};for(const j of shipCells(coords(ship).x,coords(ship).z).slice(1))grid[j]={type:'part',owner:ship};
 function near(i,d){if(i<0)return -1;const x=i%W,z=Math.floor(i/W);return idx(x+(d===0?1:d===2?-1:0),z+(d===1?1:d===3?-1:0));}
 function side(i,d,f){return near(i,(d+(f?1:3))%4)}
