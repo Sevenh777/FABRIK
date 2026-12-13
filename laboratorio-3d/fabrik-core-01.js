@@ -30,7 +30,8 @@ function activeMinePorts(i,m){return minePorts(i,m.dir).slice(0,1)}
 function accept(i,k,travel,fromArm=false){
  let raw=i;i=anchor(i);const m=grid[i];if(!m||m.type==='part')return false;
  if(m.type==='storage'){if(sum(m.stock)>=100)return false;m.stock[k]=(m.stock[k]||0)+1;return true;}
- if(m.type==='split'){if(m.item||travel!==m.dir||!(raw===i||raw===side(i,m.dir,m.flip)))return false;m.item=k;m.turn=raw===i?1:0;return true;}
+ // Em uma entrada única, preservar m.turn até transportTick alternar as saídas.
+ if(m.type==='split'){if(m.item||travel!==m.dir||!(raw===i||raw===side(i,m.dir,m.flip)))return false;m.item=k;return true;}
  if(m.type==='belt'){if(m.item||(!fromArm&&travel===(m.dir+2)%4))return false;m.item=k;return true;}
  if(!fromArm&&travel===(m.dir+2)%4)return false;
  const ok=(powered(m)&&Object.prototype.hasOwnProperty.call(fuel,k))||(!extract(m)&&!!R[m.recipe]?.[0][k]);
