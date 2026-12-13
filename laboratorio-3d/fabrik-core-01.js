@@ -2,7 +2,7 @@
 // productionTick e transportTick sao extraidos, sem alteracoes, de
 // js/0.44.11/16-simulacao.js do FABRIK 2D.
 export function createFabrik3DCore(){
-const W=28,H=20,grid=Array(W*H).fill(null),deposits=[{k:'coal',n:400,max:400},{k:'iron',n:400,max:400}];
+const W=128,H=128,OFFSET_X=36,OFFSET_Z=35,grid=Array(W*H).fill(null),deposits=[{k:'coal',n:400,max:400},{k:'iron',n:400,max:400}];
 const fuel={coal:4,charcoal:3,wood:2},R={plate:[{iron:1},1],gear:[{plate:2},1]},waste={},produced={},selfUse={},coalUseNotice=new Map();
 let clock=0,beltVisualMoves=new Map(),tutorialIronProduced=false,tutorialIronDelivered=false;
 const idx=(x,y)=>x<0||y<0||x>=W||y>=H?-1:y*W+x;
@@ -42,18 +42,18 @@ function accept(i,k,travel,fromArm=false){
  const ok=(powered(m)&&Object.prototype.hasOwnProperty.call(fuel,k))||(!extract(m)&&!!R[m.recipe]?.[0][k]);
  if(ok&&(m.buf[k]||0)<20){m.buf[k]=(m.buf[k]||0)+1;return true;}return false;
 }
-function put(x,z,m){const i=idx(x,z);if(i<0||grid[i])throw Error('Ocupacao '+x+','+z);grid[i]=m;return i}
-function machine(type,x,z,dir,depositId=null){const m={type,dir,flip:false,buf:{},out:{},heat:0,t:0,status:'Aguardando',depositId,recipe:type==='furnace'?'plate':type==='assembler'?'gear':null};put(x,z,m);if(type==='mine')for(const [dx,dz] of [[1,0],[0,1],[1,1]])put(x+dx,z+dz,{type:'part',owner:idx(x,z)});return m}
+function put(x,z,m){const gx=x+OFFSET_X,gz=z+OFFSET_Z,i=idx(gx,gz);if(i<0||grid[i])throw Error('Ocupacao '+gx+','+gz);grid[i]=m;return i}
+function machine(type,x,z,dir,depositId=null){const m={type,dir,flip:false,buf:{},out:{},heat:0,t:0,status:'Aguardando',depositId,recipe:type==='furnace'?'plate':type==='assembler'?'gear':null};const owner=put(x,z,m);if(type==='mine')for(const [dx,dz] of [[1,0],[0,1],[1,1]])put(x+dx,z+dz,{type:'part',owner});return m}
 const coalMine=machine('mine',2,2,0,0),ironMine=machine('mine',2,10,0,1),
  furnace=machine('furnace',12,10,0),assembler=machine('assembler',18,10,0);
 assembler.flip=true; // Fuel from north; plate input from west.
 function belt(x,z,d){put(x,z,{type:'belt',dir:d,item:null})}
 for(let x=4;x<=5;x++)belt(x,2,0);
-const split={type:'split',dir:0,flip:true,item:null,turn:0,filters:['all','all']};put(6,2,split);put(6,3,{type:'part',owner:idx(6,2)});
+const split={type:'split',dir:0,flip:true,item:null,turn:0,filters:['all','all']};const splitOwner=put(6,2,split);put(6,3,{type:'part',owner:splitOwner});
 for(let x=7;x<12;x++)belt(x,2,0);belt(12,2,1);
 for(let z=3;z<=4;z++)belt(12,z,1);
 const fuelSplit={type:'split',dir:1,flip:false,item:null,turn:0,filters:['all','all']};
-put(12,5,fuelSplit);put(13,5,{type:'part',owner:idx(12,5)});
+const fuelSplitOwner=put(12,5,fuelSplit);put(13,5,{type:'part',owner:fuelSplitOwner});
 for(let z=6;z<=9;z++)belt(12,z,1);
 for(let x=13;x<=17;x++)belt(x,6,0);
 belt(18,6,1);for(let z=7;z<=9;z++)belt(18,z,1);
@@ -245,4 +245,4 @@ function transportTick(active = activeMachineIndices()) {
 }
 function tick(){clock++;const active=activeMachineIndices();productionTick(active);transportTick(active);}
 function snapshots(){return {clock,coalExtracted:produced.coal||0,ironExtracted:produced.iron||0,platesProduced:produced.plate||0,gearsProduced:produced.gear||0,stored:storage.stock.gear||0,coalRemaining:deposits[0].n,ironRemaining:deposits[1].n,fuelIron:ironMine.heat||0,fuelFurnace:furnace.heat||0,fuelAssembler:assembler.heat||0,coalToIron:ironMine.buf.coal||0,coalToFurnace:furnace.buf.coal||0,coalToAssembler:assembler.buf.coal||0,ironToAssembler:assembler.buf.plate||0,coalStatus:coalMine.status,ironStatus:ironMine.status,furnaceStatus:furnace.status,assemblerStatus:assembler.status,itemsInTransit:grid.filter(m=>m?.type==='belt'&&m.item).length}}
-return {grid,W,H,coords,idx,coalMine,ironMine,furnace,assembler,storage,deposits,tick,snapshots,getMoves:()=>beltVisualMoves,stopCoal:()=>{deposits[0].n=0},restoreCoal:()=>{deposits[0].n=400}};}
+return {grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,coalMine,ironMine,furnace,assembler,storage,deposits,tick,snapshots,getMoves:()=>beltVisualMoves,stopCoal:()=>{deposits[0].n=0},restoreCoal:()=>{deposits[0].n=400}};}
