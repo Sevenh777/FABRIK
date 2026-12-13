@@ -316,6 +316,8 @@ function setMode(next,announce=true){
  orbit.touches.ONE=mode==='rotate'?THREE.TOUCH.ROTATE:THREE.TOUCH.PAN;
  orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
  orbit.mouseButtons.LEFT=mode==='rotate'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
+ // Não reaproveitar ponteiros de gestos iniciados antes da mudança de modo.
+ activePointers.clear();dualGesture=false;pinchDistance=0;pointerDown=null;
  cancelDrag();
  // A posição escolhida continua visível enquanto o jogador move/gira a câmera.
  preview.visible=false;previewArrow.visible=false;
