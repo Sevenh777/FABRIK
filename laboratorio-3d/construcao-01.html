@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.6 · Construção</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.7 · Construção</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -15,19 +15,26 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 #bar{position:absolute;z-index:5;left:7px;right:7px;bottom:7px;display:flex;gap:5px;padding:7px;background:#101d26e9;border:1px solid #526771;border-radius:11px;overflow-x:auto;scrollbar-width:none}
 #bar button{padding:9px 12px;min-height:43px}
 #bar::-webkit-scrollbar{display:none}
+#directionDock{position:absolute;z-index:6;bottom:81px;right:8px;display:flex;align-items:center;gap:5px;padding:6px 7px;background:#11242bea;border:1px solid #607681;border-radius:10px;box-shadow:0 3px 12px #0007}
+#directionDock[hidden]{display:none}
+#directionDock .headingLabel{font-weight:650;font-size:12px;color:#e9d09b;padding:0 6px;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#directionDock button{font-size:20px;line-height:1;padding:4px 10px;min-width:42px;min-height:39px}
+#directionDock button.active{background:#ae7735;border-color:#e7b974}
+#hint{bottom:139px}
+
 #hint{position:absolute;z-index:2;bottom:72px;left:8px;right:8px;text-align:center;color:white;text-shadow:0 1px 4px #001;pointer-events:none;font-size:11px}
 #close{min-height:26px;padding:2px 7px}
 #top.minimized #info{display:none}
-@media(max-height:500px){#top{max-width:535px}#status{margin:4px 0}#hint{bottom:65px}}
+@media(max-height:500px){#top{max-width:535px}#status{margin:4px 0}#hint{bottom:135px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.6 · Mapa 128 × 128</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.7 · Direção de esteiras</span></div><button id="close" title="Recolher painel">−</button></div>
 <div id="info"><div id="status">Selecione uma máquina e toque no terreno para construir.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
-<button id="dir">Direção →</button><button id="flip">Espelhar: não</button>
+<button id="flip">Espelhar: não</button>
 <button id="example">Montar exemplo</button><button id="clear">Limpar mapa</button>
 </div></div></div>
 <div id="bar">
@@ -38,9 +45,15 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <button data-tool="assembler">Montadora</button>
 <button data-tool="storage">Depósito</button>
 <button data-tool="split">Divisor</button>
-<button data-tool="rotate">↻ Girar</button>
+<button data-tool="rotate">↻ Girar instalada</button>
 <button data-tool="mirror">⇄ Espelhar</button>
 <button data-tool="remove">Remover</button>
+</div>
+<div id="directionDock" aria-label="Direção da próxima estrutura"><span id="headingLabel" class="headingLabel">Esteira →</span>
+<button data-heading="3" title="Construir para cima">↑</button>
+<button data-heading="2" title="Construir para a esquerda">←</button>
+<button data-heading="1" title="Construir para baixo">↓</button>
+<button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
 <div id="hint">Toque no chão para construir · Arraste para girar a câmera · Pinça para zoom</div>
 <script>
@@ -258,7 +271,18 @@ document.querySelector('#viewFactory').onclick=focusFactory;
 document.querySelector('#viewMap').onclick=focusMap;
 document.querySelector('#zoomIn').onclick=()=>zoom(.66);
 document.querySelector('#zoomOut').onclick=()=>zoom(1.5);
-document.querySelector('#dir').onclick=e=>{orientation=(orientation+1)%4;e.target.textContent='Direção '+icons[orientation];notice('Próxima estrutura: '+icons[orientation]);};
+const names={belt:'Esteira',mine:'Mineradora',furnace:'Fornalha',assembler:'Montadora',split:'Divisor',storage:'Depósito'};
+function updateHeading(){
+ const dock=document.querySelector('#directionDock');
+ dock.hidden=!Object.prototype.hasOwnProperty.call(names,selected);
+ document.querySelector('#headingLabel').textContent=(names[selected]||'Estrutura')+' '+icons[orientation];
+ document.querySelectorAll('[data-heading]').forEach(b=>b.classList.toggle('active',Number(b.dataset.heading)===orientation));
+}
+document.querySelectorAll('[data-heading]').forEach(btn=>btn.onclick=()=>{
+ orientation=Number(btn.dataset.heading);
+ updateHeading();
+ notice('Próxima '+(names[selected]||'estrutura')+': '+icons[orientation]+'. Toque no terreno para construir.');
+});
 document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
 document.querySelector('#example').onclick=()=>{core=createFabrik3DCore();rebuild();focusFactory();notice('Cadeia de produção de exemplo instalada. Você pode alterar as estruturas.');};
 document.querySelector('#clear').onclick=()=>{
@@ -268,6 +292,7 @@ document.querySelector('#clear').onclick=()=>{
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'+':'−';};
 document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>{
  selected=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));
+ updateHeading();
  notice(selected==='mine'?'Coloque a mineradora sobre carvão ou minério.':selected==='inspect'?'Toque em uma estrutura para ver seu estado.':selected==='remove'?'Toque na estrutura para remover.':selected==='rotate'?'Toque na estrutura para girar.':selected==='mirror'?'Toque na montadora ou divisor para espelhar.':'Toque em uma célula livre para construir.');
 });
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -281,13 +306,21 @@ function pointOnMap(clientX,clientY){
 }
 const previewMaterial=new THREE.MeshBasicMaterial({color:0x88e7ba,transparent:true,opacity:.30,depthWrite:false});
 const preview=new THREE.Mesh(sharedBox,previewMaterial);scene.add(preview);preview.visible=false;
+const previewArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.58,0xffd26f,.22,.15);
+scene.add(previewArrow);previewArrow.visible=false;
 function showPreview(p){
- if(!p||['inspect','remove','rotate','mirror'].includes(selected)){preview.visible=false;return;}
+ if(!p||['inspect','remove','rotate','mirror'].includes(selected)){
+  preview.visible=false;previewArrow.visible=false;return;
+ }
  const side=selected==='mine'?2:1;
  preview.scale.set(side,.09,side);preview.position.set(p.x+(side-1)*.5,.13,p.z+(side-1)*.5);
  const ok=core.plan(selected,p.x,p.z,orientation,flipped).ok;
  previewMaterial.color.setHex(ok?0x65e0a6:0xfa6e67);
  preview.visible=true;
+ const vectors=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,-1)];
+ previewArrow.position.set(p.x,.38,p.z);
+ previewArrow.setDirection(vectors[orientation]);
+ previewArrow.visible=true;
 }
 function interact(p){
  if(!p)return;
@@ -309,7 +342,10 @@ function interact(p){
  showPreview(p);
 }
 let pointerDown=null;
-renderer.domElement.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};});
+renderer.domElement.addEventListener('pointerdown',e=>{
+ pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};
+ showPreview(pointOnMap(e.clientX,e.clientY));
+});
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!pointerDown)showPreview(pointOnMap(e.clientX,e.clientY));});
 renderer.domElement.addEventListener('pointerup',e=>{
  if(!pointerDown||e.pointerId!==pointerDown.id)return;
@@ -317,7 +353,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
  pointerDown=null;if(d<11)interact(pointOnMap(e.clientX,e.clientY));
 });
 renderer.domElement.addEventListener('pointercancel',()=>pointerDown=null);
-const timer=new THREE.Clock();focusFactory();rebuild();notice('Mapa vazio: construa perto das jazidas marcadas.');
+const timer=new THREE.Clock();focusFactory();rebuild();updateHeading();notice('Mapa vazio: selecione a esteira, escolha a seta de direção e toque no terreno.');
 function loop(){
  requestAnimationFrame(loop);
  const dt=Math.min(timer.getDelta(),.05);
