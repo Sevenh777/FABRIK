@@ -317,7 +317,7 @@ function setMode(next,announce=true){
  orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
  orbit.mouseButtons.LEFT=mode==='rotate'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
  cancelDrag();
- clearPlacement();
+ // A posição escolhida continua visível enquanto o jogador move/gira a câmera.
  preview.visible=false;previewArrow.visible=false;
  for(const [name,id] of [['move','modeMove'],['rotate','modeRotate'],['build','modeBuild']])
   document.getElementById(id).classList.toggle('active',mode===name);
@@ -334,14 +334,15 @@ document.querySelector('#modeRotate').onclick=()=>setMode('rotate');
 document.querySelector('#modeBuild').onclick=()=>setMode('build');
 
 document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
-document.querySelector('#example').onclick=()=>{core=createFabrik3DCore();rebuild();focusFactory();notice('Cadeia de produção de exemplo instalada. Você pode alterar as estruturas.');};
+document.querySelector('#example').onclick=()=>{clearPlacement();core=createFabrik3DCore();rebuild();focusFactory();notice('Cadeia de produção de exemplo instalada. Você pode alterar as estruturas.');};
 document.querySelector('#clear').onclick=()=>{
  if(!confirm('Limpar as estruturas deste teste 3D?'))return;
- core=createFabrik3DCore({empty:true});rebuild();focusFactory();notice('Mapa vazio. Comece construindo sobre uma jazida.');
+ clearPlacement();core=createFabrik3DCore({empty:true});rebuild();focusFactory();notice('Mapa vazio. Comece construindo sobre uma jazida.');
 };
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'+':'−';};
 document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>{
  selected=btn.dataset.tool;
+ clearPlacement();
  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));
  // Selecionar uma ferramenta JÁ ativa o seu uso. Mover/Girar continuam disponíveis.
  setMode('build',false);
@@ -495,7 +496,8 @@ function renderPlacement(){
  inputLabel.visible=previewInput.visible;outputLabel.visible=p.type!=='storage';
  previewOutput.visible=p.type!=='storage';
  const dims=footprintDimensions(p.type,p.dir,p.flip);
- const statusText=(names[p.type]||p.type)+' · '+dims+' · Saída '+icons[p.dir];
+ const statusText=(names[p.type]||p.type)+' · '+dims+' · Saída '+icons[p.dir]+
+ (p.type==='furnace'?' · Minério/carvão pela entrada':p.type==='assembler'?' · Insumo + combustível':'');
  document.querySelector('#placementInfo').textContent=valid?statusText:statusText+' · '+check.reason;
  document.querySelector('#placementInfo').style.color=valid?'#ffebc2':'#ffb0a0';
  document.querySelector('#buildConfirm').disabled=!valid;
