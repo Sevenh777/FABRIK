@@ -175,9 +175,13 @@ const furnacePrefab=makeFurnacePrefab();
 function makeFurnace(m,x,z){
  const group=furnacePrefab.group.clone(true);group.scale.setScalar(.275);group.position.set(x,0,z);
  group.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;
+ const glow=furnacePrefab.glass.clone(),molten=furnacePrefab.molten.material.clone();
+ group.traverse(o=>{if(!o.isMesh)return;
+  if(o.material===furnacePrefab.glass)o.material=glow;
+  if(o.material===furnacePrefab.molten.material)o.material=molten;
+ });
  machineGroup.add(group);
- // Emissive materials on cloned meshes are shared; visual state reads production status per frame.
- return {type:'furnace',root:group,machine:m};
+ return {type:'furnace',root:group,machine:m,glow,molten};
 }
 function makeAssembler(m,x,z){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;machineGroup.add(g);
@@ -320,8 +324,13 @@ function loop(){
  if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;core.tick();moves=core.getMoves();}}
  const blend=Math.min(1,elapsed/.4);
  for(const a of animated){
-  if(a.type==='mine'){if(a.machine.status==='Operando')a.drill.rotation.y+=dt*3.6;}
-  if(a.type==='assembler'&&a.machine.status==='Operando'){a.crank.rotation.x+=dt*4;a.head.position.y=.61+Math.sin(phase*8)*.05;}
+  if(a.type==='mine'){if(a.machine.status==='Operando'&&playing)a.drill.rotation.y+=dt*3.6;}
+  if(a.type==='furnace'){
+   const on=playing&&a.machine.status==='Operando';
+   a.glow.emissiveIntensity=on?1.2+.45*Math.sin(phase*4):.1;
+   a.molten.emissiveIntensity=on?1.45+.5*Math.sin(phase*6):.12;
+  }
+  if(a.type==='assembler'&&a.machine.status==='Operando'&&playing){a.crank.rotation.x+=dt*4;a.head.position.y=.61+Math.sin(phase*8)*.05;}
  }
  if(playing)beltTexture.offset.y=(phase*1.0)%1;
  let n=0;
