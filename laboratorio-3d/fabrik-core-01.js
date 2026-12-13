@@ -42,7 +42,7 @@ const coalMine=machine('mine',2,2,0,0),ironMine=machine('mine',2,10,0,1),furnace
 function belt(x,z,d){put(x,z,{type:'belt',dir:d,item:null})}
 for(let x=4;x<=5;x++)belt(x,2,0);
 const split={type:'split',dir:0,flip:true,item:null,turn:0,filters:['all','all']};put(6,2,split);put(6,3,{type:'part',owner:idx(6,2)});
-for(let x=7;x<=12;x++)belt(x,2,0);
+for(let x=7;x<12;x++)belt(x,2,0);belt(12,2,1);
 for(let z=3;z<=9;z++)belt(12,z,1);
 belt(7,3,0);belt(8,3,1);
 for(let z=4;z<=7;z++)belt(8,z,1);
