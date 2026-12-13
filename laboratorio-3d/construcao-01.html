@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.20 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.21 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.20 · Região 64 × 64</span></div><button id="wallet" title="Loja e inventário" aria-label="Loja e inventário">💰</button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial">📖</button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.21 · Região 64 × 64</span></div><button id="wallet" title="Loja e inventário" aria-label="Loja e inventário">💰</button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial">📖</button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -901,7 +901,7 @@ function loop(){
  frames++;const now=performance.now();
  if(now-last>1100){
   fps=Math.round(frames*1000/(now-last));const st=core.snapshots();
-  document.querySelector('#wallet').textContent='+' · Estruturas '+st.structures+
+  document.querySelector('#wallet').textContent=''+st.structures+
   ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
   ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100 · '+core.W+'×'+core.H;
   last=now;frames=0;
@@ -909,15 +909,7 @@ function loop(){
 }
 loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-</script></body></html>+st.cash;document.querySelector('#stats').textContent='+' · Estruturas '+st.structures+
-  ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
-  ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100 · '+core.W+'×'+core.H;
-  last=now;frames=0;
- }
-}
-loop();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-</script></body></html>+st.cash+' · Estruturas '+st.structures+
+</script></body></html>+st.cash;document.querySelector('#stats').textContent=' · Estruturas '+st.structures+
   ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
   ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100 · '+core.W+'×'+core.H;
   last=now;frames=0;
