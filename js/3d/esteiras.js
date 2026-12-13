@@ -16,7 +16,7 @@ const corDoItem = (k) => {
 
 const canvas3d = document.createElement('canvas');
 canvas3d.id = 'map3d';
-canvas3d.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:0;touch-action:none;background:#18272c';
+canvas3d.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;touch-action:none;background:#18272c';
 document.body.appendChild(canvas3d);
 const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -68,6 +68,19 @@ function reconstruir() {
   malhaItens = new THREE.InstancedMesh(geoCaixa, matItem, Math.max(1, indicesEsteiras.length));
   malhaItens.count = indicesEsteiras.length;
   cena.add(malhaItens);
+  if (versaoAtual === -1 && estruturas.length) {
+    // Primeira montagem: enquadra as estruturas existentes na tela.
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const i of estruturas) {
+      const x = i % W, z = Math.floor(i / W);
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+    }
+    alvoX = (minX + maxX) / 2 + 0.5;
+    alvoZ = (minZ + maxZ) / 2 + 0.5;
+    alturaVisivel = Math.min(140, Math.max(12, (Math.max(maxX - minX, maxZ - minZ) + 4) * 1.2));
+    ajustarCamera();
+  }
   versaoAtual = gridVersion;
 }
 
