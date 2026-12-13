@@ -291,6 +291,63 @@ function build(type,x,z,dir=0,flip=false){
  for(const i of check.cells.slice(1))grid[i]={type:'part',owner:check.index};
  return {ok:true,index:check.index,type,depositId:check.depositId};
 }
+
+/**
+ * Instala uma rota de esteiras sobre células ortogonais.
+ * Os trechos reaproveitados nunca são sobrescritos; valida tudo antes de construir.
+ * Pontos de máquinas no começo/fim do gesto são conexões, não construções.
+ */
+function buildBeltPath(points,defaultDir=0){
+ if(!Array.isArray(points)||!points.length||points.length>256)
+   return {ok:false,reason:'Caminho inválido (máximo 256 células)'};
+ const cells=[];
+ for(const p of points){
+  if(!Number.isInteger(p?.x)||!Number.isInteger(p?.z)||idx(p.x,p.z)<0)
+   return {ok:false,reason:'Esteira fora do mapa'};
+  const old=cells[cells.length-1];
+  if(old?.x===p.x&&old?.z===p.z)continue;
+  if(old&&Math.abs(old.x-p.x)+Math.abs(old.z-p.z)!==1)
+   return {ok:false,reason:'O caminho precisa ligar células vizinhas'};
+  if(cells.some(v=>v.x===p.x&&v.z===p.z))
+   return {ok:false,reason:'O caminho não pode cruzar a si mesmo'};
+  cells.push({x:p.x,z:p.z});
+ }
+ const dirs=(p,q)=>q.x>p.x?0:q.z>p.z?1:q.x<p.x?2:3;
+ const jobs=[];let reused=0;
+ let firstEmpty=-1,lastEmpty=-1;
+ for(let n=0;n<cells.length;n++){
+  const p=cells[n],m=grid[idx(p.x,p.z)];
+  if(!m){if(firstEmpty===-1)firstEmpty=n;lastEmpty=n;}
+ }
+ if(firstEmpty===-1)return {ok:false,reason:'Nenhuma célula vazia para construir'};
+ for(let n=0;n<cells.length;n++){
+  const p=cells[n],i=idx(p.x,p.z),m=grid[i];
+  const dir=n+1<cells.length?dirs(p,cells[n+1]):
+    n>0?dirs(cells[n-1],p):((defaultDir%4)+4)%4;
+  if(m){
+   if(m.type==='belt'){
+    if(n+1<cells.length&&m.dir!==dir)
+     return {ok:false,reason:'Esteira existente segue outra direção na célula '+p.x+', '+p.z};
+    if(n>0&&n===cells.length-1&&dirs(cells[n-1],p)===(m.dir+2)%4)
+     return {ok:false,reason:'A última esteira está no sentido contrário'};
+    reused++;continue;
+   }
+   // Permitir começar em mineradoras/estruturas e terminar nelas.
+   if(n<firstEmpty||n>lastEmpty){reused++;continue;}
+   return {ok:false,reason:'Há uma estrutura bloqueando o caminho em '+p.x+', '+p.z};
+  }
+  const check=plan('belt',p.x,p.z,dir);
+  if(!check.ok)return check;
+  jobs.push({x:p.x,z:p.z,dir});
+ }
+ // Transação: nenhuma alteração de mapa até todas as verificações passarem.
+ for(const job of jobs){
+  const result=build('belt',job.x,job.z,job.dir);
+  if(!result.ok)throw Error('Construção inconsistente no LAB: '+result.reason);
+ }
+ return {ok:true,built:jobs.length,reused,directions:jobs.map(j=>j.dir)};
+}
+
 function removeAt(x,z){
  const i=idx(x,z),root=anchor(i),m=grid[root];
  if(!m||m.type==='part')return {ok:false,reason:'Não há estrutura aqui'};
@@ -322,7 +379,7 @@ function flipAt(x,z){
  return {ok:true,flip:m.flip};
 }
 function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:j,position:coords(j)}:null;}
-return {grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,tick,snapshots,build,removeAt,rotateAt,flipAt,inspectAt,plan,
+return {grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,
  coalMine,ironMine,furnace,assembler,storage,getMoves:()=>beltVisualMoves,
  stopCoal:()=>{deposits[0].n=0},restoreCoal:()=>{deposits[0].n=400}};
 }
