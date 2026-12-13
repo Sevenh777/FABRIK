@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.19 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.20 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -55,10 +55,39 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 #directionDock{bottom:84px}#placementDock{bottom:84px}#directionDock:has(~ #economy[open]){display:none}
 #economy{border-radius:16px;padding:14px}#economy::backdrop{background:#0008}
 [hidden]{display:none!important}
+
+/* Shared visual identity — RAF Lab */
+:root{--ui-bg:#091f25;--ui-card:#122e34;--ui-inset:#0b242b;--ui-border:#315259;--ui-text:#e0f2f4;--ui-muted:#a3c0c5;--ui-accent:#68e0d2;--ui-action:#48c7ba}
+body{color:var(--ui-text)}
+button{appearance:none;-webkit-appearance:none;border:1px solid transparent;background:var(--ui-inset);color:var(--ui-text);border-radius:12px;min-height:44px;font-weight:600;transition:background .15s,transform .15s}
+button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}button:disabled{opacity:.4}
+#header button,#training,#bar,#directionDock,#placementDock,#top.minimized #info>.controls,#status.toast{background:var(--ui-card);border:1px solid var(--ui-border);border-radius:16px;color:var(--ui-text)}
+#header button#wallet{color:var(--ui-accent);font-size:15px;font-variant-numeric:tabular-nums;padding:0 12px}
+#trainingTask{color:var(--ui-text);font-size:14px}#trainingLocate{color:var(--ui-accent)}
+#bar button{background:var(--ui-inset);color:var(--ui-muted);border-radius:12px}#bar button.active,#directionDock button.active,button.active,#buildConfirm{background:var(--ui-action);color:var(--ui-bg);border-color:transparent}
+#placementInfo,#directionDock .headingLabel{color:var(--ui-text)}
+#economy{width:min(460px,calc(100vw - 24px))!important;max-width:none!important;max-height:85dvh!important;background:var(--ui-bg)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important;border-radius:22px;padding:16px;box-shadow:0 16px 50px #0007}
+#economy[open]{animation:panel-in .18s ease-out} @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#economyTitle{color:var(--ui-text);font-size:19px;font-weight:700;margin:0 48px 16px 0}
+#economyClose{position:absolute;right:12px;top:10px;min-width:40px;min-height:40px;font-size:21px;background:var(--ui-inset)}
+#economyBody{display:grid;gap:10px}#economyBody input,#economyBody select{appearance:none;background:var(--ui-inset);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:12px;padding:12px;font:inherit;font-size:16px;min-height:44px;max-width:100%}
+#economyBody select{appearance:auto}#economyBody button{background:var(--ui-inset);font-size:12px;padding:8px 12px;white-space:normal}
+#economyBody button.primary,#economyBody button.active{background:var(--ui-action);color:var(--ui-bg)}
+#economyBody button.danger{color:#ffab9d}
+.ui-card{background:var(--ui-card);border:1px solid var(--ui-border);border-radius:16px;padding:12px;display:grid;gap:9px}
+.ui-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.ui-row>span{flex:1;min-width:90px;color:var(--ui-muted);font-size:13px}
+.ui-metric{font-size:32px;font-weight:720;color:var(--ui-accent);font-variant-numeric:tabular-nums;line-height:1.1}
+.ui-caption{font-size:11px;color:var(--ui-muted);text-transform:uppercase;letter-spacing:.06em}
+.ui-tabs{display:flex;gap:5px;flex-wrap:wrap}.ui-tabs button{flex:1}
+.ui-card b{font-size:15px;color:var(--ui-text)}.ui-card p{margin:0;color:var(--ui-muted);line-height:1.45}
+.ui-catalog{display:grid;gap:8px}.ui-price{font-size:13px;color:var(--ui-accent);font-weight:650}
+.ui-card .ui-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.ui-card .ui-title strong{font-size:19px;color:var(--ui-accent)}
+.ui-actions{display:flex;gap:6px;flex-wrap:wrap}.ui-actions button{flex:1}
+@media(prefers-reduced-motion:reduce){button,#economy[open]{transition:none;animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.19 · Região 64 × 64</span></div><button id="wallet" title="Loja e inventário" aria-label="Loja e inventário">💰</button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial">📖</button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.20 · Região 64 × 64</span></div><button id="wallet" title="Loja e inventário" aria-label="Loja e inventário">💰</button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial">📖</button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
@@ -89,7 +118,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <button data-heading="1" title="Construir para baixo">↓</button>
 <button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
-<dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><h3 id="economyTitle">Inventário e loja</h3><div id="economyBody"></div><button id="economyClose">Fechar</button></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
+<dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><h3 id="economyTitle">Inventário e loja</h3><div id="economyBody"></div><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
 <script>
 (function(){
  const show=function(msg){const s=document.querySelector('#status');if(s){s.textContent='Erro: '+msg;s.style.color='#ffad94';}};
@@ -737,10 +766,26 @@ canvas.addEventListener('pointercancel',endInterruptedPointer);
 canvas.addEventListener('lostpointercapture',endInterruptedPointer);
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-120,120)*.003));},{passive:false});
 const dlg=document.querySelector('#economy'),body=document.querySelector('#economyBody');
-function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}
-function line(label,...buttons){const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px;border-bottom:1px solid #41565a';const t=document.createElement('span');t.style.flex='1';t.textContent=label;row.append(t,...buttons);body.append(row);}
-function openShop(){body.replaceChildren();document.querySelector('#economyTitle').textContent='Loja e inventário · $'+core.getCash();line('Saldo atualizado no próximo tick',button('Atualizar',openShop));for(const [k,v] of Object.entries(core.I)){const n=core.inv[k]||0;line(v[0]+' · '+n,button('Vender 1 $'+core.sellPrice(k),()=>{core.sell(k,1);openShop();}),button('Vender tudo',()=>{core.sell(k,n);openShop();}),button('Comprar 1 $'+core.buyPrice(k),()=>{if(!core.buy(k,1))alert('Dinheiro insuficiente');openShop();}));}for(const k of core.TYPES)line(names[k]+' · prontas '+(core.kit[k]||0),button('Comprar $'+core.buyPrice(k),()=>{if(!core.buy(k,1))alert('Dinheiro insuficiente');openShop();}));if(!dlg.open)dlg.showModal();}
-function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status)line(m.status);if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita $'+(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
+function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(label==='Remover')b.className='danger';if(label==='Recolher')b.className='primary';return b;}
+function line(label,...buttons){const row=document.createElement('div');row.className='ui-card ui-row';const t=document.createElement('span');t.textContent=label;row.append(t,...buttons);body.append(row);}
+function element(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;}
+let shopTab='inventory',shopQuery='';
+function openShop(){body.replaceChildren();document.querySelector('#economyTitle').textContent='Loja e inventário';
+ const balance=element('div','ui-card');balance.append(element('span','ui-caption','Saldo'),element('strong','ui-metric','$'+core.getCash()),element('span','ui-caption','Atualização a cada ciclo'));body.append(balance);
+ const tabs=element('div','ui-tabs');for(const [id,label] of [['inventory','Inventário'],['buy','Comprar'],['machines','Máquinas']]){const b=button(label,()=>{shopTab=id;shopQuery='';openShop();});b.classList.toggle('active',shopTab===id);tabs.append(b);}body.append(tabs);
+ const search=element('input');search.type='search';search.placeholder='Buscar';search.value=shopQuery;search.setAttribute('aria-label','Buscar item');body.append(search);
+ const list=element('div','ui-catalog');body.append(list);
+ function render(){list.replaceChildren();const q=shopQuery.toLocaleLowerCase('pt-BR');const keys=shopTab==='machines'?core.TYPES:Object.keys(core.I);
+ for(const k of keys){const machine=shopTab==='machines',name=machine?(names[k]||k):core.I[k][0],n=machine?(core.kit[k]||0):(core.inv[k]||0);
+ if(!name.toLocaleLowerCase('pt-BR').includes(q)||(shopTab==='inventory'&&!n))continue;
+ const card=element('div','ui-card'),head=element('div','ui-title');head.append(element('b','',name),element('strong','',String(n)));card.append(head);
+ const actions=element('div','ui-actions');
+ if(shopTab==='inventory'){const one=button('Vender 1 · $'+core.sellPrice(k),()=>{core.sell(k,1);openShop();});const all=button('Vender tudo',()=>{core.sell(k,n);openShop();});actions.append(one,all);}
+ else{const buy=button('Comprar · $'+core.buyPrice(k),()=>{if(!core.buy(k,1)){const msg=element('p','','Saldo insuficiente');card.append(msg);return;}openShop();});buy.className='primary';actions.append(buy);}
+ card.append(actions);list.append(card);}
+ if(!list.children.length)list.append(element('p','ui-caption',shopTab==='inventory'?'Inventário vazio':'Nenhum resultado'));}
+ search.oninput=()=>{shopQuery=search.value;render();};render();if(!dlg.open)dlg.showModal();}
+function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status){const card=element('div','ui-card');card.append(element('span','ui-caption','Estado'),element('strong','ui-price',m.status));body.append(card);}if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita $'+(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
 document.querySelector('#economyClose').onclick=()=>dlg.close();
 let trainingStep=0, trainingPan=false, trainingZoom=false;
 const trainingMachines=()=>core.grid.filter(m=>m&&m.type!=='part');
@@ -784,22 +829,21 @@ trainingLocate.onclick=()=>{
 };
 function openIndustrialGuide(){
  body.replaceChildren();document.querySelector('#economyTitle').textContent='Guia industrial';
- const search=document.createElement('input');search.placeholder='Buscar produto ou máquina';search.style.cssText='width:100%;padding:8px;margin:6px 0';body.append(search);
- const results=document.createElement('div');body.append(results);
+ const search=document.createElement('input');search.type='search';search.placeholder='Buscar produto ou máquina';search.setAttribute('aria-label','Buscar no guia');body.append(search);
+ const results=document.createElement('div');results.className='ui-catalog';body.append(results);
  const label=k=>core.I[k]?.[0]||core.N[k]||k;
- const format=o=>Object.entries(o||{}).map(([k,n])=>n+' × '+label(k)).join(' + ');
+ const format=o=>Object.entries(o||{}).map(([k,n])=>n+' × '+label(k)).join(' + ');const typesLabel=key=>Object.keys(core.recipes).filter(t=>core.recipes[t].includes(key)).map(label).join(' / ')||'Fabricação';
  function render(){
   results.replaceChildren();const q=search.value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   for(const k of new Set([...Object.keys(core.I),...core.TYPES])){
    if(!label(k).toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))continue;
-   const card=document.createElement('div');card.style.cssText='border-bottom:1px solid #526771;padding:8px 0';
+   const card=document.createElement('div');card.className='ui-card';
    const title=document.createElement('b');title.textContent=label(k);card.append(title);
    const seen=new Set();
    function chain(key){
     if(seen.has(key)||!core.R[key])return;seen.add(key);
     const [inputs,out]=core.R[key];Object.keys(inputs).forEach(chain);
-    const p=document.createElement('p'),types=Object.keys(core.recipes).filter(t=>core.recipes[t].includes(key));
-    p.textContent=format(inputs)+' → '+(types.map(label).join(' / ')||'Fabricação')+' → '+out+' × '+label(key);card.append(p);
+    const p=element('div','ui-card');p.append(element('span','ui-caption',typesLabel(key)),element('p','',format(inputs)+' → '+out+' × '+label(key)));card.append(p);
    }
    if(core.R[k])chain(k);else if(core.C[k]){const p=document.createElement('p');p.textContent='Construção: '+format(core.C[k]);card.append(p);}else{const p=document.createElement('p');p.textContent='Recurso ou material sem receita cadastrada.';card.append(p);}
    for(const ingredient of Object.keys(core.R[k]?.[0]||core.C[k]||{}))card.append(button(label(ingredient),()=>{search.value=label(ingredient);render();}));
