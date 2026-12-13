@@ -1011,5 +1011,27 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  }
  if(options.state!==undefined)restoreState(options.state);
 
-return {exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+
+ // Same topology rule as FABRIK: only one connected lateral input makes a curve.
+ function beltCurveSide(i,m=grid[i]){
+  if(m?.type!=='belt')return 0;
+  const inputs=[];
+  for(let d=0;d<4;d++){
+   if(d===m.dir)continue;
+   const j=near(i,d);if(j<0)continue;
+   const a=anchor(j),n=grid[a];
+   if(!n||n.dir!==(d+2)%4)continue;
+   let outputs=[];
+   if(n.type==='split')outputs=[near(a,n.dir),near(side(a,n.dir,n.flip),n.dir)];
+   else if(extract(n))outputs=activeMinePorts(a,n);
+   else if(n.type==='warehouse'&&n.export)outputs=minePorts(a,n.dir);
+   else if(n.type==='belt'||n.type==='merge'||(n.type==='storage'&&n.export)||recipes[n.type]?.length)outputs=[near(a,n.dir)];
+   if(outputs.includes(i))inputs.push(d);
+  }
+  if(inputs.length!==1)return 0;
+  const r=(inputs[0]-m.dir+4)%4;
+  return r===1?1:r===3?-1:0;
+ }
+
+return {beltCurveSide,exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
