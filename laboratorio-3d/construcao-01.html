@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.6 · Construção</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
+canvas{display:block;touch-action:none}
+#top{position:absolute;z-index:5;top:7px;left:7px;right:7px;max-width:560px;padding:9px;background:#101d26e9;border:1px solid #526771;border-radius:11px;box-shadow:0 4px 20px #0006}
+#header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h3{font-size:14px;margin:0;color:#eac582}#version{font-size:11px;color:#c6d5d9}
+#status{margin:6px 0;color:#d5e0e4;min-height:17px;line-height:1.35}
+#stats{font-size:11px;color:#a9bec6;white-space:normal}
+.controls{display:flex;gap:5px;overflow-x:auto;white-space:nowrap;margin-top:7px;scrollbar-width:none}
+.controls::-webkit-scrollbar{display:none}
+button{font:inherit;flex:none;padding:7px 10px;background:#2d4552;border:1px solid #5a7481;border-radius:7px;color:#eff5f6;min-height:34px;cursor:pointer}
+button.active{background:#ae7735;border-color:#e7b974;color:#fff}
+#bar{position:absolute;z-index:5;left:7px;right:7px;bottom:7px;display:flex;gap:5px;padding:7px;background:#101d26e9;border:1px solid #526771;border-radius:11px;overflow-x:auto;scrollbar-width:none}
+#bar button{padding:9px 12px;min-height:43px}
+#bar::-webkit-scrollbar{display:none}
+#hint{position:absolute;z-index:2;bottom:72px;left:8px;right:8px;text-align:center;color:white;text-shadow:0 1px 4px #001;pointer-events:none;font-size:11px}
+#close{min-height:26px;padding:2px 7px}
+#top.minimized #info{display:none}
+@media(max-height:500px){#top{max-width:535px}#status{margin:4px 0}#hint{bottom:65px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
+<body>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Construção livre</h3><span id="version">LAB 0.1.6 · Mapa 128 × 128</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="info"><div id="status">Selecione uma máquina e toque no terreno para construir.</div><div id="stats">Preparando cenário...</div>
+<div class="controls">
+<button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
+<button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
+<button id="dir">Direção →</button><button id="flip">Espelhar: não</button>
+<button id="example">Montar exemplo</button><button id="clear">Limpar mapa</button>
+</div></div></div>
+<div id="bar">
+<button data-tool="inspect">Inspecionar</button>
+<button data-tool="mine">⛏ Mineradora</button>
+<button data-tool="belt" class="active">Esteira</button>
+<button data-tool="furnace">Fornalha</button>
+<button data-tool="assembler">Montadora</button>
+<button data-tool="storage">Depósito</button>
+<button data-tool="split">Divisor</button>
+<button data-tool="rotate">↻ Girar</button>
+<button data-tool="mirror">⇄ Espelhar</button>
+<button data-tool="remove">Remover</button>
+</div>
+<div id="hint">Toque no chão para construir · Arraste para girar a câmera · Pinça para zoom</div>
+<script>
+(function(){
+ const show=function(msg){const s=document.querySelector('#status');if(s){s.textContent='Erro: '+msg;s.style.color='#ffad94';}};
+ window.addEventListener('error',function(e){show(e.message||'Falha ao iniciar WebGL');},true);
+ window.addEventListener('unhandledrejection',function(e){show(String(e.reason&&e.reason.message||e.reason));});
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {makeParts} from './machines.js';
+import {createFabrik3DCore} from './fabrik-core-01.js?v=b5e0c3a';
+
+let core=createFabrik3DCore({empty:true});
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x859ca4);
+const camera=new THREE.PerspectiveCamera(47,innerWidth/innerHeight,.1,1800);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);
+orbit.enableDamping=true;orbit.minDistance=2.3;orbit.maxDistance=850;orbit.maxPolarAngle=1.5;
+scene.add(new THREE.HemisphereLight(0xe8f3ff,0x4a514c,2.4));
+const sun=new THREE.DirectionalLight(0xffefcb,2.7);sun.position.set(12,28,15);scene.add(sun);
+const material=(color,metalness=.3,roughness=.72)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+const frame=material(0x465963,.7,.52),steel=material(0x9daeb5,.78,.38),yellow=material(0xe0a12f,.35,.55);
+const dark=material(0x26323a,.45,.8),coal=material(0x25282b,.12,.89),ironOre=material(0x87a6b9,.32,.62);
+const plateMaterial=material(0xc3d2d7,.74,.38),gearMaterial=material(0xc2c9cf,.77,.38);
+const sharedBox=new THREE.BoxGeometry(1,1,1),machineGroup=new THREE.Group(),cargoGroup=new THREE.Group();
+scene.add(machineGroup,cargoGroup);
+function box(w,h,d,x,y,z,mat,parent){
+ const m=new THREE.Mesh(sharedBox,mat);m.position.set(x,y,z);m.scale.set(w,h,d);(parent||machineGroup).add(m);return m;
+}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(128,128),material(0x677d70,.05,1));
+floor.rotation.x=-Math.PI/2;floor.position.set(63.5,-.21,63.5);scene.add(floor);
+const regionColors=[0x63786e,0x6f8275,0x708376,0x697d70];
+for(let rz=0;rz<4;rz++)for(let rx=0;rx<4;rx++){
+ const r=new THREE.Mesh(new THREE.PlaneGeometry(31.96,31.96),material(
+ rx===1&&rz===1?0x718a78:regionColors[(rx+rz*3)%4],.05,1));
+ r.rotation.x=-Math.PI/2;r.position.set(rx*32+15.5,-.195,rz*32+15.5);scene.add(r);
+}
+const grid=new THREE.GridHelper(128,128,0x91aaa2,0x536d64);
+grid.position.set(63.5,-.17,63.5);grid.material.transparent=true;grid.material.opacity=.34;scene.add(grid);
+const edgeMat=new THREE.LineBasicMaterial({color:0xd8bd80,transparent:true,opacity:.6});
+for(const p of [31.5,63.5,95.5]){
+ const a=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p,-.14,-.5),new THREE.Vector3(p,-.14,127.5)]);
+ const b=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-.5,-.14,p),new THREE.Vector3(127.5,-.14,p)]);
+ scene.add(new THREE.Line(a,edgeMat),new THREE.Line(b,edgeMat));
+}
+function makeLabel(str){
+ const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
+ g.fillStyle='#14252c';g.fillRect(0,0,256,64);g.font='bold 30px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f0d596';g.fillText(str,128,34);
+ const t=new THREE.CanvasTexture(c);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;return m;
+}
+const oreGeo=new THREE.DodecahedronGeometry(.26,0);
+function markDeposit(d){
+ const m=d.k==='coal'?coal:ironOre;const inst=new THREE.InstancedMesh(oreGeo,m,d.w*d.h);
+ const dummy=new THREE.Object3D();let count=0;
+ for(let dz=0;dz<d.h;dz++)for(let dx=0;dx<d.w;dx++){
+  dummy.position.set(d.x+dx,.10,d.z+dz);dummy.rotation.y=(dx*1.5+dz*.9)%6.28;dummy.scale.setScalar(.7+((dx+dz)%4)*.11);dummy.updateMatrix();inst.setMatrixAt(count++,dummy.matrix);
+ }
+ scene.add(inst);const label=makeLabel(d.k==='coal'?'CARVÃO':'MIN. FERRO');
+ label.position.set(d.x+2.5,.42,d.z-.9);scene.add(label);
+}
+core.deposits.forEach(markDeposit);
+const beltCanvas=document.createElement('canvas');beltCanvas.width=beltCanvas.height=64;
+const bc=beltCanvas.getContext('2d');bc.fillStyle='#242b2f';bc.fillRect(0,0,64,64);
+for(let y=0;y<64;y+=16){bc.fillStyle='#526069';bc.fillRect(0,y,64,5);bc.fillStyle='#152024';bc.fillRect(0,y+8,64,2);}
+const beltTexture=new THREE.CanvasTexture(beltCanvas);
+beltTexture.wrapS=beltTexture.wrapT=THREE.RepeatWrapping;
+const beltMat=new THREE.MeshStandardMaterial({map:beltTexture,roughness:.9});
+function conveyor(x,z,dir,parent=machineGroup){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][dir]||0;parent.add(g);
+ box(.95,.16,.95,0,.24,0,frame,g);
+ box(.80,.055,.95,0,.355,0,beltMat,g);
+ for(const side of [-.44,.44])box(.08,.17,.96,side,.43,0,yellow,g);
+ return g;
+}
+const minerParts=makeParts(),vertexMaterial=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.5,side:THREE.DoubleSide});
+function makeMiner(m,x,z){
+ const group=new THREE.Group();group.position.set(x+.5,0,z+.5);group.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;
+ machineGroup.add(group);
+ let drill=null;
+ for(const key of ['body','head','drill','pistons']){
+  const part=new THREE.Mesh(minerParts[key],vertexMaterial);group.add(part);if(key==='drill')drill=part;
+ }
+ return {type:'mine',root:group,drill,machine:m};
+}
+function makeFurnacePrefab(){
+const M=(color,metalness=.2,roughness=.75,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
+const steel=M(0x697982,.75,.35),dark=M(0x273139,.55,.6),iron=M(0x3d4b51,.7,.45),orange=M(0xe9a32d,.4,.5),rust=M(0x96543a,.4,.8),glass=M(0x261d19,.2,.25,0xff5816,1.6),fire=M(0xff7a16,.1,.3,0xff4500,2.2),ground=M(0x66746c);
+const machine=new THREE.Group();const moving=[];
+function mesh(geo,mat,x,y,z,group=machine){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
+function box(w,h,d,x,y,z,mat=steel,group=machine){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,group)}
+function cylinder(r1,r2,h,x,y,z,mat=steel,n=20){return mesh(new THREE.CylinderGeometry(r1,r2,h,n),mat,x,y,z)}
+function pipe(r,len,x,y,z,rot=0,mat=steel){let p=mesh(new THREE.CylinderGeometry(r,r,len,12),mat,x,y,z);p.rotation.z=rot;return p}
+box(4.5,.25,4.1,0,.02,0,dark);for(const x of [-1.95,1.95])for(const z of [-1.7,1.7])box(.3,.35,.3,x,.25,z,steel);
+const shell=new THREE.Group();machine.add(shell);
+function shellBox(w,h,d,x,y,z,mat){return box(w,h,d,x,y,z,mat,shell)}
+shellBox(3.35,2.65,2.85,0,1.73,0,iron);
+for(const y of [.56,1.4,2.5,3.03])shellBox(3.55,.16,3.05,0,y,0,steel);
+for(const x of [-1.56,1.56])for(const z of [-1.30,1.30])box(.18,2.7,.18,x,1.72,z,orange);
+shellBox(2.18,1.1,.13,0,1.38,1.49,dark);
+shellBox(1.75,.77,.15,0,1.38,1.59,glass);
+for(const x of [-.94,.94])box(.12,1.1,.17,x,1.38,1.61,steel);
+for(const y of [.91,1.85])box(2.1,.1,.17,0,y,1.62,steel);
+box(2.8,.14,.65,0,.54,1.67,steel);
+for(const x of [-1.1,1.1])box(.13,.9,.14,x,1.24,1.68,orange);
+for(const x of [-1.35,1.35]){const p=pipe(.11,2.5,x,2.1,-1.42,0,steel);p.rotation.z=0;}
+const chimney=pipe(.42,2.15,1.02,4.04,-.72,0,dark);pipe(.53,.16,1.02,5.12,-.72,0,steel);
+for(const y of [3.35,4.35])pipe(.46,.12,1.02,y,-.72,0,orange);
+const fan=cylinder(.53,.53,.2,-1.67,2.25,-.15,dark,16);fan.rotation.z=Math.PI/2;
+for(let i=0;i<8;i++){let a=i*Math.PI/4;const vane=box(.11,.46,.12,-1.82,2.25+Math.sin(a)*.27,-.15+Math.cos(a)*.27,steel);vane.rotation.x=a}moving.push(fan);
+const gauge=cylinder(.25,.25,.08,-.95,2.48,1.52,steel,24);gauge.rotation.x=Math.PI/2;
+const dial=cylinder(.18,.18,.09,-.95,2.48,1.6,M(0xe5ddc8),24);dial.rotation.x=Math.PI/2;
+const needle=box(.03,.24,.03,-.95,2.48,1.68,rust);moving.push(needle);
+for(const x of [-1.25,1.25]){box(.22,.35,.13,x,2.28,1.53,dark);box(.13,.13,.04,x,2.32,1.62,M(0x53b75a,.1,.3,0x1ac44a,1.3))}
+const rail=box(2.7,.1,.38,0,.38,2.15,dark);
+for(let i=-3;i<=3;i++){let r=pipe(.075,.38,i*.38,.47,2.15,Math.PI/2,steel);r.rotation.z=Math.PI/2;}
+const molten=box(.95,.16,.7,0,.68,2.13,fire);moving.push(molten);
+const grate=box(1.7,.13,.35,0,.48,2.56,iron);
+for(let i=-2;i<=2;i++)box(.13,.14,.46,i*.32,.52,2.58,steel);
+const vent=box(.92,.16,.35,-1.15,3.15,.45,dark);for(let i=0;i<4;i++)box(.11,.18,.37,-1.46+i*.2,3.17,.45,steel);
+
+
+ return {group:machine,glass,molten};
+}
+const furnacePrefab=makeFurnacePrefab();
+function makeFurnace(m,x,z){
+ const group=furnacePrefab.group.clone(true);group.scale.setScalar(.275);group.position.set(x,0,z);
+ group.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;
+ machineGroup.add(group);
+ // Emissive materials on cloned meshes are shared; visual state reads production status per frame.
+ return {type:'furnace',root:group,machine:m};
+}
+function makeAssembler(m,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;machineGroup.add(g);
+ box(.91,.18,.88,0,.25,0,frame,g);
+ for(const side of [-.37,.37]){
+  box(.12,.72,.14,side,.65,.04,steel,g);box(.1,.10,.67,side,.91,.04,yellow,g);
+ }
+ box(.78,.17,.70,0,1.05,.04,dark,g);
+ box(.75,.07,.67,0,.42,0,steel,g);
+ box(.36,.3,.3,0,.72,0,frame,g);
+ const head=box(.52,.14,.46,0,.61,0,yellow,g);
+ const crank=new THREE.Group();crank.position.set(.44,.85,.1);g.add(crank);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.16,.042,6,14),steel);
+ ring.rotation.y=Math.PI/2;crank.add(ring);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;const t=box(.05,.08,.055,0,Math.sin(a)*.2,Math.cos(a)*.2,steel,crank);t.rotation.x=a;}
+ box(.18,.20,.12,-.38,.70,.2,dark,g);
+ box(.07,.06,.05,-.38,.76,.28,material(0x64ce74,.1,.4),g);
+ return {type:'assembler',root:g,machine:m,head,crank};
+}
+function makeStorage(m,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);machineGroup.add(g);
+ box(.96,.17,.96,0,.17,0,frame,g);box(.87,.54,.84,0,.54,0,steel,g);
+ box(.72,.14,.11,0,.57,.46,dark,g);box(.91,.08,.91,0,.86,0,yellow,g);
+ return {type:'storage',root:g,machine:m};
+}
+function makeSplit(m,x,z){
+ const g=new THREE.Group();machineGroup.add(g);
+ const side=(m.dir+(m.flip?1:3))%4;
+ const sx=side===0?1:side===2?-1:0,sz=side===1?1:side===3?-1:0;
+ conveyor(x,z,m.dir,g);conveyor(x+sx,z+sz,m.dir,g);
+ box(Math.abs(sx)+.32,.09,Math.abs(sz)+.32,x+sx*.5,.67,z+sz*.5,yellow,g);
+ return {type:'split',root:g,machine:m};
+}
+const animated=[],beltIndices=[];
+function rebuild(){
+ machineGroup.clear();animated.length=0;beltIndices.length=0;
+ for(let i=0;i<core.grid.length;i++){
+  const m=core.grid[i];if(!m||m.type==='part')continue;
+  const p=core.coords(i);
+  if(m.type==='belt'){conveyor(p.x,p.z,m.dir);beltIndices.push(i);}
+  else if(m.type==='mine')animated.push(makeMiner(m,p.x,p.z));
+  else if(m.type==='furnace')animated.push(makeFurnace(m,p.x,p.z));
+  else if(m.type==='assembler')animated.push(makeAssembler(m,p.x,p.z));
+  else if(m.type==='storage')makeStorage(m,p.x,p.z);
+  else if(m.type==='split')animated.push(makeSplit(m,p.x,p.z));
+  else box(.88,.69,.88,p.x,.45,p.z,steel,machineGroup);
+ }
+}
+// Materials from actual tick state, not a fake item generator.
+const mineralGeo=new THREE.DodecahedronGeometry(.17,0);
+const plateGeo=new THREE.BoxGeometry(.33,.13,.27);
+const gearGeo=new THREE.TorusGeometry(.17,.06,5,12);
+const itemPool=[];
+for(let i=0;i<150;i++){const obj=new THREE.Mesh(mineralGeo,coal);obj.visible=false;cargoGroup.add(obj);itemPool.push(obj);}
+let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now(),fps=0,selected='belt',orientation=0,flipped=false;
+const icons=['→','↓','←','↑'];
+const status=document.querySelector('#status');
+function notice(message,error=false){status.textContent=message;status.style.color=error?'#ffb39d':'#d5e0e4';}
+function focusFactory(){
+ const t=new THREE.Vector3(45,.4,43);
+ orbit.target.copy(t);
+ camera.position.set(t.x+17,t.y+19,t.z+24);orbit.update();
+}
+function focusMap(){
+ const t=new THREE.Vector3(63.5,0,63.5),aspect=innerWidth/Math.max(1,innerHeight);
+ orbit.target.copy(t);
+ const dist=Math.max(220,190/Math.max(.37,aspect));
+ camera.position.set(t.x+dist*.42,dist*.72,t.z+dist*.57);orbit.update();
+}
+function zoom(mult){const t=orbit.target,cameraOffset=camera.position.clone().sub(t);cameraOffset.multiplyScalar(mult);
+ const d=cameraOffset.length();if(d<orbit.minDistance||d>orbit.maxDistance)return;
+ camera.position.copy(t).add(cameraOffset);orbit.update();}
+document.querySelector('#viewFactory').onclick=focusFactory;
+document.querySelector('#viewMap').onclick=focusMap;
+document.querySelector('#zoomIn').onclick=()=>zoom(.66);
+document.querySelector('#zoomOut').onclick=()=>zoom(1.5);
+document.querySelector('#dir').onclick=e=>{orientation=(orientation+1)%4;e.target.textContent='Direção '+icons[orientation];notice('Próxima estrutura: '+icons[orientation]);};
+document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
+document.querySelector('#example').onclick=()=>{core=createFabrik3DCore();rebuild();focusFactory();notice('Cadeia de produção de exemplo instalada. Você pode alterar as estruturas.');};
+document.querySelector('#clear').onclick=()=>{
+ if(!confirm('Limpar as estruturas deste teste 3D?'))return;
+ core=createFabrik3DCore({empty:true});rebuild();focusFactory();notice('Mapa vazio. Comece construindo sobre uma jazida.');
+};
+document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'+':'−';};
+document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>{
+ selected=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));
+ notice(selected==='mine'?'Coloque a mineradora sobre carvão ou minério.':selected==='inspect'?'Toque em uma estrutura para ver seu estado.':selected==='remove'?'Toque na estrutura para remover.':selected==='rotate'?'Toque na estrutura para girar.':selected==='mirror'?'Toque na montadora ou divisor para espelhar.':'Toque em uma célula livre para construir.');
+});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function pointOnMap(clientX,clientY){
+ pointer.set(clientX/innerWidth*2-1,-(clientY/innerHeight*2-1));
+ raycaster.setFromCamera(pointer,camera);
+ const hit=new THREE.Vector3();
+ if(!raycaster.ray.intersectPlane(floorPlane,hit))return null;
+ const x=Math.floor(hit.x+.5),z=Math.floor(hit.z+.5);
+ return x>=0&&z>=0&&x<128&&z<128?{x,z}:null;
+}
+const previewMaterial=new THREE.MeshBasicMaterial({color:0x88e7ba,transparent:true,opacity:.30,depthWrite:false});
+const preview=new THREE.Mesh(sharedBox,previewMaterial);scene.add(preview);preview.visible=false;
+function showPreview(p){
+ if(!p||['inspect','remove','rotate','mirror'].includes(selected)){preview.visible=false;return;}
+ const side=selected==='mine'?2:1;
+ preview.scale.set(side,.09,side);preview.position.set(p.x+(side-1)*.5,.13,p.z+(side-1)*.5);
+ const ok=core.plan(selected,p.x,p.z,orientation,flipped).ok;
+ previewMaterial.color.setHex(ok?0x65e0a6:0xfa6e67);
+ preview.visible=true;
+}
+function interact(p){
+ if(!p)return;
+ let result;
+ if(selected==='remove')result=core.removeAt(p.x,p.z);
+ else if(selected==='rotate')result=core.rotateAt(p.x,p.z);
+ else if(selected==='mirror')result=core.flipAt(p.x,p.z);
+ else if(selected==='inspect'){
+  const m=core.inspectAt(p.x,p.z);
+  if(!m){notice('Célula vazia: '+p.x+', '+p.z);return;}
+  const info=m.type==='mine'?' · '+core.deposits[m.depositId]?.k:
+    m.type==='belt'?' · '+(m.item||'vazia'):
+    m.buf?' · Entrada: '+JSON.stringify(m.buf)+' · Saída: '+JSON.stringify(m.out):m.stock?' · Estoque: '+JSON.stringify(m.stock):'';
+  notice(m.type+' ('+m.position.x+','+m.position.z+') · '+(m.status||'')+info);return;
+ }
+ else result=core.build(selected,p.x,p.z,orientation,flipped);
+ if(result.ok){rebuild();notice((selected==='remove'?'Removida':selected==='rotate'?'Girada':selected==='mirror'?'Espelhada':'Construída')+' · '+p.x+', '+p.z);}
+ else notice(result.reason||'Não foi possível',true);
+ showPreview(p);
+}
+let pointerDown=null;
+renderer.domElement.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};});
+renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!pointerDown)showPreview(pointOnMap(e.clientX,e.clientY));});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!pointerDown||e.pointerId!==pointerDown.id)return;
+ const d=Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y);
+ pointerDown=null;if(d<11)interact(pointOnMap(e.clientX,e.clientY));
+});
+renderer.domElement.addEventListener('pointercancel',()=>pointerDown=null);
+const timer=new THREE.Clock();focusFactory();rebuild();notice('Mapa vazio: construa perto das jazidas marcadas.');
+function loop(){
+ requestAnimationFrame(loop);
+ const dt=Math.min(timer.getDelta(),.05);
+ if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;core.tick();moves=core.getMoves();}}
+ const blend=Math.min(1,elapsed/.4);
+ for(const a of animated){
+  if(a.type==='mine'){if(a.machine.status==='Operando')a.drill.rotation.y+=dt*3.6;}
+  if(a.type==='assembler'&&a.machine.status==='Operando'){a.crank.rotation.x+=dt*4;a.head.position.y=.61+Math.sin(phase*8)*.05;}
+ }
+ if(playing)beltTexture.offset.y=(phase*1.0)%1;
+ let n=0;
+ const close=camera.position.distanceTo(orbit.target)<145;
+ if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=itemPool.length)continue;
+  const o=itemPool[n++],dest=core.coords(i),move=moves.get(i);
+  let x=dest.x,z=dest.z;
+  if(move&&move.item===m.item&&Number.isInteger(move.from)&&move.from>=0){
+    const from=core.coords(move.from);
+    if(Math.abs(from.x-dest.x)<=2&&Math.abs(from.z-dest.z)<=2){
+     x=from.x+(dest.x-from.x)*blend;z=from.z+(dest.z-from.z)*blend;
+    }
+  }
+  o.position.set(x,.70,z);o.material=m.item==='coal'?coal:m.item==='iron'?ironOre:m.item==='plate'?plateMaterial:gearMaterial;
+  o.geometry=m.item==='plate'?plateGeo:m.item==='gear'?gearGeo:mineralGeo;o.visible=true;
+ }
+ for(let i=n;i<itemPool.length;i++)itemPool[i].visible=false;
+ grid.visible=camera.position.distanceTo(orbit.target)<140;
+ orbit.update();renderer.render(scene,camera);
+ frames++;const now=performance.now();
+ if(now-last>1100){
+  fps=Math.round(frames*1000/(now-last));const st=core.snapshots();
+  document.querySelector('#stats').textContent='FPS '+fps+' · Estruturas '+st.structures+
+  ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+
+  ' · Engrenagens '+st.gearsProduced+' · Depósito '+st.stored+'/100';
+  last=now;frames=0;
+ }
+}
+loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script></body></html>
