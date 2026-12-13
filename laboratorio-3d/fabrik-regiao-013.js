@@ -579,6 +579,7 @@ const shopMarkup = (k) =>
 
 const TYPES=['mine','forest','belt','split','merge','furnace','assembler','storage','saw','crusher','blast','steelworks','rolling','drawing','forming','warehouse'];
 export function createFabrik3DCore(options={}){
+const sandbox=options.sandbox===true;
 const W=options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
 const inv=Object.fromEntries(Object.keys(I).map(k=>[k,0])),kit=Object.fromEntries(TYPES.map(k=>[k,0])),produced={},selfUse={},coalUseNotice=new Map();
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
@@ -640,11 +641,11 @@ function accept(i,k,travel,fromArm=false){
 function take(o){for(const [k,n] of Object.entries(o||{})){inv[k]=(inv[k]||0)+n;o[k]=0;}}
 function collect(x,z){const i=idx(x,z),m=grid[anchor(i)],d=deposits[land[i]];if(m?.item){const k=m.item;inv[k]++;m.item=null;return {ok:true,reason:'+1 '+I[k][0]};}if(m&&(sum(m.out)||sum(m.stock))){take(m.out);take(m.stock);return {ok:true,reason:'Produtos recolhidos'};}if(!m&&d?.n){d.n--;inv[d.k]++;return {ok:true,reason:'+1 '+I[d.k][0]};}return {ok:false,reason:'Nada para coletar'};}
 function setRecipe(x,z,k){const m=grid[anchor(idx(x,z))];if(!m||!recipes[m.type]?.includes(k))return false;if(m.recipe!==k){take(m.buf);take(m.out);m.recipe=k;m.t=0;}return true;}
-function feed(x,z,k,n){const m=grid[anchor(idx(x,z))];if(!m?.buf||!Number.isInteger(n)||n<=0||!((powered(m)&&fuel[k])||R[m.recipe]?.[0][k]))return false;n=Math.min(n,inv[k]||0,20-(m.buf[k]||0));if(n<=0)return false;inv[k]-=n;m.buf[k]=(m.buf[k]||0)+n;return true;}
+function feed(x,z,k,n){const m=grid[anchor(idx(x,z))];if(!m?.buf||!Number.isInteger(n)||n<=0||!((powered(m)&&fuel[k])||R[m.recipe]?.[0][k]))return false;n=Math.min(n,sandbox?n:(inv[k]||0),20-(m.buf[k]||0));if(n<=0)return false;if(!sandbox)inv[k]-=n;m.buf[k]=(m.buf[k]||0)+n;return true;}
 function sell(k,n){if(!I[k]||!Number.isInteger(n)||n<1||inv[k]<n)return false;inv[k]-=n;market.enqueue(k,n);return true;}
-function buy(k,n){if(!Number.isInteger(n)||n<1||(!I[k]&&!TYPES.includes(k)))return false;const total=market.purchase(k,n,costOf(k));if(cash<total)return false;cash-=total;market.recordPurchase(k,n);if(I[k])inv[k]+=n;else kit[k]+=n;return true;}
-function canBuild(k,n=1){return Object.entries(C[k]||{}).every(([a,b])=>(inv[a]||0)>=b*Math.max(0,n-(kit[k]||0)));}
-function pay(k){if(kit[k]>0)kit[k]--;else for(const [a,b] of Object.entries(C[k]))inv[a]-=b;}
+function buy(k,n){if(!Number.isInteger(n)||n<1||(!I[k]&&!TYPES.includes(k)))return false;const total=sandbox?0:market.purchase(k,n,costOf(k));if(cash<total)return false;cash-=total;if(!sandbox)market.recordPurchase(k,n);if(I[k])inv[k]+=n;else kit[k]+=n;return true;}
+function canBuild(k,n=1){return sandbox||Object.entries(C[k]||{}).every(([a,b])=>(inv[a]||0)>=b*Math.max(0,n-(kit[k]||0)));}
+function pay(k){if(sandbox)return;if(kit[k]>0)kit[k]--;else for(const [a,b] of Object.entries(C[k]))inv[a]-=b;}
 function productionTick(active) {
   active.forEach((i) => {
     const m = grid[i];
@@ -1034,5 +1035,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {beltCurveSide,exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {sandbox,beltCurveSide,exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
