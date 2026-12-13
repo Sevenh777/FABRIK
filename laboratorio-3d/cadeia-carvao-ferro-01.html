@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FABRIK 3D · LAB 0.1.3</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#17242b;color:#e8f1f2;font:13px system-ui}canvas{display:block;touch-action:none}#ui{position:absolute;top:9px;left:9px;right:9px;max-width:430px;background:#10202bea;border:1px solid #6a7b83;border-radius:12px;padding:11px}h3{margin:0 0 5px}p{margin:5px 0;color:#cfdbdf}button{margin:3px 2px;padding:9px;border-radius:7px;border:1px solid #718a97;background:#2d4e62;color:white}button.active{background:#a5732f}#stats{margin-top:7px;line-height:1.55;font-size:12px;color:#d2e0e2}#tip{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body><div id="ui"><h3>FABRIK 3D · Motor original</h3><p style="color:#ffe0a1;font-weight:700;margin:5px 0 8px">Versão LAB 0.1.3 · 13/12/2026 · Carvão corrigido</p><p>Produção e transporte do FABRIK 2D, com visual 3D.</p><button id="run" class="active">Em produção</button><button id="coal" class="active">Cortar carvão</button><button id="empty">Esvaziar depósito</button><button id="reset">Reiniciar câmera</button><div id="stats">Carregando...</div></div><div id="tip">Arraste para girar · Pinça para zoom</div><script>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FABRIK 3D · LAB 0.1.4</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#17242b;color:#e8f1f2;font:13px system-ui}canvas{display:block;touch-action:none}#ui{position:absolute;top:9px;left:9px;right:9px;max-width:430px;background:#10202bea;border:1px solid #6a7b83;border-radius:12px;padding:11px}h3{margin:0 0 5px}p{margin:5px 0;color:#cfdbdf}button{margin:3px 2px;padding:9px;border-radius:7px;border:1px solid #718a97;background:#2d4e62;color:white}button.active{background:#a5732f}#stats{margin-top:7px;line-height:1.55;font-size:12px;color:#d2e0e2}#tip{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body><div id="ui"><h3>FABRIK 3D · Motor original</h3><p style="color:#ffe0a1;font-weight:700;margin:5px 0 8px">Versão LAB 0.1.4 · Engrenagens</p><p>Carvão → minério → ferro → engrenagens.</p><button id="run" class="active">Em produção</button><button id="coal" class="active">Cortar carvão</button><button id="empty">Esvaziar depósito</button><button id="reset">Reiniciar câmera</button><div id="stats">Carregando...</div></div><div id="tip">Arraste para girar · Pinça para zoom</div><script>
 (function(){
  const show=function(message){
   const el=document.getElementById('stats');
@@ -11,8 +11,8 @@
  setTimeout(function(){const el=document.getElementById('stats');if(el&&el.textContent==='Carregando...')show('A inicialização não terminou. Verifique o carregamento do Three.js.');},9000);
 })();
 </script><script type="module">
-import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {makeParts} from './machines.js';import {createFabrik3DCore} from './fabrik-core-01.js?v=10431b4';const core=createFabrik3DCore();
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8299a4);const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);camera.position.set(15,19,22);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);document.querySelector('#stats').textContent='WebGL iniciado · Montando fábrica...';const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.target.set(2,.7,0);orbit.minDistance=6;orbit.maxDistance=40;orbit.maxPolarAngle=1.5;scene.add(new THREE.HemisphereLight(0xe6f1ff,0x554b3d,2.2));const sun=new THREE.DirectionalLight(0xffefd5,3);sun.position.set(8,14,10);scene.add(sun);
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {makeParts} from './machines.js';import {createFabrik3DCore} from './fabrik-core-01.js?v=7663e527';const core=createFabrik3DCore();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8299a4);const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);camera.position.set(22,18,24);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);document.querySelector('#stats').textContent='WebGL iniciado · Montando fábrica...';const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.target.set(5,.7,0);orbit.minDistance=6;orbit.maxDistance=60;orbit.maxPolarAngle=1.5;scene.add(new THREE.HemisphereLight(0xe6f1ff,0x554b3d,2.2));const sun=new THREE.DirectionalLight(0xffefd5,3);sun.position.set(8,14,10);scene.add(sun);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x6a8074}));floor.rotation.x=-Math.PI/2;floor.position.y=-.15;scene.add(floor);
 const mineParts=makeParts(),vertex=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.5,roughness:.5,side:THREE.DoubleSide}),drills=[];
 function miner(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(const key of ['body','head','drill','pistons']){const m=new THREE.Mesh(mineParts[key],vertex);g.add(m);if(key==='drill')drills.push(m);}return g;}
@@ -58,14 +58,40 @@ const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getC
 function beltBox(w,h,d,x,y,z,mat,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);parent.add(o);return o}
 function belt(x,z,axis){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][axis]||0;scene.add(g);beltBox(.97,.15,.98,0,.25,0,frame,g);beltBox(.81,.04,.98,0,.355,0,tread,g);for(const side of [-.45,.45])beltBox(.09,.18,.98,side,.43,0,yellowRail,g);}
 
+
+// First assembler 3D: original FABRIK assembler recipe and fuel, new visual asset.
+const asm=new THREE.Group();scene.add(asm);asm.position.set(11,0,3);
+const asmDark=material(0x263138,.66,.57),asmSteel=material(0x95a6ae,.76,.43);
+beltBox(.99,.21,.96,0,.23,0,frame,asm);
+for(const x of [-.40,.40])for(const z of [-.36,.36])beltBox(.14,.29,.13,x,.17,z,asmSteel,asm);
+beltBox(.88,.22,.80,0,.91,0,asmDark,asm);
+for(const x of [-.37,.37]){beltBox(.11,.64,.12,x,.61,0,yellowRail,asm);beltBox(.11,.48,.12,x,.62,.31,asmSteel,asm);}
+beltBox(.79,.06,.7,0,.42,0,asmSteel,asm);
+beltBox(.51,.08,.49,0,.49,0,frame,asm);
+beltBox(.27,.41,.28,0,.73,0,asmSteel,asm);
+const pressHead=beltBox(.50,.18,.46,0,.62,0,yellowRail,asm);
+const asmWheel=new THREE.Group();asmWheel.position.set(.48,.82,-.01);asm.add(asmWheel);
+const wheelRing=new THREE.Mesh(new THREE.TorusGeometry(.175,.045,6,14),asmSteel);
+wheelRing.rotation.y=Math.PI/2;asmWheel.add(wheelRing);
+for(let i=0;i<8;i++){const t=i*Math.PI/4;const tooth=beltBox(.08,.10,.065,0,Math.sin(t)*.206,Math.cos(t)*.206,asmSteel,asmWheel);tooth.rotation.x=t;}
+beltBox(.30,.28,.17,-.40,.70,.10,asmDark,asm);
+beltBox(.09,.07,.05,-.40,.77,.21,material(0x64d377,.15,.3),asm);
+const gearShape=new THREE.Shape();for(let i=0;i<48;i++){const a=i*Math.PI/24,r=i%4===0||i%4===1?.215:.175;const x=r*Math.cos(a),y=r*Math.sin(a);if(!i)gearShape.moveTo(x,y);else gearShape.lineTo(x,y);}gearShape.closePath();const hole=new THREE.Path();hole.absarc(0,0,.067,0,Math.PI*2,true);gearShape.holes.push(hole);
+const gearGeometry=new THREE.ExtrudeGeometry(gearShape,{depth:.12,steps:1,bevelEnabled:false});gearGeometry.rotateX(-Math.PI/2);
+
 // Build the actual machine grid supplied by the original FABRIK production and transport code.
 const labelMat=material(0xb3c4cb,.45,.6);
 for(let i=0;i<core.grid.length;i++){
  const m=core.grid[i];if(!m||m.type==='part')continue;
  const p=core.coords(i),x=p.x-7,z=p.z-7;
  if(m.type==='belt')belt(x,z,m.dir);
- if(m.type==='split'){belt(x,z,0);belt(x,z+1,0);
-  beltBox(.35,.10,.35,x,.74,z+.48,yellowRail);}
+ if(m.type==='split'){
+  belt(x,z,m.dir);
+  const side=(m.dir+(m.flip?1:3))%4;
+  const dx=side===0?1:side===2?-1:0,dz=side===1?1:side===3?-1:0;
+  belt(x+dx,z+dz,m.dir);
+  beltBox(.35,.10,.35,x+dx*.5,.74,z+dz*.5,yellowRail);
+}
  if(m.type==='storage'){beltBox(1.05,.25,1.05,x,.18,z,frame);
   beltBox(.90,.55,.90,x,.54,z,labelMat);
   beltBox(.78,.08,.78,x,.84,z,frame);}
@@ -89,8 +115,10 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  const blend=running?Math.min(1,elapsed/.4):0;
  const coalWorking=running&&core.coalMine.status==='Operando';
  const ironWorking=running&&core.ironMine.status==='Operando';
+ const assemblerWorking=running&&core.assembler.status==='Operando';
  if(coalWorking)drills[0].rotation.y+=dt*3.4;
  if(ironWorking)drills[1].rotation.y+=dt*3.4;
+ if(assemblerWorking){asmWheel.rotation.x+=dt*4;pressHead.position.y=.62+Math.sin(phase*9)*.055;}
  if(running)tex.offset.y=(phase*2.5)%1;
  const furnaceWorking=running&&core.furnace.status==='Operando';
  glass.emissiveIntensity=furnaceWorking?1.2+.4*Math.sin(phase*4):.12;
@@ -104,8 +132,8 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
    const source=core.coords(move.from);x=source.x+(end.x-source.x)*blend;z=source.z+(end.z-source.z)*blend;
   }
   o.position.set(x-7,.69,z-7);o.visible=true;
-  o.geometry=m.item==='plate'?plateGeometry:mineralGeometry;
-  o.material=m.item==='coal'?coalMat:m.item==='iron'?ironMat:plateMat;
+  o.geometry=m.item==='gear'?gearGeometry:m.item==='plate'?plateGeometry:mineralGeometry;
+  o.material=m.item==='coal'?coalMat:m.item==='iron'?ironMat:m.item==='gear'?asmSteel:plateMat;
  }
  for(let i=used;i<cargoMeshes.length;i++)cargoMeshes[i].visible=false;
  orbit.update();renderer.render(scene,camera);
@@ -113,9 +141,9 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  if(now-lastStats>1000){
   const st=core.snapshots();
   document.querySelector('#stats').textContent='FPS '+Math.round(frameCounter*1000/(now-lastStats))+
-   ' · Carvão '+st.coalExtracted+' · Minério '+st.ironExtracted+' · Ferro '+st.platesProduced+
-   ' · Depósito '+st.stored+'/100 · Em esteiras '+st.itemsInTransit+
-   ' | Mineradora: '+st.ironStatus+' · Fornalha: '+st.furnaceStatus;
+   ' · Carvão '+st.coalExtracted+' · Ferro '+st.platesProduced+' · Engrenagens '+st.gearsProduced+
+   ' · Depósito '+st.stored+'/100 · Itens nas esteiras '+st.itemsInTransit+
+   ' | Montadora: '+st.assemblerStatus;
   frameCounter=0;lastStats=now;
  }
 }
