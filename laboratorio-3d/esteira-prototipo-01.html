@@ -42,7 +42,7 @@ document.querySelector('#camera').onclick=()=>{camera.position.set(5.8,5.4,8);co
 const clock=new T.Clock();let frames=0,last=performance.now();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(running)travel+=dt*speed;
  // Scroll the surface texture while keeping the conveyor frame and rollers fixed.
- beltTexture.offset.y=-(travel/.91);
+ beltTexture.offset.y=(travel/.91);
  for(let i=0;i<cargo.length;i++){const z=((i*1.05+travel)%5.25)-2.625;cargo[i].position.set(0,.76,z);cargo[i].visible=showCargo&&z>-2.38&&z<2.38;cargo[i].rotation.y=0;}
  controls.update();renderer.render(scene,camera);frames++;const now=performance.now();if(now-last>1000){document.querySelector('#info').textContent='FPS: '+Math.round(frames*1000/(now-last))+' · Draw calls: '+renderer.info.render.calls+' · correia animada · 5 módulos';frames=0;last=now;}}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
