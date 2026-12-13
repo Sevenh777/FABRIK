@@ -946,5 +946,70 @@ function flipAt(x,z){
  return {ok:true,flip:m.flip};
 }
 function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:j,position:coords(j)}:null;}
-return {tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+
+ // LAB save schema 1: snapshot of simulation only, independent of rendering.
+ const cloneSave=o=>JSON.parse(JSON.stringify(o));
+ function exportState(){
+  return cloneSave({schema:1,W,H,grid,deposits,inv,kit,produced,selfUse,cash,clock,
+   tutorialIronProduced,tutorialIronDelivered,tutorialSales,market:market.snapshot()});
+ }
+ function restoreState(raw){
+  const s=cloneSave(raw),fail=()=>{throw Error('Save da região inválido');};
+  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const count=v=>Number.isSafeInteger(v)&&v>=0;
+  const index=v=>Number.isInteger(v)&&v>=0&&v<W*H;
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const counts=(o,keys)=>obj(o)&&Object.entries(o).every(([k,v])=>keys.includes(k)&&count(v));
+  const items=Object.keys(I);
+  if(!obj(s)||s.schema!==1||s.W!==W||s.H!==H||!Array.isArray(s.grid)||s.grid.length!==grid.length||
+     !Array.isArray(s.deposits)||s.deposits.length!==6||!count(s.cash)||!count(s.clock)||
+     !counts(s.inv,items)||!counts(s.kit,TYPES)||!counts(s.produced,items)||!counts(s.selfUse,items)||
+     !obj(s.tutorialSales)||!counts(s.tutorialSales.manual,items)||!counts(s.tutorialSales.auto,items)||
+     typeof s.tutorialIronProduced!=='boolean'||typeof s.tutorialIronDelivered!=='boolean')fail();
+  const restoredLand=Array(W*H).fill(null);
+  const resourceKeys=['coal','iron','wood','stone','copper','limestone'];
+  s.deposits.forEach((d,id)=>{
+   if(!obj(d)||d.k!==resourceKeys[id]||!count(d.n)||!count(d.max)||!d.max||d.n>d.max||
+      !Array.isArray(d.cells)||d.cells.length!==5)fail();
+   for(const i of d.cells){if(!index(i)||restoredLand[i]!==null)fail();restoredLand[i]=id;}
+  });
+  const expectedOwners=new Map();let ships=0;
+  s.grid.forEach((m,i)=>{
+   if(m===null)return;
+   if(!obj(m))fail();
+   if(m.type==='part'){if(!index(m.owner)||m.owner===i)fail();return;}
+   if(![...TYPES,'shiplarge'].includes(m.type)||!Number.isInteger(m.dir)||m.dir<0||m.dir>3)fail();
+   const p=coords(i);let cells=[i];
+   if(m.type==='shiplarge'){ships++;cells=shipCells(p.x,p.z);if(!count(m.revenue))fail();}
+   if(['mine','forest','warehouse'].includes(m.type))cells.push(idx(p.x+1,p.z),idx(p.x,p.z+1),idx(p.x+1,p.z+1));
+   if(['split','merge'].includes(m.type)){
+    cells.push(side(i,m.dir,!!m.flip));
+    if(!Array.isArray(m.filters)||m.filters.length!==2||m.filters.some(k=>k!=='all'&&!own(I,k))||![0,1].includes(m.turn))fail();
+   }
+   for(const j of cells.slice(1)){
+    if(!index(j)||expectedOwners.has(j)||s.grid[j]?.type!=='part'||s.grid[j].owner!==i)fail();
+    expectedOwners.set(j,i);
+   }
+   if(['belt','split','merge'].includes(m.type)&&m.item!==null&&!own(I,m.item))fail();
+   if(['storage','warehouse'].includes(m.type)&&!counts(m.stock,items))fail();
+   if(powered(m)){
+    if(!counts(m.buf,items)||!counts(m.out,items)||!Number.isFinite(m.t)||m.t<0||!count(m.heat))fail();
+    if(extract(m)){
+     const d=s.deposits[m.depositId];
+     if(!Number.isInteger(m.depositId)||!d||(m.type==='forest')!==(d.k==='wood')||!cells.some(j=>d.cells.includes(j)))fail();
+    }else if(!recipes[m.type]?.includes(m.recipe))fail();
+   }
+  });
+  if(ships!==1)fail();
+  s.grid.forEach((m,i)=>{if(m?.type==='part'&&expectedOwners.get(i)!==m.owner)fail();});
+  market.restore(s.market);
+  for(let i=0;i<grid.length;i++){grid[i]=s.grid[i];land[i]=restoredLand[i];}
+  deposits.splice(0,deposits.length,...s.deposits);
+  Object.assign(inv,s.inv);Object.assign(kit,s.kit);Object.assign(produced,s.produced);Object.assign(selfUse,s.selfUse);
+  Object.assign(tutorialSales.manual,s.tutorialSales.manual);Object.assign(tutorialSales.auto,s.tutorialSales.auto);
+  cash=s.cash;clock=s.clock;tutorialIronProduced=s.tutorialIronProduced;tutorialIronDelivered=s.tutorialIronDelivered;
+ }
+ if(options.state!==undefined)restoreState(options.state);
+
+return {exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,removeAt,rotateAt,flipAt,inspectAt,plan,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
