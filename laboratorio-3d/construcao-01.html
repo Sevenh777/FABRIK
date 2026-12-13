@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.17 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.18 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -39,8 +39,8 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.17 · Região 64 × 64</span></div><button id="close" title="Recolher painel">−</button></div>
-<div id="info"><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.18 · Região 64 × 64</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
@@ -82,7 +82,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts} from './machines.js';
-import {createFabrik3DCore} from './fabrik-regiao-013.js?v=017';
+import {createFabrik3DCore} from './fabrik-regiao-013.js?v=018';
 
 let core=createFabrik3DCore({empty:true,size:64});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x859ca4);
@@ -266,7 +266,7 @@ function focusMap(){
 }
 function zoom(mult){const t=orbit.target,cameraOffset=camera.position.clone().sub(t);cameraOffset.multiplyScalar(mult);
  const d=cameraOffset.length();if(d<orbit.minDistance||d>orbit.maxDistance)return;
- camera.position.copy(t).add(cameraOffset);orbit.update();}
+ trainingZoom=true;camera.position.copy(t).add(cameraOffset);orbit.update();}
 document.querySelector('#viewFactory').onclick=focusFactory;
 document.querySelector('#viewMap').onclick=focusMap;
 document.querySelector('#zoomIn').onclick=()=>zoom(.66);
@@ -590,7 +590,7 @@ function translateCamera(delta){
 }
 function panCamera(a,b){
  const first=groundAt(a.x,a.y),last=groundAt(b.x,b.y);
- if(first&&last)translateCamera(first.sub(last));
+ if(first&&last){if(first.distanceTo(last)>.03)trainingPan=true;translateCamera(first.sub(last));}
 }
 function pair(){
  const [a,b]=activePointers.values();
@@ -627,6 +627,7 @@ function transformCamera(before,after,g){
   if(!g.turn&&Math.abs(angleDelta(g.start.angle,after.angle))>=TURN_SLOP)g.turn=true;
   if(!g.zoom&&Math.abs(Math.log(after.distance/g.start.distance))>=ZOOM_SLOP)g.zoom=true;
   if(g.turn)spherical.theta+=angleDelta(before.angle,after.angle);
+  if(g.zoom)trainingZoom=true;
   if(g.zoom)spherical.radius=clamp(spherical.radius*before.distance/after.distance,orbit.minDistance,orbit.maxDistance);
  }
  camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));
@@ -722,6 +723,77 @@ function line(label,...buttons){const row=document.createElement('div');row.styl
 function openShop(){body.replaceChildren();document.querySelector('#economyTitle').textContent='Loja e inventário · $'+core.getCash();line('Saldo atualizado no próximo tick',button('Atualizar',openShop));for(const [k,v] of Object.entries(core.I)){const n=core.inv[k]||0;line(v[0]+' · '+n,button('Vender 1 $'+core.sellPrice(k),()=>{core.sell(k,1);openShop();}),button('Vender tudo',()=>{core.sell(k,n);openShop();}),button('Comprar 1 $'+core.buyPrice(k),()=>{if(!core.buy(k,1))alert('Dinheiro insuficiente');openShop();}));}for(const k of core.TYPES)line(names[k]+' · prontas '+(core.kit[k]||0),button('Comprar $'+core.buyPrice(k),()=>{if(!core.buy(k,1))alert('Dinheiro insuficiente');openShop();}));if(!dlg.open)dlg.showModal();}
 function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status)line(m.status);if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita $'+(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
 document.querySelector('#economyClose').onclick=()=>dlg.close();
+let trainingStep=0, trainingPan=false, trainingZoom=false;
+const trainingMachines=()=>core.grid.filter(m=>m&&m.type!=='part');
+const trainingFurnaces=()=>trainingMachines().filter(m=>m.type==='furnace');
+const trainingMiners=()=>trainingMachines().filter(m=>m.type==='mine'&&core.deposits[m.depositId]?.k==='iron');
+const trainingFuel=m=>m.heat>0||['coal','charcoal','wood'].some(k=>m.buf?.[k]>0);
+const trainingTasks=[
+['Explore o mapa','Arraste o terreno.',()=>+trainingPan,1],
+['Ajuste o zoom','Use dois dedos ou os botões de zoom.',()=>+trainingZoom,1],
+['Colete madeira','Localize e toque na jazida.',()=>core.inv.wood,10,'wood'],
+['Colete pedras','Colete pedras para a fornalha.',()=>core.inv.stone,5,'stone'],
+['Colete minério de ferro','Colete minério na jazida.',()=>core.inv.iron,10,'iron'],
+['Colete carvão','Colete combustível.',()=>core.inv.coal,10,'coal'],
+['Construa a fornalha','Escolha Fornalha, posicione em terreno livre e confirme.',()=>trainingFurnaces().length,1],
+['Insira o minério','Inspecione a fornalha, selecione Ferro e use +10 no minério.',()=>+(trainingFurnaces().some(m=>m.buf?.iron>0)||core.snapshots().platesProduced>0),1],
+['Abasteça a fornalha','Inspecione e adicione carvão.',()=>+(trainingFurnaces().some(trainingFuel)||core.snapshots().platesProduced>0),1],
+['Produza seu primeiro ferro','Aguarde a produção.',()=>core.snapshots().platesProduced,1],
+['Recolha cinco ferros','Use Coletar na fornalha.',()=>core.inv.plate,5],
+['Venda seu primeiro ferro','Abra Loja / inventário, venda 1 Ferro e aguarde o pagamento.',()=>core.tutorialStatus().sales.manual.plate||0,1],
+['Obtenha uma engrenagem','Consulte o Guia industrial. Na versão atual, compre na loja ou produza na Montadora se disponível.',()=>core.inv.gear,1],
+['Prepare a mineradora','Colete mais pedras.',()=>core.inv.stone,4,'stone'],
+['Construa a mineradora de ferro','Posicione sobre uma jazida. Confira o custo no Guia.',()=>trainingMiners().length,1,'iron'],
+['Abasteça a mineradora','Inspecione e adicione carvão.',()=>+trainingMiners().some(m=>trainingFuel(m)||m.out?.iron>0),1,'coal'],
+['Conecte a produção','Construa esteiras da mineradora à entrada da fornalha.',()=>+core.tutorialStatus().ironDelivered,1],
+['Produza ferro automaticamente','Mantenha as máquinas abastecidas.',()=>+core.tutorialStatus().ironProduced,1],
+['Venda automaticamente','Conecte a saída da fornalha à expedição regional e aguarde o pagamento.',()=>core.tutorialStatus().sales.auto.plate||0,1]];
+const trainingTask=document.querySelector('#trainingTask'),trainingLocate=document.querySelector('#trainingLocate'),trainingSkip=document.querySelector('#trainingSkip');
+function renderTraining(){
+ while(trainingStep<trainingTasks.length&&trainingTasks[trainingStep][2]()>=trainingTasks[trainingStep][3])trainingStep++;
+ const t=trainingTasks[trainingStep];
+ const msg=t?'Treinamento '+(trainingStep+1)+'/'+trainingTasks.length+' · '+t[0]+' ('+Math.min(t[2](),t[3])+'/'+t[3]+') — '+t[1]:'Treinamento concluído! Continue produzindo na região.';
+ if(trainingTask.textContent!==msg)trainingTask.textContent=msg;
+ trainingLocate.hidden=!t?.[4];trainingSkip.hidden=!t;
+}
+trainingSkip.onclick=()=>{trainingStep=Math.min(trainingStep+1,trainingTasks.length);renderTraining();};
+trainingLocate.onclick=()=>{
+ const key=trainingTasks[trainingStep]?.[4],d=core.deposits.find(d=>d.k===key&&d.n>0);
+ const i=d?.cells.find(i=>!core.grid[i]);if(i==null){notice('Jazida indisponível',true);return;}
+ setTool('hand');const p=core.coords(i),target=new THREE.Vector3(p.x,0,p.z),delta=target.sub(orbit.target);
+ orbit.target.add(delta);camera.position.add(delta);orbit.update();
+};
+function openIndustrialGuide(){
+ body.replaceChildren();document.querySelector('#economyTitle').textContent='Guia industrial';
+ const search=document.createElement('input');search.placeholder='Buscar produto ou máquina';search.style.cssText='width:100%;padding:8px;margin:6px 0';body.append(search);
+ const results=document.createElement('div');body.append(results);
+ const label=k=>core.I[k]?.[0]||core.N[k]||k;
+ const format=o=>Object.entries(o||{}).map(([k,n])=>n+' × '+label(k)).join(' + ');
+ function render(){
+  results.replaceChildren();const q=search.value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for(const k of new Set([...Object.keys(core.I),...core.TYPES])){
+   if(!label(k).toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))continue;
+   const card=document.createElement('div');card.style.cssText='border-bottom:1px solid #526771;padding:8px 0';
+   const title=document.createElement('b');title.textContent=label(k);card.append(title);
+   const seen=new Set();
+   function chain(key){
+    if(seen.has(key)||!core.R[key])return;seen.add(key);
+    const [inputs,out]=core.R[key];Object.keys(inputs).forEach(chain);
+    const p=document.createElement('p'),types=Object.keys(core.recipes).filter(t=>core.recipes[t].includes(key));
+    p.textContent=format(inputs)+' → '+(types.map(label).join(' / ')||'Fabricação')+' → '+out+' × '+label(key);card.append(p);
+   }
+   if(core.R[k])chain(k);else if(core.C[k]){const p=document.createElement('p');p.textContent='Construção: '+format(core.C[k]);card.append(p);}else{const p=document.createElement('p');p.textContent='Recurso ou material sem receita cadastrada.';card.append(p);}
+   for(const ingredient of Object.keys(core.R[k]?.[0]||core.C[k]||{}))card.append(button(label(ingredient),()=>{search.value=label(ingredient);render();}));
+   results.append(card);
+  }
+  if(!results.children.length)results.textContent='Nenhum item encontrado.';
+ }
+ search.oninput=render;render();if(!dlg.open)dlg.showModal();
+}
+document.querySelector('#industrialGuide').onclick=openIndustrialGuide;
+const originalClear=document.querySelector('#clear').onclick;
+document.querySelector('#clear').onclick=()=>{const before=core;originalClear();if(core!==before){trainingStep=0;trainingPan=false;trainingZoom=false;renderTraining();}};
+setInterval(renderTraining,500);renderTraining();
 const timer=new THREE.Clock();focusFactory();rebuild();setTool('inspect',false);notice('Região inicial: toque nos recursos para coletar. Arraste para navegar.');
 function loop(){
  requestAnimationFrame(loop);
