@@ -1,8 +1,8 @@
 // FABRIK LAB 3D: motor experimental isolado, sem gravar saves.
 // productionTick e transportTick sao extraidos, sem alteracoes, de
 // js/0.44.11/16-simulacao.js do FABRIK 2D.
-export function createFabrik3DCore(){
-const W=128,H=128,OFFSET_X=36,OFFSET_Z=35,grid=Array(W*H).fill(null),deposits=[{k:'coal',n:400,max:400},{k:'iron',n:400,max:400}];
+export function createFabrik3DCore(options={}){
+const W=128,H=128,OFFSET_X=36,OFFSET_Z=35,grid=Array(W*H).fill(null),deposits=[{k:'coal',n:400,max:400,x:36,z:35,w:6,h:6},{k:'iron',n:400,max:400,x:36,z:43,w:6,h:6}];
 const fuel={coal:4,charcoal:3,wood:2},R={plate:[{iron:1},1],gear:[{plate:2},1]},waste={},produced={},selfUse={},coalUseNotice=new Map();
 let clock=0,beltVisualMoves=new Map(),tutorialIronProduced=false,tutorialIronDelivered=false;
 const idx=(x,y)=>x<0||y<0||x>=W||y>=H?-1:y*W+x;
@@ -44,8 +44,10 @@ function accept(i,k,travel,fromArm=false){
 }
 function put(x,z,m){const gx=x+OFFSET_X,gz=z+OFFSET_Z,i=idx(gx,gz);if(i<0||grid[i])throw Error('Ocupacao '+gx+','+gz);grid[i]=m;return i}
 function machine(type,x,z,dir,depositId=null){const m={type,dir,flip:false,buf:{},out:{},heat:0,t:0,status:'Aguardando',depositId,recipe:type==='furnace'?'plate':type==='assembler'?'gear':null};const owner=put(x,z,m);if(type==='mine')for(const [dx,dz] of [[1,0],[0,1],[1,1]])put(x+dx,z+dz,{type:'part',owner});return m}
-const coalMine=machine('mine',2,2,0,0),ironMine=machine('mine',2,10,0,1),
- furnace=machine('furnace',12,10,0),assembler=machine('assembler',18,10,0);
+let coalMine=null,ironMine=null,furnace=null,assembler=null,storage=null;
+if(!options.empty){
+coalMine=machine('mine',2,2,0,0);ironMine=machine('mine',2,10,0,1);
+furnace=machine('furnace',12,10,0);assembler=machine('assembler',18,10,0);
 assembler.flip=true; // Fuel from north; plate input from west.
 function belt(x,z,d){put(x,z,{type:'belt',dir:d,item:null})}
 for(let x=4;x<=5;x++)belt(x,2,0);
@@ -64,7 +66,8 @@ belt(2,8,1);belt(2,9,1);
 for(let x=4;x<=11;x++)belt(x,10,0);
 for(let x=13;x<=17;x++)belt(x,10,0);
 for(let x=19;x<=23;x++)belt(x,10,0);
-const storage={type:'storage',dir:0,stock:{},export:false};put(24,10,storage);
+storage={type:'storage',dir:0,stock:{},export:false};put(24,10,storage);
+}
 function productionTick(active) {
   active.forEach((i) => {
     const m = grid[i];
@@ -244,5 +247,82 @@ function transportTick(active = activeMachineIndices()) {
   }
 }
 function tick(){clock++;const active=activeMachineIndices();productionTick(active);transportTick(active);}
-function snapshots(){return {clock,coalExtracted:produced.coal||0,ironExtracted:produced.iron||0,platesProduced:produced.plate||0,gearsProduced:produced.gear||0,stored:storage.stock.gear||0,coalRemaining:deposits[0].n,ironRemaining:deposits[1].n,fuelIron:ironMine.heat||0,fuelFurnace:furnace.heat||0,fuelAssembler:assembler.heat||0,coalToIron:ironMine.buf.coal||0,coalToFurnace:furnace.buf.coal||0,coalToAssembler:assembler.buf.coal||0,ironToAssembler:assembler.buf.plate||0,coalStatus:coalMine.status,ironStatus:ironMine.status,furnaceStatus:furnace.status,assemblerStatus:assembler.status,itemsInTransit:grid.filter(m=>m?.type==='belt'&&m.item).length}}
-return {grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,coalMine,ironMine,furnace,assembler,storage,deposits,tick,snapshots,getMoves:()=>beltVisualMoves,stopCoal:()=>{deposits[0].n=0},restoreCoal:()=>{deposits[0].n=400}};}
+function snapshots(){
+ const mines=grid.filter(m=>m?.type==='mine');
+ const im=mines.find(m=>m.depositId===1),cm=mines.find(m=>m.depositId===0);
+ const fm=grid.find(m=>m?.type==='furnace'),am=grid.find(m=>m?.type==='assembler');
+ const stores=grid.filter(m=>m?.type==='storage');
+ return {clock,coalExtracted:produced.coal||0,ironExtracted:produced.iron||0,platesProduced:produced.plate||0,gearsProduced:produced.gear||0,
+ stored:stores.reduce((acc,m)=>acc+(m.stock.gear||0),0),
+ coalRemaining:deposits[0].n,ironRemaining:deposits[1].n,
+ fuelIron:im?.heat||0,fuelFurnace:fm?.heat||0,fuelAssembler:am?.heat||0,
+ coalToIron:im?.buf.coal||0,coalToFurnace:fm?.buf.coal||0,coalToAssembler:am?.buf.coal||0,ironToAssembler:am?.buf.plate||0,
+ coalStatus:cm?.status||'Não instalada',ironStatus:im?.status||'Não instalada',
+ furnaceStatus:fm?.status||'Não instalada',assemblerStatus:am?.status||'Não instalada',
+ structures:grid.filter(m=>m&&m.type!=='part').length,itemsInTransit:grid.filter(m=>m?.type==='belt'&&m.item).length};
+}
+const allowedTypes=new Set(['mine','belt','split','furnace','assembler','storage']);
+function plan(type,x,z,dir=0,flip=false,ignore=-1){
+ if(!allowedTypes.has(type))return {ok:false,reason:'Estrutura indisponível neste teste'};
+ if(!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(dir))return {ok:false,reason:'Posição inválida'};
+ dir=((dir%4)+4)%4;
+ const origin=idx(x,z);if(origin<0)return {ok:false,reason:'Fora do mapa'};
+ const cells=[origin];
+ if(type==='mine'){for(const [dx,dz] of [[1,0],[0,1],[1,1]])cells.push(idx(x+dx,z+dz));}
+ if(type==='split')cells.push(side(origin,dir,flip));
+ if(cells.some(i=>i<0||grid[i]&&anchor(i)!==ignore))return {ok:false,reason:'Terreno ocupado ou fora do mapa'};
+ let depositId=null;
+ if(type==='mine'){
+   depositId=deposits.findIndex(d=>cells.some(i=>{const p=coords(i);return p.x>=d.x&&p.x<d.x+d.w&&p.z>=d.z&&p.z<d.z+d.h}));
+   if(depositId<0)return {ok:false,reason:'Mineradora precisa estar sobre uma jazida'};
+   if(deposits[depositId].n<=0)return {ok:false,reason:'Jazida esgotada'};
+ }
+ return {ok:true,index:origin,cells,dir,flip,depositId};
+}
+function build(type,x,z,dir=0,flip=false){
+ const check=plan(type,x,z,dir,flip);
+ if(!check.ok)return check;
+ const m=type==='belt'?{type,dir:check.dir,item:null}:
+ type==='split'?{type,dir:check.dir,flip,filters:['all','all'],turn:0,item:null}:
+ type==='storage'?{type,dir:check.dir,stock:{},export:false}:
+ {type,dir:check.dir,flip,buf:{},out:{},t:0,heat:0,status:'Aguardando',
+  depositId:check.depositId,recipe:type==='furnace'?'plate':type==='assembler'?'gear':null};
+ grid[check.index]=m;
+ for(const i of check.cells.slice(1))grid[i]={type:'part',owner:check.index};
+ return {ok:true,index:check.index,type,depositId:check.depositId};
+}
+function removeAt(x,z){
+ const i=idx(x,z),root=anchor(i),m=grid[root];
+ if(!m||m.type==='part')return {ok:false,reason:'Não há estrutura aqui'};
+ const p=coords(root),cells=plan(m.type,p.x,p.z,m.dir,m.flip,true);
+ // Remoção deve sempre liberar todas as células, mesmo com a jazida esgotada.
+ grid[root]=null;
+ for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)grid[j]=null;
+ return {ok:true,type:m.type};
+}
+function rotateAt(x,z){
+ const root=anchor(idx(x,z)),m=grid[root];
+ if(!m||m.type==='part')return {ok:false,reason:'Não há estrutura aqui'};
+ const p=coords(root),d=(m.dir+1)%4;
+ const check=plan(m.type,p.x,p.z,d,!!m.flip,root);
+ if(!check.ok)return check;
+ for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)grid[j]=null;
+ m.dir=d;
+ for(const j of check.cells.slice(1))grid[j]={type:'part',owner:root};
+ return {ok:true,dir:d};
+}
+function flipAt(x,z){
+ const root=anchor(idx(x,z)),m=grid[root];
+ if(!m||!['split','assembler'].includes(m.type))return {ok:false,reason:'Só divisor e montadora permitem espelhar'};
+ const p=coords(root),check=plan(m.type,p.x,p.z,m.dir,!m.flip,root);
+ if(!check.ok)return check;
+ for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)grid[j]=null;
+ m.flip=!m.flip;
+ for(const j of check.cells.slice(1))grid[j]={type:'part',owner:root};
+ return {ok:true,flip:m.flip};
+}
+function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:j,position:coords(j)}:null;}
+return {grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,tick,snapshots,build,removeAt,rotateAt,flipAt,inspectAt,plan,
+ coalMine,ironMine,furnace,assembler,storage,getMoves:()=>beltVisualMoves,
+ stopCoal:()=>{deposits[0].n=0},restoreCoal:()=>{deposits[0].n=400}};
+}
