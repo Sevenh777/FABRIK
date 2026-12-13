@@ -18,7 +18,16 @@ const canvas3d = document.createElement('canvas');
 canvas3d.id = 'map3d';
 canvas3d.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;background:#18272c';
 cv.parentNode.insertBefore(canvas3d, cv); // ocupa o lugar do mapa 2D, sem cobrir a interface
-const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true });
+const log = (m) => { if (window.fabrik3dLog) window.fabrik3dLog(m); };
+log('[3D] módulo esteiras carregou');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true });
+  log('[3D] WebGL ok');
+} catch (err) {
+  log('[3D] WebGL falhou: ' + err.message);
+  throw err;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
 const cena = new THREE.Scene();
@@ -81,6 +90,7 @@ function reconstruir() {
     alturaVisivel = Math.min(140, Math.max(12, (Math.max(maxX - minX, maxZ - minZ) + 4) * 1.2));
     ajustarCamera();
   }
+  log('[3D] estruturas: ' + estruturas.length + ' · esteiras: ' + indicesEsteiras.length + ' · versão ' + gridVersion);
   versaoAtual = gridVersion;
 }
 
