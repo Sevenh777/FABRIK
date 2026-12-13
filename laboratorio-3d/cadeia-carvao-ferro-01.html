@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FABRIK 3D · Cadeia de carvão</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#17242b;color:#e8f1f2;font:13px system-ui}canvas{display:block;touch-action:none}#ui{position:absolute;top:9px;left:9px;right:9px;max-width:430px;background:#10202bea;border:1px solid #6a7b83;border-radius:12px;padding:11px}h3{margin:0 0 5px}p{margin:5px 0;color:#cfdbdf}button{margin:3px 2px;padding:9px;border-radius:7px;border:1px solid #718a97;background:#2d4e62;color:white}button.active{background:#a5732f}#stats{margin-top:7px;line-height:1.55;font-size:12px;color:#d2e0e2}#tip{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body><div id="ui"><h3>FABRIK 3D · Carvão e ferro</h3><p>Carvão → combustível da mineradora e da fornalha → ferro.</p><button id="run" class="active">Em produção</button><button id="coal" class="active">Extração de carvão ligada</button><button id="reset">Reiniciar câmera</button><div id="stats">Carregando...</div></div><div id="tip">Arraste para girar · Pinça para zoom</div><script>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FABRIK 3D · Motor real 2D</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#17242b;color:#e8f1f2;font:13px system-ui}canvas{display:block;touch-action:none}#ui{position:absolute;top:9px;left:9px;right:9px;max-width:430px;background:#10202bea;border:1px solid #6a7b83;border-radius:12px;padding:11px}h3{margin:0 0 5px}p{margin:5px 0;color:#cfdbdf}button{margin:3px 2px;padding:9px;border-radius:7px;border:1px solid #718a97;background:#2d4e62;color:white}button.active{background:#a5732f}#stats{margin-top:7px;line-height:1.55;font-size:12px;color:#d2e0e2}#tip{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head><body><div id="ui"><h3>FABRIK 3D · Motor original</h3><p>Produção e transporte do FABRIK 2D, com visual 3D.</p><button id="run" class="active">Em produção</button><button id="coal" class="active">Cortar carvão</button><button id="empty">Esvaziar depósito</button><button id="reset">Reiniciar câmera</button><div id="stats">Carregando...</div></div><div id="tip">Arraste para girar · Pinça para zoom</div><script>
 (function(){
  const show=function(message){
   const el=document.getElementById('stats');
@@ -11,15 +11,15 @@
  setTimeout(function(){const el=document.getElementById('stats');if(el&&el.textContent==='Carregando...')show('A inicialização não terminou. Verifique o carregamento do Three.js.');},9000);
 })();
 </script><script type="module">
-import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {makeParts} from './machines.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8299a4);const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);camera.position.set(12,14,19);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);document.querySelector('#stats').textContent='WebGL iniciado · Montando fábrica...';const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.target.set(1,.7,1.2);orbit.minDistance=6;orbit.maxDistance=40;orbit.maxPolarAngle=1.5;scene.add(new THREE.HemisphereLight(0xe6f1ff,0x554b3d,2.2));const sun=new THREE.DirectionalLight(0xffefd5,3);sun.position.set(8,14,10);scene.add(sun);
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {makeParts} from './machines.js';import {createFabrik3DCore} from './fabrik-core-01.js';const core=createFabrik3DCore();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8299a4);const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,150);camera.position.set(15,19,22);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);document.querySelector('#stats').textContent='WebGL iniciado · Montando fábrica...';const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.target.set(2,.7,0);orbit.minDistance=6;orbit.maxDistance=40;orbit.maxPolarAngle=1.5;scene.add(new THREE.HemisphereLight(0xe6f1ff,0x554b3d,2.2));const sun=new THREE.DirectionalLight(0xffefd5,3);sun.position.set(8,14,10);scene.add(sun);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x6a8074}));floor.rotation.x=-Math.PI/2;floor.position.y=-.15;scene.add(floor);
 const mineParts=makeParts(),vertex=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.5,roughness:.5,side:THREE.DoubleSide}),drills=[];
 function miner(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);for(const key of ['body','head','drill','pistons']){const m=new THREE.Mesh(mineParts[key],vertex);g.add(m);if(key==='drill')drills.push(m);}return g;}
-miner(-4.7,-2.7);miner(-4.7,3.2);document.querySelector('#stats').textContent='Mineradoras prontas · Montando fundição...';
+miner(-4.5,-4.5);miner(-4.5,3.5);document.querySelector('#stats').textContent='Mineradoras prontas · Montando fundição...';
 const M=(color,metalness=.2,roughness=.75,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
 const steel=M(0x697982,.75,.35),dark=M(0x273139,.55,.6),iron=M(0x3d4b51,.7,.45),orange=M(0xe9a32d,.4,.5),rust=M(0x96543a,.4,.8),glass=M(0x261d19,.2,.25,0xff5816,1.6),fire=M(0xff7a16,.1,.3,0xff4500,2.2),ground=M(0x66746c);
-const machine=new THREE.Group();scene.add(machine);machine.position.set(3.9,0,3.0);machine.scale.setScalar(.60);const moving=[];
+const machine=new THREE.Group();scene.add(machine);machine.position.set(5,0,3);machine.scale.setScalar(.60);const moving=[];
 function mesh(geo,mat,x,y,z,group=machine){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
 function box(w,h,d,x,y,z,mat=steel,group=machine){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,group)}
 function cylinder(r1,r2,h,x,y,z,mat=steel,n=20){return mesh(new THREE.CylinderGeometry(r1,r2,h,n),mat,x,y,z)}
@@ -56,45 +56,69 @@ const material=(c,m=.3,r=.72)=>new THREE.MeshStandardMaterial({color:c,metalness
 const frame=material(0x495b64,.8,.45),yellowRail=material(0xe2a22d,.4,.5),coalMat=material(0x202527,.18,.92),ironMat=material(0x87a5ba,.3,.65),plateMat=material(0xc6d2d6,.65,.42),fuelOre=material(0x424648,.2,.83);
 const cv=document.createElement('canvas');cv.width=cv.height=64;const cx=cv.getContext('2d');cx.fillStyle='#242d32';cx.fillRect(0,0,64,64);for(let y=0;y<64;y+=16){cx.fillStyle='#526068';cx.fillRect(0,y,64,5);cx.fillStyle='#172024';cx.fillRect(0,y+8,64,2);}const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const tread=new THREE.MeshStandardMaterial({map:tex,roughness:.9});
 function beltBox(w,h,d,x,y,z,mat,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);parent.add(o);return o}
-function belt(x,z,axis){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=axis==='x'?Math.PI/2:0;scene.add(g);beltBox(.97,.15,.98,0,.25,0,frame,g);beltBox(.81,.04,.98,0,.355,0,tread,g);for(const side of [-.45,.45])beltBox(.09,.18,.98,side,.43,0,yellowRail,g);}
-const tracks=[
- {id:'coal-to-miner',points:[[-3.35,-2.7],[-1.9,-2.7],[-1.9,-.1],[-4.7,-.1],[-4.7,1.7]]},
- {id:'coal-to-furnace',points:[[-1.9,-2.7],[3.9,-2.7],[3.9,1.65]]},
- {id:'iron',points:[[-3.35,3.2],[-1.2,3.2],[1.7,3.2],[2.5,3.2]]},
- {id:'plate',points:[[5.2,3.2],[8.2,3.2]]}
-];
-for(const t of tracks){for(let j=0;j<t.points.length-1;j++){const a=t.points[j],b=t.points[j+1];const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let q=0;q<=n;q++){const p=q/n,x=a[0]+(b[0]-a[0])*p,z=a[1]+(b[1]-a[1])*p;belt(x,z,Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?'x':'z');}}}
-document.querySelector('#stats').textContent='Fundição e esteiras prontas · Iniciando simulação...';const cargoMeshes=[];function token(mat){const o=new THREE.Mesh(new THREE.DodecahedronGeometry(.19,0),mat);scene.add(o);o.visible=false;return o;}for(let i=0;i<34;i++)cargoMeshes.push(token(i%4===0?ironMat:coalMat));
-const state={coal:0,iron:0,plate:0,coalMineHeat:0,ironMineHeat:0,furnaceHeat:0,coalDeposited:0,ironDeposited:0,plateProduced:0,blocked:0};
-const buffers={ironMine:0,furnace:0};let running=true,coalEnabled=true,timer=0,step=0;const packets=[];
-function addPacket(route,kind){if(packets.length>=cargoMeshes.length)return false;packets.push({route,kind,progress:0});return true}
-function advance(dt){for(let i=packets.length-1;i>=0;i--){const p=packets[i],path=tracks[p.route].points;let length=0;for(let j=1;j<path.length;j++)length+=Math.hypot(path[j][0]-path[j-1][0],path[j][1]-path[j-1][1]);p.progress+=dt*1.7;if(p.progress<length)continue;
- if(p.route===0)buffers.ironMine++;else if(p.route===1)buffers.furnace++;else if(p.route===2)state.iron++;else if(p.route===3)state.plate++;
- packets.splice(i,1);}}
-function simulateTick(){
- step++;
- // Adaptation of 2D fuel rules: coal burns for 4 completed machine cycles.
- if(coalEnabled&&step%4===0){state.coalDeposited++;state.coalMineHeat=Math.max(0,state.coalMineHeat-1);if(!state.coalMineHeat)state.coalMineHeat=4;
-   // The coal miner consumes some of its own output as fuel, while the rest enters logistics.
-   if(state.coalDeposited%4!==0){addPacket(state.coalDeposited%2===0?0:1,'coal');}
+function belt(x,z,axis){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][axis]||0;scene.add(g);beltBox(.97,.15,.98,0,.25,0,frame,g);beltBox(.81,.04,.98,0,.355,0,tread,g);for(const side of [-.45,.45])beltBox(.09,.18,.98,side,.43,0,yellowRail,g);}
+
+// Build the actual machine grid supplied by the original FABRIK production and transport code.
+const labelMat=material(0xb3c4cb,.45,.6);
+for(let i=0;i<core.grid.length;i++){
+ const m=core.grid[i];if(!m||m.type==='part')continue;
+ const p=core.coords(i),x=p.x-7,z=p.z-7;
+ if(m.type==='belt')belt(x,z,m.dir);
+ if(m.type==='split'){belt(x,z,0);belt(x,z+1,0);
+  beltBox(.35,.10,.35,x,.74,z+.48,yellowRail);}
+ if(m.type==='storage'){beltBox(1.05,.25,1.05,x,.18,z,frame);
+  beltBox(.90,.55,.90,x,.54,z,labelMat);
+  beltBox(.78,.08,.78,x,.84,z,frame);}
+}
+const cargoMeshes=[];
+const mineralGeometry=new THREE.DodecahedronGeometry(.19,0),plateGeometry=new THREE.BoxGeometry(.3,.15,.31);
+for(let i=0;i<100;i++){const o=new THREE.Mesh(mineralGeometry,coalMat);o.visible=false;scene.add(o);cargoMeshes.push(o);}
+let running=true,coalEnabled=true,elapsed=0,phase=0,frameCounter=0,lastStats=performance.now();
+let moves=new Map();
+document.querySelector('#run').onclick=e=>{running=!running;e.target.textContent=running?'Em produção':'Pausado';e.target.classList.toggle('active',running)};
+document.querySelector('#coal').onclick=e=>{coalEnabled=!coalEnabled;if(coalEnabled)core.restoreCoal();else core.stopCoal();e.target.textContent=coalEnabled?'Cortar carvão':'Reativar carvão';e.target.classList.toggle('active',coalEnabled)};
+document.querySelector('#empty').onclick=()=>{core.storage.stock={};};
+document.querySelector('#reset').onclick=()=>{camera.position.set(15,19,22);orbit.target.set(2,.7,0);orbit.update()};
+const clock=new THREE.Clock();
+document.querySelector('#stats').textContent='Motor 2D carregado · Iniciando fábrica em 3D.';
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+ if(running){
+  elapsed+=dt;phase+=dt;
+  while(elapsed>=.4){elapsed-=.4;core.tick();moves=core.getMoves();}
  }
- if(step%4===0){
-  if(!state.ironMineHeat&&buffers.ironMine>0){buffers.ironMine--;state.ironMineHeat=4;}
-  if(state.ironMineHeat){state.ironMineHeat--;state.ironDeposited++;addPacket(2,'iron');}
+ const blend=running?Math.min(1,elapsed/.4):0;
+ const coalWorking=running&&core.coalMine.status==='Operando';
+ const ironWorking=running&&core.ironMine.status==='Operando';
+ if(coalWorking)drills[0].rotation.y+=dt*3.4;
+ if(ironWorking)drills[1].rotation.y+=dt*3.4;
+ if(running)tex.offset.y=(phase*2.5)%1;
+ const furnaceWorking=running&&core.furnace.status==='Operando';
+ glass.emissiveIntensity=furnaceWorking?1.2+.4*Math.sin(phase*4):.12;
+ molten.material.emissiveIntensity=furnaceWorking?1.5:.2;
+ let used=0;
+ for(let i=0;i<core.grid.length&&used<cargoMeshes.length;i++){
+  const m=core.grid[i];if(m?.type!=='belt'||!m.item)continue;
+  const o=cargoMeshes[used++],end=core.coords(i),move=moves.get(i);
+  let x=end.x,z=end.z;
+  if(move&&move.item===m.item&&Number.isInteger(move.from)&&move.from>=0){
+   const source=core.coords(move.from);x=source.x+(end.x-source.x)*blend;z=source.z+(end.z-source.z)*blend;
+  }
+  o.position.set(x-7,.69,z-7);o.visible=true;
+  o.geometry=m.item==='plate'?plateGeometry:mineralGeometry;
+  o.material=m.item==='coal'?coalMat:m.item==='iron'?ironMat:plateMat;
  }
- if(step%6===0){
-  if(!state.furnaceHeat&&buffers.furnace>0){buffers.furnace--;state.furnaceHeat=4;}
-  if(state.furnaceHeat&&state.iron>0){state.furnaceHeat--;state.iron--;state.plateProduced++;addPacket(3,'plate');}
+ for(let i=used;i<cargoMeshes.length;i++)cargoMeshes[i].visible=false;
+ orbit.update();renderer.render(scene,camera);
+ frameCounter++;const now=performance.now();
+ if(now-lastStats>1000){
+  const st=core.snapshots();
+  document.querySelector('#stats').textContent='FPS '+Math.round(frameCounter*1000/(now-lastStats))+
+   ' · Carvão '+st.coalExtracted+' · Minério '+st.ironExtracted+' · Ferro '+st.platesProduced+
+   ' · Depósito '+st.stored+'/100 · Em esteiras '+st.itemsInTransit+
+   ' | Mineradora: '+st.ironStatus+' · Fornalha: '+st.furnaceStatus;
+  frameCounter=0;lastStats=now;
  }
 }
-document.querySelector('#run').onclick=e=>{running=!running;e.target.textContent=running?'Em produção':'Pausado';e.target.classList.toggle('active',running)};
-document.querySelector('#coal').onclick=e=>{coalEnabled=!coalEnabled;e.target.textContent=coalEnabled?'Extração de carvão ligada':'Extração de carvão desligada';e.target.classList.toggle('active',coalEnabled)};
-document.querySelector('#reset').onclick=()=>{camera.position.set(12,14,19);orbit.target.set(1,.7,1.2);orbit.update()};
-const clock=new THREE.Clock();let frames=0,last=performance.now(),phase=0;document.querySelector('#stats').textContent='Cena 3D pronta · Primeiros dados em 1 segundo.';
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(running){timer+=dt;phase+=dt;advance(dt);while(timer>=.4){timer-=.4;simulateTick();}}
-for(let i=0;i<drills.length;i++)drills[i].rotation.y=phase*(i===0&&coalEnabled?3:i===1&&state.ironMineHeat>0?3:0);
-tex.offset.y=phase*.55;glass.emissiveIntensity=running&&state.furnaceHeat?1.3+.4*Math.sin(phase*4):.12;molten.material.emissiveIntensity=running&&state.furnaceHeat?1.5:.2;
-for(let i=0;i<cargoMeshes.length;i++){const o=cargoMeshes[i],p=packets[i];o.visible=!!p;if(!p)continue;const path=tracks[p.route].points;let remain=p.progress;let x=path[0][0],z=path[0][1];for(let j=1;j<path.length;j++){const a=path[j-1],b=path[j],dist=Math.hypot(b[0]-a[0],b[1]-a[1]);if(remain>dist){remain-=dist;x=b[0];z=b[1];continue;}x=a[0]+(b[0]-a[0])*remain/dist;z=a[1]+(b[1]-a[1])*remain/dist;break;}o.position.set(x,.72,z);o.material=p.kind==='iron'?ironMat:p.kind==='plate'?plateMat:coalMat;}
-orbit.update();renderer.render(scene,camera);frames++;const now=performance.now();if(now-last>1000){document.querySelector('#stats').textContent='FPS '+Math.round(frames*1000/(now-last))+' · Carvão extraído '+state.coalDeposited+' · Carvão nos buffers: mineradora '+buffers.ironMine+', fornalha '+buffers.furnace+' · Minério extraído '+state.ironDeposited+' · Ferro produzido '+state.plateProduced+' · Em trânsito '+packets.length;last=now;frames=0;}}loop();
+loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
