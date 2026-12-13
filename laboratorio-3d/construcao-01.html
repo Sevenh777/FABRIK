@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.27 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.28 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
 
-/* LAB 0.1.27 — mobile-first industrial HUD */
+/* LAB 0.1.28 — mobile-first industrial HUD */
 :root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{font-family:system-ui,-apple-system,sans-serif}
 #top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
@@ -134,13 +134,13 @@ body{font-family:system-ui,-apple-system,sans-serif}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.27</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.28</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
 <button id="flip">Espelhar: não</button>
-<button id="trade">Loja / inventário</button><button id="saveGame">Salvar partida</button><button id="clear">Nova partida</button>
+<button id="trade">Loja / inventário</button><button id="saveGame">Salvar partida</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="clear">Nova partida</button>
 </div></div></div>
 <div id="bar">
 <button data-tool="inspect" class="active">✋ Livre</button><button data-tool="hand">Coletar</button>
@@ -177,7 +177,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts} from './machines.js';
-import {createFabrik3DCore} from './fabrik-regiao-013.js?v=027';
+import {createFabrik3DCore} from './fabrik-regiao-013.js?v=028';
 
 const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
 let restoredSave=null,saveBlocked=false,saveLoadError=false;
@@ -198,6 +198,7 @@ function readSavedCore(){
  return createFabrik3DCore({empty:true,size:64});
 }
 let core=readSavedCore();
+let normalSession=null;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x859ca4);
 const camera=new THREE.PerspectiveCamera(47,innerWidth/innerHeight,.1,1800);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -762,9 +763,9 @@ function renderStagedRoute(){
  const result=core.previewBeltPath(dragPath,routeDir);
  renderRoute(result.ok);
  const count=dragPath.filter(p=>!core.grid[core.idx(p.x,p.z)]).length;
- const need=Math.max(0,count-(core.kit.belt||0));
+ const need=core.sandbox?0:Math.max(0,count-(core.kit.belt||0));
  const cost=Object.entries(core.C.belt).map(([k,n])=>n*need+' '+core.I[k][0]).join(' · ');
- document.querySelector('#placementInfo').textContent=result.ok?count+' esteiras'+(need?' · '+cost:' · Estoque disponível'):result.reason;
+ document.querySelector('#placementInfo').textContent=result.ok?count+' esteiras'+(core.sandbox?' · Grátis':need?' · '+cost:' · Estoque disponível'):result.reason;
  document.querySelector('#buildConfirm').disabled=!result.ok;
 }
 function commitRoute(){
@@ -950,7 +951,7 @@ const numberBR=new Intl.NumberFormat('pt-BR');
 const money=n=>'R$ '+numberBR.format(n);
 const stockCount=()=>Object.values(core.inv).reduce((sum,n)=>sum+(Number(n)||0),0);
 function renderHUD(){
- const cash=money(core.getCash()),stock=numberBR.format(stockCount())+' itens';
+ const cash=core.sandbox?'TESTE':money(core.getCash()),stock=numberBR.format(stockCount())+' itens';
  const cashEl=document.querySelector('#cashValue'),stockEl=document.querySelector('#inventoryValue');
  if(cashEl.textContent!==cash)cashEl.textContent=cash;
  if(stockEl.textContent!==stock)stockEl.textContent=stock;
@@ -969,11 +970,11 @@ function openShop(){renderHUD();body.replaceChildren();document.querySelector('#
  const actions=element('div','ui-actions');
  if(shopTab==='inventory'){const sell=button('Ir para venda',()=>{shopTab='sell';shopQuery=name;openShop();});sell.className='sellAction';actions.append(sell);}
  else if(shopTab==='sell'){const one=button('Vender 1 · '+money(core.sellPrice(k)),()=>{core.sell(k,1);openShop();});const all=button('Vender tudo',()=>{core.sell(k,core.inv[k]);openShop();});one.className=all.className='sellAction';actions.append(one,all);}
- else{const buy=button('Comprar · '+money(core.buyPrice(k)),()=>{if(!core.buy(k,1)){notice('Saldo insuficiente',true);const msg=element('p','','Saldo insuficiente');card.append(msg);return;}openShop();});buy.className='buyAction';actions.append(buy);}
+ else{const buy=button(core.sandbox?(machine?'Obter 1 · Grátis':'Obter 100 · Grátis'):'Comprar · '+money(core.buyPrice(k)),()=>{if(!core.buy(k,core.sandbox&&!machine?100:1)){notice('Saldo insuficiente',true);const msg=element('p','','Saldo insuficiente');card.append(msg);return;}openShop();});buy.className='buyAction';actions.append(buy);}
  card.append(actions);list.append(card);}
  if(!list.children.length)list.append(element('p','ui-caption',['inventory','sell'].includes(shopTab)?'Nenhum item disponível':'Nenhum resultado'));}
  search.oninput=()=>{shopQuery=search.value;render();};render();if(!dlg.open)dlg.showModal();}
-function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status){const card=element('div','ui-card');card.append(element('span','ui-caption','Estado'),element('strong','ui-price',m.status));body.append(card);}if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita '+money(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
+function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status){const card=element('div','ui-card');card.append(element('span','ui-caption','Estado'),element('strong','ui-price',m.status));body.append(card);}if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita '+money(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.sandbox||core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+(core.sandbox?' · grátis':' · inventário '+core.inv[k]),button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
 document.querySelector('#economyClose').onclick=()=>dlg.close();
 let trainingStep=restoredSave?.trainingStep??0, trainingPan=restoredSave?.trainingPan??false, trainingZoom=restoredSave?.trainingZoom??false;
 const trainingMachines=()=>core.grid.filter(m=>m&&m.type!=='part');
@@ -1002,6 +1003,7 @@ const trainingTasks=[
 ['Venda automaticamente','Conecte a saída da fornalha à expedição regional e aguarde o pagamento.',()=>core.tutorialStatus().sales.auto.plate||0,1]];
 const trainingTask=document.querySelector('#trainingTask'),trainingLocate=document.querySelector('#trainingLocate'),trainingSkip=document.querySelector('#trainingSkip');
 function renderTraining(){
+ if(core.sandbox){trainingTask.textContent='MODO TESTE · Construção livre';trainingLocate.hidden=true;trainingSkip.hidden=true;return;}
  while(trainingStep<trainingTasks.length&&trainingTasks[trainingStep][2]()>=trainingTasks[trainingStep][3])trainingStep++;
  const t=trainingTasks[trainingStep];
  const short=['Arraste o mapa','Faça uma pinça para dar zoom','Toque na madeira','Toque nas pedras','Toque no minério de ferro','Toque no carvão','Construa uma fornalha','Coloque minério na fornalha','Coloque carvão na fornalha','Aguarde o ferro','Recolha o ferro','Venda um ferro','Obtenha uma engrenagem','Colete pedras','Construa uma mineradora','Abasteça a mineradora','Conecte as esteiras','Produza ferro','Venda pela expedição'];const msg=t?short[trainingStep]+(t[3]>1?' · '+Math.min(t[2](),t[3])+'/'+t[3]:''):'✓ Tutorial concluído';
@@ -1060,6 +1062,7 @@ const originalClear=document.querySelector('#clear').onclick;
 const saveButton=document.querySelector('#saveGame');
 let lastSaveError=false;
 function saveGame(manual=false){
+ if(core.sandbox){if(manual)notice('O Modo Teste não altera a partida normal.');return false;}
  if(saveBlocked){
   if(!manual||!confirm('O save anterior não pôde ser carregado. Substituir pela partida atual?'))return false;
  }
@@ -1078,8 +1081,39 @@ function saveGame(manual=false){
  }
 }
 saveButton.onclick=()=>saveGame(true);
+const testButton=document.querySelector('#testMode');
+function refreshTestMode(){
+ testButton.textContent=core.sandbox?'Sair do Modo Teste':'Modo Teste: desligado';
+ testButton.setAttribute('aria-pressed',String(core.sandbox));
+ saveButton.disabled=core.sandbox;
+ renderTraining();renderHUD();
+}
+testButton.onclick=()=>{
+ if(core.sandbox){
+  if(!normalSession)return;
+  if(!confirm('Sair do Modo Teste? As construções de teste serão descartadas.'))return;
+  setTool('inspect',false);
+  const n=normalSession;normalSession=null;core=n.core;
+  trainingStep=n.step;trainingPan=n.pan;trainingZoom=n.zoom;
+  orbit.target.fromArray(n.target);camera.position.fromArray(n.position);orbit.update();
+  depositGroup.clear();core.deposits.forEach(markDeposit);
+  elapsed=n.elapsed;phase=n.phase;moves=n.moves;rebuild();refreshTestMode();
+  notice('Partida normal restaurada.');return;
+ }
+ // Clone the exact normal map before switching; keep the original session untouched.
+ let testCore;
+ try{testCore=createFabrik3DCore({empty:true,size:64,sandbox:true,state:core.exportState()});}
+ catch(e){console.warn('LAB: modo teste',e);notice('Não foi possível copiar a partida para o Modo Teste.',true);return;}
+ saveGame();
+ normalSession={core,step:trainingStep,pan:trainingPan,zoom:trainingZoom,target:orbit.target.toArray(),position:camera.position.toArray(),elapsed,phase,moves};
+ setTool('inspect',false);core=testCore;elapsed=0;phase=0;moves=new Map();
+ depositGroup.clear();core.deposits.forEach(markDeposit);rebuild();refreshTestMode();
+ notice('Modo Teste ativado: construção e insumos gratuitos.');
+};
 document.querySelector('#clear').onclick=()=>{
- const before=core;originalClear();
+ const before=core;
+ if(core.sandbox){if(!confirm('Reiniciar somente o Modo Teste?'))return;setTool('inspect',false);core=createFabrik3DCore({empty:true,size:64,sandbox:true});depositGroup.clear();core.deposits.forEach(markDeposit);rebuild();focusFactory();elapsed=0;phase=0;moves=new Map();renderHUD();notice('Novo mapa de teste.');return;}
+ originalClear();
  if(core!==before){
   trainingStep=0;trainingPan=false;trainingZoom=false;elapsed=0;phase=0;moves=new Map();
   restoredSave=null;saveBlocked=false;renderTraining();renderHUD();saveGame();
