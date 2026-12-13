@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.13 · Construção</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.14 · Gestos livres</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -18,13 +18,13 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 #modeDock{position:absolute;z-index:7;left:8px;right:8px;bottom:78px;display:flex;gap:5px;padding:6px;background:#11242bef;border:1px solid #667e8d;border-radius:11px;box-shadow:0 3px 13px #0008}
 #modeDock button{flex:1;min-width:0;padding:8px 4px;font-size:12px;min-height:43px;white-space:nowrap}
 #modeDock button.active{background:#ae7735;border-color:#e7b974;color:white;font-weight:650}
-#placementDock{position:absolute;z-index:8;left:8px;right:8px;bottom:143px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px;background:#13252ef4;border:1px solid #b9a16f;border-radius:11px;box-shadow:0 3px 16px #0009}
+#placementDock{position:absolute;z-index:8;left:8px;right:8px;bottom:78px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px;background:#13252ef4;border:1px solid #b9a16f;border-radius:11px;box-shadow:0 3px 16px #0009}
 #placementDock[hidden]{display:none}
 #placementInfo{flex:1;min-width:118px;font-size:12px;line-height:1.3;color:#ffebc2}
 #placementDock button{min-height:36px;padding:6px 10px;font-weight:600}
 #placementDock button:disabled{opacity:.4}
 #buildConfirm{background:#267953;border-color:#6cde9d}
-#hint.previewActive{bottom:230px}
+#hint.previewActive{bottom:180px}
 
 
 #directionDock{position:absolute;z-index:6;bottom:143px;right:8px;display:flex;align-items:center;gap:5px;padding:6px 7px;background:#11242bea;border:1px solid #607681;border-radius:10px;box-shadow:0 3px 12px #0007}
@@ -32,15 +32,15 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 #directionDock .headingLabel{font-weight:650;font-size:12px;color:#e9d09b;padding:0 6px;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #directionDock button{font-size:20px;line-height:1;padding:4px 10px;min-width:42px;min-height:39px}
 #directionDock button.active{background:#ae7735;border-color:#e7b974}
-#hint{position:absolute;z-index:2;bottom:137px;left:8px;right:8px;text-align:center;color:white;text-shadow:0 1px 4px #001;pointer-events:none;font-size:11px}
+#hint{position:absolute;z-index:2;bottom:76px;left:8px;right:8px;text-align:center;color:white;text-shadow:0 1px 4px #001;pointer-events:none;font-size:11px}
 #close{min-height:26px;padding:2px 7px}
 #top.minimized #info{display:none}
-@media(max-height:500px){#top{max-width:535px}#status{margin:4px 0}#hint{bottom:134px}}
+@media(max-height:500px){#top{max-width:535px}#status{margin:4px 0}#hint{bottom:76px}#hint.previewActive{bottom:180px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.13 · Região inicial</span></div><button id="close" title="Recolher painel">−</button></div>
-<div id="info"><div id="status">Selecione uma máquina e toque no terreno para construir.</div><div id="stats">Preparando cenário...</div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D · Região inicial</h3><span id="version">LAB 0.1.14 · Gestos livres</span></div><button id="close" title="Recolher painel">−</button></div>
+<div id="info"><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
@@ -48,21 +48,14 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <button id="trade">Loja / inventário</button><button id="clear">Nova partida</button>
 </div></div></div>
 <div id="bar">
-<button data-tool="hand">Coletar</button><button data-tool="inspect">Inspecionar</button>
+<button data-tool="inspect" class="active">✋ Livre</button><button data-tool="hand">Coletar</button>
 <button data-tool="mine">⛏ Mineradora</button>
-<button data-tool="belt" class="active">Esteira</button>
+<button data-tool="belt">Esteira</button>
 <button data-tool="furnace">Fornalha</button>
 <button data-tool="assembler">Montadora</button>
 <button data-tool="storage">Depósito</button>
 <button data-tool="split">Divisor</button>
-<button data-tool="forest">Extratora</button><button data-tool="merge">Combinador</button><button data-tool="saw">Serraria</button><button data-tool="crusher">Britador</button><button data-tool="blast">Alto-forno</button><button data-tool="steelworks">Aciaria</button><button data-tool="rolling">Laminadora</button><button data-tool="drawing">Trefiladora</button><button data-tool="forming">Conformadora</button><button data-tool="warehouse">Armazém</button><button data-tool="rotate">↻ Girar instalada</button>
-<button data-tool="mirror">⇄ Espelhar</button>
-<button data-tool="remove">Remover</button>
-</div>
-<div id="modeDock" aria-label="Controles do mapa">
-<button id="modeMove" class="active">✥ Mover mapa</button>
-<button id="modeRotate">↻ Girar câmera</button>
-<button id="modeBuild">✎ Usar Esteira</button>
+<button data-tool="forest">Extratora</button><button data-tool="merge">Combinador</button><button data-tool="saw">Serraria</button><button data-tool="crusher">Britador</button><button data-tool="blast">Alto-forno</button><button data-tool="steelworks">Aciaria</button><button data-tool="rolling">Laminadora</button><button data-tool="drawing">Trefiladora</button><button data-tool="forming">Conformadora</button><button data-tool="warehouse">Armazém</button>
 </div>
 <div id="placementDock" hidden aria-label="Prévia da construção">
 <span id="placementInfo">Posicione uma estrutura</span>
@@ -77,7 +70,7 @@ button.active{background:#ae7735;border-color:#e7b974;color:#fff}
 <button data-heading="1" title="Construir para baixo">↓</button>
 <button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
-<dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><h3 id="economyTitle">Inventário e loja</h3><div id="economyBody"></div><button id="economyClose">Fechar</button></dialog><div id="hint">Mover: arraste o mapa · Girar: arraste a câmera · Construir: desenhe as esteiras</div>
+<dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><h3 id="economyTitle">Inventário e loja</h3><div id="economyBody"></div><button id="economyClose">Fechar</button></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
 <script>
 (function(){
  const show=function(msg){const s=document.querySelector('#status');if(s){s.textContent='Erro: '+msg;s.style.color='#ffad94';}};
@@ -98,8 +91,8 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);
-orbit.enableDamping=true;orbit.minDistance=2.3;orbit.maxDistance=850;orbit.maxPolarAngle=1.5;
-orbit.enabled=true;orbit.enablePan=true;orbit.screenSpacePanning=true;
+orbit.enableDamping=false;orbit.minDistance=2.3;orbit.maxDistance=850;orbit.maxPolarAngle=1.5;
+orbit.enabled=false;orbit.enablePan=true;orbit.screenSpacePanning=true;
 orbit.touches.ONE=THREE.TOUCH.PAN;orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
 orbit.mouseButtons.LEFT=THREE.MOUSE.PAN;
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x4a514c,2.4));
@@ -255,7 +248,7 @@ const plateGeo=new THREE.BoxGeometry(.33,.13,.27);
 const gearGeo=new THREE.TorusGeometry(.17,.06,5,12);
 const itemPool=[];
 for(let i=0;i<150;i++){const obj=new THREE.Mesh(mineralGeo,coal);obj.visible=false;cargoGroup.add(obj);itemPool.push(obj);}
-let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now(),fps=0,selected='belt',orientation=0,flipped=false,mode='move';
+let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now(),fps=0,selected='inspect',orientation=0,flipped=false;
 const icons=['→','↓','←','↑'];
 const status=document.querySelector('#status');
 function notice(message,error=false){status.textContent=message;status.style.color=error?'#ffb39d':'#d5e0e4';}
@@ -290,54 +283,23 @@ document.querySelectorAll('[data-heading]').forEach(btn=>btn.onclick=()=>{
  updateHeading();
  notice('Próxima '+(names[selected]||'estrutura')+': '+icons[orientation]+'. Toque no terreno para construir.');
 });
-function setMode(next,announce=true){
- mode=next;
- const controlsActive=mode!=='build';
- orbit.enabled=controlsActive;
- orbit.touches.ONE=mode==='rotate'?THREE.TOUCH.ROTATE:THREE.TOUCH.PAN;
- orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
- orbit.mouseButtons.LEFT=mode==='rotate'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
- // Não reaproveitar ponteiros de gestos iniciados antes da mudança de modo.
- activePointers.clear();dualGesture=false;pinchDistance=0;pointerDown=null;
- cancelDrag();
- // A posição escolhida continua visível enquanto o jogador move/gira a câmera.
- preview.visible=false;previewArrow.visible=false;
- for(const [name,id] of [['move','modeMove'],['rotate','modeRotate'],['build','modeBuild']])
-  document.getElementById(id).classList.toggle('active',mode===name);
+function setTool(next,announce=true){
+ clearPlacement();cancelDrag();routeStart=null;routeEnd=null;routeTurn=false;
+ selected=next;
+ document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===selected));
  updateHeading();
- document.querySelector('#modeBuild').textContent='✎ '+(names[selected]||({inspect:'Inspecionar',remove:'Remover',rotate:'Girar',mirror:'Espelhar'}[selected]||'Construir'));
- const instructions=mode==='move'?'Arraste com um dedo para mover o mapa; pinça para zoom.':
- mode==='rotate'?'Arraste com um dedo para girar a câmera; pinça para zoom.':
- selected==='belt'?'Desenhe um caminho arrastando o dedo. Toques isolados não constroem.':
- 'Toque no terreno para usar '+(names[selected]||selected)+'.';
- document.querySelector('#hint').textContent=instructions;
- if(announce)notice(instructions);
+ const msg=selected==='inspect'?'Toque para inspecionar ou coletar na jazida. Arraste para mover.':
+ selected==='hand'?'Toque nos recursos ou produtos para coletar.':
+ selected==='belt'?'Toque no início da esteira e depois no destino.':
+ 'Toque no terreno para posicionar '+(names[selected]||selected)+'.';
+ document.querySelector('#hint').textContent=msg;
+ if(announce)notice(msg);
 }
-document.querySelector('#modeMove').onclick=()=>setMode('move');
-document.querySelector('#modeRotate').onclick=()=>setMode('rotate');
-document.querySelector('#modeBuild').onclick=()=>setMode('build');
-
 document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
 document.querySelector('#trade').onclick=()=>openShop();
-document.querySelector('#clear').onclick=()=>{if(!confirm('Começar nova partida?'))return;clearPlacement();core=createFabrik3DCore({empty:true});depositGroup.clear();core.deposits.forEach(markDeposit);rebuild();focusFactory();notice('Nova região. Escolha Coletar.');};
+document.querySelector('#clear').onclick=()=>{if(!confirm('Começar nova partida?'))return;setTool('inspect',false);core=createFabrik3DCore({empty:true});depositGroup.clear();core.deposits.forEach(markDeposit);rebuild();focusFactory();notice('Nova região. Escolha Coletar.');};
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'+':'−';};
-document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>{
- selected=btn.dataset.tool;
- clearPlacement();
- document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b===btn));
- // Selecionar uma ferramenta JÁ ativa o seu uso. Mover/Girar continuam disponíveis.
- setMode('build',false);
- notice(selected==='belt'?'Arraste para desenhar as esteiras. Um toque isolado não constrói.':
- selected==='mine'?'Toque sobre a jazida para instalar uma mineradora.':
- selected==='furnace'?'Fornalha selecionada: toque numa célula vazia para instalar.':
- selected==='assembler'?'Montadora selecionada: toque numa célula vazia para instalar.':
- selected==='storage'?'Depósito selecionado: toque numa célula vazia para instalar.':
- selected==='inspect'?'Toque em uma estrutura para inspecionar.':
- selected==='remove'?'Toque na estrutura para remover.':
- selected==='rotate'?'Toque na estrutura para girar.':
- selected==='mirror'?'Toque na montadora ou divisor para espelhar.':
- 'Toque no terreno para construir.');
-});
+document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>setTool(btn.dataset.tool));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function pointOnMap(clientX,clientY){
  pointer.set(clientX/innerWidth*2-1,-(clientY/innerHeight*2-1));
@@ -351,40 +313,20 @@ const previewMaterial=new THREE.MeshBasicMaterial({color:0x88e7ba,transparent:tr
 const preview=new THREE.Mesh(sharedBox,previewMaterial);scene.add(preview);preview.visible=false;
 const previewArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.58,0xffd26f,.22,.15);
 scene.add(previewArrow);previewArrow.visible=false;
-function showPreview(p){
- if(mode!=='build'||pendingPlacement||!p||['hand','inspect','remove','rotate','mirror'].includes(selected)){
-  preview.visible=false;previewArrow.visible=false;return;
- }
- const side=['mine','forest','warehouse'].includes(selected)?2:1;
- preview.scale.set(side,.09,side);preview.position.set(p.x+(side-1)*.5,.13,p.z+(side-1)*.5);
- const ok=core.plan(selected,p.x,p.z,orientation,flipped).ok;
- previewMaterial.color.setHex(ok?0x65e0a6:0xfa6e67);
- preview.visible=true;
- const vectors=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,-1)];
- previewArrow.position.set(p.x,.38,p.z);
- previewArrow.setDirection(vectors[orientation]);
- previewArrow.visible=selected!=='belt';
-}
 function interact(p){
  if(!p)return;
- let result;
- if(selected==='hand'){result=core.collect(p.x,p.z);notice(result.reason,!result.ok);return;}
- if(selected==='remove')result=core.removeAt(p.x,p.z);
- else if(selected==='rotate')result=core.rotateAt(p.x,p.z);
- else if(selected==='mirror')result=core.flipAt(p.x,p.z);
- else if(selected==='inspect'){
-  const m=core.inspectAt(p.x,p.z);
-  if(!m){const d=core.deposits[core.land[core.idx(p.x,p.z)]];notice(d?core.I[d.k][0]+' · '+d.n+' restantes':'Célula vazia: '+p.x+', '+p.z);return;}
-  openMachine(p,m);
-  const info=m.type==='mine'?' · '+core.deposits[m.depositId]?.k:
-    m.type==='belt'?' · '+(m.item||'vazia'):
-    m.buf?' · Entrada: '+JSON.stringify(m.buf)+' · Saída: '+JSON.stringify(m.out):m.stock?' · Estoque: '+JSON.stringify(m.stock):'';
-  notice(m.type+' ('+m.position.x+','+m.position.z+') · '+(m.status||'')+info);return;
+ const m=core.inspectAt(p.x,p.z);
+ if(selected==='belt'){stageRoute(p);return;}
+ if(selected==='hand'){const r=core.collect(p.x,p.z);notice(r.reason,!r.ok);return;}
+ if(selected==='inspect'){
+  if(m){openMachine(p,m);return;}
+  const d=core.deposits[core.land[core.idx(p.x,p.z)]];
+  if(d){const r=core.collect(p.x,p.z);notice(r.reason,!r.ok);}
+  else notice('Célula vazia. Escolha uma estrutura no menu.');
+  return;
  }
- else {stagePlacement(p);return;}
- if(result.ok){rebuild();notice((selected==='remove'?'Removida':selected==='rotate'?'Girada':selected==='mirror'?'Espelhada':'Construída')+' · '+p.x+', '+p.z);}
- else notice(result.reason||'Não foi possível',true);
- showPreview(p);
+ if(m&&!pendingPlacement){openMachine(p,m);return;}
+ stagePlacement(p);
 }
 // Construção em duas etapas: tocar no mapa apenas POSICIONA; confirmar constrói.
 let pendingPlacement=null;
@@ -491,11 +433,14 @@ function stagePlacement(point){
  const p={type:selected,x:point.x,z:point.z,dir:orientation,flip:flipped};
  pendingPlacement=p;
  document.querySelector('#placementDock').hidden=false;
+ document.querySelector('#previewRotate').textContent='↻ Girar';
+ document.querySelector('#previewRotate').hidden=false;
  document.querySelector('#hint').classList.add('previewActive');
  preview.visible=false;previewArrow.visible=false;
  renderPlacement();
 }
 document.querySelector('#previewRotate').onclick=()=>{
+ if(selected==='belt'&&routeStart&&routeEnd){routeTurn=!routeTurn;renderStagedRoute();return;}
  if(!pendingPlacement)return;
  pendingPlacement.dir=(pendingPlacement.dir+1)%4;
  orientation=pendingPlacement.dir;
@@ -507,14 +452,15 @@ document.querySelector('#previewFlip').onclick=()=>{
  flipped=pendingPlacement.flip;renderPlacement();
 };
 document.querySelector('#previewCancel').onclick=()=>{
- clearPlacement();notice('Posicionamento cancelado. Toque no terreno para escolher outro local.');
+ setTool('inspect');notice('Construção cancelada. Nenhuma estrutura instalada.');
 };
 document.querySelector('#buildConfirm').onclick=()=>{
+ if(selected==='belt'){commitRoute();return;}
  const p=pendingPlacement;if(!p)return;
  const result=core.build(p.type,p.x,p.z,p.dir,p.flip);
  if(!result.ok){renderPlacement();notice(result.reason,true);return;}
  const name=names[p.type]||p.type;
- clearPlacement();rebuild();
+ setTool('inspect',false);rebuild();
  notice(name+' instalada em '+p.x+', '+p.z+' · Saída '+icons[p.dir]+'.');
 };
 
@@ -530,7 +476,7 @@ arrowGeom.setAttribute('position',new THREE.Float32BufferAttribute([
 arrowGeom.computeVertexNormals();
 const routeOverlay=new THREE.Group();scene.add(routeOverlay);
 const routeGhosts=[];
-let dragPath=[],dragPointer=null,dragBlocked=false;
+let dragPath=[],dragPointer=null,dragBlocked=false,routeStart=null,routeEnd=null,routeTurn=false;
 const vectors=[[1,0],[0,1],[-1,0],[0,-1]];
 function ghostFor(i){
  while(routeGhosts.length<=i){
@@ -573,28 +519,6 @@ function renderRoute(){
   arrow.rotation.y=-dir*Math.PI/2;
  }
 }
-function appendDrag(point){
- if(!point||dragBlocked)return;
- if(!dragPath.length){dragPath=[point];renderRoute();return;}
- const last=dragPath[dragPath.length-1];
- if(last.x===point.x&&last.z===point.z)return;
- // Interpolação ortogonal: nem os saltos grandes do dedo deixam buracos.
- let x=last.x,z=last.z;
- const dx=point.x-x,dz=point.z-z;
- const directions=Math.abs(dx)>=Math.abs(dz)?['x','z']:['z','x'];
- for(const axis of directions){
-  const target=axis==='x'?point.x:point.z;
-  while((axis==='x'?x:z)!==target){
-   if(axis==='x')x+=Math.sign(target-x);else z+=Math.sign(target-z);
-   const repeated=dragPath.findIndex(p=>p.x===x&&p.z===z);
-   if(repeated>=0)dragPath.length=repeated+1; // Corrige caminho ao voltar o dedo.
-   else dragPath.push({x,z});
-   if(dragPath.length>256){dragBlocked=true;notice('Limite: 256 células por linha. Solte para concluir.',true);break;}
-  }
-  if(dragBlocked)break;
- }
- renderRoute();
-}
 function inferredSingleDirection(p){
  // Toque isolado: prolongar a orientação da esteira vizinha, quando possível.
  for(let d=0;d<4;d++){
@@ -609,114 +533,115 @@ function inferredSingleDirection(p){
  }
  return orientation;
 }
-function finishDrag(){
- if(dragPath.length<2){
-  cancelDrag();notice('Para construir esteiras, arraste o dedo por duas ou mais células.');
-  return;
- }
- const points=dragPath.slice(),dir=points.length===1?inferredSingleDirection(points[0]):orientation;
- cancelDrag();
- const result=core.buildBeltPath(points,dir);
- if(result.ok){
-  rebuild();
-  notice(result.built+' esteiras construídas'+(result.reused?' · '+result.reused+' conexões preservadas':'')+'. Curvas automáticas.');
- }else notice(result.reason||'Não foi possível construir esta linha',true);
+function stageRoute(p){
+ if(!routeStart){routeStart=p;routeEnd=null;routeTurn=false;}
+ else routeEnd=p;
+ renderStagedRoute();
 }
-// Gestos de dois dedos nunca mudam o modo ativo ou a ferramenta selecionada.
-// No modo de construção, a pinça controla somente o zoom. Os objetos continuam
-// selecionados e o gesto não instala/remove nenhuma estrutura.
-let pointerDown=null;
-const canvas=renderer.domElement;
-const activePointers=new Map();
-let pinchDistance=0,dualGesture=false;
-function activeTouchDistance(){
- const a=[...activePointers.values()];
- return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+function renderStagedRoute(){
+ const dock=document.querySelector('#placementDock');
+ dock.hidden=false;
+ document.querySelector('#hint').classList.add('previewActive');
+ document.querySelector('#previewRotate').textContent='Alternar curva';
+ document.querySelector('#previewRotate').hidden=!routeEnd;
+ document.querySelector('#previewFlip').hidden=true;
+ dragPath=[{...routeStart}];
+ if(routeEnd){
+  let x=routeStart.x,z=routeStart.z;
+  for(const axis of (routeTurn?['z','x']:['x','z'])){
+   while((axis==='x'?x:z)!==routeEnd[axis]){
+    if(axis==='x')x+=Math.sign(routeEnd.x-x);else z+=Math.sign(routeEnd.z-z);
+    dragPath.push({x,z});
+   }
+  }
+ }
+ renderRoute();
+ if(dragPath.length===1&&routeEnd){ghostFor(0).arrow.rotation.y=-inferredSingleDirection(dragPath[0])*Math.PI/2;}
+ const count=dragPath.filter(p=>!core.grid[core.idx(p.x,p.z)]).length;
+ document.querySelector('#placementInfo').textContent=routeEnd?'Esteiras novas: '+count+' · toque para ajustar o destino':'Início escolhido · toque no destino';
+ document.querySelector('#buildConfirm').disabled=!routeEnd||count===0;
+ notice(routeEnd?'Confira a direção e confirme a rota.':'Agora toque no destino da esteira.');
+}
+function commitRoute(){
+ if(!routeStart||!routeEnd)return;
+ const points=dragPath.slice();
+ const r=core.buildBeltPath(points,points.length===1?inferredSingleDirection(points[0]):orientation);
+ if(!r.ok){notice(r.reason,true);document.querySelector('#placementInfo').textContent=r.reason;return;}
+ setTool('inspect',false);rebuild();
+ notice(r.built+' esteiras construídas · '+r.reused+' conexões preservadas.');
+}
+// Navegação independente da ferramenta. Nenhuma ação de jogo ocorre durante arrasto ou multitoque.
+const canvas=renderer.domElement,activePointers=new Map();
+let touchStart=null,dragged=false,multi=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function groundAt(x,y){
+ camera.updateMatrixWorld();
+ const rect=canvas.getBoundingClientRect();
+ pointer.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);
+ raycaster.setFromCamera(pointer,camera);
+ return raycaster.ray.intersectPlane(floorPlane,new THREE.Vector3());
+}
+function panCamera(a,b){
+ const first=groundAt(a.x,a.y),last=groundAt(b.x,b.y);
+ if(!first||!last)return;
+ const delta=first.sub(last);
+ if(delta.length()>80)return;
+ orbit.target.add(delta);camera.position.add(delta);orbit.update();
+}
+function pair(){
+ const [a,b]=activePointers.values();
+ if(!b)return null;
+ return {distance:Math.hypot(b.x-a.x,b.y-a.y),angle:Math.atan2(b.y-a.y,b.x-a.x),y:(a.y+b.y)/2};
+}
+function transformCamera(before,after){
+ if(!before||!after||before.distance<12||after.distance<12)return;
+ const offset=camera.position.clone().sub(orbit.target);
+ const spherical=new THREE.Spherical().setFromVector3(offset);
+ const angle=after.angle-before.angle;
+ spherical.theta-=Math.atan2(Math.sin(angle),Math.cos(angle));
+ spherical.phi=clamp(spherical.phi+(after.y-before.y)*.004,.25,1.42);
+ spherical.radius=clamp(spherical.radius*before.distance/after.distance,orbit.minDistance,orbit.maxDistance);
+ camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));
+ orbit.update();
 }
 canvas.addEventListener('pointerdown',e=>{
- if(mode!=='build')return;
+ if(e.pointerType==='mouse'&&e.button!==0)return;
  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
- if(activePointers.size>=2){
-  dualGesture=true;
-  cancelDrag();
-  pointerDown=null;
-  pinchDistance=activeTouchDistance();
-  notice('Zoom por pinça. A ferramenta '+(names[selected]||selected)+' continua selecionada.');
-  return;
- }
- if(dualGesture)return;
- dragPointer=e.pointerId;
- pointerDown={x:e.clientX,y:e.clientY,id:e.pointerId};
- if(selected==='belt'){
-  const start=pointOnMap(e.clientX,e.clientY);
-  dragPath=start?[start]:[];
-  renderRoute();
- }
+ if(activePointers.size===1){touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};dragged=false;multi=false;}
+ else {multi=true;dragged=true;}
 });
 canvas.addEventListener('pointermove',e=>{
- if(mode!=='build')return;
- if(activePointers.has(e.pointerId)){
-  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- }
- if(dualGesture){
-  const distance=activeTouchDistance();
-  if(distance>0&&pinchDistance>0){
-   zoom(Math.max(.65,Math.min(1.54,pinchDistance/distance)));
-   pinchDistance=distance;
-  }
-  return;
- }
- if(dragPointer===e.pointerId){
-  if(selected==='belt'){
-   appendDrag(pointOnMap(e.clientX,e.clientY));
-   if(dragPath.length>1&&!dragBlocked)notice('Linha de '+dragPath.length+' células · Solte para construir.');
-  }
-  return;
- }
- if(e.pointerType==='mouse'&&dragPointer===null)showPreview(pointOnMap(e.clientX,e.clientY));
+ const old=activePointers.get(e.pointerId);if(!old)return;
+ const before=pair(),next={x:e.clientX,y:e.clientY};
+ activePointers.set(e.pointerId,next);
+ if(activePointers.size===2){transformCamera(before,pair());return;}
+ if(multi||activePointers.size!==1||!touchStart)return;
+ if(!dragged&&Math.hypot(next.x-touchStart.x,next.y-touchStart.y)>9){dragged=true;panCamera(touchStart,next);}
+ else if(dragged)panCamera(old,next);
 });
 canvas.addEventListener('pointerup',e=>{
- if(mode!=='build')return;
+ if(!activePointers.has(e.pointerId))return;
+ const tap=!multi&&!dragged&&touchStart?.id===e.pointerId&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<=9;
  activePointers.delete(e.pointerId);
- if(dualGesture){
-  if(activePointers.size===0){
-   dualGesture=false;pinchDistance=0;cancelDrag();pointerDown=null;
-   notice('Zoom concluído. '+(names[selected]||selected)+' continua selecionada.');
-  }
-  return;
- }
- if(e.pointerId!==dragPointer)return;
- if(selected==='belt'){
-  const wasBlocked=dragBlocked;
-  const dx=e.clientX-(pointerDown?.x??e.clientX),dy=e.clientY-(pointerDown?.y??e.clientY);
-  if(!wasBlocked&&Math.hypot(dx,dy)>=14){
-   appendDrag(pointOnMap(e.clientX,e.clientY));
-   finishDrag();
-  }else{
-   cancelDrag();
-   notice(wasBlocked?'Traçado cancelado. Faça linhas menores.':'Arraste para desenhar as esteiras. Um toque não constrói.');
-  }
- }else{
-  const dx=e.clientX-(pointerDown?.x??e.clientX),dy=e.clientY-(pointerDown?.y??e.clientY);
-  if(Math.hypot(dx,dy)<12)interact(pointOnMap(e.clientX,e.clientY));
-  dragPointer=null;pointerDown=null;
- }
+ if(tap)interact(pointOnMap(e.clientX,e.clientY));
+ if(!activePointers.size){touchStart=null;dragged=false;multi=false;}
 });
 function endInterruptedPointer(e){
- activePointers.delete(e.pointerId);
- if(dragPointer===e.pointerId)cancelDrag();
- if(activePointers.size===0){dualGesture=false;pinchDistance=0;pointerDown=null;}
+ if(!activePointers.has(e.pointerId))return;
+ activePointers.delete(e.pointerId);dragged=true;
+ if(!activePointers.size){touchStart=null;dragged=false;multi=false;}
 }
 canvas.addEventListener('pointercancel',endInterruptedPointer);
 canvas.addEventListener('lostpointercapture',endInterruptedPointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-120,120)*.003));},{passive:false});
 const dlg=document.querySelector('#economy'),body=document.querySelector('#economyBody');
 function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;}
 function line(label,...buttons){const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px;border-bottom:1px solid #41565a';const t=document.createElement('span');t.style.flex='1';t.textContent=label;row.append(t,...buttons);body.append(row);}
 function openShop(){body.replaceChildren();document.querySelector('#economyTitle').textContent='Loja e inventário · $'+core.getCash();line('Saldo atualizado no próximo tick',button('Atualizar',openShop));for(const [k,v] of Object.entries(core.I)){const n=core.inv[k]||0;line(v[0]+' · '+n,button('Vender 1 $'+core.sellPrice(k),()=>{core.sell(k,1);openShop();}),button('Vender tudo',()=>{core.sell(k,n);openShop();}),button('Comprar 1 $'+core.buyPrice(k),()=>{if(!core.buy(k,1))alert('Dinheiro insuficiente');openShop();}));}for(const k of core.TYPES)line(names[k]+' · prontas '+(core.kit[k]||0),button('Comprar $'+core.buyPrice(k),()=>{if(!core.buy(k,1))alert('Dinheiro insuficiente');openShop();}));if(!dlg.open)dlg.showModal();}
-function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status)line(m.status);if(m.type==='shiplarge')line('Receita $'+(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
+function openMachine(p,m){body.replaceChildren();document.querySelector('#economyTitle').textContent=names[m.type]||m.type;if(m.status)line(m.status);if(m.type!=='shiplarge'){const action=(fn)=>{const r=fn(p.x,p.z);notice(r.reason||'Estrutura atualizada',!r.ok);if(r.ok){rebuild();const updated=core.inspectAt(p.x,p.z);if(updated)openMachine(p,updated);else dlg.close();}else alert(r.reason);};line('Ações',button('Girar',()=>action(core.rotateAt)),...(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(m.type)?[button('Espelhar',()=>action(core.flipAt))]:[]),button('Remover',()=>{if(confirm('Remover esta estrutura?'))action(core.removeAt);}));}if(m.type==='shiplarge')line('Receita $'+(m.revenue||0));const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set(['coal','charcoal','wood',...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+' · inventário '+core.inv[k],button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
 document.querySelector('#economyClose').onclick=()=>dlg.close();
-const timer=new THREE.Clock();focusFactory();rebuild();setMode('move');notice('Região inicial: escolha Coletar, toque nos recursos e use a loja.');
+const timer=new THREE.Clock();focusFactory();rebuild();setTool('inspect',false);notice('Região inicial: toque nos recursos para coletar. Arraste para navegar.');
 function loop(){
  requestAnimationFrame(loop);
  const dt=Math.min(timer.getDelta(),.05);
