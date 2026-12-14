@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.46 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.47 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
 
-/* LAB 0.1.46 — mobile-first industrial HUD */
+/* LAB 0.1.47 — mobile-first industrial HUD */
 :root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{font-family:system-ui,-apple-system,sans-serif}
 #top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
@@ -147,7 +147,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.46</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.47</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -323,55 +323,68 @@ function makeMiner(m,x,z){
  }
  return {type:'mine',root:group,drill,head,pistons,machine:m,reference:baseType(m.type)==='mine',stroke:0};
 }
+// Industrial furnace: one grid cell, full width body, real transport ports.
 function makeFurnacePrefab(electric=false){
-const M=(color,metalness=.2,roughness=.75,emissive=0x000000,intensity=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:intensity});
-const steel=M(0x697982,.75,.35),dark=M(0x273139,.55,.6),iron=M(0x3d4b51,.7,.45),orange=M(electric?0x249bc5:0xe9a32d,.4,.5),rust=M(0x96543a,.4,.8),glass=M(0x261d19,.2,.25,0xff5816,1.6),fire=M(0xff7a16,.1,.3,0xff4500,2.2),ground=M(0x66746c);
-const machine=new THREE.Group();const moving=[];
-function mesh(geo,mat,x,y,z,group=machine){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);group.add(o);return o}
-function box(w,h,d,x,y,z,mat=steel,group=machine){return mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,group)}
-function cylinder(r1,r2,h,x,y,z,mat=steel,n=20){return mesh(new THREE.CylinderGeometry(r1,r2,h,n),mat,x,y,z)}
-function pipe(r,len,x,y,z,rot=0,mat=steel){let p=mesh(new THREE.CylinderGeometry(r,r,len,12),mat,x,y,z);p.rotation.z=rot;return p}
-box(4.5,.25,4.1,0,.02,0,dark);for(const x of [-1.95,1.95])for(const z of [-1.7,1.7])box(.3,.35,.3,x,.25,z,steel);
-const shell=new THREE.Group();machine.add(shell);
-function shellBox(w,h,d,x,y,z,mat){return box(w,h,d,x,y,z,mat,shell)}
-shellBox(3.35,2.65,2.85,0,1.73,0,iron);
-for(const y of [.56,1.4,2.5,3.03])shellBox(3.55,.16,3.05,0,y,0,steel);
-for(const x of [-1.56,1.56])for(const z of [-1.30,1.30])box(.18,2.7,.18,x,1.72,z,orange);
-shellBox(2.18,1.1,.13,0,1.38,1.49,dark);
-shellBox(1.75,.77,.15,0,1.38,1.59,glass);
-for(const x of [-.94,.94])box(.12,1.1,.17,x,1.38,1.61,steel);
-for(const y of [.91,1.85])box(2.1,.1,.17,0,y,1.62,steel);
-box(2.8,.14,.65,0,.54,1.67,steel);
-for(const x of [-1.1,1.1])box(.13,.9,.14,x,1.24,1.68,orange);
-for(const x of [-1.35,1.35]){const p=pipe(.11,2.5,x,2.1,-1.42,0,steel);p.rotation.z=0;}
-if(electric){
- box(2.15,.72,1.65,.48,3.58,-.2,orange);
- for(let x=-.38;x<=1.4;x+=.29)box(.12,.31,1.49,x,4.02,-.2,steel);
- box(.70,.58,.65,-.98,3.52,-.6,dark);
-}else{
- pipe(.42,2.15,1.02,4.04,-.72,0,dark);pipe(.53,.16,1.02,5.12,-.72,0,steel);
- for(const y of [3.35,4.35])pipe(.46,.12,1.02,y,-.72,0,orange);
-}
-const fan=cylinder(.53,.53,.2,-1.67,2.25,-.15,dark,16);fan.rotation.z=Math.PI/2;
-for(let i=0;i<8;i++){let a=i*Math.PI/4;const vane=box(.11,.46,.12,-1.82,2.25+Math.sin(a)*.27,-.15+Math.cos(a)*.27,steel);vane.rotation.x=a}moving.push(fan);
-const gauge=cylinder(.25,.25,.08,-.95,2.48,1.52,steel,24);gauge.rotation.x=Math.PI/2;
-const dial=cylinder(.18,.18,.09,-.95,2.48,1.6,M(0xe5ddc8),24);dial.rotation.x=Math.PI/2;
-const needle=box(.03,.24,.03,-.95,2.48,1.68,rust);moving.push(needle);
-for(const x of [-1.25,1.25]){box(.22,.35,.13,x,2.28,1.53,dark);box(.13,.13,.04,x,2.32,1.62,M(0x53b75a,.1,.3,0x1ac44a,1.3))}
-const rail=box(2.7,.1,.38,0,.38,2.15,dark);
-for(let i=-3;i<=3;i++){let r=pipe(.075,.38,i*.38,.47,2.15,Math.PI/2,steel);r.rotation.z=Math.PI/2;}
-const molten=box(.95,.16,.7,0,.68,2.13,fire);moving.push(molten);
-const grate=box(1.7,.13,.35,0,.48,2.56,iron);
-for(let i=-2;i<=2;i++)box(.13,.14,.46,i*.32,.52,2.58,steel);
-const vent=box(.92,.16,.35,-1.15,3.15,.45,dark);for(let i=0;i<4;i++)box(.11,.18,.37,-1.46+i*.2,3.17,.45,steel);
-
-
- return {group:machine,glass,molten};
+ const machine=new THREE.Group();
+ const shell=material(0x35434a,.48,.62),trim=material(0x88979e,.64,.45),base=material(0x293338,.45,.74),guard=material(electric?0x278fb6:0xd9a12c,.35,.55),recess=material(0x171f24,.18,.85);
+ const glass=new THREE.MeshStandardMaterial({color:0x61331c,metalness:.1,roughness:.45,emissive:0xff5816,emissiveIntensity:.1});
+ const fire=new THREE.MeshStandardMaterial({color:0xc45e22,roughness:.65,emissive:0xff691e,emissiveIntensity:.12});
+ const B=(w,h,d,x,y,z,m= shell,parent=machine)=>box(w,h,d,x,y,z,m,parent);
+ const C=(r,h,x,y,z,m,n=12)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,n),m);o.position.set(x,y,z);machine.add(o);return o;};
+ // Full 0.96-cell base, 0.92-cell upper casing. Body height 1.16.
+ B(.96,.12,.96,0,.06,0,base);
+ for(const x of [-.39,.39])for(const z of [-.39,.39]){
+  B(.14,.16,.14,x,.18,z,trim);
+  B(.13,.83,.13,x,.645,z,shell);
+  B(.145,.045,.145,x,.19,z,guard);
+ }
+ B(.92,.62,.92,0,.82,0,shell);
+ B(.96,.07,.96,0,1.155,0,trim);
+ B(.91,.07,.91,0,1.225,0,guard);
+ B(.78,.045,.78,0,1.2825,0,base);
+ // Refractory core stays behind the apertures; no glowing strip over the belt.
+ B(.48,.38,.48,0,.32,0,recess);
+ // Local +Z = finished-product outlet; -Z and both lateral sides are inputs,
+ // matching the unchanged furnace inputPort rules in all four orientations.
+ for(const turn of [0,1,2,3]){
+  const p=new THREE.Group();p.rotation.y=turn*Math.PI/2;machine.add(p);
+  const output=turn===0;
+  // Transport plane at BELT_SURFACE. The lip ends at the cell boundary.
+  B(.62,.055,.26,0,BELT_SURFACE-.0275,.37,trim,p);
+  B(.58,.022,.24,0,BELT_SURFACE-.011,.37,recess,p);
+  for(const x of [-.347,.347])B(.086,.39,.16,x,.385,.408,guard,p);
+  B(.78,.10,.16,0,.615,.408,trim,p);
+  B(.60,.24,.024,0,.385,.235,output?fire:recess,p);
+  // Rollers are below the cargo plane, not floating above it.
+  for(const z of [.36,.45])B(.58,.014,.028,0,BELT_SURFACE-.007,z,trim,p);
+  if(output)B(.64,.045,.035,0,.685,.474,guard,p);
+ }
+ // Inspection window separated from the transport opening.
+ B(.54,.29,.045,0,.88,.474,base);
+ B(.43,.18,.025,0,.88,.501,glass);
+ for(const x of [-.255,.255])B(.06,.26,.045,x,.88,.498,trim);
+ for(const z of [-.34,.34])B(.05,.13,.045,.469,.92,z,trim);
+ for(let z=-.25;z<=.25;z+=.10)B(.027,.16,.047,-.471,.91,z,base);
+ // Access door, mechanical latch and small control indicators.
+ B(.49,.33,.035,0,.88,-.474,base);B(.12,.035,.035,.15,.88,-.502,trim);
+ const ready=new THREE.MeshStandardMaterial({color:0x53b75a,emissive:0x279e49,emissiveIntensity:.45});
+ B(.055,.055,.025,.34,.78,.485,ready);
+ if(electric){
+  B(.69,.15,.63,0,1.36,0,guard);
+  for(let x=-.28;x<=.29;x+=.12)B(.04,.12,.54,x,1.495,0,trim);
+  B(.18,.12,.20,.34,1.35,-.18,base);
+ }else{
+  C(.115,.30,.24,1.44,-.23,base);
+  C(.143,.045,.24,1.60,-.23,trim);
+  C(.125,.045,.24,1.37,-.23,guard);
+  B(.26,.065,.26,.24,1.315,-.23,trim);
+ }
+ return {group:machine,glass,molten:{material:fire}};
 }
 const conventionalFurnacePrefab=makeFurnacePrefab(),electricFurnacePrefab=makeFurnacePrefab(true);
 function makeFurnace(m,x,z){
  const furnacePrefab=core.ELECTRIC_BASE[m.type]?electricFurnacePrefab:conventionalFurnacePrefab;
- const group=furnacePrefab.group.clone(true);group.scale.setScalar(.20);group.position.set(x,0,z);
+ const group=furnacePrefab.group.clone(true);group.position.set(x,0,z);
  group.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;
  const glow=furnacePrefab.glass.clone(),molten=furnacePrefab.molten.material.clone();
  group.traverse(o=>{if(!o.isMesh)return;
@@ -570,12 +583,34 @@ function petroleumModel(m,i,parent){
  for(const p of core.fluidPorts(i,m)){const q=core.coords(p.cell),[dx,dz]=directions3D[p.d];fluidTube(g,q.x-origin.x+dx*.36,.25,q.z-origin.z+dz*.36,.14,.28,p.d,pipeBlue);}
  return g;
 }
+// Draw a short mechanical docking shoe only on the actual track ends,
+ // and only when core port rules confirm a connection. No fake ports.
+function beltDockEdges(i,m,side){
+ const p=core.coords(i),edges=[{d:m.dir,output:true},{d:side?(m.dir+(side===1?1:3))%4:(m.dir+2)%4,output:false}];
+ return edges.filter(e=>{
+  const [dx,dz]=directions3D[e.d],x=p.x+dx,z=p.z+dz;
+  if(x<0||z<0||x>=core.W||z>=core.H)return false;
+  const j=core.idx(x,z),raw=core.grid[j],other=raw?.type==='part'?core.grid[raw.owner]:raw;
+  if(!other||['belt','tunnel','split','merge'].includes(other.type))return false;
+  return e.output?core.canConnectOutput(i,e.d)&&core.canConnectInput(j,e.d):core.canConnectOutput(j,(e.d+2)%4)&&core.canConnectInput(i,(e.d+2)%4);
+ });
+}
+function addBeltDocks(i,m,side){
+ const p=core.coords(i);
+ for(const {d} of beltDockEdges(i,m,side)){
+  const [dx,dz]=directions3D[d],g=new THREE.Group();g.position.set(p.x+dx*.5,0,p.z+dz*.5);g.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][d];machineGroup.add(g);
+  // Flange spans the seam, a level steel transfer roller and two side brackets.
+  box(.72,.065,.12,0,BELT_SURFACE-.048,0,logisticsFrame,g);
+  box(.60,.025,.12,0,BELT_SURFACE-.0125,0,logisticsSteel,g);
+  for(const x of [-.331,.331])box(.058,.12,.12,x,BELT_HEIGHT-.06,0,logisticsSteel,g);
+ }
+}
 function rebuild(){
  machineGroup.clear();animated.length=0;beltIndices.length=0;beltCurves.clear();
  for(let i=0;i<core.grid.length;i++){
   const m=core.grid[i];if(!m||m.type==='part')continue;
   const p=core.coords(i),firstChild=machineGroup.children.length;
-  if(m.type==='belt'){const side=core.beltCurveSide(i,m);beltCurves.set(i,side);conveyor(p.x,p.z,m.dir,machineGroup,side);beltIndices.push(i);}
+  if(m.type==='belt'){const side=core.beltCurveSide(i,m);beltCurves.set(i,side);conveyor(p.x,p.z,m.dir,machineGroup,side);addBeltDocks(i,m,side);beltIndices.push(i);}
   else if(['mine','forest'].includes(baseType(m.type)))animated.push(makeMiner(m,p.x,p.z));
   else if(baseType(m.type)==='furnace')animated.push(makeFurnace(m,p.x,p.z));
   else if(baseType(m.type)==='assembler')animated.push(makeAssembler(m,p.x,p.z));
@@ -589,7 +624,7 @@ function rebuild(){
   else if(['generator','pole','battery'].includes(m.type))animated.push(makeEnergy(m,p.x,p.z));
   else {const cells=[i,...core.grid.flatMap((v,j)=>v?.type==='part'&&v.owner===i?[j]:[])];for(const j of cells){const q=core.coords(j);box(.94,.72,.94,q.x,.40,q.z,m.type==='shiplarge'?yellow:core.ELECTRIC_BASE[m.type]?electricBlue:steel,machineGroup);}const label=makeLabel(m.type==='shiplarge'?'EXPEDIÇÃO':(core.N[m.type]||m.type).toUpperCase());label.position.set(p.x+(m.type==='shiplarge'?1:0),.90,p.z);machineGroup.add(label);}
   if(core.ELECTRIC_BASE[m.type]){
-   const wide=['mine','forest'].includes(baseType(m.type)),top=wide?(baseType(m.type)==='mine'?2.65:2.46):baseType(m.type)==='assembler'?1.48:baseType(m.type)==='furnace'?1.05:1.02;
+   const wide=['mine','forest'].includes(baseType(m.type)),top=wide?(baseType(m.type)==='mine'?2.65:2.46):baseType(m.type)==='assembler'?1.48:baseType(m.type)==='furnace'?1.62:1.02;
    const marker=box(.19,.10,.19,p.x+(wide?.5:.30),top,p.z+(wide?.5:.30),powerRed,machineGroup);
    animated.push({type:'electricLED',machine:m,marker});
   }
@@ -770,7 +805,7 @@ function previewGeometry(type,p){
  }else if(type==='belt'){
   conveyor(0,0,p.dir,ghostScene);
  }else if(type==='furnace'){
-  const m=(electric?electricFurnacePrefab:conventionalFurnacePrefab).group.clone(true);m.scale.setScalar(.20);
+  const m=(electric?electricFurnacePrefab:conventionalFurnacePrefab).group.clone(true);
   m.traverse(obj=>{if(obj.isMesh){obj.material=obj.material.clone();obj.material.transparent=true;obj.material.opacity=.52;obj.material.depthWrite=false;}});
   ghostScene.add(m);
  }else if(['mine','forest'].includes(type)){
