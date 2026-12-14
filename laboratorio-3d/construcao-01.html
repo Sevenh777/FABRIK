@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.38 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.39 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
 
-/* LAB 0.1.38 — mobile-first industrial HUD */
+/* LAB 0.1.39 — mobile-first industrial HUD */
 :root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{font-family:system-ui,-apple-system,sans-serif}
 #top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
@@ -147,7 +147,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.38</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.39</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -192,7 +192,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-036.js?v=036';
-import {createFabrik3DCore} from './fabrik-regiao-022.js?v=038';
+import {createFabrik3DCore} from './fabrik-regiao-022.js?v=039';
 
 const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
 let restoredSave=null,saveBlocked=false,saveLoadError=false;
@@ -258,6 +258,12 @@ for(let y=0;y<64;y+=16){bc.fillStyle='#526069';bc.fillRect(0,y,64,5);bc.fillStyl
 const beltTexture=new THREE.CanvasTexture(beltCanvas);
 beltTexture.wrapS=beltTexture.wrapT=THREE.RepeatWrapping;
 const beltMat=new THREE.MeshStandardMaterial({map:beltTexture,roughness:.9});
+// Ordinary straight conveyors run along local +Z. Tunnel ramps run along +X.
+// Rotating UVs makes their animated tread advance toward +X, not sideways.
+const tunnelBeltTexture=beltTexture.clone();
+tunnelBeltTexture.center.set(.5,.5);
+tunnelBeltTexture.rotation=Math.PI/2;
+const tunnelBeltMat=new THREE.MeshStandardMaterial({map:tunnelBeltTexture,roughness:.9});
 // Curved belt: a quarter-circle between the real input/output cell edges.
 function curvePoint(side,t,r=.5){
  const a=Math.PI+side*Math.PI*.5*t;
@@ -468,7 +474,7 @@ function tunnelModel(role,parent){
  box(.96,.13,.96,0,.08,0,frame,g);
  const ramp=new THREE.Group();ramp.position.set(-sign*.08,.24,0);ramp.rotation.z=sign*tunnelSlope;g.add(ramp);
  box(.76,.12,.82,0,-.05,0,tunnelMat,ramp);
- box(.76,.045,.67,0,.025,0,beltMat,ramp);
+ box(.76,.045,.67,0,.025,0,tunnelBeltMat,ramp);
  for(const z of [-.39,.39])box(.76,.12,.07,0,.065,z,accent,ramp);
  // Portal opening: actual arch, not a solid box covering the conveyor.
  const portal=sign*.33;
@@ -1475,7 +1481,61 @@ function beltPoint(i,t,out){
  out.x=p.x+x*Math.cos(a)-z*Math.sin(a);out.z=p.z+x*Math.sin(a)+z*Math.cos(a);
  return out;
 }
-const cargoPoint={x:0,z:0};
+const cargoPoint={x:0,z:0,y:.70};
+const TUNNEL_CARGO_REST=.15;
+function tunnelCargoPoint(i,offset,out){
+ const p=core.coords(i),m=core.grid[i],entry=m.role==='in',sign=entry?1:-1;
+ const [dx,dz]=directions3D[m.dir];
+ out.x=p.x+dx*offset;out.z=p.z+dz*offset;
+ // Match the slope of the model and the height of the adjacent straight belt.
+ out.y=.54-sign*(.29/.73)*(offset+sign*.08);
+ return out;
+}
+function sampleTunnelCargo(i,move,t,out){
+ const m=core.grid[i],entry=m.role==='in',p=core.coords(i);
+ if(!move||move.item!==m.item){
+  tunnelCargoPoint(i,TUNNEL_CARGO_REST,out);return true;
+ }
+ if(entry){
+  const from=core.grid[move.from],q=core.coords(move.from);
+  if(Math.abs(p.x-q.x)+Math.abs(p.z-q.z)!==1){
+   tunnelCargoPoint(i,TUNNEL_CARGO_REST,out);return true;
+  }
+  if(t<.5){
+   if(from?.type==='belt')beltPoint(move.from,.5+t,out);
+   else{
+    const [dx,dz]=directions3D[m.dir];
+    out.x=q.x+dx*t;out.z=q.z+dz*t;
+   }
+   out.y=.70;
+  }else{
+   const a=(t-.5)*2;
+   tunnelCargoPoint(i,-.5+(.5+TUNNEL_CARGO_REST)*a,out);
+  }
+  return true;
+ }
+ if(move.underground){
+  // Finish descending into the entrance, hide below ground, then emerge.
+  // A single rendered item follows this sequence; it never crosses the surface.
+  if(t<.32&&core.grid[move.from]?.role==='in'){
+   const a=t/.32;
+   tunnelCargoPoint(move.from,TUNNEL_CARGO_REST+(.48-TUNNEL_CARGO_REST)*a,out);
+   out.y-=.20*a*a;
+   return true;
+  }
+  if(t<.48)return false;
+  const a=(t-.48)/.52;
+  tunnelCargoPoint(i,-.48+(.48+TUNNEL_CARGO_REST)*a,out);
+  out.y-=.20*(1-a)*(1-a);
+  return true;
+ }
+ tunnelCargoPoint(i,TUNNEL_CARGO_REST,out);return true;
+}
+function sampleTunnelDeparture(i,from,t,out){
+ if(t<.5)tunnelCargoPoint(from,TUNNEL_CARGO_REST+(.5-TUNNEL_CARGO_REST)*t*2,out);
+ else{beltPoint(i,t-.5,out);out.y=.70;}
+ return out;
+}
 function loop(){
  requestAnimationFrame(loop);
  const dt=Math.min(timer.getDelta(),.05);
@@ -1496,7 +1556,7 @@ function loop(){
   }
   if(a.type==='assembler'&&a.machine.status==='Operando'&&playing){a.crank.rotation.x+=dt*4;a.head.position.y=.61+Math.sin(phase*8)*.05;}
  }
- if(playing)beltTexture.offset.y=(phase*1.0)%1;
+ if(playing){beltTexture.offset.y=(phase*1.0)%1;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
  let n=0;
  const close=camera.position.distanceTo(orbit.target)<145;
  if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=itemPool.length)continue;
@@ -1504,15 +1564,16 @@ function loop(){
   beltPoint(i,.5,cargoPoint);
   let x=cargoPoint.x,z=cargoPoint.z,y=.70;
   if(m.type==='tunnel'){
-   const [dx,dz]=directions3D[m.dir],entry=m.role==='in';
-   if(entry){const offset=move&&move.item===m.item?-.46+.62*blend:.16;x=dest.x+dx*offset;z=dest.z+dz*offset;y=.53-.22*(offset+.46)/.62;}
-   else{const offset=move?.underground?-.34+.50*blend:.16;x=dest.x+dx*offset;z=dest.z+dz*offset;y=.30+.23*(offset+.34)/.50;}
-  }
-  if(m.type!=='tunnel'&&move&&move.item===m.item&&Number.isInteger(move.from)&&move.from>=0){
+   if(!sampleTunnelCargo(i,move,blend,cargoPoint)){o.visible=false;continue;}
+   x=cargoPoint.x;z=cargoPoint.z;y=cargoPoint.y;
+  }else if(move&&move.item===m.item&&Number.isInteger(move.from)&&move.from>=0){
    const from=core.coords(move.from);
    const adjacent=Math.abs(from.x-dest.x)+Math.abs(from.z-dest.z)===1;
    if(adjacent){
-    if(blend<.5){
+    if(core.grid[move.from]?.type==='tunnel'&&core.grid[move.from].role==='out'){
+     sampleTunnelDeparture(i,move.from,blend,cargoPoint);
+     x=cargoPoint.x;z=cargoPoint.z;y=cargoPoint.y;
+    }else if(blend<.5){
      if(core.grid[move.from]?.type==='belt'){beltPoint(move.from,.5+blend,cargoPoint);x=cargoPoint.x;z=cargoPoint.z;}
      else{x=from.x+(dest.x-from.x)*blend;z=from.z+(dest.z-from.z)*blend;}
     }else if(beltCurves.get(i)){beltPoint(i,blend-.5,cargoPoint);x=cargoPoint.x;z=cargoPoint.z;}
