@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.50 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.51 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
 
-/* LAB 0.1.50 — mobile-first industrial HUD */
+/* LAB 0.1.51 — mobile-first industrial HUD */
 :root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{font-family:system-ui,-apple-system,sans-serif}
 #top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
@@ -147,7 +147,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.50</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.51</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -402,111 +402,119 @@ function makeFurnace(m,x,z){
 const conventionalYellow=yellow;
 const electricBlue=material(0x249bc5,.4,.5),electricCyan=material(0x63d9f4,.25,.45);
 // Industrial press: one cell, three inputs and one output, shared belt plane.
-const assemblyShell=material(0x35434a,.52,.60),assemblyTrim=material(0x88979e,.68,.43),assemblyBase=material(0x293338,.40,.72),assemblyRubber=material(0x171f24,.15,.85),assemblyFuel=material(0xb87928,.35,.65);
-const assemblyCylinder=new THREE.CylinderGeometry(1,1,1,12);
+// 3D adaptation of drawAssemblerProcedural (FABRIK 2D 0.44.11).
+// Open square cell, opposed articulated manipulators, rotary central worktable.
+const assemblyShell=material(0x58656b,.48,.62),assemblyTrim=material(0xaab6bb,.64,.46),assemblyBase=material(0x263239,.42,.74),assemblyRubber=material(0x171f24,.15,.85),assemblyFuel=material(0xb87928,.35,.65),assemblyYellow=material(0xd5a43c,.35,.55),assemblyTeal=material(0x55a8b1,.40,.50);
+const assemblyCylinder=new THREE.CylinderGeometry(1,1,1,12),assemblyGear=new THREE.TorusGeometry(.105,.025,6,12),assemblyPart=new THREE.BoxGeometry(.19,.06,.14),assemblyOre=new THREE.DodecahedronGeometry(.085,0);
+const ASSEMBLY_PORT_Y=BELT_SURFACE;
+function assemblyArmPose(sign,p){
+ const q=.5-.5*Math.cos((p*2+(sign===1?0:.35))*Math.PI*2);
+ // Preserve the diagonal arm layout and stagger of the original top view.
+ return {q,base:[-.31*sign,.49,-.255*sign],elbow:[(-.255+.095*q)*sign,.83-.05*q,(-.37+.075*q)*sign],hand:[(-.18+.095*q)*sign,.52-.08*q,(-.18+.095*q)*sign]};
+}
 function assemblyModel(electric,flip){
- const g=new THREE.Group(),accent=electric?electricBlue:conventionalYellow;
+ const g=new THREE.Group(),accent=electric?assemblyTeal:assemblyYellow;
  const B=(w,h,d,x,y,z,m=assemblyShell,p=g)=>box(w,h,d,x,y,z,m,p);
  const C=(r,h,x,y,z,m,p=g)=>{const o=new THREE.Mesh(assemblyCylinder,m);o.scale.set(r,h,r);o.position.set(x,y,z);p.add(o);return o;};
  B(.96,.12,.96,0,.06,0,assemblyBase);
- // Four structural columns; the work chamber is deliberately open.
- for(const x of [-.39,.39])for(const z of [-.39,.39]){
-  B(.13,.91,.13,x,.575,z,assemblyShell);
-  B(.15,.045,.15,x,.165,z,assemblyTrim);
-  B(.15,.045,.15,x,1.01,z,accent);
+ B(.92,.085,.92,0,.1625,0,assemblyShell);
+ // Open perimeter frame with striped safety guards, like the 2D border.
+ for(const z of [-.405,.405])for(const x of [-.39,.39]){
+  B(.17,.12,.15,x,.27,z,accent);B(.025,.025,.15,x,.3425,z,assemblyBase);
  }
- B(.92,.20,.92,0,1.14,0,assemblyShell);
- B(.96,.065,.96,0,1.2725,0,accent);
- B(.80,.045,.80,0,1.3275,0,assemblyBase);
- // Worktable and four separated port throats; local +Z is output.
- B(.59,.11,.59,0,.205,0,assemblyTrim);
- B(.40,.025,.40,0,.2725,0,assemblyBase);
+ // Four independently separated port throats, output along local +Z.
  for(let turn=0;turn<4;turn++){
-  const port=new THREE.Group();port.rotation.y=turn*Math.PI/2;g.add(port);
-  const isFuel=!electric&&turn===(flip?3:1);
-  const rail=isFuel?assemblyFuel:accent;
-  B(.60,.05,.19,0,BELT_SURFACE-.025,.405,assemblyTrim,port);
-  // No coplanar upper faces: only the rollers reach the transport plane.
-  B(.54,.012,.17,0,BELT_SURFACE-.018,.405,assemblyRubber,port);
-  for(const z of [.35,.43,.48])B(.54,.012,.022,0,BELT_SURFACE+.006,z,assemblyTrim,port);
-  for(const x of [-.33,.33])B(.055,.10,.18,x,.29,.41,rail,port);
-  if(isFuel){
-   B(.17,.12,.10,.24,.40,.40,assemblyBase,port);
-   B(.12,.045,.075,.24,.4825,.40,assemblyFuel,port);
-  }
+  const p=new THREE.Group();p.rotation.y=turn*Math.PI/2;g.add(p);
+  const fuel=!electric&&turn===(flip?1:3);
+  B(.60,.045,.18,0,ASSEMBLY_PORT_Y-.0375,.41,assemblyTrim,p);
+  B(.54,.012,.16,0,ASSEMBLY_PORT_Y-.013,.41,assemblyRubber,p);
+  for(const z of [.36,.45,.48])B(.54,.012,.022,0,ASSEMBLY_PORT_Y-.006,z,assemblyTrim,p);
+  for(const x of [-.33,.33])B(.055,.085,.16,x,.265,.41,fuel?assemblyFuel:accent,p);
  }
- // Guided press head and cylinder rod translate as one mechanical assembly.
- for(const x of [-.23,.23])C(.032,.63,x,.70,0,assemblyTrim);
- C(.17,.28,0,.93,0,assemblyShell);C(.19,.065,0,.775,0,accent);
- const head=new THREE.Group();g.add(head);head.position.y=.70;
- C(.066,.37,0,.19,0,assemblyTrim,head);
- B(.46,.11,.44,0,0,0,accent,head);
- B(.37,.045,.35,0,-.0775,0,assemblyTrim,head);
- // A small visible workpiece is a production indicator, never an inventory item.
- const workpiece=B(.26,.065,.23,0,.3175,0,assemblyTrim);workpiece.visible=false;
- const crank=new THREE.Group();crank.position.set(.32,1.395,0);g.add(crank);
- const disk=C(.13,.055,0,0,0,assemblyTrim,crank);disk.rotation.z=Math.PI/2;
- B(.065,.065,.065,.034,.085,0,accent,crank);
+ B(.50,.075,.50,0,.246,0,assemblyBase);
+ C(.223,.075,0,.322,0,assemblyShell);
+ const table=new THREE.Group();table.name='assembly_table';table.position.y=.36;g.add(table);
+ C(.205,.055,0,.0275,0,assemblyTrim,table);
+ C(.168,.018,0,.064,0,assemblyBase,table);
+ for(let n=0;n<4;n++){const a=n*Math.PI/2;const k=B(.048,.018,.075,Math.sin(a)*.15,.067,Math.cos(a)*.15,assemblyTrim,table);k.rotation.y=a;}
+ const piece=new THREE.Mesh(assemblyPart,assemblyTrim);piece.name='assembly_piece';piece.position.y=.112;table.add(piece);
+ // Diagonally opposed rotating pedestal, shoulder, elbow and gripper.
+ for(const sign of [1,-1]){
+  const pose=assemblyArmPose(sign,0),[x,y,z]=pose.base;
+  C(.123,.16,x,.288,z,assemblyBase);C(.101,.075,x,.405,z,assemblyTrim);
+  C(.082,.13,x,.48,z,accent);
+  const arm=new THREE.Group();arm.name='assembly_arm_'+sign;g.add(arm);
+  const upper=B(.075,1,.085,0,0,0,accent,arm);upper.name='upper';
+  const lower=B(.065,1,.075,0,0,0,accent,arm);lower.name='lower';
+  const elbow=C(.066,.085,0,0,0,assemblyTrim,arm);elbow.name='elbow';
+  const tool=new THREE.Group();tool.name='tool';arm.add(tool);
+  B(.105,.07,.09,0,.015,0,assemblyBase,tool);
+  for(const s of [-1,1]){const claw=B(.025,.085,.038,s*.045,-.045,0,assemblyTrim,tool);claw.name='claw_'+s;}
+  const spark=B(.024,.024,.024,0,-.11,0,assemblyTrim,tool);spark.name='spark';spark.visible=false;
+  applyAssemblyArm(arm,pose,false);
+ }
+ // Auxiliary drive and small status panel corresponding to the 2D corner housing.
+ B(.19,.19,.18,.31,.355,-.29,assemblyBase);
+ B(.17,.045,.16,.31,.4725,-.29,accent);
  if(electric){
-  B(.59,.20,.58,-.08,1.44,0,electricBlue);
-  for(let x=-.31;x<=.15;x+=.11)B(.04,.10,.50,x,1.59,0,electricCyan);
-  B(.14,.13,.20,.28,1.46,-.25,assemblyBase);
+  for(let x=.245;x<.39;x+=.045)B(.018,.06,.14,x,.525,-.29,assemblyTrim);
  }else{
-  B(.50,.21,.53,-.11,1.45,-.03,assemblyShell);
-  B(.46,.045,.48,-.11,1.5775,-.03,accent);
-  for(let z=-.22;z<=.20;z+=.09)B(.035,.11,.04,-.38,1.44,z,assemblyBase);
-  C(.06,.20,-.25,1.70,-.19,assemblyTrim);
-  C(.08,.035,-.25,1.8175,-.19,assemblyBase);
+  C(.047,.20,.31,.58,-.29,assemblyBase);C(.061,.025,.31,.6925,-.29,assemblyTrim);
  }
- B(.19,.15,.085,-.30,.94,.465,assemblyBase);
- const led=B(.065,.055,.025,-.30,.95,.52,assemblyRubber);
- return {root:g,head,crank,workpiece,led};
+ B(.18,.10,.07,-.29,.39,.455,assemblyBase);
+ const led=B(.065,.045,.025,-.29,.40,.498,assemblyRubber);led.name='assembly_led';
+ return g;
 }
+const assemblyUp=new THREE.Vector3(0,1,0),assemblyVec=new THREE.Vector3();
+function assemblyLink(obj,a,b){
+ assemblyVec.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const len=assemblyVec.length();
+ obj.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+ obj.scale.y=len;obj.quaternion.setFromUnitVectors(assemblyUp,assemblyVec.normalize());
+}
+function applyAssemblyArm(arm,pose,working,sparks=false){
+ const upper=arm.getObjectByName('upper'),lower=arm.getObjectByName('lower'),elbow=arm.getObjectByName('elbow'),tool=arm.getObjectByName('tool');
+ assemblyLink(upper,pose.base,pose.elbow);assemblyLink(lower,pose.elbow,pose.hand);
+ elbow.position.set(...pose.elbow);tool.position.set(...pose.hand);
+ for(const s of [-1,1])tool.getObjectByName('claw_'+s).position.x=s*(.045-(working?.018*pose.q:0));
+ tool.getObjectByName('spark').visible=sparks&&pose.q>.92;
+}
+const assemblySparkMaterial=new THREE.MeshBasicMaterial({color:0xffd581});
 const assemblerPrefabs=new Map();
 function getAssemblerPrefab(electric,flip){
  const key=Number(electric)+':'+Number(!!flip);
- if(!assemblerPrefabs.has(key)){
-  const m=assemblyModel(electric,flip);
-  for(const k of ['head','crank','workpiece','led'])m[k].name='assembler_'+k;
-  assemblerPrefabs.set(key,m.root);
- }
+ if(!assemblerPrefabs.has(key))assemblerPrefabs.set(key,assemblyModel(electric,flip));
  return assemblerPrefabs.get(key);
 }
 function makeAssembler(m,x,z){
  const g=getAssemblerPrefab(!!core.ELECTRIC_BASE[m.type],m.flip).clone(true);
  g.position.set(x,0,z);g.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;machineGroup.add(g);
- const result={type:'assembler',root:g,machine:m,age:0};
- for(const k of ['head','crank','workpiece','led'])result[k]=g.getObjectByName('assembler_'+k);
- return result;
+ const arms=[1,-1].map(s=>g.getObjectByName('assembly_arm_'+s));
+ for(const arm of arms)arm.getObjectByName('spark').material=assemblySparkMaterial;
+ return {type:'assembler',root:g,machine:m,arms,table:g.getObjectByName('assembly_table'),piece:g.getObjectByName('assembly_piece'),led:g.getObjectByName('assembly_led'),lastRecipe:null,lastLOD:-1,lastActive:null};
 }
-// Distinct downstroke, compression dwell and return; no animation while idle.
-function assemblyStroke(t){
- const p=((t%1)+1)%1;
- const smooth=x=>x*x*(3-2*x);
- if(p<.30)return smooth(p/.30);
- if(p<.45)return 1;
- if(p<.78)return 1-smooth((p-.45)/.33);
- return 0;
-}
-function updateAssembler(a,dt,playing,distance){
- const active=playing&&a.machine.status==='Operando';
+function updateAssembler(a,dt,playing,distance,blend){
+ const electric=!!core.ELECTRIC_BASE[a.machine.type],active=playing&&a.machine.status==='Operando'&&(!electric||a.machine.electricOn);
  const lod=distance<=26?2:distance<=52?1:0;
+ const p=active?Math.max(0,Math.min(1,((a.machine.t||0)+blend*(electric?4/3:1))/4)):0;
  a.led.material=active?powerGreen:assemblyRubber;
- if(!active||lod===0){
-  a.head.position.y=.70;a.crank.rotation.x=0;a.workpiece.visible=false;
-  if(!active)a.age=0;
-  return;
+ const recipe=a.machine.recipe;
+ if(a.lastRecipe!==recipe){
+  a.lastRecipe=recipe;
+  a.piece.geometry=recipe==='gear'?assemblyGear:recipe==='plate'?assemblyPart:assemblyOre;
+  a.piece.material=resourceMaterials[recipe]||assemblyTrim;
+  a.piece.position.y=recipe==='gear'?.20:recipe==='plate'?.112:.16;
+  a.piece.rotation.x=recipe==='gear'?Math.PI/2:0;
+  if(recipe==='gear')a.piece.position.y=.114;
  }
- a.age+=dt;
- const cycle=a.age*(core.ELECTRIC_BASE[a.machine.type]?1.35:1.05);
- const stroke=assemblyStroke(cycle);
- a.head.position.y=.70-.27*stroke;
- a.workpiece.visible=lod===2;
- if(lod===2){
-  a.crank.rotation.x=cycle*Math.PI*2;
-  a.workpiece.scale.y=.065*(1-.30*stroke);
-  a.workpiece.position.y=.285+.0325*(1-.30*stroke);
- }else a.crank.rotation.x=0;
+ a.piece.visible=lod>0&&!!core.I[recipe];
+ if(active&&lod>0){
+  a.table.rotation.y=p*Math.PI*2;
+  for(let n=0;n<2;n++)applyAssemblyArm(a.arms[n],assemblyArmPose(n===0?1:-1,p),true,lod===2);
+ }else if(a.lastLOD!==lod||a.lastActive!==active){
+  a.table.rotation.y=0;
+  for(let n=0;n<2;n++)applyAssemblyArm(a.arms[n],assemblyArmPose(n===0?1:-1,0),false);
+ }
+ a.lastLOD=lod;a.lastActive=active;
 }
 function makeStorage(m,x,z){
  const g=new THREE.Group();g.position.set(x,0,z);machineGroup.add(g);
@@ -718,7 +726,7 @@ function rebuild(){
   else if(['generator','pole','battery'].includes(m.type))animated.push(makeEnergy(m,p.x,p.z));
   else {const cells=[i,...core.grid.flatMap((v,j)=>v?.type==='part'&&v.owner===i?[j]:[])];for(const j of cells){const q=core.coords(j);box(.94,.72,.94,q.x,.40,q.z,m.type==='shiplarge'?yellow:core.ELECTRIC_BASE[m.type]?electricBlue:steel,machineGroup);}const label=makeLabel(m.type==='shiplarge'?'EXPEDIÇÃO':(core.N[m.type]||m.type).toUpperCase());label.position.set(p.x+(m.type==='shiplarge'?1:0),.90,p.z);machineGroup.add(label);}
   if(core.ELECTRIC_BASE[m.type]){
-   const wide=['mine','forest'].includes(baseType(m.type)),top=wide?(baseType(m.type)==='mine'?2.65:2.46):baseType(m.type)==='assembler'?1.72:baseType(m.type)==='furnace'?1.62:1.02;
+   const wide=['mine','forest'].includes(baseType(m.type)),top=wide?(baseType(m.type)==='mine'?2.65:2.46):baseType(m.type)==='assembler'?1.00:baseType(m.type)==='furnace'?1.62:1.02;
    const marker=box(.19,.10,.19,p.x+(wide?.5:.30),top,p.z+(wide?.5:.30),powerRed,machineGroup);
    animated.push({type:'electricLED',machine:m,marker});
   }
@@ -1860,7 +1868,7 @@ function loop(){
    if(working){a.drill.rotation.y+=dt*3.6;if(a.reference)a.stroke+=dt*2.2;}
    if(a.reference&&playing){const target=working?-.025+.04*Math.cos(a.stroke):.025;const y=a.drill.position.y+(target-a.drill.position.y)*Math.min(1,dt*8);a.drill.position.y=y;a.head.position.y=y;a.pistons.position.y=y;}
   }
-  if(a.type==='assembler')updateAssembler(a,dt,playing,camera.position.distanceTo(a.root.position));
+  if(a.type==='assembler')updateAssembler(a,dt,playing,camera.position.distanceTo(a.root.position),blend);
  }
  updateFurnaceFX(dt);
  if(playing){beltTexture.offset.y=(phase*1.0)%1;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
