@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.43 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.1.44 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
 
-/* LAB 0.1.43 — mobile-first industrial HUD */
+/* LAB 0.1.44 — mobile-first industrial HUD */
 :root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{font-family:system-ui,-apple-system,sans-serif}
 #top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
@@ -147,7 +147,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.43</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.1.44</span></div><button id="wallet" class="hudMetric" title="Abrir loja" aria-label="Saldo e loja"><small>Saldo</small><span id="cashValue">R$ —</span></button><button id="inventoryShortcut" class="hudMetric" title="Abrir inventário" aria-label="Inventário"><small>Estoque</small><span id="inventoryValue">— itens</span></button><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -221,7 +221,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);
-orbit.enableDamping=false;orbit.minDistance=6;orbit.maxDistance=mapZoomLimit();orbit.minPolarAngle=.28;orbit.maxPolarAngle=1.30;
+orbit.enableDamping=false;orbit.minDistance=6;orbit.maxDistance=mapZoomLimit();orbit.minPolarAngle=.10;orbit.maxPolarAngle=1.22;
 function mapZoomLimit(){return Math.max(80,Math.max(45,37/Math.max(.37,innerWidth/Math.max(1,innerHeight)))*(Math.max(core.W,core.H)/32)*1.13);}
 orbit.enabled=false;orbit.enablePan=true;orbit.screenSpacePanning=true;
 orbit.touches.ONE=THREE.TOUCH.PAN;orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
@@ -629,7 +629,7 @@ function setTool(next,announce=true){
  selected=next;
  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===selected||(b.dataset.tool==='select'&&['groupMove','groupCopy'].includes(selected))||(b.dataset.tool==='build'&&!['inspect','hand','select','groupMove','groupCopy'].includes(selected))));
  updateHeading();
- const msg=selected==='inspect'?'Toque para inspecionar ou coletar na jazida. Arraste para mover.':
+ const msg=selected==='inspect'?'1 dedo: mover · 2 dedos: zoom, girar ou inclinar.':
  selected==='hand'?'Toque nos recursos ou produtos para coletar.':
  selected==='belt'?'Arraste para desenhar esteiras · 2 dedos para mover a câmera.':
  ['tunnel','underpipe'].includes(selected)?'Toque nos dois terminais (2 a 6 células).':
@@ -1067,9 +1067,9 @@ function commitRoute(){
 // Gestos móveis: arrasto ancorado no terreno, pinça/giro pelo centro dos dedos,
 // inclinação isolada. Nenhum gesto de câmera confirma uma construção.
 const canvas=renderer.domElement,activePointers=new Map();
-let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0;
+let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0,previewBeforeMulti=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const TAP_SLOP=7,TURN_SLOP=.075,ZOOM_SLOP=.065,SLIDE_SLOP=13;
+const TAP_SLOP=7;
 function groundAt(x,y){
  camera.updateMatrixWorld();
  const rect=canvas.getBoundingClientRect();
@@ -1092,71 +1092,49 @@ function pair(){
  return {a,b,x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(b.x-a.x,b.y-a.y),angle:Math.atan2(b.y-a.y,b.x-a.x)};
 }
 function angleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a));}
+// Mobile city-builder controls: pinch and twist are simultaneous; tilt only
+// when both fingers intentionally slide vertically in parallel.
 function gestureKind(start,end){
- if(!start||!end||start.distance<12||end.distance<12)return null;
- const angle=Math.abs(angleDelta(start.angle,end.angle));
- const scale=Math.abs(Math.log(end.distance/start.distance));
+ if(!start||!end||start.distance<16||end.distance<16)return null;
+ const angle=Math.abs(angleDelta(start.angle,end.angle)),scale=Math.abs(Math.log(end.distance/start.distance));
  const dx=end.x-start.x,dy=end.y-start.y;
  const ay=end.a.y-start.a.y,by=end.b.y-start.b.y;
  const ax=end.a.x-start.a.x,bx=end.b.x-start.b.x;
- const parallelY=ay*by>0&&Math.min(Math.abs(ay),Math.abs(by))>3;
- const parallelX=ax*bx>0&&Math.min(Math.abs(ax),Math.abs(bx))>3;
- // Dois dedos em paralelo inclinam (vertical) ou deslocam (horizontal).
- // Pinça e giro não provocam inclinação incidental.
- if(parallelY&&Math.abs(dy)>=SLIDE_SLOP&&Math.abs(dy)>Math.abs(dx)*1.25&&angle<.09&&scale<.065)return 'tilt';
- if(parallelX&&Math.abs(dx)>=SLIDE_SLOP&&Math.abs(dx)>Math.abs(dy)*1.25&&angle<.09&&scale<.065)return 'pan';
- // Compare angular and radial changes in the same dimensionless units.
- // The sign is never used for classification: clockwise and counterclockwise are identical.
- if(angle>=TURN_SLOP&&angle>=scale*.95)return 'turn';
- if(scale>=ZOOM_SLOP&&scale>angle*1.2)return 'zoom';
- if(angle>=.16)return 'turn';
- if(scale>=.14)return 'zoom';
+ const parallel=ay*by>0&&Math.min(Math.abs(ay),Math.abs(by))>=5;
+ const vertical=parallel&&Math.abs(dy)>=10&&Math.abs(dy)>Math.abs(dx)*1.4&&Math.abs(ay-by)<Math.abs(dy)*.55&&Math.abs(ax-bx)<Math.abs(dy)*.55;
+ if(vertical&&angle<.055&&scale<.055)return 'tilt';
+ if(angle>=.028||scale>=.035||Math.hypot(dx,dy)>=7)return 'navigate';
  return null;
 }
+function cameraGestureDelta(before,after,kind){
+ if(!before||!after||before.distance<16||after.distance<16)return null;
+ return kind==='tilt'?{phi:(after.y-before.y)*.0035,theta:0,zoom:1}:{phi:0,theta:-angleDelta(before.angle,after.angle),zoom:before.distance/after.distance};
+}
 function transformCamera(before,after,g){
- if(!before||!after||before.distance<12||after.distance<12)return;
- if(g.kind==='pan'){panCamera(before,after);return;}
+ const delta=cameraGestureDelta(before,after,g.kind);if(!delta)return;
  const anchor=groundAt(before.x,before.y);
- const offset=camera.position.clone().sub(orbit.target);
- const spherical=new THREE.Spherical().setFromVector3(offset);
- if(g.kind==='tilt'){
-  spherical.phi=clamp(spherical.phi+(after.y-before.y)*.003,.28,1.30);
- }else if(g.kind==='turn'){
-  // Signed shortest angular displacement: preserve either direction and reversal.
-  spherical.theta+=angleDelta(before.angle,after.angle)*.85;
- }else if(g.kind==='zoom'){
-  trainingZoom=true;
-  spherical.radius=clamp(spherical.radius*Math.pow(before.distance/after.distance,.94),orbit.minDistance,orbit.maxDistance);
- }
- camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));
- orbit.update();
- // Mantém o mesmo ponto do terreno sob o centro dos dedos durante a pinça/giro.
- // A inclinação usa o pivô da câmera, sem arrastar o terreno junto.
- if(anchor&&(g.kind==='zoom'||g.kind==='turn')){
-  const now=groundAt(after.x,after.y);
-  if(now)translateCamera(anchor.sub(now));
- }
+ const offset=camera.position.clone().sub(orbit.target),spherical=new THREE.Spherical().setFromVector3(offset);
+ spherical.phi=clamp(spherical.phi+delta.phi,.10,1.22);
+ spherical.theta+=delta.theta;
+ spherical.radius=clamp(spherical.radius*delta.zoom,orbit.minDistance,orbit.maxDistance);
+ if(Math.abs(Math.log(delta.zoom))>.001)trainingZoom=true;
+ camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));orbit.update();
+ // Keep the same ground point beneath the fingers, including while zooming
+ // and rotating together. Tilt pivots around their fixed midpoint.
+ if(anchor){const now=groundAt(g.kind==='tilt'?before.x:after.x,g.kind==='tilt'?before.y:after.y);if(now)translateCamera(anchor.sub(now));}
 }
 function resetGesture(){
  if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
- const p=pair();
- gesture=p?{start:p,last:p,kind:null,reference:p}:null;
+ const p=pair();gesture=p?{start:p,last:p,kind:null}:null;
 }
 function flushGesture(){
  if(gestureFrame){cancelAnimationFrame(gestureFrame);gestureFrame=0;}
- const end=pair(),g=gesture;
- if(!g||!end)return;
- if(!g.kind){
-  g.kind=gestureKind(g.start,end);if(!g.kind)return;
-  g.reference=end;
- }else if(g.kind!=='turn'){
-  // If a small initial pinch or parallel drag won the classification, allow
-  // a clearly intentional twist to take over, without applying an old delta.
-  const ref=g.reference;
-  const angle=Math.abs(angleDelta(ref.angle,end.angle));
-  const scale=Math.abs(Math.log(end.distance/ref.distance));
-  if(angle>=.15&&angle>scale*1.5){g.kind='turn';g.last=end;g.reference=end;return;}
-  if(g.kind==='zoom'&&scale>.12&&angle<.045)g.reference=end;
+ const end=pair(),g=gesture;if(!g||!end)return;
+ if(!g.kind){g.kind=gestureKind(g.start,end);if(!g.kind)return;}
+ // A deliberate pinch/twist may take over a tilt, without replaying motion.
+ if(g.kind==='tilt'){
+  const angle=Math.abs(angleDelta(g.start.angle,end.angle)),scale=Math.abs(Math.log(end.distance/g.start.distance));
+  if(angle>.13||scale>.14){g.kind='navigate';g.last=end;g.start=end;return;}
  }
  transformCamera(g.last,end,g);g.last=end;
 }
@@ -1287,11 +1265,11 @@ canvas.addEventListener('pointerdown',e=>{
  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
  if(activePointers.size===1){
-  touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};dragged=false;multi=false;
+  touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};dragged=false;multi=false;previewBeforeMulti=pendingPlacement?{...pendingPlacement}:null;
   if(['select','groupMove','groupCopy'].includes(selected)){previewGrab=null;startGroupGesture(e);}
   else if(selected==='belt'||selected==='pipe'){previewGrab=null;beginRoute(pointOnMap(e.clientX,e.clientY),e.pointerId);}
   else previewGrab=grabPreview(e.clientX,e.clientY);
- }else{interruptRoute();interruptGroupGesture();multi=true;dragged=true;previewGrab=null;resetGesture();}
+ }else{interruptRoute();interruptGroupGesture();if(previewGrab&&previewBeforeMulti&&pendingPlacement){Object.assign(pendingPlacement,previewBeforeMulti);renderPlacement();}multi=true;dragged=true;previewGrab=null;resetGesture();}
 });
 canvas.addEventListener('pointermove',e=>{
  const old=activePointers.get(e.pointerId);if(!old)return;
@@ -1299,6 +1277,8 @@ canvas.addEventListener('pointermove',e=>{
  activePointers.set(e.pointerId,next);
  if(activePointers.size===2){scheduleGesture();return;}
  if(activePointers.size!==1||!touchStart)return;
+ // After a two-finger gesture, lift both fingers before interacting again.
+ if(multi)return;
  if(groupGesture?.id===e.pointerId){updateGroupGesture(next.x,next.y);return;}
  if(dragPointer===e.pointerId){updateRoutePointer(next.x,next.y);return;}
  if(!dragged&&Math.hypot(next.x-touchStart.x,next.y-touchStart.y)>TAP_SLOP){
@@ -1313,7 +1293,7 @@ function rebaseRemaining(){
  if(activePointers.size===1){
   const [id,p]=activePointers.entries().next().value;
   touchStart={...p,id};dragged=true;multi=true;
- }else if(!activePointers.size){touchStart=null;dragged=false;multi=false;}
+ }else if(!activePointers.size){touchStart=null;dragged=false;multi=false;previewBeforeMulti=null;}
 }
 canvas.addEventListener('pointerup',e=>{
  if(!activePointers.has(e.pointerId))return;
