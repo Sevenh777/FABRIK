@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.44 · Região 64 × 64</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.45 · Região 64 × 64</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -325,7 +325,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.44</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.45</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -439,8 +439,35 @@ scene.fog=new THREE.Fog(scene.background.clone(),170,300);
 const dayNight=createDayNight(scene,hemisphere,sun,document.querySelector('#worldClock'));
 const GRAPHICS_KEY='fabrik.lab.graphics.v1';
 const GRAPHICS_PROFILES={basic:{label:'Básico',scale:.65,fog:[170,300]},balanced:{label:'Equilibrado',scale:.85,fog:[55,125]},high:{label:'Alto',scale:1,fog:[42,105]},ultra:{label:'Ultra',scale:1,fog:[32,95]}};
-let graphicsMode='balanced';
-try{const saved=localStorage.getItem(GRAPHICS_KEY);if(Object.hasOwn(GRAPHICS_PROFILES,saved))graphicsMode=saved;}catch{}
+let graphicsMode='balanced',graphicsPreference='balanced';
+try{const saved=localStorage.getItem(GRAPHICS_KEY);if(saved==='auto'||Object.hasOwn(GRAPHICS_PROFILES,saved)){graphicsPreference=saved;graphicsMode=saved==='auto'?'balanced':saved;}}catch{}
+const adaptiveLevels=['basic','balanced','high','ultra'];
+let adaptiveLast=0,adaptiveStart=0,adaptiveFrames=0,adaptiveSlow=0,adaptiveFast=0,adaptiveHold=0,adaptiveFPS=0,adaptiveScale=1;
+function resetAdaptive(now){adaptiveLast=0;adaptiveStart=now;adaptiveFrames=0;adaptiveSlow=0;adaptiveFast=0;adaptiveHold=now+7000;}
+function adaptiveDecision(state,fps,now){
+ if(now<state.hold)return {slow:0,fast:0,step:0};
+ const slow=fps<48?state.slow+1:0,fast=fps>=58?state.fast+1:0;
+ return {slow,fast,step:slow>=2?-1:fast>=4?1:0};
+}
+function updateAdaptiveGraphics(now){
+ if(graphicsPreference!=='auto')return;
+ if(document.hidden||!adaptiveLast||now-adaptiveLast>1200){resetAdaptive(now);adaptiveLast=now;return;}
+ adaptiveLast=now;adaptiveFrames++;
+ const span=now-adaptiveStart;if(span<3000)return;
+ adaptiveFPS=adaptiveFrames*1000/span;adaptiveFrames=0;adaptiveStart=now;
+ const decision=adaptiveDecision({hold:adaptiveHold,slow:adaptiveSlow,fast:adaptiveFast},adaptiveFPS,now);
+ adaptiveSlow=decision.slow;adaptiveFast=decision.fast;
+ if(!decision.step)return;
+ const i=adaptiveLevels.indexOf(graphicsMode);
+ const next=adaptiveLevels[Math.max(0,Math.min(3,i+decision.step))];
+ let changed=false;
+ if(decision.step<0&&next===graphicsMode&&adaptiveScale>.65){adaptiveScale=Math.max(.65,Math.round((adaptiveScale-.1)*100)/100);changed=true;}
+ else if(decision.step>0&&adaptiveScale<1){adaptiveScale=Math.min(1,Math.round((adaptiveScale+.1)*100)/100);changed=true;}
+ else if(next!==graphicsMode){graphicsMode=next;changed=true;}
+ if(changed){applyGraphics();adaptiveHold=now+(decision.step<0?9000:18000);}
+ adaptiveSlow=adaptiveFast=0;
+}
+document.addEventListener('visibilitychange',()=>resetAdaptive(performance.now()));
 let graphicsVisit=null;
 const proceduralAO={value:0};
 let shadowProfile='',shadowStamp=-Infinity,shadowDirty=true;
@@ -493,9 +520,9 @@ float fabrikUnderside = max(0.0,-normal.y);
 vFabrikAO = clamp(fabrikBase * 0.72 + fabrikUnderside * 0.28,0.0,1.0);
 #include <project_vertex>`);shader.fragmentShader='uniform float fabrikAO;\nvarying float vFabrikAO;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - fabrikAO * vFabrikAO;');};mat.customProgramCacheKey=()=>key+'|fabrik-vertex-ao-v1';mat.needsUpdate=true;}});}
 
-function applyGraphics(){const p=GRAPHICS_PROFILES[graphicsMode];renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*p.scale);renderer.setSize(innerWidth,innerHeight);graphicsVisit=null;proceduralAO.value=({basic:0,balanced:.19,high:.28,ultra:.36})[graphicsMode];syncContactShadows();}
+function applyGraphics(){const p=GRAPHICS_PROFILES[graphicsMode];renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*p.scale*(graphicsPreference==='auto'?adaptiveScale:1));renderer.setSize(innerWidth,innerHeight);graphicsVisit=null;proceduralAO.value=({basic:0,balanced:.19,high:.28,ultra:.36})[graphicsMode];syncContactShadows();}
 function syncGraphicsFog(){const visiting=!!visitCamera?.active;if(graphicsVisit===visiting)return;graphicsVisit=visiting;const p=GRAPHICS_PROFILES[graphicsMode];scene.fog.near=visiting?p.fog[0]:170;scene.fog.far=visiting?p.fog[1]:300;}
-function setGraphicsMode(mode){if(!Object.hasOwn(GRAPHICS_PROFILES,mode))return;graphicsMode=mode;try{localStorage.setItem(GRAPHICS_KEY,mode);}catch{notice('Não foi possível salvar a qualidade gráfica.',true);}applyGraphics();}
+function setGraphicsMode(mode){if(mode!=='auto'&&!Object.hasOwn(GRAPHICS_PROFILES,mode))return;graphicsPreference=mode;graphicsMode=mode==='auto'?'balanced':mode;adaptiveScale=1;resetAdaptive(performance.now());try{localStorage.setItem(GRAPHICS_KEY,mode);}catch{notice('Não foi possível salvar a qualidade gráfica.',true);}applyGraphics();}
 applyGraphics();
 function makeLabel(str){
  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
@@ -2005,7 +2032,7 @@ const uiGlyphs={
 function uiItemIcon(k){const span=element('span','itemIcon'),g=itemCategory(k),mg=machineCategory(k);let p=core.I[k]?g==='raw'?'rock':g==='wood'?'plank':g==='electric'?'wire':g==='auto'?'vehicle':g==='metal'?'ingot':'gear':mg==='logistics'?'belt':mg==='energy'||mg==='electrical'?'energy':mg==='fluids'?'fluid':'factory';
  if(['sheet','cusheet','steelsheet','plywood','woodpanel'].includes(k))p='sheet';if(['crate','reinforcedcrate','industrialcrate','pallet','storage','warehouse'].includes(k))p='crate';if(['nut','washer','bearing','tire'].includes(k))p='ring';if(['bolt','nail','rivet','shaft','piston','staple'].includes(k))p='bolt';if(['steelpipe','copperpipe','pipe','underpipe'].includes(k))p='pipe';if(['motor','dieselengine','gearbox'].includes(k))p='motor';if(k==='oil')p='fluid';if(k==='wood')p='plank';
  span.style.color=core.I[k]?.[1]||'#edbf68';span.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+uiGlyphs[p]+'</svg>';return span;}
-function openGraphicsSettings(){panelStart('graphics','Qualidade gráfica');const render=()=>{body.replaceChildren();for(const [key,p] of Object.entries(GRAPHICS_PROFILES)){const row=element('div','ui-card ui-row');const label=element('span','',p.label+' · '+Math.round(p.scale*100)+'%');const pick=button(key===graphicsMode?'Selecionado':'Selecionar',()=>{setGraphicsMode(key);render();});pick.disabled=key===graphicsMode;pick.classList.toggle('primary',key===graphicsMode);row.append(label,pick);body.append(row);}body.append(element('p','ui-caption','Resolução, névoa, AO, sombras, vento e brilho localizado (Alto/Ultra).'));};render();if(!dlg.open)dlg.showModal();}
+function openGraphicsSettings(){panelStart('graphics','Qualidade gráfica');const render=()=>{body.replaceChildren();for(const [key,p] of Object.entries({auto:{label:'Automático'},...GRAPHICS_PROFILES})){const row=element('div','ui-card ui-row');const label=element('span','',key==='auto'?'Automático · 60 FPS':p.label+' · '+Math.round(p.scale*100)+'%');const pick=button(key===graphicsPreference?'Selecionado':'Selecionar',()=>{setGraphicsMode(key);render();});pick.disabled=key===graphicsPreference;pick.classList.toggle('primary',key===graphicsPreference);row.append(label,pick);body.append(row);}body.append(element('p','ui-caption','Resolução, névoa, AO, sombras, vento e brilho localizado (Alto/Ultra).'));const live=element('p','ui-caption');live.id='adaptiveGraphicsStatus';body.append(live);syncAdaptiveStatus();};render();if(!dlg.open)dlg.showModal();}
 document.querySelector('#graphicsSettings').onclick=openGraphicsSettings;
 function panelStart(screen,title){inspectedPowerType=null;clearStructureActions();resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
 function uiStat(label,value){const e=element('div');e.append(element('span','ui-caption',label),element('strong','',value));return e}
@@ -2551,7 +2578,9 @@ function updateFurnaceFX(dt){
  const pixels=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
  furnaceSmokePool.flush(pixels);furnaceSparkPool.flush(pixels);
 }
+function syncAdaptiveStatus(){const el=document.querySelector('#adaptiveGraphicsStatus');if(!el)return;const value=graphicsPreference==='auto'?'Qualidade atual: '+GRAPHICS_PROFILES[graphicsMode].label+' · '+Math.round(GRAPHICS_PROFILES[graphicsMode].scale*adaptiveScale*100)+'%'+(adaptiveFPS>0?' · '+Math.round(adaptiveFPS)+' FPS':''):'';if(el.textContent!==value)el.textContent=value;}
 function loop(){
+ updateAdaptiveGraphics(performance.now());syncAdaptiveStatus();
  updateVegetationWind(performance.now()*.001,graphicsMode);
  const dt=Math.min(timer.getDelta(),.05);
  if(visitCamera?.active)visitCamera.update(dt);
