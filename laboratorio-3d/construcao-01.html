@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.59 · Região 64 × 64</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.60 · Região 64 × 64</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -325,7 +325,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.59</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.60</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -2682,7 +2682,7 @@ function openBenchmark(){
  const size=uiSelect([100,500,1000,2000,4000].map(n=>[String(n),n+' estruturas']),'Quantidade de estruturas');size.value='500';
  const quality=uiSelect(Object.entries(GRAPHICS_PROFILES).map(([k,v])=>[k,v.label]),'Qualidade gráfica');quality.value=graphicsMode;
  line('Estruturas',size);line('Qualidade',quality);body.append(button('Iniciar teste',()=>startBenchmark(Number(size.value),quality.value)));
- if(benchmarkResult){const r=benchmarkResult;body.append(element('strong','','Último resultado · '+r.built+' estruturas · '+r.mode));for(const [k,v] of Object.entries({'FPS médio':r.fps.toFixed(1),'FPS mínimo':r.min.toFixed(1),'1% low':r.low.toFixed(1),'Quadro médio':r.ms.toFixed(2)+' ms','P95':r.p95.toFixed(2)+' ms','Triângulos médios':r.triangles,'Draw calls médios':r.calls,'Partículas médias':r.particles,'Linhas de produção':r.lines,'Quadros medidos':r.frames}))line(k,String(v));body.append(button('Copiar relatório',()=>{const report=JSON.stringify(r,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>notice('Relatório copiado.')).catch(()=>prompt('Copie o relatório',report));else prompt('Copie o relatório',report);}));}
+ if(benchmarkResult){const r=benchmarkResult;body.append(element('strong','','Último resultado · '+r.built+' estruturas · '+r.mode));for(const [k,v] of Object.entries({'FPS médio':r.fps.toFixed(1),'FPS mínimo':r.min.toFixed(1),'1% low':r.low.toFixed(1),'Quadro médio':r.ms.toFixed(2)+' ms','P95':r.p95.toFixed(2)+' ms','Triângulos médios':r.triangles,'Draw calls médios':r.calls,'Partículas médias':r.particles,'Linhas de produção':r.lines,'Quadros medidos':r.frames,'Simulação / quadro':r.simulationMs.toFixed(2)+' ms','Preparação visual / quadro':r.visualMs.toFixed(2)+' ms','Render CPU / quadro':r.renderCpuMs.toFixed(2)+' ms','Setores visíveis médios':r.visibleSectors.toFixed(1),'Animações atualizadas':r.animatedUpdated.toFixed(1),'Ticks medidos':r.ticks}))line(k,String(v));body.append(button('Copiar relatório',()=>{const report=JSON.stringify(r,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>notice('Relatório copiado.')).catch(()=>prompt('Copie o relatório',report));else prompt('Copie o relatório',report);}));}
  if(!dlg.open)dlg.showModal();
 }
 function startBenchmark(target,mode){
@@ -2697,7 +2697,7 @@ function startBenchmark(target,mode){
 }
 function finishBenchmark(completed){
  const b=benchmark;if(!b)return;benchmark=null;b.overlay.remove();orbit.enabled=true;
- if(completed){const r=summarizeBenchmark(b.samples);if(r)benchmarkResult={...r,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};}
+ if(completed){const r=summarizeBenchmark(b.samples);if(r){const avg=k=>b.samples.reduce((n,s)=>n+s[k],0)/b.samples.length;Object.assign(r,{simulationMs:avg('simulation'),visualMs:avg('visual'),renderCpuMs:avg('render'),ticks:b.samples.reduce((n,s)=>n+s.ticks,0),visibleSectors:avg('sectors'),animatedUpdated:avg('animated')});}if(r)benchmarkResult={...r,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};}
  const p=b.previous;core=p.core;elapsed=p.elapsed;phase=p.phase;moves=p.moves;playing=p.playing;graphicsPreference=p.preference;graphicsMode=p.mode;adaptiveScale=p.scale;resetAdaptive(performance.now());applyGraphics();rebuild();orbit.target.fromArray(p.target);camera.position.fromArray(p.position);orbit.update();refreshTestMode();openBenchmark();
 }
 function benchmarkCamera(now){
@@ -2707,22 +2707,43 @@ function benchmarkCamera(now){
 function benchmarkFrame(now){
  const b=benchmark;if(!b)return;
  const age=now-b.start,delta=b.last?now-b.last:0;b.last=now;
- if(age>=3000&&age<15000&&delta>0){const info=renderer.info.render;b.samples.push({ms:delta,triangles:info.triangles,calls:info.calls,particles:info.points});}
+ if(age>=3000&&age<15000&&delta>0){const info=renderer.info.render;b.samples.push({ms:delta,triangles:info.triangles,calls:info.calls,particles:info.points,...benchmarkTiming});}
  if(now-b.lastLabel>250){b.lastLabel=now;b.label.textContent=age<3000?'Aquecendo…':'Medindo '+Math.min(12,Math.floor((age-3000)/1000))+'/12 s';}
  if(age>=15000)finishBenchmark(true);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&benchmark)finishBenchmark(false);});
+// Conservative camera frustum for visual updates only; shadow casters remain
+// in the scene and the complete simulation continues to tick.
+const visualFrustum=new THREE.Frustum(),visualProjection=new THREE.Matrix4();
+const sectorBounds=new Map(),visibleVisualSectors=new Set(),visualSphere=new THREE.Sphere();
+function visualSector(x,z){return Math.floor(x/8)+':'+Math.floor(z/8);}
+function updateVisualSectors(){
+ camera.updateMatrixWorld(true);visualProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);visualFrustum.setFromProjectionMatrix(visualProjection);
+ visibleVisualSectors.clear();
+ for(let z=0;z<core.H;z+=8)for(let x=0;x<core.W;x+=8){
+  const key=visualSector(x,z);let box=sectorBounds.get(key);
+  if(!box){box=new THREE.Box3(new THREE.Vector3(x-3,-2,z-3),new THREE.Vector3(x+11,8,z+11));sectorBounds.set(key,box);}
+  if(visualFrustum.intersectsBox(box))visibleVisualSectors.add(key);
+ }
+}
+let benchmarkTiming={simulation:0,visual:0,render:0,ticks:0,sectors:0,animated:0};
 function loop(){
+ const measured=!!benchmark,frameStart=measured?performance.now():0;
  updateAdaptiveGraphics(performance.now());syncAdaptiveStatus();
  updateVegetationWind(performance.now()*.001,graphicsMode);
  const dt=Math.min(timer.getDelta(),.05);
  if(visitCamera?.active)visitCamera.update(dt);if(benchmark)benchmarkCamera(performance.now());
- if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();moves=core.getMoves();}}
+ const simulationStart=measured?performance.now():0;let tickCount=0;
+ if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();moves=core.getMoves();tickCount++;}}
+ const simulationMs=measured?performance.now()-simulationStart:0;
+ if(!visitCamera?.active)orbit.update();updateVisualSectors();let updatedAnimations=0;
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
  setFurnaceNightFactor(dayNight.update(core,blend));
  updatePoleLamps(furnaceNightFactor);
  if(core.sandbox){const timeLabel='Horário: '+dayNight.modeLabel();if(testTime.textContent!==timeLabel)testTime.textContent=timeLabel;}
  for(const a of animated){
+  if(a.root&&!visibleVisualSectors.has(visualSector(a.root.position.x,a.root.position.z)))continue;
+  updatedAnimations++;
   if(a.type==='energy'){const m=a.machine;a.led.material=(m.type==='battery'?m.charge>0:m.type==='generator'?m.status==='Gerando energia':m.status==='Conectado')?powerGreen:powerRed;}
   if(a.type==='arm'){
    const working=a.machine.transferTick===tickNow&&a.machine.status==='Operando';
@@ -2743,7 +2764,7 @@ function loop(){
  resetCargoBatches();let n=0;
  const cargoDistance=visitCamera?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52?2:1;
  if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=CARGO_LIMIT)continue;
-  n++;const dest=core.coords(i),move=moves.get(i);
+  const dest=core.coords(i),move=moves.get(i);if(!visibleVisualSectors.has(visualSector(dest.x,dest.z)))continue;n++;
   beltPoint(i,.5,cargoPoint);
   let x=cargoPoint.x,z=cargoPoint.z,y=CARGO_Y;
   if(m.type==='tunnel'){
@@ -2771,8 +2792,9 @@ function loop(){
  environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected);
  syncGraphicsFog();
  syncPowerCoverage();
- if(visitCamera?.active)grid.visible=false;else orbit.update();syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,graphicsMode,performance.now()*.001,sun);renderer.render(scene,camera);
- if(benchmark)benchmarkFrame(performance.now());
+ if(visitCamera?.active)grid.visible=false;syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,graphicsMode,performance.now()*.001,sun);
+ const renderStart=measured?performance.now():0;renderer.render(scene,camera);
+ if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,animated:updatedAnimations};benchmarkFrame(end);}
  frames++;const now=performance.now();
  if(now-last>1100){
   fps=Math.round(frames*1000/(now-last));for(const id of ["fpsHud","visitFpsHud"]){const el=document.getElementById(id);el.textContent=fps+" FPS";el.dataset.level=fps>=55?"good":fps>=30?"mid":"low";}const st=core.snapshots();
