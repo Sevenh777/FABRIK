@@ -1,0 +1,53 @@
+import * as T from 'three';
+// Visual clock only; 1800 simulation ticks × 0.4 s = 12 real minutes per day.
+const DAY_TICKS=1800, START_HOUR=9;
+const keys=[
+ // hour, sky, hemisphere sky, ground bounce, ambient intensity, sun color, sun intensity, night factor
+ [0,0x17283f,0x9bb8f0,0x343c52,.78,0xaac6ff,.24,1],
+ [4.5,0x17283f,0x9bb8f0,0x343c52,.78,0xaac6ff,.24,1],
+ [6,0xb18c82,0xe4c9bf,0x695950,1.65,0xffbc81,1.1,.38],
+ [7.5,0x859ca4,0xe8f3ff,0x4a514c,2.4,0xffefcb,2.7,0],
+ [16.5,0x859ca4,0xe8f3ff,0x4a514c,2.4,0xffefcb,2.7,0],
+ [18,0xb88a72,0xf2c1a3,0x6b514a,1.65,0xffa45d,1.2,.35],
+ [19.5,0x384965,0xa3b6e0,0x43475b,.92,0xb4c3f8,.35,.88],
+ [21,0x17283f,0x9bb8f0,0x343c52,.78,0xaac6ff,.24,1],
+ [24,0x17283f,0x9bb8f0,0x343c52,.78,0xaac6ff,.24,1]
+];
+const mod=(x,n)=>((x%n)+n)%n;
+const mix=(a,b,t)=>a+(b-a)*t;
+function sampleHour(hour){
+ const h=mod(hour,24);let i=0;while(i<keys.length-2&&h>keys[i+1][0])i++;
+ const a=keys[i],b=keys[i+1],u=(h-a[0])/(b[0]-a[0]),t=u*u*(3-2*u);
+ return {hour:h,a,b,t,ambient:mix(a[4],b[4],t),sun:mix(a[6],b[6],t),night:mix(a[7],b[7],t)};
+}
+const hourFromTick=t=>mod(START_HOUR+t*24/DAY_TICKS,24);
+function formatHour(h){const m=Math.floor(mod(h,24)*60+1e-7)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function period(h){return h<5||h>=20?'Noite':h<7.5?'Amanhecer':h<17?'Dia':h<20?'Entardecer':'Noite'}
+export function createDayNight(scene,hemi,sun,clock){
+ const ca=new T.Color(),cb=new T.Color();
+ const modes=[{label:'Automático',hour:null},{label:'Amanhecer',hour:6},{label:'Dia',hour:12},{label:'Entardecer',hour:18},{label:'Noite',hour:0}];
+ let mode=0,lastCore=null,lastText='',lastApplied=null;
+ const center=new T.Vector3();
+ const blendColor=(out,a,b,t)=>out.copy(ca.setHex(a)).lerp(cb.setHex(b),t);
+ function update(core,fraction){
+  if(core!==lastCore){lastCore=core;mode=0;lastApplied=null;center.set((core.W-1)/2,0,(core.H-1)/2);sun.target.position.copy(center);sun.target.updateMatrixWorld();}
+  if(!core.sandbox)mode=0;
+  const h=modes[mode].hour??hourFromTick(core.getClock()+fraction),s=sampleHour(h);
+  // Light values change continuously; no new lamps, shadows or postprocessing.
+  if(lastApplied===null||Math.abs(h-lastApplied)>.004){
+   blendColor(scene.background,s.a[1],s.b[1],s.t);
+   if(scene.fog)scene.fog.color.copy(scene.background);
+   blendColor(hemi.color,s.a[2],s.b[2],s.t);blendColor(hemi.groundColor,s.a[3],s.b[3],s.t);hemi.intensity=s.ambient;
+   blendColor(sun.color,s.a[5],s.b[5],s.t);sun.intensity=s.sun;
+   const a=(h-6)*Math.PI/12,day=Math.max(0,Math.sin(a)),night=Math.max(0,-Math.sin(a));
+   sun.position.set(center.x-40*Math.cos(a),12+28*Math.max(day,night*.45),center.z+22);
+   lastApplied=h;
+  }
+  const label=formatHour(h)+' · '+period(h);if(label!==lastText){clock.textContent=label;lastText=label;}
+  return s.night;
+ }
+ function next(core){if(!core.sandbox)return modes[0].label;mode=(mode+1)%modes.length;lastApplied=null;return modes[mode].label}
+ function modeLabel(){return modes[mode].label}
+ return {update,next,modeLabel};
+}
+export const dayNightMath={DAY_TICKS,START_HOUR,hourFromTick,sampleHour,formatHour,period};
