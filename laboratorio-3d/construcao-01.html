@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.28 · Região 64 × 64</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.29 · Região 64 × 64</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17242a;color:#eaf1f2;font:13px system-ui}
 canvas{display:block;touch-action:none}
@@ -87,7 +87,7 @@ button:active:not(:disabled){transform:scale(.96)}button:focus-visible,input:foc
 
 #bar{overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#bar button{width:100%;min-width:0;font-size:12px}#bar button.active{background:var(--ui-action);color:var(--ui-bg)}#buildCatalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#buildCatalog button{min-height:54px}#status.toast{z-index:30;top:115px;bottom:auto;pointer-events:none;background:#122e34;border:1px solid #68e0d2}#top:has(#status.toast){z-index:30}
 
-/* LAB 0.2.28 — mobile-first industrial HUD */
+/* LAB 0.2.29 — mobile-first industrial HUD */
 :root{--ui-bg:#111b22;--ui-card:#1d2b34;--ui-inset:#14232c;--ui-border:#405660;--ui-text:#f2f5f5;--ui-muted:#a8bbc5;--ui-accent:#f4c66b;--ui-action:#eebc5c;--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{font-family:system-ui,-apple-system,sans-serif}
 #top{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px}
@@ -145,7 +145,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 #powerHUD button{min-height:26px;padding:3px 8px;font-size:11px}
 #powerHUD[hidden],#training[hidden]{display:none!important}
 
-/* LAB 0.2.28 — industrial console */
+/* LAB 0.2.29 — industrial console */
 :root{--ui-bg:#10171c;--ui-card:#1a252d;--ui-inset:#111b22;--ui-border:#394b56;--ui-text:#edf2f3;--ui-muted:#a2b2bd;--ui-accent:#edbf68;--ui-action:#edbf68;--green:#8cd5aa;--red:#f4a38e}
 body{font-variant-numeric:tabular-nums}
 #header button,#bar,#training,#powerHUD,#placementDock,#selectionDock,#directionDock,#top.minimized #info>.controls{background:#17242dee;border:1px solid #52636d;box-shadow:0 4px 14px #0005;border-radius:10px}
@@ -200,7 +200,7 @@ body{font-variant-numeric:tabular-nums}
 
 #worldClock{display:block;font-size:10px;font-weight:650;color:#f1d39a;text-shadow:0 1px 3px #000;white-space:nowrap;margin-top:2px}@media(max-width:370px){#worldClock{font-size:8px}}
 
-/* LAB 0.2.28 storefront */
+/* LAB 0.2.29 storefront */
 #commerceRail{position:fixed;right:12px;top:44%;z-index:9;display:grid;gap:7px}
 #commerceRail button{position:relative;width:46px;height:46px;display:grid;place-items:center;background:#17242df5;border:1px solid #9a8155;border-radius:11px;color:#edbf68;box-shadow:0 4px 12px #0007;padding:8px}
 #commerceRail svg{width:25px;height:25px}#cartBadge{position:absolute;right:-4px;top:-5px;border-radius:10px;background:#edbf68;color:#17242d;font-size:11px;padding:1px 5px;font-weight:800}
@@ -255,7 +255,7 @@ body{font-variant-numeric:tabular-nums}
 #economyBody button.storeDirectAction{background:#edbf68;color:#18242d;border-color:#edbf68}
 #economyBody button.storeDirectAction:active{filter:brightness(1.1)}
 @media(max-width:360px){#economyBody .storeBuyActions button{font-size:10px;padding:6px 2px}}
-/* LAB 0.2.28: solid full-width industrial rails with larger corner bolts. */
+/* LAB 0.2.29: solid full-width industrial rails with larger corner bolts. */
 #economy[data-screen=build]{
  border:24px solid #35424b!important;
  border-image:url('./industrial-frame-017.svg?v=017') 38 stretch!important;
@@ -287,7 +287,7 @@ body{font-variant-numeric:tabular-nums}
 #labUpdateNotice [data-update-apply]{background:#edbf68;color:#19252c;border-color:#edbf68;font-weight:700}
 #labUpdateNotice button:disabled{opacity:.5}
 @media(max-height:500px){#labUpdateNotice{top:8px}}
-/* LAB 0.2.28 — read-only camera */
+/* LAB 0.2.29 — read-only camera */
 #visitUI[hidden]{display:none!important}
 body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDock,#selectionDock,#hint){display:none!important}
 #visitUI{position:fixed;inset:0;z-index:25;pointer-events:none;user-select:none;-webkit-user-select:none;color:#eaf0f2}
@@ -302,10 +302,10 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 @media(max-height:430px){#visitStick{width:88px;height:88px;bottom:10px}#visitKnob{width:34px;height:34px}}
 </style>
 <link rel="stylesheet" href="./assets/ui/industrial-art-relative.css?v=018">
-<link rel="stylesheet" href="./assets/ui/industrial-theme-026.css?v=026">
+<link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=029">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.28</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.29</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -1850,7 +1850,7 @@ const uiGlyphs={
 function uiItemIcon(k){const span=element('span','itemIcon'),g=itemCategory(k),mg=machineCategory(k);let p=core.I[k]?g==='raw'?'rock':g==='wood'?'plank':g==='electric'?'wire':g==='auto'?'vehicle':g==='metal'?'ingot':'gear':mg==='logistics'?'belt':mg==='energy'||mg==='electrical'?'energy':mg==='fluids'?'fluid':'factory';
  if(['sheet','cusheet','steelsheet','plywood','woodpanel'].includes(k))p='sheet';if(['crate','reinforcedcrate','industrialcrate','pallet','storage','warehouse'].includes(k))p='crate';if(['nut','washer','bearing','tire'].includes(k))p='ring';if(['bolt','nail','rivet','shaft','piston','staple'].includes(k))p='bolt';if(['steelpipe','copperpipe','pipe','underpipe'].includes(k))p='pipe';if(['motor','dieselengine','gearbox'].includes(k))p='motor';if(k==='oil')p='fluid';if(k==='wood')p='plank';
  span.style.color=core.I[k]?.[1]||'#edbf68';span.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+uiGlyphs[p]+'</svg>';return span;}
-function panelStart(screen,title){const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
+function panelStart(screen,title){resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
 function uiStat(label,value){const e=element('div');e.append(element('span','ui-caption',label),element('strong','',value));return e}
 function uiSelect(options,label){const s=element('select');s.setAttribute('aria-label',label);for(const [id,name] of options){const o=element('option','',name);o.value=id;s.append(o)}return s}
 let shopTab='buy',shopQuery='',shopCategory='all';
@@ -1956,16 +1956,45 @@ trainingLocate.onclick=()=>{
  setTool('hand');const p=core.coords(i),target=new THREE.Vector3(p.x,0,p.z),delta=target.sub(orbit.target);
  orbit.target.add(delta);camera.position.add(delta);orbit.update();
 };
+// Guide previews share the exact store/build cache and only render visible entries.
+let guideThumbObserver=null,guideThumbFrame=0;
+const guideThumbQueue=[];
+function resetGuideThumbs(){
+ guideThumbObserver?.disconnect();guideThumbObserver=null;
+ if(guideThumbFrame)cancelAnimationFrame(guideThumbFrame);guideThumbFrame=0;guideThumbQueue.length=0;
+}
+function flushGuideThumbs(){
+ guideThumbFrame=0;
+ if(!dlg.open||dlg.dataset.screen!=='guide'){guideThumbQueue.length=0;return;}
+ while(guideThumbQueue.length){
+  const node=guideThumbQueue.shift();if(!node.isConnected)continue;
+  node.replaceChildren(buildThumb(node.dataset.item));break;
+ }
+ if(guideThumbQueue.length)guideThumbFrame=requestAnimationFrame(flushGuideThumbs);
+}
+function observeGuideThumbs(){
+ if(typeof IntersectionObserver!=='function')return;
+ guideThumbObserver=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting){guideThumbObserver?.unobserve(e.target);guideThumbQueue.push(e.target);}
+  if(guideThumbQueue.length&&!guideThumbFrame)guideThumbFrame=requestAnimationFrame(flushGuideThumbs);
+ },{root:dlg,rootMargin:'100px',threshold:0});
+}
+function guideThumb(k){
+ const slot=element('span','guideThumb');slot.dataset.item=k;slot.setAttribute('aria-hidden','true');
+ if(buildThumbCache.has(k)||!guideThumbObserver)slot.append(buildThumb(k));else guideThumbObserver.observe(slot);
+ return slot;
+}
+dlg.addEventListener('close',resetGuideThumbs);
 function openIndustrialGuide(initial=''){
  panelStart('guide','Guia industrial');
  const filters=element('div','shopFilters'),search=element('input'),kind=uiSelect([['all','Todos'],['items','Produtos'],['machines','Máquinas']],'Tipo');search.type='search';search.placeholder='Buscar produto ou máquina';search.value=typeof initial==='string'?uiName(initial):'';search.setAttribute('aria-label','Buscar no guia');filters.append(search,kind);body.append(filters);
  const results=element('div','ui-catalog');body.append(results);
- function render(){results.replaceChildren();const q=uiNorm(search.value);
+ function render(){resetGuideThumbs();observeGuideThumbs();results.replaceChildren();const q=uiNorm(search.value);
   for(const k of new Set([...Object.keys(core.I),...core.TYPES])){
    if(kind.value==='items'&&!core.I[k]||kind.value==='machines'&&core.I[k])continue;if(!uiNorm(uiName(k)).includes(q)&&!uiNorm(k).includes(q))continue;
-   const card=element('details','ui-card guideCard'),summary=element('summary'),copy=element('div');copy.append(element('b','',uiName(k)),element('div','ui-caption',core.I[k]?'Produto':'Estrutura'));summary.append(uiItemIcon(k),copy);card.append(summary);
+   const card=element('details','ui-card guideCard'),summary=element('summary'),copy=element('div');copy.append(element('b','',uiName(k)),element('div','ui-caption',core.I[k]?'Produto':'Estrutura'));summary.append(guideThumb(k),copy);card.append(summary);
    const content=element('div','guideDetails'),seen=new Set();
-   function flow(key,inputs,out,isMachine=false){const box=element('div','ui-card'),row=element('div','recipeFlow');const types=Object.keys(core.recipes).filter(t=>core.recipes[t].includes(key)&&!core.ELECTRIC_BASE[t]).map(uiName).join(' / ');box.append(element('span','ui-caption',isMachine?'Materiais de construção':types||'Fabricação'));for(const [a,n] of Object.entries(inputs||{})){const b=button('',()=>{search.value=uiName(a);kind.value='all';render()});b.className='ingredient';b.append(uiItemIcon(a),element('span','',n+' × '+uiName(a)));row.append(b)}row.append(element('span','recipeResult','→ '+out+' × '+uiName(key)));box.append(row);content.append(box)}
+   function flow(key,inputs,out,isMachine=false){const box=element('div','ui-card'),row=element('div','recipeFlow');const types=Object.keys(core.recipes).filter(t=>core.recipes[t].includes(key)&&!core.ELECTRIC_BASE[t]).map(uiName).join(' / ');box.append(element('span','ui-caption',isMachine?'Materiais de construção':types||'Fabricação'));for(const [a,n] of Object.entries(inputs||{})){const b=button('',()=>{search.value=uiName(a);kind.value='all';render()});b.className='ingredient';b.append(guideThumb(a),element('span','',n+' × '+uiName(a)));row.append(b)}const result=element('span','recipeResult');result.append(element('span','recipeArrow','→'),guideThumb(key),element('span','',out+' × '+uiName(key)));row.append(result);box.append(row);content.append(box)}
    function chain(key){if(seen.has(key)||!core.R[key])return;seen.add(key);const [inputs,out]=core.R[key];flow(key,inputs,out);Object.keys(inputs).forEach(chain)}
    if(core.R[k])chain(k);else if(core.C[k])flow(k,core.C[k],1,true);else content.append(element('p','tradeNote','Recurso sem receita de fabricação cadastrada.'));
    card.append(content);results.append(card);if(q&&uiNorm(uiName(k))===q)card.open=true;
