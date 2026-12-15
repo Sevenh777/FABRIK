@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+<defs>
+ <linearGradient id="steel" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#9ba6ad"/><stop offset=".14" stop-color="#4d5c65"/><stop offset=".42" stop-color="#27363e"/><stop offset=".68" stop-color="#56646b"/><stop offset="1" stop-color="#212a30"/></linearGradient>
+ <linearGradient id="bolt" x2=".8" y2="1"><stop stop-color="#e5e8e7"/><stop offset=".28" stop-color="#8d9ba2"/><stop offset=".7" stop-color="#414c52"/><stop offset="1" stop-color="#abb4b6"/></linearGradient>
+ <pattern id="hazard" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="12" height="12" fill="#20272b"/><rect width="5" height="12" fill="#d9a333"/></pattern>
+ <g id="corner">
+  <path d="M1 34V13L13 1H38V14L30 22H22L14 30V38H1Z" fill="#101a20" stroke="#75838b" stroke-width="1.4"/>
+  <path d="M3 31V14L14 3H36V12L28 19H20L11 28V36H3Z" fill="url(#steel)" stroke="#a7b0b5" stroke-width=".9"/>
+  <path d="M4 14L14 4H34M4 15V29" fill="none" stroke="#d6dde0" stroke-opacity=".65"/>
+  <path d="M3 33H11L20 22H29L35 15" stroke="#111a20" stroke-width="1.6" fill="none"/>
+  <circle cx="15" cy="15" r="6.2" fill="#182228" stroke="#89939b" stroke-width=".7"/>
+  <path d="M15 10L19.4 12.5V17.5L15 20L10.6 17.5V12.5Z" fill="url(#bolt)" stroke="#c6ced0" stroke-width=".75"/>
+  <path d="M15 12.5L17.2 13.8V16.2L15 17.5L12.8 16.2V13.8Z" fill="#344047" stroke="#849198" stroke-width=".5"/>
+  <path d="M25 5H34V9H25Z" fill="url(#hazard)" stroke="#1b252a" stroke-width=".5"/>
+  <path d="M5 25H9V34H5Z" fill="url(#hazard)" stroke="#1b252a" stroke-width=".5"/>
+ </g>
+</defs>
+<!-- Narrow continuous rails, with a fully transparent opening. -->
+<path d="M38 3H154V13H38ZM38 179H154V189H38ZM3 38H13V154H3ZM179 38H189V154H179Z" fill="url(#steel)" stroke="#142027" stroke-width="1"/>
+<path d="M38 4H154M38 180H154M4 38V154M180 38V154" fill="none" stroke="#9eaab0" stroke-width="1.3"/>
+<path d="M38 12H154M38 188H154M12 38V154M188 38V154" fill="none" stroke="#11191e" stroke-width="1.4"/>
+<path d="M38 8H154M38 184H154" stroke="#c99832" stroke-width="1.8" opacity=".85"/>
+<path d="M8 38V154M184 38V154" stroke="#798991" stroke-width="1"/>
+<use href="#corner"/><use href="#corner" transform="translate(192 0) scale(-1 1)"/><use href="#corner" transform="translate(0 192) scale(1 -1)"/><use href="#corner" transform="translate(192 192) scale(-1 -1)"/>
+</svg>
