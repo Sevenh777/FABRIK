@@ -690,6 +690,14 @@ function collect(x,z){const i=idx(x,z),m=grid[anchor(i)],d=deposits[land[i]];if(
 function setRecipe(x,z,k){const m=grid[anchor(idx(x,z))];if(!m||!recipes[m.type]?.includes(k))return false;if(m.recipe!==k){take(m.buf);take(m.out);m.recipe=k;m.t=0;}return true;}
 function feed(x,z,k,n){const m=grid[anchor(idx(x,z))];if(!m?.buf||!Number.isInteger(n)||n<=0||!(((powered(m)||m.type==='generator')&&fuel[k])||R[m.recipe]?.[0][k]))return false;n=Math.min(n,sandbox?n:(inv[k]||0),20-(m.buf[k]||0));if(n<=0)return false;if(!sandbox)inv[k]-=n;m.buf[k]=(m.buf[k]||0)+n;return true;}
 function sell(k,n){if(!I[k]||!Number.isInteger(n)||n<1||inv[k]<n)return false;inv[k]-=n;market.enqueue(k,n);return true;}
+function craftCatalog(k){
+ const machine=TYPES.includes(k)&&!!C[k],recipe=R[k],req=machine?C[k]:recipe?.[0];
+ if(!req||!Object.keys(req).every(a=>I[a])||(!machine&&(!I[k]||!Number.isInteger(recipe[1])||recipe[1]<1)))return false;
+ if(!Object.entries(req).every(([a,n])=>Number.isInteger(n)&&n>0&&(inv[a]||0)>=n))return false;
+ for(const [a,n] of Object.entries(req))inv[a]-=n;
+ if(machine)kit[k]=(kit[k]||0)+1;else{inv[k]=(inv[k]||0)+recipe[1];if(waste[k])inv.slag=(inv.slag||0)+waste[k];}
+ return true;
+}
 function buy(k,n){if(!Number.isInteger(n)||n<1||(!I[k]&&!TYPES.includes(k)))return false;const total=sandbox?0:market.purchase(k,n,costOf(k));if(cash<total)return false;cash-=total;if(!sandbox)market.recordPurchase(k,n);if(I[k])inv[k]+=n;else kit[k]+=n;return true;}
 function canBuild(k,n=1){return sandbox||Object.entries(C[k]||{}).every(([a,b])=>(inv[a]||0)>=b*Math.max(0,n-(kit[k]||0)));}
 function pay(k){if(sandbox)return;if(kit[k]>0)kit[k]--;else for(const [a,b] of Object.entries(C[k]))inv[a]-=b;}
@@ -1587,5 +1595,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {sandbox,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,setRecipe,feed,sell,buy,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {sandbox,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,tutorialStatus:()=>({ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
