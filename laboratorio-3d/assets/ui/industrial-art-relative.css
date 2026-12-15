@@ -1,0 +1,46 @@
+/* FABRIK 0.2.18 - original atlas crops */
+:root{
+ --fab-art-button-active:url("./button-active.webp");
+ --fab-art-button-danger:url("./button-danger.webp");
+ --fab-art-button-neutral:url("./button-neutral.webp");
+ --fab-art-card-active:url("./card-active.webp");
+ --fab-art-card-neutral:url("./card-neutral.webp");
+ --fab-art-category-energy:url("./category-energy.webp");
+ --fab-art-category-extract:url("./category-extract.webp");
+ --fab-art-category-fluids:url("./category-fluids.webp");
+ --fab-art-category-logistics:url("./category-logistics.webp");
+ --fab-art-category-production:url("./category-production.webp");
+ --fab-art-close-active:url("./close-active.webp");
+ --fab-art-close:url("./close.webp");
+ --fab-art-corner-bl:url("./corner-bl.webp");
+ --fab-art-corner-br:url("./corner-br.webp");
+ --fab-art-corner-tl:url("./corner-tl.webp");
+ --fab-art-corner-tr:url("./corner-tr.webp");
+ --fab-art-divider:url("./divider.webp");
+ --fab-art-frame:url("./frame.webp");
+ --fab-art-hazard:url("./hazard.webp");
+ --fab-art-header:url("./header.webp");
+ --fab-art-icon-energy:url("./icon-energy.webp");
+ --fab-art-icon-extract:url("./icon-extract.webp");
+ --fab-art-icon-fluids:url("./icon-fluids.webp");
+ --fab-art-icon-logistics:url("./icon-logistics.webp");
+ --fab-art-icon-production:url("./icon-production.webp");
+ --fab-art-light:url("./light.webp");
+ --fab-art-texture:url("./metal-texture.webp");
+ --fab-art-notice:url("./notice.webp");
+ --fab-art-nut:url("./nut.webp");
+ --fab-art-panel:url("./panel.webp");
+ --fab-art-rail-bottom:url("./rail-bottom.webp");
+ --fab-art-rail-left:url("./rail-left.webp");
+ --fab-art-rail-right:url("./rail-right.webp");
+ --fab-art-rail-top:url("./rail-top.webp");
+ --fab-art-screw-cross:url("./screw-cross.webp");
+ --fab-art-screw-slot:url("./screw-slot.webp");
+ --fab-art-search:url("./search.webp");
+ --fab-art-slice:88;
+ --fab-icon-display:block;
+ --fab-art-outline:transparent;
+ --fab-header-pad:clamp(64px,18vw,88px);
+ --fab-close-size:0px;
+ --fab-search-pad:34px;
+}
