@@ -118,8 +118,7 @@ function borderMesh(core,sites){
   // outside the original horizon keep the extra triangle count bounded.
   const rings=[];
   for(let d=4;d<=HORIZON;d+=4)rings.push(d);
-  for(let d=HORIZON+32;d<=1024;d+=32)rings.push(d);
-  for(let d=1088;d<=4096;d+=64)rings.push(d);
+  rings.push(384,512,768,1024,1536,2048,3072,4096);
   return [...rings.slice().reverse().map(d=>-d-.5),...Array.from({length:size+1},(_,i)=>i-.5),...rings.map(d=>size+d-.5)];
  }
  const xs=axis(w),zs=axis(h),nx=xs.length,nz=zs.length;
