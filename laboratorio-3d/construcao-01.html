@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.51 · Região 64 × 64</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.52 · Região 64 × 64</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -325,7 +325,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.51</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.52</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -385,7 +385,7 @@ import {PACK_TYPES,makeIndustrialVisual,updateIndustrial} from './industrial-pac
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {createItemCatalog,itemMaterial} from './industrial-items-021.js?v=021';
 import {createEnvironment,makeWoodDeposit,updateVegetationWind} from './environment-032.js?v=032';
-import {createDayNight} from './day-night-027.js?v=027';
+import {createDayNight} from './day-night-028.js?v=028';
 import {createProceduralSky} from './sky-002.js?v=002';
 import {createVisitCamera} from './visit-camera-023.js?v=023';
 
@@ -1088,15 +1088,15 @@ function addPoleLamp(root,m){
  box(.18,.025,.19,0,1.52,.39,poleLampLens,root);
  poleLamps.push({root,m});
 }
-const POLE_LAMP_CAP=3,POLE_LAMP_RANGE=4.1;
+const POLE_LAMP_CAP=3,POLE_LAMP_RANGE=5.2;
 const poleLightPool=Array.from({length:POLE_LAMP_CAP},()=>{
- const light=new THREE.PointLight(0xffdfae,0,POLE_LAMP_RANGE,2);
+ const light=new THREE.PointLight(0xffe1b9,0,POLE_LAMP_RANGE,2);
  light.castShadow=false;light.visible=false;scene.add(light);return light;
 });
-function poleLampIntensity(night){return 2.8*Math.max(0,Math.min(1,(night-.18)/.82));}
+function poleLampIntensity(night){return 3.6*THREE.MathUtils.smoothstep(night,.15,.95);}
 function updatePoleLamps(night){
  const intensity=poleLampIntensity(night);
- poleLampLens.emissiveIntensity=intensity*.42;
+ poleLampLens.emissiveIntensity=intensity*.30;
  const limit=visitCamera?.active?18:28;
  const candidates=[];
  if(intensity>.015)for(const {root} of poleLamps){
@@ -1108,7 +1108,7 @@ function updatePoleLamps(night){
  for(let i=0;i<poleLightPool.length;i++){
   const l=poleLightPool[i],p=candidates[i]?.root.position;
   if(!p){l.intensity=0;l.visible=false;continue;}
-  l.position.set(p.x,1.45,p.z+.39);l.intensity=intensity;l.visible=true;
+  l.position.set(p.x,1.38,p.z+.39);l.intensity=intensity;l.visible=true;
  }
 }
 // Provisional compact fluid models: no machinery shares a solid-item belt port.
@@ -2526,9 +2526,9 @@ function updateSelectiveGlow(){
   candidates.push({x,y,z,color,size,alpha:alpha*(1-THREE.MathUtils.smoothstep(Math.sqrt(d),18,32)),d});
  }
  if(cap){
-  for(const {root} of poleLamps)offer(root.position.x,1.51,root.position.z+.39,0xffdba2,.95,night*.48);
+  for(const {root} of poleLamps)offer(root.position.x,1.51,root.position.z+.39,0xffdba2,.72,night*.34);
   for(const a of animated){
-   if(a.type==='furnace'&&a.fxOn){const p=furnaceLocalPoint(a,0,.54,.65);offer(p.x,p.y,p.z,0xff7b32,.85,.12+night*.28);}
+   if(a.type==='furnace'&&a.fxOn){const p=furnaceLocalPoint(a,0,.54,.65);offer(p.x,p.y,p.z,0xff7b32,.72,.09+night*.22);}
   }
   candidates.sort((a,b)=>a.d-b.d);
  }
@@ -2568,7 +2568,7 @@ function updateFurnaceFX(dt){
    if(lightCount<furnaceLights.length){
     const light=furnaceLights[lightCount++],p=furnaceLocalPoint(a,0,.54,.65);
     light.position.set(p.x,p.y,p.z);light.visible=true;
-    light.intensity=(.30+3.2*furnaceNightFactor)*(1+.12*Math.sin(a.fxAge*5.1));
+    light.intensity=(.24+2.5*furnaceNightFactor)*(1+.045*Math.sin(a.fxAge*5.1));
    }
   }
  }
