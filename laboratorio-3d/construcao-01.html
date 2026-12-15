@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.83 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.84 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -379,7 +379,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.83</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.84</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -433,7 +433,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-046.js?v=046';
+import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {createFabrik3DCore} from './fabrik-regiao-038.js?v=038';
 import {makeSmartWarehouse,updateSmartWarehouse} from './smart-warehouse-001.js?v=001';
 import {makeLumberyard,updateLumberyard} from './lumberyard-002.js?v=002';
@@ -742,15 +742,39 @@ function conveyor(x,z,dir,parent=machineGroup,curve=0){
 }
 const minerModels={positive:makeParts(false,1),negative:makeParts(false,-1),electric:makeParts(true)},vertexMaterial=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.5,side:THREE.DoubleSide});
 function minerModel(type,dir){return core.ELECTRIC_BASE[type]?minerModels.electric:minerModels[minerLaneSign(dir)>0?'positive':'negative'];}
+const rigOn=new THREE.MeshBasicMaterial({vertexColors:true}),rigOff=new THREE.MeshStandardMaterial({color:0x2d4350});
+function minerMeshes(parts,root,on=true,ghost=false){
+ const meshes={};
+ for(const [key,geo] of Object.entries(parts)){
+  if(key==='roller'||key==='ore')continue;
+  let mat=key==='light'?(on?rigOn:rigOff):vertexMaterial;
+  if(ghost){mat=mat.clone();mat.transparent=true;mat.opacity=.50;mat.depthWrite=false;}
+  const mesh=new THREE.Mesh(geo,mat);root.add(mesh);meshes[key]=mesh;
+ }
+ return meshes;
+}
 function makeMiner(m,x,z){
- const minerParts=minerModel(m.type,m.dir);
  const group=new THREE.Group();group.position.set(x+.5,0,z+.5);group.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;
  machineGroup.add(group);
- let drill=null,head=null,pistons=null;
- for(const key of ['body','head','drill','pistons']){
-  const part=new THREE.Mesh(minerParts[key],vertexMaterial);group.add(part);if(key==='drill')drill=part;if(key==='head')head=part;if(key==='pistons')pistons=part;
+ return {type:'mine',root:group,...minerMeshes(minerModel(m.type,m.dir),group,!!m.electricOn),machine:m,reference:true,stroke:0};
+}
+function animateMiner(a,dt,playing){
+ const electric=!!a.light, powered=!electric||!!a.machine.electricOn;
+ const working=powered&&a.machine.status==='Operando'&&playing;
+ if(electric){
+  const near=camera.position.distanceToSquared(a.root.position)<36*36;
+  a.light.material=powered?rigOn:rigOff;
+  a.detail.visible=a.rotor.visible=near;
+  if(!near)return;
+  if(working)a.rotor.rotation.y-=dt*5.4;
  }
- return {type:'mine',root:group,drill,head,pistons,machine:m,reference:baseType(m.type)==='mine',stroke:0};
+ if(working){a.drill.rotation.y+=dt*(electric?5.4:3.6);a.stroke+=dt*2.2;}
+ if(playing){
+  const target=working?-.025+.04*Math.cos(a.stroke):.025;
+  const y=a.drill.position.y+(target-a.drill.position.y)*Math.min(1,dt*8);
+  a.drill.position.y=a.head.position.y=y;
+  if(a.pistons)a.pistons.position.y=y;
+ }
 }
 // Forest extractor: green housing and circular cutting wheel from FABRIK 2D.
 const forestGreen=material(0x679654,.35,.66),forestDeep=material(0x3d5940,.42,.66),forestTrim=material(0x88979e,.65,.46),forestFrame=material(0x35434a,.50,.62),forestBlack=material(0x171f24,.2,.83),forestBark=material(0x785034,.08,.91),forestWood=material(0xb99461,.08,.86),forestYellow=material(0xd5a43c,.35,.55),forestBlue=material(0x278fb6,.35,.55);
@@ -1309,7 +1333,7 @@ function batchStaticMachines(){
   if(!a.root||!['mine','forest','furnace','assembler','industrial'].includes(a.type))continue;
   const root=a.root,id=root.userData.machineIndex;if(!Number.isInteger(id))continue;
   const p=core.coords(id),sector=Math.floor(p.x/8)+':'+Math.floor(p.z/8);
-  const dynamic=new Set([a.drill,a.head,a.pistons,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
+  const dynamic=new Set([a.drill,a.head,a.pistons,a.light,a.detail,a.rotor,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
   root.updateMatrixWorld(true);
   root.traverse(o=>{
    if(!o.isMesh||!o.visible||Array.isArray(o.material)||!o.material?.isMeshStandardMaterial||o.material.transparent||o.material.emissive?.getHex())return;
@@ -1573,9 +1597,7 @@ function previewGeometry(type,p){
   model.traverse(o=>{if(o.isMesh){const old=o.material;if(!materials.has(old)){const m=old.clone();m.transparent=true;m.opacity=.52;m.depthWrite=false;materials.set(old,m);}o.material=materials.get(old);}});ghostScene.add(model);
  }else if(type==='mine'){
   const model=new THREE.Group(),minerParts=minerModel(p.type,p.dir);
-  for(const key of ['body','head','drill','pistons']){
-   const mesh=new THREE.Mesh(minerParts[key],vertexMaterial.clone());mesh.material.transparent=true;mesh.material.opacity=.50;model.add(mesh);
-  }
+  minerMeshes(minerParts,model,true,true);
   ghostScene.add(model);
  }else if(type==='assembler'){
   const g=getAssemblerPrefab(electric,p.flip).clone(true);
@@ -2700,7 +2722,7 @@ function buildThumb(k){
   if(core.I[k]){
    const geo=itemCatalog.get(k,2);if(!geo)return fallback();g.add(new THREE.Mesh(geo,itemMaterial));
   }else if(t==='mine'){
-   const parts=minerModel(k,0);for(const name of ['body','head','drill','pistons'])g.add(new THREE.Mesh(parts[name],vertexMaterial));
+   minerMeshes(minerModel(k,0),g);
   }else if(t==='forest')g.add(getForestPrefab(electric,0).clone(true));
   else if(t==='furnace')g.add((electric?electricFurnacePrefab:conventionalFurnacePrefab).group.clone(true));
   else if(t==='assembler')g.add(getAssemblerPrefab(electric,false).clone(true));
@@ -3213,11 +3235,7 @@ function loop(){
    const working=a.machine.transferTick===tickNow&&a.machine.status==='Operando';
    a.pivot.rotation.y=working?Math.PI*(1-Math.sin(Math.PI*blend)):Math.PI;
   }
-  if(a.type==='mine'){
-   const working=a.machine.status==='Operando'&&playing;
-   if(working){a.drill.rotation.y+=dt*3.6;if(a.reference)a.stroke+=dt*2.2;}
-   if(a.reference&&playing){const target=working?-.025+.04*Math.cos(a.stroke):.025;const y=a.drill.position.y+(target-a.drill.position.y)*Math.min(1,dt*8);a.drill.position.y=y;a.head.position.y=y;a.pistons.position.y=y;}
-  }
+  if(a.type==='mine')animateMiner(a,dt,playing);
   if(a.type==='smartwarehouse')updateSmartWarehouse(a,dt,playing,camera.position.distanceTo(a.root.position));
   if(a.type==='industrial')updateIndustrial(a,core,dt,playing,camera.position.distanceTo(a.root.position),blend,tickNow);
   if(a.type==='lumberyard')updateLumberyard(a,dt,playing,camera.position.distanceTo(a.root.position));
