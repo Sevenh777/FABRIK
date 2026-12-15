@@ -1,0 +1,329 @@
+/* FABRIK industrial UI — pilot: build dialog, independent from game rendering. */
+#economy[data-screen=build]{
+ --fab-panel-bg:#12232b;--fab-ink:#ecf1f2;--fab-accent:#ffbd43;
+ box-sizing:border-box;width:min(560px,calc(100vw - 10px))!important;
+ max-height:min(82dvh,760px)!important;margin:clamp(52px,8dvh,86px) auto auto!important;
+ border:30px solid #3d4c56!important;
+ border-image:var(--fab-art-frame,url('../../industrial-frame-017.svg?v=017')) var(--fab-art-slice,38) stretch!important;
+ border-radius:0!important;background:var(--fab-panel-bg) var(--fab-art-texture,none) repeat!important;
+ background-size:230px 230px!important;background-clip:border-box!important;
+ color:var(--fab-ink)!important;box-shadow:0 16px 40px #000b!important;
+}
+#economy[data-screen=build]::backdrop{background:#071219a0}
+#economy[data-screen=build] .panelHeader{
+ position:sticky;top:0;min-height:68px;box-sizing:border-box;display:flex;align-items:center;
+ padding:10px 10px 12px var(--fab-header-pad,12px)!important;
+ background:#23313b var(--fab-art-header,none) center/100% 100% no-repeat!important;
+ border-bottom:1px solid #5e707b;gap:8px;
+}
+#economy[data-screen=build] #economyTitle{font-size:22px;font-weight:800;letter-spacing:.025em;color:#f3eee3;text-shadow:0 2px 2px #0009}
+#economy[data-screen=build] #economyClose{
+ min-width:42px;width:42px;height:42px;min-height:42px;padding:0;
+ border:1px solid #778992;border-radius:6px;color:#f5efdf;
+ background:#20303a var(--fab-art-close,none) center/100% 100% no-repeat;
+ font-size:var(--fab-close-size,21px);box-shadow:0 2px 4px #0008;
+}
+#economy[data-screen=build] #economyClose:active{background-image:var(--fab-art-close-active,none)}
+#economy[data-screen=build] #economyBody{padding:10px!important;gap:10px!important}
+#economy[data-screen=build] input[type=search]{
+ min-height:43px;padding:10px 10px 10px var(--fab-search-pad,12px)!important;
+ border:1px solid #667983;border-radius:6px;font-size:14px;
+ background:#15242d var(--fab-art-search,none) center/100% 100% no-repeat;
+ color:#e8edf0;box-shadow:inset 0 2px 5px #0007;
+}
+#economy[data-screen=build] input::placeholder{color:#9babb3}
+#economy[data-screen=build] .buildModes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#economy[data-screen=build] .buildCategories{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#economy[data-screen=build] .buildCategories[hidden]{display:none!important}
+#economy[data-screen=build] .buildModes button,#economy[data-screen=build] .buildCategories button{
+ border:1px solid var(--fab-art-outline,#637580);border-radius:7px;background:#25353f var(--fab-art-button-neutral,none) center/100% 100% no-repeat;
+ color:#dbe6e9;text-shadow:0 1px 2px #0009;box-shadow:0 3px 5px #0007;
+ font-weight:650;min-width:0;
+}
+#economy[data-screen=build] .buildModes button{min-height:43px;font-size:13px;padding:7px 3px}
+#economy[data-screen=build] .buildModes button.active,#economy[data-screen=build] .buildCategories button.active{
+ color:#fff2d1;border-color:var(--fab-art-outline,#f1b84b);background:#9a651c var(--fab-art-button-active,none) center/100% 100% no-repeat;
+ box-shadow:0 0 8px #e79b3238,0 3px 5px #0008;
+}
+#economy[data-screen=build] .buildCategories button{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ min-height:62px;font-size:clamp(8px,2.5vw,11px);padding:5px 1px;overflow-wrap:normal;
+}
+#economy[data-screen=build] .buildCategories button::before{
+ content:'';display:var(--fab-icon-display,none);width:29px;height:26px;flex:none;
+ background:var(--fab-category-icon,none) center/contain no-repeat;
+}
+#economy[data-screen=build] [data-category=extract]{--fab-category-icon:var(--fab-art-icon-extract,none)}
+#economy[data-screen=build] [data-category=logistics]{--fab-category-icon:var(--fab-art-icon-logistics,none)}
+#economy[data-screen=build] [data-category=energy]{--fab-category-icon:var(--fab-art-icon-energy,none)}
+#economy[data-screen=build] [data-category=production]{--fab-category-icon:var(--fab-art-icon-production,none)}
+#economy[data-screen=build] [data-category=fluids]{--fab-category-icon:var(--fab-art-icon-fluids,none)}
+#economy[data-screen=build] .buildCategories button.active::before{filter:brightness(1.18) drop-shadow(0 0 3px #eeb53e66)}
+#economy[data-screen=build] #buildCatalog{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;padding:6px;
+ border:1px solid #4a606a;border-radius:8px;background:#0a171c80;
+}
+#economy[data-screen=build] #buildCatalog button{
+ min-height:145px;border:1px solid var(--fab-art-outline,#5c6e78);border-radius:8px;
+ background:#192c34 var(--fab-art-card-neutral,none) center/100% 100% no-repeat;
+ padding:10px 7px;gap:5px;box-shadow:0 3px 6px #0008;overflow:hidden;
+}
+/* Availability does not change the visual frame of products or structures. */
+#economy[data-screen=build] #buildCatalog button[data-ready=yes],
+#economy[data-screen=build] #buildCatalog button[data-ready=no]{
+ background-image:var(--fab-art-card-neutral,none);border-color:var(--fab-art-outline,#5c6e78);
+}
+#economy[data-screen=build] .buildThumb{width:88px;height:88px;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 3px #0008)}
+#economy[data-screen=build] .buildName{font-size:13px!important;font-weight:800;line-height:1.25;text-shadow:0 1px 2px #0008}
+#economy[data-screen=build] .buildMeta{font-size:10px!important;line-height:1.35;color:#b9c6cc}
+#economy[data-screen=build] #buildCatalog.products{grid-template-columns:1fr!important}
+#economy[data-screen=build] #buildCatalog.products button{min-height:70px;background-size:100% 100%;padding:8px;gap:9px}
+#economy[data-screen=build] #buildCatalog.products .buildThumb{width:48px;height:48px}
+@media(max-width:420px){
+ #economy[data-screen=build]{border-width:24px!important}
+ #economy[data-screen=build] .panelHeader{min-height:59px}
+ #economy[data-screen=build] #economyTitle{font-size:19px}
+ #economy[data-screen=build] #economyBody{padding:6px!important;gap:7px!important}
+ #economy[data-screen=build] .buildCategories button{min-height:54px;gap:2px}
+ #economy[data-screen=build] .buildCategories button::before{width:23px;height:22px}
+ #economy[data-screen=build] #buildCatalog{padding:4px;gap:5px}
+ #economy[data-screen=build] #buildCatalog button{min-height:145px;padding:12px 7px}
+ #economy[data-screen=build] .buildThumb{width:80px;height:80px}
+ #economy[data-screen=build] .buildMeta{font-size:9px!important}
+}
+@media(max-height:500px){#economy[data-screen=build]{margin:auto!important;max-height:94dvh!important;border-width:16px!important}}
+
+/* LAB 0.2.19 — construction header polish only. Keep the approved atlas. */
+#economy[data-screen=build] .panelHeader{
+ align-items:center;gap:6px;
+ padding-top:12px!important;padding-bottom:10px!important;
+ padding-left:clamp(68px,19vw,94px)!important;
+}
+#economy[data-screen=build] #economyTitle{
+ margin:0!important;min-width:0;flex:1 1 auto;
+ font-size:21px;font-weight:800;line-height:1.08;letter-spacing:.01em;
+ color:#f4f0e6;text-shadow:0 1px 0 #10161a,0 2px 3px #000d,0 0 7px #0006;
+ transform:translateY(2px);
+}
+#economy[data-screen=build] #economyClose{
+ position:relative!important;isolation:isolate;flex:0 0 42px;
+ display:grid!important;place-items:center;
+ width:42px;min-width:42px;height:42px;min-height:42px;
+ margin:0!important;padding:0!important;overflow:hidden;
+ font-size:28px!important;line-height:1!important;font-weight:750;
+ color:#f4f0e6!important;text-shadow:0 2px 2px #000;
+ background:linear-gradient(145deg,#384b57,#16242e)!important;
+ border:1px solid #7b8a92!important;border-radius:7px;
+ box-shadow:0 2px 4px #0009;
+}
+#economy[data-screen=build] #economyClose::after{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:url("./close.webp?v=019") center/100% 100% no-repeat;
+}
+#economy[data-screen=build] #economyClose:active::after{
+ background-image:url("./close-active.webp?v=019");
+}
+#economy[data-screen=build] #economyClose:focus-visible{outline:2px solid #ffbd43;outline-offset:2px}
+@media(max-width:420px){
+ #economy[data-screen=build] .panelHeader{padding-left:clamp(60px,18.5vw,78px)!important;padding-top:9px!important;padding-bottom:8px!important}
+ #economy[data-screen=build] #economyTitle{font-size:19px}
+ #economy[data-screen=build] #economyClose{width:40px;min-width:40px;flex-basis:40px;height:40px;min-height:40px}
+}
+
+/* LAB 0.2.21 — same approved art for every remaining dialog.
+   No global rules on game canvas, models, or construction controls. */
+#economy:is([data-screen=shop],[data-screen=inventory],[data-screen=guide],[data-screen=machine]){
+ --fab-panel-bg:#12232b;--fab-ink:#ecf1f2;--fab-accent:#ffbd43;
+ box-sizing:border-box;width:min(760px,calc(100vw - 10px))!important;
+ max-height:min(88dvh,850px)!important;margin:auto!important;
+ border:30px solid #3d4c56!important;
+ border-image:var(--fab-art-frame,url('../../industrial-frame-017.svg?v=017')) var(--fab-art-slice,38) stretch!important;
+ border-radius:0!important;background:var(--fab-panel-bg) var(--fab-art-texture,none) repeat!important;
+ background-size:230px 230px!important;background-clip:border-box!important;
+ color:var(--fab-ink)!important;box-shadow:0 16px 40px #000b!important;
+}
+#economy:is([data-screen=guide],[data-screen=machine]){width:min(580px,calc(100vw - 10px))!important}
+#economy:not([data-screen=build])::backdrop{background:#071219a0}
+#economy:not([data-screen=build]) .panelHeader{
+ position:sticky;top:0;z-index:4;min-height:68px;box-sizing:border-box;
+ display:flex;align-items:center;gap:6px;padding:12px 10px 10px clamp(68px,19vw,94px)!important;
+ background:#23313b var(--fab-art-header,none) center/100% 100% no-repeat!important;
+ border-bottom:1px solid #5e707b;
+}
+#economy:not([data-screen=build]) #economyTitle{
+ margin:0!important;min-width:0;flex:1 1 auto;
+ font-size:21px;font-weight:800;line-height:1.08;letter-spacing:.01em;overflow-wrap:anywhere;
+ color:#f4f0e6;text-shadow:0 1px 0 #10161a,0 2px 3px #000d,0 0 7px #0006;transform:translateY(2px);
+}
+#economy:not([data-screen=build]) #economyClose{
+ position:relative!important;isolation:isolate;flex:0 0 42px;display:grid!important;place-items:center;
+ width:42px;min-width:42px;height:42px;min-height:42px;margin:0!important;padding:0!important;overflow:hidden;
+ font-size:28px!important;line-height:1!important;font-weight:750;color:#f4f0e6!important;text-shadow:0 2px 2px #000;
+ background:linear-gradient(145deg,#384b57,#16242e)!important;border:1px solid #7b8a92!important;border-radius:7px;
+ box-shadow:0 2px 4px #0009;
+}
+#economy:not([data-screen=build]) #economyClose::after{
+ content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:url("./close.webp?v=019") center/100% 100% no-repeat;
+}
+#economy:not([data-screen=build]) #economyClose:active::after{background-image:url("./close-active.webp?v=019")}
+#economy:not([data-screen=build]) #economyClose:focus-visible{outline:2px solid #ffbd43;outline-offset:2px}
+#economy:not([data-screen=build]) #economyBody{padding:10px!important;gap:9px!important}
+#economy:not([data-screen=build]) #economyBody input[type=search]{
+ min-height:43px;padding:8px 8px 8px var(--fab-search-pad,34px)!important;
+ border:1px solid #667983;border-radius:6px;font-size:14px;
+ background:#15242d var(--fab-art-search,none) center/100% 100% no-repeat;color:#e8edf0;
+}
+#economy:not([data-screen=build]) #economyBody :is(select,input:not([type=search])){
+ background:linear-gradient(#13232c,#1a2e37);border:1px solid #617580;color:#e8edf0;
+}
+#economy:not([data-screen=build]) #economyBody button,
+#top.minimized #info>.controls button{
+ background:#25353f var(--fab-art-button-neutral,none) center/100% 100% no-repeat;
+ color:#dbe6e9;border:1px solid var(--fab-art-outline,#637580);border-radius:7px;
+ text-shadow:0 1px 2px #0009;box-shadow:0 2px 4px #0007;
+}
+#economy:not([data-screen=build]) #economyBody button:is(.active,.primary,.storeDirectAction),
+#top.minimized #info>.controls button:is(.active,[aria-pressed=true]){
+ background:#805719 var(--fab-art-button-active,none) center/100% 100% no-repeat;
+ color:#fff2d1;border-color:var(--fab-art-outline,#f1b84b);
+}
+#economy:not([data-screen=build]) #economyBody button.danger,
+#top.minimized #info>.controls #clear{
+ background:#65302a var(--fab-art-button-danger,none) center/100% 100% no-repeat;color:#ffded7;
+}
+#economy:not([data-screen=build]) #economyBody button:disabled,
+#top.minimized #info>.controls button:disabled{opacity:.45;cursor:default}
+#economy:not([data-screen=build]) #economyBody button:focus-visible,
+#top.minimized #info>.controls button:focus-visible{outline:2px solid #ffbd43;outline-offset:2px}
+#economy:not([data-screen=build]) .ui-card,
+#economy:not([data-screen=build]) .storeCard,
+#economy:not([data-screen=build]) .storeHero,
+#economy:not([data-screen=build]) .storeFooter{
+ background:#192c34 var(--fab-art-panel,none) center/100% 100% no-repeat;
+ border:1px solid #52636d;border-radius:8px;box-shadow:0 3px 6px #0008;min-width:0;
+}
+#economy:not([data-screen=build]) .storeCard{
+ background-image:var(--fab-art-card-neutral,none);padding:12px 9px;gap:7px;
+}
+#economy:not([data-screen=build]) .storeHero,
+#economy:not([data-screen=build]) .storeFooter{padding:12px}
+#economy:not([data-screen=build]) .storeFooter{z-index:3;background-color:#182a34}
+#economy:not([data-screen=build]) .storeArt{
+ background:radial-gradient(ellipse,#35475199,#14242d00 75%);height:84px;
+}
+#economy:not([data-screen=build]) .storeArt .buildThumb{
+ width:84px;height:84px;filter:drop-shadow(0 4px 3px #0008);
+}
+#economy:not([data-screen=build]) .storeCard b{font-size:13px;text-shadow:0 1px 2px #0009}
+#economy:not([data-screen=build]) .storePrice{font-size:15px;color:#edbf68}
+#economy:not([data-screen=build]) .storeCards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+#economy:not([data-screen=build]) .storeTabs button{padding:8px 3px;min-width:0}
+#economy:not([data-screen=build]) .storeBuyActions button{white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.15}
+#economy:not([data-screen=build]) .shopFilters{grid-template-columns:minmax(0,1fr) minmax(92px,.65fr)}
+#economy:not([data-screen=build]) .shopFilters select{padding:7px 5px;font-size:12px;min-width:0}
+#economy:not([data-screen=build]) .guideCard summary{padding:12px}
+#economy:not([data-screen=build]) .guideCard summary .itemIcon,
+#economy:not([data-screen=build]) .machineStatus .itemIcon{background:#182932;border:1px solid #647580}
+#economy:not([data-screen=build]) .guideDetails .ui-card{background:#15252d;border-color:#445b65;box-shadow:none}
+#economy:not([data-screen=build]) .machineStatus{padding:12px;flex-wrap:wrap}
+#economy:not([data-screen=build]) .ui-row>span{overflow-wrap:anywhere}
+#top.minimized #info>.controls{
+ box-sizing:border-box;border:18px solid #3d4c56!important;
+ border-image:var(--fab-art-frame) var(--fab-art-slice,88) stretch!important;border-radius:0!important;
+ background:#172832 var(--fab-art-texture,none) repeat!important;background-size:230px 230px!important;
+ padding:7px!important;gap:6px;max-height:70dvh;box-shadow:0 8px 24px #0009;
+}
+#top.minimized #info>.controls::before{
+ content:"Configurações";grid-column:1/-1;min-height:43px;display:grid;align-items:center;
+ padding:5px 6px 5px 48px;font-weight:800;font-size:15px;color:#f3eee3;text-shadow:0 2px 3px #000;
+ background:#23313b var(--fab-art-header,none) center/100% 100% no-repeat;
+}
+#top.minimized #info>.controls button[hidden]{display:none!important}
+@media(max-width:480px){
+ #economy:is([data-screen=shop],[data-screen=inventory],[data-screen=guide],[data-screen=machine]){border-width:22px!important;max-height:88dvh!important}
+ #economy:not([data-screen=build]) .panelHeader{min-height:59px;padding:9px 7px 8px clamp(55px,17vw,74px)!important}
+ #economy:not([data-screen=build]) #economyTitle{font-size:17px}
+ #economy:not([data-screen=build]) #economyClose{width:40px;min-width:40px;height:40px;min-height:40px;flex-basis:40px}
+ #economy:not([data-screen=build]) #economyBody{padding:6px!important;gap:7px!important}
+ #economy:not([data-screen=build]) .storeCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #economy:not([data-screen=build]) .storeCard{padding:10px 6px;gap:5px}
+ #economy:not([data-screen=build]) .storeCard .qtyRow{grid-template-columns:26px minmax(0,1fr) 26px;gap:2px}
+ #economy:not([data-screen=build]) .storeArt{height:72px}
+ #economy:not([data-screen=build]) .storeArt .buildThumb{height:72px;width:72px}
+ #economy:not([data-screen=build]) .storeHero{padding:9px;gap:6px}
+ #economy:not([data-screen=build]) .storeHero strong{font-size:17px}
+ #economy:not([data-screen=build]) .storeFooter{padding:8px;gap:5px;flex-wrap:wrap}
+ #economy:not([data-screen=build]) .storeBuyActions button{font-size:10px;padding:7px 2px}
+}
+@media(max-width:340px){
+ #economy:not([data-screen=build]) .storeCards{grid-template-columns:1fr}
+ #economy:not([data-screen=build]) .shopFilters{grid-template-columns:1fr}
+}
+@media(max-height:500px){
+ #economy:is([data-screen=shop],[data-screen=inventory],[data-screen=guide],[data-screen=machine]){max-height:94dvh!important;border-width:16px!important}
+ #economy:not([data-screen=build]) .panelHeader{min-height:52px;padding-top:5px!important;padding-bottom:5px!important}
+}
+
+/* LAB 0.2.24 — center shop card typography without changing grid or controls. */
+#economy[data-screen=shop] .storeCard{
+ text-align:center;
+}
+#economy[data-screen=shop] .storeCard > :is(b,small,.storePrice){
+ display:block;min-width:0;width:100%;box-sizing:border-box;
+ text-align:center;justify-self:center;overflow-wrap:anywhere;
+}
+#economy[data-screen=shop] .storeCard button{
+ text-align:center;justify-content:center;align-items:center;
+}
+#economy[data-screen=shop] .storeCard .qtyRow input{text-align:center}
+
+/* LAB 0.2.26 — main HUD, approved industrial atlas.
+   Keep the existing tool grid, SVG icons, hit targets and commerce actions. */
+#bar{
+ box-sizing:border-box;
+ border:8px solid #43545d;
+ border-image:var(--fab-art-frame,url('../../industrial-frame-017.svg?v=017')) var(--fab-art-slice,38) stretch;
+ border-radius:0;
+ background:#172832 var(--fab-art-texture,none) repeat;
+ background-size:230px 230px;background-clip:border-box;
+ padding:3px;gap:4px;
+ box-shadow:0 5px 15px #0008;
+}
+#bar button,
+#bar button[data-tool=build]:not(.active),
+#commerceRail button{
+ background:#25353f var(--fab-art-button-neutral,none) center/100% 100% no-repeat;
+ color:#e2e9ec;border:1px solid var(--fab-art-outline,#637580);
+ border-radius:7px;box-shadow:0 2px 4px #0008;
+ text-shadow:0 1px 3px #000c;
+}
+#bar button{
+ min-width:0;padding:5px 2px;gap:3px;
+ font-size:clamp(9px,2.6vw,11px);font-weight:750;
+}
+#bar button svg,#commerceRail button svg{
+ filter:drop-shadow(0 1px 1px #0009);
+}
+#bar button.active,#bar button[data-tool=build].active,
+#commerceRail button:active{
+ background:#805719 var(--fab-art-button-active,none) center/100% 100% no-repeat;
+ color:#fff2d1;border-color:var(--fab-art-outline,#f1b84b);
+ box-shadow:0 2px 4px #0008,0 0 5px #e79b3233;
+}
+#commerceRail button{
+ width:46px;height:46px;min-height:46px;padding:8px;
+}
+#commerceRail button svg{width:25px;height:25px}
+#commerceRail #cartBadge{
+ z-index:1;background:#dca449;color:#17242d;border:1px solid #2c2012;
+ box-shadow:0 1px 3px #0008;
+}
+#cartBadge[hidden]{display:none!important}
+#bar button:focus-visible,#commerceRail button:focus-visible{outline:2px solid #ffbd43;outline-offset:2px}
+/* Allow the slightly deeper dock frame without covering placement controls. */
+#placementDock,#selectionDock,#directionDock{bottom:calc(98px + var(--safe-bottom))}
+@media(max-height:450px){
+ #bar{border-width:6px;padding:2px}
+ #bar button{min-height:48px}
+ #placementDock,#selectionDock,#directionDock{bottom:calc(84px + var(--safe-bottom))}
+}
