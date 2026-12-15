@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.58 · Região 64 × 64</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.59 · Região 64 × 64</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -325,7 +325,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.58</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.59</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -1245,8 +1245,19 @@ function rebuild(){
  rebuildPowerOverlay();rebuildTunnels();environment.sync(core);syncDepositVisuals();installProceduralAO(machineGroup);installProceduralAO(scene.getObjectByName('decorative_environment'));rebuildContactShadows();prepareShadowMeshes();
 }
 // Materials from actual tick state, not a fake item generator.
-const itemPool=[];
-for(let i=0;i<150;i++){const obj=new THREE.Mesh(itemCatalog.get('stone'),itemMaterial);obj.rotation.order='YXZ';obj.visible=false;cargoGroup.add(obj);itemPool.push(obj);}
+// Cargo batches are keyed by catalog geometry (including LOD). Preserve the
+// original 150-cargo budget and all track interpolation; no per-frame allocation.
+const CARGO_LIMIT=150,cargoBatches=new Map(),activeCargoBatches=[];
+const cargoDummy=new THREE.Object3D();cargoDummy.rotation.order='YXZ';
+function resetCargoBatches(){for(const batch of activeCargoBatches){batch.count=0;batch.visible=false;}activeCargoBatches.length=0;}
+function pushCargoInstance(geo,x,y,z,yaw,slope){
+ let batch=cargoBatches.get(geo);
+ if(!batch){batch=new THREE.InstancedMesh(geo,itemMaterial,CARGO_LIMIT);batch.count=0;batch.visible=false;batch.frustumCulled=false;batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);cargoGroup.add(batch);cargoBatches.set(geo,batch);}
+ if(batch.count===0)activeCargoBatches.push(batch);
+ cargoDummy.scale.setScalar(cargoVisualScale(geo));cargoDummy.position.set(x,y,z);cargoDummy.rotation.set(0,yaw,slope,'YXZ');cargoDummy.updateMatrix();
+ batch.setMatrixAt(batch.count++,cargoDummy.matrix);
+}
+function flushCargoBatches(){for(const batch of activeCargoBatches){batch.instanceMatrix.needsUpdate=true;batch.visible=true;}}
 let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now(),fps=0,selected='inspect',orientation=0,flipped=false;
 const icons=['→','↓','←','↑'];
 const status=document.querySelector('#status');
@@ -2729,14 +2740,14 @@ function loop(){
  updateFurnaceFX(dt);
  updateSelectiveGlow();
  if(playing){beltTexture.offset.y=(phase*1.0)%1;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
- let n=0;
+ resetCargoBatches();let n=0;
  const cargoDistance=visitCamera?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52?2:1;
- if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=itemPool.length)continue;
-  const o=itemPool[n++],dest=core.coords(i),move=moves.get(i);
+ if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=CARGO_LIMIT)continue;
+  n++;const dest=core.coords(i),move=moves.get(i);
   beltPoint(i,.5,cargoPoint);
   let x=cargoPoint.x,z=cargoPoint.z,y=CARGO_Y;
   if(m.type==='tunnel'){
-   if(!sampleTunnelCargo(i,move,blend,cargoPoint)){o.visible=false;continue;}
+   if(!sampleTunnelCargo(i,move,blend,cargoPoint))continue;
    x=cargoPoint.x;z=cargoPoint.z;y=cargoPoint.y;
   }else if(move&&move.item===m.item&&Number.isInteger(move.from)&&move.from>=0){
    const from=core.coords(move.from);
@@ -2752,11 +2763,10 @@ function loop(){
     else{x=from.x+(dest.x-from.x)*blend;z=from.z+(dest.z-from.z)*blend;cargoPoint.yaw=-Math.atan2(dest.z-from.z,dest.x-from.x);cargoPoint.slope=0;}
    }
   }
-  const geo=itemCatalog.get(m.item,cargoLOD);if(!geo){o.visible=false;continue;}
-  o.scale.setScalar(cargoVisualScale(geo));o.position.set(x,y-CARGO_RADIUS*CARGO_SCALE,z);o.geometry=geo;
-  o.rotation.set(0,cargoPoint.yaw,cargoPoint.slope,'YXZ');o.visible=true;
+  const geo=itemCatalog.get(m.item,cargoLOD);if(!geo)continue;
+  pushCargoInstance(geo,x,y-CARGO_RADIUS*CARGO_SCALE,z,cargoPoint.yaw,cargoPoint.slope);
  }
- for(let i=n;i<itemPool.length;i++)itemPool[i].visible=false;
+ flushCargoBatches();
  overheadWires.visible=!!visitCamera?.active||cargoDistance<72;
  environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected);
  syncGraphicsFog();
