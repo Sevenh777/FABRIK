@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.53 · Região 64 × 64</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.54 · Região 64 × 64</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -325,7 +325,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.53</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.54</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -2479,7 +2479,7 @@ function furnaceSpark(a,j){
  const p=furnaceLocalPoint(a,vx*age,.40+vy*age-2.2*age*age,.50+vz*age);
  return {...p,size:.035+.025*furnaceHash(seed+3),alpha:Math.pow(1-age/life,.7)};
 }
-function createFurnaceParticlePool(cap,smoke){
+function createFurnaceParticlePool(cap,smoke,color=0x6e7375){
  const positions=new Float32Array(cap*3),sizes=new Float32Array(cap),alphas=new Float32Array(cap);
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
@@ -2487,16 +2487,16 @@ function createFurnaceParticlePool(cap,smoke){
  geo.setAttribute('aAlpha',new THREE.BufferAttribute(alphas,1).setUsage(THREE.DynamicDrawUsage));
  geo.setDrawRange(0,0);
  const mat=new THREE.ShaderMaterial({
-  uniforms:{uPixelScale:{value:1},uSmoke:{value:smoke?1:0}},
+  uniforms:{uPixelScale:{value:1},uSmoke:{value:smoke?1:0},uColor:{value:new THREE.Color(color)}},
   transparent:true,depthWrite:false,depthTest:true,
   blending:smoke?THREE.NormalBlending:THREE.AdditiveBlending,
   vertexShader:`attribute float aSize; attribute float aAlpha; uniform float uPixelScale; varying float vAlpha;
    void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelScale/max(0.1,-mv.z),1.0,86.0);vAlpha=aAlpha;}`,
-  fragmentShader:`uniform int uSmoke; varying float vAlpha;
+  fragmentShader:`uniform int uSmoke; uniform vec3 uColor; varying float vAlpha;
    void main(){vec2 p=gl_PointCoord-vec2(.5);float r=length(p)*2.0;
     if(uSmoke==1){float soft=1.0-smoothstep(.12,1.0,r);
      float lobes=.82+.18*sin(p.x*18.0+p.y*13.0)*sin(p.y*15.0-p.x*6.0);
-     gl_FragColor=vec4(vec3(.43,.45,.46),vAlpha*soft*lobes);}
+     gl_FragColor=vec4(uColor,vAlpha*soft*lobes);}
     else{float glow=1.0-smoothstep(.05,1.0,r);float core=1.0-smoothstep(.0,.35,r);
      gl_FragColor=vec4(mix(vec3(1.0,.25,.025),vec3(1.0,.93,.54),core),vAlpha*glow);}
     if(gl_FragColor.a<.008)discard;}`
@@ -2508,6 +2508,41 @@ function createFurnaceParticlePool(cap,smoke){
   },flush(pixelScale){geo.setDrawRange(0,count);points.visible=count>0;if(count){for(const k of ['position','aSize','aAlpha'])geo.attributes[k].needsUpdate=true;mat.uniforms.uPixelScale.value=pixelScale;}}};
 }
 const furnaceSmokePool=createFurnaceParticlePool(FURNACE_FX.smokeCap,true);
+const industrialDustPool=createFurnaceParticlePool(96,true,0xa49376);
+const industrialSteamPool=createFurnaceParticlePool(72,true,0xdce4e8);
+const industrialFXProfiles={basic:{emitters:0,count:0,range:0},balanced:{emitters:8,count:3,range:20},high:{emitters:14,count:5,range:32},ultra:{emitters:20,count:7,range:42}};
+const industrialFXTypes={mine:['dust',0,.22,0],forest:['dust',.20,.53,.02],crusher:['dust',0,.72,0],saw:['dust',0,.57,0],rolling:['spark',0,.66,.16],drawing:['spark',0,.47,.08],forming:['spark',0,.48,0],steelworks:['spark',0,.96,0],blast:['steam',-.32,2.47,-.25],refinery:['steam',-.24,1.75,0],reactor:['steam',0,1.36,0],vent:['steam',0,1.44,0]};
+const industrialFXPoint=new THREE.Vector3(),industrialFXView=new THREE.Vector3();
+function updateIndustrialParticles(dt,pixels){
+ industrialDustPool.reset();industrialSteamPool.reset();
+ const profile=industrialFXProfiles[graphicsMode]||industrialFXProfiles.basic,candidates=[];
+ if(profile.emitters&&playing){
+  for(const a of animated){
+   const spec=industrialFXTypes[a.base||a.type];
+   if(!spec||!a.root||!['Operando','Descartando oxigênio'].includes(a.machine.status)||a.electric&&!a.machine.electricOn)continue;
+   const d=camera.position.distanceTo(a.root.position);if(d>profile.range)continue;
+   industrialFXView.copy(a.root.position);industrialFXView.y+=1;industrialFXView.project(camera);
+   if(Math.abs(industrialFXView.x)>1.4||Math.abs(industrialFXView.y)>1.4||Math.abs(industrialFXView.z)>1)continue;
+   candidates.push({a,spec,d});
+  }
+  candidates.sort((a,b)=>a.d-b.d);
+  for(const {a,spec,d} of candidates.slice(0,profile.emitters)){
+   const [kind,x,y,z]=spec,seed=a.root.position.x*19+a.root.position.z*43,fade=1-THREE.MathUtils.smoothstep(d,profile.range*.65,profile.range);
+   const count=kind==='spark'?Math.min(2,profile.count):profile.count;
+   const life=kind==='steam'?1.8:kind==='dust'?1.1:.32;
+   const body=a.type==='industrial'?a.root.children[0]:a.root;
+   for(let j=0;j<count;j++){
+    const t=((phase+j*life/count+furnaceHash(seed+j)*life)%life)/life;
+    const dx=(furnaceHash(seed+j*13)-.5),dz=(furnaceHash(seed+j*17+3)-.5);
+    industrialFXPoint.set(x,y,z);(body||a.root).localToWorld(industrialFXPoint);
+    const p={x:industrialFXPoint.x+dx*t*(kind==='dust'?.65:.32),y:industrialFXPoint.y+(kind==='spark'?.5*t*(1-t):t*(kind==='steam'?1.0:.30)),z:industrialFXPoint.z+dz*t*.55,size:kind==='spark'?.035:kind==='steam'?.13+t*.32:.10+t*.22,alpha:Math.min(1,t*9)*(1-t)*fade*(kind==='spark'?.65:kind==='steam'?.32:.25)};
+    (kind==='spark'?furnaceSparkPool:kind==='steam'?industrialSteamPool:industrialDustPool).push(p);
+   }
+  }
+ }
+ industrialDustPool.flush(pixels);industrialSteamPool.flush(pixels);
+}
+
 const furnaceSparkPool=createFurnaceParticlePool(FURNACE_FX.sparkCap,false);
 const furnaceLights=Array.from({length:FURNACE_FX.lightCap},()=>{
  const l=new THREE.PointLight(0xff792d,0,4.2,2);l.castShadow=false;l.visible=false;scene.add(l);return l;
@@ -2563,10 +2598,10 @@ function updateFurnaceFX(dt){
  let lightCount=0;
  for(const entry of candidates.slice(0,FURNACE_FX.maxEmitters)){
   const {a,lod}=entry;
-  const count=lod===2?(a.electric?3:8):(a.electric?1:3);
+  const density=({basic:.35,balanced:.65,high:1,ultra:1.25})[graphicsMode];const count=Math.max(1,Math.round((lod===2?(a.electric?3:8):(a.electric?1:3))*density));
   for(let j=0;j<count;j++)furnaceSmokePool.push(furnaceSmoke(a,j,count));
   if(lod===2){
-   for(let j=0;j<3;j++)furnaceSparkPool.push(furnaceSpark(a,j));
+   for(let j=0;j<(graphicsMode==='basic'?0:graphicsMode==='balanced'?1:3);j++)furnaceSparkPool.push(furnaceSpark(a,j));
    if(lightCount<furnaceLights.length){
     const light=furnaceLights[lightCount++],p=furnaceLocalPoint(a,0,.54,.65);
     light.position.set(p.x,p.y,p.z);light.visible=true;
@@ -2576,7 +2611,7 @@ function updateFurnaceFX(dt){
  }
  for(let i=lightCount;i<furnaceLights.length;i++){furnaceLights[i].intensity=0;furnaceLights[i].visible=false;}
  const pixels=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
- furnaceSmokePool.flush(pixels);furnaceSparkPool.flush(pixels);
+ updateIndustrialParticles(dt,pixels);furnaceSmokePool.flush(pixels);furnaceSparkPool.flush(pixels);
 }
 function syncAdaptiveStatus(){const el=document.querySelector('#adaptiveGraphicsStatus');if(!el)return;const value=graphicsPreference==='auto'?'Qualidade atual: '+GRAPHICS_PROFILES[graphicsMode].label+' · '+Math.round(GRAPHICS_PROFILES[graphicsMode].scale*adaptiveScale*100)+'%'+(adaptiveFPS>0?' · '+Math.round(adaptiveFPS)+' FPS':''):'';if(el.textContent!==value)el.textContent=value;}
 function loop(){
