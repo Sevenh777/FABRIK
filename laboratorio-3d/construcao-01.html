@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.81 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.82 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -325,13 +325,30 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 
 #economy .regionThumb{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;min-width:0;overflow:hidden}#economy .regionThumb .buildThumb{display:block;width:100%;height:100%;object-fit:contain}#economy .regionResource{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #82959b25}#economy .regionResourceInfo{display:grid;gap:2px;min-width:0;flex:1}#economy .regionResourceInfo small{font-size:12px;color:var(--ui-muted)}
 #economy .guideCartBar{display:grid;gap:4px;margin:4px 0 8px}#economy .guideCartFeedback{color:var(--ui-accent);font-size:12px;min-height:0}#economy .guideMachineCart{display:flex;align-items:center;gap:6px;margin-top:6px}#economy .guideMachineNode{display:flex;align-items:center;gap:5px;flex:1;min-width:0;padding:3px 6px!important;font-size:12px!important}#economy .guideMachineCart>button:last-child{font-size:12px!important;padding:5px 8px!important;white-space:nowrap}#economy .guideChainAdd{color:var(--ui-accent);font-weight:700}
+/* Shared FABRIK confirmation, warning and report dialog. Uses existing UI art. */
+#fabrikDialog{box-sizing:border-box;width:min(450px,calc(100vw - 16px));max-width:none;max-height:90dvh;margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;color:var(--ui-text);background:#12232b var(--fab-art-texture,none) repeat;background-size:230px 230px;background-clip:border-box;border:20px solid #3d4c56;border-image:var(--fab-art-frame,url('./industrial-frame-017.svg?v=017')) var(--fab-art-slice,38) stretch;border-radius:0;box-shadow:0 16px 40px #000b}
+#fabrikDialog::backdrop{background:#071219b5}
+#fabrikDialog .panelHeader{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:7px;min-height:58px;padding:7px 8px 7px 23%;background:#23313b var(--fab-art-header,none) center/100% 100% no-repeat;border-bottom:1px solid #5e707b}
+#fabrikDialogTitle{margin:0;flex:1 1 0%;min-width:0;font-size:clamp(16px,4.3vw,21px);font-weight:800;line-height:1.12;color:#f4f0e6;overflow-wrap:anywhere;text-shadow:0 1px 0 #10161a,0 2px 3px #000c}
+#fabrikDialogClose{width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:7px;background:transparent url('./assets/ui/close.webp?v=019') center/100% 100% no-repeat;color:transparent}
+#fabrikDialogClose:active{background-image:url('./assets/ui/close-active.webp?v=019')}
+#fabrikDialogBody{padding:12px;display:grid;gap:12px;min-width:0}
+#fabrikDialogMessage{margin:0;color:#e2e9ec;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+#fabrikDialogCopy{width:100%;min-width:0;min-height:90px;height:min(180px,30dvh);resize:vertical;padding:9px;background:var(--ui-inset);border:1px solid #617580;border-radius:7px;color:var(--ui-text);font:12px monospace;touch-action:auto}
+#fabrikDialogActions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+#fabrikDialogActions button{min-width:0;min-height:46px;padding:8px 5px;font-size:13px;font-weight:750;white-space:normal;background:#25353f var(--fab-art-button-neutral,none) center/100% 100% no-repeat;color:#e2e9ec;border:1px solid var(--fab-art-outline,#637580);border-radius:7px;text-shadow:0 1px 2px #0009;box-shadow:0 2px 4px #0007}
+#fabrikDialogActions button.primary{background:#805719 var(--fab-art-button-active,none) center/100% 100% no-repeat;color:#fff2d1;border-color:#b88842}
+#fabrikDialogActions button.danger{background:#65302a var(--fab-art-button-danger,none) center/100% 100% no-repeat;color:#ffded7;border-color:#b46b59}
+#fabrikDialog button:focus-visible,#fabrikDialog textarea:focus-visible{outline:2px solid #ffbd43;outline-offset:2px}
+@media(max-width:480px){#fabrikDialog{border-width:14px}#fabrikDialog .panelHeader{min-height:52px}}
+@media(max-height:450px){#fabrikDialog{border-width:12px;max-height:95dvh}#fabrikDialog .panelHeader{min-height:44px;padding-top:3px;padding-bottom:3px}#fabrikDialogBody{padding:8px;gap:8px}}
 </style>
 <link rel="stylesheet" href="./assets/ui/industrial-art-relative.css?v=018">
 <link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=029">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.81</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.82</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -356,7 +373,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <button data-heading="1" title="Construir para baixo">↓</button>
 <button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
-<div id="visitUI" hidden aria-label="Modo Visita"><div id="visitHeader"><span>MODO VISITA · Câmera livre <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitExit" aria-label="Voltar à visão isométrica">Sair</button></div><div id="visitStick" aria-label="Controle de movimento"><div id="visitKnob"></div></div><div id="visitHint">Arraste para olhar · WASD no PC</div></div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário e loja</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
+<div id="visitUI" hidden aria-label="Modo Visita"><div id="visitHeader"><span>MODO VISITA · Câmera livre <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitExit" aria-label="Voltar à visão isométrica">Sair</button></div><div id="visitStick" aria-label="Controle de movimento"><div id="visitKnob"></div></div><div id="visitHint">Arraste para olhar · WASD no PC</div></div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário e loja</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><dialog id="fabrikDialog" aria-labelledby="fabrikDialogTitle" aria-describedby="fabrikDialogMessage"><header class="panelHeader"><h3 id="fabrikDialogTitle"></h3><button type="button" id="fabrikDialogClose" aria-label="Fechar">×</button></header><div id="fabrikDialogBody"><p id="fabrikDialogMessage"></p><textarea id="fabrikDialogCopy" aria-label="Texto do relatório" readonly hidden></textarea><div id="fabrikDialogActions"><button type="button" id="fabrikDialogCancel">Cancelar</button><button type="button" id="fabrikDialogAccept" class="primary">Confirmar</button></div></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
 <script>
 (function(){
  const root=document.documentElement,boot=document.querySelector('#labBoot'),message=document.querySelector('#labBootMessage'),retry=document.querySelector('#labBootRetry');
@@ -1374,7 +1391,7 @@ function setTool(next,announce=true){
 }
 document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
 document.querySelector('#trade').onclick=()=>openShop();
-document.querySelector('#clear').onclick=()=>{if(!confirm('Começar nova partida?'))return;setTool('inspect',false);core=createFabrik3DCore({empty:true,size:192});rebuild();focusFactory();notice('Nova região. Escolha Coletar.');};
+
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'×':'⚙';};
 // Main tool handlers are installed by mainTool() below.
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -2024,8 +2041,8 @@ document.querySelector('#groupConfirm').onclick=()=>{
   rebuild();renderGroupSelection();notice(r.count+' estruturas copiadas. Arraste para repetir.');
  }else{moves=core.getMoves();setTool('inspect',false);rebuild();notice(r.count+' estruturas movidas.');}
 };
-document.querySelector('#groupRemove').onclick=()=>{
- if(!groupRoots.length||!confirm('Remover '+groupRoots.length+' estrutura(s)? Os materiais armazenados e as estruturas retornam ao inventário.'))return;
+document.querySelector('#groupRemove').onclick=async()=>{
+ if(!groupRoots.length||!await showFabrikDialog({title:'Remover estruturas',message:'Remover '+groupRoots.length+' estrutura(s)? Os materiais armazenados e as estruturas retornam ao inventário.',acceptLabel:'Remover',danger:true}))return;
  const r=core.removeGroup(groupRoots);if(!r.ok){notice(r.reason,true);return;}
  moves=core.getMoves();setTool('inspect',false);rebuild();notice(r.count+' estruturas removidas.');
 };
@@ -2111,6 +2128,46 @@ canvas.addEventListener('pointercancel',endInterruptedPointer);
 canvas.addEventListener('lostpointercapture',endInterruptedPointer);
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(!visitCamera?.active)zoom(Math.exp(clamp(e.deltaY,-120,120)*.003));},{passive:false});
 const dlg=document.querySelector('#economy'),body=document.querySelector('#economyBody');
+// One promise-based dialogue; keeps the existing game panel under it intact.
+const fabrikDialog=document.querySelector('#fabrikDialog'),fabrikDialogTitle=document.querySelector('#fabrikDialogTitle'),
+ fabrikDialogMessage=document.querySelector('#fabrikDialogMessage'),fabrikDialogCopy=document.querySelector('#fabrikDialogCopy'),
+ fabrikDialogCancel=document.querySelector('#fabrikDialogCancel'),fabrikDialogAccept=document.querySelector('#fabrikDialogAccept');
+let fabrikDialogPending=null;
+function finishFabrikDialog(accepted){
+ const pending=fabrikDialogPending;if(!pending)return;
+ fabrikDialogPending=null;
+ if(fabrikDialog.open)fabrikDialog.close();
+ playing=pending.wasPlaying;
+ pending.resolve(accepted);
+}
+function showFabrikDialog({title,message,acceptLabel='Confirmar',cancelLabel='Cancelar',danger=false,copyText=null}){
+ if(fabrikDialogPending)return Promise.resolve(false);
+ fabrikDialogTitle.textContent=title;fabrikDialogMessage.textContent=message;
+ fabrikDialogCancel.hidden=cancelLabel===null;fabrikDialogCancel.textContent=cancelLabel||'';
+ fabrikDialogAccept.textContent=acceptLabel;fabrikDialogAccept.className=danger?'danger':'primary';
+ fabrikDialogCopy.hidden=copyText===null;fabrikDialogCopy.value=copyText??'';
+ return new Promise(resolve=>{
+  fabrikDialogPending={resolve,wasPlaying:playing};playing=false;
+  try{fabrikDialog.showModal();fabrikDialog.scrollTop=0;
+   if(copyText!==null){fabrikDialogCopy.focus();fabrikDialogCopy.select();}
+   else (fabrikDialogCancel.hidden?fabrikDialogAccept:fabrikDialogCancel).focus();
+  }catch(e){console.warn('FABRIK: caixa de diálogo',e);finishFabrikDialog(false);}
+ });
+}
+fabrikDialogCancel.onclick=()=>finishFabrikDialog(false);
+fabrikDialogAccept.onclick=()=>finishFabrikDialog(true);
+document.querySelector('#fabrikDialogClose').onclick=()=>finishFabrikDialog(false);
+fabrikDialog.addEventListener('cancel',e=>{e.preventDefault();finishFabrikDialog(false);});
+fabrikDialog.addEventListener('close',()=>{if(!fabrikDialog.open)finishFabrikDialog(false);});
+async function copyFabrikReport(title,raw){
+ try{
+  if(!navigator.clipboard?.writeText)throw Error('Área de transferência indisponível');
+  await navigator.clipboard.writeText(raw);notice('Relatório copiado.');
+ }catch{
+  await showFabrikDialog({title,message:'Selecione e copie o texto do relatório.',acceptLabel:'Fechar',cancelLabel:null,copyText:raw});
+ }
+}
+
 function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(label==='Remover')b.className='danger';if(label==='Recolher')b.className='primary';return b;}
 function line(label,...buttons){const row=document.createElement('div');row.className='ui-card ui-row'+(label==='Ações'?' machineActions':'');const t=document.createElement('span');t.textContent=label;row.append(t,...buttons);body.append(row);}
 function element(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;}
@@ -2306,9 +2363,9 @@ document.querySelector('#structureRotate').onclick=()=>{
  const r=core.rotateAt(m.position.x,m.position.z);notice(r.reason||'Estrutura girada.',!r.ok);
  if(r.ok){rebuild();const updated=selectedStructure();if(updated)showStructureActions(updated);saveGame();}
 };
-document.querySelector('#structureRemove').onclick=()=>{
+document.querySelector('#structureRemove').onclick=async()=>{
  if(selected==='select'&&groupRoots.length){document.querySelector('#groupRemove').click();return;}
- const m=selectedStructure();if(!m||!structureCapabilities(m).remove||!confirm('Remover esta estrutura?'))return;
+ const m=selectedStructure();if(!m||!structureCapabilities(m).remove||!await showFabrikDialog({title:'Remover estrutura',message:'A estrutura e os materiais armazenados retornam ao inventário.',acceptLabel:'Remover',danger:true}))return;
  const r=core.removeAt(m.position.x,m.position.z);notice(r.reason||'Estrutura removida.',!r.ok);
  if(r.ok){clearStructureActions();rebuild();saveGame();}
 };
@@ -2367,7 +2424,7 @@ function appendJunctionFilters(p,m){
   line(label,filter);
  }
 }
-function openMachine(p,m){if(m?.type==='lumberyard'){panelStart('machine','Madeireira');line('Empresa regional · Estrutura decorativa');if(!dlg.open)dlg.showModal();return;}if(m?.type==='belt'){showStructureActions(m);return;}panelStart('machine',names[m.type]||m.type);inspectedPowerType=m.type;const card=element('div','ui-card machineStatus'+(m.status==='Operando'?' operating':''));card.append(m.type==='solar'?buildThumb(m.type):uiItemIcon(m.type),element('span','ui-caption','Estado'),element('strong','statusValue',m.status||'Pronta'));body.append(card);if(m.type==='solar')line('Geração solar: '+(m.status==='Gerando energia'?2:0)+' / tick');if(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(m.type)))line('Orientação',button('Espelhar',()=>{const r=core.flipAt(p.x,p.z);notice(r.reason||'Estrutura espelhada',!r.ok);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));saveGame();}}));if(['split','merge'].includes(m.type))appendJunctionFilters(p,m);if(['storage','warehouse'].includes(m.type)){appendStoragePanel(p);if(!dlg.open)dlg.showModal();return;}if(m.type==='tunnel'){const p2=core.coords(m.link),s=core.tunnelStatus(m.index);line((m.role==='in'?'Entrada':'Saída')+' '+icons[m.dir]+' · Terminal vinculado: '+p2.x+', '+p2.z);line(s.input?'Entrada conectada':s.inputPresent?'Entrada: esteira em sentido incorreto':'Entrada: sem alimentação');line(s.output?'Saída conectada':s.outputPresent?'Saída: direção incompatível':'Saída: sem esteira');if(s.blocked)line('Saída bloqueada');line('Entrada: '+(s.entryItem?core.I[s.entryItem][0]:'vazia')+' · Saída: '+(s.exitItem?core.I[s.exitItem][0]:'vazia'));line('Sentido',button('⇄ Inverter par',()=>{const r=core.reverseTunnel(p.x,p.z);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Sentido da subterrânea invertido.');}}));}if(core.ELECTRIC_UPGRADES[m.type]){const cost=core.upgradeCost(m.type),label=Object.entries(cost).map(([k,n])=>n+' '+core.I[k][0]).join(' · ');line('Conversão elétrica'+(core.sandbox?' · Grátis':' · '+label),button('⚡ Converter',()=>{if(!confirm('Converter para '+names[core.ELECTRIC_UPGRADES[m.type]]+'?'))return;const r=core.upgradeAt(p.x,p.z);if(!r.ok){alert(r.reason);return;}rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Máquina convertida para elétrica.');}));}if(['pump','pipe','tank','underpipe','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'].includes(m.type)){const f=core.getFluidInfo(m.index);line(f.conflict?'Conflito de fluidos':f.fluid?core.FLUID_NAMES[f.fluid]:'Vazio');line('Volume: '+f.volume+' / '+f.capacity+' u · Vazão: '+f.flow+' u/tick');if(m.type==='tank'){const bar=document.createElement('progress');bar.max=core.TANK_CAPACITY;bar.value=f.volume;bar.style.width='100%';body.append(bar);line('Reservatório',button('Esvaziar',()=>{if(confirm('Descartar o fluido armazenado?')){core.drainTank(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}}));}if(m.type==='pump')line('Captação provisória · 2 unidades a cada 4 ticks');if(m.type==='oilrig')line('Jazida: '+core.deposits[m.depositId].n+' unidades');if(['refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m.type)){for(const p of core.fluidPorts(m.index))line(icons[p.d]+' '+(p.mode==='in'?'Entrada ':'Saída ')+core.FLUID_NAMES[p.k]+' · '+((p.mode==='in'?m.fluids:m.fluidOut)[p.k]||0));}if(m.type==='vent'){const v=document.createElement('input');v.type='number';v.min=0;v.max=100;v.step=1;v.value=m.ventLimit;line('Reserva de oxigênio (0–100)',v,button('Aplicar',()=>{if(core.setVentLimit(p.x,p.z,Number(v.value)))openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.type==='underpipe')line('Terminal conectado: '+core.coords(m.link).x+', '+core.coords(m.link).z);}if(m.type==='shiplarge'){line('Receita '+money(m.revenue||0));line('Vendas automáticas',button(m.salesPaused?'Ativar':'Desativar',()=>{core.setSalesPaused(!m.salesPaused,m.index);saveGame();openMachine(p,core.inspectAt(p.x,p.z));}));line('Análise comercial',button('Mercado industrial',()=>openMarket()));}if(m.type==='generator')line('Potência: '+core.GENERATOR_OUTPUT+' unidades/tick · Combustível restante: '+m.heat+' ticks');if(m.type==='pole')line('Cobertura: 7 × 7 · Ligação entre postes: até 6 células (distância de Manhattan)');if(m.type==='battery'){line('Carga: '+m.charge+' / '+core.BATTERY_CAPACITY);const progress=document.createElement('progress');progress.max=core.BATTERY_CAPACITY;progress.value=m.charge;progress.style.width='100%';body.append(progress);}if(core.ELECTRIC_POWER[m.type])line('Consumo: '+core.ELECTRIC_POWER[m.type]+' unidades/tick · '+(m.status||'Aguardando'));if(['inserter','longinserter'].includes(m.type)){const filter=document.createElement('select');filter.setAttribute('aria-label','Material transportado');for(const k of ['all',...Object.keys(core.I)]){const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'Qualquer material':core.I[k][0];filter.append(o);}filter.value=m.filter;filter.onchange=()=>{core.setArmFilter(p.x,p.z,filter.value);};line('Filtro',filter);line('Alcance: '+(m.type==='longinserter'?2:1)+' célula(s) · '+icons[m.dir]);}const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||core.N[k]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set([...(core.ELECTRIC_BASE[m.type]?[]:['coal','charcoal','wood']),...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.sandbox||core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+(core.sandbox?' · grátis':' · inventário '+core.inv[k]),button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
+function openMachine(p,m){if(m?.type==='lumberyard'){panelStart('machine','Madeireira');line('Empresa regional · Estrutura decorativa');if(!dlg.open)dlg.showModal();return;}if(m?.type==='belt'){showStructureActions(m);return;}panelStart('machine',names[m.type]||m.type);inspectedPowerType=m.type;const card=element('div','ui-card machineStatus'+(m.status==='Operando'?' operating':''));card.append(m.type==='solar'?buildThumb(m.type):uiItemIcon(m.type),element('span','ui-caption','Estado'),element('strong','statusValue',m.status||'Pronta'));body.append(card);if(m.type==='solar')line('Geração solar: '+(m.status==='Gerando energia'?2:0)+' / tick');if(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(m.type)))line('Orientação',button('Espelhar',()=>{const r=core.flipAt(p.x,p.z);notice(r.reason||'Estrutura espelhada',!r.ok);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));saveGame();}}));if(['split','merge'].includes(m.type))appendJunctionFilters(p,m);if(['storage','warehouse'].includes(m.type)){appendStoragePanel(p);if(!dlg.open)dlg.showModal();return;}if(m.type==='tunnel'){const p2=core.coords(m.link),s=core.tunnelStatus(m.index);line((m.role==='in'?'Entrada':'Saída')+' '+icons[m.dir]+' · Terminal vinculado: '+p2.x+', '+p2.z);line(s.input?'Entrada conectada':s.inputPresent?'Entrada: esteira em sentido incorreto':'Entrada: sem alimentação');line(s.output?'Saída conectada':s.outputPresent?'Saída: direção incompatível':'Saída: sem esteira');if(s.blocked)line('Saída bloqueada');line('Entrada: '+(s.entryItem?core.I[s.entryItem][0]:'vazia')+' · Saída: '+(s.exitItem?core.I[s.exitItem][0]:'vazia'));line('Sentido',button('⇄ Inverter par',()=>{const r=core.reverseTunnel(p.x,p.z);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Sentido da subterrânea invertido.');}}));}if(core.ELECTRIC_UPGRADES[m.type]){const cost=core.upgradeCost(m.type),label=Object.entries(cost).map(([k,n])=>n+' '+core.I[k][0]).join(' · ');line('Conversão elétrica'+(core.sandbox?' · Grátis':' · '+label),button('⚡ Converter',async()=>{if(!await showFabrikDialog({title:'Conversão elétrica',message:'Converter para '+names[core.ELECTRIC_UPGRADES[m.type]]+'?',acceptLabel:'Converter'}))return;const r=core.upgradeAt(p.x,p.z);if(!r.ok){await showFabrikDialog({title:'Conversão indisponível',message:r.reason,acceptLabel:'Fechar',cancelLabel:null});return;}rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Máquina convertida para elétrica.');}));}if(['pump','pipe','tank','underpipe','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'].includes(m.type)){const f=core.getFluidInfo(m.index);line(f.conflict?'Conflito de fluidos':f.fluid?core.FLUID_NAMES[f.fluid]:'Vazio');line('Volume: '+f.volume+' / '+f.capacity+' u · Vazão: '+f.flow+' u/tick');if(m.type==='tank'){const bar=document.createElement('progress');bar.max=core.TANK_CAPACITY;bar.value=f.volume;bar.style.width='100%';body.append(bar);line('Reservatório',button('Esvaziar',async()=>{if(await showFabrikDialog({title:'Esvaziar reservatório',message:'Descartar todo o fluido armazenado?',acceptLabel:'Esvaziar',danger:true})){core.drainTank(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}}));}if(m.type==='pump')line('Captação provisória · 2 unidades a cada 4 ticks');if(m.type==='oilrig')line('Jazida: '+core.deposits[m.depositId].n+' unidades');if(['refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m.type)){for(const p of core.fluidPorts(m.index))line(icons[p.d]+' '+(p.mode==='in'?'Entrada ':'Saída ')+core.FLUID_NAMES[p.k]+' · '+((p.mode==='in'?m.fluids:m.fluidOut)[p.k]||0));}if(m.type==='vent'){const v=document.createElement('input');v.type='number';v.min=0;v.max=100;v.step=1;v.value=m.ventLimit;line('Reserva de oxigênio (0–100)',v,button('Aplicar',()=>{if(core.setVentLimit(p.x,p.z,Number(v.value)))openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.type==='underpipe')line('Terminal conectado: '+core.coords(m.link).x+', '+core.coords(m.link).z);}if(m.type==='shiplarge'){line('Receita '+money(m.revenue||0));line('Vendas automáticas',button(m.salesPaused?'Ativar':'Desativar',()=>{core.setSalesPaused(!m.salesPaused,m.index);saveGame();openMachine(p,core.inspectAt(p.x,p.z));}));line('Análise comercial',button('Mercado industrial',()=>openMarket()));}if(m.type==='generator')line('Potência: '+core.GENERATOR_OUTPUT+' unidades/tick · Combustível restante: '+m.heat+' ticks');if(m.type==='pole')line('Cobertura: 7 × 7 · Ligação entre postes: até 6 células (distância de Manhattan)');if(m.type==='battery'){line('Carga: '+m.charge+' / '+core.BATTERY_CAPACITY);const progress=document.createElement('progress');progress.max=core.BATTERY_CAPACITY;progress.value=m.charge;progress.style.width='100%';body.append(progress);}if(core.ELECTRIC_POWER[m.type])line('Consumo: '+core.ELECTRIC_POWER[m.type]+' unidades/tick · '+(m.status||'Aguardando'));if(['inserter','longinserter'].includes(m.type)){const filter=document.createElement('select');filter.setAttribute('aria-label','Material transportado');for(const k of ['all',...Object.keys(core.I)]){const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'Qualquer material':core.I[k][0];filter.append(o);}filter.value=m.filter;filter.onchange=()=>{core.setArmFilter(p.x,p.z,filter.value);};line('Filtro',filter);line('Alcance: '+(m.type==='longinserter'?2:1)+' célula(s) · '+icons[m.dir]);}const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||core.N[k]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{core.setRecipe(p.x,p.z,s.value);openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);}if(m.buf){for(const k of new Set([...(core.ELECTRIC_BASE[m.type]?[]:['coal','charcoal','wood']),...Object.keys(core.R[m.recipe]?.[0]||{})]))if(core.sandbox||core.inv[k]>0)line(core.I[k][0]+' · entrada '+(m.buf[k]||0)+(core.sandbox?' · grátis':' · inventário '+core.inv[k]),button('+1',()=>{core.feed(p.x,p.z,k,1);openMachine(p,core.inspectAt(p.x,p.z));}),button('+10',()=>{core.feed(p.x,p.z,k,10);openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>(core.I[k]?.[0]||k)+' '+n).join(', '),button('Recolher',()=>{core.collect(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
 document.querySelector('#economyClose').onclick=()=>dlg.close();
 let trainingStep=restoredSave?.trainingStep??0, trainingPan=restoredSave?.trainingPan??false, trainingZoom=restoredSave?.trainingZoom??false;
 const trainingMachines=()=>core.grid.filter(m=>m&&m.type!=='part');
@@ -2575,14 +2632,13 @@ function openBuildCatalog(){
  search.placeholder=buildMode==='structures'?'Buscar construção...':'Buscar item...';search.oninput=render;
  body.append(search,modes,categories,catalog,feedback);updateBuildCards=refresh;render();if(!dlg.open)dlg.showModal();
 }
-const originalClear=document.querySelector('#clear').onclick;
 const saveButton=document.querySelector('#saveGame');
 let lastSaveError=false;
-function saveGame(manual=false){
+function saveGame(manual=false,replaceBlocked=false){
  if(!window.labBootIsReady())return false;
  if(core.sandbox){if(manual)notice('O Modo Teste não altera a partida normal.');return false;}
  if(saveBlocked){
-  if(!manual||!confirm('O save anterior não pôde ser carregado. Substituir pela partida atual?'))return false;
+  if(!manual||!replaceBlocked)return false;
  }
  try{
   const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
@@ -2598,14 +2654,19 @@ function saveGame(manual=false){
   lastSaveError=true;return false;
  }
 }
-saveButton.onclick=()=>saveGame(true);
-document.querySelector('#refillInitialDeposits').onclick=()=>{
+saveButton.onclick=async()=>{
+ if(saveBlocked&&!core.sandbox){
+  if(!await showFabrikDialog({title:'Substituir partida salva',message:'O save anterior não pôde ser carregado. Deseja substituí-lo pela partida atual?',acceptLabel:'Substituir',danger:true}))return;
+  saveGame(true,true);
+ }else saveGame(true);
+};
+document.querySelector('#refillInitialDeposits').onclick=async()=>{
  if(!window.labBootIsReady())return;
  const initial=core.regionAt(core.idx(Math.floor(core.W/2),Math.floor(core.H/2)));
  const depleted=core.deposits.filter(d=>core.regionAt(d.cells[0])===initial&&d.n<d.max);
  if(!depleted.length){notice('As jazidas da região inicial já estão cheias.');return;}
  if(!core.sandbox&&saveBlocked){notice('Salvamento bloqueado. Resolva o problema do save antes de reabastecer.',true);return;}
- if(!confirm('Reabastecer todas as jazidas da região inicial até 100%? '+(core.sandbox?'Apenas o Modo Teste será alterado.':'Sua fábrica, saldo e estoque serão preservados.')))return;
+ if(!await showFabrikDialog({title:'Reabastecer jazidas',message:'Reabastecer todas as jazidas da região inicial até 100%? '+(core.sandbox?'Apenas o Modo Teste será alterado.':'Sua fábrica, saldo e estoque serão preservados.'),acceptLabel:'Reabastecer'}))return;
  const previous=depleted.map(d=>d.n);
  depleted.forEach(d=>{d.n=d.max;});
  if(!core.sandbox&&!saveGame()){
@@ -2625,10 +2686,10 @@ function refreshTestMode(){
  saveButton.disabled=core.sandbox;
  renderTraining();renderHUD();
 }
-testButton.onclick=()=>{
+testButton.onclick=async()=>{
  if(core.sandbox){
   if(!normalSession)return;
-  if(!confirm('Sair do Modo Teste? As construções de teste serão descartadas.'))return;
+  if(!await showFabrikDialog({title:'Sair do Modo Teste',message:'As construções de teste serão descartadas. Sua partida normal será restaurada.',acceptLabel:'Sair',danger:true}))return;
   setTool('inspect',false);
   const n=normalSession;normalSession=null;core=n.core;
   trainingStep=n.step;trainingPan=n.pan;trainingZoom=n.zoom;
@@ -2647,14 +2708,12 @@ testButton.onclick=()=>{
  rebuild();refreshTestMode();
  notice('Modo Teste ativado: construção e insumos gratuitos.');
 };
-document.querySelector('#clear').onclick=()=>{
- const before=core;
- if(core.sandbox){if(!confirm('Reiniciar somente o Modo Teste?'))return;setTool('inspect',false);core=createFabrik3DCore({empty:true,size:192,sandbox:true});rebuild();focusFactory();elapsed=0;phase=0;moves=new Map();renderHUD();notice('Novo mapa de teste.');return;}
- originalClear();
- if(core!==before){
-  trainingStep=0;trainingPan=false;trainingZoom=false;elapsed=0;phase=0;moves=new Map();
-  restoredSave=null;saveBlocked=false;renderTraining();renderHUD();saveGame();
- }
+document.querySelector('#clear').onclick=async()=>{
+ const sandbox=core.sandbox;
+ if(!await showFabrikDialog({title:sandbox?'Reiniciar Modo Teste':'Nova partida',message:sandbox?'Reiniciar somente o Modo Teste? As construções de teste serão descartadas.':'Começar uma nova partida? A fábrica e o progresso atuais serão substituídos.',acceptLabel:'Reiniciar',danger:true}))return;
+ setTool('inspect',false);core=createFabrik3DCore({empty:true,size:192,...(sandbox?{sandbox:true}:{})});rebuild();focusFactory();elapsed=0;phase=0;moves=new Map();
+ if(sandbox){renderHUD();notice('Novo mapa de teste.');return;}
+ trainingStep=0;trainingPan=false;trainingZoom=false;restoredSave=null;saveBlocked=false;renderTraining();renderHUD();saveGame();notice('Nova região. Escolha Coletar.');
 };
 setInterval(renderTraining,500);renderTraining();renderHUD();
 const timer=new THREE.Clock();focusFactory();rebuild();setTool('inspect',false);
@@ -2950,8 +3009,8 @@ function openBenchmark(){
  const size=uiSelect([100,500,1000,2000,4000].map(n=>[String(n),n+' estruturas']),'Quantidade de estruturas');size.value='500';
  const quality=uiSelect(Object.entries(GRAPHICS_PROFILES).map(([k,v])=>[k,v.label]),'Qualidade gráfica');quality.value=graphicsMode;
  const effect=uiSelect([['none','Todos os efeitos'],['shadows','Sem sombras solares'],['vegetation','Sem decoração ambiental'],['ao','Sem oclusão ambiental'],['particles','Sem partículas'],['pointlights','Sem luzes pontuais'],['unlit','Máquinas sem iluminação PBR'],['lambert','Máquinas com Lambert'],['phong','Máquinas com Phong']],'Isolar efeito');
- line('Estruturas',size);line('Qualidade',quality);line('Diagnóstico',effect);body.append(button('Iniciar teste',()=>startBenchmark(Number(size.value),quality.value,effect.value)));if(benchmarkRuns.length){body.append(element('p','ui-caption','Medições nesta sessão: '+benchmarkRuns.length),button('Copiar todas as medições',()=>{const raw=JSON.stringify(benchmarkRuns,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(raw).catch(()=>prompt('Copie',raw));else prompt('Copie',raw);}),button('Limpar medições',()=>{benchmarkRuns=[];benchmarkResult=null;openBenchmark();}));}
- if(benchmarkResult){const r=benchmarkResult;body.append(element('strong','','Último resultado · '+r.built+' estruturas · '+r.mode));for(const [k,v] of Object.entries({'FPS médio':r.fps.toFixed(1),'FPS mínimo':r.min.toFixed(1),'1% low':r.low.toFixed(1),'Quadro médio':r.ms.toFixed(2)+' ms','P95':r.p95.toFixed(2)+' ms','Triângulos médios':r.triangles,'Draw calls médios':r.calls,'Partículas médias':r.particles,'Linhas de produção':r.lines,'Quadros medidos':r.frames,'Simulação / quadro':r.simulationMs.toFixed(2)+' ms','Preparação visual / quadro':r.visualMs.toFixed(2)+' ms','Render CPU / quadro':r.renderCpuMs.toFixed(2)+' ms','Setores visíveis médios':r.visibleSectors.toFixed(1),'Animações atualizadas':r.animatedUpdated.toFixed(1),'Ticks medidos':r.ticks,'GPU / quadro':r.gpuMs==null?'Indisponível':r.gpuMs.toFixed(2)+' ms','Amostras GPU':r.gpuSamples}))line(k,String(v));body.append(button('Copiar relatório',()=>{const report=JSON.stringify(r,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>notice('Relatório copiado.')).catch(()=>prompt('Copie o relatório',report));else prompt('Copie o relatório',report);}));}
+ line('Estruturas',size);line('Qualidade',quality);line('Diagnóstico',effect);body.append(button('Iniciar teste',()=>startBenchmark(Number(size.value),quality.value,effect.value)));if(benchmarkRuns.length){body.append(element('p','ui-caption','Medições nesta sessão: '+benchmarkRuns.length),button('Copiar todas as medições',()=>copyFabrikReport('Medições de desempenho',JSON.stringify(benchmarkRuns,null,2))),button('Limpar medições',()=>{benchmarkRuns=[];benchmarkResult=null;openBenchmark();}));}
+ if(benchmarkResult){const r=benchmarkResult;body.append(element('strong','','Último resultado · '+r.built+' estruturas · '+r.mode));for(const [k,v] of Object.entries({'FPS médio':r.fps.toFixed(1),'FPS mínimo':r.min.toFixed(1),'1% low':r.low.toFixed(1),'Quadro médio':r.ms.toFixed(2)+' ms','P95':r.p95.toFixed(2)+' ms','Triângulos médios':r.triangles,'Draw calls médios':r.calls,'Partículas médias':r.particles,'Linhas de produção':r.lines,'Quadros medidos':r.frames,'Simulação / quadro':r.simulationMs.toFixed(2)+' ms','Preparação visual / quadro':r.visualMs.toFixed(2)+' ms','Render CPU / quadro':r.renderCpuMs.toFixed(2)+' ms','Setores visíveis médios':r.visibleSectors.toFixed(1),'Animações atualizadas':r.animatedUpdated.toFixed(1),'Ticks medidos':r.ticks,'GPU / quadro':r.gpuMs==null?'Indisponível':r.gpuMs.toFixed(2)+' ms','Amostras GPU':r.gpuSamples}))line(k,String(v));body.append(button('Copiar relatório',()=>copyFabrikReport('Relatório de desempenho',JSON.stringify(r,null,2))));}
  if(!dlg.open)dlg.showModal();
 }
 function startBenchmark(target,mode,effect='none'){
@@ -3111,10 +3170,10 @@ function startLabUpdater(){
   finally{checking=false;manual.disabled=false;}
  }
  banner.querySelector('[data-update-later]').onclick=()=>{dismissed=next;banner.hidden=true;};
- apply.onclick=()=>{
+ apply.onclick=async()=>{
   if(updating||!newerLabVersion(next,current))return;
   if(saveBlocked){status('Atualização cancelada: salvamento bloqueado. Resolva o problema antes de atualizar.');return;}
-  if(core.sandbox&&!confirm('Atualizar e descartar as construções do Modo Teste? A partida normal será preservada.'))return;
+  if(core.sandbox&&!await showFabrikDialog({title:'Atualizar o FABRIK',message:'As construções do Modo Teste serão descartadas. A partida normal será preservada.',acceptLabel:'Atualizar'}))return;
   updating=true;apply.disabled=true;status('Salvando partida...');
   const wasPlaying=playing;playing=false;
   try{
