@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.61 · Região 64 × 64</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.62 · Região 64 × 64</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -325,7 +325,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
-<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.61</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<div id="top"><div id="header"><div><h3>FABRIK 3D</h3><span id="version">LAB 0.2.62</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
@@ -381,12 +381,12 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-046.js?v=046';
 import {createFabrik3DCore} from './fabrik-regiao-029.js?v=029';
-import {PACK_TYPES,makeIndustrialVisual,updateIndustrial,industrialLowGeometry} from './industrial-pack-024.js?v=024';
+import {PACK_TYPES,makeIndustrialVisual,updateIndustrial} from './industrial-pack-023.js?v=023';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {createItemCatalog,itemMaterial} from './industrial-items-021.js?v=021';
 import {createEnvironment,makeWoodDeposit,updateVegetationWind} from './environment-032.js?v=032';
 import {createDayNight} from './day-night-028.js?v=028';
-import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-001.js?v=001';
+import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
 import {createProceduralSky} from './sky-002.js?v=002';
 import {createVisitCamera} from './visit-camera-023.js?v=023';
 
@@ -485,7 +485,7 @@ function prepareShadowMeshes(){
  shadowDirty=true;
 }
 function syncDynamicShadows(){
- const mode=graphicsMode,enabled=(mode==='high'||mode==='ultra')&&furnaceNightFactor<.65&&sun.intensity>.35;
+ const mode=graphicsMode,enabled=!benchmarkDisabled('shadows')&&(mode==='high'||mode==='ultra')&&furnaceNightFactor<.65&&sun.intensity>.35;
  const key=enabled?mode:'off';
  if(key!==shadowProfile){shadowProfile=key;renderer.shadowMap.enabled=enabled;sun.castShadow=enabled;shadowDirty=true;
   if(enabled){const size=mode==='ultra'?2048:1024;if(sun.shadow.mapSize.x!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);}}
@@ -1196,32 +1196,6 @@ function batchBeltMeshes(roots){
  }
 }
 // Static machine parts: same sector/geometry/material buckets as belts.
-const machineLODEntries=[],machineLODGeometryCache=new WeakMap();
-function simplifiedMachineGeometry(g){
- const pack=industrialLowGeometry.get(g);if(pack)return pack;
- if(machineLODGeometryCache.has(g))return machineLODGeometryCache.get(g);
- let low=null;
- if(g.type==='ExtrudeGeometry'&&g.parameters?.options?.bevelEnabled){g.computeBoundingBox();const b=g.boundingBox;if(Math.abs(b.min.x+.5)<.002&&Math.abs(b.max.x-.5)<.002&&Math.abs(b.min.y+.5)<.002&&Math.abs(b.max.y-.5)<.002&&Math.abs(b.min.z+.5)<.002&&Math.abs(b.max.z-.5)<.002)low=sharedBox;}
- if(g.type==='CylinderGeometry'&&g.parameters?.radialSegments>8){const p=g.parameters;low=new THREE.CylinderGeometry(p.radiusTop,p.radiusBottom,p.height,8,p.heightSegments,p.openEnded,p.thetaStart,p.thetaLength);}
- machineLODGeometryCache.set(g,low);return low;
-}
-function registerMachineLOD(o){
- const low=simplifiedMachineGeometry(o.geometry);if(!low)return;
- const ids=o.userData.beltInstanceCells;let id=ids?.[0];if(!Number.isInteger(id)){for(let p=o;p&&p!==machineGroup;p=p.parent)if(Number.isInteger(p.userData.machineIndex)){id=p.userData.machineIndex;break;}}
- if(!Number.isInteger(id))return;
- const p=core.coords(id),x=ids?Math.floor(p.x/8)*8+3.5:p.x,z=ids?Math.floor(p.z/8)*8+3.5:p.z;
- machineLODEntries.push({o,full:o.geometry,low,x,z,far:false});
-}
-let simplifiedMachines=0;
-function updateMachineGeometryLOD(){
- const visiting=!!visitCamera?.active,threshold=({basic:20,balanced:26,high:32,ultra:36})[graphicsMode];simplifiedMachines=0;
- for(const e of machineLODEntries){
-  const dx=camera.position.x-e.x,dz=camera.position.z-e.z,dy=camera.position.y-.5,d2=dx*dx+dz*dz+dy*dy,limit=threshold+(e.far?-3:3);
-  const far=!visiting&&d2>limit*limit;
-  if(far!==e.far){e.far=far;e.o.geometry=far?e.low:e.full;}
-  if(far)simplifiedMachines++;
- }
-}
 function batchStaticMachines(){
  const buckets=new Map(),remove=[];
  for(const a of animated){
@@ -1240,16 +1214,16 @@ function batchStaticMachines(){
   });
  }
  for(const b of buckets.values()){
-  if(b.ids.length<2){registerMachineLOD(b.objects[0]);continue;}
+  if(b.ids.length<2)continue;
   const m=new THREE.InstancedMesh(b.geometry,b.material,b.ids.length);
   for(let j=0;j<b.ids.length;j++){m.setMatrixAt(j,b.matrices[j]);remove.push(b.objects[j]);}
   m.instanceMatrix.needsUpdate=true;m.userData.beltInstanceCells=b.ids;
-  m.computeBoundingBox();m.computeBoundingSphere();machineGroup.add(m);beltBatches.push(m);registerMachineLOD(m);
+  m.computeBoundingBox();m.computeBoundingSphere();machineGroup.add(m);beltBatches.push(m);
  }
  for(const o of remove)o.removeFromParent();
 }
 function rebuild(){
- clearBeltBatches();machineLODEntries.length=0;const beltRoots=[];
+ clearBeltBatches();const beltRoots=[];
  for(const a of animated)if(a.type==='furnace'){a.glow.dispose();a.molten.dispose();a.ready.dispose();}
  machineGroup.clear();animated.length=0;poleLamps.length=0;beltIndices.length=0;beltCurves.clear();
  for(let i=0;i<core.grid.length;i++){
@@ -2698,20 +2672,22 @@ function updateFurnaceFX(dt){
  }
  for(let i=lightCount;i<furnaceLights.length;i++){furnaceLights[i].intensity=0;furnaceLights[i].visible=false;}
  const pixels=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
- updateIndustrialParticles(dt,pixels);furnaceSmokePool.flush(pixels);furnaceSparkPool.flush(pixels);
+ if(benchmarkDisabled('particles')){for(const pool of [industrialDustPool,industrialSteamPool,furnaceSmokePool,furnaceSparkPool]){pool.reset();pool.flush(pixels);}}else{updateIndustrialParticles(dt,pixels);furnaceSmokePool.flush(pixels);furnaceSparkPool.flush(pixels);}
 }
 function syncAdaptiveStatus(){const el=document.querySelector('#adaptiveGraphicsStatus');if(!el)return;const value=graphicsPreference==='auto'?'Qualidade atual: '+GRAPHICS_PROFILES[graphicsMode].label+' · '+Math.round(GRAPHICS_PROFILES[graphicsMode].scale*adaptiveScale*100)+'%'+(adaptiveFPS>0?' · '+Math.round(adaptiveFPS)+' FPS':''):'';if(el.textContent!==value)el.textContent=value;}
-let benchmark=null,benchmarkResult=null;
+let benchmark=null,benchmarkResult=null,benchmarkRuns=[];
+const benchmarkDisabled=k=>benchmark?.effect===k;
 function openBenchmark(){
  panelStart('benchmark','Benchmark de desempenho');
  body.append(element('p','ui-caption','Cenário temporário de produção com insumos automáticos. A partida atual será preservada. O teste mede 12 segundos após 3 segundos de aquecimento, com câmera em movimento.'));
  const size=uiSelect([100,500,1000,2000,4000].map(n=>[String(n),n+' estruturas']),'Quantidade de estruturas');size.value='500';
  const quality=uiSelect(Object.entries(GRAPHICS_PROFILES).map(([k,v])=>[k,v.label]),'Qualidade gráfica');quality.value=graphicsMode;
- line('Estruturas',size);line('Qualidade',quality);body.append(button('Iniciar teste',()=>startBenchmark(Number(size.value),quality.value)));
- if(benchmarkResult){const r=benchmarkResult;body.append(element('strong','','Último resultado · '+r.built+' estruturas · '+r.mode));for(const [k,v] of Object.entries({'FPS médio':r.fps.toFixed(1),'FPS mínimo':r.min.toFixed(1),'1% low':r.low.toFixed(1),'Quadro médio':r.ms.toFixed(2)+' ms','P95':r.p95.toFixed(2)+' ms','Triângulos médios':r.triangles,'Draw calls médios':r.calls,'Partículas médias':r.particles,'Linhas de produção':r.lines,'Quadros medidos':r.frames,'Simulação / quadro':r.simulationMs.toFixed(2)+' ms','Preparação visual / quadro':r.visualMs.toFixed(2)+' ms','Render CPU / quadro':r.renderCpuMs.toFixed(2)+' ms','Setores visíveis médios':r.visibleSectors.toFixed(1),'Animações atualizadas':r.animatedUpdated.toFixed(1),'Ticks medidos':r.ticks,'Lotes geométricos simplificados':r.lodBatches.toFixed(1)}))line(k,String(v));body.append(button('Copiar relatório',()=>{const report=JSON.stringify(r,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>notice('Relatório copiado.')).catch(()=>prompt('Copie o relatório',report));else prompt('Copie o relatório',report);}));}
+ const effect=uiSelect([['none','Todos os efeitos'],['shadows','Sem sombras solares'],['vegetation','Sem decoração ambiental'],['ao','Sem oclusão ambiental'],['particles','Sem partículas']],'Isolar efeito');
+ line('Estruturas',size);line('Qualidade',quality);line('Diagnóstico',effect);body.append(button('Iniciar teste',()=>startBenchmark(Number(size.value),quality.value,effect.value)));if(benchmarkRuns.length){body.append(element('p','ui-caption','Medições nesta sessão: '+benchmarkRuns.length),button('Copiar todas as medições',()=>{const raw=JSON.stringify(benchmarkRuns,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(raw).catch(()=>prompt('Copie',raw));else prompt('Copie',raw);}),button('Limpar medições',()=>{benchmarkRuns=[];benchmarkResult=null;openBenchmark();}));}
+ if(benchmarkResult){const r=benchmarkResult;body.append(element('strong','','Último resultado · '+r.built+' estruturas · '+r.mode));for(const [k,v] of Object.entries({'FPS médio':r.fps.toFixed(1),'FPS mínimo':r.min.toFixed(1),'1% low':r.low.toFixed(1),'Quadro médio':r.ms.toFixed(2)+' ms','P95':r.p95.toFixed(2)+' ms','Triângulos médios':r.triangles,'Draw calls médios':r.calls,'Partículas médias':r.particles,'Linhas de produção':r.lines,'Quadros medidos':r.frames,'Simulação / quadro':r.simulationMs.toFixed(2)+' ms','Preparação visual / quadro':r.visualMs.toFixed(2)+' ms','Render CPU / quadro':r.renderCpuMs.toFixed(2)+' ms','Setores visíveis médios':r.visibleSectors.toFixed(1),'Animações atualizadas':r.animatedUpdated.toFixed(1),'Ticks medidos':r.ticks}))line(k,String(v));body.append(button('Copiar relatório',()=>{const report=JSON.stringify(r,null,2);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>notice('Relatório copiado.')).catch(()=>prompt('Copie o relatório',report));else prompt('Copie o relatório',report);}));}
  if(!dlg.open)dlg.showModal();
 }
-function startBenchmark(target,mode){
+function startBenchmark(target,mode,effect='none'){
  if(benchmark)return;
  let factory;try{factory=makeBenchmarkFactory(createFabrik3DCore,target);}catch(e){notice('Falha ao gerar benchmark: '+e.message,true);return;}
  const previous={core,elapsed,phase,moves,playing,preference:graphicsPreference,mode:graphicsMode,scale:adaptiveScale,target:orbit.target.toArray(),position:camera.position.toArray()};
@@ -2719,11 +2695,11 @@ function startBenchmark(target,mode){
  dlg.close();setTool('inspect',false);core=factory.core;elapsed=phase=0;moves=new Map();playing=true;graphicsPreference=graphicsMode=mode;adaptiveScale=1;applyGraphics();rebuild();refreshTestMode();
  const overlay=element('div','','');overlay.id='benchmarkOverlay';overlay.style.cssText='position:fixed;z-index:100;top:100px;left:50%;transform:translateX(-50%);background:#17242aef;padding:10px;border:1px solid #70878c;border-radius:8px;display:flex;gap:12px;align-items:center;white-space:nowrap';
  const label=element('span','','Aquecendo…');overlay.append(label,button('Cancelar',()=>finishBenchmark(false)));document.body.append(overlay);
- benchmark={factory,previous,mode,target,overlay,label,start:performance.now(),last:0,samples:[],lastLabel:0};orbit.enabled=false;
+ benchmark={factory,previous,mode,target,effect,overlay,label,start:performance.now(),last:0,samples:[],lastLabel:0};if(effect==='ao')proceduralAO.value=0;orbit.enabled=false;
 }
 function finishBenchmark(completed){
  const b=benchmark;if(!b)return;benchmark=null;b.overlay.remove();orbit.enabled=true;
- if(completed){const r=summarizeBenchmark(b.samples);if(r){const avg=k=>b.samples.reduce((n,s)=>n+s[k],0)/b.samples.length;Object.assign(r,{simulationMs:avg('simulation'),visualMs:avg('visual'),renderCpuMs:avg('render'),ticks:b.samples.reduce((n,s)=>n+s.ticks,0),visibleSectors:avg('sectors'),animatedUpdated:avg('animated'),lodBatches:avg('lodBatches')});}if(r)benchmarkResult={...r,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};}
+ if(completed){const r=summarizeBenchmark(b.samples);if(r){const avg=k=>b.samples.reduce((n,s)=>n+s[k],0)/b.samples.length;Object.assign(r,{simulationMs:avg('simulation'),visualMs:avg('visual'),renderCpuMs:avg('render'),ticks:b.samples.reduce((n,s)=>n+s.ticks,0),visibleSectors:avg('sectors'),animatedUpdated:avg('animated')});}if(r)benchmarkResult={...r,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,effect:b.effect,seed:20261215,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};if(r)benchmarkRuns.push(benchmarkResult);}
  const p=b.previous;core=p.core;elapsed=p.elapsed;phase=p.phase;moves=p.moves;playing=p.playing;graphicsPreference=p.preference;graphicsMode=p.mode;adaptiveScale=p.scale;resetAdaptive(performance.now());applyGraphics();rebuild();orbit.target.fromArray(p.target);camera.position.fromArray(p.position);orbit.update();refreshTestMode();openBenchmark();
 }
 function benchmarkCamera(now){
@@ -2762,7 +2738,7 @@ function loop(){
  const simulationStart=measured?performance.now():0;let tickCount=0;
  if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();moves=core.getMoves();tickCount++;}}
  const simulationMs=measured?performance.now()-simulationStart:0;
- if(!visitCamera?.active)orbit.update();updateVisualSectors();updateMachineGeometryLOD();let updatedAnimations=0;
+ if(!visitCamera?.active)orbit.update();updateVisualSectors();let updatedAnimations=0;
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
  setFurnaceNightFactor(dayNight.update(core,blend));
  updatePoleLamps(furnaceNightFactor);
@@ -2815,12 +2791,12 @@ function loop(){
  }
  flushCargoBatches();
  overheadWires.visible=!!visitCamera?.active||cargoDistance<72;
- environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected);
+ environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected);const decor=scene.getObjectByName('decorative_environment');if(decor)decor.visible=!benchmarkDisabled('vegetation');
  syncGraphicsFog();
  syncPowerCoverage();
  if(visitCamera?.active)grid.visible=false;syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,graphicsMode,performance.now()*.001,sun);
  const renderStart=measured?performance.now():0;renderer.render(scene,camera);
- if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,animated:updatedAnimations,lodBatches:simplifiedMachines};benchmarkFrame(end);}
+ if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,animated:updatedAnimations};benchmarkFrame(end);}
  frames++;const now=performance.now();
  if(now-last>1100){
   fps=Math.round(frames*1000/(now-last));for(const id of ["fpsHud","visitFpsHud"]){const el=document.getElementById(id);el.textContent=fps+" FPS";el.dataset.level=fps>=55?"good":fps>=30?"mid":"low";}const st=core.snapshots();
