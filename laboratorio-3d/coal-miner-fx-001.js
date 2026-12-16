@@ -22,7 +22,7 @@ function makePuffs(scene){
   const luma=Math.min(255,130+101*billow+40*v);
   return [luma,luma,luma,255*alpha];
  });
- const cap=max.rigs*(3*max.smoke+2*max.dust);
+ const cap=max.rigs*(4*max.smoke+2*max.dust);
  const geo=new T.InstancedBufferGeometry(),quad=new T.PlaneGeometry(1,1);
  geo.index=quad.index;geo.setAttribute('position',quad.attributes.position);geo.setAttribute('uv',quad.attributes.uv);
  const attr=(name,n)=>{
@@ -155,7 +155,7 @@ export function createCoalMinerFX(scene){
  chips.setColorAt(0,stone);chips.instanceColor.setUsage(T.DynamicDrawUsage);
  chips.name='fx:miner-cuttings';chips.count=0;chips.visible=false;chips.frustumCulled=false;scene.add(chips);
  // Separate limits prevent a row of generators from suppressing miners.
- const nearest=[],generators=[],crushers=[];
+ const nearest=[],generators=[],crushers=[],drives=[];
  function offer(list,a,d2,frustum){
   if(!enabled||d2>=profile.range**2)return;
   bounds.center.copy(a.root.position);bounds.center.y+=a.exhaust?1.8:2.45;
@@ -171,9 +171,10 @@ export function createCoalMinerFX(scene){
  let profile,enabled;
  return {
   begin(mode,particles){
-   profile=profiles[mode];enabled=particles;nearest.length=generators.length=crushers.length=0;chips.count=0;
+   profile=profiles[mode];enabled=particles;nearest.length=generators.length=crushers.length=drives.length=0;chips.count=0;
   },
   generator(a,d2,frustum){offer(generators,a,d2,frustum);},
+  drive(a,d2,frustum){offer(drives,a,d2,frustum);},
   crusher(a,d2,frustum){offer(crushers,a,d2,frustum);},
   update(a,dt,playing,camera,frustum){
    const d2=camera.position.distanceToSquared(a.root.position),near=d2<36*36;
@@ -210,7 +211,7 @@ export function createCoalMinerFX(scene){
    }
   },
   flush(){
-   for(const list of [nearest,generators,crushers])for(const a of list){
+   for(const list of [nearest,generators,crushers,drives])for(const a of list){
     const d=Math.sqrt(a.fxDistance),fade=1-smooth(d,profile.range*.72,profile.range);
     const fineRange=profile.range*.64;
     plume(a,puffs,profile.smoke,fade,smooth(d,fineRange*.8,fineRange*1.1));
