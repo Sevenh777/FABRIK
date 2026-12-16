@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.92 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.93 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -382,7 +382,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.92</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.93</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -457,8 +457,8 @@ import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
 import {addConveyor,addTerminal,curvePoint,treadTexture,distanceGeometry} from './conveyors-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {createItemCatalog,itemMaterial} from './industrial-items-021.js?v=021';
-import {createEnvironment,makeWoodDeposit,updateVegetationWind} from './environment-037.js?v=037';
-import {createDayNight} from './day-night-028.js?v=028';
+import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=038';
+import {createDayNight} from './day-night-028.js?v=029';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
 import {createProceduralSky} from './sky-002.js?v=002';
 import {createVisitCamera} from './visit-camera-023.js?v=023';
@@ -566,7 +566,7 @@ scene.fog=new THREE.Fog(scene.background.clone(),170,300);
 const dayNight=createDayNight(scene,hemisphere,sun,document.querySelector('#worldClock'));
 const proceduralSky=createProceduralSky(scene);
 const GRAPHICS_KEY='fabrik.lab.graphics.v1';
-const GRAPHICS_PROFILES={basic:{label:'Básico',scale:.65,fog:[170,300]},balanced:{label:'Equilibrado',scale:.85,fog:[55,125]},high:{label:'Alto',scale:1,fog:[42,105]},ultra:{label:'Ultra',scale:1,fog:[32,95]}};
+const GRAPHICS_PROFILES={basic:{label:'Básico',scale:.65,fog:[25,66]},balanced:{label:'Equilibrado',scale:.85,fog:[29,74]},high:{label:'Alto',scale:1,fog:[34,82]},ultra:{label:'Ultra',scale:1,fog:[32,95]}};
 let graphicsMode='balanced',graphicsPreference='balanced';
 try{const saved=localStorage.getItem(GRAPHICS_KEY);if(saved==='auto'||Object.hasOwn(GRAPHICS_PROFILES,saved)){graphicsPreference=saved;graphicsMode=saved==='auto'?'balanced':saved;}}catch{}
 const adaptiveLevels=['basic','balanced','high','ultra'];
@@ -649,7 +649,12 @@ vFabrikAO = clamp(fabrikBase * 0.72 + fabrikUnderside * 0.28,0.0,1.0);
 #include <project_vertex>`);shader.fragmentShader='uniform float fabrikAO;\nvarying float vFabrikAO;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - fabrikAO * vFabrikAO;');};mat.customProgramCacheKey=()=>key+'|fabrik-vertex-ao-v1';mat.needsUpdate=true;}});}
 
 function applyGraphics(){const p=GRAPHICS_PROFILES[graphicsMode];renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*p.scale*(graphicsPreference==='auto'?adaptiveScale:1));renderer.setSize(innerWidth,innerHeight);graphicsVisit=null;proceduralAO.value=({basic:0,balanced:.19,high:.28,ultra:.36})[graphicsMode];syncContactShadows();}
-function syncGraphicsFog(){const visiting=!!visitCamera?.active;graphicsVisit=visiting;const p=GRAPHICS_PROFILES[graphicsMode],range=visiting?p.fog:overviewFog(camera.position.distanceTo(orbit.target),core.W,core.H);scene.fog.near=range[0];scene.fog.far=range[1];}
+function syncGraphicsFog(){
+ graphicsVisit=!!visitCamera?.active;
+ const range=GRAPHICS_PROFILES[graphicsMode].fog,d=graphicsVisit?0:camera.position.distanceTo(orbit.target);
+ scene.fog.near=graphicsVisit?range[0]:Math.max(32,d*1.45);
+ scene.fog.far=graphicsVisit?Math.min(84,range[1]):Math.max(82,d*1.95);
+}
 function setGraphicsMode(mode){if(mode!=='auto'&&!Object.hasOwn(GRAPHICS_PROFILES,mode))return;graphicsPreference=mode;graphicsMode=mode==='auto'?'balanced':mode;adaptiveScale=1;resetAdaptive(performance.now());try{localStorage.setItem(GRAPHICS_KEY,mode);}catch{notice('Não foi possível salvar a qualidade gráfica.',true);}applyGraphics();}
 applyGraphics();
 function makeLabel(str){
@@ -659,8 +664,8 @@ function makeLabel(str){
  const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
  m.rotation.x=-Math.PI/2;return m;
 }
-const oreGeo=new THREE.DodecahedronGeometry(.26,0),depositGroup=new THREE.Group();scene.add(depositGroup);
-const resourceMaterials=Object.fromEntries(Object.entries(core.I).map(([k,v])=>[k,material(v[1],.12,.85)]));
+const oreGeo=new THREE.IcosahedronGeometry(.26,0),depositGroup=new THREE.Group();scene.add(depositGroup);
+const resourceMaterials=Object.fromEntries(Object.entries(core.I).map(([k,v])=>[k,material(v[1],.035,.94)]));
 const itemCatalog=createItemCatalog(core.I);
 // Deposit visuals follow occupied cells, without changing resource reserves or land.
 let depositVisualCore=null,depositVisualKey='';
@@ -669,21 +674,42 @@ function visibleDepositCells(core,d){
  // This also preserves old saves with structures already covering a deposit.
  return d.cells.filter(i=>!core.grid[i]);
 }
-function markDeposit(d){
+const oilPatch=new THREE.CylinderGeometry(.44,.46,.046,8);
+const mineralFinish=material(0xffffff,.035,.94);
+function markDeposit(d,bins){
  const cells=visibleDepositCells(core,d);if(!cells.length)return;
- if(d.k==='oil'){for(const i of cells){const p=core.coords(i);box(.85,.045,.85,p.x,.035,p.z,resourceMaterials.oil,depositGroup);}return;}
+ if(d.k==='oil'){
+  const m=new THREE.InstancedMesh(oilPatch,resourceMaterials.oil,cells.length),o=new THREE.Object3D();
+  cells.forEach((i,j)=>{const p=core.coords(i);o.position.set(p.x,.025,p.z);o.rotation.y=i*2.4;o.scale.z=.7+.3*environmentMath.hash(i,0,520);o.updateMatrix();m.setMatrixAt(j,o.matrix);});
+  m.computeBoundingSphere();depositGroup.add(m);return;
+ }
  if(d.k==='wood'){makeWoodDeposit(core,{...d,cells},depositGroup);return;}
- const inst=new THREE.InstancedMesh(oreGeo,resourceMaterials[d.k],cells.length*3),dummy=new THREE.Object3D();let count=0;
- for(const i of cells){const p=core.coords(i);for(let j=0;j<3;j++){
-  dummy.position.set(p.x+(j-1)*.23,.12,p.z+((j%2)-.5)*.34);dummy.rotation.y=j*1.4;dummy.scale.setScalar(.75+j*.12);dummy.updateMatrix();inst.setMatrixAt(count++,dummy.matrix);
- }}
- inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();depositGroup.add(inst);
+ for(const i of cells){
+  const {x,z}=core.coords(i),key=(x>>5)+16*(z>>5);
+  if(!bins.has(key))bins.set(key,[]);
+  bins.get(key).push({x,z,i,k:d.k});
+ }
+}
+function stampMinerals(cells){
+ const inst=new THREE.InstancedMesh(oreGeo,mineralFinish,cells.length*3),dummy=new THREE.Object3D(),color=new THREE.Color(),rand=environmentMath.hash;
+ let count=0;
+ for(const {x,z,i,k} of cells){
+  const n=1+Math.floor(rand(x,z,511)*2.99),angle=rand(x,z,512)*6.28;
+  for(let j=0;j<n;j++){
+   const a=angle+j*2.4,r=j?.225:.065,size=j?.41+.33*rand(i,j,513):.78+.48*rand(i,j,514);
+   dummy.position.set(x+r*Math.cos(a),.085*size,z+r*Math.sin(a));
+   dummy.rotation.set(rand(i,j,515)-.5,a,rand(i,j,516)-.5);
+   dummy.scale.set(size,size*(.65+rand(i,j,517)*.86),size*.79);dummy.updateMatrix();
+   inst.setMatrixAt(count,dummy.matrix);inst.setColorAt(count++,color.copy(resourceMaterials[k].color).multiplyScalar(.83+.36*rand(i,j,518)));
+  }
+ }
+ inst.count=count;inst.computeBoundingSphere();depositGroup.add(inst);
 }
 function syncDepositVisuals(){
  const key=core.deposits.map(d=>d.k+':'+visibleDepositCells(core,d).join(',')).join('|');
  if(depositVisualCore===core&&key===depositVisualKey)return;
  for(const obj of depositGroup.children)if(obj.isInstancedMesh)obj.dispose();
- depositGroup.clear();depositVisualCore=core;depositVisualKey=key;core.deposits.forEach(markDeposit);
+ depositGroup.clear();depositVisualCore=core;depositVisualKey=key;const bins=new Map();for(const d of core.deposits)markDeposit(d,bins);for(const cells of bins.values())stampMinerals(cells);
 }
 syncDepositVisuals();
 // Shared deterministic tread texture; independent of the DOM canvas and UI.
@@ -3361,7 +3387,7 @@ function loop(){
  }
  flushCargoBatches();
  overheadWires.visible=!!visitCamera?.active||cargoDistance<72;
- environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));const decor=scene.getObjectByName('decorative_environment');if(decor)decor.visible=!benchmarkDisabled('vegetation');
+ environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target,visualFrustum);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));const decor=scene.getObjectByName('decorative_environment');if(decor)decor.visible=!benchmarkDisabled('vegetation');
  syncGraphicsFog();
  syncPowerCoverage();
  if(visitCamera?.active)grid.visible=false;syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,graphicsMode,performance.now()*.001,sun);

@@ -1,6 +1,6 @@
 import * as T from 'three';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
-const GROUND_Y=0, BORDER=36, HORIZON=320, RES=512;
+const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
 const windTime={value:0},windTrees={value:0},windSmall={value:0},soilDetail={value:.65};
 let soilMicroTexture=null;
@@ -46,7 +46,7 @@ function noise(x,z,s=0){
  return lerp(lerp(hash(ix,iz,s),hash(ix+1,iz,s),u),lerp(hash(ix,iz+1,s),hash(ix+1,iz+1,s),u),v);
 }
 const biomeColors={wood:[69,94,53],coal:[67,70,65],iron:[116,101,81],stone:[112,111,97],copper:[129,101,77],limestone:[147,143,116],oil:[86,77,60]};
-const palette=[[78,102,69],[111,116,78],[133,111,80]];
+const palette=[[60,96,58],[106,129,68],[142,126,82]];
 const rockTypes=new Set(['coal','iron','stone','copper','limestone']);
 function sitesFor(core){const sites=core.deposits.filter(d=>d.cells?.length).map(d=>{
  const pts=d.cells.map(i=>core.coords(i));return {k:d.k,x:pts.reduce((s,p)=>s+p.x,0)/pts.length,z:pts.reduce((s,p)=>s+p.z,0)/pts.length};
@@ -99,7 +99,7 @@ function colorAt(x,z,sites,out){
 function outside(x,z,w,h){return Math.max(0,-.5-x,x-(w-.5),-.5-z,z-(h-.5))}
 function elevation(x,z,w,h){
  const d=outside(x,z,w,h);if(!d)return GROUND_Y;
- return GROUND_Y+smooth(d/8)*(noise(x*.075,z*.075,62)*2.8+noise(x*.16,z*.16,63)*.7-.7);
+ return smooth(d/16)*(noise(x*.065,z*.065,62)*6-1.8+smooth((d-9)/34)*(3+24*(1-Math.abs(2*noise(x*.032,z*.032,64)-1))**2)+noise(x*.15,z*.15,63));
 }
 function soilTexture(core,sites){
  const data=new Uint8Array(RES*RES*4),c=[0,0,0];
@@ -124,7 +124,7 @@ function shorelineField(core){
  return (x,z)=>{
   const ix=Math.floor(x),iz=Math.floor(z),tx=x-ix,tz=z-iz;
   const a=lerp(sample(ix,iz),sample(ix+1,iz),tx),b=lerp(sample(ix,iz+1),sample(ix+1,iz+1),tx);
-  return lerp(a,b,tz)*.87+(core.waterAt(core.idx(Math.round(x),Math.round(z)))?1:0)*.13;
+  return lerp(a,b,tz);
  };
 }
 function shoreHeight(v){return v<.52?-.18*smooth((v-.10)/.42):-.18-.18*smooth((v-.52)/.35);}
@@ -133,30 +133,10 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-function borderMesh(core,sites){
- const w=core.W,h=core.H,pos=[],col=[],idx=[],c=[0,0,0],rgb=new T.Color();
- function axis(size){
-  // Continue the scenery far beyond the camera's far clip plane. Coarse rings
-  // outside the original horizon keep the extra triangle count bounded.
-  const rings=[];
-  for(let d=4;d<=HORIZON;d+=4)rings.push(d);
-  rings.push(384,512,768,1024,1536,2048,3072,4096);
-  return [...rings.slice().reverse().map(d=>-d-.5),...Array.from({length:size+1},(_,i)=>i-.5),...rings.map(d=>size+d-.5)];
- }
- const xs=axis(w),zs=axis(h),nx=xs.length,nz=zs.length;
- for(const z of zs)for(const x of xs){
-  pos.push(x,elevation(x,z,w,h),z);colorAt(x,z,sites,c);
-  if(core.water?.some&&x>=-.5&&z>=-.5&&x<w-.5&&z<h-.5){let wet=0;for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){if(core.waterAt(core.idx(Math.round(x)+dx,Math.round(z)+dz)))wet=Math.max(wet,1-Math.hypot(dx,dz)/3);}const a=wet*(.27+.22*noise(x*.7,z*.7,243));for(let k=0;k<3;k++)c[k]=lerp(c[k],[157,136,101][k],a);}
-  rgb.setRGB(clamp(c[0]/255),clamp(c[1]/255),clamp(c[2]/255),T.SRGBColorSpace);col.push(rgb.r,rgb.g,rgb.b);
- }
- for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const x=(xs[i]+xs[i+1])*.5,z=(zs[j]+zs[j+1])*.5;if(core.waterAt?.(core.idx(x,z)))continue;const a=j*nx+i,b=a+1,c=a+nx,d=c+1;idx.push(a,c,b,b,c,d);}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
- const mat=terrainDetailMaterial(new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0}));const mesh=new T.Mesh(g,mat);mesh.name='continuous_terrain';return mesh;
-}
 export function createEnvironment(scene,floor,grid){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
- const near=new T.Group(),mid=new T.Group(),far=new T.Group();root.add(near,mid,far);
+ const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
  const waterRoot=new T.Group();waterRoot.name='hydrology';root.add(waterRoot);
  const waterTime={value:0};
  const waterMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.26,metalness:.06,vertexColors:true});
@@ -196,9 +176,9 @@ export function createEnvironment(scene,floor,grid){
   for(const m of [...waterRoot.children]){waterRoot.remove(m);m.geometry.dispose();}
   waterField=null;if(!core.water?.some(Boolean))return;
   // Reconstruct a continuous shoreline from a smoothed occupancy field.
-  // Sample four times per cell and clip the triangles at the water contour.
+  // Sample twice per axis and clip the triangles at the water contour.
   // Sector meshes share the exact same scalar field, avoiding seams.
-  const step=.25,threshold=.52,value=waterField=shorelineField(core);
+  const step=.5,threshold=.605,value=waterField=shorelineField(core);
   const sectors=new Map(),shallow=new T.Color(0x83b8a6),deep=new T.Color(0x28647d),color=new T.Color(),bankSand=new T.Color(0xb3a07b);
   const processed=new Set();
   function addTriangle(a,verts){
@@ -209,7 +189,7 @@ export function createEnvironment(scene,floor,grid){
    }
    if(poly.length<3)return;
    const base=a.pos.length/3;
-   for(const p of poly){color.copy(shallow).lerp(deep,smooth((p[2]-threshold)/.35));a.pos.push(p[0],-.18,p[1]);a.col.push(color.r,color.g,color.b);a.depth.push(Math.max(0,p[2]-threshold));}
+   for(const p of poly){color.copy(shallow).lerp(deep,smooth((p[2]-threshold)/.35));a.pos.push(p[0],level(p[0],p[1]),p[1]);a.col.push(color.r,color.g,color.b);a.depth.push(Math.max(0,p[2]-threshold));}
    for(let j=1;j<poly.length-1;j++)a.idx.push(base,base+j,base+j+1);
   }
   // Process only cells near water, and deduplicate their neighborhoods.
@@ -220,9 +200,16 @@ export function createEnvironment(scene,floor,grid){
     if(!core.waterAt(j))continue;
     const {x,z}=core.coords(j),key=Math.floor(x/32)+':'+Math.floor(z/32);
     let a=sectors.get(key);if(!a){a={pos:[],col:[],idx:[],depth:[],bankPos:[],bankCol:[],bankIdx:[]};sectors.set(key,a);}
-    for(let vz=0;vz<4;vz++)for(let vx=0;vx<4;vx++){
+    for(let vz=0;vz<2;vz++)for(let vx=0;vx<2;vx++){
      const px=x-.5+vx*step,pz=z-.5+vz*step;
-     const pt=(u,v)=>[u,v,value(u,v)];
+     const pt=(u,v)=>{
+      const f=value(u,v)+.13*(noise(u*.37,v*.37,123)-.5);
+      // Keep shared dry edges flush. Clip water and bed against the same contour.
+      const edge=(Math.abs(u-x)===.5&&!core.waterAt(core.idx(x+Math.sign(u-x),z)))||
+       (Math.abs(v-z)===.5&&!core.waterAt(core.idx(x,z+Math.sign(v-z))))||
+       (Math.abs(u-x)===.5&&Math.abs(v-z)===.5&&!core.waterAt(core.idx(x+Math.sign(u-x),z+Math.sign(v-z))));
+      return [u,v,edge?threshold+level(u,v):Math.max(f,.32)];
+     };
      const A=pt(px,pz),B=pt(px+step,pz),C=pt(px,pz+step),D=pt(px+step,pz+step);
      addTriangle(a,[A,C,B]);addTriangle(a,[B,C,D]);
      // A separate tessellated riverbed replaces the terrain within wet cells.
@@ -231,10 +218,7 @@ export function createEnvironment(scene,floor,grid){
       for(const p of [A,B,C,D]){
        const f=p[2],edge=1-smooth((f-.38)/.35),grain=noise(p[0]*2.6,p[1]*2.6,233);
        color.setHex(0x535c48).lerp(bankSand,edge*.85).multiplyScalar(.88+grain*.22);
-       // Preserve a flush seam to adjacent dry cells.
-       const bx=p[0]-x,bz=p[1]-z;
-       const seam=(Math.abs(bx)>.499&&!core.waterAt(core.idx(x+Math.sign(bx),z)))||(Math.abs(bz)>.499&&!core.waterAt(core.idx(x,z+Math.sign(bz))))||(Math.abs(bx)>.499&&Math.abs(bz)>.499&&!core.waterAt(core.idx(x+Math.sign(bx),z+Math.sign(bz))));
-       const height=seam?0:shoreHeight(f);
+       const height=Math.min(0,level(p[0],p[1])+threshold-f);
        a.bankPos.push(p[0],height,p[1]);a.bankCol.push(color.r,color.g,color.b);
       }
       a.bankIdx.push(base,base+2,base+1,base+1,base+2,base+3);
@@ -286,104 +270,173 @@ export function createEnvironment(scene,floor,grid){
   }
   wearTexture.needsUpdate=true;
  }
- const defs={
-  grass:[new T.ConeGeometry(1,1,3),0x748552],
-  stone:[new T.DodecahedronGeometry(1,0),0x9e9b82],
-  bush:[new T.IcosahedronGeometry(1,0),0x6b824b],
-  trunk:[new T.CylinderGeometry(.6,1,1,5),0x76523a],
-  crown:[new T.IcosahedronGeometry(1,0),0x527343],
-  drygrass:[new T.ConeGeometry(1,1,3),0xb8a16a],
-  gravel:[new T.DodecahedronGeometry(1,0),0xaca08a],
-  leaf:[new T.DodecahedronGeometry(1,0),0x867544],
-  log:[new T.BoxGeometry(1,1,1),0x795638],
-  flower:[new T.IcosahedronGeometry(1,0),0xd8c884],
-  stump:[new T.CylinderGeometry(.82,1,1,7),0x98714c]
- };
- const dummy=new T.Object3D(),shade=new T.Color(),batches={};
- for(const [group,tag,limit] of [[near,'near',1100],[mid,'mid',1100],[far,'far',1600]]){
-  batches[tag]={};
-  for(const [k,[geo,color]] of Object.entries(defs)){
-   const mat=new T.MeshStandardMaterial({color,roughness:1,metalness:0});if(['crown','grass','drygrass','bush','flower'].includes(k))windMaterial(mat,k);const mesh=new T.InstancedMesh(geo,mat,limit);
-   mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;group.add(mesh);batches[tag][k]=mesh;
+ // Shared forms. Bake bark and foliage together so each species costs one draw per sector.
+ function treeShape(pine){
+  const pos=[],colors=[],c=new T.Color();
+  function part(g,tint){
+   const a=g.index?g.toNonIndexed():g;
+   c.setHex(tint);
+   for(let i=0;i<a.attributes.position.count;i++){
+    const p=a.attributes.position;pos.push(p.getX(i),p.getY(i),p.getZ(i));colors.push(c.r,c.g,c.b);
+   }
+   a.dispose();if(a!==g)g.dispose();
+  }
+  part(new T.CylinderGeometry(.058,.097,1.1,4,1,true).translate(0,.4,0),0x765031);
+  if(pine){
+   part(new T.ConeGeometry(.61,1.35,6).translate(0,1.18,0),0x285a43);
+   part(new T.ConeGeometry(.46,1.29,5).translate(0,1.81,0),0x427955);
+  }else{
+   part(new T.IcosahedronGeometry(.66,0).scale(1,.98,.91).translate(0,1.29,0),0x598342);
+   part(new T.OctahedronGeometry(.46).translate(.17,1.63,.06),0x79a04b);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
+ }
+ const tuft=new T.BufferGeometry();
+ tuft.setAttribute('position',new T.Float32BufferAttribute([-.15,0,0,.04,0,0,-.23,.32,0,0,0,-.09,0,0,.1,.04,.48,0,.01,0,.06,.19,0,.06,.26,.29,.06],3));tuft.computeVertexNormals();
+ const trees=windMaterial(new T.MeshStandardMaterial({vertexColors:true,flatShading:true}),'crown');
+ const leaf=windMaterial(new T.MeshLambertMaterial({side:T.DoubleSide}),'grass');
+ const rock=new T.MeshStandardMaterial({roughness:1,flatShading:true});
+ const shapes=[treeShape(true),treeShape(false),new T.IcosahedronGeometry(1,0),tuft,new T.OctahedronGeometry(1)];
+ const farLeaves=new T.MeshLambertMaterial({color:0x48743d});
+ const distant=new T.OctahedronGeometry(.68).scale(1,1.58,1).translate(0,1.14,0);
+ const ground=terrainDetailMaterial(new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));
+ const dummy=new T.Object3D(),shade=new T.Color(),chunks=[];
+ let current,sites;
+ function buildChunk(core,X,Z){
+  const pos=[],colors=[],idx=[],rgb=new T.Color(),c=[0,0,0],groups=[[],[],[],[],[]];
+  const w=core.W,h=core.H;
+  const nx=X<0||X>=w?8:32,nz=Z<0||Z>=h?8:32;
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
+   const x=X+i*32/nx-.5,z=Z+j*32/nz-.5,y=elevation(x,z,w,h);
+   pos.push(x,y,z);colorAt(x,z,sites,c);
+   rgb.setRGB(clamp(c[0]/255),clamp(c[1]/255),clamp(c[2]/255),T.SRGBColorSpace);
+   if(y>5)rgb.lerp(shade.setHex(0x77796c),smooth((y-5)/10));
+   else if(nearWater(core,x,z,1))rgb.lerp(shade.setHex(0xab9468),.48);
+   colors.push(rgb.r,rgb.g,rgb.b);
+   if(i===nx||j===nz||core.waterAt(core.idx(x+.5,z+.5)))continue;
+   const a=j*(nx+1)+i,b=a+1,l=a+nx+1;idx.push(a,l,b,b,l,l+1);
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+  const group=new T.Group(),land=new T.Mesh(g,ground);land.name='continuous_terrain';land.receiveShadow=true;group.add(land);
+  const bounds=new T.Box3().setFromBufferAttribute(g.attributes.position);bounds.expandByScalar(5);
+  const chunk={group,land,bounds,batches:[],X,Z};chunks.push(chunk);
+  if(outside(X+16,Z+16,w,h)>55)return;
+  for(let j=Z;j<Z+32;j++)for(let i=X;i<X+32;i++){
+   const id=core.idx(i,j);if(core.land[id]!=null)continue;
+   const x=i+(hash(i,j,401)-.5)*.68,z=j+(hash(i,j,402)-.5)*.68;
+   const edge=1-smooth(Math.min(i,j,w-i,h-j)/23),patch=noise(x*.102,z*.102,403);
+   const u=hash(i,j,404),v=hash(i,j,405),s=.65+.75*hash(i,j,406);
+   const wet=core.waterAt(id),bank=nearWater(core,i,j,1);
+   let type,tint,sx=s,sy=s,sz=s,y=0;
+   // Match the actual triangle plane on coarse mountain slopes.
+   if(id<0){
+    const u=(x-X+.5)*nx/32,v=(z-Z+.5)*nz/32,a=Math.floor(u),b=Math.floor(v);
+    const f=u-a,t=v-b,k=3*(a+b*(nx+1))+1,l=k+3*(nx+1);
+    y=f+t<=1?pos[k]*(1-f-t)+pos[k+3]*f+pos[l]*t:pos[l+3]*(f+t-1)+pos[l]*(1-f)+pos[k+3]*(1-t);
+   }
+   if(wet||bank&&u<.39){
+    if(wet&&u>(waterField(x,z)>.8?.066:.31))continue;
+    type=4;tint=v<.5?0x868675:0x736e60;sx*=.14+.21*v;sy*=.1+.22*v;sz*=.21;
+    if(wet)y=waterField(x,z)<.59?-.07:level(x,z)-.06;
+   }else if(!bank&&u<(.055+.27*edge+.42*smooth((patch-.37)/.48))*(id<0?.47:1)){
+    type=v<.4?0:1;tint=v>.81?0xc9e9a8:0xffffff;
+    sx*=1+.34*edge;sy*=1+.54*edge;
+    if(v>.81){sx*=.54;sy*=1.52;}
+    sz=sx;
+   }else if(v<.18){type=2;tint=0x60833d;sx*=.39;sy*=.32;sz*=.34;y+=sy*.52;}
+   else if(v<.59){type=3;tint=bank?0x97ae56:0x879945;sy*=bank?1.3:.7;}
+   else continue;
+   dummy.position.set(x,y,z);dummy.rotation.set(0,hash(i,j,407)*6.28,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
+   shade.setHex(tint).multiplyScalar(.68+hash(i,j,408)*.54);
+   groups[type].push({id,i,j,m:dummy.matrix.clone(),color:shade.clone()});
+  }
+  groups.forEach((items,k)=>{
+   if(!items.length)return;
+   const mesh=new T.InstancedMesh(shapes[k],rock,items.length);
+   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   chunk.batches.push({mesh,items,k});
+  });
+ }
+ function refresh(chunk,core){
+  for(const {mesh,items,k} of chunk.batches){
+   let n=0;
+   next:for(const p of items){
+    if(core.grid[p.id]||core.land[p.id]!=null)continue;
+    if(k<2)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+     const i=core.idx(p.i+dx,p.j+dz);
+     if(core.grid[i]||core.land[i]!=null)continue next;
+    }
+    mesh.setMatrixAt(n,p.m);mesh.setColorAt(n++,p.color);
+   }
+   mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+   mesh.boundingSphere=chunk.sphere;
   }
  }
- let current=null,sites=[],border=null,candidates=[],decorKey='',focusX=0,focusZ=0;
- function reset(tag){for(const m of Object.values(batches[tag]))m.count=0}
- function put(tag,k,x,y,z,sx,sy,sz,angle,tint){
-  const m=batches[tag][k],i=m.count;if(i>=m.instanceMatrix.count)return;
-  dummy.position.set(x,y,z);dummy.rotation.set(0,angle,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
-  m.setMatrixAt(i,dummy.matrix);shade.setRGB(tint,tint,tint);m.setColorAt(i,shade);m.count++;
+ // CPU sector buffers feed a small set of reusable GPU batches.
+ const pools=[];
+ function pool(k,n){
+  const old=pools[k];if(old&&old.instanceMatrix.count>=n)return old;
+  if(old){old.removeFromParent();old.dispose();}
+  const m=new T.InstancedMesh(k===5?distant:shapes[k],k===5?farLeaves:k<2?trees:k===4?rock:leaf,Math.max(64,2**Math.ceil(Math.log2(n))));
+  m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.setColorAt(0,shade);m.instanceColor.setUsage(T.DynamicDrawUsage);
+  m.frustumCulled=false;m.castShadow=k<2;m.count=0;root.add(m);return pools[k]=m;
  }
- function finish(tag){for(const m of Object.values(batches[tag])){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
- function tree(tag,x,z,y,s,a,t){
-  put(tag,'trunk',x,y+.34*s,z,.10*s,.68*s,.10*s,a,t);
-  put(tag,'crown',x,y+.90*s,z,.43*s,.66*s,.41*s,a,t);
-  put(tag,'crown',x+.17*s,y+.73*s,z-.11*s,.33*s,.43*s,.31*s,a+.6,t*.93);
- }
- function forestTree(tag,x,z,y,s,a,t){
-  // Larger layered canopy, still using shared instanced meshes.
-  const variant=Math.floor(hash(Math.round(x),Math.round(z),143)*3)%3;
-  const tall=variant===0?1.18:variant===1?.91:1.04,wide=variant===1?1.16:.91;
-  put(tag,'trunk',x,y+.55*s*tall,z,.12*s,1.1*s*tall,.12*s,a,t);
-  for(let j=0;j<4;j++){
-   const ang=a+j*2.4,rad=j===0?0:.23*s*wide;
-   put(tag,'crown',x+Math.cos(ang)*rad,y+(1.15+j*.13)*s*tall,z+Math.sin(ang)*rad,.43*s*wide,.40*s*tall,.42*s*wide,ang,t*(.87+j*.04));
+ const totals=new Uint32Array(6);
+ let dirty=true;
+ function upload(){
+  totals.fill(0);
+  for(const ch of chunks)if(ch.state)for(const b of ch.batches){
+   if(ch.state>1&&b.k>=2)continue;
+   totals[ch.state>1?5:b.k]+=b.mesh.count;
   }
- }
- function decor(tag,p,y){
-  const {x,z,s,a,t,k}=p;
-  if(k==='tree'){tree(tag,x,z,y,s,a,t);return}
-  if(k==='forestTree'){forestTree(tag,x,z,y,s,a,t);return}
-  if(k==='stump'){put(tag,'stump',x,y+.09*s,z,.12*s,.18*s,.12*s,a,t);return}
-  if(k==='grass'||k==='drygrass'){for(let j=0;j<3;j++)put(tag,k,x+(j-1)*.075,y+.075*s,z+Math.sin(j*2)*.055,.042*s,.15*s*(1+j*.13),.045*s,a+j,t)}
-  else if(k==='stone')put(tag,k,x,y+.065*s,z,.14*s,.075*s,.105*s,a,t);
-  else if(k==='gravel'){for(let j=0;j<4;j++)put(tag,k,x+Math.cos(a+j*1.9)*.14*s,y+.028*s,z+Math.sin(a+j*1.9)*.14*s,.052*s,.037*s,.065*s,a+j,t)}
-  else if(k==='leaf'){for(let j=0;j<3;j++)put(tag,k,x+Math.cos(a+j*2)*.12*s,y+.012,z+Math.sin(a+j*2)*.12*s,.075*s,.012,.045*s,a+j,t)}
-  else if(k==='log')put(tag,k,x,y+.043*s,z,.38*s,.085*s,.09*s,a,t);
-  else if(k==='flower'){put(tag,'grass',x,y+.07*s,z,.036*s,.14*s,.036*s,a,t);put(tag,k,x,y+.16*s,z,.048*s,.032*s,.048*s,a,t)}
-  else put(tag,k,x,y+.10*s,z,.19*s,.14*s,.17*s,a,t);
- }
- function newMap(core){
-  current=core;sites=sitesFor(core);focusX=focusZ=(core.W-1)/2;decorKey='';rebuildWater(core);
-  // One continuous terrain mesh replaces the separate playable ground and border.
-  if(border){root.remove(border);border.geometry.dispose();border.material.dispose()}border=borderMesh(core,sites);root.add(border);
-  candidates=[];
-  for(let i=0;i<core.grid.length;i++){
-   const {x,z}=core.coords(i);if(core.land[i]!=null||core.waterAt?.(i))continue;
-   let p=pickDecor(x,z,sites);if(nearWater(core,x,z,1)&&hash(x,z,251)<.36){const t=hash(x,z,252);p={k:t<.68?'grass':'stone',s:.65+hash(x,z,253)*.70,a:hash(x,z,254)*Math.PI*2,t:.79+hash(x,z,255)*.21};}if(!p)continue;
-   candidates.push({...p,i,x:x+(hash(x,z,103)-.5)*.38,z:z+(hash(x,z,104)-.5)*.38});
+  for(let k=0;k<6;k++){
+   const m=pool(k,totals[k]);m.count=0;m.visible=totals[k]>0;
   }
-  reset('far');
-  for(let z=-BORDER+1;z<core.H+BORDER;z+=2)for(let x=-BORDER+1;x<core.W+BORDER;x+=2){
-   const d=outside(x,z,core.W,core.H);if(d<2||d>BORDER-3)continue;
-   const p=pickDecor(x,z,sites,true);if(!p)continue;
-   const px=x+(hash(x,z,112)-.5)*1.4,pz=z+(hash(x,z,113)-.5)*1.4;
-   decor('far',{...p,x:px,z:pz},elevation(px,pz,core.W,core.H));
+  for(const ch of chunks)if(ch.state)for(const b of ch.batches){
+   const src=b.mesh;if(!src.count||ch.state>1&&b.k>=2)continue;
+   const m=pools[ch.state>1?5:b.k];
+   m.instanceMatrix.array.set(src.instanceMatrix.array.subarray(0,src.count*16),m.count*16);
+   m.instanceColor.array.set(src.instanceColor.array.subarray(0,src.count*3),m.count*3);
+   m.count+=src.count;
   }
-  finish('far');
+  for(const m of pools)if(m.count)m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
+  dirty=false;
  }
  function sync(core){
-  const changed=current!==core;if(changed)newMap(core);updateWear(core,changed);refreshDecor(core);}
- function refreshDecor(core){reset('near');reset('mid');
-  const local=core.W>64?candidates.filter(p=>Math.abs(p.x-focusX)<33&&Math.abs(p.z-focusZ)<33).sort((a,b)=>(a.x-focusX)**2+(a.z-focusZ)**2-((b.x-focusX)**2+(b.z-focusZ)**2)):candidates;
-  for(const p of local){
-   if(core.grid[p.i]||core.land[p.i]!=null||core.waterAt?.(p.i))continue;
-   const cell=core.coords(p.i);
-   // Clear taller vegetation around adjacent structures as well.
-   if(p.k==='tree'||p.k==='forestTree'||p.k==='bush'){
-    let blocked=false;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const i=core.idx(cell.x+dx,cell.z+dz);if(i>=0&&core.grid[i])blocked=true;}
-    if(blocked)continue;
+  dirty=true;
+  const changed=current!==core;
+  if(changed){
+   for(const ch of chunks){ch.group.removeFromParent();if(ch.water)for(const m of ch.group.children)if(m.name==="water_surface"||m.name==="river_bank")m.geometry.dispose();ch.land.geometry.dispose();for(const b of ch.batches)b.mesh.dispose();}
+   chunks.length=0;current=core;sites=sitesFor(core);rebuildWater(core);
+   for(let z=-96;z<core.H+96;z+=32)for(let x=-96;x<core.W+96;x+=32)buildChunk(core,x,z);
+   for(const ch of chunks)ch.sphere=ch.bounds.getBoundingSphere(new T.Sphere());
+   for(const m of [...waterRoot.children]){
+    const p=m.geometry.boundingSphere.center;
+    const ch=chunks.find(q=>q.X===32*Math.floor((p.x+.5)/32)&&q.Z===32*Math.floor((p.z+.5)/32));
+    if(ch){ch.group.add(m);ch.water=true;}
    }
-   decor(p.k==='tree'||p.k==='forestTree'?'mid':'near',p,GROUND_Y);
   }
-  finish('near');finish('mid');
+  updateWear(core,changed);
+  for(const ch of chunks)if(ch.batches.length){
+   if(!changed&&outside(ch.X+16,ch.Z+16,core.W,core.H)>17)continue;
+   ch.dirty=true;
+  }
  }
- function update(distance,tool,focus){
-  waterTime.value=windTime.value;
-  if(current?.W>64&&focus){const x=Math.floor(focus.x/16)*16+8,z=Math.floor(focus.z/16)*16+8,key=x+':'+z;if(key!==decorKey&&distance<120){decorKey=key;focusX=x;focusZ=z;refreshDecor(current);}}
-  const active=!['inspect','hand'].includes(tool);
-  grid.visible=active&&distance<140;grid.material.opacity=.34;
-  near.visible=distance<60;mid.visible=distance<120;
+ // Stream cached sectors into the scene. Reuse buffers across pans and rotations.
+ function update(distance,tool,focus,frustum){
+  waterTime.value=windTime.value;grid.visible=tool!=='inspect'&&tool!=='hand'&&distance<140;grid.material.opacity=.34;
+  if(!focus||!frustum)return;
+  for(let i=0;i<chunks.length;i++){
+   const ch=chunks[i],d=ch.bounds.distanceToPoint(focus);
+   const visible=d<=Math.max(85,distance*1.45)&&frustum.intersectsBox(ch.bounds);
+   if(visible&&!ch.group.parent)root.add(ch.group);
+   if(!visible&&ch.group.parent)root.remove(ch.group);
+   const state=!visible||d>66||distance>210?0:d>17||distance>44?2:1;
+   if(ch.state!==state){ch.state=state;dirty=true;}
+   if(state&&ch.dirty){refresh(ch,current);ch.dirty=false;dirty=true;}
+  }
+  if(dirty)upload();
  }
  return {sync,update};
 }
@@ -393,7 +446,7 @@ export function createEnvironment(scene,floor,grid){
 let woodAssets=null;
 export function makeWoodDeposit(core,d,parent){
  if(!woodAssets)woodAssets={
-  trunk:new T.CylinderGeometry(.65,1,1,7),crown:new T.IcosahedronGeometry(1,1),
+  trunk:new T.CylinderGeometry(.65,1,1,7),crown:new T.IcosahedronGeometry(1,0),
   bark:new T.MeshStandardMaterial({color:0x785036,roughness:1}),
   leaves:windMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:1}),'crown')
  };
