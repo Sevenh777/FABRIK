@@ -1,6 +1,6 @@
 // Bounded effects for all visible coal rigs. Two shared draws regardless of rig count.
 import * as T from 'three';
-import {minerTexture,stack,distantDrive} from './coal-miner-001.js?v=001';
+import {minerTexture,stack,distantDrive} from './coal-miner-001.js?v=002';
 
 const profiles={
  basic:   {rigs:4,range:23,smoke:10,dust:2,chips:4},
@@ -22,7 +22,7 @@ function makePuffs(scene){
   const luma=Math.min(255,130+101*billow+40*v);
   return [luma,luma,luma,255*alpha];
  });
- const cap=max.rigs*(max.smoke+max.dust);
+ const cap=max.rigs*(2*max.smoke+max.dust);
  const geo=new T.InstancedBufferGeometry(),quad=new T.PlaneGeometry(1,1);
  geo.index=quad.index;geo.setAttribute('position',quad.attributes.position);geo.setAttribute('uv',quad.attributes.uv);
  const attr=(name,n)=>{
@@ -61,10 +61,11 @@ function makePuffs(scene){
 }
 
 function plume(a,puffs,count,fade,thinning){
- const age=a.fxAge,seed=a.seed,life=2.55,step=life/count;
+ const outlet=a.exhaust||stack,scale=outlet.scale||1;
+ const age=a.fxAge,seed=a.seed,life=2.55*scale,step=life/count;
  const p=a.engine.position,root=a.root.position,cos=Math.cos(a.root.rotation.y),sin=Math.sin(a.root.rotation.y);
- const x=root.x+stack.x*cos+stack.z*sin;
- const z=root.z-stack.x*sin+stack.z*cos;
+ const x=root.x+outlet.x*cos+outlet.z*sin;
+ const z=root.z-outlet.x*sin+outlet.z*cos;
  // Newest smoke covers older wisps. Only the stack turns with the rig, wind is world-space.
  const last=Math.floor(age/step);
  for(let j=Math.max(0,last-count);j<=last;j++){
@@ -74,8 +75,8 @@ function plume(a,puffs,count,fade,thinning){
   const follow=1-smooth(t,0,.15);
   const dx=(p.x*cos+p.z*sin)*follow+.87*t*t+spread*(roll-.5)+.10*t*Math.sin(t*9+seed+age);
   const dz=(p.z*cos-p.x*sin)*follow+spread*wobble+.16*t*Math.cos(t*8+age*1.6);
-  const y=stack.y+p.y*follow+t*(2.08+.38*roll);
-  const size=(.44+t*1.04)*(.97+.18*pulse+.29*roll);
+  const y=outlet.y+p.y*follow+scale*t*(2.08+.38*roll);
+  const size=scale*(.44+t*1.04)*(.97+.18*pulse+.29*roll);
   const alpha=smooth(t,0,.044)*(1-smooth(t,.29,1))*(.91-.25*t)*fade*(j%2?1-thinning:1);
   const tone=.146+.39*t+.055*wobble;
   puffs.push(x+dx,y,z+dz,size,roll*TAU+t*(wobble*4+1),tone,tone*.963,tone*.948,alpha);
@@ -121,14 +122,26 @@ export function createCoalMinerFX(scene){
  chips.instanceMatrix.setUsage(T.DynamicDrawUsage);
  chips.setColorAt(0,stone);chips.instanceColor.setUsage(T.DynamicDrawUsage);
  chips.name='fx:miner-cuttings';chips.count=0;chips.visible=false;chips.frustumCulled=false;scene.add(chips);
- const nearest=[];
+ // Separate limits prevent a row of generators from suppressing miners.
+ const nearest=[],generators=[];
+ function offer(list,a,d2,frustum){
+  if(!enabled||d2>=profile.range**2)return;
+  bounds.center.copy(a.root.position);bounds.center.y+=a.exhaust?1.8:2.45;
+  if(!frustum.intersectsSphere(bounds))return;
+  a.fxDistance=d2;
+  let i=list.length;
+  while(i>0&&list[i-1].fxDistance>d2)i--;
+  if(i>=profile.rigs)return;
+  list.splice(i,0,a);if(list.length>profile.rigs)list.pop();
+ }
  // A nearby build rebuilds the scene. Keep the running cycle tied to the core object.
  const cycles=new WeakMap();
  let profile,enabled;
  return {
   begin(mode,particles){
-   profile=profiles[mode];enabled=particles;nearest.length=0;chips.count=0;
+   profile=profiles[mode];enabled=particles;nearest.length=generators.length=0;chips.count=0;
   },
+  generator(a,d2,frustum){offer(generators,a,d2,frustum);},
   update(a,dt,playing,camera,frustum){
    const d2=camera.position.distanceToSquared(a.root.position),near=d2<36*36;
    const working=a.machine.status==='Operando';
@@ -154,14 +167,7 @@ export function createCoalMinerFX(scene){
      a.head.position.set(.009*Math.sin(phase*51),y,0);
      a.drill.position.copy(a.head.position);
     }
-    if(!enabled||d2>=profile.range**2)return;
-    bounds.center.copy(a.root.position);bounds.center.y+=2.45;
-    if(!frustum.intersectsSphere(bounds))return;
-    a.fxDistance=d2;
-    let i=nearest.length;
-    while(i>0&&nearest[i-1].fxDistance>d2)i--;
-    if(i>=profile.rigs)return;
-    nearest.splice(i,0,a);if(nearest.length>profile.rigs)nearest.pop();
+    offer(nearest,a,d2,frustum);
    }else{
     cycle.age=0;
     a.fxAge=0;
@@ -171,11 +177,11 @@ export function createCoalMinerFX(scene){
    }
   },
   flush(){
-   for(const a of nearest){
+   for(const list of [nearest,generators])for(const a of list){
     const d=Math.sqrt(a.fxDistance),fade=1-smooth(d,profile.range*.72,profile.range);
     const fineRange=profile.range*.64;
     plume(a,puffs,profile.smoke,fade,smooth(d,fineRange*.8,fineRange*1.1));
-    if(d<fineRange)cuttings(a,puffs,chips,dummy,profile,1-smooth(d,fineRange*.65,fineRange));
+    if(!a.exhaust&&d<fineRange)cuttings(a,puffs,chips,dummy,profile,1-smooth(d,fineRange*.65,fineRange));
    }
    puffs.flush();
    chips.visible=chips.count>0;

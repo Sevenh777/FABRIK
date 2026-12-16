@@ -274,3 +274,6 @@ export function makeCoalMiner(side){
  }
  return {body:bake(body),detail:bake(detail),...sharedDrive};
 }
+
+// The generator uses the same worn paint, castings and local texture scale.
+export const coalParts={bake,add,box,slab,cyl,pipe,rim};
