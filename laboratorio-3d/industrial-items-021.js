@@ -51,7 +51,11 @@ define('bolt nail rivet',({C,R,k,lod,color})=>{C(k==='bolt'?.037:.024,.28,0,.048
 define('nut washer bearing',({tube,C,k,color,lod})=>{const n=k==='nut'?6:lod===2?16:10;tube(.15,k==='washer'?.054:k==='bearing'?.042:.072,k==='washer'?.025:.095,0,.05,0,color,'y',n);if(k==='bearing'){tube(.081,.024,.095,0,.05,0,light,'y',n);for(let i=0;i<(lod===2?8:4);i++){const a=i*2*Math.PI/(lod===2?8:4);C(.022,.063,.095*Math.cos(a),.05,.095*Math.sin(a),dark,'y',6);}}});
 define('staple',({B,color})=>{B(.30,.035,.045,0,.05,-.09,color);for(const x of [-.13,.13])B(.038,.035,.18,x,.05,0,color);});
 define('spring',({R,lod,color})=>{const n=lod===2?6:4;for(let i=0;i<n;i++)R(.078,.014,-.15+i*.30/(n-1),.095,0,color,'x');});
-define('steelpipe copperpipe',({tube,color})=>tube(.093,.023,.38,0,.10,0,color));
+define('steelpipe copperpipe',({tube,color,k,lod})=>{
+ tube(.086,.018,.38,0,.10,0,color);
+ for(const x of [-.145,.145])tube(.103,.019,.037,x,.10,0,k==='steelpipe'?steel:0xe8a26c,'x',8);
+ if(lod===2)tube(.092,.008,.034,0,.10,0,k==='steelpipe'?0x158d99:dark,'x',8);
+});
 define('terminal',({tube,B,color})=>{tube(.076,.035,.025,-.1,.035,0,color,'y',10);B(.19,.045,.09,.05,.035,0,color);B(.07,.075,.09,.13,.052,0,dark);});
 define('coil',({C,R,lod})=>{C(.073,.28,0,.10,0,dark,'x');const n=lod===2?8:4;for(let i=0;i<n;i++)R(.093,.016,-.12+i*.24/(n-1),.11,0,copper,'x');for(const x of [-.16,.16])C(.115,.028,x,.11,0,steel,'x');});
 define('plank woodbeam plywood woodpanel',({B,k,color})=>{if(k==='woodbeam'){B(.39,.13,.13,0,.065,0,color);B(.37,.012,.025,0,.135,.035,bark);}else if(k==='plank'){B(.39,.05,.14,0,.025,0,color);B(.32,.006,.012,0,.053,.03,bark);}else{B(.36,.041,.28,0,.024,0,color);if(k==='plywood')for(const z of [-.141,.141])B(.36,.012,.008,0,.025,z,bark);else for(const z of [-.07,0,.07])B(.35,.007,.008,0,.05,z,bark);}});
@@ -63,12 +67,33 @@ define('structure chassis',({B,k,color})=>{const wide=k==='chassis'?.22:.28;for(
 define('housing',({B,tube,color})=>{B(.30,.17,.23,0,.09,0,color);tube(.09,.03,.08,.17,.10,0,dark);B(.34,.032,.27,0,.018,0,dark);});
 define('shaft piston',({C,k,color})=>{C(.035,.39,0,.055,0,color,'x');if(k==='piston'){C(.10,.105,-.13,.105,0,color,'x');C(.105,.025,-.18,.105,0,dark,'x');}else for(const x of [-.12,.12])C(.065,.065,x,.067,0,steel,'x');});
 define('gearbox',({B,C,color})=>{B(.28,.19,.25,0,.10,0,color);C(.10,.06,.16,.105,0,steel,'x');C(.04,.1,.22,.105,0,dark,'x');B(.24,.035,.21,0,.21,0,dark);});
-define('industrialvalve',({tube,C,R,B,color})=>{tube(.073,.026,.37,0,.09,0,color);for(const x of [-.15,.15])C(.105,.035,x,.09,0,steel,'x');C(.08,.12,0,.12,0,color);C(.026,.10,0,.22,0,dark);R(.09,.016,0,.28,0,0xb3543d);B(.17,.016,.02,0,.28,0,0xb3543d);});
+define('industrialvalve',({tube,C,R,B,lod})=>{
+ const paint=0x148a95,red=0xe74432;
+ tube(.067,.019,.359,0,.09,0,steel);
+ for(const x of [-.149,.149])tube(.093,.037,.039,x,.09,0,paint,'x',10);
+ C(.086,.11,0,.113,0,paint,'y',10);
+ C(.073,.037,0,.18,0,steel,'y',8);
+ C(.024,.094,0,.228,0,copper,'y',8);
+ R(.103,.014,0,.277,0,red);
+ B(.201,.016,.018,0,.277,0,red);B(.018,.016,.201,0,.277,0,red);
+ if(lod===2)C(.026,.028,0,.283,0,steel,'y',6);
+});
 define('motor dieselengine',({B,C,k,color,lod})=>{if(k==='motor'){C(.10,.25,0,.12,0,color,'x');for(const x of [-.145,.145])C(.11,.035,x,.12,0,dark,'x');C(.031,.11,.20,.12,0,steel,'x');B(.23,.035,.21,0,.025,0,dark);B(.09,.065,.09,0,.25,0,0x546b72);}else{B(.32,.17,.23,0,.10,0,color);B(.27,.08,.20,0,.22,0,dark);for(const x of [-.09,0,.09])B(.065,.035,.18,x,.28,0,steel);C(.078,.065,.18,.105,0,steel,'x');B(.28,.035,.07,0,.10,.14,dark);}});
 define('tire',({tube,B,lod})=>{tube(.16,.062,.13,0,.09,0,rubber,'y',lod===2?18:10);const n=lod===2?14:8;for(let i=0;i<n;i++){const a=i*2*Math.PI/n;B(.035,.10,.035,.154*Math.cos(a),.09,.154*Math.sin(a),0x252a2d,0,-a);}});
 define('truckcab',({B,color})=>{B(.31,.15,.29,0,.08,0,color);B(.22,.14,.28,-.035,.22,0,color);B(.02,.09,.23,.079,.235,0,0x344e5a);for(const z of [-.145,.145])B(.15,.085,.012,-.035,.235,z,0x344e5a);B(.29,.03,.30,0,.025,0,dark);for(const z of [-.10,.10])B(.015,.04,.05,.16,.10,z,light);});
-define('rubber',({B})=>{for(const z of [-.075,.075])B(.31,.08,.13,0,.045,z,rubber);B(.28,.05,.24,0,.11,0,0x454c50);});
-define('oil',({C,R})=>{C(.105,.27,0,.135,0,0x38312b,'y',12);for(const y of [.035,.235])R(.104,.012,0,y,0,dark);C(.027,.018,.04,.278,0,steel);});
+define('rubber',({B,lod})=>{
+ for(let i=0;i<3;i++)B(.312,.055,.234,0,.029+i*.06,0,i===1?0x3d464b:rubber,0,(i-1)*.044);
+ for(const x of [-.091,.091])B(.026,.189,.258,x,.093,0,0x151c21);
+ if(lod===2){B(.096,.009,.073,0,.181,.029,light);B(.067,.005,.022,0,.189,.029,0x148a95);}
+});
+define('oil',({C,B,lod})=>{
+ C(.113,.279,0,.141,0,0x292b30,'y',12);
+ C(.115,.074,0,.144,0,0xe49c24,'y',12);
+ for(const y of [.014,.092,.194,.277])C(.119,.016,0,y,0,dark,'y',12);
+ C(.098,.012,0,.285,0,0x25292f,'y',12);
+ C(.024,.017,.047,.299,0,steel,'y',8);
+ if(lod===2)for(const z of [-.118,.118])B(.051,.051,.006,0,.144,z,0x22242b,Math.PI/4);
+});
 export const ITEM_KEYS=Object.freeze(Object.keys(builders));
 export function createItemCatalog(items){
  const missing=Object.keys(items).filter(k=>!builders[k]);

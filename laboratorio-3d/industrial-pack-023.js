@@ -1,3 +1,4 @@
+import {addHardware,moveJack,fluidFar} from './fluid-hardware-001.js?v=001';
 import * as T from 'three';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -6,6 +7,11 @@ const dirs=[[1,0],[0,1],[-1,0],[0,-1]],angle=d=>[Math.PI/2,0,-Math.PI/2,Math.PI]
 const colors={solarCell:0x23557d,solarGlass:0x3c83a5,frame:0x35434a,base:0x263239,steel:0x88979e,bright:0xb8c4ca,black:0x172125,yellow:0xd5a43c,blue:0x55a8b1,green:0x759780,wood:0xb99461,bark:0x98683e,copper:0xb87943,ceramic:0xc5b59a,rust:0x795345,water:0x438cbe,oil:0x36291e,diesel:0xcda350,naphtha:0x72a797,residue:0x695c78,hydrogen:0x69c7ec,oxygen:0x9bb8df,lit:0x61d5a0,hot:0xff8737};
 const finish={steel:[.62,.38],bright:[.68,.29],copper:[.58,.39],frame:[.42,.58],base:[.32,.76],black:[.04,.89],yellow:[.18,.48],blue:[.18,.46],green:[.18,.54],wood:[0,.92],bark:[0,.96],ceramic:[.02,.86],rust:[.18,.85],solarCell:[.22,.32],solarGlass:[.12,.22],water:[.03,.25],oil:[.03,.48]};
 const mats=Object.fromEntries(Object.entries(colors).map(([k,color])=>{const [metalness,roughness]=finish[k]||[.22,.63];return [k,new T.MeshStandardMaterial({color,metalness,roughness,emissive:k==='hot'?0xff5510:k==='lit'?0x26a967:0,emissiveIntensity:k==='hot'?1.15:k==='lit'?.55:0})]}));
+const indicators={};
+for(const k of ['oil','water','diesel','naphtha','residue','oxygen','hydrogen']){
+ const color=k==='oil'?0x916342:colors[k];
+ indicators[k]=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.58});
+}
 const boxGeo=new T.BoxGeometry(1,1,1),cylGeo=new T.CylinderGeometry(1,1,1,16),cache=new Map();
 const B=(p,w,h,d,x,y,z,c='frame')=>{const geo=['frame','base','steel','bright','yellow','blue','green'].includes(c)?industrialBox(w,h,d)||boxGeo:boxGeo;const o=new T.Mesh(geo,mats[c]);o.scale.set(w,h,d);o.position.set(x,y,z);p.add(o);return o};
 const C=(p,r,l,x,y,z,c='steel',axis='y')=>{const o=new T.Mesh(cylGeo,mats[c]);o.scale.set(r,l,r);o.position.set(x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;if(axis==='z')o.rotation.x=Math.PI/2;p.add(o);return o};
@@ -111,25 +117,6 @@ function arm(p,t){
  beam(s,[0,0,0],[0,.18,n*.52],.13,'yellow');C(s,.10,.20,0,.18,n*.52,'steel','x');beam(s,[0,.18,n*.52],[0,-.10,n],.105,'yellow');B(s,.16,.22,.17,0,-.20,n,'frame');
  for(const x of [-.10,.10])B(s,.045,.20,.075,x,-.33,n,'bright');led(p,0,.49,.29);
 }
-function pipe(p,t,links,role,dir){
- const ds=t==='underpipe'?[role==='out'?dir:(dir+2)%4]:links;
- if(t==='underpipe'){B(p,.55,.13,.55,0,.07,0,'frame');C(p,.19,.25,0,.22,0,'steel');C(p,.21,.06,0,.38,0,role==='out'?'blue':'yellow');}else{B(p,.31,.11,.31,0,.055,0,'frame');C(p,.15,.27,0,.25,0,'steel');}
- for(const d of ds){const [dx,dz]=dirs[d],axis=dx?'x':'z';C(p,.115,.50,dx*.25,.25,dz*.25,'steel',axis);C(p,.15,.05,dx*.45,.25,dz*.45,'blue',axis);B(p,.24,.09,.24,dx*.32,.045,dz*.32,'frame');}
- mark(C(p,.157,.065,0,.25,0,'blue'),'flow');
-}
-function fluid(p,t){
- skid(p);
- if(t==='pump'){C(p,.25,.26,0,.34,0,'blue','x');C(p,.29,.085,.13,.34,0,'steel','x');rotor(p,.22,.34,0,.18,.08,'x',6,7);B(p,.46,.22,.40,-.16,.55,-.14,'frame');for(let x=-.30;x<.1;x+=.09)B(p,.035,.10,.34,x,.71,-.14,'blue');}
- else if(t==='tank'){C(p,.35,.92,0,.66,0,'steel');C(p,.37,.085,0,1.16,0,'frame');C(p,.32,.065,0,1.235,0,'blue');for(const y of [.34,.94])C(p,.366,.055,0,y,0,'blue');B(p,.14,.75,.055,.23,.68,.30,'black');mark(B(p,.095,.65,.03,.23,.64,.341,'blue'),'fill');C(p,.08,.10,0,1.31,0,'steel');}
- else if(t==='refinery'){C(p,.19,1.57,-.24,.96,0,'steel');C(p,.14,1.10,.24,.73,-.14,'frame');for(const y of [.45,.85,1.25,1.68])C(p,.204,.045,-.24,y,0,'blue');for(const y of [.43,.83,1.22])C(p,.158,.045,.24,y,-.14,'steel');C(p,.062,.48,0,1.52,-.10,'copper','x');C(p,.055,.43,.24,1.36,-.14,'copper');B(p,.28,.29,.29,.25,.34,.24,'frame');rotor(p,.25,.51,.24,.115,.04,'y',5,4);}
- else if(t==='reactor'){C(p,.32,.82,0,.64,0,'steel');C(p,.34,.095,0,1.08,0,'blue');C(p,.23,.13,0,1.20,0,'frame');rotor(p,0,1.31,0,.15,.07,'y',6,4);C(p,.34,.055,0,.40,0,'blue');B(p,.20,.23,.07,.24,.65,.24,'frame');hot(p,.11,.13,.025,.24,.65,.289);}
- else if(t==='electrolyzer'){B(p,.87,.64,.70,0,.51,0,'frame');for(const x of [-.25,0,.25]){B(p,.18,.51,.74,x,.51,0,'blue');C(p,.077,.27,x,.96,0,'steel');}B(p,.77,.09,.64,0,.89,0,'steel');C(p,.06,.56,0,1.13,0,'hydrogen','x');for(const x of [-.26,.26])mark(C(p,.045,.08,x,.93,.31,'lit'),'flow');}
- else if(t==='hydrogenfurnace'){C(p,.34,1.19,0,.83,0,'frame');C(p,.36,.085,0,1.47,0,'steel');C(p,.29,.24,0,1.61,0,'blue');for(const y of [.45,.82,1.15])C(p,.35,.045,0,y,0,'blue');for(const x of [-.38,.38])B(p,.09,1.24,.12,x,.73,0,'steel');hot(p,.22,.16,.04,0,.40,.34);}
- else if(t==='vent'){C(p,.22,.25,0,.30,0,'blue');C(p,.095,.89,0,.82,0,'steel');C(p,.20,.08,0,1.31,0,'blue');rotor(p,0,.53,0,.14,.05,'x',5,5);mark(C(p,.12,.07,0,1.40,0,'oxygen'),'flow');}
- if(t!=='tank')led(p);
-}
-function oilrig(p){skid(p,1.91,1.91);for(const x of [-.72,.72])for(const z of [-.67,.67]){B(p,.13,1.60,.13,x,.98,z,'frame');beam(p,[x,.30,z],[x*.55,1.75,z*.55],.09,'steel');}B(p,1.48,.15,1.40,0,1.78,0,'yellow');B(p,.76,.34,.69,-.30,.40,-.37,'frame');
- const pump=G(p,0,1.73,0,'fx:rock');B(pump,.19,.19,1.36,0,0,0,'steel');B(pump,.24,.43,.30,0,-.12,.60,'yellow');const rod=G(p,0,.97,.64,'fx:pumprod');C(rod,.055,1.10,0,0,0,'bright');C(p,.21,.24,0,.34,.64,'base');rotor(p,.46,.67,-.35,.25,.13,'x',6,3);B(p,.35,.30,.40,.49,.35,-.32,'yellow');led(p,.77,.45,.88);}
 export function solidPorts(t,e,d,flip){
  const out=[],add=(x,z,d,mode)=>out.push({x,z,d,mode}),back=(d+2)%4;
  if(['saw','crusher','rolling','drawing','forming','blast','steelworks','generator','storage','reactor','hydrogenfurnace'].includes(t)){
@@ -153,6 +140,7 @@ export function makeIndustrialVisual(core,m,i,preview=false){
  const origin=core.coords(i),fluids=preview?defaultFluid(t,d):core.fluidPorts(i,m).map(p=>{const q=core.coords(p.cell);return {x:q.x-origin.x,z:q.z-origin.z,d:p.d,k:p.k}});
  if(t==='tank')for(const dir of links)fluids.push({x:0,z:0,d:dir,k:'steel'});
  let ports=solidPorts(t,e,d,flip);if(!preview)ports=ports.filter(p=>{const raw=core.idx(origin.x+p.x,origin.z+p.z);return p.mode==='out'?core.canConnectOutput(raw,p.d):core.canConnectInput(raw,(p.d+2)%4);});
+ const hardware=['oilrig','pump','refinery','reactor','vent','electrolyzer','hydrogenfurnace','tank','pipe','underpipe'].includes(t);
  const key=JSON.stringify([t,e,d,flip,links,m.role||'',ports,fluids]);
  if(!cache.has(key)){
   const root=new T.Group(),wide=['warehouse','oilrig'].includes(t),ship=t==='shiplarge',body=G(root,ship?1:wide?.5:0,0,(ship||wide)?.5:0);
@@ -163,32 +151,71 @@ export function makeIndustrialVisual(core,m,i,preview=false){
   else if(ship)shipping(body);
   else if(['generator','battery','pole','solar'].includes(t))energy(body,t);
   else if(['inserter','longinserter'].includes(t))arm(body,t);
-  else if(['pipe','underpipe'].includes(t))pipe(body,t,links,m.role||'in',d);
-  else if(t==='oilrig')oilrig(body);
-  else fluid(body,t);
+  else if(t==='hydrogenfurnace')hot(body,.28,.174,.025,0,.627,.359);
+  else if(t==='reactor')hot(body,.195,.051,.022,0,.596,.385);
   for(const p of ports)port(root,p.x,p.z,p.d,p.mode,p.mode==='fuel'?'copper':e?'blue':'yellow');
   for(const p of fluids)fluidPort(root,p.x,p.z,p.d,p.k);
-  fuseStatic(root);cache.set(key,root);
+  if(hardware&&!['pipe','underpipe','tank'].includes(t)){
+   if(t==='oilrig')led(body,.658,.36,-.025);
+   else led(body,.28,.082,.473);
+  }
+  fuseStatic(root);
+  if(hardware)addHardware(body,t,links,m.role||'in',d);
+  cache.set(key,root);
  }
  const root=cache.get(key).clone(true),fx=[];root.traverse(o=>{if(o.name.startsWith('fx:'))fx.push({o,kind:o.name.split(':')[1],args:o.name.split(':').slice(2),y:o.position.y,sy:o.scale.y});});
- return {type:'industrial',root,machine:m,index:i,fx,base:t,electric:e,mechanicalPhase:0,mechanicalSpeed:0};
+ const shell=hardware?root.children[0].children.find(o=>fluidFar(o.geometry)):null;
+ let jack;
+ if(t==='oilrig'){
+  jack=Object.fromEntries(fx.map(f=>[f.kind,f.o]));
+  moveJack({jack},0);
+ }
+ for(const f of fx){
+  if(f.kind==='fill')f.o.material=mats.water;
+  if(f.kind==='flow')f.o.material=mats.water;
+ }
+ return {type:'industrial',root,machine:m,index:i,fx,base:t,jack,shell,near:shell?.geometry,
+  processState:hardware?{tick:-1,info:emptyInfo,fill:0}:null,readNetwork:['pipe','underpipe','tank'].includes(t),electric:e,mechanicalPhase:0,mechanicalSpeed:0};
 }
 export function industrialLOD(d){return d<=26?2:d<=52?1:0;}
 export function industrialState(m,e,playing,info={}){const clamp=x=>Math.max(0,Math.min(1,x));return {active:!!(playing&&['Operando','Gerando energia','Descartando oxigênio'].includes(m.status)&&(!e||m.electricOn)),flow:!!(playing&&info.flow>0&&!info.conflict),fill:clamp((info.volume||0)/Math.max(1,info.capacity||100)),charge:clamp((m.charge||0)/100),stock:clamp(Object.values(m.stock||{}).reduce((a,b)=>a+b,0)/(m.type==='warehouse'?1000:100))};}
+// Leituras da rede só mudam a cada tick. Reutilizar o estado visual por peça.
+const emptyInfo={};
+function processState(a,core,playing,tick){
+ const s=a.processState;
+ if(a.readNetwork&&s.tick!==tick){
+  s.info=core.getFluidInfo(a.index)||emptyInfo;
+  s.fill=Math.min(1,Math.max(0,(s.info.volume||0)/Math.max(1,s.info.capacity||100)));
+  s.tick=tick;
+ }
+ s.active=playing&&(a.machine.status==='Operando'||a.machine.status==='Descartando oxigênio');
+ s.flow=playing&&s.info.flow>0&&!s.info.conflict;
+ return s;
+}
 export function updateIndustrial(a,core,dt,playing,distance,blend,tick){
- const m=a.machine,lod=industrialLOD(distance),info=['pipe','underpipe','tank','vent'].includes(a.base)?core.getFluidInfo(a.index)||{}:{},s=industrialState(m,a.electric,playing,info),running=s.active&&lod>0;
+ const m=a.machine,lod=industrialLOD(distance);
+ const s=a.processState?processState(a,core,playing,tick):industrialState(m,a.electric,playing);
+ const info=s.info,running=s.active&&lod>0;
  if(playing&&lod){a.mechanicalSpeed+=(Number(running)-a.mechanicalSpeed)*Math.min(1,dt*(running?7:10));a.mechanicalPhase=(a.mechanicalPhase+dt*a.mechanicalSpeed*3.2)%(Math.PI*2);}else if(!lod)a.mechanicalSpeed=0;
+ if(a.shell?.parent){
+  if(distance>24)a.shell.geometry=fluidFar(a.near);
+  else if(distance<20)a.shell.geometry=a.near;
+ }
+ if(a.jack&&playing&&lod)moveJack(a,a.mechanicalPhase);
  const motion=playing&&lod?a.mechanicalSpeed:0,cycle=a.mechanicalPhase;
  for(const f of a.fx){const o=f.o;
   if(f.kind==='spin'){if(motion>.002)o.rotation[f.args[0]]+=dt*Number(f.args[1])*motion;}
   else if(f.kind==='press'){const stroke=Number(f.args[0])||.12;const target=f.y-stroke*(.5-.5*Math.cos(cycle))*motion;if(playing&&lod)o.position.y+=(target-o.position.y)*Math.min(1,dt*12);}
-  else if(f.kind==='rock'){if(playing&&lod)o.rotation.x=Math.sin(cycle)*.20*motion;}
-  else if(f.kind==='pumprod'){if(playing&&lod)o.position.y=f.y-.60*Math.sin(Math.sin(cycle)*.20*motion);}
+  else if(f.kind==='valve'&&playing&&lod)o.rotation.z+=((running?1.2:0)-o.rotation.z)*Math.min(1,dt*7);
   else if(f.kind==='arm'){if(playing&&lod){const p=Math.max(0,Math.min(1,blend)),swing=.5-.5*Math.cos(p*Math.PI*2);o.rotation.y=m.transferTick===tick?Math.PI*(1-swing):Math.PI;}}
   else if(f.kind==='led')o.material=s.active||a.base==='pole'&&m.status==='Conectado'||a.base==='battery'&&s.charge>0||a.base==='shiplarge'&&!m.salesPaused?mats.lit:mats.black;
   else if(f.kind==='hot')o.material=s.active?mats.hot:mats.rust;
-  else if(f.kind==='flow')o.visible=(s.flow||s.active)&&lod>0;
-  else if(f.kind==='fill'||f.kind==='charge'){const v=f.kind==='fill'?s.fill:s.charge;o.visible=v>.005;o.scale.y=f.sy*Math.max(.001,v);o.position.y=f.y-f.sy/2+o.scale.y/2;if(f.kind==='fill')o.material=mats[info.fluid]||mats.blue;}
+  else if(f.kind==='flow'){
+   o.visible=lod>0&&!!(info.fluid||info.conflict);
+   o.material=info.conflict?mats.hot:indicators[info.fluid]||mats.blue;
+   o.scale.setScalar(s.flow?1+.12*Math.sin(tick*1.7+blend*1.7):.76);
+  }
+  else if(f.kind==='fill'||f.kind==='charge'){const v=f.kind==='fill'?s.fill:s.charge;o.visible=v>.005;o.scale.y=f.sy*Math.max(.001,v);o.position.y=f.y-f.sy/2+o.scale.y/2;if(f.kind==='fill')o.material=indicators[info.fluid]||mats.blue;}
   else if(f.kind==='stock')o.material=s.stock>Number(f.args[0])/3?mats.lit:mats.black;
  }
 }
