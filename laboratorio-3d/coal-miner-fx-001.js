@@ -22,7 +22,7 @@ function makePuffs(scene){
   const luma=Math.min(255,130+101*billow+40*v);
   return [luma,luma,luma,255*alpha];
  });
- const cap=max.rigs*(2*max.smoke+max.dust);
+ const cap=max.rigs*(3*max.smoke+2*max.dust);
  const geo=new T.InstancedBufferGeometry(),quad=new T.PlaneGeometry(1,1);
  geo.index=quad.index;geo.setAttribute('position',quad.attributes.position);geo.setAttribute('uv',quad.attributes.uv);
  const attr=(name,n)=>{
@@ -115,15 +115,47 @@ function cuttings(a,puffs,chips,dummy,profile,fade){
  }
 }
 
+// Fine chips and pale mineral dust escape through the open crushing chamber.
+function crushing(a,puffs,chips,dummy,profile,fade){
+ const root=a.root.position,age=a.fxAge,seed=a.seed;
+ const angle=a.root.rotation.y,c=Math.cos(angle),s=Math.sin(angle);
+ const cx=a.sign*.037;
+ for(let j=0;j<profile.dust;j++){
+  const elapsed=age-j*.8/profile.dust;if(elapsed<0)continue;
+  const t=(elapsed%.8)/.8,k=seed+j*71+Math.floor(elapsed/.8)*11;
+  const x=cx+(hash(k)-.5)*(.26+.65*t),z=(hash(k+2)-.5)*(.29+.42*t);
+  const color=a.dustColor;
+  puffs.push(root.x+c*x+s*z,1.06+.62*t,root.z-s*x+c*z,.19+.54*t,
+   hash(k+3)*TAU+2*t,color.r*.6+.35,color.g*.6+.35,color.b*.6+.35,
+   fade*.78*smooth(t,0,.095)*(1-t));
+ }
+ // The mineral fragments are ballistic; the rate is bounded per visible rig.
+ for(let j=0;j<profile.chips;j++){
+  const elapsed=age-j*.54/profile.chips;
+  if(elapsed<0)continue;
+  const life=.37+.16*hash(seed+j*13),period=.59;
+  const k=seed+j*43+Math.floor(elapsed/period)*93,u=(elapsed%period)/life;
+  if(u>=1)continue;
+  const q=hash(k)*TAU,r=.06+(.24+.17*hash(k+1))*u;
+  const x=cx+r*Math.sin(q),z=r*Math.cos(q),y=1.067+4*(.18+.25*hash(k+2))*u*(1-u)-.18*u;
+  dummy.position.set(root.x+x*c+z*s,y,root.z-x*s+z*c);
+  dummy.rotation.set(k+u*6,q-u*9,u*11);
+  const size=fade*(.019+.025*hash(k+3))*(1-smooth(u,.7,1));
+  dummy.scale.set(size*1.27,size*.83,size);dummy.updateMatrix();
+  chips.setMatrixAt(chips.count,dummy.matrix);
+  chips.setColorAt(chips.count,a.oreColor);chips.count++;
+ }
+}
+
 export function createCoalMinerFX(scene){
  const puffs=makePuffs(scene),dummy=new T.Object3D(),bounds=new T.Sphere(new T.Vector3(),3.1);
  const chips=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
-  new T.MeshLambertMaterial({flatShading:true}),max.rigs*max.chips);
+  new T.MeshLambertMaterial({flatShading:true}),2*max.rigs*max.chips);
  chips.instanceMatrix.setUsage(T.DynamicDrawUsage);
  chips.setColorAt(0,stone);chips.instanceColor.setUsage(T.DynamicDrawUsage);
  chips.name='fx:miner-cuttings';chips.count=0;chips.visible=false;chips.frustumCulled=false;scene.add(chips);
  // Separate limits prevent a row of generators from suppressing miners.
- const nearest=[],generators=[];
+ const nearest=[],generators=[],crushers=[];
  function offer(list,a,d2,frustum){
   if(!enabled||d2>=profile.range**2)return;
   bounds.center.copy(a.root.position);bounds.center.y+=a.exhaust?1.8:2.45;
@@ -139,9 +171,10 @@ export function createCoalMinerFX(scene){
  let profile,enabled;
  return {
   begin(mode,particles){
-   profile=profiles[mode];enabled=particles;nearest.length=generators.length=0;chips.count=0;
+   profile=profiles[mode];enabled=particles;nearest.length=generators.length=crushers.length=0;chips.count=0;
   },
   generator(a,d2,frustum){offer(generators,a,d2,frustum);},
+  crusher(a,d2,frustum){offer(crushers,a,d2,frustum);},
   update(a,dt,playing,camera,frustum){
    const d2=camera.position.distanceToSquared(a.root.position),near=d2<36*36;
    const working=a.machine.status==='Operando';
@@ -177,11 +210,15 @@ export function createCoalMinerFX(scene){
    }
   },
   flush(){
-   for(const list of [nearest,generators])for(const a of list){
+   for(const list of [nearest,generators,crushers])for(const a of list){
     const d=Math.sqrt(a.fxDistance),fade=1-smooth(d,profile.range*.72,profile.range);
     const fineRange=profile.range*.64;
     plume(a,puffs,profile.smoke,fade,smooth(d,fineRange*.8,fineRange*1.1));
-    if(!a.exhaust&&d<fineRange)cuttings(a,puffs,chips,dummy,profile,1-smooth(d,fineRange*.65,fineRange));
+    if(d<fineRange){
+     const detailFade=1-smooth(d,fineRange*.65,fineRange);
+     if(a.crush)crushing(a,puffs,chips,dummy,profile,detailFade);
+     else if(!a.exhaust)cuttings(a,puffs,chips,dummy,profile,detailFade);
+    }
    }
    puffs.flush();
    chips.visible=chips.count>0;
