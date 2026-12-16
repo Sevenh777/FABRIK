@@ -333,23 +333,25 @@ export function makeWorkshop(machine,mode='world'){
  const root=(prefab??=buildPrefab()).clone();
  root.rotation.y=(1-machine.dir)*pi/2;
  const parts=Object.fromEntries(root.children.map(o=>[o.name,o]));
- const a={type:'workshop',machine,root,...parts};
+ // Keep mesh names local. The frame loop reserves a.trim for electric upgrades.
+ const a={type:'workshop',machine,root,parts};
  updateWorkshop(a,mode==='world'?0:18,0);
  if(mode==='preview'){
-  for(const o of root.children)o.visible=o===a.far;
-  a.far.material=ghost;
+  for(const o of root.children)o.visible=o===parts.far;
+  parts.far.material=ghost;
  }
  return a;
 }
 export function updateWorkshop(a,distance,darkness){
+ const {parts}=a;
  const near=distance<32,close=distance<14,lit=near&&a.machine.electricOn;
- a.far.visible=!near;
- a.shell.visible=a.plate.visible=near;
- a.trim.visible=near&&distance<24;
- a.interior.visible=a.tubes.visible=near&&distance<21;
- a.tools.visible=close;
- a.interior.material=a.tools.material=lit?indoor:finish;
- a.tubes.material=lit?glow:finish;
- a.spill.visible=lit&&distance<21&&darkness>.04;
+ parts.far.visible=!near;
+ parts.shell.visible=parts.plate.visible=near;
+ parts.trim.visible=near&&distance<24;
+ parts.interior.visible=parts.tubes.visible=near&&distance<21;
+ parts.tools.visible=close;
+ parts.interior.material=parts.tools.material=lit?indoor:finish;
+ parts.tubes.material=lit?glow:finish;
+ parts.spill.visible=lit&&distance<21&&darkness>.04;
  if(lit){night.value=darkness;spillMaterial.opacity=darkness*.24;}
 }
