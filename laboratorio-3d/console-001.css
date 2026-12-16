@@ -1,0 +1,116 @@
+/* Main map only. The simulation and the hit targets belong to the LAB. */
+#top,#bar,#commerceRail,#structureActions{
+ --steel:linear-gradient(176deg,#64666a 0,#3f4145 6%,#2a2b2f 47%,#242529 84%,#424448 100%);
+ --face:linear-gradient(168deg,#4b4c50 0%,#35363a 44%,#27282b 100%);
+ --edge:inset 0 1px #ffffff65,inset 0 3px #ffffff0c,inset 0 -3px #101114a6,inset 0 0 0 1px #77787a66,0 2px 1px #060709,0 3px 0 #73747777;
+ --mount:inset 0 1px #a8a9a8,inset 0 0 0 2px #636469,inset 0 -4px #141518,0 2px 1px #111215,0 5px 10px #0006;
+ --screw:radial-gradient(circle at 45% 35%,#dbd9d2 0 10%,#78797a 24%,#3b3c40 39%,#131416 49%,transparent 61%);
+ --rivets:var(--screw) 4px 4px/5px 5px no-repeat,var(--screw) right 4px top 4px/5px 5px no-repeat,var(--screw) left 4px bottom 5px/5px 5px no-repeat,var(--screw) right 4px bottom 5px/5px 5px no-repeat;
+ --gold:linear-gradient(167deg,#ffdf62,#ffbf16 50%,#ee9507);
+ --paper:#fbf6e8;
+}
+#top{top:env(safe-area-inset-top,0px);left:max(0px,env(safe-area-inset-left));right:max(0px,env(safe-area-inset-right));margin:auto;max-width:680px}
+#top #header{
+ grid-template-columns:minmax(0,1fr) minmax(82px,max-content) 44px 44px;
+ gap:5px;padding:5px 7px 7px 10px;background:var(--steel);
+ border:1px solid #101115;border-top:0;border-radius:0 0 10px 10px;
+ box-shadow:var(--mount);position:relative;pointer-events:auto;
+}
+#header::before{content:"";position:absolute;left:2px;top:17px;width:2px;height:19px;background:#59e3ec;box-shadow:0 0 6px #26e0ff;border-radius:2px}
+#top #header .brand{display:grid;gap:1px;padding:0;align-content:center;container-type:inline-size}
+#top #header h3{display:flex;align-items:center;gap:5px;color:var(--paper);font:950 clamp(15px,4.8vw,23px)/1 system-ui,sans-serif;letter-spacing:.034em;text-shadow:0 2px 1px #0009}
+#header h3 svg{width:1.45em;height:1.45em;flex:none;color:#ffb416;filter:drop-shadow(0 2px 1px #111)}
+#header h3 small{color:#ffbe31;font-size:.62em;letter-spacing:0;align-self:center}
+#header .buildReadout{display:flex;align-items:center;gap:6px;padding-left:3px;line-height:1}
+#header #version,#header #fpsHud{font:650 9px/1.15 system-ui,sans-serif;letter-spacing:.035em;margin:0}
+#header #version{color:#c3c4c6}
+#top #header #wallet{border-radius:6px;border:1px solid #737477;box-shadow:inset 0 0 0 1px #0a0b0d,inset 1px 3px 6px #000,0 1px #bbb4;background:linear-gradient(165deg,#121416,#262323);padding:4px 10px;min-width:0;max-width:40vw;overflow:hidden}
+#header #wallet small{color:#e3ded2;letter-spacing:.13em;font-size:9px;font-weight:800}
+#cashValue{color:#ffb926;text-shadow:0 0 6px #ff9d004f;font:800 clamp(13px,4vw,19px)/1.23 ui-monospace,monospace;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+#instrumentStrip{display:flex;gap:5px;align-items:center;margin:6px 7px 0;pointer-events:none;font-variant-numeric:tabular-nums}
+#instrumentStrip :is(.clockCase,.loadCase){
+ display:inline-flex;align-items:center;gap:6px;padding:4px 8px;color:var(--paper);
+ background:linear-gradient(#313236,#191a1d);border-radius:6px;border:1px solid #101115;box-shadow:inset 0 1px #898989,inset 0 0 0 1px #45464a,0 2px 3px #0005;
+ font-size:11px;font-weight:750;white-space:nowrap
+}
+#instrumentStrip #worldClock{margin:0;color:inherit;font:inherit}
+#instrumentStrip svg{width:17px;height:17px;flex:none;color:#ffc337}
+#instrumentStrip .loadCase{--signal:#50e2ea}
+#instrumentStrip .loadCase[data-short=true]{--signal:#ffac39}
+#instrumentStrip .loadCase svg{width:13px;color:var(--signal)}
+#energyScale{display:block;width:clamp(32px,13vw,73px);height:8px;background:#111215;border-radius:2px;box-shadow:0 1px #777,inset 0 2px 3px #000;overflow:hidden}
+#energyScale i{display:block;height:100%;width:var(--fill,0%);background:linear-gradient(#ffffff70,transparent 65%),var(--signal)}
+#top.minimized #info>.controls{top:59px;right:6px}
+#top #header button,#commerceRail button,#structureActions button,
+#bar button[data-tool],#bar button[data-tool=build]:not(.active){
+ position:relative;border:1px solid #111215;border-radius:7px;
+ background:var(--rivets),var(--face)!important;box-shadow:var(--edge);
+ color:var(--paper);text-shadow:0 1px 2px #090909;
+ transition:transform 65ms ease-out
+}
+#top #header button{pointer-events:auto;display:grid;place-items:center;padding:0;font-size:24px;line-height:1}
+#top #header button svg{height:24px;width:24px}
+#commerceRail,#structureActions{filter:drop-shadow(0 3px 3px #0006)}
+#commerceRail #cartBadge{background:#ffbf24;border-color:#141416;color:#211904}
+body #structureActions button.danger{background:var(--rivets),linear-gradient(#743c39,#421e20)!important;color:#ffd4c8;box-shadow:var(--edge),inset 0 0 0 2px #b65643}
+body #bar{
+ background:var(--steel);border:1px solid #121214;border-image:none;
+ border-radius:11px;padding:7px 10px 9px;gap:4px;box-shadow:var(--mount);
+ width:min(480px,calc(100% - 14px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+ bottom:calc(8px + var(--safe-bottom));isolation:isolate
+}
+#bar::before,#bar::after{content:"";position:absolute;top:25%;bottom:25%;width:5px;background:repeating-linear-gradient(48deg,#17181a 0 5px,#ffb924 5px 10px);border-radius:1px;box-shadow:0 0 0 1px #17181a;pointer-events:none}
+#bar::before{left:2px}#bar::after{right:2px;transform:scaleX(-1)}
+#bar button[data-tool]{padding:4px 1px 6px;gap:3px;min-height:61px;font-family:"Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-size:clamp(10px,2.84vw,13px);letter-spacing:-.018em;font-weight:750;line-height:1.14}
+#bar button[data-tool] .toolIcon{height:28px}
+#bar button[data-tool] svg{width:28px;height:28px;stroke-width:2}
+#bar button[data-tool].active,#bar button[data-tool=build].active,
+body #commerceRail button:active,body #structureActions button:not(.danger):active,#top #header button:active{
+ background:var(--gold)!important;border-color:#452b0c;color:#29200e;text-shadow:0 1px #ffe690;
+ box-shadow:inset 0 1px #ffefa9,inset 0 0 0 2px #f4ab11,inset 0 -4px #ca7104,inset 0 0 10px #fff484,0 2px 1px #130e08,0 0 8px #ffaf003d
+}
+#bar button.active svg{filter:none}
+:is(#header,#bar,#commerceRail,#structureActions) button:active{transform:translateY(1px)}
+#top #training,#status.toast,body :is(#selectionDock,#directionDock,#placementDock){
+ background:linear-gradient(165deg,#333539fa,#1c1d20fa);border:1px solid #747476!important;
+ border-radius:8px;color:#fcf5e6;box-shadow:0 3px 7px #0006,inset 0 1px #ffffff20
+}
+@media(max-width:370px){
+ #top #header{grid-template-columns:minmax(0,1fr) minmax(68px,max-content) 39px 39px;gap:4px;padding-inline:8px 5px}
+ #top #header #wallet{padding-inline:6px;max-width:35vw}
+ #header h3 small{display:none}
+ #header .buildReadout{gap:4px}
+ #header #fpsHud,#header #version{font-size:8px}
+ #instrumentStrip :is(.clockCase,.loadCase){font-size:10px;gap:4px;padding-inline:6px}
+}
+@media(max-width:335px){
+ #top #header h3{font-size:13px;gap:3px}
+ #bar button[data-tool]{font-size:9.5px}
+ #cashValue{font-size:12px}
+ #energyScale{width:26px}
+}
+@media(max-height:450px){
+ #top #header{padding-block:2px 4px}
+ #top #header button{min-height:39px}
+ #instrumentStrip{margin-top:4px}
+ #instrumentStrip :is(.clockCase,.loadCase){padding-block:2px}
+ body #bar{padding-block:4px 6px}
+ #bar button[data-tool]{min-height:47px;padding-block:2px 4px;gap:2px}
+ #bar button[data-tool] .toolIcon,#bar button[data-tool] svg{height:21px}
+}
+@media(prefers-reduced-motion:reduce){:is(#header,#bar,#commerceRail,#structureActions) button{transition:none}}
+/* Give long balances room on narrow devices. */
+@container (max-width:148px){
+ #top #header h3{font-size:clamp(13px,12cqi,18px);gap:3px}
+ #top #header h3 small{display:none}
+}
+@container (max-width:104px){
+ #header .buildReadout{gap:2px;padding:0}
+ #header #version,#header #fpsHud{font-size:8px}
+ #top #header h3{font-size:12px;letter-spacing:0}
+}
+/* Use a monochrome gear even on phones that draw the gear as an emoji. */
+#top:not(.minimized) #close{font-size:0;display:flex;justify-content:center;align-items:center}
+#top:not(.minimized) #close::before{
+ content:"";width:24px;height:24px;pointer-events:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23fbf6e8'%3E%3Ccircle cx='12' cy='12' r='6.25' stroke-width='4'/%3E%3Ccircle cx='12' cy='12' r='8.5' stroke-width='4.5' stroke-dasharray='3.25 3.426'/%3E%3C/g%3E%3C/svg%3E")
+}
