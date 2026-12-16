@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.0 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.1 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -394,12 +394,12 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <link rel="stylesheet" href="./assets/ui/industrial-art-relative.css?v=018">
 <link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=029">
 <link rel="stylesheet" href="./console-001.css?v=001">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
+<script type="importmap">{"imports":{"./industrial-items-021.js?v=021":"./industrial-items-022.js?v=023","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.0</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.1</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -487,7 +487,7 @@ import {PACK_TYPES,makeIndustrialVisual as makePackVisual,updateIndustrial} from
 import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
 import {addConveyor,addTerminal,curvePoint,treadTexture,distanceGeometry} from './conveyors-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
-import {createItemCatalog,itemMaterial} from './industrial-items-021.js?v=022';
+import {createItemCatalog,itemMaterial} from './industrial-items-022.js?v=023';
 import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=039';
 import {createDayNight} from './day-night-028.js?v=030';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
@@ -2435,7 +2435,13 @@ const uiGlyphs={
  energy:'<path d="m13 2-9 12h7l-1 8 10-13h-8z" fill="currentColor" fill-opacity=".4"/>',
  fluid:'<path d="M12 2c-3 5-8 9-8 14a8 8 0 0 0 16 0c0-5-5-9-8-14z" fill="currentColor" fill-opacity=".25"/><path d="M8 16a4 4 0 0 0 4 4"/>'
 };
-function uiItemIcon(k){const span=element('span','itemIcon'),g=itemCategory(k),mg=machineCategory(k);let p=core.I[k]?g==='raw'?'rock':g==='wood'?'plank':g==='electric'?'wire':g==='auto'?'vehicle':g==='metal'?'ingot':'gear':mg==='logistics'?'belt':mg==='energy'||mg==='electrical'?'energy':mg==='fluids'?'fluid':'factory';
+function uiItemIcon(k,svgOnly=false){
+ if(core.I[k]&&!svgOnly){
+  const slot=element('span','itemIcon'),img=buildThumb(k);
+  if(img.tagName!=='IMG')return img;
+  img.style.cssText='width:100%;height:100%;object-fit:contain';slot.append(img);return slot;
+ }
+ const span=element('span','itemIcon'),g=itemCategory(k),mg=machineCategory(k);let p=core.I[k]?g==='raw'?'rock':g==='wood'?'plank':g==='electric'?'wire':g==='auto'?'vehicle':g==='metal'?'ingot':'gear':mg==='logistics'?'belt':mg==='energy'||mg==='electrical'?'energy':mg==='fluids'?'fluid':'factory';
  if(['sheet','cusheet','steelsheet','plywood','woodpanel'].includes(k))p='sheet';if(['crate','reinforcedcrate','industrialcrate','pallet','storage','warehouse','smartwarehouse'].includes(k))p='crate';if(['nut','washer','bearing','tire'].includes(k))p='ring';if(['bolt','nail','rivet','shaft','piston','staple'].includes(k))p='bolt';if(['steelpipe','copperpipe','pipe','underpipe'].includes(k))p='pipe';if(['motor','dieselengine','gearbox'].includes(k))p='motor';if(k==='oil')p='fluid';if(k==='wood')p='plank';
  span.style.color=core.I[k]?.[1]||'#edbf68';span.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+uiGlyphs[p]+'</svg>';return span;}
 function openGraphicsSettings(){panelStart('graphics','Qualidade gráfica');const render=()=>{body.replaceChildren();for(const [key,p] of Object.entries({auto:{label:'Automático'},...GRAPHICS_PROFILES})){const row=element('div','ui-card ui-row');const label=element('span','',key==='auto'?'Automático · 60 FPS':p.label+' · '+Math.round(p.scale*100)+'%');const pick=button(key===graphicsPreference?'Selecionado':'Selecionar',()=>{setGraphicsMode(key);render();});pick.disabled=key===graphicsPreference;pick.classList.toggle('primary',key===graphicsPreference);row.append(label,pick);body.append(row);}body.append(element('p','ui-caption','Resolução, céu procedural, névoa, AO, sombras, vento e brilho localizado.'));const live=element('p','ui-caption');live.id='adaptiveGraphicsStatus';body.append(live,button('Benchmark de desempenho',openBenchmark));syncAdaptiveStatus();};render();if(!dlg.open)dlg.showModal();}
@@ -2858,7 +2864,7 @@ const buildMenu=mainTool('build','＋','Construir',openBuildCatalog);
 const buildThumbCache=new Map();
 let buildThumbRenderer=null;
 function buildThumb(k){
- const fallback=()=>uiItemIcon(k);
+ const fallback=()=>uiItemIcon(k,true);
  if(buildThumbCache.has(k)){const img=element('img','buildThumb');img.src=buildThumbCache.get(k);img.alt='';return img}
  let model;
  try{
@@ -2883,7 +2889,18 @@ function buildThumb(k){
   const key=new THREE.DirectionalLight(0xffefd3,3);key.position.set(4,8,5);stage.add(key);
   const fill=new THREE.DirectionalLight(0xc5e3ff,1.2);fill.position.set(-4,3,-5);stage.add(fill);
   const span=Math.max(size.x,size.y,size.z)*.91||1,cam=new THREE.OrthographicCamera(-span,span,span,-span,.01,100);
-  cam.position.set(5,4,6).multiplyScalar(Math.max(1,span));cam.lookAt(0,0,0);
+  cam.position.set(5,core.I[k]?6.5:4,6).multiplyScalar(Math.max(1,span));cam.lookAt(0,0,0);
+  if(core.I[k]){
+   // Fit the projected vertices with a small transparent margin.
+   cam.updateMatrixWorld();
+   const pos=g.children[0].geometry.attributes.position,v=new THREE.Vector3();
+   let extent=0;
+   for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos,i).sub(center).applyMatrix4(cam.matrixWorldInverse);
+    extent=Math.max(extent,Math.abs(v.x),Math.abs(v.y));
+   }
+   cam.zoom=span/(extent*1.11);cam.updateProjectionMatrix();
+  }
   if(!buildThumbRenderer){buildThumbRenderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});buildThumbRenderer.setPixelRatio(1);buildThumbRenderer.setSize(128,128,false);buildThumbRenderer.outputColorSpace=THREE.SRGBColorSpace;buildThumbRenderer.setClearColor(0x000000,0);}
   buildThumbRenderer.render(stage,cam);
   const url=buildThumbRenderer.domElement.toDataURL('image/png');buildThumbCache.set(k,url);
