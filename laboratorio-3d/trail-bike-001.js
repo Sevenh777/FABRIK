@@ -212,21 +212,51 @@ function steering(b,detail){
 
  oval(dial(0,.011,.022),[.004,.003,.004],0x36dfac);
 }
-// Grip-local gloves follow the steering stem. Bake both arms into one draw.
+// Each sleeve starts at a glove and points at a body-relative elbow.
+// Bake folds, stitching, cuff and elbow reinforcement into a shared mesh.
+function sleeve(){
+ const {loft,oval,box,tubing,mesh}=batch(),cloth=0x405055;
+ const sections=[
+  [0,0,0,0],[.012,0,.027,.024],[.035,0,.031,.026],
+  [.044,0,.036,.032],[.055,0,.033,.03],[.064,.002,.038,.033],
+  [.088,0,.036,.033],[.103,-.001,.041,.036],[.115,.002,.037,.034],
+  [.148,.004,.044,.039],[.19,.006,.048,.043],[.211,.004,.049,.044],
+  [.224,.002,.045,.04],[.235,.005,.051,.044],[.259,.003,.049,.044],
+  [.271,0,.044,.042],[.285,0,.049,.045],[.309,0,.046,.043],
+  [.332,0,.032,.029],[.342,0,0,0]];
+ loft(sections,cloth,.92,12);
+ loft([[.004,0,.026,.023],[.01,0,.032,.028],[.036,0,.034,.03],[.042,0,.032,.029]],black);
+ loft([[.068,.002,.038,.034],[.081,0,.038,.034]],gold);
+ box([0,.029,.024],[.033,.006,.017],graphite);
+ box([0,.033,.024],[.017,.002,.004],steel);
+ oval([0,-.025,.286],[.046,.028,.058],graphite);
+ tubing([[0,.034,.088],[0,.042,.15],[0,.049,.2],[0,.046,.224],[0,.05,.24],[0,.044,.292]],.0016,gunmetal);
+ return mesh('sleeve');
+}
+const forwardAxis=new T.Vector3(0,0,1),armVector=new T.Vector3();
+function poseSleeves(p,visible){
+ for(const side of [-1,1]){
+  const arm=side<0?p.leftSleeve:p.rightSleeve;
+  arm.visible=visible;
+  if(!visible)continue;
+  // Transform the wrist through the same pivot as the bars, leaving the
+  // elbow low and outside the view even at full steering lock.
+  arm.position.set(side*.194,.66,-.156).sub(p.fork.position).applyQuaternion(p.fork.quaternion).add(p.fork.position);
+  armVector.set(side*.236,.397,.172+(arm.position.z+.156)*.48).sub(arm.position);
+  arm.scale.z=armVector.length()/.30;
+  arm.quaternion.setFromUnitVectors(forwardAxis,armVector.normalize());
+ }
+}
 function cockpit(){
  const {oval,rod,tubing,mesh}=batch();
  for(const side of [-1,1]){
   const at=(x,y,z)=>[side*(.191+x),.653+y,-.185+.38*x+z];
-  const wrist=at(.006,-.008,.052),elbow=at(.082,-.139,.322);
-  rod(wrist,elbow,.038,0x354449,12);
-  rod(at(.012,-.019,.073),at(.016,-.026,.088),.039,gold,12);
-  rod(at(.002,-.002,.032),at(.01,-.015,.066),.036,black,12);
   oval(at(0,.013,.014),[.039,.022,.041],black);
   oval(at(0,.032,.008),[.031,.008,.021],graphite);
   for(let j=0;j<4;j++){
    const x=(j-1.5)*.017;
    tubing([at(x,.025,.009),at(x,.023,-.014),at(x,.002,-.024),at(x,-.015,-.014)],.008,black,8,6);
-   oval(at(x,.032,-.008),[.007,.005,.009],gunmetal);
+   rod(at(x,.031,-.013),at(x,.032,-.003),.006,gunmetal,6);
   }
   tubing([at(-.022,.01,.035),at(-.037,.001,.017),at(-.032,-.019,.002),at(-.018,-.021,-.006)],.011,black,10);
  }
@@ -300,6 +330,9 @@ function prototype(lod){
  const needle=hand.mesh('needle');
  needle.position.set(0,.64+.011*.837,-.272+.011*.547).sub(fork.position);
  fork.add(needle);
+ const left=sleeve(),right=left.clone();
+ left.name='leftSleeve';right.name='rightSleeve';left.visible=right.visible=false;left.position.y=right.position.y=.6;
+ root.add(left,right);
  root.add(fork,rear,stand.mesh('stand'),rider(),tail.mesh('stop',brake));
  return root;
 }
@@ -316,6 +349,7 @@ export function poseTrailBike(model,v,mounted,first,night,front,rear,hideOperato
  p.gloves.visible=mounted&&first;
  p.stop.visible=mounted&&v.braking;p.light.visible=mounted&&night>.18&&v.fuel>0;
  p.fork.rotation.y=-v.steer*.45;
+ poseSleeves(p,p.gloves.visible);
  p.needle.rotation.set(.579,2.25-4.5*Math.min(1,Math.abs(v.speed)/12),0);
  p.front.rotation.x=p.rear.rotation.x=-v.roll;
  p.front.position.y=-.36+front;p.mudguard.position.y=-.55+front;

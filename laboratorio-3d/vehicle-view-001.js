@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {makeTrailBike,poseTrailBike} from './trail-bike-001.js?v=002';
+import {makeTrailBike,poseTrailBike} from './trail-bike-001.js?v=003';
 const visuals={trail:{make:makeTrailBike,pose:poseTrailBike}};
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

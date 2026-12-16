@@ -1,5 +1,5 @@
-import {createVehicleView} from './vehicle-view-001.js?v=002';
-import {createDriveInput,engineSound} from './vehicle-controls-001.js?v=001';
+import {createVehicleView} from './vehicle-view-001.js?v=003';
+import {createDriveInput,engineSound} from './vehicle-controls-001.js?v=002';
 
 export function createVehicleInteraction({scene,camera,orbit,getCore,visit,get,blocked,canInteract,save,notice,resetTools}){
  const view=createVehicleView(scene,camera),sound=engineSound(get('bikeSound'));
@@ -33,8 +33,9 @@ export function createVehicleInteraction({scene,camera,orbit,getCore,visit,get,b
   const v=fleet.rider;
   if(!v)return;
   const speed=Math.round(Math.abs(v.speed)*6.48);
-  const text=(v.speed<0?'R ':'')+speed+' km/h · '+v.fuel.toFixed(2)+' L';
-  if(gauge.textContent!==text)gauge.textContent=text;
+  const text=(v.speed<0?'R ':'')+speed+' km/h',litres=v.fuel.toFixed(2).replace('.',',')+' L';
+  if(get('bikeSpeed').textContent!==text)get('bikeSpeed').textContent=text;
+  if(get('bikeLitres').textContent!==litres)get('bikeLitres').textContent=litres;
   gauge.classList.toggle('low',v.fuel<.4);
  }
  function mount(v=find()){
@@ -58,7 +59,7 @@ export function createVehicleInteraction({scene,camera,orbit,getCore,visit,get,b
   else{visit.stop();notice('Moto estacionada. Sem espaço para descer, você voltou ao mapa.');}
  }
  function toggle(){
-  first=!first;get('bikeCamera').textContent=first?'Ver em 3ª':'Ver em 1ª';
+  first=!first;get('bikeCamera').lastChild.textContent=first?'Ver em 3ª':'Ver em 1ª';
  }
  function refuel(){
   const v=fleet.rider||find();if(!v)return;

@@ -83,7 +83,7 @@ export function engineSound(button){
    }
    enabled=!enabled;
    if(enabled)context.resume().catch(()=>{enabled=false;button.hidden=true;});else silence();
-   button.textContent=enabled?'Som ligado':'Som';
+   button.lastChild.textContent=enabled?'Ligado':'Som';
    button.setAttribute('aria-pressed',String(enabled));
   }catch{button.hidden=true;enabled=false;silence();}
  };

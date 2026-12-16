@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.16 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.17 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -410,7 +410,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 </style>
 <link rel="stylesheet" href="./assets/ui/industrial-art-relative.css?v=018">
 <link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=029">
-<link rel="stylesheet" href="./console-001.css?v=001">
+<link rel="stylesheet" href="./console-001.css?v=002">
 <script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=043","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=025","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
@@ -490,7 +490,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 #economy #collectFeedback{bottom:12dvh;top:auto}
 @media(max-height:480px){#collectFeedback,body.visitMode #collectFeedback{top:32dvh;bottom:auto;max-height:18dvh}}
 </style>
-<link rel="stylesheet" href="./vehicle-001.css?v=001">
+<link rel="stylesheet" href="./vehicle-001.css?v=002">
 </head>
 <body>
 <div id="collectFeedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
@@ -498,7 +498,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.16</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.17</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -545,14 +545,14 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
  </div>
  <div id="bikeRide" hidden>
   <div class="bikeStrip">
-   <strong id="bikeGauge" aria-label="Velocidade e gasolina"></strong>
+   <strong id="bikeGauge" aria-label="Velocidade e gasolina"><span id="bikeSpeed"></span><span id="bikeFuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h12M5 21V4h9v17M6 10h7M14 12h2q2 0 2 2v3a2 2 0 0 0 4 0V8l-4-4M19 5v4h3"/></svg><b id="bikeLitres"></b></span></strong>
    <button id="bikeTopUp" title="Abastecer 1 L parado (G)">+ 1 L</button>
-   <button id="bikeCamera" title="Trocar câmera (C)">Ver em 1ª</button>
-   <button id="bikeSound" aria-pressed="false">Som</button>
-   <button id="bikeLeave" title="Desmontar (F)">Descer</button>
+   <button id="bikeCamera" title="Trocar câmera (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Ver em 1ª</span></button>
+   <button id="bikeSound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z M16 9q3 3 0 6 M19 5q6 7 0 14"/></svg><span>Som</span></button>
+   <button id="bikeLeave" title="Desmontar (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H3v18h7M9 12h12M16 7l5 5-5 5"/></svg><span>Descer</span></button>
   </div>
-  <div id="bikeSteer" aria-label="Arraste para virar"><span>◀</span><div id="bikeKnob"></div><span>▶</span></div>
-  <div class="bikePedals"><button id="bikeBrake">Freio<small>Segure p/ ré</small></button><button id="bikeGas">Acelerar</button></div>
+  <div id="bikeSteer" aria-label="Arraste para virar"><span>◀</span><div id="bikeKnob">Ⅲ</div><span>▶</span></div>
+  <div class="bikePedals"><button id="bikeBrake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5Q-1 12 5 19M19 5q6 7 0 14M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M12 8v5m0 3v.1"/></svg><span>Freio</span><small>Segure p/ ré</small></button><button id="bikeGas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0M12 15l6-7M5 14h1M8 8l1 1M12 6v1M18 14h1"/></svg><span>Acelerar</span></button></div>
   <div id="bikeKeys">WASD ou setas · Espaço freia · C câmera · G gasolina · F descer</div>
  </div>
  <div id="visitMessage" role="status" hidden></div><div id="visitHint">Arraste para olhar · Toque na máquina</div>
@@ -611,7 +611,7 @@ import {createDayNight} from './day-night-028.js?v=030';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
 import {createProceduralSky} from './sky-002.js?v=003';
 import {createHarvest} from './harvest-003.js?v=003';
-import {createVehicleInteraction} from './vehicle-interaction-001.js?v=002';
+import {createVehicleInteraction} from './vehicle-interaction-001.js?v=003';
 import {createVisitCamera} from './visit-camera-024.js?v=028';
 import {createGamepad} from './gamepad-001.js?v=001';
 

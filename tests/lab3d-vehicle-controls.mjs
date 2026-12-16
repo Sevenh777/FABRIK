@@ -80,11 +80,22 @@ function checkHands(){
  }
 }
 checkHands();
+function checkSleeves(){
+ for(const side of [-1,1]){
+  const arm=model.getObjectByName(side<0?'leftSleeve':'rightSleeve');
+  assert(arm.visible&&arm.parent===model);
+  const wrist=gloves.localToWorld(new T.Vector3(side*.194,.66,-.156));
+  assert(wrist.distanceTo(arm.getWorldPosition(new T.Vector3()))<1e-5);
+  const elbow=new T.Vector3(0,0,.30).applyMatrix4(arm.matrix);
+  assert(Math.abs(elbow.x-side*.236)<1e-5&&Math.abs(elbow.y-.397)<1e-5);
+ }
+}
+checkSleeves();
 const inView=(x,y,z)=>{const p=new T.Vector3(x,y,z).project(camera);return Math.abs(p.x)<1&&Math.abs(p.y)<1&&Math.abs(p.z)<1;};
 assert(inView(v.x,.59,v.z-.15)&&inView(v.x,.65,v.z-.24));
 touch('bikeGas','pointerdown',1);touch('bikeSteer','pointerdown',2,145);
 frame(11);assert(v.speed>1&&v.steer>.5&&v.yaw<0);
-checkHands();assert(model.getObjectByName('fork').rotation.y<0);
+checkHands();checkSleeves();assert(model.getObjectByName('fork').rotation.y<0);
 assert(model.getObjectByName('front').rotation.x!==0);
 assert(model.getObjectByName('mudguard').position.y!==-.55);
 touch('bikeSteer','pointercancel',2);const prev=v.speed;frame(10);
@@ -97,7 +108,7 @@ get('bikeLeave').onclick();frame();
 assert(!ride.active&&visit.active&&!get('bikeNear').hidden&&saves>0);
 const parked=f.snapshot();
 key('KeyF');frame();assert(ride.active);
-key('KeyC');frame();assert(!gloves.visible&&camera.zoom===1);assert(model.getObjectByName('operator').visible);
+key('KeyC');frame();assert(!gloves.visible&&!model.getObjectByName("leftSleeve").visible&&camera.zoom===1);assert(model.getObjectByName('operator').visible);
 key('KeyW');frame(8);assert(v.speed>0);
 window.dispatchEvent(new Event('blur'));frame();assert(!v.throttle);
 key('Space');frame(9);key('Space',false);key('Escape');frame();
