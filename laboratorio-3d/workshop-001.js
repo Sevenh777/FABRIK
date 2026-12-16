@@ -102,6 +102,17 @@ function buildPrefab(){
   b(0,3.44,2.15,7.75,.14,.28,steel);
   b(0,3.4,-3.80,7.75,.16,.18,steel);
  }
+ // Two recessed belt receivers at the rear, centred on columns 1 and 6.
+ for(const x of [-2.5,2.5]){
+  B(x,.48,-3.952,1.02,.87,.078,iron);
+  B(x,.42,-3.993,.84,.53,.009,black);
+  B(x,.84,-3.995,.94,.105,.009,yellow);
+  for(const side of [-1,1]){
+   D(x+side*.453,.428,-3.994,.074,.635,.009,zinc);
+   D(x+side*.119,.509,-3.999,.32,.062,.002,0x68dcff,side*.48);
+  }
+  D(x,.195,-3.999,.815,.064,.002,steel);
+ }
  // Service elevation with rain leaders, access panel and extractor grilles.
  B(0,.23,-3.827,7.68,.34,.22,zinc);
  B(0,1.35,-3.897,7.63,.13,.077,yellow);

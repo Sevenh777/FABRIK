@@ -1,8 +1,8 @@
 // node tests/lab3d-workshop.mjs
 import assert from 'node:assert/strict';
-import {createFabrik3DCore as create} from '../laboratorio-3d/fabrik-regiao-041.js';
-import {createFabrik3DCore as previous} from '../laboratorio-3d/fabrik-regiao-040.js';
-import {workshopBlocked,workshopCatalog,workshopPoint} from '../laboratorio-3d/workshop-data-001.js';
+import {createFabrik3DCore as create} from '../laboratorio-3d/fabrik-regiao-042.js';
+import {createFabrik3DCore as previous} from '../laboratorio-3d/fabrik-regiao-041.js';
+import {workshopBlocked,workshopCatalog,workshopPoint} from '../laboratorio-3d/workshop-data-002.js';
 
 const opts={size:192,empty:true};
 let seed=427;
@@ -13,7 +13,7 @@ try{state=previous(opts).exportState();}finally{Math.random=random;}
 const c=create({...opts,state});
 assert.equal(c.kit.workshop,0);
 assert(Number.isFinite(c.buyPrice('workshop'))&&c.buyPrice('workshop')>0);
-assert.deepEqual(workshopCatalog,[{id:'motorcycles',name:'Motocicletas',models:[]}]);
+assert.equal(workshopCatalog[0].models[0].enabled,false);
 const sandbox=create({...opts,state,sandbox:true});
 function lot(core){
  for(let z=66;z<117;z++)for(let x=66;x<109;x++)
@@ -41,7 +41,7 @@ for(const i of c.groupCells([root])){
  const q=c.coords(i);
  assert.equal(c.inspectAt(q.x,q.z).index,root);
  assert(!sandbox.plan('belt',q.x,q.z).ok);
- for(let d=0;d<4;d++)assert(!c.canConnectInput(i,d)&&!c.canConnectOutput(i,d));
+ for(let d=0;d<4;d++)assert(!c.canConnectOutput(i,d));
 }
 for(let dir=0;dir<4;dir++){
  assert.equal(at().dir,dir);
