@@ -37,7 +37,7 @@ export function createProceduralSky(scene){
    float cloud=smoothstep(.53,.76,n)*smoothstep(.015,.22,height);
    vec3 cloudCol=mix(vec3(.88,.91,.94),vec3(.095,.125,.19),night);
    cloudCol=mix(cloudCol,vec3(.92,.49,.29),twilight*.48);
-   col=mix(col,cloudCol,cloud*.55);
+   col=mix(col,cloudCol,cloud*.39);
   }
   if(quality>1.5 && night>.25 && height>.10){
    vec2 starUV=vec2(atan(d.z,d.x)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5)*vec2(320.,160.);
@@ -48,7 +48,7 @@ export function createProceduralSky(scene){
   }
   float sunDisk=smoothstep(.99935,.99975,sd)*sunVisibility;
   float moonDisk=smoothstep(.99925,.9997,md)*moonVisibility;
-  col+=vec3(1.0,.64,.25)*pow(max(sd,0.0),75.0)*sunVisibility*.25;
+  col+=vec3(1.0,.64,.25)*pow(max(sd,0.0),75.0)*sunVisibility*.52;
   col=mix(col,vec3(1.0,.91,.62),sunDisk);
   col+=vec3(.24,.32,.48)*pow(max(md,0.0),120.0)*moonVisibility*.16;
   col=mix(col,vec3(.72,.81,.93),moonDisk*.92);
@@ -58,7 +58,7 @@ export function createProceduralSky(scene){
  `});
  const dome=new T.Mesh(new T.SphereGeometry(900,24,12),material);
  dome.name='procedural_sky';dome.frustumCulled=false;dome.renderOrder=-10000;scene.add(dome);
- const dayTop=new T.Color(0x4a83bf),nightTop=new T.Color(0x081326),warmTop=new T.Color(0x627ba0);
+ const dayTop=new T.Color(0x397ab4),nightTop=new T.Color(0x0a1733),warmTop=new T.Color(0x627ba0);
  function update(camera,hour,night,mode,time,sun){
   dome.position.copy(camera.position);
   uniforms.horizon.value.copy(scene.background);
@@ -66,7 +66,7 @@ export function createProceduralSky(scene){
   const twilight=Math.max(0,1-Math.abs(alt)*3.5);
   uniforms.zenith.value.copy(dayTop).lerp(warmTop,twilight*.6).lerp(nightTop,night);
   uniforms.solarDirection.value.copy(sun.position).sub(sun.target.position).normalize();
-  uniforms.lunarDirection.value.set(Math.cos(angle),Math.max(.025,-alt),-.55).normalize();
+  uniforms.lunarDirection.value.set(Math.cos(angle),Math.max(.025,.16-.78*alt),-.46).normalize();
   uniforms.sunVisibility.value=Math.max(0,Math.min(1,(alt+.035)/.12));
   uniforms.moonVisibility.value=Math.max(0,Math.min(1,(-alt+.035)/.16))*night;
   uniforms.night.value=night;uniforms.twilight.value=twilight*(1-night*.65);

@@ -3,15 +3,17 @@ import * as T from 'three';
 const DAY_TICKS=1800, START_HOUR=9;
 const keys=[
  // hour, sky, hemisphere sky, ground bounce, ambient intensity, sun color, sun intensity, night factor
- [0,0x20334a,0xa9c6ed,0x505666,1.08,0xb4ccff,.36,1],
- [4.5,0x20334a,0xa9c6ed,0x505666,1.08,0xb4ccff,.36,1],
- [6,0xb18c82,0xe4c9bf,0x695950,1.65,0xffbc81,1.1,.38],
- [7.5,0xaccbd6,0xd4eaff,0x71725a,2.15,0xffe5bc,2.85,0],
- [16.5,0xaccbd6,0xd4eaff,0x71725a,2.15,0xffe5bc,2.85,0],
- [18,0xb88a72,0xf2c1a3,0x6b514a,1.65,0xffa45d,1.2,.35],
- [19.5,0x41536d,0xafc4e2,0x555865,1.20,0xb4c3f8,.43,.88],
- [21,0x20334a,0xa9c6ed,0x505666,1.08,0xb4ccff,.36,1],
- [24,0x20334a,0xa9c6ed,0x505666,1.08,0xb4ccff,.36,1]
+ [0,0x314966,0x9cbce6,0x64718b,1.44,0xadcaff,.64,1],
+ [4.5,0x314966,0x9cbce6,0x64718b,1.44,0xadcaff,.64,1],
+ [6,0xe7b69a,0xb5c9ed,0x887066,1.84,0xffb568,1.98,.38],
+ [7.5,0xe3d3bc,0xc7deff,0x967e64,1.95,0xffcc89,2.87,0],
+ [10,0xc1d9e1,0xc6e1ff,0x918473,1.97,0xffe5be,3.14,0],
+ [14,0xc1d9e1,0xc6e1ff,0x918473,1.97,0xffe5be,3.14,0],
+ [16.5,0xecd0ae,0xc2dbff,0x91775e,1.95,0xffc580,2.92,0],
+ [18,0xe1a483,0xbacbf3,0x886658,1.78,0xff9b51,2.28,.35],
+ [19.5,0x516489,0xa8c3e9,0x686480,1.49,0xb4c3f8,.68,.88],
+ [21,0x314966,0x9cbce6,0x64718b,1.44,0xadcaff,.64,1],
+ [24,0x314966,0x9cbce6,0x64718b,1.44,0xadcaff,.64,1]
 ];
 const mod=(x,n)=>((x%n)+n)%n;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -27,7 +29,7 @@ export function createDayNight(scene,hemi,sun,clock){
  const ca=new T.Color(),cb=new T.Color();
  const modes=[{label:'Automático',hour:null},{label:'Amanhecer',hour:6},{label:'Dia',hour:12},{label:'Entardecer',hour:18},{label:'Noite',hour:0}];
  let mode=0,lastCore=null,lastText='',lastApplied=null;
- const center=new T.Vector3();
+ const center=new T.Vector3(),direction=new T.Vector3();
  const blendColor=(out,a,b,t)=>out.copy(ca.setHex(a)).lerp(cb.setHex(b),t);
  function update(core,fraction){
   if(core!==lastCore){lastCore=core;mode=0;lastApplied=null;center.set((core.W-1)/2,0,(core.H-1)/2);sun.target.position.copy(center);sun.target.updateMatrixWorld();}
@@ -40,7 +42,10 @@ export function createDayNight(scene,hemi,sun,clock){
    blendColor(hemi.color,s.a[2],s.b[2],s.t);blendColor(hemi.groundColor,s.a[3],s.b[3],s.t);hemi.intensity=s.ambient;
    blendColor(sun.color,s.a[5],s.b[5],s.t);sun.intensity=s.sun;
    const a=(h-6)*Math.PI/12,day=Math.max(0,Math.sin(a)),night=Math.max(0,-Math.sin(a));
-   sun.position.set(center.x-40*Math.cos(a),12+28*Math.max(day,night*.45),center.z+22);
+   // Blend to the moon only after sunset. Keep both lights above the terrain.
+   const lunar=T.MathUtils.smoothstep(s.night,.4,.92);
+   direction.set(-Math.cos(a)*(1-2*lunar),.16+.98*day+.78*night,.46-.92*lunar).normalize();
+   sun.position.copy(center).addScaledVector(direction,180);
    lastApplied=h;
   }
   const label=formatHour(h)+' · '+period(h);if(label!==lastText){clock.textContent=label;lastText=label;}
