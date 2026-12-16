@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.6 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.7 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -404,7 +404,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <link rel="stylesheet" href="./assets/ui/industrial-art-relative.css?v=018">
 <link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=029">
 <link rel="stylesheet" href="./console-001.css?v=001">
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-039.js?v=039","./industrial-items-021.js?v=021":"./industrial-items-022.js?v=023","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-040.js?v=040","./industrial-items-021.js?v=021":"./industrial-items-022.js?v=023","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -461,12 +461,23 @@ body.visitMode:has(:is(#structureActions,#placementDock,#selectionDock):not([hid
  #visitMessage{bottom:10px;max-width:42%}
  #visitFocus{max-width:36vw}
 }
-</style></head>
+</style><style>
+#orderBadge{position:fixed;z-index:6;left:calc(9px + env(safe-area-inset-left,0px));top:40%;width:60px;padding:4px;display:grid;justify-items:center;background:linear-gradient(#35444d,#162028);border:1px solid #d6a342;border-radius:9px;color:#ffd77a;box-shadow:0 3px 9px #0007;font-size:13px}
+#orderBadge[hidden],body.visitMode #orderBadge,body:has(#top.minimized) #orderBadge{display:none}
+#orderBadge .buildThumb{width:34px;height:34px;object-fit:contain}
+#orderBadge span{position:absolute;top:-7px;right:-6px;color:#221604;background:#ffbf32;border-radius:50%;line-height:20px;width:20px;font-weight:900}
+#economyBody .yardPay{color:#ffda85;font-weight:700}
+#economyBody .yardProducts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#economyBody .yardProducts button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:1.25;white-space:normal;padding:6px 2px;min-width:0;overflow-wrap:anywhere}
+#economyBody .yardProducts .buildThumb{width:32px;height:32px}
+</style>
+</head>
 <body>
+<button id="orderBadge" hidden title="Madeireira · Ver encomenda"></button>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.6</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.7</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -540,8 +551,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
 import {createCoalMinerFX} from './coal-miner-fx-001.js?v=004';
-import {createFabrik3DCore} from './fabrik-regiao-039.js?v=039';
-import {trainingTasks,trainingTarget} from './training-001.js?v=001';
+import {createFabrik3DCore} from './fabrik-regiao-040.js?v=040';
+import {trainingTasks,trainingTarget} from './training-002.js?v=002';
 import {makeSmartWarehouse,updateSmartWarehouse} from './smart-warehouse-001.js?v=001';
 import {makeExpedition,updateExpedition} from './expedicao-001.js?v=001';
 import {makeLumberyard,updateLumberyard} from './lumberyard-002.js?v=002';
@@ -1682,6 +1693,7 @@ const previewArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vect
 scene.add(previewArrow);previewArrow.visible=false;
 function interact(p){
  if(!p)return;
+ if(!core.sandbox&&(selected==='inspect'||selected==='hand')&&core.inspectAt(p.x,p.z)?.type==='lumberyard'){showTraining(true);return;}
  const r=core.regionAt(core.idx(p.x,p.z));if(r&&!core.unlocked(core.idx(p.x,p.z))){if(selected==='inspect'||selected==='hand')openRegions(r.id);else notice('Região bloqueada',true);return;}
  const m=core.inspectAt(p.x,p.z);
  if(['select','groupMove','groupCopy'].includes(selected))return;
@@ -2599,6 +2611,8 @@ function openRegions(id=4){
  for(const k of Object.keys(core.I)){const ds=reserves.filter(d=>d.k===k);if(!ds.length)continue;const row=element('div','regionResource'),info=element('div','regionResourceInfo');info.append(element('strong','',core.I[k][0]),element('small','',ds.length+' jaz. · '+numberBR.format(ds.reduce((n,d)=>n+d.n,0))));row.append(regionThumb(k),info);detail.append(row);}
  const go=button('Localizar região',()=>{dlg.close();visitCamera?.stop();setTool('inspect',false);const t=new THREE.Vector3(r.x+(core.regionSize-1)/2,0,r.z+(core.regionSize-1)/2);orbit.target.copy(t);focusMap();});
  detail.append(go);
+ const yard=core.lumberOrder();
+ if(yard&&core.regionAt(yard.index)===r)detail.append(button('Madeireira',()=>showTraining(true)));
  if(!r.owned){const price=core.regionPrice(r.id),adjacent=core.regionAdjacent(r.id),unlock=button(core.sandbox?'Liberar região':'Desbloquear · '+money(price),()=>{const result=core.unlockRegion(r.id);if(!result.ok){notice(result.reason,true);return;}syncRegionOverlay();renderHUD();saveGame();openRegions(r.id);notice('Região '+r.name+' liberada.');});unlock.disabled=!core.sandbox&&(!adjacent||core.getCash()<price);detail.append(unlock);if(unlock.disabled)detail.append(element('small','ui-caption',!adjacent?'Desbloqueie uma região vizinha primeiro.':'Saldo insuficiente.'));}
  body.append(detail);if(!dlg.open)dlg.showModal();
 }
@@ -2829,7 +2843,7 @@ const trainingTask=document.querySelector('#trainingTask'),trainingLocate=docume
 const trainingPanel=document.querySelector('#training');
 const trainingRing=new THREE.Mesh(new THREE.RingGeometry(.91,1,40),new THREE.MeshBasicMaterial({color:0xffcf54,transparent:true,opacity:.89,depthTest:false,depthWrite:false}));
 trainingRing.rotation.x=-Math.PI/2;trainingRing.renderOrder=96;trainingRing.visible=false;scene.add(trainingRing);
-let trainingTimer,trainingDetail='',lastOrder=-1;
+let trainingTimer,trainingDetail='',locatedTarget=null,lastOrder=null,orderCore=null;
 function locateTraining(key){
  const p=trainingTarget(core,key);
  if(!p){if(dlg.open)dlg.close();notice('Não há um alvo disponível no seu terreno.',true);return;}
@@ -2837,7 +2851,7 @@ function locateTraining(key){
  visitCamera?.stop();
  setTool(p.collect?'hand':'inspect',false);
  frameArea(p.x,p.z,Math.min(orbit.maxDistance,Math.max(9,p.radius*3.5/camera.aspect)));
- trainingRing.position.set(p.x,.09,p.z);trainingRing.scale.setScalar(p.radius);trainingRing.visible=true;
+ locatedTarget=key;trainingRing.position.set(p.x,.09,p.z);trainingRing.scale.setScalar(p.radius);trainingRing.visible=true;
  clearTimeout(trainingTimer);trainingTimer=setTimeout(()=>trainingRing.visible=false,5000);
 }
 function trainingProgress(task){
@@ -2847,34 +2861,85 @@ function trainingProgress(task){
 function trainingAction(label,fn,primary=false){
  const b=button(label,fn);if(primary)b.classList.add('primary');return b;
 }
-function orderPanel(yard){
- const o=core.lumberOrder();
- if(!o||core.sandbox){line('Madeireira indisponível neste mapa. Você pode pular o objetivo.');return;}
- const region=core.regionAt(o.index);
- const card=element('div','ui-card trainingCard');
- const row=element('div','ui-row');row.append(buildThumb('plank'),element('strong','','Encomenda · '+o.quantity+' tábuas'));
- const progress=element('progress');progress.max=o.quantity;progress.value=o.delivered;
- progress.setAttribute('aria-label','Tábuas entregues');
- card.append(row,progress,element('span','',o.delivered+' / '+o.quantity+' entregues · '+(o.complete?'Recebido ':'Pagamento ')+money(o.reward)));
- body.append(card);
- if(o.complete){card.append(element('strong','','Encomenda concluída!'));return;}
- if(!core.unlocked(o.index)){
-  card.append(element('p','','A Madeireira fica na região Florestal, a oeste. Mantenha as vendas de ferro até juntar o valor da região.'));
-  body.append(trainingAction('Ver região · '+money(core.regionPrice(region.id)),()=>openRegions(region.id),true));
- }else if(!o.accepted){
-  card.append(element('p','','Entregue as tábuas por esteira. O pagamento é feito ao completar o lote, sem prazo.'));
-  body.append(trainingAction('Aceitar encomenda',()=>{
-   if(core.acceptLumberOrder()){saveGame();renderTraining();showTraining(yard);}
-  },true));
- }else{
-  card.append(element('p','','Abasteça a serraria com madeira e carvão. Selecione Tábua e ligue a saída por esteira a uma das três entradas marcadas na frente da Madeireira.'));
-  body.append(trainingAction('Localizar entradas',()=>locateTraining('lumberyard'),true));
-  if(!yard)body.append(trainingAction('Construir serraria',()=>{buildMode='structures';buildCategory='production';openBuildCatalog();}));
- }
+const orderBadge=document.querySelector('#orderBadge');
+orderBadge.onclick=()=>showTraining(true);
+let badgeTimeout,refreshOrderCard;
+const orderKey=o=>o?[o.serial,o.product,o.accepted,o.locked,o.completed].join(':'):'';
+function remainingOrderTime(end){
+ const s=Math.max(0,Math.ceil((end-core.getClock())*.4));
+ return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';
 }
-function syncOrderMarkers(){
+function orderPanel(){
  const o=core.lumberOrder();
- const active=!core.sandbox&&o?.accepted&&!o.complete&&core.unlocked(o.index);
+ if(!o){line('Madeireira indisponível neste mapa. Você pode pular o objetivo.');return;}
+ const region=core.regionAt(o.index),card=element('section','ui-card trainingCard');
+ const caption=element('small','ui-caption'),meter=element('progress');
+ card.append(caption);
+ if(o.product){
+  const row=element('div','ui-row');
+  row.append(buildThumb(o.product),element('strong','',o.quantity+' × '+uiName(o.product)));
+  card.append(row,element('span','yardPay',money(o.reward)+' ao concluir · +'+o.gain+' de reputação'));
+  if(o.accepted){
+   meter.max=o.quantity;meter.setAttribute('aria-label','Itens entregues');card.append(meter);
+   const saw=core.recipes.saw.includes(o.product);
+   card.append(element('p','',(saw?'Abasteça a serraria com madeira e carvão.':'Confira os materiais da montadora no Guia industrial.')+' Selecione '+uiName(o.product)+' e ligue a saída por esteira a uma das três entradas marcadas da Madeireira.'));
+  }else if(o.locked){
+   card.append(element('p','','Desbloqueie a região '+region.name+' para aceitar a oferta. Continue vendendo ferro para juntar o valor necessário.'));
+  }else card.append(element('p','','Aceite antes que a oferta expire. Depois, entregue o lote por esteira, sem prazo.'));
+ }
+ refreshOrderCard=current=>{
+  if(current.accepted){
+   meter.value=current.delivered;
+   caption.textContent='ENTREGA · '+current.delivered+' / '+current.quantity+' · SEM PRAZO';
+  }else if(!current.product)caption.textContent='Próxima oferta em '+remainingOrderTime(current.next);
+  else caption.textContent=current.locked?'OFERTA · PRAZO PAUSADO':'OFERTA · EXPIRA EM '+remainingOrderTime(current.end);
+ };
+ refreshOrderCard(o);body.append(card);
+ if(o.locked){
+  body.append(trainingAction('Ver região · '+money(core.regionPrice(region.id)),()=>openRegions(region.id),true));
+ }else if(o.product&&!o.accepted){
+  const decide=accept=>{
+   if(accept?core.acceptLumberOrder(o.serial):core.refuseLumberOrder(o.serial))saveGame();
+   renderTraining();
+  };
+  const actions=element('div','toolChoices');
+  actions.append(trainingAction('Aceitar encomenda',()=>decide(true),true),button('Recusar',()=>decide(false)));
+  body.append(actions);
+ }
+ if(!o.locked)body.append(trainingAction('Localizar entradas',()=>locateTraining('lumberyard'),o.accepted));
+ if(o.product)body.append(button('Guia industrial · '+uiName(o.product),()=>openIndustrialGuide(o.product)));
+ if(o.accepted)body.append(button(core.recipes.saw.includes(o.product)?'Construir serraria':'Construir montadora',()=>{buildMode='structures';buildCategory='production';openBuildCatalog();}));
+ const rep=element('section','ui-card trainingCard'),bar=element('progress');
+ bar.max=100;bar.value=o.rep;bar.setAttribute('aria-label','Reputação na Madeireira');
+ rep.append(element('small','ui-caption','REPUTAÇÃO · '+o.rep+' / 100'),element('strong','',o.level),bar,
+  element('span','',o.completed+(o.completed===1?' encomenda concluída':' encomendas concluídas')+(o.rep<100?' · Próximo nível em '+((o.tier+1)*25)+' pts':'')),
+  element('small','ui-caption','Fornecimento recorrente · '+(o.rep>=75?'Qualificado, em breve':'Requer 75 pontos')));
+ const buying=element('section','ui-card trainingCard'),products=element('div','yardProducts');
+ buying.append(element('strong','','Compra permanente'),element('p','','Os itens abaixo e os excedentes da encomenda são vendidos pelo preço de mercado. Toque para ver a receita.'),products);
+ for(const k of o.buys){
+  const chip=button('',()=>openIndustrialGuide(k));
+  chip.append(buildThumb(k),element('span','',uiName(k)));products.append(chip);
+ }
+ body.append(rep,buying);
+}
+function updateOrder(o,stepChanged=false){
+ const previous=orderCore===core?lastOrder:null;
+ if(!o||!o.product||o.accepted)orderBadge.hidden=true;
+ else if(!previous||previous.serial!==o.serial||previous.locked!==o.locked){
+  clearTimeout(badgeTimeout);
+  orderBadge.replaceChildren(buildThumb(o.product),element('b','','×'+o.quantity),element('span','','!'));
+  orderBadge.setAttribute('aria-label','Madeireira · '+o.quantity+' × '+uiName(o.product)+' · Ver oferta');
+  orderBadge.hidden=false;badgeTimeout=setTimeout(()=>orderBadge.hidden=true,30000);
+ }
+ if(o&&previous&&o.completed>previous.completed){
+  const level=o.tier>previous.tier?' · '+o.level:'';
+  notice('Encomenda concluída · '+money(previous.reward)+' recebidos · +'+(o.rep-previous.rep)+' de reputação'+level);
+  if(!stepChanged)saveGame();
+ }
+ lastOrder=o;orderCore=core;
+}
+function syncOrderMarkers(o){
+ const active=o&&!o.locked&&(o.accepted||selected==='belt'||trainingRing.visible&&locatedTarget==='lumberyard');
  if(active&&!orderArrows.length){
   for(let i=0;i<3;i++){
    const a=new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(),.85,0xffca52,.34,.32);
@@ -2885,7 +2950,7 @@ function syncOrderMarkers(){
   a.visible=!!active;
   if(active){const p=core.coords(o.index);a.position.set(p.x+1+i,.42,p.z+5.32);}
  }
- return o?.delivered??0;
+
 }
 const orderArrows=[];
 function showTraining(yard=false){
@@ -2904,7 +2969,8 @@ function showTraining(yard=false){
   }else card.append(element('strong','','Tutorial concluído!'),element('p','','Continue expandindo sua fábrica. Consulte o Guia industrial para descobrir novas receitas.'));
   body.append(card);
  }
- if(yard||last)orderPanel(yard);
+ refreshOrderCard=null;
+ if(yard||last)orderPanel();
  if(!yard&&task&&!last){
   if(task[4])body.append(trainingAction('Localizar no mapa',()=>locateTraining(task[4]),true));
   if(step===11)body.append(trainingAction('Loja · Vender ferro',()=>{shopTab='sell';shopCategory='all';shopQuery=uiName('plate');openShop();},true));
@@ -2912,17 +2978,17 @@ function showTraining(yard=false){
    buildMode=step===12?'products':'structures';buildCategory=step===6?'production':step===14?'extract':'logistics';openBuildCatalog();
   }));
  }
- body.append(trainingAction('Guia industrial',()=>openIndustrialGuide(yard?'plank':task?.[5]||'')));
+ if(!yard&&!last)body.append(trainingAction('Guia industrial',()=>openIndustrialGuide(task?.[5]||'')));
  if(task&&!yard)body.append(trainingAction(last?'Pular objetivo':'Pular etapa',()=>{
   if(trainingStep!==step)return;
   trainingRing.visible=false;trainingStep++;renderTraining();saveGame();
  }));
- trainingDetail=step+'-'+(task?trainingProgress(task):0);
+ trainingDetail=yard||last?orderKey(core.lumberOrder()):step+'-'+(task?trainingProgress(task):0);
  if(!dlg.open)dlg.showModal();
 }
 function renderTraining(){
  if(core.sandbox){
-  trainingPanel.hidden=false;trainingRing.visible=false;trainingLocate.hidden=true;
+  updateOrder(null);trainingPanel.hidden=false;trainingRing.visible=false;trainingLocate.hidden=true;
   for(const a of orderArrows)a.visible=false;
   if(trainingTask.dataset.mode!=='test'){
    trainingTask.disabled=true;trainingTask.dataset.mode='test';
@@ -2934,22 +3000,21 @@ function renderTraining(){
  let t=trainingTasks[trainingStep],n=0;
  while(t&&(n=trainingProgress(t))>=(t[3]||1))t=trainingTasks[++trainingStep];
  if(old!==trainingStep){trainingRing.visible=false;saveGame();}
- const delivered=syncOrderMarkers();
- if(lastOrder>=0&&delivered>lastOrder&&core.lumberOrder()?.complete){
-  notice('Encomenda concluída · '+money(core.lumberOrder().reward)+' recebidos!');
-  if(old===trainingStep)saveGame();
- }
- const key=trainingStep+'-'+(t?n:0);
- if(dlg.open&&dlg.dataset.screen==='training'&&trainingDetail!==key)showTraining();
- else if(dlg.open&&dlg.dataset.screen==='yard'&&lastOrder!==delivered)showTraining(true);
- lastOrder=delivered;
+ const o=core.lumberOrder(),last=trainingStep===trainingTasks.length-1;
+ syncOrderMarkers(o);updateOrder(o,old!==trainingStep);
+ const detail=last?orderKey(o):trainingStep+'-'+(t?n:0);
+ if(dlg.open&&dlg.dataset.screen==='training'&&trainingDetail!==detail)showTraining();
+ else if(dlg.open&&dlg.dataset.screen==='yard'&&trainingDetail!==orderKey(o))showTraining(true);
+ else if(o&&dlg.open&&(dlg.dataset.screen==='yard'||dlg.dataset.screen==='training'&&last))refreshOrderCard?.(o);
+ const key=last?detail+'-'+o?.delivered:detail;
  trainingPanel.hidden=!t;
  if(!t)return;
  if(trainingTask.dataset.mode!=='normal'||trainingTask.dataset.message!==key){
   trainingTask.disabled=false;trainingTask.dataset.mode='normal';trainingTask.dataset.message=key;
   const progress=element('progress');progress.max=trainingTasks.length;progress.value=trainingStep;
   progress.setAttribute('aria-label','Progresso do tutorial');
-  trainingTask.replaceChildren(element('small','','OBJETIVO '+(trainingStep+1)+' / '+trainingTasks.length+'  ·  COMO FAZER ›'),element('span','',t[0]+((t[3]||1)>1?' · '+n+'/'+t[3]:'')),progress);
+  const message=last&&o?.product?'Madeireira · '+uiName(o.product)+' '+o.delivered+'/'+o.quantity:t[0]+((t[3]||1)>1?' · '+n+'/'+t[3]:'');
+  trainingTask.replaceChildren(element('small','','OBJETIVO '+(trainingStep+1)+' / '+trainingTasks.length+'  ·  COMO FAZER ›'),element('span','',message),progress);
   trainingLocate.hidden=!t[4];
  }
 }
@@ -3853,6 +3918,7 @@ function openTools(){
   ['Qualidade gráfica',openGraphicsSettings],['Controle',openControlGuide],['Salvar partida',()=>saveButton.click()],
   [visitCamera.active?'Voltar ao mapa':'Modo operacional',toggleView]
  ])tools.append(button(label,()=>{dlg.close();fn();}));
+ if(core.lumberOrder())tools.append(button('Madeireira',()=>showTraining(true)));
  if(!core.sandbox&&trainingStep<trainingTasks.length)tools.append(button('Primeiros passos',()=>showTraining()));
  body.append(tools);
  dlg.showModal();
