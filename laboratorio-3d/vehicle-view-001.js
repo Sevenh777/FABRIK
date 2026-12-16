@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {makeTrailBike,poseTrailBike} from './trail-bike-001.js?v=001';
+import {makeTrailBike,poseTrailBike} from './trail-bike-001.js?v=002';
 const visuals={trail:{make:makeTrailBike,pose:poseTrailBike}};
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -67,6 +67,9 @@ export function createVehicleView(scene,camera){
  let current=null,last=null,mode=false,arm=0,heading=0,phase=0,bodyY=0,pitch=0,front=0,rear=0;
  let effects=null,hideOperator=false;
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ function zoom(value){
+  if(camera.zoom!==value){camera.zoom=value;camera.updateProjectionMatrix();}
+ }
  function follow(fleet,v,first,dt){
   const reset=v!==last||mode!==first;
   last=v;mode=first;
@@ -80,10 +83,13 @@ export function createVehicleView(scene,camera){
   rear=clamp(b-bodyY+pitch*axle,-.034,.034);
   phase=(phase+dt*(60+Math.abs(v.speed)*10))%(Math.PI*2);
   hideOperator=false;
+  // Keep both grips inside the narrower horizontal field on portrait phones.
+  zoom(first?clamp(camera.aspect*1.36,.5,1):1);
   if(first){
    const seat=.255+clamp(.89-camera.aspect,0,.45)*.22;
-   camera.position.set(v.x+s*seat+c*v.lean*.31,bodyY+.89+pitch*.07,v.z+c*seat-s*v.lean*.31);
-   camera.rotation.set(-.287+pitch*.55,v.yaw-v.steer*.045,v.lean*.24,'YXZ');
+   const lateral=-Math.sin(v.lean)*.69;
+   camera.position.set(v.x+s*seat+c*lateral,bodyY+.89+pitch*.07,v.z+c*seat-s*lateral);
+   camera.rotation.set(-.287+pitch*.55,v.yaw+v.steer*.117,v.lean*.24,'YXZ');
   }else{
    // Smooth angular lag but sweep the entire arm every frame, even when a
    // previously clear camera path becomes obstructed by a turn.
@@ -138,11 +144,11 @@ export function createVehicleView(scene,camera){
     model.shadow.rotation.set(-Math.PI/2-(active?pitch:0),0,active?-v.lean:0,'ZYX');
     model.shadow.position.y=(fleet.collision.ground(v.x,v.z)>.05?.069:.004)-root.position.y;
    }
-   if(lod===2)visuals[v.type].pose(model,v,active,mode||hideOperator,night,active?front:0,active?rear:0);
+   if(lod===2)visuals[v.type].pose(model,v,active,mode,night,active?front:0,active?rear:0,hideOperator);
    if(active)root.updateMatrixWorld(true);
   }
   if(rider&&!effects)effects=makeEffects(scene);
   effects?.(rider,models.get(rider),night,dt,simple,mode);
  }
- return {follow,render,reset(){last=null;}};
+ return {follow,render,reset(){last=null;zoom(1);}};
 }

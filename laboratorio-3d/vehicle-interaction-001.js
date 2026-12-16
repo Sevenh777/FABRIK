@@ -1,4 +1,4 @@
-import {createVehicleView} from './vehicle-view-001.js?v=001';
+import {createVehicleView} from './vehicle-view-001.js?v=002';
 import {createDriveInput,engineSound} from './vehicle-controls-001.js?v=001';
 
 export function createVehicleInteraction({scene,camera,orbit,getCore,visit,get,blocked,canInteract,save,notice,resetTools}){

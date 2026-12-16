@@ -212,6 +212,26 @@ function steering(b,detail){
 
  oval(dial(0,.011,.022),[.004,.003,.004],0x36dfac);
 }
+// Grip-local gloves follow the steering stem. Bake both arms into one draw.
+function cockpit(){
+ const {oval,rod,tubing,mesh}=batch();
+ for(const side of [-1,1]){
+  const at=(x,y,z)=>[side*(.191+x),.653+y,-.185+.38*x+z];
+  const wrist=at(.006,-.008,.052),elbow=at(.082,-.139,.322);
+  rod(wrist,elbow,.038,0x354449,12);
+  rod(at(.012,-.019,.073),at(.016,-.026,.088),.039,gold,12);
+  rod(at(.002,-.002,.032),at(.01,-.015,.066),.036,black,12);
+  oval(at(0,.013,.014),[.039,.022,.041],black);
+  oval(at(0,.032,.008),[.031,.008,.021],graphite);
+  for(let j=0;j<4;j++){
+   const x=(j-1.5)*.017;
+   tubing([at(x,.025,.009),at(x,.023,-.014),at(x,.002,-.024),at(x,-.015,-.014)],.008,black,8,6);
+   oval(at(x,.032,-.008),[.007,.005,.009],gunmetal);
+  }
+  tubing([at(-.022,.01,.035),at(-.037,.001,.017),at(-.032,-.019,.002),at(-.018,-.021,-.006)],.011,black,10);
+ }
+ return mesh('gloves');
+}
 function rider(){
  const b=batch(),{rod,oval,box}=b;
  const fabric=0x354449,boots=0x322d29,trim=0xe7a338;
@@ -274,7 +294,7 @@ function prototype(lod){
  stand.rod([-.069,.19,.062],[-.171,.003,.172],.007,graphite);
  stand.box([-.171,.006,.172],[.032,.01,.038],black);
  const head=forkBatch.mesh('handlebar'),mud=frontBatch.mesh('mudguard'),beam=lamp.mesh('light',lens);
- for(const o of [head,mud,beam,front]){o.position.sub(fork.position);fork.add(o);}
+ for(const o of [head,mud,beam,front,cockpit()]){o.position.sub(fork.position);fork.add(o);}
  const hand=batch();
  hand.rod([0,0,0],[0,0,-.028],.002,0xff6027,5);
  const needle=hand.mesh('needle');
@@ -287,12 +307,13 @@ export function makeTrailBike(lod=2){
  if(!proto.has(lod))proto.set(lod,prototype(lod));
  const root=proto.get(lod).clone(),parts={};
  root.traverse(o=>{if(o.name)parts[o.name]=o;});
- if(lod===2)for(const k of ['operator','stop','light'])parts[k].visible=false;
+ if(lod===2)for(const k of ['operator','stop','light','gloves'])parts[k].visible=false;
  return {root,parts,lod};
 }
-export function poseTrailBike(model,v,mounted,first,night,front,rear){
+export function poseTrailBike(model,v,mounted,first,night,front,rear,hideOperator=false){
  const p=model.parts;
- p.stand.visible=!mounted;p.operator.visible=mounted&&!first;
+ p.stand.visible=!mounted;p.operator.visible=mounted&&!first&&!hideOperator;
+ p.gloves.visible=mounted&&first;
  p.stop.visible=mounted&&v.braking;p.light.visible=mounted&&night>.18&&v.fuel>0;
  p.fork.rotation.y=-v.steer*.45;
  p.needle.rotation.set(.579,2.25-4.5*Math.min(1,Math.abs(v.speed)/12),0);
