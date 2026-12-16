@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.94 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.95 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -382,7 +382,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.94</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.95</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -393,7 +393,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
-<button id="graphicsSettings">Qualidade gráfica</button><button id="viewFactory">Fábrica</button><button id="viewMap">Mapa inteiro</button><button id="visitModeButton">Modo Visita</button>
+<button id="graphicsSettings">Qualidade gráfica</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo Visita</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
 <button id="flip">Espelhar: não</button>
 <button id="trade">Loja</button><button id="saveGame">Salvar partida</button><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
@@ -489,38 +489,12 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);
-orbit.enableDamping=false;orbit.minDistance=6;orbit.maxDistance=mapZoomLimit();orbit.minPolarAngle=.10;orbit.maxPolarAngle=1.22;
-function mapFitDistance(w,h,aspect,fov){
- // Fit all four ground corners in both axes at the overview's fixed angle.
- const norm=Math.hypot(.42,.72,.57),dx=.42/norm,dy=.72/norm,dz=.57/norm;
- const horizontal=Math.hypot(dx,dz),rx=dz/horizontal,rz=-dx/horizontal,ux=-dy*dx/horizontal,uz=-dy*dz/horizontal;
- const tanV=Math.tan(fov*Math.PI/360)*.85,tanH=tanV*Math.max(.12,aspect);
- let needed=0;
- for(const x of [-w/2,w/2])for(const z of [-h/2,h/2]){
-  const depth=x*dx+z*dz;
-  needed=Math.max(needed,depth+Math.abs(x*rx+z*rz)/tanH,depth+Math.abs(x*ux+z*uz)/tanV);
- }
- return needed+4;
+// Size the zoom range for a local production line, independent of the world extent.
+function mapZoomLimit(){
+ return Math.min(42,Math.max(26,48/camera.aspect),core.W*1.25);
 }
-function mapZoomLimit(){return Math.max(80,mapFitDistance(core.W,core.H,camera.aspect,camera.fov)*1.12);}
-function overviewPanRange(distance,fit,worldSize){
- const p=Math.max(0,Math.min(1,(distance/fit-.40)/.50));
- return (worldSize-1)*.5*(1-p*p*(3-2*p));
-}
-function constrainOverview(){
- if(core.W<=64||benchmark||visitCamera?.active)return;
- const offset=camera.position.clone().sub(orbit.target),distance=offset.length();
- if(distance<core.W*.6)return;
- const fit=mapFitDistance(core.W,core.H,camera.aspect,camera.fov);
- const range=overviewPanRange(distance,fit,core.W);
- const x=THREE.MathUtils.clamp(orbit.target.x,mapCenterX-range,mapCenterX+range),z=THREE.MathUtils.clamp(orbit.target.z,mapCenterZ-range,mapCenterZ+range);
- if(x===orbit.target.x&&z===orbit.target.z)return;
- orbit.target.x=x;orbit.target.z=z;camera.position.copy(orbit.target).add(offset);orbit.update();
-}
-function overviewFog(distance,w,h){
- const near=Math.max(170,distance+Math.hypot(w,h)/2+12);
- return [near,near+130];
-}
+orbit.enableDamping=false;orbit.minDistance=3.5;orbit.maxDistance=mapZoomLimit();
+orbit.minPolarAngle=.10;orbit.maxPolarAngle=1.22;
 orbit.enabled=false;orbit.enablePan=true;orbit.screenSpacePanning=true;
 orbit.touches.ONE=THREE.TOUCH.PAN;orbit.touches.TWO=THREE.TOUCH.DOLLY_PAN;
 orbit.mouseButtons.LEFT=THREE.MOUSE.PAN;
@@ -1505,21 +1479,36 @@ let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now
 const icons=['→','↓','←','↑'];
 const status=document.querySelector('#status');
 let toastTimer;function notice(message,error=false){status.textContent=message;status.style.color=error?'#ffb39d':'#d5e0e4';clearTimeout(toastTimer);status.classList.add('toast');toastTimer=setTimeout(()=>status.classList.remove('toast'),3200);}
+function frameArea(x,z,distance){
+ orbit.target.set(x,.4,z);
+ camera.position.set(.42,.79,.57).setLength(distance).add(orbit.target);
+ orbit.update();syncGraphicsFog();
+}
 function focusFactory(){
- const t=new THREE.Vector3(mapCenterX,.4,mapCenterZ);
- orbit.target.copy(t);
- camera.position.set(t.x+17,t.y+19,t.z+24);orbit.update();
+ frameArea(mapCenterX,mapCenterZ,22);
+}
+function focusLine(){
+ // Find the nearest working area only on explicit request, never while panning.
+ let best=Infinity,cell=-1;
+ for(let i=0;i<core.grid.length;i++){
+  const m=core.grid[i];if(!m)continue;
+  const t=baseType(m.type);
+  if(!core.recipes[m.type]?.length&&!['mine','forest','generator','oilrig','pump'].includes(t))continue;
+  const p=core.coords(i),d=(p.x-orbit.target.x)**2+(p.z-orbit.target.z)**2;
+  if(d<best){best=d;cell=i;}
+ }
+ if(cell<0){focusFactory();return;}
+ const p=core.coords(cell),m=core.grid[cell],offset=['mine','forest','oilrig'].includes(baseType(m.type))?.5:0;
+ frameArea(p.x+offset,p.z+offset,9);
 }
 function focusMap(){
- const t=new THREE.Vector3(mapCenterX,0,mapCenterZ);
- orbit.target.copy(t);orbit.maxDistance=mapZoomLimit();
- const offset=new THREE.Vector3(.42,.72,.57).normalize().multiplyScalar(mapFitDistance(core.W,core.H,camera.aspect,camera.fov));
- camera.position.copy(t).add(offset);orbit.update();syncGraphicsFog();
+ // Keep the current line in view when switching to the regional scale.
+ frameArea(orbit.target.x,orbit.target.z,orbit.maxDistance);
 }
 function zoom(mult){const t=orbit.target,cameraOffset=camera.position.clone().sub(t);cameraOffset.multiplyScalar(mult);
  const d=cameraOffset.length();cameraOffset.setLength(Math.max(orbit.minDistance,Math.min(orbit.maxDistance,d)));
  trainingZoom=true;camera.position.copy(t).add(cameraOffset);orbit.update();}
-document.querySelector('#viewFactory').onclick=focusFactory;
+document.querySelector('#viewFactory').onclick=focusLine;
 document.querySelector('#viewMap').onclick=focusMap;
 document.querySelector('#zoomIn').onclick=()=>zoom(.66);
 document.querySelector('#zoomOut').onclick=()=>zoom(1.5);
@@ -2469,7 +2458,7 @@ function openRegions(id=4){
  const detail=element('div','ui-card');detail.append(element('strong','',r.name),element('small','ui-caption',core.regionSize+' × '+core.regionSize+' células'));
  const reserves=core.deposits.filter(d=>core.regionAt(d.cells[0])?.id===r.id);
  for(const k of Object.keys(core.I)){const ds=reserves.filter(d=>d.k===k);if(!ds.length)continue;const row=element('div','regionResource'),info=element('div','regionResourceInfo');info.append(element('strong','',core.I[k][0]),element('small','',ds.length+' jaz. · '+numberBR.format(ds.reduce((n,d)=>n+d.n,0))));row.append(regionThumb(k),info);detail.append(row);}
- const go=button('Localizar região',()=>{dlg.close();setTool('inspect',false);const t=new THREE.Vector3(r.x+(core.regionSize-1)/2,0,r.z+(core.regionSize-1)/2);orbit.target.copy(t);camera.position.set(t.x+24,40,t.z+32);orbit.update();});
+ const go=button('Localizar região',()=>{dlg.close();setTool('inspect',false);const t=new THREE.Vector3(r.x+(core.regionSize-1)/2,0,r.z+(core.regionSize-1)/2);orbit.target.copy(t);focusMap();});
  detail.append(go);
  if(!r.owned){const price=core.regionPrice(r.id),adjacent=core.regionAdjacent(r.id),unlock=button(core.sandbox?'Liberar região':'Desbloquear · '+money(price),()=>{const result=core.unlockRegion(r.id);if(!result.ok){notice(result.reason,true);return;}syncRegionOverlay();renderHUD();saveGame();openRegions(r.id);notice('Região '+r.name+' liberada.');});unlock.disabled=!core.sandbox&&(!adjacent||core.getCash()<price);detail.append(unlock);if(unlock.disabled)detail.append(element('small','ui-caption',!adjacent?'Desbloqueie uma região vizinha primeiro.':'Saldo insuficiente.'));}
  body.append(detail);if(!dlg.open)dlg.showModal();
@@ -2998,7 +2987,9 @@ setInterval(renderTraining,500);renderTraining();renderHUD();
 const timer=new THREE.Clock();focusFactory();rebuild();setTool('inspect',false);
 if(restoredSave){
  orbit.target.fromArray(restoredSave.camera.target);camera.position.fromArray(restoredSave.camera.position);
- orbit.update();notice('Partida restaurada.');
+ // Recover distant legacy saves at a useful scale without changing the saved factory.
+ if(camera.position.distanceTo(orbit.target)>orbit.maxDistance)focusMap();
+ else orbit.update();notice('Partida restaurada.');
 }else if(saveLoadError)notice('Save indisponível ou inválido. Salvamento automático desativado até salvar manualmente.',true);
 else notice('Região inicial: toque nos recursos para coletar. Arraste para navegar.');
 setInterval(()=>saveGame(),10000);
@@ -3358,7 +3349,8 @@ function loop(){
  const simulationStart=measured?performance.now():0;let tickCount=0;
  if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();moves=core.getMoves();tickCount++;}}
  const simulationMs=measured?performance.now()-simulationStart:0;
- if(!visitCamera?.active){orbit.update();constrainOverview();}updateVisualSectors();let updatedAnimations=0;
+ if(!visitCamera?.active&&!benchmark)orbit.update();
+ updateVisualSectors();let updatedAnimations=0;
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
  setFurnaceNightFactor(dayNight.update(core,blend));
  updatePoleLamps(furnaceNightFactor);
