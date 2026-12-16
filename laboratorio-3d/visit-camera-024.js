@@ -12,7 +12,8 @@ export function visitStick(dx,dy,r){const d=Math.hypot(dx,dy),k=d>r?r/d:1;return
 function owner(core,i){
  const m=core.grid[i];return m?.type==='part'?m.owner:i;
 }
-function free(core,x,z){
+function free(core,x,z,blocks){
+ if(blocks?.(x,z))return false;
  if(x<radius-.5||z<radius-.5||x>core.W-.5-radius||z>core.H-.5-radius)return false;
  for(let j=Math.round(z-radius);j<=Math.round(z+radius);j++)
  for(let i=Math.round(x-radius);i<=Math.round(x+radius);i++){
@@ -25,7 +26,7 @@ function free(core,x,z){
  }
  return true;
 }
-function spawn(core,target,old,offset=2.25){
+function spawn(core,target,old,offset,blocks){
  const az=Math.atan2(old.x-target.x,old.z-target.z);
  const tx=target.x+offset*Math.sin(az),tz=target.z+offset*Math.cos(az);
  let best=null,score=Infinity;
@@ -33,11 +34,11 @@ function spawn(core,target,old,offset=2.25){
   if(core.land[i]!=null||core.waterAt(i))continue;
   const x=i%core.W,z=Math.floor(i/core.W);
   const d=(x-tx)**2+(z-tz)**2;
-  if(d<score&&(!core.grid[i]||(!offset&&free(core,x,z)))){best={x,z};score=d;}
+  if(d<score&&(!offset||!core.grid[i])&&free(core,x,z,blocks)){best={x,z};score=d;}
  }
  if(best)return best;
  for(let i=0;i<core.grid.length;i++){
-  const p=core.coords(i);if(free(core,p.x,p.z))return p;
+  const p=core.coords(i);if(free(core,p.x,p.z,blocks))return p;
  }
  return null;
 }
@@ -97,7 +98,7 @@ function inspectionRay(camera,machines,getCore){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocked,tool,apply,highlight,hold,onEnter,onExit}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks,blocked,tool,apply,highlight,hold,onEnter,onExit}){
  const el=id=>document.querySelector('#visit'+id);
  const ui=el('UI'),stick=el('Stick'),knob=el('Knob'),run=el('Run'),use=el('Inspect');
  const title=el('Name'),status=el('Status'),aim=inspectionRay(camera,machines,getCore);
@@ -154,8 +155,8 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
   if(!saved)return;
   const c=getCore(),p=camera.position;
   // Um divisor espelhado pode passar a ocupar a posição do jogador.
-  if(!free(c,p.x,p.z)){
-   const next=spawn(c,p,p,0);
+  if(!free(c,p.x,p.z,blocks)){
+   const next=spawn(c,p,p,0,blocks);
    if(!next){stop();return;}
    p.set(next.x,VISIT_EYE_Y,next.z);
   }
@@ -163,7 +164,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
  }
  function start(){
   if(saved)return;
-  const p=orbit.target,old=camera.position,cell=spawn(getCore(),p,old);if(!cell)return;
+  const p=orbit.target,old=camera.position,cell=spawn(getCore(),p,old,2.25,blocks);if(!cell)return;
   onEnter();
   saved={position:old.toArray(),target:p.toArray(),fov:camera.fov,near:camera.near};
   const {x,z}=cell,dx=p.x-x,dz=p.z-z;
@@ -189,8 +190,8 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
   // Subpassos menores que o raio, com deslizamento lateral junto às paredes.
   const n=Math.max(1,Math.ceil(speed*dt/.12)),dx=v.x*speed*dt/n,dz=v.z*speed*dt/n;
   for(let i=0;i<n;i++){
-   if(dx&&free(c,p.x+dx,p.z))p.x+=dx;
-   if(dz&&free(c,p.x,p.z+dz))p.z+=dz;
+   if(dx&&free(c,p.x+dx,p.z,blocks))p.x+=dx;
+   if(dz&&free(c,p.x,p.z+dz,blocks))p.z+=dz;
   }
   const distance=Math.hypot(p.x-px,p.z-pz);
   phase=(phase+distance*(running?4.1:5.1))%(Math.PI*2);

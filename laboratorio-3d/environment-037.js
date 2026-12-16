@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {createForestRelic} from './forest-relic-001.js?v=001';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
@@ -137,6 +138,7 @@ export function createEnvironment(scene,floor,grid){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
  const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
+ const relic=createForestRelic(root);
  const waterRoot=new T.Group();waterRoot.name='hydrology';root.add(waterRoot);
  const waterTime={value:0};
  const waterMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.26,metalness:.06,vertexColors:true});
@@ -457,7 +459,7 @@ export function createEnvironment(scene,floor,grid){
   for(const {mesh,items,k} of chunk.batches){
    let n=0;
    next:for(const p of items){
-    if(core.grid[p.id]||core.land[p.id]!=null)continue;
+    if(core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,k<2))continue;
     if(k<2)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
      const i=core.idx(p.i+dx,p.j+dz);
      if(core.grid[i]||core.land[i]!=null)continue next;
@@ -529,6 +531,7 @@ export function createEnvironment(scene,floor,grid){
   dirty=false;
  }
  function sync(core){
+  relic.sync(core);
   dirty=true;
   const changed=current!==core;
   if(changed){
@@ -552,6 +555,7 @@ export function createEnvironment(scene,floor,grid){
  function update(distance,tool,focus,frustum,camera){
   waterTime.value=windTime.value;grid.visible=tool!=='inspect'&&tool!=='hand'&&distance<140;grid.material.opacity=.34;
   if(!focus||!frustum)return;
+  if(camera)relic.update(camera,soilDetail.value,windTime.value);
   for(let i=0;i<chunks.length;i++){
    const ch=chunks[i],d=ch.bounds.distanceToPoint(focus);
    const visible=d<=Math.max(85,distance*1.45)&&(frustum.intersectsBox(ch.bounds)||d<14);
@@ -577,7 +581,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update};
+ return {sync,update,blocksCamera:relic.blocks};
 }
 // Pure functions exported for deterministic geometry tests.
 // Shared models for actual resource cells, kept distinct from ambient trees.
