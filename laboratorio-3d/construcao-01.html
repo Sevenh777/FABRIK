@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.89 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.90 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -382,7 +382,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.89</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.90</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -444,6 +444,8 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
+import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=001';
+import {createCoalMinerFX} from './coal-miner-fx-001.js?v=001';
 import {createFabrik3DCore} from './fabrik-regiao-038.js?v=038';
 import {makeSmartWarehouse,updateSmartWarehouse} from './smart-warehouse-001.js?v=001';
 import {makeExpedition,updateExpedition} from './expedicao-001.js?v=001';
@@ -734,40 +736,51 @@ const logisticsFrame=material(0x35434a,.55,.65),logisticsSteel=material(0x88979e
 function conveyor(x,z,dir,parent=machineGroup,curve=0){
  return addConveyor(parent,x,z,dir,curve,beltMat);
 }
-const minerModels={positive:makeParts(false,1),negative:makeParts(false,-1),electric:makeParts(true)},vertexMaterial=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.5,side:THREE.DoubleSide});
+const coalMinerFX=createCoalMinerFX(scene);
+const minerModels={positive:makeCoalMiner(1),negative:makeCoalMiner(-1),electric:makeParts(true)},vertexMaterial=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.5,side:THREE.DoubleSide});
 function minerModel(type,dir){return core.ELECTRIC_BASE[type]?minerModels.electric:minerModels[minerLaneSign(dir)>0?'positive':'negative'];}
 const rigOn=new THREE.MeshBasicMaterial({vertexColors:true}),rigOff=new THREE.MeshStandardMaterial({color:0x2d4350});
 function minerMeshes(parts,root,on=true,ghost=false){
  const meshes={};
  for(const [key,geo] of Object.entries(parts)){
   if(key==='roller'||key==='ore')continue;
-  let mat=key==='light'?(on?rigOn:rigOff):vertexMaterial;
+  let mat=parts.engine?coalFinish:vertexMaterial;
+  if(key==='light')mat=on?rigOn:rigOff;
+  if(key==='embers')mat=rigOn;
   if(ghost){mat=mat.clone();mat.transparent=true;mat.opacity=.50;mat.depthWrite=false;}
   const mesh=new THREE.Mesh(geo,mat);root.add(mesh);meshes[key]=mesh;
+ }
+ if(meshes.engine){
+  meshes.rotor.position.set(...flywheelHub);
+  meshes.engine.add(meshes.rotor,meshes.embers);
+  if(!ghost)meshes.embers.visible=on;
  }
  return meshes;
 }
 function makeMiner(m,x,z){
  const group=new THREE.Group();group.position.set(x+.5,0,z+.5);group.rotation.y=[Math.PI/2,0,-Math.PI/2,Math.PI][m.dir]||0;
  machineGroup.add(group);
- return {type:'mine',root:group,...minerMeshes(minerModel(m.type,m.dir),group,!!m.electricOn),machine:m,reference:true,stroke:0};
+ const a={type:'mine',root:group,...minerMeshes(minerModel(m.type,m.dir),group,!!m.electricOn),machine:m,reference:true,stroke:0};
+ if(a.engine){
+  a.nearDrive=a.engine.geometry;
+  a.seed=(x*17+z*37)%101;
+  a.fxAge=0;
+  a.oreColor=new THREE.Color(core.I[core.deposits[m.depositId]?.k]?.[1]||0x77716c);
+ }
+ return a;
 }
 function animateMiner(a,dt,playing){
- const electric=!!a.light, powered=!electric||!!a.machine.electricOn;
- const working=powered&&a.machine.status==='Operando'&&playing;
- if(electric){
-  const near=camera.position.distanceToSquared(a.root.position)<36*36;
-  a.light.material=powered?rigOn:rigOff;
-  a.detail.visible=a.rotor.visible=near;
-  if(!near)return;
-  if(working)a.rotor.rotation.y-=dt*5.4;
- }
- if(working){a.drill.rotation.y+=dt*(electric?5.4:3.6);a.stroke+=dt*2.2;}
+ if(a.engine){coalMinerFX.update(a,dt,playing,camera,visualFrustum);return;}
+ const powered=!!a.machine.electricOn,working=powered&&a.machine.status==='Operando'&&playing;
+ const near=camera.position.distanceToSquared(a.root.position)<36*36;
+ a.light.material=powered?rigOn:rigOff;
+ a.detail.visible=a.rotor.visible=near;
+ if(!near)return;
+ if(working){a.rotor.rotation.y-=dt*5.4;a.drill.rotation.y+=dt*5.4;a.stroke+=dt*2.2;}
  if(playing){
   const target=working?-.025+.04*Math.cos(a.stroke):.025;
   const y=a.drill.position.y+(target-a.drill.position.y)*Math.min(1,dt*8);
   a.drill.position.y=a.head.position.y=y;
-  if(a.pistons)a.pistons.position.y=y;
  }
 }
 // Forest extractor: green housing and circular cutting wheel from FABRIK 2D.
@@ -1364,7 +1377,7 @@ function batchStaticMachines(){
   if(!a.root||!['mine','forest','furnace','assembler','industrial'].includes(a.type))continue;
   const root=a.root,id=root.userData.machineIndex;if(!Number.isInteger(id))continue;
   const p=core.coords(id),sector=Math.floor(p.x/8)+':'+Math.floor(p.z/8);
-  const dynamic=new Set([a.drill,a.head,a.pistons,a.light,a.detail,a.rotor,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
+  const dynamic=new Set([a.drill,a.head,a.engine,a.light,a.detail,a.rotor,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
   root.updateMatrixWorld(true);
   root.traverse(o=>{
    if(!o.isMesh||!o.visible||Array.isArray(o.material)||!o.material?.isMeshStandardMaterial||o.material.transparent||o.material.emissive?.getHex())return;
@@ -3079,6 +3092,7 @@ function updateIndustrialParticles(dt,pixels){
  const profile=industrialFXProfiles[graphicsMode]||industrialFXProfiles.basic,candidates=[];
  if(profile.emitters&&playing){
   for(const a of animated){
+   if(a.type==='mine'&&a.engine)continue; // Coal rigs supply their own dust and cuttings.
    const spec=industrialFXTypes[a.base||a.type];
    if(!spec||!a.root||!['Operando','Descartando oxigênio'].includes(a.machine.status)||a.electric&&!a.machine.electricOn)continue;
    const d=camera.position.distanceTo(a.root.position);if(d>profile.range)continue;
@@ -3286,6 +3300,7 @@ function loop(){
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
  setFurnaceNightFactor(dayNight.update(core,blend));
  updatePoleLamps(furnaceNightFactor);
+ coalMinerFX.begin(graphicsMode,!benchmarkDisabled('particles'));
  if(core.sandbox){const timeLabel='Horário: '+dayNight.modeLabel();if(testTime.textContent!==timeLabel)testTime.textContent=timeLabel;}
  for(const a of animated){
   if(a.root&&!visibleVisualSectors.has(visualSector(a.root.position.x,a.root.position.z)))continue;
@@ -3303,6 +3318,7 @@ function loop(){
   if(a.type==='forest')updateForest(a,dt,playing,camera.position.distanceTo(a.root.position));
   if(a.type==='assembler')updateAssembler(a,dt,playing,camera.position.distanceTo(a.root.position),blend);
  }
+ coalMinerFX.flush();
  updateFurnaceFX(dt);
  updateSelectiveGlow();
  updateBeltDetail();
