@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.95 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.96 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -382,7 +382,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.95</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.96</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -450,6 +450,7 @@ import {createFabrik3DCore} from './fabrik-regiao-038.js?v=038';
 import {makeSmartWarehouse,updateSmartWarehouse} from './smart-warehouse-001.js?v=001';
 import {makeExpedition,updateExpedition} from './expedicao-001.js?v=001';
 import {makeLumberyard,updateLumberyard} from './lumberyard-002.js?v=002';
+import {dressElectric,updateTrim} from './electric-family-001.js?v=001';
 import {makeCoalCrusher,updateCoalCrusher} from './coal-crusher-001.js?v=001';
 import {makeCoalGenerator,updateCoalGenerator} from './coal-generator-001.js?v=001';
 import {PACK_TYPES,makeIndustrialVisual as makePackVisual,updateIndustrial} from './industrial-pack-023.js?v=023';
@@ -762,7 +763,9 @@ function conveyor(x,z,dir,parent=machineGroup,curve=0){
 // Use the same generator for the map, placement ghost and catalog.
 function makeIndustrialVisual(core,m,i,preview=false){
  if(m.type==='crusher')return makeCoalCrusher(core,m,itemCatalog,preview);
- return m.type==='generator'?makeCoalGenerator(m,preview):makePackVisual(core,m,i,preview);
+ const a=m.type==='generator'?makeCoalGenerator(m,preview):makePackVisual(core,m,i,preview);
+ if(a.electric)dressElectric(a.root,a.base,m.dir);
+ return a;
 }
 const coalMinerFX=createCoalMinerFX(scene);
 const minerModels={positive:makeCoalMiner(1),negative:makeCoalMiner(-1),electric:makeParts(true)},vertexMaterial=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.5,side:THREE.DoubleSide});
@@ -864,6 +867,7 @@ function forestModel(electric,dir){
  }
  B(.20,.12,.08,-.76,.63,.07,forestBlack);
  const led=B(.065,.055,.025,-.76,.64,.122,forestBlack);led.name='forest_led';
+ if(electric)dressElectric(g,'forest');
  return g;
 }
 function getForestPrefab(electric,dir){
@@ -949,6 +953,7 @@ function makeElectricFurnacePrefab(){
   B(.24,.045,.12,-.12,1.405,-.35,trim);
   B(.18,.012,.08,-.12,1.433,-.35,recess);
  }
+ dressElectric(machine,'furnace');
  return {group:machine,glass,molten:{material:fire},ready};
 }
 const conventionalFurnacePrefab=makeCoalFurnace(),electricFurnacePrefab=makeElectricFurnacePrefab();
@@ -1029,6 +1034,7 @@ function assemblyModel(electric,flip){
  }
  B(.18,.10,.07,-.29,.39,.455,assemblyBase);
  const led=B(.065,.045,.025,-.29,.40,.498,assemblyRubber);led.name='assembly_led';
+ if(electric)dressElectric(g,'assembler');
  return g;
 }
 const assemblyUp=new THREE.Vector3(0,1,0),assemblyVec=new THREE.Vector3();
@@ -1458,6 +1464,7 @@ function rebuild(){
   for(let j=firstChild;j<machineGroup.children.length;j++){const root=machineGroup.children[j];root.userData.machineIndex=i;if(m.type==='belt')beltRoots.push(root);
    else if(m.type==='tunnel'||m.type==='split'||m.type==='merge')registerPortTracks(root,i);}
  }
+ for(const a of animated)if(core.ELECTRIC_BASE[a.machine.type]){const kit=a.root.getObjectByName("electric-trim");if(kit)a.trim=kit.children.slice();}
  batchBeltMeshes(beltRoots);syncTrackMotion();batchStaticMachines();
  rebuildPowerOverlay();rebuildTunnels();environment.sync(core);syncDepositVisuals();installProceduralAO(machineGroup);installProceduralAO(scene.getObjectByName('decorative_environment'));rebuildContactShadows();prepareShadowMeshes();
 }
@@ -3359,6 +3366,7 @@ function loop(){
  for(const a of animated){
   if(a.root&&!visibleVisualSectors.has(visualSector(a.root.position.x,a.root.position.z)))continue;
   updatedAnimations++;
+  if(a.trim)updateTrim(a,camera);
   if(a.type==='energy'){const m=a.machine;a.led.material=(m.type==='battery'?m.charge>0:m.type==='generator'?m.status==='Gerando energia':m.status==='Conectado')?powerGreen:powerRed;}
   if(a.type==='arm'){
    const working=a.machine.transferTick===tickNow&&a.machine.status==='Operando';
