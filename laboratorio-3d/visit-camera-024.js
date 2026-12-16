@@ -1,4 +1,5 @@
 // Modo operacional. Só a câmera colide, sem ocupar células da simulação.
+import {workshopBlocked} from './workshop-data-001.js?v=001';
 import {Raycaster,Vector2} from 'three';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const VISIT_EYE_Y=.92;
@@ -20,6 +21,11 @@ function free(core,x,z,blocks){
   const k=core.idx(i,j),t=core.grid[owner(core,k)]?.type;
   // Pode cruzar linhas baixas. Nos postes só o pedestal ocupa a passagem.
   if(!t||t==='belt'||t==='pipe'||t==='underpipe'||t==='tunnel')continue;
+  if(t==='workshop'){
+   const root=owner(core,k);
+   if(workshopBlocked(core.coords(root),core.grid[root].dir,x,z,radius))return false;
+   continue;
+  }
   const half=t==='pole'?.23:.49;
   const dx=Math.max(0,Math.abs(x-i)-half),dz=Math.max(0,Math.abs(z-j)-half);
   if(dx*dx+dz*dz<radius*radius)return false;
