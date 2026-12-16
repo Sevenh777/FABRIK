@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.2 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.3 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -301,7 +301,7 @@ body{font-variant-numeric:tabular-nums}
 @media(max-height:500px){#labUpdateNotice{top:8px}}
 /* LAB 0.2.30 — read-only camera */
 #visitUI[hidden]{display:none!important}
-body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDock,#selectionDock,#hint){display:none!important}
+body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#hint){display:none!important}
 #visitUI{position:fixed;inset:0;z-index:25;pointer-events:none;user-select:none;-webkit-user-select:none;color:#eaf0f2}
 #visitUI button,#visitStick{pointer-events:auto;touch-action:none}
 #visitHeader{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -336,7 +336,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 #structureActions button.danger{background-image:url("./assets/ui/button-danger.webp")!important;color:#ffded7}
 #structureActions button:not(.danger):active{background-image:url("./assets/ui/button-active.webp")!important}
 #structureActions button.danger:active{filter:brightness(1.25)}
-body.visitMode #structureActions{display:none!important}
+
 body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104px + var(--safe-bottom) + var(--context-height,204px) + 10px)}
 @media(max-height:450px){#structureActions{bottom:calc(88px + var(--safe-bottom));gap:3px;width:34px}#structureActions button{width:34px;height:34px;min-height:34px;padding:5px}#structureActions svg{width:23px;height:23px}body:has(#structureActions:not([hidden])) #commerceRail{bottom:calc(88px + var(--safe-bottom) + var(--context-height,148px) + 6px);grid-auto-flow:column;right:12px}#commerceRail button{width:34px;height:34px;padding:5px}}
 
@@ -412,12 +412,44 @@ body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){vis
  #top.minimized #info>.controls{grid-template-columns:minmax(0,1fr);border-width:12px!important}
 }
 #toggleFullscreen{width:100%;min-height:44px}
+</style><style>
+.toolChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.toolChoices button{min-height:44px;white-space:normal}
+body.withPad dialog :is(button,input,select,summary):focus{outline:3px solid #ffbd43!important;outline-offset:-3px}
+body.withPad:not(.visitMode):not(:has(dialog[open])):after{
+ content:"";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:11px;height:11px;
+ border:2px solid #ffd575;border-radius:50%;box-shadow:0 0 0 1px #141c23,inset 0 0 0 1px #141c23;pointer-events:none;z-index:4
+}
+body.visitMode :is(#placementDock,#selectionDock,#structureActions):not([hidden]){
+ position:fixed;top:calc(62px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:8px;
+ z-index:26;margin:0 auto;max-height:32dvh;overflow-y:auto;touch-action:pan-y
+}
+body.visitMode #structureActions:not([hidden]){display:flex;width:max-content;gap:6px}
+body.visitMode:has(#selectionDock:not([hidden])) #structureActions{display:none}
+body.visitMode :is(#selectionDock,#placementDock) button{min-width:0;min-height:40px;flex:1;padding:4px;font-size:12px;white-space:normal}
+body.visitMode #placementInfo{flex-basis:100%}
+body.visitMode:has(:is(#structureActions,#placementDock,#selectionDock):not([hidden])) #visitHint{display:none}
+#visitHeader #visitTools,#visitBuild{border:1px solid #94733c;border-radius:8px;background:linear-gradient(#47505b,#1b242b);color:#ffe1a4;padding:6px 10px}
+#visitHeader{gap:5px}
+#visitHeader>span{font-size:0;padding:6px}
+#visitHeader .fpsReadout{font-size:11px}
+#visitMessage{position:absolute;bottom:calc(158px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:84%;text-align:center;background:#101820ee;border-radius:6px;padding:6px 9px;font:600 12px/1.35 system-ui}
+#visitUI #visitHint{font-size:12px;white-space:normal;width:90%}
+#visitUI #visitHint:after{content:none}
+@media(max-width:390px){#visitHeader>span{display:none}#visitHeader button{flex:1;padding:4px!important}}
+@media(max-height:470px){
+ body.visitMode :is(#selectionDock,#placementDock,#structureActions):not([hidden]){top:54px;max-height:27dvh;padding:4px}
+ body.visitMode :is(#selectionDock,#placementDock) button{min-height:34px}
+ #visitHeader{top:4px}
+ #visitMessage{bottom:10px;max-width:42%}
+ #visitFocus{max-width:36vw}
+}
 </style></head>
 <body>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.2</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.3</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -428,7 +460,7 @@ body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){vis
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
-<button id="graphicsSettings">Qualidade gráfica</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button>
+<button id="graphicsSettings">Qualidade gráfica</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button><button id="toolsButton">Ferramentas e controle</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
 <button id="flip">Espelhar: não</button>
 <button id="trade">Loja</button><button id="saveGame">Salvar partida</button><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
@@ -450,7 +482,7 @@ body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){vis
 <button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
 <div id="visitUI" hidden aria-label="Modo operacional">
- <div id="visitHeader"><span>OPERACIONAL <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitExit" aria-label="Voltar à visão isométrica">Voltar ao mapa</button></div>
+ <div id="visitHeader"><span>OPERACIONAL <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitTools">Ferramentas</button><button id="visitBuild">Construir</button><button id="visitExit" aria-label="Voltar à visão isométrica">Voltar ao mapa</button></div>
  <div id="visitAim" aria-hidden="true"></div>
  <div id="visitFocus"><strong id="visitName"></strong><span id="visitStatus"></span></div>
  <div id="visitStick" aria-label="Controle de movimento"><div id="visitKnob"></div></div>
@@ -458,7 +490,7 @@ body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){vis
   <button id="visitRun" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m5 10 3-3 5 1 3 4h5M13 8l-3 6 5 2-1 6M10 14l-3 4H2"/></svg>Correr</button>
   <button id="visitInspect" disabled><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>Inspecionar</button>
  </div>
- <div id="visitHint">Arraste para olhar · Toque na máquina</div>
+ <div id="visitMessage" role="status" hidden></div><div id="visitHint">Arraste para olhar · Toque na máquina</div>
 </div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário e loja</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><dialog id="fabrikDialog" aria-labelledby="fabrikDialogTitle" aria-describedby="fabrikDialogMessage"><header class="panelHeader"><h3 id="fabrikDialogTitle"></h3><button type="button" id="fabrikDialogClose" aria-label="Fechar">×</button></header><div id="fabrikDialogBody"><p id="fabrikDialogMessage"></p><textarea id="fabrikDialogCopy" aria-label="Texto do relatório" readonly hidden></textarea><div id="fabrikDialogActions"><button type="button" id="fabrikDialogCancel">Cancelar</button><button type="button" id="fabrikDialogAccept" class="primary">Confirmar</button></div></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
 <script>
 (function(){
@@ -510,7 +542,8 @@ import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} 
 import {createDayNight} from './day-night-028.js?v=030';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
 import {createProceduralSky} from './sky-002.js?v=003';
-import {createVisitCamera} from './visit-camera-023.js?v=024';
+import {createVisitCamera} from './visit-camera-024.js?v=025';
+import {createGamepad} from './gamepad-001.js?v=001';
 
 const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
 let restoredSave=null,saveBlocked=false,saveLoadError=false;
@@ -1191,7 +1224,7 @@ const powerNodeType=t=>['generator','solar','pole','battery'].includes(t);
 const electricalType=t=>powerNodeType(t)||!!core.ELECTRIC_POWER[t];
 function coverageCells(nodes){const cells=new Set();for(const p of nodes)for(let dz=-core.POWER_RADIUS;dz<=core.POWER_RADIUS;dz++)for(let dx=-core.POWER_RADIUS;dx<=core.POWER_RADIUS;dx++){const x=p.x+dx,z=p.z+dz;if(x>=0&&z>=0&&x<core.W&&z<core.H)cells.add(z*core.W+x);}return cells;}
 function paintCoverage(group,cells,mat,y){for(const old of [...group.children]){group.remove(old);old.dispose();}if(!cells.size)return;const mesh=new THREE.InstancedMesh(coverageGeo,mat,cells.size),matrix=new THREE.Matrix4();let i=0;for(const cell of cells){matrix.makeTranslation(cell%core.W,y,Math.floor(cell/core.W));mesh.setMatrixAt(i++,matrix);}mesh.instanceMatrix.needsUpdate=true;group.add(mesh);}
-function syncPowerCoverage(){const p=pendingPlacement,automatic=electricalType(selected)||electricalType(p?.type)||electricalType(inspectedPowerType);const visible=!visitCamera?.active&&(showPowerOverlay||automatic);powerOverlayGroup.visible=visible;const preview=visible&&p&&powerNodeType(p.type);coveragePreview.visible=!!preview;if(!visible)return;const network=core.powerNetworks(),source=p?.source;const nodes=network.groups.flatMap(g=>g.nodes.filter(i=>i!==source).map(i=>core.coords(i)));const key=nodes.map(q=>q.x+','+q.z).join(';')+'|'+core.W;if(key!==coverageKey){coverageKey=key;paintCoverage(powerOverlayGroup,coverageCells(nodes),coverageMat,.035);}if(preview){const k=p.x+','+p.z+'|'+core.W;if(k!==previewCoverageKey){previewCoverageKey=k;paintCoverage(coveragePreview,coverageCells([p]),previewCoverageMat,.049);}}}
+function syncPowerCoverage(){const p=pendingPlacement,automatic=electricalType(selected)||electricalType(p?.type)||electricalType(inspectedPowerType);const visible=automatic||(!visitCamera?.active&&showPowerOverlay);powerOverlayGroup.visible=visible;const preview=visible&&p&&powerNodeType(p.type);coveragePreview.visible=!!preview;if(!visible)return;const network=core.powerNetworks(),source=p?.source;const nodes=network.groups.flatMap(g=>g.nodes.filter(i=>i!==source).map(i=>core.coords(i)));const key=nodes.map(q=>q.x+','+q.z).join(';')+'|'+core.W;if(key!==coverageKey){coverageKey=key;paintCoverage(powerOverlayGroup,coverageCells(nodes),coverageMat,.035);}if(preview){const k=p.x+','+p.z+'|'+core.W;if(k!==previewCoverageKey){previewCoverageKey=k;paintCoverage(coveragePreview,coverageCells([p]),previewCoverageMat,.049);}}}
 const cableMat=new THREE.LineBasicMaterial({color:0x80e3cc,transparent:true,opacity:.82});
 // Visual-only overhead cables, attached to the actual pole insulators.
 // Network links already form a sparse spanning forest; do not invent extra connections.
@@ -1530,7 +1563,7 @@ function flushCargoBatches(){for(const batch of activeCargoBatches){batch.instan
 let moves=new Map(),phase=0,elapsed=0,playing=true,frames=0,last=performance.now(),fps=0,selected='inspect',orientation=0,flipped=false;
 const icons=['→','↓','←','↑'];
 const status=document.querySelector('#status');
-let toastTimer;function notice(message,error=false){status.textContent=message;status.style.color=error?'#ffb39d':'#d5e0e4';clearTimeout(toastTimer);status.classList.add('toast');toastTimer=setTimeout(()=>status.classList.remove('toast'),3200);}
+let toastTimer;function notice(message,error=false){visitMessage(message,error);status.textContent=message;status.style.color=error?'#ffb39d':'#d5e0e4';clearTimeout(toastTimer);status.classList.add('toast');toastTimer=setTimeout(()=>status.classList.remove('toast'),3200);}
 function frameArea(x,z,distance){
  orbit.target.set(x,.4,z);
  camera.position.set(.42,.79,.57).setLength(distance).add(orbit.target);
@@ -1595,7 +1628,7 @@ function setTool(next,announce=true){
  'Toque no terreno; arraste a prévia para ajustar '+(names[selected]||selected)+'.';
  document.querySelector('#hint').textContent=msg;
  if(selected==='select')renderGroupSelection();
- if(announce)notice(msg);
+ if(announce&&!visitCamera?.active)notice(msg);
 }
 document.querySelector('#flip').onclick=e=>{flipped=!flipped;e.target.textContent=flipped?'Espelhar: sim':'Espelhar: não';};
 document.querySelector('#trade').onclick=()=>openShop();
@@ -1829,7 +1862,7 @@ function renderPlacement(){
  const flipButton=document.querySelector('#previewFlip');
  flipButton.hidden=!smart&&!['assembler','split','merge','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(p.type));
  flipButton.textContent=smart?(p.flip?'Entradas laterais':'Entradas opostas'):'⇄ Espelhar';
- notice(valid?statusText+' · Arraste a prévia, gire ou confirme.':check.reason,!valid);
+ if(!visitCamera?.active)notice(valid?statusText+' · Arraste a prévia, gire ou confirme.':check.reason,!valid);
 }
 function stageMove(m){
  if(dlg.open)dlg.close();
@@ -2069,7 +2102,7 @@ function commitRoute(){
 // Gestos móveis: arrasto ancorado no terreno, pinça/giro pelo centro dos dedos,
 // inclinação isolada. Nenhum gesto de câmera confirma uma construção.
 const canvas=renderer.domElement,activePointers=new Map();
-let visitCamera=null;
+let visitCamera=null,areaStart=null,padActive=false,visitMessageTimer;
 let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0,previewBeforeMulti=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TAP_SLOP=7;
@@ -2192,6 +2225,7 @@ const groupMatrix=new THREE.Matrix4();
 const areaMesh=new THREE.Mesh(new THREE.BoxGeometry(1,.025,1),new THREE.MeshBasicMaterial({color:0x71c9ff,transparent:true,opacity:.17,depthWrite:false}));
 areaMesh.visible=false;scene.add(areaMesh);
 function clearGroupSelection(){
+ areaStart=null;
  groupRoots=[];groupTiles=[];groupBounds=null;groupGesture=null;groupOffset={x:0,z:0};
  groupSourceMesh.count=0;groupTargetMesh.count=0;areaMesh.visible=false;
  document.querySelector('#selectionDock').hidden=true;clearStructureActions();
@@ -2211,7 +2245,7 @@ function renderGroupSelection(){
  const copying=selected==='groupCopy',moving=selected==='groupMove',placing=moving||copying,count=groupRoots.length;
  const dock=document.querySelector('#selectionDock');dock.hidden=false;
  const mb=document.querySelector('#groupMove'),rb=document.querySelector('#groupRemove'),cp=document.querySelector('#groupCopy'),cb=document.querySelector('#groupConfirm');
- mb.hidden=rb.hidden=true;cp.hidden=placing;mb.disabled=rb.disabled=cp.disabled=!count;cb.hidden=!placing;
+ mb.hidden=rb.hidden=placing||!visitCamera?.active;cp.hidden=placing;mb.disabled=rb.disabled=cp.disabled=!count;cb.hidden=!placing;
  if(!placing&&count){actionIndex=null;inspectedOutline.visible=false;structureDock.hidden=false;document.querySelector('#structureConfig').hidden=true;document.querySelector('#structureMove').hidden=false;document.querySelector('#structureRotate').hidden=true;document.querySelector('#structureRemove').hidden=false;layoutStructureDock();}else clearStructureActions();
  cb.textContent=copying?'✓ Colar':'✓ Confirmar';
  document.querySelector('#groupCancel').textContent=copying?'Voltar':'Cancelar';
@@ -2219,6 +2253,7 @@ function renderGroupSelection(){
  areaMesh.visible=!!groupBounds&&!placing;
  if(areaMesh.visible){const b=groupBounds;areaMesh.scale.set(b.x2-b.x+1,1,b.z2-b.z+1);areaMesh.position.set((b.x+b.x2)/2,.065,(b.z+b.z2)/2);}
  let info=count?count+' estrutura(s) selecionada(s)':'Arraste sobre uma área para selecionar';
+ if(!placing&&(visitCamera?.active||padActive))info=(count?count+' selecionada(s) · ':'')+actionLabel();
  if(placing){
   const d=groupOffset,check=copying?core.planGroupCopy(groupRoots,d.x,d.z):core.planGroupMove(groupRoots,d.x,d.z);
   targetMat.color.setHex(check.ok?0x65e6a2:0xff675e);
@@ -2229,6 +2264,7 @@ function renderGroupSelection(){
    info=check.ok?count+' estruturas · '+(cost||'Sem custo'):(!d.x&&!d.z?'Arraste a cópia para uma área livre':check.reason);
   }else info=check.ok?count+' estrutura(s) · arraste o grupo para mover':check.reason;
  }else groupTargetMesh.count=0;
+ if(placing&&(visitCamera?.active||padActive))info=info.replace('arraste o grupo para mover','marque o destino').replace('Arraste a cópia para uma área livre','Marque uma área livre');
  document.querySelector('#selectionInfo').textContent=info;
 }
 function groupPoint(x,y){
@@ -2236,6 +2272,7 @@ function groupPoint(x,y){
  return {x:Math.max(0,Math.min(core.W-1,Math.round(p.x))),z:Math.max(0,Math.min(core.H-1,Math.round(p.z)))};
 }
 function startGroupGesture(e){
+ areaStart=null;
  const p=groupPoint(e.clientX,e.clientY);if(!p)return;
  groupGesture={id:e.pointerId,start:p,offset:{...groupOffset},bounds:groupBounds?{...groupBounds}:null,roots:[...groupRoots],tiles:[...groupTiles]};
  if(selected==='select')setGroupArea(p,p);
@@ -2542,7 +2579,7 @@ function openRegions(id=4){
  const detail=element('div','ui-card');detail.append(element('strong','',r.name),element('small','ui-caption',core.regionSize+' × '+core.regionSize+' células'));
  const reserves=core.deposits.filter(d=>core.regionAt(d.cells[0])?.id===r.id);
  for(const k of Object.keys(core.I)){const ds=reserves.filter(d=>d.k===k);if(!ds.length)continue;const row=element('div','regionResource'),info=element('div','regionResourceInfo');info.append(element('strong','',core.I[k][0]),element('small','',ds.length+' jaz. · '+numberBR.format(ds.reduce((n,d)=>n+d.n,0))));row.append(regionThumb(k),info);detail.append(row);}
- const go=button('Localizar região',()=>{dlg.close();setTool('inspect',false);const t=new THREE.Vector3(r.x+(core.regionSize-1)/2,0,r.z+(core.regionSize-1)/2);orbit.target.copy(t);focusMap();});
+ const go=button('Localizar região',()=>{dlg.close();visitCamera?.stop();setTool('inspect',false);const t=new THREE.Vector3(r.x+(core.regionSize-1)/2,0,r.z+(core.regionSize-1)/2);orbit.target.copy(t);focusMap();});
  detail.append(go);
  if(!r.owned){const price=core.regionPrice(r.id),adjacent=core.regionAdjacent(r.id),unlock=button(core.sandbox?'Liberar região':'Desbloquear · '+money(price),()=>{const result=core.unlockRegion(r.id);if(!result.ok){notice(result.reason,true);return;}syncRegionOverlay();renderHUD();saveGame();openRegions(r.id);notice('Região '+r.name+' liberada.');});unlock.disabled=!core.sandbox&&(!adjacent||core.getCash()<price);detail.append(unlock);if(unlock.disabled)detail.append(element('small','ui-caption',!adjacent?'Desbloqueie uma região vizinha primeiro.':'Saldo insuficiente.'));}
  body.append(detail);if(!dlg.open)dlg.showModal();
@@ -3394,6 +3431,7 @@ function openBenchmark(){
  if(!dlg.open)dlg.showModal();
 }
 function startBenchmark(target,mode,effect='none'){
+ visitCamera?.stop();
  if(benchmark)return;
  let factory;try{factory=makeBenchmarkFactory(opts=>createFabrik3DCore({...opts,decorativeCompanies:false}),target);}catch(e){notice('Falha ao gerar benchmark: '+e.message,true);return;}
  const previous={core,elapsed,phase,moves,playing,preference:graphicsPreference,mode:graphicsMode,scale:adaptiveScale,target:orbit.target.toArray(),position:camera.position.toArray()};
@@ -3440,7 +3478,13 @@ function loop(){
  updateAdaptiveGraphics(performance.now());syncAdaptiveStatus();
  updateVegetationWind(performance.now()*.001,graphicsMode);
  const dt=Math.min(timer.getDelta(),.05);
- if(visitCamera?.active)visitCamera.update(dt);if(benchmark)benchmarkCamera(performance.now());
+ if(!benchmark)pollPad(dt);
+ if(visitCamera?.active){
+  visitCamera.update(dt);
+  const hint=byId('visitHint'),label=actionLabel();
+  if(hint.textContent!==label)hint.textContent=label;
+ }
+ if(benchmark)benchmarkCamera(performance.now());
  const simulationStart=measured?performance.now():0;let tickCount=0;
  if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();moves=core.getMoves();tickCount++;}}
  const simulationMs=measured?performance.now()-simulationStart:0;
@@ -3509,7 +3553,7 @@ function loop(){
  environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target,visualFrustum,camera);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));const decor=scene.getObjectByName('decorative_environment');if(decor)decor.visible=!benchmarkDisabled('vegetation');
  syncGraphicsFog();updateDepositDetail();
  syncPowerCoverage();
- if(visitCamera?.active)grid.visible=false;syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,graphicsMode,performance.now()*.001,sun);
+ syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,graphicsMode,performance.now()*.001,sun);
  if(benchmarkDisabled('pointlights'))scene.traverse(o=>{if(o.isPointLight)o.visible=false;});
  // Material swaps are limited to this diagnostic; restore before the next update.
  const testMaterials=benchmark?.materials;testMaterials?.apply();
@@ -3583,17 +3627,147 @@ function startLabUpdater(){
  check();
 }
 
+const byId=id=>document.getElementById(id);
+function visitMessage(message,error=false){
+ if(!visitCamera?.active)return;
+ const el=byId('visitMessage');el.textContent=message;el.hidden=false;
+ el.style.color=error?'#ffb5a4':'#ffdf9a';
+ clearTimeout(visitMessageTimer);visitMessageTimer=setTimeout(()=>el.hidden=true,2300);
+}
+function actionLabel(){
+ switch(selected){
+  case 'inspect':return 'Toque para selecionar · Segure para mover';
+  case 'hand':return 'Coletar · Mire no recurso ou produto';
+  case 'select':return areaStart?'Marque o segundo canto':'Marque o primeiro canto';
+  case 'groupCopy':case 'groupMove':return 'Marque o destino do grupo';
+  case 'move':return 'Marque o destino e confirme';
+  case 'belt':case 'pipe':return names[selected]+' · Marque os pontos da rota';
+  case 'tunnel':case 'underpipe':return 'Marque os dois terminais';
+  default:return (names[selected]||selected)+' · Toque no terreno';
+ }
+}
+function aimAction(p){
+ if(!p){visitMessage('Mire mais perto, em direção ao chão.',true);return;}
+ if(selected==='select'){
+  const start=areaStart||p;
+  areaStart=areaStart?null:{...p};
+  setGroupArea(start,p);
+  return;
+ }
+ if(selected==='groupMove'||selected==='groupCopy'){
+  if(!groupBounds)return;
+  groupOffset={x:p.x-groupBounds.x,z:p.z-groupBounds.z};
+  renderGroupSelection();return;
+ }
+ if(selected==='inspect'&&actionIndex!==null){
+  const m=core.inspectAt(p.x,p.z);
+  if(m?.index===actionIndex&&m.type==='belt'){
+   panelStart('machine',names.belt||'Esteira');
+   line('Sentido '+icons[m.dir]);line(m.item?core.I[m.item]?.[0]||m.item:'Vazia');
+   dlg.showModal();return;
+  }
+ }
+ interact(p);
+}
+function toggleView(){
+ if(visitCamera.active)visitCamera.stop();
+ else visitCamera.start();
+}
+function openTools(){
+ byId('top').classList.remove('minimized');byId('close').textContent='⚙';
+ panelStart('tools','Ferramentas');
+ const tools=element('div','toolChoices');
+ for(const [label,fn] of [
+  ['Construir',openBuildCatalog],['Selecionar',()=>setTool('select',false)],
+  ['Inspecionar',()=>setTool('inspect',false)],['Coletar',()=>setTool('hand',false)],
+  ['Loja',()=>showShop('buy')],['Inventário',()=>showShop('inventory')],
+  ['Guia industrial',()=>openIndustrialGuide()],['Regiões',()=>openRegions()],
+  ['Qualidade gráfica',openGraphicsSettings],['Salvar partida',()=>saveButton.click()],
+  [visitCamera.active?'Voltar ao mapa':'Modo operacional',toggleView]
+ ])tools.append(button(label,()=>{dlg.close();fn();}));
+ body.append(tools,element('p','ui-caption','Controle · A interage ou marca pontos. B volta. X move. Y constrói. RT confirma. LB gira. RB espelha ou copia.'),
+  element('p','ui-caption','Direcional · ↑ Ferramentas · ↓ Selecionar · ← Coletar · → Remover com confirmação. Nos menus use ↑ ↓ para navegar e ← → para ajustar valores.'),
+  element('p','ui-caption','Analógicos · Esquerdo move, direito olha. L3 corre. LT e RT ajustam o zoom no mapa. Start abre ferramentas. Select troca a câmera.'));
+ dlg.showModal();
+}
+byId('visitTools').onclick=byId('toolsButton').onclick=openTools;
+byId('visitBuild').onclick=openBuildCatalog;
+// A single reusable outline shows the cell under the reticle without rebuilding a preview.
+const aimTile=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+ new THREE.Vector3(-.48,0,-.48),new THREE.Vector3(.48,0,-.48),
+ new THREE.Vector3(.48,0,.48),new THREE.Vector3(-.48,0,.48)
+]),new THREE.LineBasicMaterial({color:0xffca48,depthTest:false,transparent:true}));
+aimTile.visible=false;aimTile.renderOrder=90;scene.add(aimTile);
+function clickAvailable(id){
+ const b=byId(id);
+ if(!b.disabled&&!b.closest('[hidden]'))b.click();
+}
+function padAction(id){
+ const group=selected==='groupMove'||selected==='groupCopy';
+ const previewing=!byId('placementDock').hidden;
+ switch(id){
+  case 0:
+   if(visitCamera.active)visitCamera.interact();
+   else aimAction(pointOnMap(innerWidth/2,innerHeight/2));
+   break;
+  case 1:
+   if(byId('top').classList.contains('minimized'))byId('close').click();
+   else if(group)byId('groupCancel').click();
+   else if(selected!=='inspect'||!structureDock.hidden)setTool('inspect',false);
+   else if(visitCamera.active)visitCamera.stop();
+   break;
+  case 2:clickAvailable(selected==='select'&&visitCamera.active?'groupMove':'structureMove');break;
+  case 3:openBuildCatalog();break;
+  case 4:clickAvailable(previewing?'previewRotate':'structureRotate');break;
+  case 5:clickAvailable(previewing?'previewFlip':'groupCopy');break;
+  case 7:
+   if(group||previewing){clickAvailable(group?'groupConfirm':'buildConfirm');return true;}
+   break;
+  case 8:toggleView();break;
+  case 9:case 12:openTools();break;
+  case 13:setTool('select',false);break;
+  case 14:setTool('hand',false);break;
+  case 15:clickAvailable(selected==='select'&&visitCamera.active?'groupRemove':'structureRemove');break;
+ }
+}
+function padMotion(dt,x,y,rx,ry,fast,wheel){
+ if(visitCamera.active){visitCamera.drive(dt,x,y,rx,ry,fast);return;}
+ const offset=camera.position.clone().sub(orbit.target);
+ const s=new THREE.Spherical().setFromVector3(offset);
+ if(rx||ry){
+  s.theta-=rx*dt*2.1;s.phi=clamp(s.phi+ry*dt*1.3,orbit.minPolarAngle,orbit.maxPolarAngle);
+  camera.position.copy(orbit.target).add(offset.setFromSpherical(s));orbit.update();
+ }
+ if(x||y){
+  const d=dt*Math.max(2,s.radius*.55)*(fast?2:1),c=Math.cos(s.theta),sn=Math.sin(s.theta);
+  translateCamera(new THREE.Vector3((c*x+sn*y)*d,0,(c*y-sn*x)*d));trainingPan=true;
+ }
+ if(wheel&&byId('placementDock').hidden&&!['groupMove','groupCopy'].includes(selected))zoom(Math.exp(wheel*dt*1.5));
+}
+const pollPad=createGamepad({
+ modal:()=>fabrikDialog.open?fabrikDialog:dlg.open?dlg:null,
+ back:()=>fabrikDialog.open?finishFabrikDialog(false):dlg.close(),
+ motion:padMotion,action:padAction,
+ connected:(on,standard)=>{
+  padActive=on;document.body.classList.toggle('withPad',on);
+  if(on)notice((standard?'Controle conectado':'Controle genérico')+' · Start abre ferramentas');
+ }
+});
+
 visitCamera=createVisitCamera({camera,orbit,canvas,getCore:()=>core,machines:machineGroup,names,
- blocked:()=>dlg.open||fabrikDialog.open,
- inspect:(p,m)=>{
-  if(m.type!=='belt'){openMachine(p,m);return;}
-  panelStart('machine',names.belt||'Esteira');
-  line('Sentido '+icons[m.dir]);line(m.item?core.I[m.item]?.[0]||m.item:'Vazia');
-  dlg.showModal();
+ blocked:()=>dlg.open||fabrikDialog.open,tool:()=>selected,apply:aimAction,
+ hold:p=>{
+  const m=core.inspectAt(p.x,p.z);
+  if(!m||!core.unlocked(m.index)||!structureCapabilities(m).move)return false;
+  stageMove(m);return true;
+ },
+ highlight:p=>{
+  aimTile.visible=!!p;
+  if(p)aimTile.position.set(p.x,.076,p.z);
  },
  onEnter:()=>{setTool('inspect',false);resetGesture();activePointers.clear();touchStart=null;previewGrab=null;multi=false;dragged=false;
   if(dlg.open)dlg.close();const top=document.querySelector('#top');top.classList.remove('minimized');document.querySelector('#close').textContent='⚙';},
- onExit:()=>{environment.update(camera.position.distanceTo(orbit.target),selected);}
+ onExit:()=>{aimTile.visible=false;byId('visitMessage').hidden=true;setTool('inspect',false);environment.update(camera.position.distanceTo(orbit.target),selected);}
 });
 document.querySelector('#visitModeButton').onclick=()=>visitCamera.start();
 try{
