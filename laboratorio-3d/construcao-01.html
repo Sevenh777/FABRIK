@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.2.99 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.0 · Mundo 192 × 192</title>
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -305,12 +305,29 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#placementDo
 #visitUI{position:fixed;inset:0;z-index:25;pointer-events:none;user-select:none;-webkit-user-select:none;color:#eaf0f2}
 #visitUI button,#visitStick{pointer-events:auto;touch-action:none}
 #visitHeader{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-#visitHeader span{background:#14232bd9;border:1px solid #617681;padding:8px 10px;border-radius:7px;font-size:12px;font-weight:750;color:#edbf68}
+#visitHeader>span{background:#14232bd9;border:1px solid #617681;padding:8px 10px;border-radius:7px;font-size:12px;font-weight:750;color:#edbf68}
 #visitExit{background:#25353f var(--fab-art-button-neutral,none) center/100% 100% no-repeat;color:#eaf0f2;border:1px solid #637580;border-radius:8px;font-weight:700;padding:8px 12px}
 #visitStick{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:20px;width:112px;height:112px;border:1px solid #9cabb280;border-radius:50%;background:#14232b66;box-shadow:inset 0 0 14px #0005}
 #visitKnob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;border:1px solid #c6d3daaa;background:#647987aa;transform:translate(-50%,-50%);pointer-events:none}
-#visitHint{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:calc(100% - 180px);text-align:center;font-size:10px;text-shadow:0 1px 3px #000,0 1px 5px #000;color:#e3e9eb}
-@media(pointer:fine){#visitHint{max-width:70%;font-size:12px}#visitStick{opacity:.65}}
+#visitUI button{min-height:44px;touch-action:manipulation;font-size:13px;font-weight:750}
+#visitAim,#visitFocus,#visitHint{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#visitAim{top:50%;transform:translate(-50%,-50%);width:13px;height:13px;box-sizing:border-box;border-radius:50%;border:2px solid white;box-shadow:0 0 3px 1px #0009,inset 0 0 3px #0009}
+#visitAim:after{content:"";position:absolute;inset:3px;background:#fff;border-radius:50%}
+#visitUI.hasTarget #visitAim{border-color:#ffc447;width:19px;height:19px}
+#visitUI.hasTarget #visitAim:after{inset:5px;background:#ffc447}
+#visitFocus{display:none;top:calc(50% + 22px);background:#101820e8;border:1px solid #677580;border-bottom:3px solid #edb442;border-radius:6px;max-width:min(76vw,270px);padding:6px 13px;font:600 12px/1.35 system-ui}
+#visitUI.hasTarget #visitFocus{display:grid}
+#visitName{font-size:14px;color:#ffce69}
+#visitActions{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:10px}
+#visitActions button{display:flex;align-items:center;justify-content:center;gap:6px;color:#f8fbff;background:linear-gradient(#3e4955,#20262f);border:1px solid #84919b;box-shadow:inset 0 0 0 2px #172027,0 3px 6px #0007;border-radius:10px;padding:9px 13px}
+#visitActions svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#visitActions #visitInspect{min-height:56px}
+#visitActions #visitInspect:enabled,#visitActions button[aria-pressed=true]{color:#261a08;background:linear-gradient(#ffe287,#ef9e13);border-color:#ffd468}
+#visitActions button:disabled{opacity:.68}
+#visitHint{top:calc(64px + env(safe-area-inset-top,0px));font-size:12px;text-shadow:0 1px 3px black,0 1px 6px black;white-space:nowrap}
+#visitUI.hasTarget #visitHint{display:none}
+@media(pointer:fine){#visitHint{font-size:0}#visitHint:after{content:"WASD mover · Arraste para olhar · Shift correr · E inspecionar";font-size:12px}#visitStick{opacity:.65}}
+@media(max-height:430px){#visitActions{bottom:12px;gap:6px}#visitHint{display:none}}
 @media(max-height:430px){#visitStick{width:88px;height:88px;bottom:10px}#visitKnob{width:34px;height:34px}}
 #structureActions{position:fixed;right:12px;bottom:calc(104px + var(--safe-bottom));z-index:10;display:grid;gap:5px;width:46px}
 #structureActions[hidden],#structureActions button[hidden]{display:none!important}
@@ -382,7 +399,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.2.99</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.0</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -393,7 +410,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><div id="trainingTask" aria-live="polite"></div><div class="controls"><button id="trainingLocate" hidden>Localizar</button><button id="trainingSkip">Pular etapa</button><button id="industrialGuide">Guia industrial</button></div></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
-<button id="graphicsSettings">Qualidade gráfica</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo Visita</button>
+<button id="graphicsSettings">Qualidade gráfica</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
 <button id="flip">Espelhar: não</button>
 <button id="trade">Loja</button><button id="saveGame">Salvar partida</button><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
@@ -414,7 +431,17 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <button data-heading="1" title="Construir para baixo">↓</button>
 <button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
-<div id="visitUI" hidden aria-label="Modo Visita"><div id="visitHeader"><span>MODO VISITA · Câmera livre <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitExit" aria-label="Voltar à visão isométrica">Sair</button></div><div id="visitStick" aria-label="Controle de movimento"><div id="visitKnob"></div></div><div id="visitHint">Arraste para olhar · WASD no PC</div></div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário e loja</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><dialog id="fabrikDialog" aria-labelledby="fabrikDialogTitle" aria-describedby="fabrikDialogMessage"><header class="panelHeader"><h3 id="fabrikDialogTitle"></h3><button type="button" id="fabrikDialogClose" aria-label="Fechar">×</button></header><div id="fabrikDialogBody"><p id="fabrikDialogMessage"></p><textarea id="fabrikDialogCopy" aria-label="Texto do relatório" readonly hidden></textarea><div id="fabrikDialogActions"><button type="button" id="fabrikDialogCancel">Cancelar</button><button type="button" id="fabrikDialogAccept" class="primary">Confirmar</button></div></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
+<div id="visitUI" hidden aria-label="Modo operacional">
+ <div id="visitHeader"><span>OPERACIONAL <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitExit" aria-label="Voltar à visão isométrica">Voltar ao mapa</button></div>
+ <div id="visitAim" aria-hidden="true"></div>
+ <div id="visitFocus"><strong id="visitName"></strong><span id="visitStatus"></span></div>
+ <div id="visitStick" aria-label="Controle de movimento"><div id="visitKnob"></div></div>
+ <div id="visitActions">
+  <button id="visitRun" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m5 10 3-3 5 1 3 4h5M13 8l-3 6 5 2-1 6M10 14l-3 4H2"/></svg>Correr</button>
+  <button id="visitInspect" disabled><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>Inspecionar</button>
+ </div>
+ <div id="visitHint">Arraste para olhar · Toque na máquina</div>
+</div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário e loja</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><dialog id="fabrikDialog" aria-labelledby="fabrikDialogTitle" aria-describedby="fabrikDialogMessage"><header class="panelHeader"><h3 id="fabrikDialogTitle"></h3><button type="button" id="fabrikDialogClose" aria-label="Fechar">×</button></header><div id="fabrikDialogBody"><p id="fabrikDialogMessage"></p><textarea id="fabrikDialogCopy" aria-label="Texto do relatório" readonly hidden></textarea><div id="fabrikDialogActions"><button type="button" id="fabrikDialogCancel">Cancelar</button><button type="button" id="fabrikDialogAccept" class="primary">Confirmar</button></div></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
 <script>
 (function(){
  const root=document.documentElement,boot=document.querySelector('#labBoot'),message=document.querySelector('#labBootMessage'),retry=document.querySelector('#labBootRetry');
@@ -465,7 +492,7 @@ import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} 
 import {createDayNight} from './day-night-028.js?v=030';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
 import {createProceduralSky} from './sky-002.js?v=003';
-import {createVisitCamera} from './visit-camera-023.js?v=023';
+import {createVisitCamera} from './visit-camera-023.js?v=024';
 
 const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
 let restoredSave=null,saveBlocked=false,saveLoadError=false;
@@ -1465,7 +1492,7 @@ function rebuild(){
  }
  for(const a of animated)if(a.root&&!core.ELECTRIC_BASE[a.machine.type]&&['forest','assembler','furnace','industrial'].includes(a.type))bindCoal(a);
  for(const a of animated)if(core.ELECTRIC_BASE[a.machine.type]){const kit=a.root.getObjectByName("electric-trim");if(kit)a.trim=kit.children.slice();}
- batchBeltMeshes(beltRoots);syncTrackMotion();batchStaticMachines();
+ batchBeltMeshes(beltRoots);syncTrackMotion();batchStaticMachines();visitCamera?.refresh();
  rebuildPowerOverlay();rebuildTunnels();environment.sync(core);syncDepositVisuals();installProceduralAO(machineGroup);installProceduralAO(scene.getObjectByName('decorative_environment'));rebuildContactShadows();prepareShadowMeshes();
 }
 // Materials from actual tick state, not a fake item generator.
@@ -3495,7 +3522,14 @@ function startLabUpdater(){
  check();
 }
 
-visitCamera=createVisitCamera({camera,orbit,canvas,getCore:()=>core,
+visitCamera=createVisitCamera({camera,orbit,canvas,getCore:()=>core,machines:machineGroup,names,
+ blocked:()=>dlg.open||fabrikDialog.open,
+ inspect:(p,m)=>{
+  if(m.type!=='belt'){openMachine(p,m);return;}
+  panelStart('machine',names.belt||'Esteira');
+  line('Sentido '+icons[m.dir]);line(m.item?core.I[m.item]?.[0]||m.item:'Vazia');
+  dlg.showModal();
+ },
  onEnter:()=>{setTool('inspect',false);resetGesture();activePointers.clear();touchStart=null;previewGrab=null;multi=false;dragged=false;
   if(dlg.open)dlg.close();const top=document.querySelector('#top');top.classList.remove('minimized');document.querySelector('#close').textContent='⚙';},
  onExit:()=>{environment.update(camera.position.distanceTo(orbit.target),selected);}
