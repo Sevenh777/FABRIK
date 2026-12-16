@@ -1,5 +1,5 @@
 // Modo operacional. Só a câmera colide, sem ocupar células da simulação.
-import {workshopBlocked} from './workshop-data-001.js?v=001';
+import {workshopBlocked} from './workshop-data-003.js?v=003';
 import {Raycaster,Vector2} from 'three';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const VISIT_EYE_Y=.92;
@@ -14,7 +14,7 @@ function owner(core,i){
  const m=core.grid[i];return m?.type==='part'?m.owner:i;
 }
 function free(core,x,z,blocks){
- if(blocks?.(x,z))return false;
+ if(blocks?.(x,z)||core.fleet?.collision.overlaps(x,z,radius))return false;
  if(x<radius-.5||z<radius-.5||x>core.W-.5-radius||z>core.H-.5-radius)return false;
  for(let j=Math.round(z-radius);j<=Math.round(z+radius);j++)
  for(let i=Math.round(x-radius);i<=Math.round(x+radius);i++){
@@ -258,5 +258,10 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
  window.addEventListener('blur',reset);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
  el('Exit').onclick=stop;run.onclick=()=>setRun(!sprint);use.onclick=()=>interact();
- return {start,stop,update,snapshot,refresh,interact,drive,point,get active(){return saved!==null;}};
+ function resumeAt(x,z,heading){
+  if(!saved)return;
+  reset();setRun(false);phase=bob=0;yaw=heading;pitch=-.36;
+  camera.position.set(x,VISIT_EYE_Y,z);orient();refresh();
+ }
+ return {resumeAt,start,stop,update,snapshot,refresh,interact,drive,point,get active(){return saved!==null;}};
 }

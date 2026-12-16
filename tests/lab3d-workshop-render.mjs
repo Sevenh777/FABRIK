@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PerspectiveCamera} from 'three';
-import {createFabrik3DCore} from '../laboratorio-3d/fabrik-regiao-042.js';
+import {createFabrik3DCore} from '../laboratorio-3d/fabrik-regiao-043.js';
 import {makeWorkshop,updateWorkshop} from '../laboratorio-3d/workshop-001.js';
 import {updateTrim} from '../laboratorio-3d/electric-family-001.js';
 
@@ -43,9 +43,9 @@ for(const world of [core,createFabrik3DCore({...options,state:JSON.parse(saved)}
 }
 console.log('PASS workshop animation dispatch after placement and reload');
 
-const {createItemCatalog}=await import('../laboratorio-3d/industrial-items-023.js');
+const {createItemCatalog}=await import('../laboratorio-3d/industrial-items-024.js');
 const catalog=createItemCatalog(core.I);
-for(const key of Object.keys(core.componentTimes))for(const lod of [1,2]){
+for(const key of [...Object.keys(core.componentTimes),"gasoline"])for(const lod of [1,2]){
  const geo=catalog.get(key,lod);
  assert.equal(catalog.get(key,lod),geo);
  for(const attribute of Object.values(geo.attributes))assert(attribute.array.every(Number.isFinite),key);

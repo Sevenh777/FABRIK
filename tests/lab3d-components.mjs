@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {createFabrik3DCore as create} from '../laboratorio-3d/fabrik-regiao-042.js';
+import {createFabrik3DCore as create} from '../laboratorio-3d/fabrik-regiao-043.js';
 import {createFabrik3DCore as old} from '../laboratorio-3d/fabrik-regiao-041.js';
-import {motorcycle,workshopInputs} from '../laboratorio-3d/workshop-data-002.js';
+import {motorcycle,workshopInputs} from '../laboratorio-3d/workshop-data-003.js';
 const opts={size:192,empty:true};
 const before=old(opts);
 let x,z;
@@ -41,7 +41,7 @@ for(const [key,seconds] of Object.entries(times)){
 }
 before.kit.workshop=1;assert(before.build('workshop',x,z,1).ok);
 assert.equal(create({...opts,state:before.exportState()}).storageInfo(x,z).used,0);
-assert.equal(motorcycle.enabled,false);assert.equal(motorcycle.seconds,60);
+assert.equal(motorcycle.enabled,true);assert.equal(motorcycle.seconds,60);
 for(let dir=0;dir<4;dir++){
  const c=create({...opts,state});c.kit.workshop=1;assert(c.build('workshop',x,z,dir).ok);
  const [dx,dz]=[[1,0],[0,1],[-1,0],[0,-1]][dir];
@@ -69,4 +69,4 @@ for(let dir=0;dir<4;dir++){
  loaded.inv.coal=1;assert.equal(loaded.transferStorage(x,z,'coal',1),0);
  assert(loaded.removeAt(x,z).ok);assert.equal(loaded.inv.tire,102);
 }
-console.log('PASS 18 production runs, catalog, trade, belts, storage, 4 port orientations, disabled recipe and saves');
+console.log('PASS 18 production runs, catalog, trade, belts, storage, 4 port orientations, workshop supply and saves');

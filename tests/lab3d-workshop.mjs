@@ -1,8 +1,8 @@
 // node tests/lab3d-workshop.mjs
 import assert from 'node:assert/strict';
-import {createFabrik3DCore as create} from '../laboratorio-3d/fabrik-regiao-042.js';
+import {createFabrik3DCore as create} from '../laboratorio-3d/fabrik-regiao-043.js';
 import {createFabrik3DCore as previous} from '../laboratorio-3d/fabrik-regiao-041.js';
-import {workshopBlocked,workshopCatalog,workshopPoint} from '../laboratorio-3d/workshop-data-002.js';
+import {workshopBlocked,workshopCatalog,workshopPoint} from '../laboratorio-3d/workshop-data-003.js';
 
 const opts={size:192,empty:true};
 let seed=427;
@@ -13,7 +13,7 @@ try{state=previous(opts).exportState();}finally{Math.random=random;}
 const c=create({...opts,state});
 assert.equal(c.kit.workshop,0);
 assert(Number.isFinite(c.buyPrice('workshop'))&&c.buyPrice('workshop')>0);
-assert.equal(workshopCatalog[0].models[0].enabled,false);
+assert.equal(workshopCatalog[0].models[0].enabled,true);
 const sandbox=create({...opts,state,sandbox:true});
 function lot(core){
  for(let z=66;z<117;z++)for(let x=66;x<109;x++)

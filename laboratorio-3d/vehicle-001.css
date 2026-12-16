@@ -1,0 +1,60 @@
+/* The riding layer lives inside the operational HUD. */
+body.riding #visitUI > :not(#bikeRide,#visitMessage),
+#visitUI :is(#bikeRide,#bikeNear,#bikeSound)[hidden]{display:none!important}
+#visitUI #bikeNear,#bikeRide .bikeStrip,#bikeRide .bikePedals{
+ display:flex;align-items:center;gap:6px;position:absolute
+}
+#visitUI :is(#bikeNear,.bikeStrip){
+ color:#ecede3;font-variant-numeric:tabular-nums;background:linear-gradient(#2b383cf2,#10191df5);
+ box-shadow:0 3px 8px #0006,inset 0 1px #ffffff25;border-radius:10px;border:1px solid #637077;padding:5px
+}
+#visitUI #bikeNear{
+ top:calc(78px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+ width:max-content;max-width:95vw;flex-wrap:wrap;justify-content:center;font-size:13px
+}
+#bikeTitle{padding:4px 8px;color:#f3d497}
+#visitUI :is(#bikeNear,#bikeRide) button{
+ pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;
+ border:1px solid #68787a;border-radius:7px;background:linear-gradient(#455159,#243237);
+ color:#f0f2ed;min-width:44px;padding:7px 10px;line-height:1.1
+}
+#visitUI #bikeNear #bikeMount,#visitUI #bikeGas,#visitUI #bikeSound[aria-pressed=true]{
+ background:linear-gradient(#eeb646,#c78821);color:#181d20;border-color:#ffe4a8
+}
+#bikeRide .bikeStrip{
+ top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;
+ max-width:96vw;flex-wrap:wrap;justify-content:center
+}
+#bikeRide #bikeGauge{font-size:15px;color:#ffdc8c;min-width:130px;letter-spacing:.2px}
+#bikeRide #bikeGauge.low{color:#ff9471;border-color:#e77440}
+#bikeRide .bikePedals{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(27px + env(safe-area-inset-bottom,0px));gap:10px;align-items:end}
+#visitUI #bikeRide .bikePedals button{
+ width:clamp(60px,16vw,88px);min-height:78px;border-radius:14px;padding:6px;box-shadow:0 4px 0 #15191c98;
+ font-weight:800;letter-spacing:.2px
+}
+#visitUI #bikeRide .bikePedals #bikeGas{height:99px}
+#visitUI #bikeRide .bikePedals #bikeBrake{border-color:#de8c68;color:#ffb69d;background:linear-gradient(#643927,#33292a)}
+#bikeBrake small{display:block;font-size:11px;margin-top:6px}
+#visitUI #bikeRide .bikePedals button.held{transform:translateY(4px);filter:brightness(1.28);box-shadow:none}
+#bikeSteer{
+ pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:space-between;
+ position:absolute;bottom:calc(32px + env(safe-area-inset-bottom,0px));left:calc(14px + env(safe-area-inset-left,0px));
+ width:clamp(120px,40vw,192px);height:72px;border-radius:40px;border:2px solid #c8d2d28a;
+ background:#122025b8;box-sizing:border-box;font-size:20px;color:#dbdbcb;padding:0 11px
+}
+#bikeKnob{border-radius:50%;width:30%;aspect-ratio:1;position:absolute;left:35%;background:radial-gradient(circle at 47% 35%,#ffdc91,#b77517);border:1px solid #fcdc9b;box-shadow:0 3px 3px #10191d99}
+#bikeKeys{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);text-align:center;background:#111c20d4;border-radius:6px;padding:6px 12px;font-size:12px}
+#economyBody .bikeOrder,#economyBody .fleetRow{display:grid;gap:8px;padding:12px;color:#e8edea}
+#economyBody .bikeOrder progress{width:100%;accent-color:#efad39}
+#economyBody .bikeOrder button,#economyBody .fleetRow button{min-height:44px}
+#economyBody .fleetRow{grid-template-columns:1fr auto;align-items:center}
+@media(pointer:coarse),(max-width:840px){#bikeKeys{display:none}}
+@media(max-width:445px){
+ #visitUI #bikeRide .bikeStrip{gap:3px;padding:4px}
+ #visitUI #bikeRide .bikeStrip button{font-size:12px;padding:6px}
+ #visitUI #bikeRide #bikeGauge{min-width:115px}
+}
+@media(max-height:460px){
+ #visitUI #bikeNear{top:56px}
+ #bikeRide .bikePedals,#bikeSteer{bottom:14px}
+}

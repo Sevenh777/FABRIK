@@ -139,6 +139,25 @@ export function createEnvironment(scene,floor,grid){
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
  const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
  const relic=createForestRelic(root);
+ // Logical obstacles use the same deterministic samples and clearance as
+ // the scenery. Visibility, wind and distance bands never change collisions.
+ const obstacles=new Map();
+ function cleared(core,p,tree){
+  if(core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree))return true;
+  if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+   const i=core.idx(p.i+dx,p.j+dz);
+   if(core.grid[i]||core.land[i]!=null)return true;
+  }
+  return false;
+ }
+ function blocksVehicle(x,z,r){
+  if(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r))return true;
+  for(let j=Math.round(z)-1;j<=Math.round(z)+1;j++)for(let i=Math.round(x)-1;i<=Math.round(x)+1;i++){
+   const p=obstacles.get(current.idx(i,j));
+   if(p&&(x-p.x)**2+(z-p.z)**2<(p.r+r)**2&&!cleared(current,p,p.tree))return true;
+  }
+  return false;
+ }
  const waterRoot=new T.Group();waterRoot.name='hydrology';root.add(waterRoot);
  const waterTime={value:0};
  const waterMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.26,metalness:.06,vertexColors:true});
@@ -446,6 +465,7 @@ export function createEnvironment(scene,floor,grid){
    else continue;
    dummy.position.set(x,y,z);dummy.rotation.set(0,hash(i,j,407)*6.28,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
    shade.setHex(tint).multiplyScalar(.68+hash(i,j,408)*.54);
+   if(id>=0&&(type<2||type===4&&sx>.24))obstacles.set(id,{id,i,j,x,z,tree:type<2,r:type<2?.095*sx:.45*sx});
    groups[type].push({id,i,j,m:dummy.matrix.clone(),color:shade.clone()});
   }
   groups.forEach((items,k)=>{
@@ -458,12 +478,8 @@ export function createEnvironment(scene,floor,grid){
  function refresh(chunk,core){
   for(const {mesh,items,k} of chunk.batches){
    let n=0;
-   next:for(const p of items){
-    if(core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,k<2))continue;
-    if(k<2)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
-     const i=core.idx(p.i+dx,p.j+dz);
-     if(core.grid[i]||core.land[i]!=null)continue next;
-    }
+   for(const p of items){
+    if(cleared(core,p,k<2))continue;
     mesh.setMatrixAt(n,p.m);mesh.setColorAt(n++,p.color);
    }
    mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
@@ -532,11 +548,12 @@ export function createEnvironment(scene,floor,grid){
  }
  function sync(core){
   relic.sync(core);
+  core.fleet?.collision.setScenery(blocksVehicle);
   dirty=true;
   const changed=current!==core;
   if(changed){
    for(const ch of chunks){ch.group.removeFromParent();if(ch.water)for(const m of ch.group.children)if(m.name==="water_surface"||m.name==="river_bank")m.geometry.dispose();ch.land.geometry.dispose();for(const b of ch.batches)b.mesh.dispose();}
-   chunks.length=0;current=core;sites=sitesFor(core);rebuildWater(core);
+   obstacles.clear();chunks.length=0;current=core;sites=sitesFor(core);rebuildWater(core);
    for(let z=-96;z<core.H+96;z+=32)for(let x=-96;x<core.W+96;x+=32)buildChunk(core,x,z);
    for(const ch of chunks)ch.sphere=ch.bounds.getBoundingSphere(new T.Sphere());
    for(const m of [...waterRoot.children]){
