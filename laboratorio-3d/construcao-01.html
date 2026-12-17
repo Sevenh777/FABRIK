@@ -617,7 +617,6 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><button id="trainingTask" aria-live="polite" title="Primeiros passos"></button><button id="trainingLocate" hidden>Localizar</button></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="graphicsSettings">Qualidade gráfica</button><button id="controlGuideButton">Controle</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button>
-<button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
 <button id="flip">Espelhar: não</button>
 <button id="trade">Loja</button><button id="saveGame">Salvar partida</button><button id="exportSave">Exportar save</button><button id="importSave">Importar save</button><input type="file" id="importSaveFile" accept="application/json,.json" hidden><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="fleetMenu">Veículos</button><button id="testBike" hidden>Testar motocicleta</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
 </div></div></div>
@@ -1841,8 +1840,6 @@ function zoom(mult){const t=orbit.target,cameraOffset=camera.position.clone().su
  trainingZoom=true;camera.position.copy(t).add(cameraOffset);orbit.update();}
 document.querySelector('#viewFactory').onclick=focusLine;
 document.querySelector('#viewMap').onclick=focusMap;
-document.querySelector('#zoomIn').onclick=()=>zoom(.66);
-document.querySelector('#zoomOut').onclick=()=>zoom(1.5);
 const names={...core.N,hand:'Coletar',shiplarge:'Expedição regional',lumberyard:'Madeireira'};
 const baseType=t=>core.ELECTRIC_BASE[t]||t;
 function updateHeading(){
