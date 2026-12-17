@@ -1,5 +1,5 @@
 /* Main map only. The simulation and the hit targets belong to the LAB. */
-#top,#bar,#commerceRail,#structureActions,#visitUI{
+#top,#bar,#commerceRail,#structureActions,#visitUI,#placementDock.beltTools{
  --steel:linear-gradient(176deg,#64666a 0,#3f4145 6%,#2a2b2f 47%,#242529 84%,#424448 100%);
  --face:linear-gradient(168deg,#4b4c50 0%,#35363a 44%,#27282b 100%);
  --edge:inset 0 1px #ffffff65,inset 0 3px #ffffff0c,inset 0 -3px #101114a6,inset 0 0 0 1px #77787a66,0 2px 1px #060709,0 3px 0 #73747777;
@@ -41,7 +41,7 @@
 #energyScale{display:block;width:clamp(32px,13vw,73px);height:8px;background:#111215;border-radius:2px;box-shadow:0 1px #777,inset 0 2px 3px #000;overflow:hidden}
 #energyScale i{display:block;height:100%;width:var(--fill,0%);background:linear-gradient(#ffffff70,transparent 65%),var(--signal)}
 #top.minimized #info>.controls{top:59px;right:6px}
-#top #header button,#commerceRail button,#structureActions button,
+#top #header button,#commerceRail button,#structureActions button,#placementDock.beltTools button,
 #bar button[data-tool],#bar button[data-tool=build]:not(.active){
  position:relative;border:1px solid #111215;border-radius:7px;
  background:var(--rivets),var(--face)!important;box-shadow:var(--edge);
@@ -52,7 +52,7 @@
 #top #header button svg{height:24px;width:24px}
 #commerceRail,#structureActions{filter:drop-shadow(0 3px 3px #0006)}
 #commerceRail #cartBadge{background:#ffbf24;border-color:#141416;color:#211904}
-body #structureActions button.danger{background:var(--rivets),linear-gradient(#743c39,#421e20)!important;color:#ffd4c8;box-shadow:var(--edge),inset 0 0 0 2px #b65643}
+body #structureActions button.danger,#placementDock.beltTools #previewCancel{background:var(--rivets),linear-gradient(#743c39,#421e20)!important;color:#ffd4c8;box-shadow:var(--edge),inset 0 0 0 2px #b65643}
 body #bar{
  background:var(--steel);border:1px solid #121214;border-image:none;
  border-radius:11px;padding:7px 10px 9px;gap:4px;box-shadow:var(--mount);
@@ -65,6 +65,7 @@ body #bar{
 #bar button[data-tool] .toolIcon{height:28px}
 #bar button[data-tool] svg{width:28px;height:28px;stroke-width:2}
 #bar button[data-tool].active,#bar button[data-tool=build].active,
+#placementDock.beltTools #beltMode[aria-pressed=true],
 body #commerceRail button:active,body #structureActions button:not(.danger):active,#top #header button:active{
  background:var(--gold)!important;border-color:#452b0c;color:#29200e;text-shadow:0 1px #ffe690;
  box-shadow:inset 0 1px #ffefa9,inset 0 0 0 2px #f4ab11,inset 0 -4px #ca7104,inset 0 0 10px #fff484,0 2px 1px #130e08,0 0 8px #ffaf003d
@@ -113,4 +114,75 @@ body #commerceRail button:active,body #structureActions button:not(.danger):acti
 #top:not(.minimized) #close{font-size:0;display:flex;justify-content:center;align-items:center}
 #top:not(.minimized) #close::before{
  content:"";width:24px;height:24px;pointer-events:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23fbf6e8'%3E%3Ccircle cx='12' cy='12' r='6.25' stroke-width='4'/%3E%3Ccircle cx='12' cy='12' r='8.5' stroke-width='4.5' stroke-dasharray='3.25 3.426'/%3E%3C/g%3E%3C/svg%3E")
+}
+
+/* Projeto de esteiras. Lado direito livre para a grade, inclusive com recorte de tela. */
+body:has(#placementDock.beltTools:not([hidden])){
+ --belt-key:clamp(38px,11dvh,46px);
+ --belt-right:calc(12px + env(safe-area-inset-right,0px));
+ --belt-base:calc(12px + var(--safe-bottom));
+}
+body #placementDock.beltTools:not([hidden]),body.visitMode #placementDock.beltTools:not([hidden]){
+ position:fixed;inset:auto var(--belt-right) var(--belt-base) auto;
+ display:grid;grid-template-columns:repeat(3,var(--belt-key));gap:6px;
+ width:max-content;max-height:none;overflow:visible;margin:0;padding:0;
+ background:none;border:0!important;box-shadow:none;pointer-events:none
+}
+#placementDock.beltTools #beltLines{display:contents}
+#placementDock.beltTools button:not([hidden]){
+ display:grid;place-items:center;box-sizing:border-box;
+ width:var(--belt-key);height:var(--belt-key);min-height:0;padding:0;
+ pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-touch-callout:none
+}
+#placementDock.beltTools button[hidden]{display:none}
+#placementDock.beltTools :is(#placementInfo,button span){
+ position:absolute;width:1px;min-width:0;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap
+}
+#placementDock.beltTools svg{
+ width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:2.4;
+ stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0005);pointer-events:none
+}
+#placementDock.beltTools #previewRotate{grid-area:2/1}
+#placementDock.beltTools #previewCancel{grid-area:2/2}
+#placementDock.beltTools #buildConfirm{
+ grid-area:2/3;background:var(--rivets),linear-gradient(#3c9668,#19503b)!important;
+ color:#eefff3;box-shadow:var(--edge),inset 0 0 0 2px #58b584
+}
+#placementDock.beltTools #buildConfirm svg{stroke-width:3}
+#placementDock.beltTools button:enabled:active{transform:translateY(2px);filter:brightness(1.25)}
+#placementDock.beltTools button:focus-visible{outline:2px solid #ffbf24;outline-offset:2px}
+body:has(#placementDock.beltTools:not([hidden])) #commerceRail{
+ right:var(--belt-right);top:min(44%,calc(100dvh - var(--belt-base) - 2 * var(--belt-key) - 172px))
+}
+@media(max-height:450px){
+ body:has(#placementDock.beltTools:not([hidden])) #commerceRail{
+  top:min(35%,calc(100dvh - var(--belt-base) - 2 * var(--belt-key) - 172px))
+ }
+}
+/* Em retrato a barra ocupa a largura do mapa. */
+@media(max-width:829px) and (min-height:541px), (orientation:portrait){
+ body:has(#placementDock.beltTools:not([hidden])){--belt-base:calc(101px + var(--safe-bottom))}
+}
+/* Em paisagem estreita, reservar só a faixa usada pelos botões. */
+@media(orientation:landscape) and (max-height:540px), (orientation:landscape) and (min-width:830px){
+ body:has(#placementDock.beltTools:not([hidden])) #bar{
+  --reserved:calc(var(--belt-right) + 3 * var(--belt-key) + 24px);
+  left:clamp(max(7px,env(safe-area-inset-left)),calc(100% - var(--reserved) - 480px),calc(50% - 240px));
+  width:auto;max-width:480px;right:var(--reserved);transform:none
+ }
+}
+body.visitMode #placementDock.beltTools:not([hidden]){
+ top:auto;bottom:calc(154px + var(--safe-bottom));z-index:26
+}
+@media(orientation:landscape) and (max-width:640px){
+ body:has(#placementDock.beltTools:not([hidden])){--belt-key:38px}
+ body:has(#placementDock.beltTools:not([hidden])) #bar button[data-tool]{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:365px){
+ body:has(#placementDock.beltTools:not([hidden])) #commerceRail{
+  top:min(35%,calc(100dvh - var(--belt-base) - 2 * var(--belt-key) - 148px))
+ }
+ body:has(#placementDock.beltTools:not([hidden])) #commerceRail button{
+  width:38px;height:38px;min-height:38px;padding:5px
+ }
 }
