@@ -620,6 +620,7 @@ const smartLayouts=Array.from({length:8},(_,key)=>{
  });
 });
 export const smartLayout=(dir,opposite=false)=>smartLayouts[dir+(opposite?4:0)];
+const DEPOSIT_RESERVE_VERSION=2;
 const isSmart=m=>m?.type==='smartwarehouse';
 const isWorkshop=m=>m?.type==='workshop';
 const hasStorage=m=>isWorkshop(m)||isSmart(m)||m?.type==='warehouse'||m?.type==='storage';
@@ -664,7 +665,7 @@ function generateRegion(r){
    const lo=starter?20:3,hi=starter?44:regionSize-3;
    for(let t=0;t<500&&!cells;t++){const x=r.x+lo+Math.floor(Math.random()*(hi-lo)),z=r.z+lo+Math.floor(Math.random()*(hi-lo)),a=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>idx(x+dx,z+dz));if(a.every(i=>i>=0&&land[i]===null&&!grid[i]))cells=a;}
    if(!cells)throw Error('Geração de recursos');
-   const id=deposits.length,reserve=r.k===k?13500:6750;deposits.push({k,n:reserve,max:reserve,cells});for(const i of cells)land[i]=id;
+   const id=deposits.length,reserve=r.k===k?27000:13500;deposits.push({k,n:reserve,max:reserve,cells});for(const i of cells)land[i]=id;
   }
  }
 }
@@ -1917,7 +1918,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  // LAB save schema 1: snapshot of simulation only, independent of rendering.
  const cloneSave=o=>JSON.parse(JSON.stringify(o));
  function exportState(){
-  return cloneSave({schema:1,W,H,vehicles:fleet.snapshot(),grid,deposits,inv,kit,produced,selfUse,cash,clock,
+  return cloneSave({schema:1,W,H,vehicles:fleet.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
    tutorialIronProduced,tutorialIronDelivered,tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot()});
  }
  function restoreState(raw){
@@ -1933,6 +1934,13 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
      !counts(s.inv,items)||!counts(s.kit,TYPES)||!counts(s.produced,items)||!counts(s.selfUse,items)||
      !obj(s.tutorialSales)||!counts(s.tutorialSales.manual,items)||!counts(s.tutorialSales.auto,items)||
      typeof s.tutorialIronProduced!=='boolean'||typeof s.tutorialIronDelivered!=='boolean')fail();
+  if(s.depositReserveVersion===undefined){
+   for(const d of s.deposits){
+    if(!obj(d)||!count(d.n)||!count(d.max)||d.n>d.max||d.max>Number.MAX_SAFE_INTEGER/2)fail();
+    d.n*=2;d.max*=2;
+   }
+   s.depositReserveVersion=DEPOSIT_RESERVE_VERSION;
+  }else if(s.depositReserveVersion!==DEPOSIT_RESERVE_VERSION)fail();
   const restoredLand=Array(W*H).fill(null);
   const resourceKeys=['coal','iron','wood','stone','copper','limestone','oil'];
   s.deposits.forEach((d,id)=>{
@@ -1940,7 +1948,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
       !Array.isArray(d.cells)||d.cells.length!==5)fail();
    for(const i of d.cells){if(!index(i)||restoredLand[i]!==null)fail();restoredLand[i]=id;}
   });
-  if(s.deposits.length===6){let cells=null;for(let z=2;z<H-2&&!cells;z++)for(let x=2;x<W-2&&!cells;x++){const a=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>idx(x+dx,z+dz));if(a.every(i=>restoredLand[i]===null&&!s.grid[i]))cells=a;}if(!cells)fail();for(const i of cells)restoredLand[i]=6;s.deposits.push({k:'oil',n:6750,max:6750,cells});}
+  if(s.deposits.length===6){let cells=null;for(let z=2;z<H-2&&!cells;z++)for(let x=2;x<W-2&&!cells;x++){const a=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>idx(x+dx,z+dz));if(a.every(i=>restoredLand[i]===null&&!s.grid[i]))cells=a;}if(!cells)fail();for(const i of cells)restoredLand[i]=6;s.deposits.push({k:'oil',n:13500,max:13500,cells});}
   const expectedOwners=new Map();let ships=0,lumberyards=0;
   s.grid.forEach((m,i)=>{
    if(m===null)return;
