@@ -22,12 +22,13 @@ export const graphicsSections=[
   ['fog','Névoa',[[0,'Desligada'],[.7,'Leve'],[1,'Normal'],[1.3,'Densa']]]
  ]],
  ['Luz e sombras',[
+  ['operational','Modo operacional',[[0,'Clássica'],[1,'Natural'],[2,'Cinematográfica']]],
   ['lights','Luzes de postes e fornos',offOn],
   ['glow','Brilho das luzes',[[0,'Desligado'],[12,'Médio'],[24,'Alto']]],
-  ['shadows','Sombras solares',[[0,'Desligadas'],[512,'Só em 1ª pessoa'],[1024,'Altas'],[2048,'Ultra']]],
+  ['shadows','Sombras do sol e da lua',[[0,'Desligadas'],[512,'Só em 1ª pessoa'],[1024,'Altas'],[2048,'Ultra']]],
   ['contact','Sombras de contato',offOn],
   ['ao','Oclusão ambiente',[[0,'Desligada'],[.19,'Leve'],[.28,'Média'],[.36,'Alta']]]
- ]],
+ ],'Os feixes de sol precisam de sombras e névoa. Sem suporte a HDR, a iluminação cinematográfica usa o modo Natural.'],
  ['Efeitos industriais',[
   ['particles','Fumaça, poeira e faíscas',[['off','Desligadas'],...detail]]
  ]]
@@ -35,17 +36,17 @@ export const graphicsSections=[
 const balanced={
  label:'Equilibrado',scale:.85,detail:'balanced',terrain:'balanced',water:true,
  trees:.75,grass:.5,reach:.8,wind:'balanced',clouds:1,stars:false,fog:1,
- lights:true,glow:12,shadows:512,contact:true,ao:.19,particles:'balanced'
+ operational:1,lights:true,glow:12,shadows:512,contact:true,ao:.19,particles:'balanced'
 };
 const high={...balanced,label:'Alto',scale:1,detail:'high',terrain:'high',
  trees:1,grass:1,reach:1,wind:'high',clouds:2,stars:true,shadows:1024,ao:.28,particles:'high'};
 const presets={
  basic:{label:'Desempenho máximo',scale:.6,detail:'basic',terrain:'basic',water:false,
   trees:0,grass:0,reach:.6,wind:'basic',clouds:0,stars:false,fog:0,
-  lights:false,glow:0,shadows:0,contact:false,ao:0,particles:'off'},
+  operational:0,lights:false,glow:0,shadows:0,contact:false,ao:0,particles:'off'},
  balanced,high,
  ultra:{...high,label:'Qualidade máxima',scale:1.25,detail:'ultra',terrain:'ultra',reach:1.2,
-  wind:'ultra',glow:24,shadows:2048,ao:.36,particles:'ultra'}
+  wind:'ultra',operational:2,glow:24,shadows:2048,ao:.36,particles:'ultra'}
 };
 const preferenceKey='fabrik.lab.graphics.v1',customKey='fabrik.lab.graphics.custom.v1';
 export function readGraphics(){

@@ -621,7 +621,9 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:relic.blocks};
+ return {sync,update,configure,blocksCamera:relic.blocks,waterMaterial:waterMat,
+  setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
+ };
 }
 // Pure functions exported for deterministic geometry tests.
 // Shared models for actual resource cells, kept distinct from ambient trees.

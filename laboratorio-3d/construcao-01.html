@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.25 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.26 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -605,7 +605,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.25</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.26</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -706,7 +706,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {graphicsSections,readGraphics,saveGraphics} from './graphics-001.js?v=001';
+import {graphicsSections,readGraphics,saveGraphics} from './graphics-001.js?v=002';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
@@ -731,10 +731,11 @@ import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
 import {addConveyor,addTerminal,curvePoint,treadTexture,distanceGeometry} from './conveyors-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {createItemCatalog,itemMaterial} from './industrial-items-024.js?v=025';
-import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=042';
-import {createDayNight} from './day-night-028.js?v=030';
+import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=043';
+import {createOperationalLighting} from './operational-lighting-001.js?v=001';
+import {createDayNight} from './day-night-028.js?v=031';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
-import {createProceduralSky} from './sky-002.js?v=004';
+import {createProceduralSky} from './sky-002.js?v=005';
 import {createHarvest} from './harvest-003.js?v=003';
 import {createVehicleInteraction} from './vehicle-interaction-001.js?v=004';
 import {createVisitCamera} from './visit-camera-024.js?v=028';
@@ -815,6 +816,9 @@ function syncWorldSize(){
 }
 scene.fog=new THREE.Fog(scene.background.clone(),170,300);
 const dayNight=createDayNight(scene,hemisphere,sun,document.querySelector('#worldClock'));
+const lighting=createOperationalLighting(renderer,scene,hemisphere,sun);
+lighting.reflectMaterial(environment.waterMaterial);
+lighting.reflectMaterial(itemMaterial);
 const proceduralSky=createProceduralSky(scene);
 const {profiles:GRAPHICS_PROFILES,preference:initialGraphics}=readGraphics();
 let graphicsPreference=initialGraphics,graphicsMode=initialGraphics==='auto'?'balanced':initialGraphics;
@@ -855,13 +859,20 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;
 function prepareShadowMeshes(){
- machineGroup.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];const solid=mats.every(m=>m?.isMeshStandardMaterial&&!m.transparent&&!m.emissive?.getHex());o.castShadow=solid&&!o.userData.skipShadow;o.receiveShadow=solid;});
+ machineGroup.traverse(o=>{
+  if(!o.isMesh)return;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  for(const mat of mats)lighting.reflectMaterial(mat);
+  const solid=mats.every(m=>m?.isMeshStandardMaterial&&!m.transparent&&!m.emissive?.getHex());
+  o.castShadow=solid&&!o.userData.skipShadow;o.receiveShadow=solid;
+ });
  const terrain=scene.getObjectByName('continuous_terrain');if(terrain)terrain.receiveShadow=true;
  shadowDirty=true;
 }
 function syncDynamicShadows(){
  const size=gfx.shadows,walking=!!visitCamera?.active;
- const enabled=!benchmarkDisabled('shadows')&&size>0&&(size!==512||walking)&&furnaceNightFactor<.65&&sun.intensity>.35;
+ const moonShadows=walking&&lighting.state.level>0&&size>=1024;
+ const enabled=!benchmarkDisabled('shadows')&&size>0&&(size!==512||walking)&&(moonShadows||furnaceNightFactor<.65)&&sun.intensity>.35;
  const key=enabled?(walking?'visit-'+size:String(size)):'off';
  if(key!==shadowProfile){shadowProfile=key;renderer.shadowMap.enabled=enabled;sun.castShadow=enabled;shadowDirty=true;
   if(enabled&&sun.shadow.mapSize.x!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);}
@@ -915,7 +926,9 @@ function syncGraphicsFog(){
  graphicsVisit=!!visitCamera?.active;
  const d=graphicsVisit?0:camera.position.distanceTo(orbit.target);
  // Keep resource visibility independent of atmospheric effects.
- const near=graphicsVisit?15:Math.max(32,d*1.45),far=graphicsVisit?74:Math.max(82,d*1.95);
+ const mist=lighting.state.level>0;
+ const near=graphicsVisit?(mist?1.8:15):Math.max(32,d*1.45);
+ const far=graphicsVisit?(mist?83-8*lighting.state.twilight:74):Math.max(82,d*1.95);
  scene.fog.near=gfx.fog?near/gfx.fog:10000;
  scene.fog.far=gfx.fog?far/gfx.fog:10001;
 }
@@ -1550,6 +1563,12 @@ const poleLightPool=Array.from({length:POLE_LAMP_CAP},()=>{
  const light=new THREE.PointLight(0xffcf8d,0,POLE_LAMP_RANGE,2);
  light.castShadow=false;light.visible=false;scene.add(light);return light;
 });
+// The same three closest poles get a downward beam in first person.
+// Leave the map's point lights off while the corresponding spot is in use.
+const poleSpots=poleLightPool.map(()=>{
+ const light=new THREE.SpotLight(0xffd899,0,POLE_LAMP_RANGE,1.03,.79,1.65);
+ light.visible=false;scene.add(light,light.target);return light;
+});
 function poleLampIntensity(night){return 5.4*THREE.MathUtils.smoothstep(night,.15,.95);}
 // Keep three nearest sources without sorting the entire grid on each frame.
 // Reuse the soft contact gradient. A small depth-tested halo sits just under each lens.
@@ -1558,7 +1577,8 @@ const lampGlows=poleLightPool.map(()=>{const glow=new THREE.Sprite(lampGlowMat);
 const lampDistances=new Float32Array(POLE_LAMP_CAP),lampSources=new Array(POLE_LAMP_CAP);
 function updatePoleLamps(night){
  const intensity=poleLampIntensity(night);
- poleLampLens.emissiveIntensity=intensity*.33;
+ const focused=lighting.state.level>0;
+ poleLampLens.emissiveIntensity=intensity*(focused ? .53 : .33);
  lampGlowMat.opacity=intensity*.076;
  lampDistances.fill(visitCamera?.active?324:784);lampSources.fill(null);
  if((gfx.lights||gfx.glow)&&intensity>.015)for(let j=0;j<poleLamps.length;j++){
@@ -1569,7 +1589,14 @@ function updatePoleLamps(night){
   lampSources[i]=p;lampDistances[i]=d;
  }
  for(let i=0;i<POLE_LAMP_CAP;i++){
-  const l=poleLightPool[i],p=lampSources[i];l.visible=!!p&&gfx.lights&&!benchmarkDisabled('pointlights');
+  const l=poleLightPool[i],spot=poleSpots[i],p=lampSources[i];
+  const lit=!!p&&gfx.lights&&!benchmarkDisabled('pointlights');
+  l.visible=lit&&!focused;spot.visible=lit&&focused;
+  if(spot.visible){
+   spot.position.set(p.x,1.49,p.z+.39);
+   spot.target.position.set(p.x,0,p.z+.69);
+   spot.intensity=intensity*.78;
+  }
   const glow=lampGlows[i];glow.visible=!!p&&gfx.glow>0&&lampDistances[i]<225;
   if(glow.visible)glow.position.set(p.x,1.488,p.z+.39);
   if(!p){l.intensity=0;continue;}
@@ -3740,7 +3767,7 @@ document.querySelector('#refillInitialDeposits').onclick=async()=>{
 
 const testButton=document.querySelector('#testMode'),testTime=document.querySelector('#testTime');
 document.querySelector('#testBike').onclick=()=>ride.test();
-testTime.onclick=()=>{testTime.textContent='Horário: '+dayNight.next(core);};
+testTime.onclick=()=>{shadowDirty=true;testTime.textContent='Horário: '+dayNight.next(core);};
 function refreshTestMode(){
  resetCollection();
  testButton.textContent=core.sandbox?'Sair do Modo Teste':'Modo Teste: desligado';
@@ -4032,7 +4059,8 @@ function updateFurnaceFX(dt){
    if(lights&&lightCount<furnaceLights.length){
     const light=furnaceLights[lightCount++],p=furnaceLocalPoint(a,0,.54,.65);
     light.position.set(p.x,p.y,p.z);light.visible=true;
-    light.intensity=(.24+2.5*furnaceNightFactor)*(1+.045*Math.sin(a.fxAge*5.1));
+    const power=lighting.state.level ? .19+1.85*furnaceNightFactor : .24+2.5*furnaceNightFactor;
+    light.intensity=power*(1+.045*Math.sin(a.fxAge*5.1));
    }
   }
  }
@@ -4163,7 +4191,11 @@ function loop(){
  if(!visitCamera?.active&&!benchmark)orbit.update();
  updateVisualSectors();let updatedAnimations=0;
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
- setFurnaceNightFactor(dayNight.update(core,blend));
+ const level=visitCamera?.active?gfx.operational:0;
+ if(lighting.state.level!==level)shadowDirty=true;
+ lighting.setLevel(level);
+ setFurnaceNightFactor(dayNight.update(core,blend,level?lighting:null));
+ environment.setWearShadows(!!level);
  const particles=gfx.particles!=='off'&&!benchmarkDisabled('particles');
  ride.render(visualFrustum,furnaceNightFactor,dt,gfx.detail,particles,gfx.contact);
  updatePoleLamps(furnaceNightFactor);
@@ -4228,12 +4260,12 @@ function loop(){
  environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target,visualFrustum,camera);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));
  syncGraphicsFog();updateDepositDetail();
  syncPowerCoverage();
- syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,gfx.clouds,performance.now()*.001,sun,gfx.stars);
+ syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,gfx.clouds,performance.now()*.001,sun,gfx.stars,level?lighting.state:null);
 
  // Material swaps are limited to this diagnostic; restore before the next update.
  const testMaterials=benchmark?.materials;testMaterials?.apply();
  const gpuTimer=benchmark?.gpu;gpuTimer?.begin(performance.now()-benchmark.start>=3000);
- const renderStart=measured?performance.now():0;renderer.render(scene,camera);
+ const renderStart=measured?performance.now():0;lighting.render(camera,gfx,poleSpots);
  if(visitCamera?.active&&!ride.active)harvest?.draw(renderer);
  gpuTimer?.end();testMaterials?.reset();
  if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,animated:updatedAnimations};benchmarkFrame(end);}

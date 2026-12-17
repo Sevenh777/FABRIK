@@ -1,3 +1,4 @@
+import {createOperationalSky} from './operational-sky-001.js?v=001';
 import * as T from 'three';
 // Camera-centered sky, independent of the world grid and shadow maps.
 export function createProceduralSky(scene){
@@ -59,8 +60,18 @@ export function createProceduralSky(scene){
  const dome=new T.Mesh(new T.SphereGeometry(900,24,12),material);
  dome.name='procedural_sky';dome.frustumCulled=false;dome.renderOrder=-10000;scene.add(dome);
  const dayTop=new T.Color(0x397ab4),nightTop=new T.Color(0x0a1733),warmTop=new T.Color(0x627ba0);
- function update(camera,hour,night,clouds,time,sun,stars){
+ let operationalSky=null;
+ function update(camera,hour,night,clouds,time,sun,stars,lighting=null){
   dome.position.copy(camera.position);
+  if(lighting){
+   operationalSky??=createOperationalSky();
+   operationalSky.update(lighting,clouds,time,stars);
+   dome.material=operationalSky.material;
+   // Opaque geometry can reject hidden sky fragments before cloud shading.
+   dome.renderOrder=10000;
+   return;
+  }
+  dome.material=material;dome.renderOrder=-10000;
   uniforms.horizon.value.copy(scene.background);
   const angle=(hour-6)*Math.PI/12,alt=Math.sin(angle);
   const twilight=Math.max(0,1-Math.abs(alt)*3.5);

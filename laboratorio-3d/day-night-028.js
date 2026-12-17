@@ -28,24 +28,27 @@ function period(h){return h<5||h>=20?'Noite':h<7.5?'Amanhecer':h<17?'Dia':h<20?'
 export function createDayNight(scene,hemi,sun,clock){
  const ca=new T.Color(),cb=new T.Color();
  const modes=[{label:'Automático',hour:null},{label:'Amanhecer',hour:6},{label:'Dia',hour:12},{label:'Entardecer',hour:18},{label:'Noite',hour:0}];
- let mode=0,lastCore=null,lastText='',lastApplied=null;
+ let mode=0,lastCore=null,lastText='',lastApplied=null,lastLighting=null;
  const center=new T.Vector3(),direction=new T.Vector3();
  const blendColor=(out,a,b,t)=>out.copy(ca.setHex(a)).lerp(cb.setHex(b),t);
- function update(core,fraction){
+ function update(core,fraction,lighting=null){
   if(core!==lastCore){lastCore=core;mode=0;lastApplied=null;center.set((core.W-1)/2,0,(core.H-1)/2);sun.target.position.copy(center);sun.target.updateMatrixWorld();}
   if(!core.sandbox)mode=0;
   const h=modes[mode].hour??hourFromTick(core.getClock()+fraction),s=sampleHour(h);
-  // Light values change continuously; no new lamps, shadows or postprocessing.
+  if(lastLighting!==lighting){lastLighting=lighting;lastApplied=null;}
   if(lastApplied===null||Math.abs(h-lastApplied)>.004){
-   blendColor(scene.background,s.a[1],s.b[1],s.t);
-   if(scene.fog)scene.fog.color.copy(scene.background);
-   blendColor(hemi.color,s.a[2],s.b[2],s.t);blendColor(hemi.groundColor,s.a[3],s.b[3],s.t);hemi.intensity=s.ambient;
-   blendColor(sun.color,s.a[5],s.b[5],s.t);sun.intensity=s.sun;
-   const a=(h-6)*Math.PI/12,day=Math.max(0,Math.sin(a)),night=Math.max(0,-Math.sin(a));
-   // Blend to the moon only after sunset. Keep both lights above the terrain.
-   const lunar=T.MathUtils.smoothstep(s.night,.4,.92);
-   direction.set(-Math.cos(a)*(1-2*lunar),.16+.98*day+.78*night,.46-.92*lunar).normalize();
-   sun.position.copy(center).addScaledVector(direction,180);
+   if(lighting)lighting.apply(h,center);
+   else{
+    blendColor(scene.background,s.a[1],s.b[1],s.t);
+    if(scene.fog)scene.fog.color.copy(scene.background);
+    blendColor(hemi.color,s.a[2],s.b[2],s.t);blendColor(hemi.groundColor,s.a[3],s.b[3],s.t);hemi.intensity=s.ambient;
+    blendColor(sun.color,s.a[5],s.b[5],s.t);sun.intensity=s.sun;
+    const a=(h-6)*Math.PI/12,day=Math.max(0,Math.sin(a)),night=Math.max(0,-Math.sin(a));
+    // Blend to the moon only after sunset. Keep both lights above the terrain.
+    const lunar=T.MathUtils.smoothstep(s.night,.4,.92);
+    direction.set(-Math.cos(a)*(1-2*lunar),.16+.98*day+.78*night,.46-.92*lunar).normalize();
+    sun.position.copy(center).addScaledVector(direction,180);
+   }
    lastApplied=h;
   }
   const label=formatHour(h)+' · '+period(h);if(label!==lastText){clock.textContent=label;lastText=label;}
