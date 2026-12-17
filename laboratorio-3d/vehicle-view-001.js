@@ -114,7 +114,7 @@ export function createVehicleView(scene,camera){
   for(const model of models.values())model.root.removeFromParent();
   models.clear();last=null;
  }
- function render(fleet,frustum,night,dt,quality){
+ function render(fleet,frustum,night,dt,quality,particles=true,contact=true){
   if(fleet!==current){clear();current=fleet;}
   const rider=fleet.rider;
   if(!rider)last=null;
@@ -134,6 +134,7 @@ export function createVehicleView(scene,camera){
     if(lod>0){model.shadow=shadow.clone();model.root.add(model.shadow);}
     scene.add(model.root);model.root.name='vehicle_'+v.id;
    }
+   if(model.shadow)model.shadow.visible=contact;
    if(!active&&model.parked&&model.root.visible)continue;
    const root=model.root;
    root.visible=true;model.parked=!active;
@@ -148,7 +149,7 @@ export function createVehicleView(scene,camera){
    if(active)root.updateMatrixWorld(true);
   }
   if(rider&&!effects)effects=makeEffects(scene);
-  effects?.(rider,models.get(rider),night,dt,simple,mode);
+  effects?.(rider,models.get(rider),night,dt,simple,mode||!particles);
  }
  return {follow,render,reset(){last=null;zoom(1);}};
 }

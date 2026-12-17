@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.21 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.25 · Mundo 192 × 192</title>
+<link rel="manifest" href="./lab.webmanifest">
+<meta name="theme-color" content="#17242a">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 html.lab-loading body > :not(#labBoot){visibility:hidden!important;pointer-events:none!important}
 #labBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#17242a;color:#eaf1f2;font:13px system-ui;touch-action:none}
@@ -524,7 +527,15 @@ body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){vis
 @media(max-width:340px){
  #top.minimized #info>.controls{grid-template-columns:minmax(0,1fr);border-width:12px!important}
 }
-#toggleFullscreen{width:100%;min-height:44px}
+#economy[data-screen=graphics] #economyBody{grid-template-columns:minmax(0,1fr)}
+#economy[data-screen=graphics] .gfxGroup{padding:10px 12px;min-width:0;border:1px solid #435760;border-radius:8px;background:linear-gradient(#24353e,#1a292f)}
+#economy[data-screen=graphics] .gfxGroup h4{color:#f3c37b;margin:1px 0 5px;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+#economy[data-screen=graphics] .gfxGroup p{font-size:12px;color:#b7c9cd;line-height:1.4;margin:6px 0 0}
+#economy[data-screen=graphics] .gfxRow{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 46%;gap:7px;padding:5px 0;font-size:13px;line-height:1.25}
+#economy[data-screen=graphics] .gfxRow+.gfxRow{border-top:1px solid #93b7c526}
+#economy[data-screen=graphics] #economyBody .gfxGroup select{min-height:40px;font-size:13px;padding:6px 4px}
+#economy[data-screen=graphics] #economyBody .gfxProfile select{color:#ffdc99;border-color:#bc9558;font-weight:700;font-size:15px}
+@media(max-width:380px){#economy[data-screen=graphics] .gfxGroup{padding:8px}#economy[data-screen=graphics] .gfxRow{font-size:12px;grid-template-columns:minmax(0,1fr) 48%}}
 </style><style>
 #economy[data-screen=controlGuide] #economyBody{grid-template-columns:minmax(0,1fr)}
 #controlStatus{text-align:center;line-height:1.4}
@@ -594,7 +605,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.24</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.25</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -658,6 +669,19 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <script>
 (function(){
  const root=document.documentElement,boot=document.querySelector('#labBoot'),message=document.querySelector('#labBootMessage'),retry=document.querySelector('#labBootRetry');
+ // Request once per launch, without consuming the player's first action.
+ const gestures=['pointerup','click','keydown'];
+ function enterFullscreen(event){
+  if(!event.isTrusted||event.key==='Escape'||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(navigator.userActivation&&!navigator.userActivation.isActive)return;
+  for(const type of gestures)window.removeEventListener(type,enterFullscreen,true);
+  if(document.fullscreenElement||document.webkitFullscreenElement||matchMedia('(display-mode: fullscreen)').matches)return;
+  try{
+   const request=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(request)Promise.resolve(request.call(root)).catch(()=>{});
+  }catch{} // Embedded or unsupported browsers keep the full viewport.
+ }
+ for(const type of gestures)window.addEventListener(type,enterFullscreen,true);
  let ready=false,failed=false,timer;
  function fail(msg){
   if(ready||failed)return;
@@ -682,6 +706,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 </script>
 <script type="module">
 import * as THREE from 'three';
+import {graphicsSections,readGraphics,saveGraphics} from './graphics-001.js?v=001';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
@@ -706,12 +731,12 @@ import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
 import {addConveyor,addTerminal,curvePoint,treadTexture,distanceGeometry} from './conveyors-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {createItemCatalog,itemMaterial} from './industrial-items-024.js?v=025';
-import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=041';
+import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=042';
 import {createDayNight} from './day-night-028.js?v=030';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
-import {createProceduralSky} from './sky-002.js?v=003';
+import {createProceduralSky} from './sky-002.js?v=004';
 import {createHarvest} from './harvest-003.js?v=003';
-import {createVehicleInteraction} from './vehicle-interaction-001.js?v=003';
+import {createVehicleInteraction} from './vehicle-interaction-001.js?v=004';
 import {createVisitCamera} from './visit-camera-024.js?v=028';
 import {createGamepad} from './gamepad-001.js?v=001';
 
@@ -791,10 +816,9 @@ function syncWorldSize(){
 scene.fog=new THREE.Fog(scene.background.clone(),170,300);
 const dayNight=createDayNight(scene,hemisphere,sun,document.querySelector('#worldClock'));
 const proceduralSky=createProceduralSky(scene);
-const GRAPHICS_KEY='fabrik.lab.graphics.v1';
-const GRAPHICS_PROFILES={basic:{label:'Básico',scale:.65,fog:[25,66]},balanced:{label:'Equilibrado',scale:.85,fog:[29,74]},high:{label:'Alto',scale:1,fog:[34,82]},ultra:{label:'Ultra',scale:1,fog:[32,95]}};
-let graphicsMode='balanced',graphicsPreference='balanced';
-try{const saved=localStorage.getItem(GRAPHICS_KEY);if(saved==='auto'||Object.hasOwn(GRAPHICS_PROFILES,saved)){graphicsPreference=saved;graphicsMode=saved==='auto'?'balanced':saved;}}catch{}
+const {profiles:GRAPHICS_PROFILES,preference:initialGraphics}=readGraphics();
+let graphicsPreference=initialGraphics,graphicsMode=initialGraphics==='auto'?'balanced':initialGraphics;
+let gfx=GRAPHICS_PROFILES[graphicsMode],syncGraphicControls=null;
 const adaptiveLevels=['basic','balanced','high','ultra'];
 let adaptiveLast=0,adaptiveStart=0,adaptiveFrames=0,adaptiveSlow=0,adaptiveFast=0,adaptiveHold=0,adaptiveFPS=0,adaptiveScale=1;
 function resetAdaptive(now){adaptiveLast=0;adaptiveStart=now;adaptiveFrames=0;adaptiveSlow=0;adaptiveFast=0;adaptiveHold=now+7000;}
@@ -822,6 +846,7 @@ function updateAdaptiveGraphics(now){
  adaptiveSlow=adaptiveFast=0;
 }
 document.addEventListener('visibilitychange',()=>resetAdaptive(performance.now()));
+const detailRange={basic:.55,balanced:.8,high:1,ultra:1.25};
 let graphicsVisit=null;
 const proceduralAO={value:0};
 let shadowProfile='',shadowStamp=-Infinity,shadowDirty=true;
@@ -835,16 +860,16 @@ function prepareShadowMeshes(){
  shadowDirty=true;
 }
 function syncDynamicShadows(){
- const mode=graphicsMode,walking=!!visitCamera?.active;
- const enabled=!benchmarkDisabled('shadows')&&(mode==='high'||mode==='ultra'||walking&&mode==='balanced')&&furnaceNightFactor<.65&&sun.intensity>.35;
- const key=enabled?(walking?'visit-'+mode:mode):'off';
+ const size=gfx.shadows,walking=!!visitCamera?.active;
+ const enabled=!benchmarkDisabled('shadows')&&size>0&&(size!==512||walking)&&furnaceNightFactor<.65&&sun.intensity>.35;
+ const key=enabled?(walking?'visit-'+size:String(size)):'off';
  if(key!==shadowProfile){shadowProfile=key;renderer.shadowMap.enabled=enabled;sun.castShadow=enabled;shadowDirty=true;
-  if(enabled){const size=mode==='ultra'?2048:mode==='balanced'?512:1024;if(sun.shadow.mapSize.x!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);}}
+  if(enabled&&sun.shadow.mapSize.x!==size){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);}
  }
  if(!enabled)return;
- const now=performance.now();if(!shadowDirty&&now-shadowStamp<(walking&&mode!=='balanced'?95:180))return;shadowStamp=now;shadowDirty=false;
- if(visitCamera?.active){camera.getWorldDirection(shadowFocus);shadowFocus.multiplyScalar(6).add(camera.position);shadowFocus.y=0;}else shadowFocus.copy(orbit.target);
- const cam=sun.shadow.camera,r=walking?(mode==='balanced'?10:14):mode==='ultra'?24:16;
+ const now=performance.now();if(!shadowDirty&&now-shadowStamp<(walking&&size>512?95:180))return;shadowStamp=now;shadowDirty=false;
+ if(walking){camera.getWorldDirection(shadowFocus);shadowFocus.multiplyScalar(6).add(camera.position);shadowFocus.y=0;}else shadowFocus.copy(orbit.target);
+ const cam=sun.shadow.camera,r=walking?(size===512?10:14):size===2048?24:16;
  sun.updateMatrixWorld(true);sun.target.updateMatrixWorld(true);
  cam.position.copy(sun.position);cam.lookAt(sun.target.position);cam.updateMatrixWorld(true);
  shadowLocal.copy(shadowFocus).applyMatrix4(cam.matrixWorldInverse);
@@ -862,7 +887,10 @@ const contactGeo=new THREE.PlaneGeometry(1,1);contactGeo.rotateX(-Math.PI/2);
 const contactMat=new THREE.MeshBasicMaterial({map:contactTexture,transparent:true,depthWrite:false,opacity:.5,polygonOffset:true,polygonOffsetFactor:-1});
 let contactMesh=null;
 function rebuildContactShadows(){if(contactMesh){scene.remove(contactMesh);contactMesh.dispose();contactMesh=null;}const cells=[];for(let i=0;i<core.grid.length;i++){const m=core.grid[i];if(!m||['belt','pipe','underpipe','tunnel','road'].includes(m.type))continue;const p=core.coords(i);cells.push([p.x,p.z,m.type==='pole'?.65:1.35]);}if(!cells.length)return;contactMesh=new THREE.InstancedMesh(contactGeo,contactMat,cells.length);const matrix=new THREE.Matrix4();for(let i=0;i<cells.length;i++){const [x,z,size]=cells[i];matrix.makeScale(size,1,size);matrix.setPosition(x,.025,z);contactMesh.setMatrixAt(i,matrix);}contactMesh.instanceMatrix.needsUpdate=true;scene.add(contactMesh);syncContactShadows();}
-function syncContactShadows(){contactMat.opacity=({basic:0,balanced:.42,high:.58,ultra:.7})[graphicsMode];if(contactMesh)contactMesh.visible=graphicsMode!=='basic';}
+function syncContactShadows(){
+ contactMat.opacity=.58;
+ if(contactMesh)contactMesh.visible=gfx.contact;
+}
 
 const aoMaterials=new WeakSet();
 function installProceduralAO(root){root?.traverse(obj=>{if(!obj.isMesh||obj.name==='continuous_terrain')return;for(const mat of Array.isArray(obj.material)?obj.material:[obj.material]){if(!mat?.isMeshStandardMaterial||mat.transparent||mat.emissive?.getHex()||aoMaterials.has(mat))continue;aoMaterials.add(mat);const previous=mat.onBeforeCompile,cache=mat.customProgramCacheKey.bind(mat);const key=cache();mat.onBeforeCompile=function(shader,renderer){previous.call(this,shader,renderer);shader.uniforms.fabrikAO=proceduralAO;shader.vertexShader='varying float vFabrikAO;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`vec4 fabrikWorld = vec4(transformed,1.0);
@@ -875,14 +903,29 @@ float fabrikUnderside = max(0.0,-normal.y);
 vFabrikAO = clamp(fabrikBase * 0.72 + fabrikUnderside * 0.28,0.0,1.0);
 #include <project_vertex>`);shader.fragmentShader='uniform float fabrikAO;\nvarying float vFabrikAO;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - fabrikAO * vFabrikAO;');};mat.customProgramCacheKey=()=>key+'|fabrik-vertex-ao-v1';mat.needsUpdate=true;}});}
 
-function applyGraphics(){const p=GRAPHICS_PROFILES[graphicsMode];renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*p.scale*(graphicsPreference==='auto'?adaptiveScale:1));renderer.setSize(innerWidth,innerHeight);graphicsVisit=null;proceduralAO.value=({basic:0,balanced:.19,high:.28,ultra:.36})[graphicsMode];syncContactShadows();}
+function applyGraphics(){
+ gfx=GRAPHICS_PROFILES[graphicsMode];
+ const ratio=Math.min(devicePixelRatio||1,1.5)*gfx.scale*(graphicsPreference==='auto'?adaptiveScale:1);
+ if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+ proceduralAO.value=gfx.ao;syncContactShadows();shadowDirty=true;
+ environment.configure(gfx);
+ syncGraphicControls?.();
+}
 function syncGraphicsFog(){
  graphicsVisit=!!visitCamera?.active;
- const range=GRAPHICS_PROFILES[graphicsMode].fog,d=graphicsVisit?0:camera.position.distanceTo(orbit.target);
- scene.fog.near=graphicsVisit?range[0]*.49:Math.max(32,d*1.45);
- scene.fog.far=graphicsVisit?Math.min(74,range[1]*.88):Math.max(82,d*1.95);
+ const d=graphicsVisit?0:camera.position.distanceTo(orbit.target);
+ // Keep resource visibility independent of atmospheric effects.
+ const near=graphicsVisit?15:Math.max(32,d*1.45),far=graphicsVisit?74:Math.max(82,d*1.95);
+ scene.fog.near=gfx.fog?near/gfx.fog:10000;
+ scene.fog.far=gfx.fog?far/gfx.fog:10001;
 }
-function setGraphicsMode(mode){if(mode!=='auto'&&!Object.hasOwn(GRAPHICS_PROFILES,mode))return;graphicsPreference=mode;graphicsMode=mode==='auto'?'balanced':mode;adaptiveScale=1;resetAdaptive(performance.now());try{localStorage.setItem(GRAPHICS_KEY,mode);}catch{notice('Não foi possível salvar a qualidade gráfica.',true);}applyGraphics();}
+function setGraphicsMode(mode){
+ if(mode!=='auto'&&!Object.hasOwn(GRAPHICS_PROFILES,mode))return;
+ graphicsPreference=mode;graphicsMode=mode==='auto'?'balanced':mode;
+ adaptiveScale=1;adaptiveFPS=0;resetAdaptive(performance.now());
+ try{saveGraphics(mode,GRAPHICS_PROFILES.custom);}catch{notice('Não foi possível salvar a qualidade gráfica.',true);}
+ applyGraphics();
+}
 applyGraphics();
 function makeLabel(str){
  const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');
@@ -913,7 +956,7 @@ for(let i=0;i<orePositions.count;i++){
 oreGeo.computeVertexNormals();
 const distantOre=new THREE.OctahedronGeometry(.25);
 function updateDepositDetail(){
- const children=depositGroup.children,range=scene.fog.far;
+ const children=depositGroup.children,range=graphicsVisit?74:Math.max(82,camera.position.distanceTo(orbit.target)*1.95);
  for(let i=0;i<children.length;i++){
   const m=children[i],bounds=m.boundingSphere;
   if(!bounds)continue;
@@ -1518,7 +1561,7 @@ function updatePoleLamps(night){
  poleLampLens.emissiveIntensity=intensity*.33;
  lampGlowMat.opacity=intensity*.076;
  lampDistances.fill(visitCamera?.active?324:784);lampSources.fill(null);
- if(intensity>.015)for(let j=0;j<poleLamps.length;j++){
+ if((gfx.lights||gfx.glow)&&intensity>.015)for(let j=0;j<poleLamps.length;j++){
   const p=poleLamps[j].root.position,dx=p.x-camera.position.x,dz=p.z-camera.position.z,dy=1.5-camera.position.y;
   const d=dx*dx+dy*dy+dz*dz;
   let i=POLE_LAMP_CAP-1;if(d>=lampDistances[i])continue;
@@ -1526,8 +1569,8 @@ function updatePoleLamps(night){
   lampSources[i]=p;lampDistances[i]=d;
  }
  for(let i=0;i<POLE_LAMP_CAP;i++){
-  const l=poleLightPool[i],p=lampSources[i];l.visible=!!p;
-  const glow=lampGlows[i];glow.visible=!!p&&graphicsMode!=='basic'&&lampDistances[i]<225;
+  const l=poleLightPool[i],p=lampSources[i];l.visible=!!p&&gfx.lights&&!benchmarkDisabled('pointlights');
+  const glow=lampGlows[i];glow.visible=!!p&&gfx.glow>0&&lampDistances[i]<225;
   if(glow.visible)glow.position.set(p.x,1.488,p.z+.39);
   if(!p){l.intensity=0;continue;}
   l.position.set(p.x,1.38,p.z+.39);l.intensity=intensity;
@@ -1629,10 +1672,11 @@ function registerPortTracks(root,i){
  });
 }
 function updateBeltDetail(){
+ const factor=detailRange[gfx.detail]**2;
  for(const {mesh,near,far,hideAt=42,showAt=38} of beltLevels){
   const dist=camera.position.distanceToSquared(mesh.boundingSphere.center);
-  if(dist>hideAt*hideAt)mesh.geometry=far;
-  else if(dist<showAt*showAt)mesh.geometry=near;
+  if(dist>hideAt*hideAt*factor)mesh.geometry=far;
+  else if(dist<showAt*showAt*factor)mesh.geometry=near;
  }
 }
 function clearBeltBatches(){for(const m of beltBatches){m.removeFromParent();m.dispose();}beltBatches.length=0;beltLevels.length=0;movingTracks.length=0;portTracks.length=0;}
@@ -2891,35 +2935,43 @@ function uiItemIcon(k,svgOnly=false){
  const span=element('span','itemIcon'),g=itemCategory(k),mg=machineCategory(k);let p=core.I[k]?g==='raw'?'rock':g==='wood'?'plank':g==='electric'?'wire':g==='auto'?'vehicle':g==='metal'?'ingot':'gear':mg==='logistics'?'belt':mg==='energy'||mg==='electrical'?'energy':mg==='fluids'?'fluid':'factory';
  if(['sheet','cusheet','steelsheet','plywood','woodpanel'].includes(k))p='sheet';if(['crate','reinforcedcrate','industrialcrate','pallet','storage','warehouse','smartwarehouse'].includes(k))p='crate';if(['nut','washer','bearing','tire'].includes(k))p='ring';if(['bolt','nail','rivet','shaft','piston','staple'].includes(k))p='bolt';if(['steelpipe','copperpipe','pipe','underpipe'].includes(k))p='pipe';if(['motor','dieselengine','gearbox'].includes(k))p='motor';if(k==='oil')p='fluid';if(k==='wood')p='plank';
  span.style.color=core.I[k]?.[1]||'#edbf68';span.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+uiGlyphs[p]+'</svg>';return span;}
-function syncFullscreen(){
- const b=document.getElementById('toggleFullscreen');
- if(!b)return;
- const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
- const root=document.documentElement;
- const supported=active||!!((root.requestFullscreen&&document.fullscreenEnabled!==false)||(root.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false));
- b.disabled=!supported;
- b.textContent=active?'Sair da tela inteira':supported?'Tela inteira':'Tela inteira indisponível';
-}
-async function toggleFullscreen(){
- const root=document.documentElement;
- const note=document.getElementById('fullscreenNotice');
- note.hidden=true;
- try{
-  if(document.fullscreenElement||document.webkitFullscreenElement)
-   await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
- }catch{
-  note.textContent='O navegador não permitiu mudar o modo de tela.';
-  note.hidden=false;
+function openGraphicsSettings(){
+ panelStart('graphics','Qualidade gráfica');
+ const top=element('section','gfxGroup gfxProfile');
+ const options=[['auto','Automático · alvo de 60 FPS'],...Object.entries(GRAPHICS_PROFILES).map(([id,p])=>[id,p.label])];
+ const profile=uiSelect(options,'Perfil gráfico');
+ profile.onchange=()=>setGraphicsMode(profile.value);
+ const live=element('p');live.id='adaptiveGraphicsStatus';
+ top.append(element('h4','','Perfil gráfico'),profile,live,element('p','','Ajustar uma opção ativa o perfil Personalizado. As alterações são salvas neste aparelho.'));
+ body.append(top);
+ const controls=[];
+ for(const [heading,rows,hint] of graphicsSections){
+  const section=element('section','gfxGroup');
+  section.append(element('h4','',heading));
+  for(const [key,label,choices] of rows){
+   const row=element('label','gfxRow'),select=uiSelect(choices,label);
+   select.onchange=()=>{
+    const value=choices[select.selectedIndex][0];
+    Object.assign(GRAPHICS_PROFILES.custom,gfx,{label:'Personalizado',[key]:value});
+    setGraphicsMode('custom');
+   };
+   controls.push([key,select]);
+   row.append(element('span','',label),select);section.append(row);
+  }
+  if(hint)section.append(element('p','',hint));
+  body.append(section);
  }
- syncFullscreen();
+ syncGraphicControls=()=>{
+  profile.value=graphicsPreference;
+  for(const [key,select] of controls)select.value=String(gfx[key]);
+  syncAdaptiveStatus();
+ };
+ syncGraphicControls();
+ body.append(button('Benchmark de desempenho',openBenchmark));
+ if(!dlg.open)dlg.showModal();
 }
-for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncFullscreen);
-function openGraphicsSettings(){panelStart('graphics','Qualidade gráfica');const render=()=>{body.replaceChildren();for(const [key,p] of Object.entries({auto:{label:'Automático'},...GRAPHICS_PROFILES})){const row=element('div','ui-card ui-row');const label=element('span','',key==='auto'?'Automático · 60 FPS':p.label+' · '+Math.round(p.scale*100)+'%');const pick=button(key===graphicsPreference?'Selecionado':'Selecionar',()=>{setGraphicsMode(key);render();});pick.disabled=key===graphicsPreference;pick.classList.toggle('primary',key===graphicsPreference);row.append(label,pick);body.append(row);}body.append(element('p','ui-caption','Resolução, céu procedural, névoa, AO, sombras, vento e brilho localizado.'));const live=element('p','ui-caption');live.id='adaptiveGraphicsStatus';const full=button('Tela inteira',toggleFullscreen),note=element('p','ui-caption');
- full.id='toggleFullscreen';note.id='fullscreenNotice';note.hidden=true;note.setAttribute('role','status');
- body.append(live,full,note,button('Benchmark de desempenho',openBenchmark));syncFullscreen();syncAdaptiveStatus();};render();if(!dlg.open)dlg.showModal();}
 document.querySelector('#graphicsSettings').onclick=openGraphicsSettings;
-function panelStart(screen,title){inspectedPowerType=null;clearStructureActions();resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
+function panelStart(screen,title){syncGraphicControls=null;inspectedPowerType=null;clearStructureActions();resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
 function uiStat(label,value){const e=element('div');e.append(element('span','ui-caption',label),element('strong','',value));return e}
 function uiSelect(options,label){const s=element('select');s.setAttribute('aria-label',label);for(const [id,name] of options){const o=element('option','',name);o.value=id;s.append(o)}return s}
 let shopTab='buy',shopQuery='',shopCategory='all';
@@ -3886,7 +3938,7 @@ const industrialFXTypes={mine:['dust',0,.22,0],forest:['dust',.20,.53,.02],crush
 const industrialFXPoint=new THREE.Vector3(),industrialFXView=new THREE.Vector3();
 function updateIndustrialParticles(dt,pixels){
  industrialDustPool.reset();industrialSteamPool.reset();
- const profile=industrialFXProfiles[graphicsMode]||industrialFXProfiles.basic,candidates=[];
+ const profile=industrialFXProfiles[gfx.particles]||industrialFXProfiles.basic,candidates=[];
  if(profile.emitters&&playing){
   for(const a of animated){
    if((a.type==='mine'&&a.engine)||a.crush)continue; // Coal rigs supply their own dust and cuttings.
@@ -3928,7 +3980,7 @@ haloCtx.fillStyle=haloGradient;haloCtx.fillRect(0,0,64,64);
 const haloTexture=new THREE.CanvasTexture(haloCanvas);
 const haloPool=Array.from({length:24},()=>{const m=new THREE.SpriteMaterial({map:haloTexture,color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false});const sprite=new THREE.Sprite(m);sprite.visible=false;scene.add(sprite);return sprite;});
 function updateSelectiveGlow(){
- const cap=graphicsMode==='ultra'?24:graphicsMode==='high'?12:0;
+ const cap=gfx.glow;
  const candidates=[],night=furnaceNightFactor;
  function offer(x,y,z,color,size,alpha){
   const d=camera.position.distanceToSquared(new THREE.Vector3(x,y,z));if(d>32*32||alpha<.015)return;
@@ -3946,6 +3998,8 @@ function updateSelectiveGlow(){
 }
 
 function updateFurnaceFX(dt){
+ const particles=gfx.particles!=='off'&&!benchmarkDisabled('particles');
+ const lights=gfx.lights&&!benchmarkDisabled('pointlights');
  furnaceSmokePool.reset();furnaceSparkPool.reset();
  const candidates=[];
  camera.updateMatrixWorld();
@@ -3962,7 +4016,7 @@ function updateFurnaceFX(dt){
   const distance=camera.position.distanceTo(a.root.position),lod=furnaceLOD(distance);
   const flicker=lod===2?Math.sin(a.fxAge*4.3)*.20+Math.sin(a.fxAge*7.7)*.08:0;
   a.glow.emissiveIntensity=1.35+flicker;a.molten.emissiveIntensity=1.7+flicker;
-  if(!lod)continue;
+  if(!lod||(!lights&&!particles))continue;
   furnaceView.copy(a.root.position);furnaceView.y+=1;furnaceView.project(camera);
   if(Math.abs(furnaceView.x)>1.35||Math.abs(furnaceView.y)>1.45||furnaceView.z>1||furnaceView.z<-1)continue;
   candidates.push({a,distance,lod});
@@ -3971,11 +4025,11 @@ function updateFurnaceFX(dt){
  let lightCount=0;
  for(const entry of candidates.slice(0,FURNACE_FX.maxEmitters)){
   const {a,lod}=entry;
-  const density=({basic:.35,balanced:.65,high:1,ultra:1.25})[graphicsMode];const count=Math.max(1,Math.round((lod===2?(a.electric?3:8):(a.electric?1:3))*density));
-  if(a.electric)for(let j=0;j<count;j++)furnaceSmokePool.push(furnaceSmoke(a,j,count));
+  const density=({basic:.35,balanced:.65,high:1,ultra:1.25})[gfx.particles]||0;const count=Math.max(1,Math.round((lod===2?(a.electric?3:8):(a.electric?1:3))*density));
+  if(particles&&a.electric)for(let j=0;j<count;j++)furnaceSmokePool.push(furnaceSmoke(a,j,count));
   if(lod===2){
-   for(let j=0;j<(graphicsMode==='basic'?0:graphicsMode==='balanced'?1:3);j++)furnaceSparkPool.push(furnaceSpark(a,j));
-   if(lightCount<furnaceLights.length){
+   if(particles)for(let j=0;j<(gfx.particles==='basic'?0:gfx.particles==='balanced'?1:3);j++)furnaceSparkPool.push(furnaceSpark(a,j));
+   if(lights&&lightCount<furnaceLights.length){
     const light=furnaceLights[lightCount++],p=furnaceLocalPoint(a,0,.54,.65);
     light.position.set(p.x,p.y,p.z);light.visible=true;
     light.intensity=(.24+2.5*furnaceNightFactor)*(1+.045*Math.sin(a.fxAge*5.1));
@@ -3984,9 +4038,14 @@ function updateFurnaceFX(dt){
  }
  for(let i=lightCount;i<furnaceLights.length;i++){furnaceLights[i].intensity=0;furnaceLights[i].visible=false;}
  const pixels=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
- if(benchmarkDisabled('particles')){for(const pool of [industrialDustPool,industrialSteamPool,furnaceSmokePool,furnaceSparkPool]){pool.reset();pool.flush(pixels);}}else{updateIndustrialParticles(dt,pixels);furnaceSmokePool.flush(pixels);furnaceSparkPool.flush(pixels);}
+ if(!particles){for(const pool of [industrialDustPool,industrialSteamPool,furnaceSmokePool,furnaceSparkPool]){pool.reset();pool.flush(pixels);}}else{updateIndustrialParticles(dt,pixels);furnaceSmokePool.flush(pixels);furnaceSparkPool.flush(pixels);}
 }
-function syncAdaptiveStatus(){const el=document.querySelector('#adaptiveGraphicsStatus');if(!el)return;const value=graphicsPreference==='auto'?'Qualidade atual: '+GRAPHICS_PROFILES[graphicsMode].label+' · '+Math.round(GRAPHICS_PROFILES[graphicsMode].scale*adaptiveScale*100)+'%'+(adaptiveFPS>0?' · '+Math.round(adaptiveFPS)+' FPS':''):'';if(el.textContent!==value)el.textContent=value;}
+function syncAdaptiveStatus(){
+ const el=document.getElementById('adaptiveGraphicsStatus');if(!el)return;
+ const auto=graphicsPreference==='auto';
+ const value=(auto?gfx.label+' · ':'')+renderer.domElement.width+' × '+renderer.domElement.height+' px'+(fps>0?' · '+fps+' FPS':'');
+ if(el.textContent!==value)el.textContent=value;
+}
 let benchmark=null,benchmarkResult=null,benchmarkRuns=[];
 const benchmarkDisabled=k=>benchmark?.effect===k;
 // Asynchronous GPU timer: never wait for a query or force GPU synchronization.
@@ -4048,7 +4107,7 @@ function startBenchmark(target,mode,effect='none'){
  let factory;try{factory=makeBenchmarkFactory(opts=>createFabrik3DCore({...opts,decorativeCompanies:false}),target);}catch(e){notice('Falha ao gerar benchmark: '+e.message,true);return;}
  const previous={core,elapsed,phase,moves,playing,preference:graphicsPreference,mode:graphicsMode,scale:adaptiveScale,target:orbit.target.toArray(),position:camera.position.toArray()};
  if(!core.sandbox)saveGame();
- dlg.close();setTool('inspect',false);core=factory.core;elapsed=phase=0;moves=new Map();playing=true;graphicsPreference=graphicsMode=mode;adaptiveScale=1;applyGraphics();rebuild();refreshTestMode();
+ dlg.close();setTool('inspect',false);core=factory.core;elapsed=phase=0;moves=new Map();playing=true;graphicsPreference=graphicsMode=mode;adaptiveScale=1;applyGraphics();environment.configure(gfx,effect==='vegetation');rebuild();refreshTestMode();
  const overlay=element('div','','');overlay.id='benchmarkOverlay';overlay.style.cssText='position:fixed;z-index:100;top:100px;left:50%;transform:translateX(-50%);background:#17242aef;padding:10px;border:1px solid #70878c;border-radius:8px;display:flex;gap:12px;align-items:center;white-space:nowrap';
  const label=element('span','','Aquecendo…');overlay.append(label,button('Cancelar',()=>finishBenchmark(false)));document.body.append(overlay);
  benchmark={factory,previous,mode,target,effect,overlay,label,start:performance.now(),last:0,samples:[],lastLabel:0};if(effect==='ao')proceduralAO.value=0;benchmark.gpu=createBenchmarkGpuTimer();if(['unlit','lambert','phong'].includes(effect))benchmark.materials=beginBenchmarkMaterials(effect);orbit.enabled=false;
@@ -4088,7 +4147,7 @@ let benchmarkTiming={simulation:0,visual:0,render:0,ticks:0,sectors:0,animated:0
 function loop(){
  const measured=!!benchmark,frameStart=measured?performance.now():0;
  updateAdaptiveGraphics(performance.now());syncAdaptiveStatus();
- updateVegetationWind(performance.now()*.001,graphicsMode);
+ updateVegetationWind(performance.now()*.001,gfx.wind,gfx.terrain);
  const dt=Math.min(timer.getDelta(),.05);
  if(!benchmark)pollPad(dt);
  if(visitCamera?.active&&!ride.active){
@@ -4105,9 +4164,10 @@ function loop(){
  updateVisualSectors();let updatedAnimations=0;
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
  setFurnaceNightFactor(dayNight.update(core,blend));
- ride.render(visualFrustum,furnaceNightFactor,dt,graphicsMode);
+ const particles=gfx.particles!=='off'&&!benchmarkDisabled('particles');
+ ride.render(visualFrustum,furnaceNightFactor,dt,gfx.detail,particles,gfx.contact);
  updatePoleLamps(furnaceNightFactor);
- coalMinerFX.begin(graphicsMode,!benchmarkDisabled('particles'));
+ coalMinerFX.begin(particles?gfx.particles:'basic',particles);
  if(core.sandbox){const timeLabel='Horário: '+dayNight.modeLabel();if(testTime.textContent!==timeLabel)testTime.textContent=timeLabel;}
  for(const a of animated){
   if(a.root&&!visibleVisualSectors.has(visualSector(a.root.position.x,a.root.position.z)))continue;
@@ -4138,7 +4198,7 @@ function loop(){
  if(tickCount)syncTrackMotion();
  if(playing){beltTexture.offset.y=blend;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
  resetCargoBatches();let n=0;
- const cargoDistance=visitCamera?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52?2:1;
+ const cargoDistance=visitCamera?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52*detailRange[gfx.detail]?2:1;
  if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=CARGO_LIMIT)continue;
   const dest=core.coords(i),move=moves.get(i);if(!visibleVisualSectors.has(visualSector(dest.x,dest.z)))continue;n++;
   beltPoint(i,.5,cargoPoint);
@@ -4165,11 +4225,11 @@ function loop(){
  }
  flushCargoBatches();
  overheadWires.visible=!!visitCamera?.active||cargoDistance<72;
- environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target,visualFrustum,camera);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));const decor=scene.getObjectByName('decorative_environment');if(decor)decor.visible=!benchmarkDisabled('vegetation');
+ environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target,visualFrustum,camera);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));
  syncGraphicsFog();updateDepositDetail();
  syncPowerCoverage();
- syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,graphicsMode,performance.now()*.001,sun);
- if(benchmarkDisabled('pointlights'))scene.traverse(o=>{if(o.isPointLight)o.visible=false;});
+ syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,gfx.clouds,performance.now()*.001,sun,gfx.stars);
+
  // Material swaps are limited to this diagnostic; restore before the next update.
  const testMaterials=benchmark?.materials;testMaterials?.apply();
  const gpuTimer=benchmark?.gpu;gpuTimer?.begin(performance.now()-benchmark.start>=3000);

@@ -5,7 +5,7 @@ export function createProceduralSky(scene){
   horizon:{value:new T.Color(0x859ca4)},zenith:{value:new T.Color(0x477eb5)},
   solarDirection:{value:new T.Vector3(0,1,0)},lunarDirection:{value:new T.Vector3(0,1,0)},
   night:{value:0},sunVisibility:{value:1},moonVisibility:{value:0},
-  twilight:{value:0},clockTime:{value:0},quality:{value:1}
+  twilight:{value:0},clockTime:{value:0},quality:{value:1},stars:{value:1}
  };
  const material=new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,depthTest:true,fog:false,toneMapped:false,
  vertexShader:`
@@ -16,7 +16,7 @@ export function createProceduralSky(scene){
  fragmentShader:`
  precision highp float;
  uniform vec3 horizon,zenith,solarDirection,lunarDirection;
- uniform float night,sunVisibility,moonVisibility,twilight,clockTime,quality;
+ uniform float night,sunVisibility,moonVisibility,twilight,clockTime,quality,stars;
  varying vec3 vSky;
  highp float hash(highp vec2 p){highp vec3 q=fract(vec3(p.xyx)*0.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
@@ -39,7 +39,7 @@ export function createProceduralSky(scene){
    cloudCol=mix(cloudCol,vec3(.92,.49,.29),twilight*.48);
    col=mix(col,cloudCol,cloud*.39);
   }
-  if(quality>1.5 && night>.25 && height>.10){
+  if(stars>.5 && night>.25 && height>.10){
    vec2 starUV=vec2(atan(d.z,d.x)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5)*vec2(320.,160.);
    vec2 cell=floor(starUV),local=fract(starUV)-.5;
    float seed=hash(cell+41.0);
@@ -59,7 +59,7 @@ export function createProceduralSky(scene){
  const dome=new T.Mesh(new T.SphereGeometry(900,24,12),material);
  dome.name='procedural_sky';dome.frustumCulled=false;dome.renderOrder=-10000;scene.add(dome);
  const dayTop=new T.Color(0x397ab4),nightTop=new T.Color(0x0a1733),warmTop=new T.Color(0x627ba0);
- function update(camera,hour,night,mode,time,sun){
+ function update(camera,hour,night,clouds,time,sun,stars){
   dome.position.copy(camera.position);
   uniforms.horizon.value.copy(scene.background);
   const angle=(hour-6)*Math.PI/12,alt=Math.sin(angle);
@@ -70,7 +70,7 @@ export function createProceduralSky(scene){
   uniforms.sunVisibility.value=Math.max(0,Math.min(1,(alt+.035)/.12));
   uniforms.moonVisibility.value=Math.max(0,Math.min(1,(-alt+.035)/.16))*night;
   uniforms.night.value=night;uniforms.twilight.value=twilight*(1-night*.65);
-  uniforms.clockTime.value=time;uniforms.quality.value=({basic:0,balanced:1,high:2,ultra:2})[mode]??1;
+  uniforms.clockTime.value=time;uniforms.quality.value=clouds;uniforms.stars.value=stars?1:0;
  }
  return {update};
 }

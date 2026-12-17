@@ -9,8 +9,8 @@ function microTexture(){if(soilMicroTexture)return soilMicroTexture;const n=128,
 function terrainDetailMaterial(mat){mat.onBeforeCompile=shader=>{shader.uniforms.fabrikSoil={value:microTexture()};shader.uniforms.fabrikSoilDetail=soilDetail;shader.vertexShader='varying vec2 vSoilXZ;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSoilXZ=position.xz;');shader.fragmentShader='uniform sampler2D fabrikSoil;\nuniform float fabrikSoilDetail;\nvarying vec2 vSoilXZ;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float soilFade=1.0-smoothstep(12.0,65.0,length(vViewPosition));
 if(fabrikSoilDetail>0.01&&soilFade>0.001){float moss=texture2D(fabrikSoil,vSoilXZ*.039).r;float fine=texture2D(fabrikSoil,vSoilXZ*.72).r;float coarse=texture2D(fabrikSoil,vSoilXZ*.16+vec2(.31,.73)).r;diffuseColor.rgb*=1.0+((fine-.5)*1.05+(coarse-.5)*.92+(moss-.5)*1.4)*soilFade*fabrikSoilDetail;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.103,.05),smoothstep(.517,.573,moss+.22*(coarse-.5))*soilFade*.62);}`);};mat.customProgramCacheKey=()=> 'fabrik-soil-detail-v1';return mat;}
-export function updateVegetationWind(time,quality){
- windTime.value=time;soilDetail.value=({basic:0,balanced:.7,high:1,ultra:1.25})[quality]||0;
+export function updateVegetationWind(time,quality,terrain=quality){
+ windTime.value=time;soilDetail.value=({basic:0,balanced:.7,high:1,ultra:1.25})[terrain]||0;
  windTrees.value=({basic:0,balanced:.055,high:.085,ultra:.12})[quality]||0;
  windSmall.value=({basic:0,balanced:0,high:.10,ultra:.16})[quality]||0;
 }
@@ -21,6 +21,7 @@ function windMaterial(mat,kind){
   shader.vertexShader='uniform float fabrikWindTime;\nuniform float fabrikWindStrength;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
+ if(fabrikWindStrength>0.0){
  vec3 windOrigin=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz;
  float windDistance=length(cameraPosition-windOrigin);
  float windFade=1.0-smoothstep(22.0,65.0,windDistance);
@@ -29,6 +30,7 @@ function windMaterial(mat,kind){
  float windWeight=${tree?'smoothstep(0.4,1.9,position.y)':'smoothstep(-0.5,0.5,position.y)'};
  transformed.x+=windWave*windWeight*fabrikWindStrength*windFade;
  transformed.z+=sin(fabrikWindTime*1.1+windPhase)*windWeight*fabrikWindStrength*windFade*0.45;
+ }
 #endif`);
  };
  mat.customProgramCacheKey=()=> 'fabrik-wind-v1-'+kind;
@@ -159,17 +161,18 @@ export function createEnvironment(scene,floor,grid){
   return false;
  }
  const waterRoot=new T.Group();waterRoot.name='hydrology';root.add(waterRoot);
- const waterTime={value:0};
+ const waterTime={value:0},waterDetail={value:1};
  const waterMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.26,metalness:.06,vertexColors:true});
  const bankMat=terrainDetailMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true}));
  let waterField=null;
  waterMat.onBeforeCompile=shader=>{
   shader.uniforms.waterTime=waterTime;
-  shader.uniforms.waterDetail=soilDetail;
+  shader.uniforms.waterDetail=waterDetail;
   shader.vertexShader='varying vec2 vWaterXZ; varying float vWaterDepth; attribute float waterDepth;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWaterXZ=position.xz; vWaterDepth=waterDepth;');
   shader.fragmentShader='uniform float waterTime; uniform float waterDetail; varying vec2 vWaterXZ; varying float vWaterDepth;\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   if(waterDetail>0.0){
    float fade=1.0-smoothstep(20.0,100.0,length(vViewPosition));
    vec2 p=vWaterXZ;
    float w1=sin(dot(p,vec2(4.8,1.6))-waterTime*2.0);
@@ -181,12 +184,15 @@ export function createEnvironment(scene,floor,grid){
    diffuseColor.rgb*=1.0+(w1*.07+w2*.05+w3*.025)*fade;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.63,.65),crest*.23*fade);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.69,.65),shore*lace*.19*fade);
+   }
   `);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   if(waterDetail>0.0){
    float waterFade=1.0-smoothstep(20.0,100.0,length(vViewPosition));
    vec2 q=vWaterXZ;
    vec3 ripple=vec3(cos(dot(q,vec2(4.8,1.6))-waterTime*2.0),0.0,cos(dot(q,vec2(-2.1,6.3))-waterTime*1.35));
    normal=normalize(normal+mat3(viewMatrix)*ripple*.105*waterFade*min(1.0,waterDetail+.35));
+   }
   `);
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`float waterFresnel=pow(1.0-clamp(dot(normalize(vViewPosition),normal),0.0,1.0),3.0);
    outgoingLight=mix(outgoingLight,vec3(.24,.40,.46)*(.35+.65*clamp(length(outgoingLight),0.0,1.0)),waterFresnel*.30);
@@ -509,6 +515,14 @@ export function createEnvironment(scene,floor,grid){
   m.count=0;root.add(m);return pools[k]=m;
  }
  let dirty=true,fx=Infinity,fz=Infinity,closeRange=0,midRange=0,farRange=0;
+ let treesDensity=1,grassDensity=1,reach=1,contacts=true,groundView=false;
+ function configure(options,hideVegetation=false){
+  const t=hideVegetation?0:options.trees,g=hideVegetation?0:options.grass;
+  waterDetail.value=options.water?1:0;
+  if(t!==treesDensity||g!==grassDensity||reach!==options.reach||contacts!==options.contact){
+   treesDensity=t;grassDensity=g;reach=options.reach;contacts=options.contact;dirty=true;
+  }
+ }
  const heading=new T.Vector3();
  let viewX=0,viewZ=0,cone=-1;
  function upload(){
@@ -517,13 +531,20 @@ export function createEnvironment(scene,floor,grid){
    const src=b.mesh,a=src.instanceMatrix.array,k=b.k;
    for(let i=0;i<src.count;i++){
     const dx=a[i*16+12]-fx,dz=a[i*16+14]-fz,d=dx*dx+dz*dz;
+    // Stable sampling across camera movement and LOD changes. Scenery with
+    // collision remains visible within riding/walking distance.
+    const density=k<2?treesDensity:grassDensity;
+    if(k<4&&density<1&&!(k<2&&groundView&&d<18**2)&&
+       (density===0||hash(Math.round(a[i*16+12]),Math.round(a[i*16+14]),409)>=density)){
+     b.band[i]=255;continue;
+    }
     // Retain nearby shadow casters behind the viewer. Pad the cone for turns.
     const hidden=cone>=0&&d>100&&dx*viewX+dz*viewZ<Math.sqrt(d)*cone-4;
     const band=hidden?255:d<closeRange?k+6:d<midRange?k:d<farRange&&k<2?5:255;
     b.band[i]=band;
     if(band===255)continue;
     totals[band]++;
-    if(k<3&&d<midRange&&a[i*16+13]>=0&&ch.X>=0&&ch.Z>=0&&ch.X<current.W&&ch.Z<current.H)totals[11]++;
+    if(contacts&&k<3&&d<midRange&&a[i*16+13]>=0&&ch.X>=0&&ch.Z>=0&&ch.X<current.W&&ch.Z<current.H)totals[11]++;
    }
   }
   for(let k=0;k<12;k++){
@@ -536,7 +557,7 @@ export function createEnvironment(scene,floor,grid){
     const m=pools[band],to=m.count++,off=i*16,mat=m.instanceMatrix.array,tint=m.instanceColor.array;
     for(let j=0;j<16;j++)mat[to*16+j]=a[off+j];
     for(let j=0;j<3;j++)tint[to*3+j]=c[i*3+j];
-    if(b.k<3&&band!==5&&a[off+13]>=0&&ch.X>=0&&ch.Z>=0&&ch.X<current.W&&ch.Z<current.H){
+    if(contacts&&b.k<3&&band!==5&&a[off+13]>=0&&ch.X>=0&&ch.Z>=0&&ch.X<current.W&&ch.Z<current.H){
      const r=Math.hypot(a[off],a[off+2])*(b.k===2?3.2:2.25),o=pools[11];
      dummy.position.set(a[off+12],.009,a[off+14]);dummy.rotation.set(0,0,0);dummy.scale.set(r,1,r);dummy.updateMatrix();
      o.setMatrixAt(o.count++,dummy.matrix);
@@ -582,6 +603,7 @@ export function createEnvironment(scene,floor,grid){
    if(ch.state!==state){ch.state=state;dirty=true;}
    if(state&&ch.dirty){refresh(ch,current);ch.dirty=false;dirty=true;}
   }
+  if(groundView!==(distance===0)){groundView=distance===0;dirty=true;}
   if(distance===0&&camera){
    camera.getWorldDirection(heading);
    const yaw=Math.atan2(heading.x,heading.z),q=Math.round(yaw*6)/6;
@@ -591,14 +613,15 @@ export function createEnvironment(scene,floor,grid){
   }else if(cone!==-1){cone=-1;dirty=true;}
   const x=Math.round(focus.x/2)*2,z=Math.round(focus.z/2)*2;
   const close=distance>39?0:distance>18?64:soilDetail.value<.5?49:soilDetail.value<1?81:121;
-  const mid=distance>65?0:distance>39?27**2:22**2,far=distance>90?138**2:distance>45?88**2:67**2;
+  const mid=(distance>65?0:distance>39?27**2:22**2)*reach**2;
+  const far=(distance>90?138**2:distance>45?88**2:67**2)*reach**2;
   if(x!==fx||z!==fz||closeRange!==close||midRange!==mid||farRange!==far){
    fx=x;fz=z;closeRange=close;midRange=mid;farRange=far;dirty=true;
   }
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,blocksCamera:relic.blocks};
+ return {sync,update,configure,blocksCamera:relic.blocks};
 }
 // Pure functions exported for deterministic geometry tests.
 // Shared models for actual resource cells, kept distinct from ambient trees.

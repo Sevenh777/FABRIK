@@ -1,4 +1,4 @@
-import {createVehicleView} from './vehicle-view-001.js?v=003';
+import {createVehicleView} from './vehicle-view-001.js?v=004';
 import {createDriveInput,engineSound} from './vehicle-controls-001.js?v=002';
 
 export function createVehicleInteraction({scene,camera,orbit,getCore,visit,get,blocked,canInteract,save,notice,resetTools}){
@@ -107,7 +107,7 @@ export function createVehicleInteraction({scene,camera,orbit,getCore,visit,get,b
  get('bikeMount').onclick=()=>mount();get('bikeLeave').onclick=park;
  get('bikeFill').onclick=get('bikeTopUp').onclick=refuel;get('bikeCamera').onclick=toggle;
  return {get active(){return active();},exit,locate,test,update,
-  render(frustum,night,dt,quality){view.render(fleet,frustum,night,dt,quality);},
+  render(frustum,night,dt,quality,particles,contact){view.render(fleet,frustum,night,dt,quality,particles,contact);},
   pad(x,y,wheel){input.pad(x,y,wheel);},
   action(id){
    if(active()){

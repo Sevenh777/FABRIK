@@ -1,0 +1,11 @@
+{
+ "id": "./construcao-01.html",
+ "name": "FABRIK 3D",
+ "short_name": "FABRIK",
+ "start_url": "./construcao-01.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "background_color": "#17242a",
+ "theme_color": "#17242a",
+ "icons": [{"src": "./lab-icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+}
