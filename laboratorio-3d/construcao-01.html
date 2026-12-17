@@ -560,7 +560,7 @@ body.visitMode:has(#selectionDock:not([hidden])) #structureActions{display:none}
 body.visitMode :is(#selectionDock,#placementDock) button{min-width:0;min-height:40px;flex:1;padding:4px;font-size:12px;white-space:normal}
 body.visitMode #placementInfo{flex-basis:100%}
 body.visitMode:has(:is(#structureActions,#placementDock,#selectionDock):not([hidden])) #visitHint{display:none}
-#visitHeader #visitTools,#visitBuild{border:1px solid #94733c;border-radius:8px;background:linear-gradient(#47505b,#1b242b);color:#ffe1a4;padding:6px 10px}
+#visitHeader #visitBuild{border:1px solid #94733c;border-radius:8px;background:linear-gradient(#47505b,#1b242b);color:#ffe1a4;padding:6px 10px}
 #visitHeader{gap:5px}
 #visitHeader>span{font-size:0;padding:6px}
 #visitHeader .fpsReadout{font-size:11px}
@@ -616,7 +616,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <div id="powerHUD" hidden><span id="powerMetric">⚡ 0 / 0</span><span id="powerBattery">Bateria 0/0</span><button id="powerOverlay">Rede</button></div>
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><button id="trainingTask" aria-live="polite" title="Primeiros passos"></button><button id="trainingLocate" hidden>Localizar</button></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
-<button id="graphicsSettings">Qualidade gráfica</button><button id="controlGuideButton">Controle</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button><button id="toolsButton">Ferramentas</button>
+<button id="graphicsSettings">Qualidade gráfica</button><button id="controlGuideButton">Controle</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button>
 <button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button>
 <button id="flip">Espelhar: não</button>
 <button id="trade">Loja</button><button id="saveGame">Salvar partida</button><button id="exportSave">Exportar save</button><button id="importSave">Importar save</button><input type="file" id="importSaveFile" accept="application/json,.json" hidden><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="fleetMenu">Veículos</button><button id="testBike" hidden>Testar motocicleta</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
@@ -640,7 +640,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <button data-heading="0" title="Construir para a direita" class="active">→</button>
 </div>
 <div id="visitUI" hidden aria-label="Modo operacional">
- <div id="visitHeader"><span>OPERACIONAL <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitTools">Ferramentas</button><button id="visitBuild">Construir</button><button id="visitExit" aria-label="Voltar à visão isométrica">Voltar ao mapa</button></div>
+ <div id="visitHeader"><span>OPERACIONAL <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitBuild">Construir</button><button id="visitExit" aria-label="Voltar à visão isométrica">Voltar ao mapa</button></div>
  <div id="visitAim" aria-hidden="true"></div>
  <div id="visitFocus"><strong id="visitName"></strong><span id="visitStatus"></span></div>
  <div id="visitStick" aria-label="Controle de movimento"><div id="visitKnob"></div></div>
@@ -4456,7 +4456,6 @@ const controlGuide=[
   ['A','Interagir na mira. Em uma máquina, pressione de novo para abrir os detalhes.'],
   ['B','Cancelar ou voltar. No modo operacional, volta ao mapa quando não há ação pendente.'],
   ['Y','Abrir o catálogo de construção.'],
-  ['Start / ↑','Abrir as ferramentas.'],
   ['Select','Alternar entre mapa e modo operacional.'],
   ['←','Ativar a coleta. Use A no recurso ou produto.'],
   ['↓','Selecionar. Use A nos dois cantos da área.'],
@@ -4530,24 +4529,6 @@ function openFleet(){
  dlg.showModal();
 }
 byId('fleetMenu').onclick=openFleet;
-function openTools(){
- byId('top').classList.remove('minimized');byId('close').textContent='⚙';
- panelStart('tools','Ferramentas');
- const tools=element('div','toolChoices');
- for(const [label,fn] of [
-  ['Construir',openBuildCatalog],['Selecionar',()=>setTool('select',false)],
-  ['Inspecionar',()=>setTool('inspect',false)],['Coletar',()=>setTool('hand',false)],
-  ['Loja',()=>showShop('buy')],['Inventário',()=>showShop('inventory')],
-  ['Guia industrial',()=>openIndustrialGuide()],['Regiões',()=>openRegions()],['Veículos',openFleet],
-  ['Qualidade gráfica',openGraphicsSettings],['Controle',openControlGuide],['Salvar partida',()=>saveButton.click()],
-  [visitCamera.active?'Voltar ao mapa':'Modo operacional',toggleView]
- ])tools.append(button(label,()=>{dlg.close();fn();}));
- if(core.lumberOrder())tools.append(button('Madeireira',()=>showTraining(true)));
- if(!core.sandbox&&trainingStep<trainingTasks.length)tools.append(button('Primeiros passos',()=>showTraining()));
- body.append(tools);
- dlg.showModal();
-}
-byId('visitTools').onclick=byId('toolsButton').onclick=openTools;
 byId('visitBuild').onclick=openBuildCatalog;
 // A single reusable outline shows the cell under the reticle without rebuilding a preview.
 const aimTile=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
@@ -4582,7 +4563,6 @@ function padAction(id){
    if(group||previewing){clickAvailable(group?'groupConfirm':'buildConfirm');return true;}
    break;
   case 8:toggleView();break;
-  case 9:case 12:openTools();break;
   case 13:setTool('select',false);break;
   case 14:setTool('hand',false);break;
   case 15:clickAvailable(selected==='select'?'groupRemove':'structureRemove');break;
@@ -4609,7 +4589,7 @@ const pollPad=createGamepad({
  motion:padMotion,action:padAction,
  connected:(on,standard)=>{
   padActive=on;standardPad=!!standard;updateControlStatus();document.body.classList.toggle('withPad',on);
-  if(on)notice((standard?'Controle conectado':'Controle genérico')+' · Start abre ferramentas');
+  if(on)notice(standard?'Controle conectado':'Controle genérico');
  }
 });
 
