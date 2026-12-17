@@ -118,6 +118,8 @@ export function planBeltRoute(core,prefix,end,automatic=true){
  const start=prefix.at(-1),fixed=prefix.slice(0,-1);
  // Se não houver desvio, mostrar o trecho bloqueado em vermelho, sem
  // encurtá-lo nem construir parcialmente. A prévia do núcleo explica o motivo.
+ const candidate=fixed.concat(direct(start,end,!automatic));
+ if(automatic){const check=core.previewBeltPath(candidate);if(check.ok&&check.tunnels?.length)return candidate;}
  const leg=automatic?search(core,start,end,fixed):null;
  const path=leg||direct(start,end,!automatic);
  return fixed.concat(path);
