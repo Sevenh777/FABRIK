@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.26 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.27 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -605,7 +605,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.26</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.27</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -1857,6 +1857,7 @@ document.querySelectorAll('[data-heading]').forEach(btn=>btn.onclick=()=>{
  notice('Próxima '+(names[selected]||'estrutura')+': '+icons[orientation]+'. Toque no terreno para construir.');
 });
 function setTool(next,announce=true){
+ lastPlacement=null;
  inspectedPowerType=null;
  clearStructureActions();cancelStructureHold();
  clearPlacement();cancelDrag();clearGroupSelection();
@@ -1972,11 +1973,12 @@ function interact(p){
   else notice('Célula vazia. Escolha uma estrutura no menu.');
   return;
  }
- if(m&&!pendingPlacement){openMachine(p,m);return;}
+ if(m&&!pendingPlacement&&!lastPlacement){openMachine(p,m);return;}
  stagePlacement(p);
 }
 // Construção em duas etapas: tocar no mapa apenas POSICIONA; confirmar constrói.
-let pendingPlacement=null;
+// Only a fresh tap creates the next preview. A move never starts a series.
+let pendingPlacement=null,lastPlacement=null;
 const previewScene=new THREE.Group();scene.add(previewScene);previewScene.visible=false;
 const footprintTileGeo=new THREE.BoxGeometry(.96,.065,.96);
 const previewValidMat=new THREE.MeshBasicMaterial({color:0x2fe69e,transparent:true,opacity:.44,depthWrite:false});
@@ -2216,7 +2218,7 @@ function renderTunnelPreview(){
  document.querySelector('#placementInfo').style.color=(!b||valid)?'#ffebc2':'#ffb0a0';
 }
 function stagePlacement(point){
- const p={type:selected,x:point.x,z:point.z,dir:orientation,flip:selected==='smartwarehouse'?!!pendingPlacement?.flip:flipped};
+ const p={type:selected,x:point.x,z:point.z,dir:orientation,flip:selected==='smartwarehouse'?(pendingPlacement?.flip??lastPlacement?.flip??false):flipped};
  pendingPlacement=p;
  document.querySelector('#placementDock').hidden=false;
  document.querySelector('#previewRotate').textContent='↻ Girar';
@@ -2239,7 +2241,9 @@ document.querySelector('#previewFlip').onclick=()=>{
  if(pendingPlacement.type!=='smartwarehouse')flipped=pendingPlacement.flip;renderPlacement();
 };
 document.querySelector('#previewCancel').onclick=()=>{
- const moving=selected==='move';setTool('inspect');notice(moving?'Movimentação cancelada. Estrutura permanece na origem.':'Construção cancelada. Nenhuma estrutura instalada.');
+ const moving=selected==='move';
+ setTool('inspect',false);
+ notice(moving?'Movimentação cancelada. Estrutura permanece na origem.':'Construção encerrada.');
 };
 // Segurar o visto consulta o custo. A soltura desse gesto não confirma a obra.
 const confirmBuild=document.querySelector('#buildConfirm');
@@ -2261,15 +2265,27 @@ confirmBuild.addEventListener('contextmenu',e=>{if(selected==='belt')e.preventDe
 confirmBuild.onclick=e=>{
  if(selected==='belt'&&costShown&&e?.detail){costShown=false;return;}
  if(selected==='belt'||selected==='pipe'){commitRoute();return;}
- if(['tunnel','underpipe'].includes(selected)){const r=core.buildTunnel(tunnelReversed?tunnelEnd:tunnelStart,tunnelReversed?tunnelStart:tunnelEnd,selected);if(!r.ok){notice(r.reason,true);return;}setTool('inspect',false);rebuild();notice('Subterrânea construída · '+r.dist+' células.');return;}
+ if(['tunnel','underpipe'].includes(selected)){
+  if(!tunnelStart||!tunnelEnd)return;
+  const r=core.buildTunnel(tunnelReversed?tunnelEnd:tunnelStart,tunnelReversed?tunnelStart:tunnelEnd,selected);
+  if(!r.ok){notice(r.reason,true);return;}
+  clearPlacement();rebuild();
+  notice('Subterrânea construída · '+r.dist+' células. Marque o próximo par.');
+  return;
+ }
  const p=pendingPlacement;if(!p)return;
  const moving=Number.isInteger(p.source);
  const result=moving?core.moveAt(p.source,p.x,p.z,p.dir,p.flip):core.build(p.type,p.x,p.z,p.dir,p.flip);
  if(!result.ok){renderPlacement();notice(result.reason,true);return;}
  const name=names[p.type]||p.type;
- setTool('inspect',false);rebuild();
- if(moving)moves=core.getMoves();
- notice(name+(moving?' movida para ':' instalada em ')+p.x+', '+p.z+' · Saída '+icons[p.dir]+'.');
+ if(moving){
+  setTool('inspect',false);rebuild();moves=core.getMoves();
+  notice(name+' movida para '+p.x+', '+p.z+' · Saída '+icons[p.dir]+'.');
+  return;
+ }
+ lastPlacement={flip:p.flip};
+ clearPlacement();rebuild();
+ notice(name+' · Toque no próximo local ou escolha Inspecionar para sair.');
 };
 
 // A linha de esteiras é definida no sistema de coordenadas do MAPA, não da câmera.
