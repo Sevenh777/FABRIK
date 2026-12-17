@@ -1,6 +1,7 @@
 // Regional trading post. Origin is the centre of the existing 3 x 2 lot.
 // All motion and pricing here are visual only. No state is written to the core.
 import * as T from 'three';
+import {createQuoteBoard} from './expedition-market-001.js?v=001';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 const green=0x086039,leaf=0x16834c,pine=0x073d2a,gold=0xffb523,brass=0xb67420,
@@ -11,7 +12,7 @@ const lamps=new T.MeshStandardMaterial({vertexColors:true,emissive:0xff992d,emis
 const receipt=new T.MeshBasicMaterial({color:0xffd252});
 const led=new T.MeshBasicMaterial({color:0x97fc8a}),paused=new T.MeshBasicMaterial({color:0xff7459});
 const cube=new T.BoxGeometry(),pi=Math.PI;
-let template,screen,lastCore,lastTick=-1,lastText='';
+let template,refreshQuotes;
 function display(w,h){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
@@ -27,39 +28,6 @@ function title(){
  c.font='900 94px sans-serif';c.fillText('$',85,84);
  c.fillStyle='#fff4d7';c.font='900 132px sans-serif';c.fillText('EXPEDIÇÃO',586,84,814);
  return mat;
-}
-// Shared across regions. Repaint only if the three actual quotes change.
-function refreshQuotes(core){
- const tick=core.getClock();
- if(lastCore===core&&lastTick===tick)return;
- lastCore=core;lastTick=tick;
- const rows=['gear','plate','wire'].map(k=>core.marketInfo(k));
- const key=rows.map(r=>r.sell).join('|');if(lastText===key)return;
- lastText=key;
- const c=screen.ctx;c.fillStyle='#111514';c.fillRect(0,0,512,300);
- c.textBaseline='middle';c.textAlign='left';
- rows.forEach(({sell,sellDelta},j)=>{
-  const y=50+j*100;
-  if(j){c.fillStyle='#505551';c.fillRect(19,y-51,474,2);}
-  c.save();c.translate(64,y);
-  if(j===0){
-   c.fillStyle='#d1dadc';
-   for(let i=0;i<10;i++){c.rotate(pi/5);c.fillRect(-6,-36,12,15);}
-   c.beginPath();c.arc(0,0,28,0,pi*2);c.arc(0,0,12,0,pi*2);c.fill('evenodd');
-  }else if(j===1){
-   c.fillStyle='#c5cace';c.beginPath();c.moveTo(-42,20);c.lineTo(-28,-9);c.lineTo(3,-24);c.lineTo(31,-24);c.lineTo(42,4);c.lineTo(6,20);c.fill();
-   c.fillStyle='#858b93';c.beginPath();c.moveTo(-42,20);c.lineTo(-28,-9);c.lineTo(-5,-9);c.lineTo(6,20);c.fill();
-  }else{
-   for(let i=0;i<7;i++){c.beginPath();c.ellipse(24-i*7,-9+i*3,19,25,-.32,0,pi*2);c.fillStyle='#542a14';c.fill();c.lineWidth=6;c.strokeStyle=i%2?'#c5662e':'#ffae68';c.stroke();}
-  }
-  c.restore();
-  c.font='bold 65px monospace';c.fillStyle='#ffc043';c.shadowColor='#ff8b00';c.shadowBlur=7;
-  c.fillText('R$ '+sell,141,y+3,273);c.shadowBlur=0;
-  c.fillStyle=sellDelta>0?'#91f449':sellDelta<0?'#ff5a3b':'#c7d1cc';
-  if(!sellDelta)c.fillRect(437,y-4,44,8);
-  else{const h=Math.sign(sellDelta)*19;c.beginPath();c.moveTo(435,y+h);c.lineTo(483,y+h);c.lineTo(459,y-h);c.fill();}
- });
- screen.mat.map.needsUpdate=true;
 }
 function ease(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);}
 function build(catalog){
@@ -182,7 +150,8 @@ function build(catalog){
   for(const y of [.382,.703]){B(wood,s*.686,y,0,.174,.041,1.17,inside);for(let i=-2;i<=2;i++)crate(s*.687,y+.11,i*.223,.172);}
  }
  // Centre sign and ticker. Keep all surfaces inside the footprint.
- const sign=title();screen=display(512,300);
+ const sign=title(),screen=display(768,450);
+ refreshQuotes=createQuoteBoard(screen);
  for(const t of [-1,1]){
   B(gold,0,1.829,t*.8,2.609,.423,.173,body,0,true);
   B(green,0,1.829,t*.888,2.565,.38,.074);
@@ -241,11 +210,11 @@ export function makeExpedition(core,m,i,catalog){
  return {type:'shiplarge',root,machine:m,full,far,age:(i%37)*.26,revenue:m.revenue,pulse:0,lift:full.getObjectByName('lift'),
   parcel:full.getObjectByName('parcel'),lamp:full.getObjectByName('open')};
 }
-export function updateExpedition(a,core,dt,playing,distance,night){
+export function updateExpedition(a,core,dt,playing,distance,night,thumbnail){
  const near=distance<52;
  a.full.visible=near;a.far.visible=!near;
  if(!near)return;
- refreshQuotes(core);
+ refreshQuotes(core,distance<18?thumbnail:null);
  lamps.emissiveIntensity=.55+night*1.34;
  if(a.revenue!==a.machine.revenue){a.revenue=a.machine.revenue;a.pulse=.36;}
  if(playing)a.pulse=Math.max(0,a.pulse-dt);
