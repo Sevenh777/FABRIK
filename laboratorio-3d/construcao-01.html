@@ -411,6 +411,102 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 <link rel="stylesheet" href="./assets/ui/industrial-art-relative.css?v=018">
 <link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=029">
 <link rel="stylesheet" href="./console-001.css?v=003">
+<style>
+#selectionDock.beltTools{
+ --steel:linear-gradient(176deg,#64666a 0,#3f4145 6%,#2a2b2f 47%,#242529 84%,#424448 100%);
+ --face:linear-gradient(168deg,#4b4c50 0%,#35363a 44%,#27282b 100%);
+ --edge:inset 0 1px #ffffff65,inset 0 3px #ffffff0c,inset 0 -3px #101114a6,inset 0 0 0 1px #77787a66,0 2px 1px #060709,0 3px 0 #73747777;
+ --mount:inset 0 1px #a8a9a8,inset 0 0 0 2px #636469,inset 0 -4px #141518,0 2px 1px #111215,0 5px 10px #0006;
+ --screw:radial-gradient(circle at 45% 35%,#dbd9d2 0 10%,#78797a 24%,#3b3c40 39%,#131416 49%,transparent 61%);
+ --rivets:var(--screw) 4px 4px/5px 5px no-repeat,var(--screw) right 4px top 4px/5px 5px no-repeat,var(--screw) left 4px bottom 5px/5px 5px no-repeat,var(--screw) right 4px bottom 5px/5px 5px no-repeat;
+ --gold:linear-gradient(167deg,#ffdf62,#ffbf16 50%,#ee9507);
+ --paper:#fbf6e8;
+}
+#selectionDock.beltTools button{
+ position:relative;border:1px solid #111215;border-radius:7px;
+ background:var(--rivets),var(--face)!important;box-shadow:var(--edge);
+ color:var(--paper);text-shadow:0 1px 2px #090909;
+ transition:transform 65ms ease-out
+}
+#selectionDock.beltTools #groupCancel{background:var(--rivets),linear-gradient(#743c39,#421e20)!important;color:#ffd4c8;box-shadow:var(--edge),inset 0 0 0 2px #b65643}
+
+#selectionDock.beltTools #beltMode[aria-pressed=true]{
+ background:var(--gold)!important;border-color:#452b0c;color:#29200e;text-shadow:0 1px #ffe690;
+ box-shadow:inset 0 1px #ffefa9,inset 0 0 0 2px #f4ab11,inset 0 -4px #ca7104,inset 0 0 10px #fff484,0 2px 1px #130e08,0 0 8px #ffaf003d
+}
+body:has(#selectionDock.beltTools:not([hidden])){
+ --belt-key:clamp(38px,11dvh,46px);
+ --belt-right:calc(12px + env(safe-area-inset-right,0px));
+ --belt-base:calc(12px + var(--safe-bottom));
+}
+body #selectionDock.beltTools:not([hidden]),body.visitMode #selectionDock.beltTools:not([hidden]){
+ position:fixed;inset:auto var(--belt-right) var(--belt-base) auto;
+ display:grid;grid-template-columns:repeat(3,var(--belt-key));gap:6px;
+ width:max-content;max-height:none;overflow:visible;margin:0;padding:0;
+ background:none;border:0!important;box-shadow:none;pointer-events:none
+}
+#selectionDock.beltTools #beltLines{display:contents}
+#selectionDock.beltTools button:not([hidden]){
+ display:grid;place-items:center;box-sizing:border-box;
+ width:var(--belt-key);height:var(--belt-key);min-height:0;padding:0;
+ pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-touch-callout:none
+}
+#selectionDock.beltTools button[hidden]{display:none}
+#selectionDock.beltTools :is(#selectionInfo,button span){
+ position:absolute;width:1px;min-width:0;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap
+}
+#selectionDock.beltTools svg{
+ width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:2.4;
+ stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #0005);pointer-events:none
+}
+#selectionDock.beltTools #groupReset{grid-area:2/1}
+#selectionDock.beltTools #groupCancel{grid-area:2/2}
+#selectionDock.beltTools #groupConfirm{
+ grid-area:2/3;background:var(--rivets),linear-gradient(#3c9668,#19503b)!important;
+ color:#eefff3;box-shadow:var(--edge),inset 0 0 0 2px #58b584
+}
+#selectionDock.beltTools #groupConfirm svg{stroke-width:3}
+#selectionDock.beltTools button:enabled:active{transform:translateY(2px);filter:brightness(1.25)}
+#selectionDock.beltTools button:focus-visible{outline:2px solid #ffbf24;outline-offset:2px}
+body:has(#selectionDock.beltTools:not([hidden])) #commerceRail{
+ right:var(--belt-right);top:min(44%,calc(100dvh - var(--belt-base) - 2 * var(--belt-key) - 172px))
+}
+@media(max-height:450px){
+ body:has(#selectionDock.beltTools:not([hidden])) #commerceRail{
+  top:min(35%,calc(100dvh - var(--belt-base) - 2 * var(--belt-key) - 172px))
+ }
+}
+/* Em retrato a barra ocupa a largura do mapa. */
+@media(max-width:829px) and (min-height:541px), (orientation:portrait){
+ body:has(#selectionDock.beltTools:not([hidden])){--belt-base:calc(101px + var(--safe-bottom))}
+}
+/* Em paisagem estreita, reservar só a faixa usada pelos botões. */
+@media(orientation:landscape) and (max-height:540px), (orientation:landscape) and (min-width:830px){
+ body:has(#selectionDock.beltTools:not([hidden])) #bar{
+  --reserved:calc(var(--belt-right) + 3 * var(--belt-key) + 24px);
+  left:clamp(max(7px,env(safe-area-inset-left)),calc(100% - var(--reserved) - 480px),calc(50% - 240px));
+  width:auto;max-width:480px;right:var(--reserved);transform:none
+ }
+}
+body.visitMode #selectionDock.beltTools:not([hidden]){
+ top:auto;bottom:calc(154px + var(--safe-bottom));z-index:26
+}
+@media(orientation:landscape) and (max-width:640px){
+ body:has(#selectionDock.beltTools:not([hidden])){--belt-key:38px}
+ body:has(#selectionDock.beltTools:not([hidden])) #bar button[data-tool]{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:365px){
+ body:has(#selectionDock.beltTools:not([hidden])) #commerceRail{
+  top:min(35%,calc(100dvh - var(--belt-base) - 2 * var(--belt-key) - 148px))
+ }
+ body:has(#selectionDock.beltTools:not([hidden])) #commerceRail button{
+  width:38px;height:38px;min-height:38px;padding:5px
+ }
+}
+
+#selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
+
+</style>
 <script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=043","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=025","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
@@ -498,7 +594,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.21</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.22</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -525,7 +621,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <button id="buildConfirm" disabled>✓ Construir</button>
 <button id="previewCancel">Cancelar</button>
 </div>
-<div id="selectionDock" hidden aria-label="Seleção de estruturas"><span id="selectionInfo">Arraste sobre uma área</span><button id="groupMove" disabled>Mover</button><button id="groupCopy" disabled>Copiar</button><button id="groupRemove" disabled>Remover</button><button id="groupConfirm" hidden>✓ Confirmar</button><button id="groupCancel">Cancelar</button></div>
+<div id="selectionDock" class="beltTools" hidden aria-label="Seleção de estruturas"><span id="selectionInfo">Arraste sobre uma área</span><button id="groupMove" disabled>Mover</button><button id="groupCopy" disabled>Copiar</button><button id="groupRemove" disabled>Remover</button><button id="groupConfirm" hidden>✓ Confirmar</button><button id="groupReset" hidden>Refazer seleção</button><button id="groupCancel">Cancelar</button></div>
 <div id="directionDock" hidden aria-label="Direção da próxima estrutura"><span id="headingLabel" class="headingLabel">Esteira →</span>
 <button data-heading="3" title="Construir para cima">↑</button>
 <button data-heading="2" title="Construir para a esquerda">←</button>
@@ -2509,10 +2605,15 @@ function renderGroupSelection(){
  const copying=selected==='groupCopy',moving=selected==='groupMove',placing=moving||copying,count=groupRoots.length;
  const dock=document.querySelector('#selectionDock');dock.hidden=false;
  const mb=document.querySelector('#groupMove'),rb=document.querySelector('#groupRemove'),cp=document.querySelector('#groupCopy'),cb=document.querySelector('#groupConfirm');
- mb.hidden=rb.hidden=placing||!visitCamera?.active;cp.hidden=placing;mb.disabled=rb.disabled=cp.disabled=!count;cb.hidden=!placing;
- if(!placing&&count){actionIndex=null;inspectedOutline.visible=false;structureDock.hidden=false;document.querySelector('#structureConfig').hidden=true;document.querySelector('#structureMove').hidden=false;document.querySelector('#structureRotate').hidden=true;document.querySelector('#structureRemove').hidden=false;layoutStructureDock();}else clearStructureActions();
- cb.textContent=copying?'✓ Colar':'✓ Confirmar';
- document.querySelector('#groupCancel').textContent=copying?'Voltar':'Cancelar';
+ mb.hidden=rb.hidden=cp.hidden=placing||!count;mb.disabled=rb.disabled=cp.disabled=!count;cb.hidden=!placing;
+ const reset=document.querySelector('#groupReset');reset.hidden=placing||!groupBounds;
+ beltIcon(mb,'Mover','M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4');
+ beltIcon(rb,'Remover','M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7');
+ beltIcon(cp,'Copiar','M8 8h13v13H8zM16 8V3H3v13h5');
+ beltIcon(reset,'Refazer seleção','M9 5l-6 6 6 6M3 11h11a6 6 0 0 1 6 6v2');
+ clearStructureActions();
+ beltIcon(cb,copying?'Colar':'Confirmar','M3 12l6 6L21 5');
+ beltIcon(document.querySelector('#groupCancel'),placing?'Voltar':'Sair da seleção','M5 5l14 14M19 5 5 19');
  drawGroup(groupSourceMesh,groupTiles);
  areaMesh.visible=!!groupBounds&&!placing;
  if(areaMesh.visible){const b=groupBounds;areaMesh.scale.set(b.x2-b.x+1,1,b.z2-b.z+1);areaMesh.position.set((b.x+b.x2)/2,.065,(b.z+b.z2)/2);}
@@ -2562,6 +2663,7 @@ document.querySelector('#groupCopy').onclick=()=>{
  selected='groupCopy';groupOffset={x:0,z:0};renderGroupSelection();
  notice('Arraste a cópia para uma área livre e toque em Colar.');
 };
+document.querySelector('#groupReset').onclick=()=>{if(selected!=='select')return;clearGroupSelection();renderGroupSelection();};
 document.querySelector('#groupCancel').onclick=()=>{
  if(['groupMove','groupCopy'].includes(selected)){
   const copying=selected==='groupCopy';selected='select';groupOffset={x:0,z:0};renderGroupSelection();
@@ -4304,7 +4406,7 @@ function padAction(id){
    else if(selected!=='inspect'||!structureDock.hidden)setTool('inspect',false);
    else if(visitCamera.active)visitCamera.stop();
    break;
-  case 2:clickAvailable(selected==='select'&&visitCamera.active?'groupMove':'structureMove');break;
+  case 2:clickAvailable(selected==='select'?'groupMove':'structureMove');break;
   case 3:openBuildCatalog();break;
   case 4:clickAvailable(previewing?'previewRotate':'structureRotate');break;
   case 5:clickAvailable(previewing?'previewFlip':'groupCopy');break;
@@ -4315,7 +4417,7 @@ function padAction(id){
   case 9:case 12:openTools();break;
   case 13:setTool('select',false);break;
   case 14:setTool('hand',false);break;
-  case 15:clickAvailable(selected==='select'&&visitCamera.active?'groupRemove':'structureRemove');break;
+  case 15:clickAvailable(selected==='select'?'groupRemove':'structureRemove');break;
  }
 }
 function padMotion(dt,x,y,rx,ry,fast,wheel){
