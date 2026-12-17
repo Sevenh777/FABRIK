@@ -628,30 +628,33 @@ export function createEnvironment(scene,floor,grid){
 // Pure functions exported for deterministic geometry tests.
 // Shared models for actual resource cells, kept distinct from ambient trees.
 // Reuse geometry/material across map resets, and batch each part.
+// Visual identity of a wood resource: pale birch-like trunks with stacked amber
+// conifer tiers, so they read apart from the green ambient trees. Visual only.
 let woodAssets=null;
 export function makeWoodDeposit(core,d,parent){
  if(!woodAssets)woodAssets={
-  trunk:new T.CylinderGeometry(.65,1,1,7),crown:new T.IcosahedronGeometry(1,0),
-  bark:new T.MeshStandardMaterial({color:0x785036,roughness:1}),
-  leaves:windMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:1}),'crown')
+  trunk:new T.CylinderGeometry(.5,.62,1,8),crown:new T.ConeGeometry(1,1,7),
+  bark:new T.MeshStandardMaterial({color:0xe9dfc8,roughness:.9}),
+  leaves:windMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:.75,flatShading:true}),'crown')
  };
- const n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
-  crowns=new T.InstancedMesh(woodAssets.crown,woodAssets.leaves,n*5);
+ const tiers=3,n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
+  crowns=new T.InstancedMesh(woodAssets.crown,woodAssets.leaves,n*tiers);
  const o=new T.Object3D(),c=new T.Color();
- const greens=[0x385e35,0x4d783e,0x60894a,0x456b39,0x729451];
+ const ambers=[0xd9962b,0xe8b13f,0xc27a22,0xf0c35a];
  function stamp(mesh,i,x,y,z,sx,sy,sz,a){
   o.position.set(x,y,z);o.rotation.set(0,a,0);o.scale.set(sx,sy,sz);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);
  }
  d.cells.forEach((id,i)=>{
   const p=core.coords(id),v=Math.floor(hash(p.x,p.z,151)*3)%3,a=hash(p.x,p.z,152)*Math.PI*2;
-  const tall=(v===0?1.18:v===1?.94:1.05)*(.94+hash(p.x,p.z,153)*.20),
-   wide=v===1?1.12:v===0?.84:1;
+  const tall=(v===0?1.35:v===1?1.12:1.22)*(.94+hash(p.x,p.z,153)*.20),
+   wide=v===1?1.08:v===0?.8:.95;
   const x=p.x+(hash(p.x,p.z,154)-.5)*.10,z=p.z+(hash(p.x,p.z,155)-.5)*.10;
-  stamp(trunks,i,x,GROUND_Y+.63*tall,z,.13,1.26*tall,.13,a);
-  for(let j=0;j<5;j++){
-   const ang=a+j*2.4,rad=j===0?0:.25*wide;
-   stamp(crowns,i*5+j,x+Math.cos(ang)*rad,GROUND_Y+(1.25+j*.15)*tall,z+Math.sin(ang)*rad,.43*wide,.40*tall,.42*wide,ang);
-   c.setHex(greens[(j+v)%greens.length]);crowns.setColorAt(i*5+j,c);
+  stamp(trunks,i,x,GROUND_Y+.8*tall,z,.12,1.6*tall,.12,a);
+  for(let j=0;j<tiers;j++){
+   // Cone is centred on its origin: bottom tier widest, top tier narrowest.
+   const r=(.62-j*.16)*wide,h=(.7-j*.06)*tall;
+   stamp(crowns,i*tiers+j,x,GROUND_Y+(1.05+j*.42)*tall,z,r,h,r,a+j*.5);
+   c.setHex(ambers[(j+v)%ambers.length]);crowns.setColorAt(i*tiers+j,c);
   }
  });
  trunks.instanceMatrix.needsUpdate=true;crowns.instanceMatrix.needsUpdate=true;crowns.instanceColor.needsUpdate=true;
