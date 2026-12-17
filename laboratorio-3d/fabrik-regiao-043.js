@@ -1664,8 +1664,25 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
   const d=dirs(cells[targetStart-1],cells[targetStart]);
   if(!canConnectInput(indices[targetStart],d))return {ok:false,reason:'Termine em uma entrada da máquina ('+(N[lastMachine.type]||lastMachine.type)+')'};
  }
+ const tunnels=[],covered=new Set(),ends=new Set();
+ const blocked=n=>{const m=grid[indices[n]];return n>sourceEnd&&n<targetStart&&(m?m.type!=='belt'||(n+1<cells.length&&m.dir!==dirs(cells[n],cells[n+1])):!plan('belt',cells[n].x,cells[n].z,n+1<cells.length?dirs(cells[n],cells[n+1]):defaultDir).ok);};
+ for(let n=1;n<cells.length-1;n++){
+  if(!blocked(n)||covered.has(n))continue;
+  const a=n-1;if(grid[indices[a]]||ends.has(a))continue;
+  const d=dirs(cells[a],cells[n]);
+  for(let b=n+1;b<cells.length&&b-a<=TUNNEL_MAX;b++){
+   if(dirs(cells[b-1],cells[b])!==d)break;
+   if(grid[indices[b]]||blocked(b))continue;
+   if(b+1<cells.length&&dirs(cells[b],cells[b+1])!==d)continue;
+   const p=planTunnel(cells[a],cells[b]);if(!p.ok)continue;
+   tunnels.push({a:cells[a],b:cells[b],dir:d});ends.add(a);ends.add(b);
+   for(let k=a;k<=b;k++)covered.add(k);
+   break;
+  }
+ }
  const directions=[];
  for(let n=0;n<cells.length;n++){
+  if(covered.has(n)){directions.push(null);continue;}
   const p=cells[n],i=indices[n],m=grid[i];
   let dir=n+1<cells.length?dirs(p,cells[n+1]):
     n>0?dirs(cells[n-1],p):((defaultDir%4)+4)%4;
@@ -1684,14 +1701,18 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
   if(!check.ok)return check;
   jobs.push({x:p.x,z:p.z,dir});directions.push(dir);
  }
- if(!canBuild('belt',jobs.length))return {ok:false,reason:'Materiais insuficientes para '+jobs.length+' esteiras'};
- if(previewOnly)return {ok:true,built:jobs.length,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||lastMachine?.type==='belt'};
+ const costs={};
+ for(const [type,count] of [['belt',jobs.length],['tunnel',tunnels.length*2]])for(const [k,v] of Object.entries(C[type]))costs[k]=(costs[k]||0)+v*Math.max(0,count-(kit[type]||0));
+ if(!sandbox&&Object.entries(costs).some(([k,v])=>(inv[k]||0)<v))return {ok:false,reason:'Materiais insuficientes para esteiras e subterrâneas'};
+ const occupied=[...jobs.map(p=>idx(p.x,p.z)),...tunnels.flatMap(t=>[idx(t.a.x,t.a.z),idx(t.b.x,t.b.z)])];
+ if(previewOnly)return {ok:true,built:jobs.length+tunnels.length*2,beltCount:jobs.length,tunnels,occupied,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||lastMachine?.type==='belt'};
  // Transação: nenhuma alteração de mapa até todas as verificações passarem.
+ for(const t of tunnels){const result=buildTunnel(t.a,t.b);if(!result.ok)throw Error(result.reason);}
  for(const job of jobs){
   const result=build('belt',job.x,job.z,job.dir);
   if(!result.ok)throw Error('Construção inconsistente no LAB: '+result.reason);
  }
- return {ok:true,built:jobs.length,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||lastMachine?.type==='belt'};
+ return {ok:true,built:jobs.length+tunnels.length*2,beltCount:jobs.length,tunnels,occupied,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||lastMachine?.type==='belt'};
 }
 
 // Movimento transacional: a estrutura original permanece até a confirmação.
