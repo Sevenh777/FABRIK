@@ -101,3 +101,25 @@ test('mesmo ao lado da máquina, usa a saída correta e evita a face oposta',()=
  assert.deepEqual(path[1],p(9,8));assert.deepEqual(path.at(-1),p(7,8));
  assert.ok(c.previewBeltPath(path).ok);
 });
+
+import {beltProject} from '../laboratorio-3d/belt-project-001.js';
+test('projeto preserva a prévia e cobra o estoque uma vez no lote completo',()=>{
+ const c=setup(),lines=[1,3,5].map(z=>({path:route(c,p(1,z),p(4,z)),dir:0}));
+ c.kit.belt=3;
+ assert.equal(beltProject(c,lines).need,9);
+ assert.equal(c.grid.filter(Boolean).length,0);
+ assert.equal(c.kit.belt,3);
+ assert.equal(beltProject(c,lines,true).built,12);
+ assert.equal(c.grid.filter(Boolean).length,12);
+ assert.equal(c.inv.plate,291);assert.equal(c.kit.belt,0);
+});
+test('sobreposição, obstrução tardia ou saldo insuficiente bloqueiam todo o projeto',()=>{
+ const c=setup(),a={path:route(c,p(1,1),p(5,1))},b={path:route(c,p(2,3),p(5,3))};
+ assert.equal(beltProject(c,[a,a],true).ok,false);
+ c.inv.wood=6;
+ assert.equal(beltProject(c,[a,b],true).ok,false);
+ assert.equal(c.inv.wood,6);
+ c.inv.wood=10;c.water[c.idx(3,3)]=1;
+ assert.equal(beltProject(c,[a,b],true).ok,false);
+ assert.equal(c.grid.filter(Boolean).length,0);
+});
