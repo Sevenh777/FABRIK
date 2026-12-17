@@ -594,7 +594,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.23</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.24</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -2597,12 +2597,12 @@ function drawGroup(mesh,tiles,dx=0,dz=0){
  for(let i=0;i<tiles.length;i++){const p=tiles[i];groupMatrix.makeTranslation(p.x+dx,.85,p.z+dz);mesh.setMatrixAt(i,groupMatrix);}
  mesh.instanceMatrix.needsUpdate=true;
 }
-function setGroupArea(a,b){
- groupBounds={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),x2:Math.max(a.x,b.x),z2:Math.max(a.z,b.z)};
- groupRoots=core.selectArea(a.x,a.z,b.x,b.z);
- groupTiles=core.groupCells(groupRoots).map(core.coords);
- renderGroupSelection();
+function setGroupRoots(roots){
+ groupRoots=[...new Set(roots)];groupTiles=core.groupCells(groupRoots).map(core.coords);
+ groupBounds=groupTiles.length?groupTiles.reduce((b,p)=>({x:Math.min(b.x,p.x),z:Math.min(b.z,p.z),x2:Math.max(b.x2,p.x),z2:Math.max(b.z2,p.z)}),{x:Infinity,z:Infinity,x2:-Infinity,z2:-Infinity}):null;
 }
+function toggleGroupPoint(p){const hits=core.selectArea(p.x,p.z,p.x,p.z);const roots=new Set(groupRoots);for(const i of hits){if(roots.has(i))roots.delete(i);else roots.add(i);}setGroupRoots(roots);renderGroupSelection();}
+function setGroupArea(a,b,base=groupRoots){setGroupRoots([...base,...core.selectArea(a.x,a.z,b.x,b.z)]);renderGroupSelection();}
 function renderGroupSelection(){
  const copying=selected==='groupCopy',moving=selected==='groupMove',placing=moving||copying,count=groupRoots.length;
  const dock=document.querySelector('#selectionDock');dock.hidden=false;
@@ -2617,8 +2617,8 @@ function renderGroupSelection(){
  beltIcon(cb,copying?'Colar':'Confirmar','M3 12l6 6L21 5');
  beltIcon(document.querySelector('#groupCancel'),placing?'Voltar':'Sair da seleção','M5 5l14 14M19 5 5 19');
  drawGroup(groupSourceMesh,groupTiles);
- areaMesh.visible=!!groupBounds&&!placing;
- if(areaMesh.visible){const b=groupBounds;areaMesh.scale.set(b.x2-b.x+1,1,b.z2-b.z+1);areaMesh.position.set((b.x+b.x2)/2,.065,(b.z+b.z2)/2);}
+ areaMesh.visible=!!groupGesture?.area&&!placing;
+ if(areaMesh.visible){const b=groupGesture.area;areaMesh.scale.set(b.x2-b.x+1,1,b.z2-b.z+1);areaMesh.position.set((b.x+b.x2)/2,.065,(b.z+b.z2)/2);}
  let info=count?count+' estrutura(s) selecionada(s)':'Arraste sobre uma área para selecionar';
  if(!placing&&(visitCamera?.active||padActive))info=(count?count+' selecionada(s) · ':'')+actionLabel();
  if(placing){
@@ -2641,13 +2641,17 @@ function groupPoint(x,y){
 function startGroupGesture(e){
  areaStart=null;
  const p=groupPoint(e.clientX,e.clientY);if(!p)return;
- groupGesture={id:e.pointerId,start:p,offset:{...groupOffset},bounds:groupBounds?{...groupBounds}:null,roots:[...groupRoots],tiles:[...groupTiles]};
- if(selected==='select')setGroupArea(p,p);
+ groupGesture={id:e.pointerId,start:p,screenX:e.clientX,screenY:e.clientY,dragging:false,offset:{...groupOffset},bounds:groupBounds?{...groupBounds}:null,roots:[...groupRoots],tiles:[...groupTiles]};
+ if(selected==='select')renderGroupSelection();
 }
 function updateGroupGesture(x,y){
  if(!groupGesture)return;const p=groupPoint(x,y);if(!p)return;
  const g=groupGesture;
- if(selected==='select')setGroupArea(g.start,p);
+ if(selected==='select'){
+  if(!g.dragging&&Math.hypot(x-g.screenX,y-g.screenY)<=TAP_SLOP)return;
+  g.dragging=true;g.area={x:Math.min(g.start.x,p.x),z:Math.min(g.start.z,p.z),x2:Math.max(g.start.x,p.x),z2:Math.max(g.start.z,p.z)};
+  setGroupArea(g.start,p,g.roots);
+ }
  else{groupOffset={x:g.offset.x+p.x-g.start.x,z:g.offset.z+p.z-g.start.z};renderGroupSelection();}
 }
 function interruptGroupGesture(){
@@ -2748,7 +2752,7 @@ canvas.addEventListener('pointerup',e=>{
  if(!activePointers.has(e.pointerId))return;
  cancelStructureHold();
  const wasGroup=groupGesture?.id===e.pointerId;
- if(wasGroup){updateGroupGesture(e.clientX,e.clientY);groupGesture=null;}
+ if(wasGroup){updateGroupGesture(e.clientX,e.clientY);const g=groupGesture;groupGesture=null;if(selected==='select'&&!g.dragging)toggleGroupPoint(g.start);else renderGroupSelection();}
  const wasRoute=dragPointer===e.pointerId;
  if(wasRoute){
   updateRoutePointer(e.clientX,e.clientY);
@@ -4250,7 +4254,7 @@ function actionLabel(){
  switch(selected){
   case 'inspect':return 'Toque para selecionar · Segure para mover';
   case 'hand':return 'Coletar · Mire no recurso ou produto';
-  case 'select':return areaStart?'Marque o segundo canto':'Marque o primeiro canto';
+  case 'select':return 'Marque estruturas para selecionar ou desmarcar';
   case 'groupCopy':case 'groupMove':return 'Marque o destino do grupo';
   case 'move':return 'Marque o destino e confirme';
   case 'belt':case 'pipe':return names[selected]+' · Marque os pontos da rota';
@@ -4261,9 +4265,7 @@ function actionLabel(){
 function aimAction(p){
  if(!p){visitMessage('Mire mais perto, em direção ao chão.',true);return;}
  if(selected==='select'){
-  const start=areaStart||p;
-  areaStart=areaStart?null:{...p};
-  setGroupArea(start,p);
+  toggleGroupPoint(p);
   return;
  }
  if(selected==='groupMove'||selected==='groupCopy'){
