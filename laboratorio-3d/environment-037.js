@@ -628,33 +628,35 @@ export function createEnvironment(scene,floor,grid){
 // Pure functions exported for deterministic geometry tests.
 // Shared models for actual resource cells, kept distinct from ambient trees.
 // Reuse geometry/material across map resets, and batch each part.
-// Visual identity of a wood resource: pale birch-like trunks with stacked amber
-// conifer tiers, so they read apart from the green ambient trees. Visual only.
+// Visual identity of a wood resource: tall dark pines that rise above the
+// ambient trees. Same low-poly, flat-shaded detail as the other tree species. Visual only.
 let woodAssets=null;
 export function makeWoodDeposit(core,d,parent){
  if(!woodAssets)woodAssets={
-  trunk:new T.CylinderGeometry(.5,.62,1,8),crown:new T.ConeGeometry(1,1,7),
-  bark:new T.MeshStandardMaterial({color:0xe9dfc8,roughness:.9}),
-  leaves:windMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:.75,flatShading:true}),'crown')
+  trunk:new T.CylinderGeometry(.09,.13,1,5),crown:new T.ConeGeometry(1,1,6),
+  bark:new T.MeshStandardMaterial({color:0x3f2b1e,roughness:1}),
+  leaves:windMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:.85,flatShading:true}),'crown')
  };
- const tiers=3,n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
+ const tiers=4,n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
   crowns=new T.InstancedMesh(woodAssets.crown,woodAssets.leaves,n*tiers);
  const o=new T.Object3D(),c=new T.Color();
- const ambers=[0xd9962b,0xe8b13f,0xc27a22,0xf0c35a];
+ const darks=[0x163426,0x1f4131,0x12291e,0x2a4d3a];
+ // Tier bases and heights in units of the tree's height scale (bottom to top).
+ const baseY=[.6,1.55,2.45,3.25],heightY=[2.0,1.7,1.4,1.12],radius=[.86,.68,.5,.32];
  function stamp(mesh,i,x,y,z,sx,sy,sz,a){
   o.position.set(x,y,z);o.rotation.set(0,a,0);o.scale.set(sx,sy,sz);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);
  }
  d.cells.forEach((id,i)=>{
   const p=core.coords(id),v=Math.floor(hash(p.x,p.z,151)*3)%3,a=hash(p.x,p.z,152)*Math.PI*2;
-  const tall=(v===0?1.35:v===1?1.12:1.22)*(.94+hash(p.x,p.z,153)*.20),
-   wide=v===1?1.08:v===0?.8:.95;
+  const tall=(v===0?1.1:v===1?.92:1.02)*(.94+hash(p.x,p.z,153)*.20),
+   wide=v===1?1.05:v===0?.85:.95;
   const x=p.x+(hash(p.x,p.z,154)-.5)*.10,z=p.z+(hash(p.x,p.z,155)-.5)*.10;
-  stamp(trunks,i,x,GROUND_Y+.8*tall,z,.12,1.6*tall,.12,a);
+  stamp(trunks,i,x,GROUND_Y+.9*tall,z,.9,1.8*tall,.9,a);
   for(let j=0;j<tiers;j++){
-   // Cone is centred on its origin: bottom tier widest, top tier narrowest.
-   const r=(.62-j*.16)*wide,h=(.7-j*.06)*tall;
-   stamp(crowns,i*tiers+j,x,GROUND_Y+(1.05+j*.42)*tall,z,r,h,r,a+j*.5);
-   c.setHex(ambers[(j+v)%ambers.length]);crowns.setColorAt(i*tiers+j,c);
+   // Cone is centred on its origin, so place its centre at base + half height.
+   const h=heightY[j]*tall,r=radius[j]*wide;
+   stamp(crowns,i*tiers+j,x,GROUND_Y+baseY[j]*tall+h/2,z,r,h,r,a+j*.5);
+   c.setHex(darks[(j+v)%darks.length]);crowns.setColorAt(i*tiers+j,c);
   }
  });
  trunks.instanceMatrix.needsUpdate=true;crowns.instanceMatrix.needsUpdate=true;crowns.instanceColor.needsUpdate=true;
