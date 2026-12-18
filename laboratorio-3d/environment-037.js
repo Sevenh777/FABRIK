@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
+import {createEterSign} from './eter-sign-001.js?v=001';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
@@ -147,11 +148,12 @@ export function createEnvironment(scene,floor,grid){
  const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
  const relic=createForestRelic(root);
  const etherRuins=createEtherOfficeRuins(root,environmentMath,windMaterial);
+ const eterSign=createEterSign(root);
  // Logical obstacles use the same deterministic samples and clearance as
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
  function cleared(core,p,tree){
-  if(core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j))return true;
+  if(core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
    if(core.grid[i]||core.land[i]!=null)return true;
@@ -160,6 +162,7 @@ export function createEnvironment(scene,floor,grid){
  }
  function blocksVehicle(x,z,r){
   if(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r))return true;
+  if(eterSign.blocks(x,z)||eterSign.blocks(x-r,z)||eterSign.blocks(x+r,z)||eterSign.blocks(x,z-r)||eterSign.blocks(x,z+r))return true;
   for(let j=Math.round(z)-1;j<=Math.round(z)+1;j++)for(let i=Math.round(x)-1;i<=Math.round(x)+1;i++){
    const p=obstacles.get(current.idx(i,j));
    if(p&&(x-p.x)**2+(z-p.z)**2<(p.r+r)**2&&!cleared(current,p,p.tree))return true;
@@ -576,6 +579,7 @@ export function createEnvironment(scene,floor,grid){
  function sync(core){
   relic.sync(core);
   etherRuins.sync(core);
+  eterSign.sync(core);
   core.fleet?.collision.setScenery(blocksVehicle);
   dirty=true;
   const changed=current!==core;
@@ -600,7 +604,7 @@ export function createEnvironment(scene,floor,grid){
  function update(distance,tool,focus,frustum,camera){
   waterTime.value=windTime.value;grid.visible=tool!=='inspect'&&tool!=='hand'&&distance<140;grid.material.opacity=.34;
   if(!focus||!frustum)return;
-  if(camera){relic.update(camera,soilDetail.value,windTime.value);etherRuins.update(camera);}
+  if(camera){relic.update(camera,soilDetail.value,windTime.value);etherRuins.update(camera);eterSign.update(camera,soilDetail.value);}
   for(let i=0;i<chunks.length;i++){
    const ch=chunks[i],d=ch.bounds.distanceToPoint(focus);
    const visible=d<=Math.max(85,distance*1.45)&&(frustum.intersectsBox(ch.bounds)||d<14);
@@ -628,7 +632,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:relic.blocks,waterMaterial:waterMat,
+ return {sync,update,configure,blocksCamera:(x,z)=>relic.blocks(x,z)||eterSign.blocks(x,z),waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }
