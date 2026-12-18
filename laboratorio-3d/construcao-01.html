@@ -738,6 +738,7 @@ import {createProceduralSky} from './sky-002.js?v=005';
 import {createHarvest} from './harvest-003.js?v=003';
 import {createVehicleInteraction} from './vehicle-interaction-001.js?v=004';
 import {createVisitCamera} from './visit-camera-024.js?v=028';
+import {createVisualSectorQuery} from './visual-sectors-001.js?v=001';
 import {createGamepad} from './gamepad-001.js?v=001';
 
 const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
@@ -4207,7 +4208,7 @@ function startBenchmark(target,mode,effect='none'){
 }
 function finishBenchmark(completed){
  const b=benchmark;if(!b)return;benchmark=null;b.overlay.remove();orbit.enabled=true;const gpu=b.gpu?.finish()||{gpuMs:null,gpuSamples:0,gpuDisjoint:0};b.materials?.restore();
- if(completed){const r=summarizeBenchmark(b.samples);if(r){const avg=k=>b.samples.reduce((n,s)=>n+s[k],0)/b.samples.length;Object.assign(r,{simulationMs:avg('simulation'),visualMs:avg('visual'),renderCpuMs:avg('render'),ticks:b.samples.reduce((n,s)=>n+s.ticks,0),visibleSectors:avg('sectors'),animatedUpdated:avg('animated')});}if(r)benchmarkResult={...r,...gpu,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,effect:b.effect,materialModel:({unlit:'Basic',lambert:'Lambert',phong:'Phong'})[b.effect]||'PBR',seed:20261215,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};if(r)benchmarkRuns.push(benchmarkResult);}
+ if(completed){const r=summarizeBenchmark(b.samples);if(r){const avg=k=>b.samples.reduce((n,s)=>n+s[k],0)/b.samples.length;Object.assign(r,{simulationMs:avg('simulation'),visualMs:avg('visual'),renderCpuMs:avg('render'),ticks:b.samples.reduce((n,s)=>n+s.ticks,0),visibleSectors:avg('sectors'),sectorTests:avg('sectorTests'),animatedUpdated:avg('animated')});}if(r)benchmarkResult={...r,...gpu,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,effect:b.effect,materialModel:({unlit:'Basic',lambert:'Lambert',phong:'Phong'})[b.effect]||'PBR',seed:20261215,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};if(r)benchmarkRuns.push(benchmarkResult);}
  const p=b.previous;core=p.core;elapsed=p.elapsed;phase=p.phase;moves=p.moves;playing=p.playing;graphicsPreference=p.preference;graphicsMode=p.mode;adaptiveScale=p.scale;resetAdaptive(performance.now());applyGraphics();rebuild();orbit.target.fromArray(p.target);camera.position.fromArray(p.position);orbit.update();refreshTestMode();openBenchmark();
 }
 function benchmarkCamera(now){
@@ -4224,17 +4225,16 @@ function benchmarkFrame(now){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&benchmark)finishBenchmark(false);});
 // Conservative camera frustum for visual updates only; shadow casters remain
 // in the scene and the complete simulation continues to tick.
-const visualFrustum=new THREE.Frustum(),visualProjection=new THREE.Matrix4();
-const sectorBounds=new Map(),visibleVisualSectors=new Set(),visualSphere=new THREE.Sphere();
+let visualSectorQuery=createVisualSectorQuery(THREE,core.W,core.H),visualFrustum=visualSectorQuery.frustum;
+let visualSectorW=core.W,visualSectorH=core.H;
+const visibleVisualSectors=new Set();
 function visualSector(x,z){return Math.floor(x/8)+':'+Math.floor(z/8);}
 function updateVisualSectors(){
- camera.updateMatrixWorld(true);visualProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);visualFrustum.setFromProjectionMatrix(visualProjection);
- visibleVisualSectors.clear();
- for(let z=0;z<core.H;z+=8)for(let x=0;x<core.W;x+=8){
-  const key=visualSector(x,z);let box=sectorBounds.get(key);
-  if(!box){box=new THREE.Box3(new THREE.Vector3(x-3,-2,z-3),new THREE.Vector3(x+11,8,z+11));sectorBounds.set(key,box);}
-  if(visualFrustum.intersectsBox(box))visibleVisualSectors.add(key);
+ if(visualSectorW!==core.W||visualSectorH!==core.H){
+  visualSectorW=core.W;visualSectorH=core.H;
+  visualSectorQuery=createVisualSectorQuery(THREE,visualSectorW,visualSectorH);visualFrustum=visualSectorQuery.frustum;
  }
+ visualSectorQuery.update(camera,visibleVisualSectors);
 }
 let benchmarkTiming={simulation:0,visual:0,render:0,ticks:0,sectors:0,animated:0};
 function loop(){
@@ -4333,7 +4333,7 @@ function loop(){
  const renderStart=measured?performance.now():0;lighting.render(camera,gfx,poleSpots);
  if(visitCamera?.active&&!ride.active)harvest?.draw(renderer);
  gpuTimer?.end();testMaterials?.reset();
- if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,animated:updatedAnimations};benchmarkFrame(end);}
+ if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,sectorTests:visualSectorQuery.leafTests+visualSectorQuery.nodeTests,animated:updatedAnimations};benchmarkFrame(end);}
  frames++;const now=performance.now();
  if(now-last>1100){
   fps=Math.round(frames*1000/(now-last));for(const id of ["fpsHud","visitFpsHud"]){const el=document.getElementById(id);el.textContent=fps+" FPS";el.dataset.level=fps>=55?"good":fps>=30?"mid":"low";}const st=core.snapshots();
