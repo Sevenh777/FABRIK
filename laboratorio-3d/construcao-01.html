@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.36 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.36 EXPERIMENTAL · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -605,7 +605,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.36</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.36</span> <small aria-label="Ambiente experimental">EXPERIMENTAL</small> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -740,7 +740,11 @@ import {createVehicleInteraction} from './vehicle-interaction-001.js?v=004';
 import {createVisitCamera} from './visit-camera-024.js?v=028';
 import {createGamepad} from './gamepad-001.js?v=001';
 
-const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
+if(location.origin!=='https://fabrik-3d-otimizacao-experimental.wavytanager512.chatgpt.site'){
+ window.labBootFail('Origem não autorizada para o LAB experimental.');
+ throw Error('O LAB experimental só abre no endereço experimental.');
+}
+const SAVE_KEY='fabrik.lab3d.experimental.otimizacao.save.v1';
 let restoredSave=null,saveBlocked=false,saveLoadError=false;
 function readSavedCore(){
  try{
@@ -3762,7 +3766,7 @@ saveButton.onclick=async()=>{
  }else saveGame(true);
 };
 // Exportar/importar save em arquivo JSON versionado (ver save-transfer-001.js).
-const SAVE_BACKUP_KEY='fabrik.lab3d.regiao64.backup.v1';
+const SAVE_BACKUP_KEY='fabrik.lab3d.experimental.otimizacao.backup.v1';
 function currentSaveFile(){
  const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
   camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
@@ -3777,7 +3781,7 @@ function fileStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `$
 document.querySelector('#exportSave').onclick=()=>{
  if(!window.labBootIsReady())return;
  if(core.sandbox){notice('Saia do Modo Teste para exportar a partida normal.',true);return;}
- downloadText(`fabrik-lab3d-save-${fileStamp()}.json`,serializeSaveFile(currentSaveFile()));
+ downloadText(`fabrik-lab3d-experimental-save-${fileStamp()}.json`,serializeSaveFile(currentSaveFile()));
  notice('Save exportado.');
 };
 const importSaveInput=document.querySelector('#importSaveFile');
@@ -3803,7 +3807,7 @@ importSaveInput.onchange=async()=>{
   if(backupText){
    localStorage.setItem(SAVE_BACKUP_KEY,backupText);
    if(localStorage.getItem(SAVE_BACKUP_KEY)!==backupText)throw Error('o backup não pôde ser confirmado');
-   downloadText(`fabrik-lab3d-backup-${fileStamp()}.json`,backupText);
+   downloadText(`fabrik-lab3d-experimental-backup-${fileStamp()}.json`,backupText);
   }
   const incoming=parsed.file.state;incoming.savedAt=Date.now();
   const raw=JSON.stringify(incoming);

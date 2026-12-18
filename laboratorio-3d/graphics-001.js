@@ -48,7 +48,7 @@ const presets={
  ultra:{...high,label:'Qualidade máxima',scale:1.25,detail:'ultra',terrain:'ultra',reach:1.2,
   wind:'ultra',operational:2,glow:24,shadows:2048,ao:.36,particles:'ultra'}
 };
-const preferenceKey='fabrik.lab.graphics.v1',customKey='fabrik.lab.graphics.custom.v1';
+const preferenceKey='fabrik.lab.experimental.otimizacao.graphics.v1',customKey='fabrik.lab.experimental.otimizacao.graphics.custom.v1';
 export function readGraphics(){
  const custom={...balanced,label:'Personalizado'};
  let preference='balanced';

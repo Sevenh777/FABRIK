@@ -1,7 +1,7 @@
 {
- "id": "./construcao-01.html",
- "name": "FABRIK 3D",
- "short_name": "FABRIK",
+ "id": "./fabrik-lab-experimental-otimizacao",
+ "name": "FABRIK 3D Experimental",
+ "short_name": "FABRIK LAB",
  "start_url": "./construcao-01.html",
  "scope": "./",
  "display": "fullscreen",
