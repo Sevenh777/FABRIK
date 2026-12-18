@@ -1,3 +1,4 @@
+import {TEST_SIZE,assertDryRunCore,dryRunExtraRegions} from './territory-layout-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=001';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,motorcycle,workshopInputs} from './workshop-data-003.js?v=003';
 
@@ -636,7 +637,12 @@ function newSmartWarehouse(dir,flip,source){
 }
 export function createFabrik3DCore(options={}){
 const sandbox=options.sandbox===true;
-const W=options.size===192?192:options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
+const dryRun=options.territoryDryRun===true;
+if(dryRun){
+ if(options.size!==TEST_SIZE)throw Error('Dimensão do teste territorial inválida.');
+ assertDryRunCore(options.state);
+}else if(options.size===TEST_SIZE||options.state?.territory)throw Error('A expansão não está disponível no jogo.');
+const W=dryRun?TEST_SIZE:options.size===192?192:options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
 // The grid remains the source of truth. Record root membership only when
 // writing slots; idle or blocked machines stay in the simulation.
 const machineRoots=new Set();
@@ -656,17 +662,25 @@ let clock=0,beltVisualMoves=new Map(),tutorialIronProduced=false,tutorialIronDel
 const idx=(x,y)=>x<0||y<0||x>=W||y>=H?-1:y*W+x;
 const coords=i=>({x:i%W,z:Math.floor(i/W)});
 const resourceKeys=['coal','iron','wood','stone','copper','limestone','oil'];
-const regional=W===192,regionSize=regional?64:W,regionCols=regional?3:1;
+const regional=W===192||dryRun,regionSize=regional?64:W,regionCols=regional?3:1;
 const water=new Uint8Array(W*H);const waterAt=i=>water[i]||0;
 const regionKinds=regional?['stone','coal','iron','wood','all','copper','limestone','oil','all']:['all'];
 const regionNames={stone:'Rochosa',coal:'Carvão',iron:'Ferro',wood:'Florestal',all:'Mista',copper:'Cobre',limestone:'Calcário',oil:'Petróleo'};
 const regions=regionKinds.map((k,id)=>({id,k,name:regional&&id===4?'Inicial':regional&&id===8?'Expansão':regionNames[k],x:id%regionCols*regionSize,z:Math.floor(id/regionCols)*regionSize,owned:!regional||id===4,price:1500+(id%regionCols+Math.floor(id/regionCols))*500}));
-function regionAt(i){return i>=0&&i<W*H?regions[Math.floor(i/W/regionSize)*regionCols+Math.floor(i%W/regionSize)]:null;}
-const unlocked=i=>!!regionAt(i)&&(sandbox||regionAt(i).owned);
+let regionAt=i=>i>=0&&i<W*H?regions[Math.floor(i/W/regionSize)*regionCols+Math.floor(i%W/regionSize)]:null;
+if(dryRun){
+ regions.push(...dryRunExtraRegions());
+ const cols=W/regionSize,byTile=Array(cols*cols);
+ for(const r of regions)byTile[(r.z/regionSize)*cols+r.x/regionSize]=r;
+ regionAt=i=>i>=0&&i<W*H?byTile[Math.floor(i/W/regionSize)*cols+Math.floor(i%W/regionSize)]:null;
+}
+const unlocked=dryRun
+ ?i=>{const r=regionAt(i);return !!r&&!r.reserved&&(sandbox||r.owned);}
+ :i=>!!regionAt(i)&&(sandbox||regionAt(i).owned);
 const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbox});
 function regionPrice(id){const r=regions[id];return r?Math.round(r.price*Math.pow(1.5,Math.max(0,regions.filter(q=>q.owned).length-1))/100)*100:0;}
 function regionAdjacent(id){const r=regions[id];return !!r&&regions.some(q=>q.owned&&Math.abs(q.x-r.x)+Math.abs(q.z-r.z)===regionSize);}
-function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();return {ok:true,price:sandbox?0:price};}
+function unlockRegion(id){const r=regions[id];if(!r||r.owned||r.reserved)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();return {ok:true,price:sandbox?0:price};}
 function generateRegion(r){
  for(const k of resourceKeys){
   const count=r.k===k?7:1;
@@ -1933,7 +1947,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const cloneSave=o=>JSON.parse(JSON.stringify(o));
  function exportState(){
   return cloneSave({schema:1,W,H,vehicles:fleet.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
-   tutorialIronProduced,tutorialIronDelivered,tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot()});
+   tutorialIronProduced,tutorialIronDelivered,tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(dryRun?{territory:options.state.territory}:{})});
  }
  function restoreState(raw){
   const s=cloneSave(raw),fail=()=>{throw Error('Save da região inválido');};
@@ -2061,7 +2075,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   if(regional&&deposits.length===7){for(const r of regions)if(r.id!==4){generateRegion(r);placeShip(r);}}
  }
  // Regional company site: place only on free land, never overwrite a factory or resource.
- if(options.decorativeCompanies!==false&&W>=32&&!grid.some(m=>m?.type==='lumberyard')){
+ if(!dryRun&&options.decorativeCompanies!==false&&W>=32&&!grid.some(m=>m?.type==='lumberyard')){
   const forest=regional?regions[3]:regions[0];const wood=coords(deposits.find(d=>d.k==='wood'&&regionAt(d.cells[0])===forest).cells[0]);let best=null,score=Infinity;
   for(let z=forest.z+2;z<=forest.z+regionSize-7;z++)for(let x=forest.x+2;x<=forest.x+regionSize-7;x++){
    const d=Math.hypot(x+2-wood.x,z+2-wood.z),s=Math.abs(d-9)+.08*Math.hypot(x+2-W/2,z+2-H/2);
