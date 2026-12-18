@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.40 · Mundo 192 × 192</title>
-<link rel="manifest" href="./lab.webmanifest">
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.43 EXPERIMENTAL · Vilas e estradas · Mundo 192 × 192</title>
+<link rel="manifest" href="./lab.webmanifest?v=vilas-001">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -510,7 +510,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=046","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=025","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=047","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=025","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -605,7 +605,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.40</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.43</span> <small>EXPERIMENTAL · ESTRADAS</small> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -704,14 +704,14 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {graphicsSections,readGraphics,saveGraphics} from './graphics-001.js?v=002';
+import {graphicsSections,readGraphics,saveGraphics} from './graphics-001.js?v=vilas-001';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
 import {createCoalMinerFX} from './coal-miner-fx-001.js?v=004';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=002';
-import {createFabrik3DCore} from './fabrik-regiao-043.js?v=046';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=047';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {trainingTasks,trainingTarget} from './training-002.js?v=003';
 import {WORKSHOP_SIZE,WORKSHOP_CENTER,workshopCells,workshopPoint,workshopCatalog,workshopInputs} from './workshop-data-003.js?v=003';
@@ -730,24 +730,41 @@ import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
 import {addConveyor,addTerminal,curvePoint,treadTexture,distanceGeometry} from './conveyors-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {createItemCatalog,itemMaterial} from './industrial-items-024.js?v=025';
-import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=049';
+import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=vilas-001';
 import {createOperationalLighting} from './operational-lighting-001.js?v=001';
 import {createDayNight} from './day-night-028.js?v=031';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
 import {createProceduralSky} from './sky-002.js?v=005';
 import {createHarvest} from './harvest-003.js?v=003';
-import {createVehicleInteraction} from './vehicle-interaction-001.js?v=004';
+import {createVehicleInteraction} from './vehicle-interaction-001.js?v=vilas-001';
 import {createVisitCamera} from './visit-camera-024.js?v=029';
 import {createVisualSectorQuery} from './visual-sectors-001.js?v=001';
 import {createGamepad} from './gamepad-001.js?v=001';
 
-const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
+import {encodeLocalState,decodeLocalState,encodeLocalBackup,writeExperimentalBackup,storageFull} from './experimental-save-storage-001.js?v=001';
+import {createVillageRoads,companySites} from './village-roads-001.js?v=001';
+import {forestSite} from './forest-relic-001.js?v=002';
+import {chooseEtherOfficeSite} from './ether-office-site-001.js';
+import {eterSignSite} from './eter-sign-001.js?v=002';
+import {chooseEterLabSite} from './eter-lab-site-001.js?v=001';
+if(location.origin!=='https://fabrik-3d-otimizacao-experimental.wavytanager512.chatgpt.site'){
+ window.labBootFail('Origem não autorizada para o teste de estradas.');
+ throw Error('O LAB de estradas só abre no endereço experimental.');
+}
+function createFabrik3DCore(options){
+ return createCore({...options,roadPlanner:options.decorativeCompanies===false?null:(world,saved)=>{
+  const protection=[[forestSite(world),10],[chooseEtherOfficeSite(world,environmentMath),12],
+   [eterSignSite(world),5],[chooseEterLabSite(world,environmentMath),11]].filter(([p])=>p).map(([p,r])=>({...p,r}));
+  return createVillageRoads(world,saved,protection);
+ }});
+}
+const SAVE_KEY='fabrik.lab3d.experimental.vilas.save.v1';
 let restoredSave=null,saveBlocked=false,saveLoadError=false;
 function readSavedCore(){
  try{
   const raw=localStorage.getItem(SAVE_KEY);
   if(raw!==null){
-   const s=JSON.parse(raw),vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+   const s=decodeLocalState(raw),vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
    if(s?.schema!==1||!s.core||!Number.isInteger(s.trainingStep)||s.trainingStep<0||s.trainingStep>trainingTasks.length||
       typeof s.trainingPan!=='boolean'||typeof s.trainingZoom!=='boolean'||
       !vec(s.camera?.position)||!vec(s.camera?.target)||
@@ -3143,6 +3160,14 @@ function openRegions(id=4){
  for(const k of Object.keys(core.I)){const ds=reserves.filter(d=>d.k===k);if(!ds.length)continue;const row=element('div','regionResource'),info=element('div','regionResourceInfo');info.append(element('strong','',core.I[k][0]),element('small','',ds.length+' jaz. · '+numberBR.format(ds.reduce((n,d)=>n+d.n,0))));row.append(regionThumb(k),info);detail.append(row);}
  const go=button('Localizar região',()=>{dlg.close();visitCamera?.stop();setTool('inspect',false);const t=new THREE.Vector3(r.x+(core.regionSize-1)/2,0,r.z+(core.regionSize-1)/2);orbit.target.copy(t);focusMap();});
  detail.append(go);
+ const village=core.publicRoads?.sites.find(p=>p.id===r.id);
+ if(village){
+  detail.append(element('small','ui-caption',companySites[r.id][0]+' · acesso pela estrada'),
+   button('Localizar estrada da vila',()=>{dlg.close();visitCamera?.stop();setTool('inspect',false);frameArea(village.x,village.z,16);}));
+ }else if(r.id===4&&core.publicRoads?.spine.length){
+  const p=core.publicRoads.hub;
+  detail.append(button('Localizar estrada principal',()=>{dlg.close();visitCamera?.stop();setTool('inspect',false);frameArea(p.x,p.z,16);}));
+ }
  const yard=core.lumberOrder();
  if(yard&&core.regionAt(yard.index)===r)detail.append(button('Madeireira',()=>showTraining(true)));
  if(!r.owned){const price=core.regionPrice(r.id),adjacent=core.regionAdjacent(r.id),unlock=button(core.sandbox?'Liberar região':'Desbloquear · '+money(price),()=>{const result=core.unlockRegion(r.id);if(!result.ok){notice(result.reason,true);return;}syncRegionOverlay();renderHUD();saveGame();openRegions(r.id);notice('Região '+r.name+' liberada.');});unlock.disabled=!core.sandbox&&(!adjacent||core.getCash()<price);detail.append(unlock);if(unlock.disabled)detail.append(element('small','ui-caption',!adjacent?'Desbloqueie uma região vizinha primeiro.':'Saldo insuficiente.'));}
@@ -3825,7 +3850,7 @@ function saveGame(manual=false,replaceBlocked=false){
  try{
   const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
    camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
-  localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+  localStorage.setItem(SAVE_KEY,encodeLocalState(state));
   saveBlocked=false;lastSaveError=false;saveButton.textContent='Salvar partida';
   if(manual)notice('Partida salva neste dispositivo.');
   return true;
@@ -3843,7 +3868,7 @@ saveButton.onclick=async()=>{
  }else saveGame(true);
 };
 // Exportar/importar save em arquivo JSON versionado (ver save-transfer-001.js).
-const SAVE_BACKUP_KEY='fabrik.lab3d.regiao64.backup.v1';
+const SAVE_BACKUP_KEY='fabrik.lab3d.experimental.vilas.backup.v1';
 function currentSaveFile(){
  const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
   camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
@@ -3858,7 +3883,7 @@ function fileStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `$
 document.querySelector('#exportSave').onclick=()=>{
  if(!window.labBootIsReady())return;
  if(core.sandbox){notice('Saia do Modo Teste para exportar a partida normal.',true);return;}
- downloadText(`fabrik-lab3d-save-${fileStamp()}.json`,serializeSaveFile(currentSaveFile()));
+ downloadText(`fabrik-lab3d-vilas-save-${fileStamp()}.json`,serializeSaveFile(currentSaveFile()));
  notice('Save exportado.');
 };
 const importSaveInput=document.querySelector('#importSaveFile');
@@ -3876,23 +3901,23 @@ importSaveInput.onchange=async()=>{
  // Validation runs before anything is changed; the current game stays untouched on failure.
  const parsed=parseSaveFile(text,{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});
  if(!parsed.ok){notice(parsed.error,true);return;}
- if(!await showFabrikDialog({title:'Importar save',message:'O progresso atual deste aparelho será substituído pelo arquivo escolhido. Antes disso, a partida atual será salva como backup e baixada.',acceptLabel:'Importar',danger:true}))return;
+ if(!await showFabrikDialog({title:'Importar save',message:'Só a partida experimental será substituída. A partida oficial fica intacta.',acceptLabel:'Importar',danger:true}))return;
  saveTransferPending=true;
  try{
   // Backup first, so the current progress survives any later failure.
-  const backupText=saveBlocked?(localStorage.getItem(SAVE_KEY)??''):serializeSaveFile(currentSaveFile());
+  const backup=saveBlocked?null:currentSaveFile();
+  const backupText=backup?serializeSaveFile(backup):(localStorage.getItem(SAVE_KEY)??'');
   if(backupText){
-   localStorage.setItem(SAVE_BACKUP_KEY,backupText);
-   if(localStorage.getItem(SAVE_BACKUP_KEY)!==backupText)throw Error('o backup não pôde ser confirmado');
-   downloadText(`fabrik-lab3d-backup-${fileStamp()}.json`,backupText);
+   await writeExperimentalBackup(localStorage,SAVE_BACKUP_KEY,backup?encodeLocalBackup(backup):backupText);
+   downloadText(`fabrik-lab3d-vilas-backup-${fileStamp()}.json`,backupText);
   }
   const incoming=parsed.file.state;incoming.savedAt=Date.now();
-  const raw=JSON.stringify(incoming);
+  const raw=encodeLocalState(incoming);
   localStorage.setItem(SAVE_KEY,raw);
   if(localStorage.getItem(SAVE_KEY)!==raw)throw Error('o salvamento não pôde ser confirmado');
   notice('Save importado. Recarregando…');
   location.reload();
- }catch(e){saveTransferPending=false;notice('Importação cancelada: '+e.message,true);}
+ }catch(e){saveTransferPending=false;notice(storageFull(e)?'Importação cancelada: armazenamento cheio. A partida atual foi preservada.':'Importação cancelada: '+e.message,true);}
 };
 document.querySelector('#refillInitialDeposits').onclick=async()=>{
  if(!window.labBootIsReady())return;
@@ -4469,7 +4494,7 @@ function startLabUpdater(){
    }else state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
    // Verify the exact saved state with the existing core loader before replacing the page.
    createFabrik3DCore({empty:true,size:192,state:state.core});
-   const raw=JSON.stringify(state);localStorage.setItem(SAVE_KEY,raw);
+   const raw=encodeLocalState(state);localStorage.setItem(SAVE_KEY,raw);
    if(localStorage.getItem(SAVE_KEY)!==raw)throw Error('Não foi possível confirmar o salvamento.');
    const url=new URL('construcao-01.html',location.href);url.searchParams.set('v',next);url.searchParams.set('reload',Date.now());location.replace(url.href);
   }catch(e){playing=wasPlaying;updating=false;apply.disabled=false;status('Atualização cancelada: '+e.message);}

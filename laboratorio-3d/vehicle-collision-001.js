@@ -4,7 +4,7 @@ import {workshopBlocked} from './workshop-data-003.js?v=003';
 // heading zero looks down -Z. A point probe also serves pedestrians and cameras.
 export function createCollision(world,vehicles,types){
  const {grid,land,idx,coords,anchor,unlocked,waterAt}=world;
- let scenery=null;
+ let scenery=null,publicTransit=null,sceneryBuildings=null;
  function overlaps(x,z,r,skip=null){
   for(const v of vehicles){
    if(v===skip)continue;
@@ -33,7 +33,7 @@ export function createCollision(world,vehicles,types){
   for(let j=Math.round(z-r);j<=Math.round(z+r);j++)
   for(let i=Math.round(x-r);i<=Math.round(x+r);i++){
    const k=idx(i,j);
-   if(k<0||!unlocked(k)||waterAt(k))return true;
+   if(k<0||sceneryBuildings?.[k]||((!unlocked(k)||waterAt(k))&&!publicTransit?.(k)))return true;
    const root=anchor(k),m=grid[root];
    if(!m){if(land[k]!=null)return true;continue;}
    if(m.type==='workshop'){
@@ -85,5 +85,5 @@ export function createCollision(world,vehicles,types){
   // tyre travel over the gravel without introducing a new terrain mesh.
   return .006*Math.sin(6*x+3*z)+.004*Math.sin(8*z-4*x);
  }
- return {occupied,overlaps,blocked,fits,beside,ground,setScenery(fn){scenery=fn;}};
+ return {occupied,overlaps,blocked,fits,beside,ground,setScenery(fn){scenery=fn;},setPublicTransit(fn,buildings){publicTransit=fn;sceneryBuildings=buildings;}};
 }

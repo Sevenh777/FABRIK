@@ -1,0 +1,92 @@
+// Deterministic, private prototype. Roads and scenery never write to the industrial grid.
+export const companySites={
+ 0:['Reconstrutora Atlas','átlas'],1:['Polo Eletrônico','eletrônica'],2:['Siderúrgica','siderurgia'],
+ 3:['Madeireira','madeira'],5:['Horizonte Energia','energia'],6:['Posto Aurora','aurora'],
+ 7:['Petroquímica','petróleo'],8:['Vértice Robótica','robótica']
+};
+const SIDE=192,N=SIDE**2;
+const valid=i=>Number.isInteger(i)&&i>=0&&i<N;
+const hash=(x,z)=>((Math.imul(x+112,374761393)^Math.imul(z+45,668265263))>>>0)%997/997;
+function heap(){
+ const a=[];
+ return {add(i,n){let j=a.length;while(j&&a[(j-1)>>1][1]>n){a[j]=a[(j-1)>>1];j=(j-1)>>1;}a[j]=[i,n];},take(){
+  const first=a[0],last=a.pop();if(a.length){let j=0;while(j*2+1<a.length){let k=j*2+1;if(k+1<a.length&&a[k+1][1]<a[k][1])k++;if(a[k][1]>=last[1])break;a[j]=a[k];j=k;}a[j]=last;}return first;
+ },get size(){return a.length;}};
+}
+export function createVillageRoads(world,saved=null,protectedAreas=[]){
+ const {idx,coords,grid,land,waterAt,regions,fleet}=world;
+ const all=new Uint8Array(N),blocked=new Uint8Array(N),buildings=new Uint8Array(N),clear=new Uint8Array(N);
+ const pad=(mask,x,z,r)=>{for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const j=idx(x+dx,z+dz);if(j>=0)mask[j]=1;}};
+ for(let i=0;i<N;i++)if(grid[i]||land[i]!=null){const {x,z}=coords(i);pad(blocked,x,z,1);}
+ for(const v of fleet?.vehicles??[]){if(!Number.isFinite(v?.x)||!Number.isFinite(v?.z))continue;pad(blocked,Math.round(v.x),Math.round(v.z),1);}
+ for(const q of protectedAreas)if(q)pad(blocked,Math.round(q.x),Math.round(q.z),q.r);
+ const starts=(r)=>({x:r.x+32,z:r.z+32});
+ const pick=(r,center,build)=>{let best=null,score=Infinity;
+  for(let z=r.z+5;z<=r.z+55;z++)for(let x=r.x+5;x<=r.x+58;x++){
+   const v=(x-center.x)**2+(z-center.z)**2+hash(x,z)*2;
+   if(v>=score)continue;
+   let ok=true;for(let dz=-4;dz<=(build?8:4)&&ok;dz++)for(let dx=-4;dx<=4;dx++){
+    const i=idx(x+dx,z+dz);if(blocked[i]||waterAt(i)){ok=false;break;}
+   }
+   if(ok){best={id:r.id,x,z,build};score=v;}
+  }
+  return best;
+ };
+ let hub,sites,spine;
+ const validPoint=q=>q&&valid(idx(q.x,q.z))&&Number.isInteger(q.x)&&Number.isInteger(q.z);
+ if(saved!==null){
+  if(saved?.version!==1||!validPoint(saved.hub)||!Array.isArray(saved.sites)||saved.sites.length>8||!Array.isArray(saved.spine)||saved.spine.length>N||!saved.spine.every(valid))throw Error('Mapa de estradas inválido.');
+  const seen=new Set();
+  for(const q of saved.sites){
+   const r=regions[q?.id];if(!validPoint(q)||!Object.hasOwn(companySites,q.id)||seen.has(q.id)||typeof q.build!=='boolean'||q.x<r.x+5||q.x>r.x+58||q.z<r.z+5||q.z>r.z+55)throw Error('Sede experimental inválida.');
+   seen.add(q.id);
+  }
+  hub=saved.hub;sites=saved.sites;spine=saved.spine;
+ }else{
+  hub=pick(regions[4],{x:86,z:96},false);
+  const yard=grid.findIndex(m=>m?.type==='lumberyard'),possible=[];
+  for(const r of regions){
+   if(!Object.hasOwn(companySites,r.id))continue;
+   const near=starts(r),y=yard<0?null:coords(yard);
+   const p=pick(r,r.id===3&&y?{x:y.x+8,z:y.z+2}:near,true);if(p)possible.push(p);
+  }
+  // World obstacles/river use a 3×3 lane footprint. Buildings are offset from the depot apron.
+  for(const p of possible)if(p.build)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
+   const i=idx(p.x+dx,p.z+4+dz);if(i>=0)pad(blocked,p.x+dx,p.z+4+dz,1);
+  }
+  // Planned location moves no structure. If no connector fits, omit that scenery rather than carve the save.
+  sites=[];spine=[];
+  if(!hub)return createVillageRoads(world,{version:1,hub:{x:95,z:95},sites,spine},protectedAreas);
+  const center=idx(hub.x,hub.z);all[center]=1;spine.push(center);
+  const todo=possible.sort((a,b)=>((a.x-hub.x)**2+(a.z-hub.z)**2)-((b.x-hub.x)**2+(b.z-hub.z)**2)||a.id-b.id);
+  const wet=new Float32Array(N);
+  for(let i=0;i<N;i++)if(!blocked[i]){const {x,z}=coords(i);let n=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(waterAt(idx(x+dx,z+dz)))n++;wet[i]=n;}
+  for(const p of todo){
+   const start=idx(p.x,p.z),dist=new Float32Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),q=heap();
+   dist[start]=0;q.add(start,0);let reached=-1;
+   while(q.size){
+    const [i,d]=q.take();if(d!==dist[i])continue;if(all[i]){reached=i;break;}
+    const {x,z}=coords(i);
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+     const nx=x+dx,nz=z+dz,j=idx(nx,nz);
+     if(j<0||nx<2||nz<2||nx>189||nz>189||blocked[j])continue;
+     const c=Math.fround(d+1+wet[j]*2.4+hash(nx,nz)*.58);
+     if(c<dist[j]){dist[j]=c;prev[j]=i;q.add(j,c);}
+    }
+   }
+   if(reached<0)continue;
+   for(let i=prev[reached];i>=0;i=prev[i]){if(!all[i])spine.push(i);all[i]=1;}
+   sites.push(p);
+  }
+ }
+ const mask=new Uint8Array(N);
+ for(const i of spine){const {x,z}=coords(i);pad(mask,x,z,1);}
+ for(const p of sites)if(p.build){
+  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const j=idx(p.x+dx,p.z+4+dz);if(j>=0)buildings[j]=1;}
+  pad(clear,p.x,p.z+4,3);
+ }
+ for(let i=0;i<N;i++)if(mask[i])clear[i]=1;
+ function allows(i){return mask[i]===1;}
+ function closest(x,z){let at=-1,d=Infinity;for(const i of spine){const q=coords(i),n=(q.x-x)**2+(q.z-z)**2;if(n<d){at=i;d=n;}}return at<0?null:coords(at);}
+ return {sites,hub,spine,mask,clear,buildings,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
+}
