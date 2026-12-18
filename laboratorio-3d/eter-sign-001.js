@@ -1,6 +1,6 @@
 // Posicionamento do painel do Projeto Éter. Cenário inerte: não ocupa o grid,
 // não tem interação, não grava nada no salvamento.
-import {createEterSignModel,SIGN_POST_X,SIGN_SCALE} from './eter-sign-model-001.js?v=001';
+import {createEterSignModel,SIGN_POST_X,SIGN_SCALE} from './eter-sign-model-001.js?v=002';
 
 // Ponto preferido em relação ao centro da região inicial: visível na câmera de abertura.
 const PREFERRED={x:-6.5,z:-6.5};

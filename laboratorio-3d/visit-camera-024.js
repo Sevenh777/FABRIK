@@ -15,7 +15,8 @@ function owner(core,i){
 }
 function free(core,x,z,blocks){
  if(blocks?.(x,z)||core.fleet?.collision.overlaps(x,z,radius))return false;
- if(x<radius-.5||z<radius-.5||x>core.W-.5-radius||z>core.H-.5-radius)return false;
+ // Fora do grid só se anda onde o cenário permite (ex.: acesso ao laboratório do Projeto Éter).
+ if(x<radius-.5||z<radius-.5||x>core.W-.5-radius||z>core.H-.5-radius)return !!blocks?.walkable?.(x,z);
  for(let j=Math.round(z-radius);j<=Math.round(z+radius);j++)
  for(let i=Math.round(x-radius);i<=Math.round(x+radius);i++){
   const k=core.idx(i,j),t=core.grid[owner(core,k)]?.type;
@@ -104,7 +105,8 @@ function inspectionRay(camera,machines,getCore){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks,blocked,tool,apply,highlight,hold,onEnter,onExit}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks:blocksFn,walkable,blocked,tool,apply,highlight,hold,onEnter,onExit}){
+ const blocks=blocksFn&&Object.assign((x,z)=>blocksFn(x,z),{walkable});
  const el=id=>document.querySelector('#visit'+id);
  const ui=el('UI'),stick=el('Stick'),knob=el('Knob'),run=el('Run'),use=el('Inspect');
  const title=el('Name'),status=el('Status'),aim=inspectionRay(camera,machines,getCore);

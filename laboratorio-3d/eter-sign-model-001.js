@@ -1,6 +1,7 @@
 // Painel de boas-vindas do Projeto Éter: só a criação visual do modelo.
 // Frente em +Z, base em y = 0. Nada aqui lê o mundo nem o salvamento.
 import * as T from 'three';
+import {paintEterMark,ETER_INK,ETER_CORE} from './eter-mark-001.js?v=001';
 
 const PI=Math.PI,V=T.Vector3;
 export const SIGN_SCALE=1.45;                // ~4,6 m de largura total
@@ -70,17 +71,8 @@ function paintFace(){
   g.restore();
  }
  // Símbolo: hexágono, dois triângulos entrelaçados e o raio.
- const ink='#efe9cf',cx=150,cy=176,R=92;
- const hex=Array.from({length:6},(_,i)=>[cx+R*Math.cos(-PI/2+i*PI/3),cy+R*Math.sin(-PI/2+i*PI/3)]);
- g.strokeStyle=ink;g.lineWidth=7;g.lineJoin='round';
- for(const ids of [[0,1,2,3,4,5],[0,2,4],[1,3,5]]){
-  g.beginPath();ids.forEach((k,i)=>i?g.lineTo(...hex[k]):g.moveTo(...hex[k]));g.closePath();g.stroke();
-  g.lineWidth=5;
- }
- g.fillStyle='#4d6158';g.beginPath();g.arc(cx,cy,R*.43,0,2*PI);g.fill();
- g.fillStyle=ink;g.beginPath();
- [[10,-44],[-20,6],[-1,6],[-12,46],[22,-9],[3,-9]].forEach(([x,y],i)=>i?g.lineTo(cx+x,cy+y):g.moveTo(cx+x,cy+y));
- g.closePath();g.fill();
+ const ink=ETER_INK;
+ paintEterMark(g,150,176,92,ETER_INK,ETER_CORE);
  // Inscrições. maxWidth mantém o arranjo em qualquer fonte disponível.
  const font=(px)=>`bold ${px}px "Roboto Condensed","Arial Narrow","Liberation Sans Narrow",Roboto,Arial,sans-serif`;
  g.fillStyle=ink;g.textBaseline='alphabetic';
