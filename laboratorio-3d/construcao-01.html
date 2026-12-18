@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.40 EXPERIMENTAL · Mundo 192 × 192</title>
-<link rel="manifest" href="./lab.webmanifest?v=migracao03-001">
+<link rel="manifest" href="./lab.webmanifest?v=expansao04-001">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -704,7 +704,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {graphicsSections,readGraphics,saveGraphics} from './graphics-001.js?v=migracao03-001';
+import {graphicsSections,readGraphics,saveGraphics} from './graphics-001.js?v=expansao04-001';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
@@ -745,7 +745,7 @@ if(location.origin!=='https://fabrik-3d-otimizacao-experimental.wavytanager512.c
  window.labBootFail('Origem não autorizada para o LAB experimental.');
  throw Error('O LAB experimental só abre no endereço experimental.');
 }
-const SAVE_KEY='fabrik.lab3d.experimental.migracao03.save.v1';
+const SAVE_KEY='fabrik.lab3d.experimental.expansao04.save.v1';
 let restoredSave=null,saveBlocked=false,saveLoadError=false;
 function readSavedCore(){
  try{
@@ -3847,7 +3847,7 @@ saveButton.onclick=async()=>{
  }else saveGame(true);
 };
 // Exportar/importar save em arquivo JSON versionado (ver save-transfer-001.js).
-const SAVE_BACKUP_KEY='fabrik.lab3d.experimental.migracao03.backup.v1';
+const SAVE_BACKUP_KEY='fabrik.lab3d.experimental.expansao04.backup.v1';
 function currentSaveFile(){
  const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
   camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
@@ -3862,7 +3862,7 @@ function fileStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `$
 document.querySelector('#exportSave').onclick=()=>{
  if(!window.labBootIsReady())return;
  if(core.sandbox){notice('Saia do Modo Teste para exportar a partida normal.',true);return;}
- downloadText(`fabrik-lab3d-migracao03-save-${fileStamp()}.json`,serializeSaveFile(currentSaveFile()));
+ downloadText(`fabrik-lab3d-expansao04-save-${fileStamp()}.json`,serializeSaveFile(currentSaveFile()));
  notice('Save exportado.');
 };
 const importSaveInput=document.querySelector('#importSaveFile');
@@ -3888,7 +3888,7 @@ importSaveInput.onchange=async()=>{
   if(backupText){
    localStorage.setItem(SAVE_BACKUP_KEY,backupText);
    if(localStorage.getItem(SAVE_BACKUP_KEY)!==backupText)throw Error('o backup não pôde ser confirmado');
-   downloadText(`fabrik-lab3d-migracao03-backup-${fileStamp()}.json`,backupText);
+   downloadText(`fabrik-lab3d-expansao04-backup-${fileStamp()}.json`,backupText);
   }
   const incoming=parsed.file.state;incoming.savedAt=Date.now();
   const raw=JSON.stringify(incoming);
