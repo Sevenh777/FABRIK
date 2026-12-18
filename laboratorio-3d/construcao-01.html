@@ -1643,10 +1643,19 @@ function petroleumModel(m,i,parent){
  return g;
 }
 // End hardware belongs to the owning belt for picking and moves.
-function addBeltDocks(i,m,side){
- const p=core.coords(i),inward=side?(m.dir+side+4)%4:(m.dir+2)%4;
- for(const d of [inward,m.dir]){
-  const [dx,dz]=directions3D[d],x=p.x+dx,z=p.z+dz;
+function addBeltDocks(parent,p,dir,side,mask){
+ const inward=side?(dir+side+4)%4:(dir+2)%4;
+ for(let n=0;n<2;n++){
+  const mode=(mask>>(n*2))&3;if(!mode)continue;
+  const d=n===0?inward:dir,[dx,dz]=directions3D[d];
+  addTerminal(parent,p.x+dx*.5,p.z+dz*.5,d,mode===2);
+ }
+}
+function beltDockMask(i,m,side,p){
+ const inward=side?(m.dir+side+4)%4:(m.dir+2)%4;
+ let mask=0;
+ for(let n=0;n<2;n++){
+  const d=n===0?inward:m.dir,[dx,dz]=directions3D[d],x=p.x+dx,z=p.z+dz;
   const j=x<0||z<0||x>=core.W||z>=core.H?-1:core.idx(x,z);
   const raw=core.grid[j],other=raw?.type==='part'?core.grid[raw.owner]:raw;
   const travel=(d+2)%4;
@@ -1661,8 +1670,9 @@ function addBeltDocks(i,m,side){
     core.canConnectOutput(i,d)&&core.canConnectInput(j,d):
     core.canConnectOutput(j,travel)&&core.canConnectInput(i,travel));
   if(connected&&['tunnel','split','merge'].includes(other.type))continue;
-  addTerminal(machineGroup,p.x+dx*.5,p.z+dz*.5,d,!!connected);
+  mask|=(connected?2:1)<<(n*2);
  }
+ return mask;
 }
 // Batch only static belt meshes by geometry, material and 8-cell sector.
 // Instance picking retains the original logical cell for each individual component.
@@ -1707,25 +1717,72 @@ function updateBeltDetail(){
  }
 }
 function clearBeltBatches(){for(const m of beltBatches){m.removeFromParent();m.dispose();}beltBatches.length=0;beltLevels.length=0;movingTracks.length=0;portTracks.length=0;}
-function batchBeltMeshes(roots){
+// Each ordinary-conveyor sector owns its batches and their picking/LOD/track
+// records. Recompute compact visual descriptors from the authoritative grid
+// when editing, including cross-sector neighbours, curved downstream inputs
+// and ports on multi-cell footprints. Only changed outputs recreate meshes.
+const conveyorSectors=new Map(),conveyorScratch=new THREE.Group();
+let conveyorWorld=null;
+const conveyorStats={sectors:0,meshes:0};
+function disposeConveyorSector(sector){
+ for(const {mesh} of sector.entries){mesh.removeFromParent();mesh.dispose();}
+}
+function buildConveyorSector(cells){
  const buckets=new Map();
- for(const root of roots){
-  root.updateMatrixWorld(true);
-  const id=root.userData.machineIndex,p=core.coords(id),sector=Math.floor(p.x/8)+':'+Math.floor(p.z/8);
-  root.traverse(o=>{if(!o.isMesh)return;const key=sector+':'+o.geometry.uuid+':'+o.material.uuid;let bucket=buckets.get(key);if(!bucket){bucket={geometry:o.geometry,material:o.material,matrices:[],ids:[]};buckets.set(key,bucket);}bucket.matrices.push(o.matrixWorld.clone());bucket.ids.push(id);});
-  root.removeFromParent();
- }
- for(const b of buckets.values()){
-  const m=new THREE.InstancedMesh(b.geometry,b.material,b.matrices.length);
-  for(let j=0;j<b.matrices.length;j++)m.setMatrixAt(j,b.matrices[j]);
-  m.instanceMatrix.needsUpdate=true;m.userData.beltInstanceCells=b.ids;
-  m.computeBoundingBox();m.computeBoundingSphere();machineGroup.add(m);beltBatches.push(m);
-  if(b.material===beltMat){
-   m.instanceColor=new THREE.InstancedBufferAttribute(new Uint8Array(3*b.ids.length).fill(255),3,true).setUsage(THREE.DynamicDrawUsage);
-   movingTracks.push(m);
+ for(let n=0;n<cells.length;n+=4){
+  const i=cells[n],dir=cells[n+1],side=cells[n+2],p=core.coords(i);
+  conveyor(p.x,p.z,dir,conveyorScratch,side);
+  addBeltDocks(conveyorScratch,p,dir,side,cells[n+3]);
+  for(const root of conveyorScratch.children){
+   root.updateMatrixWorld(true);
+   root.traverse(o=>{
+    if(!o.isMesh)return;
+    const key=o.geometry.uuid+':'+o.material.uuid;
+    let bucket=buckets.get(key);
+    if(!bucket){bucket={geometry:o.geometry,material:o.material,matrices:[],ids:[]};buckets.set(key,bucket);}
+    bucket.matrices.push(o.matrixWorld.clone());bucket.ids.push(i);
+   });
   }
-  const far=distanceGeometry(b.geometry);
-  if(far)beltLevels.push({mesh:m,near:b.geometry,far});
+  conveyorScratch.clear();
+ }
+ const entries=[];
+ for(const b of buckets.values()){
+  const mesh=new THREE.InstancedMesh(b.geometry,b.material,b.matrices.length);
+  for(let j=0;j<b.matrices.length;j++)mesh.setMatrixAt(j,b.matrices[j]);
+  mesh.instanceMatrix.needsUpdate=true;mesh.userData.beltInstanceCells=b.ids;
+  mesh.computeBoundingBox();mesh.computeBoundingSphere();
+  const moving=b.material===beltMat,far=distanceGeometry(b.geometry);
+  if(moving)mesh.instanceColor=new THREE.InstancedBufferAttribute(
+   new Uint8Array(3*b.ids.length).fill(255),3,true).setUsage(THREE.DynamicDrawUsage);
+  entries.push({mesh,moving,level:far?{mesh,near:b.geometry,far}:null,first:b.ids[0]});
+ }
+ conveyorStats.sectors++;conveyorStats.meshes+=entries.length;
+ return {cells,entries};
+}
+function syncConveyorSectors(next,force){
+ conveyorStats.sectors=conveyorStats.meshes=0;
+ if(force||conveyorWorld!==core){
+  for(const sector of conveyorSectors.values())disposeConveyorSector(sector);
+  conveyorSectors.clear();conveyorWorld=core;
+ }
+ for(const [key,sector] of conveyorSectors){
+  if(!next.has(key)){disposeConveyorSector(sector);conveyorSectors.delete(key);conveyorStats.sectors++;}
+ }
+ const ordered=[];
+ for(const [key,cells] of next){
+  let sector=conveyorSectors.get(key);
+  if(!sector||sector.cells.length!==cells.length||cells.some((value,n)=>value!==sector.cells[n])){
+   if(sector)disposeConveyorSector(sector);
+   sector=buildConveyorSector(cells);conveyorSectors.set(key,sector);
+  }
+  for(const entry of sector.entries)ordered.push(entry);
+ }
+ // Keep the original row-major first-appearance order for picking ties.
+ ordered.sort((a,b)=>a.first-b.first);
+ for(const {mesh,moving,level} of ordered){
+  if(level){mesh.geometry=level.near;beltLevels.push(level);}
+  machineGroup.add(mesh);
+  if(moving)movingTracks.push(mesh);
  }
 }
 // Static machine parts: same sector/geometry/material buckets as belts.
@@ -1757,15 +1814,21 @@ function batchStaticMachines(){
  }
  for(const o of remove)o.removeFromParent();
 }
-function rebuild(){
- syncWorldSize();clearBeltBatches();const beltRoots=[];
+function rebuild(forceFull=false){
+ syncWorldSize();clearBeltBatches();const conveyorPlan=new Map(),sectorColumns=Math.ceil(core.W/8);
  for(const a of animated)if(a.type==='furnace'){a.glow.dispose();a.molten.dispose();a.ready.dispose();}
  machineGroup.clear();animated.length=0;poleLamps.length=0;beltIndices.length=0;beltCurves.clear();
  for(let i=0;i<core.grid.length;i++){
   const m=core.grid[i];if(!m||m.type==='part')continue;
   const p=core.coords(i),firstChild=machineGroup.children.length;
-  if(m.type==='belt'){const side=core.beltCurveSide(i,m);beltCurves.set(i,side);conveyor(p.x,p.z,m.dir,machineGroup,side);addBeltDocks(i,m,side);beltIndices.push(i);}
-  else if(baseType(m.type)==='mine')animated.push(makeMiner(m,p.x,p.z));
+  if(m.type==='belt'){
+   const side=core.beltCurveSide(i,m),key=Math.floor(p.x/8)+Math.floor(p.z/8)*sectorColumns;
+   let cells=conveyorPlan.get(key);
+   if(!cells){cells=[];conveyorPlan.set(key,cells);}
+   cells.push(i,m.dir,side,beltDockMask(i,m,side,p));
+   beltCurves.set(i,side);beltIndices.push(i);continue;
+  }
+  if(baseType(m.type)==='mine')animated.push(makeMiner(m,p.x,p.z));
   else if(baseType(m.type)==='forest')animated.push(makeForest(m,p.x,p.z));
   else if(baseType(m.type)==='furnace')animated.push(makeFurnace(m,p.x,p.z));
   else if(baseType(m.type)==='assembler')animated.push(makeAssembler(m,p.x,p.z));
@@ -1783,12 +1846,12 @@ function rebuild(){
   else if(PACK_TYPES.includes(baseType(m.type))){const a=makeIndustrialVisual(core,m,i);a.root.position.set(p.x,0,p.z);machineGroup.add(a.root);animated.push(a);if(m.type==='pole')poleLamps.push({root:a.root,m});}
   else {const cells=[i,...core.grid.flatMap((v,j)=>v?.type==='part'&&v.owner===i?[j]:[])];for(const j of cells){const q=core.coords(j);box(.94,.72,.94,q.x,.40,q.z,m.type==='shiplarge'?yellow:core.ELECTRIC_BASE[m.type]?electricBlue:steel,machineGroup);}const label=makeLabel(m.type==='shiplarge'?'EXPEDIÇÃO':(core.N[m.type]||m.type).toUpperCase());label.position.set(p.x+(m.type==='shiplarge'?1:0),.90,p.z);machineGroup.add(label);}
 
-  for(let j=firstChild;j<machineGroup.children.length;j++){const root=machineGroup.children[j];root.userData.machineIndex=i;if(m.type==='belt')beltRoots.push(root);
-   else if(m.type==='tunnel'||m.type==='split'||m.type==='merge')registerPortTracks(root,i);}
+  for(let j=firstChild;j<machineGroup.children.length;j++){const root=machineGroup.children[j];root.userData.machineIndex=i;
+   if(m.type==='tunnel'||m.type==='split'||m.type==='merge')registerPortTracks(root,i);}
  }
  for(const a of animated)if(a.root&&!core.ELECTRIC_BASE[a.machine.type]&&['forest','assembler','furnace','industrial'].includes(a.type))bindCoal(a);
  for(const a of animated)if(core.ELECTRIC_BASE[a.machine.type]){const kit=a.root.getObjectByName("electric-trim");if(kit)a.trim=kit.children.slice();}
- batchBeltMeshes(beltRoots);syncTrackMotion();batchStaticMachines();visitCamera?.refresh();
+ syncConveyorSectors(conveyorPlan,forceFull);syncTrackMotion();batchStaticMachines();visitCamera?.refresh();
  rebuildPowerOverlay();rebuildTunnels();environment.sync(core);syncDepositVisuals();installProceduralAO(machineGroup);installProceduralAO(scene.getObjectByName('decorative_environment'));rebuildContactShadows();prepareShadowMeshes();
 }
 // Materials from actual tick state, not a fake item generator.
