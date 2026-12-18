@@ -637,6 +637,17 @@ function newSmartWarehouse(dir,flip,source){
 export function createFabrik3DCore(options={}){
 const sandbox=options.sandbox===true;
 const W=options.size===192?192:options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
+// The grid remains the source of truth. Record root membership only when
+// writing slots; idle or blocked machines stay in the simulation.
+const machineRoots=new Set();
+let activeRoots=null;
+function writeGrid(i,m){
+ const had=machineRoots.has(i),has=!!m&&m.type!=='part';
+ grid[i]=m;
+ if(had===has)return;
+ if(has)machineRoots.add(i);else machineRoots.delete(i);
+ activeRoots=null;
+}
 const inv=Object.fromEntries(Object.keys(I).map(k=>[k,0])),kit=Object.fromEntries(TYPES.map(k=>[k,0])),produced={},selfUse={},coalUseNotice=new Map();
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
 function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*MARKET_PRICE_CEILING)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*1.25)+1:0);}
@@ -655,7 +666,7 @@ const unlocked=i=>!!regionAt(i)&&(sandbox||regionAt(i).owned);
 const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbox});
 function regionPrice(id){const r=regions[id];return r?Math.round(r.price*Math.pow(1.5,Math.max(0,regions.filter(q=>q.owned).length-1))/100)*100:0;}
 function regionAdjacent(id){const r=regions[id];return !!r&&regions.some(q=>q.owned&&Math.abs(q.x-r.x)+Math.abs(q.z-r.z)===regionSize);}
-function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();return {ok:true,price:sandbox?0:price};}
+function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();return {ok:true,price:sandbox?0:price};}
 function generateRegion(r){
  for(const k of resourceKeys){
   const count=r.k===k?7:1;
@@ -686,7 +697,7 @@ function placeShip(r){
   }
  }
  if(!best)throw Error('Sem espaço para expedição');
- grid[best[0]]={type:'shiplarge',dir:0,revenue:0};for(const j of best.slice(1))grid[j]={type:'part',owner:best[0]};
+ writeGrid(best[0],{type:'shiplarge',dir:0,revenue:0});for(const j of best.slice(1))writeGrid(j,{type:'part',owner:best[0]});
 }
 if(!options.state){for(const r of regions){generateRegion(r);placeShip(r);}}
 // Stable hydrology: route between opposite edges using a weighted, four-neighbor search.
@@ -737,7 +748,10 @@ function generateHydrology(){
 function near(i,d){if(i<0)return -1;const x=i%W,z=Math.floor(i/W);return idx(x+(d===0?1:d===2?-1:0),z+(d===1?1:d===3?-1:0));}
 function side(i,d,f){return near(i,(d+(f?1:3))%4)}
 function anchor(i){if(i<0||i>=grid.length)return -1;const m=grid[i];return m?.type==='part'?m.owner:i}
-function activeMachineIndices(){const r=[];grid.forEach((m,i)=>{if(m&&m.type!=='part'&&unlocked(i))r.push(i)});return r}
+function activeMachineIndices(){
+ if(activeRoots===null)activeRoots=[...machineRoots].filter(unlocked).sort((a,b)=>a-b);
+ return activeRoots;
+}
 function sum(o){return Object.values(o||{}).reduce((a,b)=>a+(b||0),0)}
 const baseType=t=>ELECTRIC_BASE[t]||t;
 const isExtractor=t=>['mine','forest'].includes(baseType(t));
@@ -1593,8 +1607,8 @@ function planTunnel(a,b,type='tunnel'){
 function buildTunnel(a,b,type='tunnel'){
  const p=planTunnel(a,b,type);if(!p.ok)return p;
  pay(type);pay(type);
- grid[p.i]={type,dir:p.dir,role:'in',link:p.j,...(type==='tunnel'?{item:null}:{status:'Vazio'})};
- grid[p.j]={type,dir:p.dir,role:'out',link:p.i,...(type==='tunnel'?{item:null}:{status:'Vazio'})};
+ writeGrid(p.i,{type,dir:p.dir,role:'in',link:p.j,...(type==='tunnel'?{item:null}:{status:'Vazio'})});
+ writeGrid(p.j,{type,dir:p.dir,role:'out',link:p.i,...(type==='tunnel'?{item:null}:{status:'Vazio'})});
  return {...p,count:2};
 }
 function build(type,x,z,dir=0,flip=false){
@@ -1617,8 +1631,8 @@ function build(type,x,z,dir=0,flip=false){
  ['storage','warehouse'].includes(type)?{type,dir:check.dir,stock:{},filter:'all',export:false}:
  {type,dir:check.dir,flip,buf:{},out:{},t:0,heat:0,status:'Aguardando',
   depositId:check.depositId,recipe:recipes[type]?.[0]||null};
- pay(type);grid[check.index]=m;
- for(const i of check.cells.slice(1))grid[i]={type:'part',owner:check.index};
+ pay(type);writeGrid(check.index,m);
+ for(const i of check.cells.slice(1))writeGrid(i,{type:'part',owner:check.index});
  return {ok:true,index:check.index,type,depositId:check.depositId};
 }
 
@@ -1732,7 +1746,7 @@ function moveAt(source,x,z,dir,flip){
  if(!check.ok)return check;
  const root=anchor(source),m=grid[root];
  // Reaproveitar o próprio objeto: buffers, estoque, receita e combustível não se perdem.
- for(let j=0;j<grid.length;j++)if(j===root||(grid[j]?.type==='part'&&grid[j].owner===root))grid[j]=null;
+ for(let j=0;j<grid.length;j++)if(j===root||(grid[j]?.type==='part'&&grid[j].owner===root))writeGrid(j,null);
  m.dir=check.dir;
  if(isSmart(m)){m.electricOn=false;m.status='Sem conexão';}
  if(m.type==='workshop')Object.assign(m,newWorkshop(m.dir,m.lights,m.stock));
@@ -1741,8 +1755,8 @@ function moveAt(source,x,z,dir,flip){
   // Uma jazida diferente exige iniciar um novo ciclo de extração.
   m.depositId=check.depositId;m.t=0;m.selfBurn=false;
  }
- grid[check.index]=m;
- for(const j of check.cells.slice(1))grid[j]={type:'part',owner:check.index};
+ writeGrid(check.index,m);
+ for(const j of check.cells.slice(1))writeGrid(j,{type:'part',owner:check.index});
  beltVisualMoves=new Map();
  return {ok:true,index:check.index,type:m.type,dir:m.dir};
 }
@@ -1785,14 +1799,14 @@ function planGroupMove(sources,dx,dz){
 function moveGroup(sources,dx,dz){
  const check=planGroupMove(sources,dx,dz);if(!check.ok)return check;
  const roots=new Set(check.jobs.map(j=>j.root)),objects=check.jobs.map(j=>grid[j.root]),mapped=new Map(check.jobs.map(j=>[j.root,j.index]));
- for(let i=0;i<grid.length;i++)if(grid[i]&&roots.has(anchor(i)))grid[i]=null;
+ for(let i=0;i<grid.length;i++)if(grid[i]&&roots.has(anchor(i)))writeGrid(i,null);
  for(let n=0;n<check.jobs.length;n++){
   const j=check.jobs[n],m=objects[n];
   if(['tunnel','underpipe'].includes(m.type))m.link=mapped.get(m.link);
   if((extract(m)||m.type==='oilrig')&&m.depositId!==j.depositId){m.depositId=j.depositId;m.t=0;m.selfBurn=false;}
   if(isSmart(m)){m.electricOn=false;m.status='Sem conexão';}
   if(m.type==='workshop')Object.assign(m,newWorkshop(m.dir,m.lights,m.stock));
-  grid[j.index]=m;for(const i of j.cells.slice(1))grid[i]={type:'part',owner:j.index};
+  writeGrid(j.index,m);for(const i of j.cells.slice(1))writeGrid(i,{type:'part',owner:j.index});
  }
  beltVisualMoves=new Map();
  return {ok:true,count:check.jobs.length,indices:check.jobs.map(j=>j.index)};
@@ -1845,8 +1859,8 @@ function copyGroup(sources,dx,dz){
   for(const [k,n] of Object.entries(check.needed))inv[k]-=n;
  }
  for(let n=0;n<check.jobs.length;n++){
-  const j=check.jobs[n];grid[j.index]=copies[n];
-  for(const i of j.cells.slice(1))grid[i]={type:'part',owner:j.index};
+  const j=check.jobs[n];writeGrid(j.index,copies[n]);
+  for(const i of j.cells.slice(1))writeGrid(i,{type:'part',owner:j.index});
  }
  return {ok:true,count:check.jobs.length,indices:check.jobs.map(j=>j.index)};
 }
@@ -1864,7 +1878,7 @@ function removeGroup(sources){
  for(const i of roots){
   const m=grid[i];if(m.item)inv[m.item]++;take(m.buf);take(m.out);take(m.stock);kit[m.type]++;
  }
- for(let i=0;i<grid.length;i++)if(grid[i]&&set.has(anchor(i)))grid[i]=null;
+ for(let i=0;i<grid.length;i++)if(grid[i]&&set.has(anchor(i)))writeGrid(i,null);
  beltVisualMoves=new Map();return {ok:true,count:roots.length};
 }
 function upgradeCost(type){return ELECTRIC_UPGRADES[type]?{motor:1,wire:4,...(type==='furnace'?{gear:2}:{})}:null;}
@@ -1887,8 +1901,8 @@ function removeAt(x,z){
  if(['tunnel','underpipe'].includes(m.type))return removeGroup([root]);
  if(m.item)inv[m.item]++;take(m.buf);take(m.out);take(m.stock);kit[m.type]++;
  // Remoção deve sempre liberar todas as células, mesmo com a jazida esgotada.
- grid[root]=null;
- for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)grid[j]=null;
+ writeGrid(root,null);
+ for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)writeGrid(j,null);
  return {ok:true,type:m.type};
 }
 function rotateAt(x,z){
@@ -1898,9 +1912,9 @@ function rotateAt(x,z){
  const p=coords(root),d=(m.dir+1)%4;
  const check=plan(m.type,p.x,p.z,d,!!m.flip,root);
  if(!check.ok)return check;
- for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)grid[j]=null;
+ for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)writeGrid(j,null);
  m.dir=d;
- for(const j of check.cells.slice(1))grid[j]={type:'part',owner:root};
+ for(const j of check.cells.slice(1))writeGrid(j,{type:'part',owner:root});
  return {ok:true,dir:d};
 }
 function flipAt(x,z){
@@ -1908,9 +1922,9 @@ function flipAt(x,z){
  if(!m||!flippable(m.type))return {ok:false,reason:'Só divisor e montadora permitem espelhar'};
  const p=coords(root),check=plan(m.type,p.x,p.z,m.dir,!m.flip,root);
  if(!check.ok)return check;
- for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)grid[j]=null;
+ for(let j=0;j<grid.length;j++)if(grid[j]?.type==='part'&&grid[j].owner===root)writeGrid(j,null);
  m.flip=!m.flip;
- for(const j of check.cells.slice(1))grid[j]={type:'part',owner:root};
+ for(const j of check.cells.slice(1))writeGrid(j,{type:'part',owner:root});
  return {ok:true,flip:m.flip};
 }
 function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:j,position:coords(j)}:null;}
@@ -2022,7 +2036,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   if(s.regions!==undefined){if(!Array.isArray(s.regions)||s.regions.length!==regions.length||s.regions.some(v=>typeof v!=='boolean')||!s.regions[regional?4:0])fail();s.regions.forEach((v,i)=>regions[i].owned=v);}
   if(s.water!==undefined){if(!Array.isArray(s.water)||s.water.length!==W*H||s.water.some((v,i)=>![0,1,2].includes(v)||v&&(s.grid[i]||restoredLand[i]!==null)))fail();water.set(s.water);}
   market.restore(s.market);
-  for(let i=0;i<grid.length;i++){grid[i]=s.grid[i];land[i]=restoredLand[i];}
+  for(let i=0;i<grid.length;i++){writeGrid(i,s.grid[i]);land[i]=restoredLand[i];}
   if(s.vehicles!==undefined)fleet.restore(s.vehicles,fail);
   deposits.splice(0,deposits.length,...s.deposits);
   Object.assign(inv,s.inv);Object.assign(kit,s.kit);Object.assign(produced,s.produced);Object.assign(selfUse,s.selfUse);
@@ -2055,7 +2069,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
    const cells=lumberCells(x,z);if(cells.some(i=>i<0||grid[i]||land[i]!==null))continue;
    best=cells;score=s;
   }
-  if(best){grid[best[0]]={type:'lumberyard',dir:1,status:'Decorativa'};for(const i of best.slice(1))grid[i]={type:'part',owner:best[0]};}
+  if(best){writeGrid(best[0],{type:'lumberyard',dir:1,status:'Decorativa'});for(const i of best.slice(1))writeGrid(i,{type:'part',owner:best[0]});}
  }
  const lumberIndex=grid.findIndex(m=>m?.type==='lumberyard');
  initLumber();
