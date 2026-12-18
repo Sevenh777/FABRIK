@@ -10,11 +10,12 @@ const materials={
  wood:new T.MeshStandardMaterial({color:0x544536,roughness:1,flatShading:true}),
  bark:new T.MeshStandardMaterial({color:0x493523,roughness:1,flatShading:true}),
  root:new T.MeshStandardMaterial({color:0x594229,roughness:1,flatShading:true}),
- soil:new T.MeshStandardMaterial({color:0x65533b,roughness:1,flatShading:true}),
+ rootWeathered:new T.MeshStandardMaterial({color:0x665036,roughness:1,flatShading:true}),
+ soil:new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),
  moss:new T.MeshStandardMaterial({color:0x536b32,roughness:1,flatShading:true}),
  leaf:new T.MeshStandardMaterial({color:0xffffff,roughness:.92,flatShading:true}),
- safe:new T.MeshStandardMaterial({color:0x59645b,roughness:.77,metalness:.45,flatShading:true}),
- safeEdge:new T.MeshStandardMaterial({color:0x71786c,roughness:.68,metalness:.55,flatShading:true}),
+ safe:new T.MeshStandardMaterial({color:0x5d695f,roughness:.84,metalness:.35,flatShading:true}),
+ safeEdge:new T.MeshStandardMaterial({color:0x737b70,roughness:.72,metalness:.48,flatShading:true}),
  safeDark:new T.MeshStandardMaterial({color:0x292f2c,roughness:.8,metalness:.24}),
  safeRust:new T.MeshStandardMaterial({color:0x75462f,roughness:.92,metalness:.14,flatShading:true}),
  dial:new T.MeshStandardMaterial({color:0x858578,roughness:.48,metalness:.72}),
@@ -58,7 +59,7 @@ function makeBuilder(){
  return {parts,box,segment,prism,slab,add};
 }
 
-function flushBuilder(root,builder,group=root){
+function flushBuilder(root,builder,group=root,materialOverrides=null){
  for(const [key,geometries] of builder.parts){
   let count=0;
   for(const g of geometries)count+=g.index?g.index.count:g.attributes.position.count;
@@ -79,7 +80,7 @@ function flushBuilder(root,builder,group=root){
   if(normals.some(v=>v!==0))geometry.setAttribute('normal',new T.BufferAttribute(normals,3));
   else geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  const mesh=new T.Mesh(geometry,materials[key]);mesh.castShadow=true;mesh.receiveShadow=true;mesh.name='ether_ruins_'+key;
+  const mesh=new T.Mesh(geometry,materialOverrides?.[key]||materials[key]);mesh.castShadow=true;mesh.receiveShadow=true;mesh.name='ether_ruins_'+key;
   group.add(mesh);
  }
  builder.parts.clear();
@@ -101,6 +102,23 @@ function addWall(builder,x,z,length,thickness,height,rotation,seed){
   builder.segment('rust',from,tip,.022,.016,5);
   builder.segment('rust',tip,[tip[0]+(rand()-.5)*.18,tip[1]-.12,tip[2]+(rand()-.5)*.18],.016,.01,5);
  }
+ const faceX=x+Math.sin(rotation)*thickness*.51,faceZ=z+Math.cos(rotation)*thickness*.51;
+ const wallPoint=(px,y)=>[faceX+px*Math.cos(rotation),y,faceZ-px*Math.sin(rotation)];
+ for(let i=0;i<2;i++){
+  const px=length*(.2+.65*rand()),top=height*(.35+.48*rand()),spread=.06+rand()*.08;
+  const points=[
+   wallPoint(px,top),
+   wallPoint(px-spread*.45,top-.12),
+   wallPoint(px+spread*.18,top-.23),
+   wallPoint(px-spread*.25,top-.34-rand()*.13)
+  ];
+  for(let j=1;j<points.length;j++)builder.segment('darkConcrete',points[j-1],points[j],.014,.009,4);
+ }
+ if(rand()<.85){
+  const px=length*(.18+.62*rand()),py=.22+height*.18,w=.22+rand()*.24,h=.12+rand()*.13;
+  const patch=[[0,0],[w*.72,-.03],[w,h*.35],[w*.68,h],[w*.12,h*.82],[-.04,h*.3]];
+  builder.prism('moss',patch,.012,faceX+px*Math.cos(rotation),py,faceZ-px*Math.sin(rotation),new T.Euler(0,rotation,0));
+ }
 }
 
 function makeInstances(root,name,geometry,material,items,colors){
@@ -115,36 +133,92 @@ function makeInstances(root,name,geometry,material,items,colors){
  mesh.castShadow=true;mesh.receiveShadow=true;mesh.name=name;root.add(mesh);return mesh;
 }
 
-function addTree(builder,root,rand){
+function makeRootGeometry(points,radius,seed,sides=7){
+ const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+ const segments=Math.max(16,(points.length-1)*10),geometry=new T.TubeGeometry(curve,segments,1,sides,false);
+ const position=geometry.attributes.position;
+ for(let i=0;i<=segments;i++){
+  const t=i/segments,center=curve.getPointAt(t);
+  const taper=.055+.945*Math.pow(1-t,1.22);
+  const irregular=1+.055*Math.sin(t*15+seed)+.025*Math.sin(t*29+seed*.7);
+  for(let j=0;j<=sides;j++){
+   const index=i*(sides+1)+j,point=new T.Vector3().fromBufferAttribute(position,index);
+   point.sub(center).multiplyScalar(radius*taper*irregular).add(center);
+   position.setXYZ(index,point.x,point.y,point.z);
+  }
+ }
+ geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry;
+}
+
+function makeFernGeometry(){
+ const positions=[];
+ function triangle(a,b,c){positions.push(...a,...b,...c,...c,...b,...a);}
+ for(let i=0;i<8;i++){
+  const angle=i*Math.PI*2/8,dx=Math.cos(angle),dz=Math.sin(angle),sx=-dz,sz=dx;
+  const reach=.38+(i%3)*.07,tipY=.12+(i%2)*.07;
+  const spine=t=>[dx*reach*t,.035+Math.sin(t*Math.PI)*.17+tipY*t,dz*reach*t];
+  for(let j=0;j<5;j++){
+   const t=.16+j*.14,base=spine(t),end=spine(t+.12);
+   for(const side of [-1,1]){
+    const width=.075*(1-t*.58),leafTip=[
+     base[0]+sx*side*width-dx*.055,
+     base[1]+.025,
+     base[2]+sz*side*width-dz*.055
+    ];
+    triangle(base,end,leafTip);
+   }
+  }
+  triangle(spine(.82),spine(.96),spine(1));
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry;
+}
+
+function addTree(builder,root,rand,canopyMaterial){
  const x=-3.9,z=2.05;
- builder.segment('bark',[x,.04,z],[x+.15,1.05,z-.1],.48,.33,7);
- builder.segment('bark',[x+.15,1.05,z-.1],[x-.03,2.1,z-.14],.34,.23,7);
- builder.segment('bark',[x-.03,2.1,z-.14],[x+.23,3.35,z-.26],.24,.12,6);
+ builder.segment('barkWind',[x,.04,z],[x+.15,1.05,z-.1],.48,.33,7);
+ builder.segment('barkWind',[x+.15,1.05,z-.1],[x-.03,2.1,z-.14],.34,.23,7);
+ builder.segment('barkWind',[x-.03,2.1,z-.14],[x+.23,3.35,z-.26],.24,.12,6);
+ for(const [dx,dz] of [[-.75,.12],[.5,.7],[.78,-.52],[-.42,-.75]]){
+  builder.segment('barkWind',[x+.08,.43,z-.04],[x+dx,.065,z+dz],.26,.035,6);
+ }
  for(const [a,b,r] of [
   [[x+.04,1.8,z-.12],[x-1.6,3.45,z-.05],.14],
   [[x+.02,2.1,z-.15],[x+1.55,3.6,z-.34],.13],
   [[x+.12,2.4,z-.18],[x-.45,3.85,z+1.2],.12],
-  [[x+.12,2.65,z-.16],[x+.65,3.9,z-1.28],.11]
- ])builder.segment('bark',a,b,r,r*.62,5);
- for(const [dx,dz,spread] of [[-2.4,.2,.9],[-1.2,1.7,.8],[.2,2,.8],[1.7,1.2,.9],[2.5,-.4,.85],[1.2,-1.8,.9],[-.8,-1.9,.8],[-2.2,-1.1,.85]]){
-  const curve=new T.CatmullRomCurve3([
-   new T.Vector3(x,.05,z),new T.Vector3(x+dx*.38,.12,z+dz*.34),
-   new T.Vector3(x+dx*.78,.10,z+dz*.75),new T.Vector3(x+dx,.06,z+dz)
-  ]);
-  const geo=new T.TubeGeometry(curve,10,.12+spread*.035,5,false);
+  [[x+.12,2.65,z-.16],[x+.65,3.9,z-1.28],.11],
+  [[x-.01,2.15,z-.14],[x-2.25,3.05,z+1.05],.13],
+  [[x+.15,2.75,z-.18],[x+1.9,3.35,z+.84],.12]
+ ])builder.segment('barkWind',a,b,r,r*.62,5);
+ for(const [a,b,r] of [
+  [[x-1.05,2.95,z+.18],[x-1.9,3.8,z+.5],.078],
+  [[x-1.0,2.94,z+.17],[x-.86,3.72,z+1.28],.068],
+  [[x+1.05,3.18,z-.24],[x+2.35,3.98,z-.02],.075],
+  [[x+.95,3.12,z-.22],[x+1.32,3.88,z-.94],.066],
+  [[x-.65,2.55,z-.15],[x-1.45,3.18,z-.94],.075],
+  [[x+.7,2.85,z-.19],[x+.4,3.58,z+1.0],.065]
+ ])builder.segment('barkWind',a,b,r,.025,5);
+ for(const [dx,dz,spread] of [
+  [-2.7,.35,.82],[-2.1,1.45,.78],[-.8,2.0,.9],[.55,2.25,.82],[1.9,1.45,.84],
+  [2.65,.18,.76],[2.2,-1.25,.9],[.85,-2.05,.82],[-.7,-2.1,.76],[-2.15,-1.15,.88]
+ ]){
+  const geo=makeRootGeometry([
+   [x,.05,z],[x+dx*.38,.12,z+dz*.34],[x+dx*.78,.10,z+dz*.75],[x+dx,.06,z+dz]
+  ],.12+spread*.035,dx+dz,6);
   const list=builder.parts.get('root')||[];list.push(geo);builder.parts.set('root',list);
  }
  const crown=[];
  for(const [dx,dy,dz,s] of [
-  [-2.4,4.0,.1,1.55],[-1.45,4.45,1.35,1.62],[.1,4.65,1.55,1.72],[1.7,4.35,1.0,1.65],
-  [2.4,4.0,-.55,1.48],[1.25,4.35,-1.72,1.55],[-.65,4.55,-1.7,1.6],[-2.0,4.15,-1.25,1.5],
-  [-.5,5.25,.1,1.5]
- ])crown.push({x:x+dx,y:dy,z:z+dz,sx:s*1.05,sy:s*.72,sz:s,ry:rand()*Math.PI});
- makeInstances(root,'ether_office_tree_canopy',new T.IcosahedronGeometry(1,1),materials.leaf,crown,
-  [0x526d35,0x617b3b,0x718743,0x496333,0x82944b]);
+  [-2.65,3.85,.1,1.45],[-1.55,4.28,1.48,1.56],[-.15,4.55,1.8,1.62],[1.38,4.25,1.2,1.55],
+  [2.42,3.9,.12,1.35],[2.18,4.18,-1.15,1.48],[.82,4.34,-1.85,1.5],[-.78,4.48,-1.78,1.56],
+  [-2.18,4.08,-1.1,1.46],[-.35,5.05,.15,1.42]
+ ])crown.push({x:x+dx,y:dy,z:z+dz,sx:s*1.12,sy:s*.7,sz:s,ry:rand()*Math.PI});
+ makeInstances(root,'ether_office_tree_canopy',new T.DodecahedronGeometry(1,0),canopyMaterial,crown,
+  [0x526d35,0x617b3b,0x718743,0x496333,0x82944b,0x5c7540]);
 }
 
-function buildOffice(root,site){
+function buildOffice(root,site,windMaterial){
  let state=((site.x*73856093)^(site.z*19349663)^42917)>>>0||1;
  const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
  const builder=makeBuilder();
@@ -165,9 +239,13 @@ function buildOffice(root,site){
  for(const [x,z] of [[-4,-2.7],[-2.2,-3.2],[1.1,-3.2],[3.9,-2.9],[-4.3,1.4],[4.2,2.4],[-3.6,3.1],[2.8,3.05]]){
   builder.box(rand()<.4?'darkConcrete':'paleConcrete',.75+rand()*.75,.16+rand()*.32,.55+rand()*.65,x,.12+rand()*.1,z,rand()*.4,rand()*Math.PI,rand()*.3);
  }
+ const crackA={x:-3.35,z:1.75},crackB={x:1.95,z:-.46};
+ const crackDX=crackB.x-crackA.x,crackDZ=crackB.z-crackA.z;
  const slabs=[];
  for(let z=-2.8;z<=2.8;z+=1.35)for(let x=-3.7;x<=3.7;x+=1.45){
-  if(rand()<.16)continue;
+  const crackT=Math.max(0,Math.min(1,((x-crackA.x)*crackDX+(z-crackA.z)*crackDZ)/(crackDX*crackDX+crackDZ*crackDZ)));
+  const crackDistance=Math.hypot(x-(crackA.x+crackDX*crackT),z-(crackA.z+crackDZ*crackT));
+  if(rand()<.16||crackDistance<.31)continue;
   const w=.56+rand()*.12,d=.53+rand()*.15,jx=(rand()-.5)*.17,jz=(rand()-.5)*.16;
   slabs.push({x:x+jx,z:z+jz,w,d});
  }
@@ -175,21 +253,37 @@ function buildOffice(root,site){
   const points=[[-a.w,-a.d*.65],[-a.w*.55,-a.d],[a.w*.7,-a.d*.88],[a.w,a.d*.23],[a.w*.62,a.d],[ -a.w*.76,a.d*.82]];
   builder.slab(rand()<.22?'darkConcrete':'concrete',points,a.x,a.z,.13+rand()*.045,.1+rand()*.07);
  }
- addTree(builder,root,rand);
+ const canopyMaterial=windMaterial?windMaterial(materials.leaf.clone(),'crown'):materials.leaf;
+ const plantMaterial=windMaterial?windMaterial(materials.leaf.clone(),'grass'):materials.leaf;
+ const barkWindMaterial=windMaterial?windMaterial(materials.bark.clone(),'branch'):materials.bark;
+ addTree(builder,root,rand,canopyMaterial);
 
  const trunkX=-3.9,trunkZ=2.05;
  const rootPaths=[
-  [[trunkX,.12,trunkZ],[ -3,.18,.9],[-1.8,.13,.2],[-.4,.1,-.28],[1.2,.13,-.65],[2.18,.2,-.92]],
-  [[trunkX,.1,trunkZ],[-3.1,.18,2.9],[-2.1,.12,3.25],[-1,.1,2.65],[-.4,.09,1.55]],
-  [[trunkX,.12,trunkZ],[-4.6,.15,1.1],[-4.7,.1,-.2],[-3.6,.08,-1.4],[-2.4,.1,-1.75]],
-  [[-3.1,.14,1.4],[-1.8,.18,.5],[-.4,.16,-1.25],[.8,.17,-1.95],[2.05,.2,-1.8],[2.9,.16,-1.35]],
-  [[-2.1,.1,2.4],[-.7,.12,1.4],[.65,.14,.3],[1.8,.17,.1],[2.45,.18,.65],[2.65,.14,1.45]],
-  [[-.8,.1,-2.2],[.6,.14,-2.65],[1.8,.18,-2.5],[2.7,.18,-2.18],[3.55,.14,-2.3]]
+  [[trunkX,.12,trunkZ],[-3.05,.2,1.05],[-1.85,.17,.22],[-.42,.13,-.12],[.92,.1,-.36],[1.95,.11,-.46]],
+  [[trunkX,.11,trunkZ],[-3.18,.19,2.92],[-2.06,.14,3.24],[-.98,.12,2.68],[-.42,.11,1.58]],
+  [[trunkX,.12,trunkZ],[-4.6,.17,1.08],[-4.72,.12,-.2],[-3.65,.11,-1.42],[-2.4,.12,-1.76]],
+  [[-3.1,.14,1.4],[-1.82,.16,.48],[-.42,.13,-1.12],[.78,.11,-2.02],[1.95,.12,-2.38],[3.55,.11,-2.45],[3.92,.1,-1.55],[3.77,.1,-.38]],
+  [[-2.1,.11,2.4],[-.72,.13,1.42],[.6,.11,.44],[1.72,.12,.19],[2.04,.1,.46]],
+  [[-.8,.11,-2.2],[.56,.12,-2.64],[1.8,.1,-2.58],[2.85,.12,-2.48],[3.88,.1,-2.18]],
+  [[-1.05,.12,1.42],[-.12,.1,1.82],[.86,.11,2.48],[1.68,.1,3.0],[2.55,.12,3.05]]
  ];
  for(let i=0;i<rootPaths.length;i++){
-  const pts=rootPaths[i].map(p=>new T.Vector3(...p));
-  const curve=new T.CatmullRomCurve3(pts),geo=new T.TubeGeometry(curve,16,.20+(i%3)*.035,6,false);
+  const geo=makeRootGeometry(rootPaths[i],.29+(i%3)*.045,17+i,7);
   const list=builder.parts.get('root')||[];list.push(geo);builder.parts.set('root',list);
+ }
+ const fineRoots=[
+  [[-2.32,.12,.54],[-2.1,.095,.08],[-1.72,.08,-.42]],
+  [[-.55,.12,-.05],[-.05,.085,-.52],[.48,.075,-.72]],
+  [[1.45,.11,-2.31],[2.38,.085,-2.76],[3.12,.07,-2.92]],
+  [[2.88,.11,-2.54],[3.65,.09,-2.23],[4.12,.075,-1.86]],
+  [[1.72,.11,2.98],[2.18,.08,2.48],[2.92,.07,2.33]],
+  [[-3.64,.12,-1.42],[-3.2,.09,-2.12],[-2.55,.075,-2.54]]
+ ];
+ for(let i=0;i<fineRoots.length;i++){
+  const geo=makeRootGeometry(fineRoots[i],.13+(i%2)*.025,41+i,5);
+  const key=i%3===0?'rootWeathered':'root',list=builder.parts.get(key)||[];
+  list.push(geo);builder.parts.set(key,list);
  }
 
  builder.box('rust',1.8,.11,.82,-.15,.88,.25,.04,-.04,.02);
@@ -215,7 +309,7 @@ function buildOffice(root,site){
   if(Math.abs(x)<.7&&Math.abs(z)<.8)continue;
   builder.box(i%4===0?'paleConcrete':'darkConcrete',s*(.8+rand()),s*(.35+rand()*.5),s*(.65+rand()),x,.11+s*.18,z,rand()*.5,rand()*Math.PI,rand()*.35);
  }
- flushBuilder(root,builder);
+ flushBuilder(root,builder,root,{barkWind:barkWindMaterial});
 
  const safe=new T.Group();safe.name='ether_programmer_safe';safe.position.set(2.8,-.1,-1.05);
  safe.rotation.set(.055,0,.105);root.add(safe);
@@ -245,6 +339,12 @@ function buildOffice(root,site){
   safeBox(doorPivot,'safe_door_rim',w,h,.035,x,y,.11,materials.safeEdge);
  }
  safeBox(doorPivot,'safe_door_face',.78,.71,.035,.47,.45,.105,materials.safe);
+ for(let i=0;i<14;i++){
+  const x=.06+rand()*.82,y=.09+rand()*.72;
+  if((x-.69)**2+(y-.5)**2<.055||(x-.49)**2+(y-.5)**2<.045||((x-.72)**2+(y-.81)**2<.025))continue;
+  const flake=safeBox(doorPivot,'paint_loss',.012+rand()*.026,.004+rand()*.014,.003,x,y,.126,materials.safeRust);
+  flake.rotation.z=rand()*.4-.2;
+ }
  for(const y of [.14,.76])safeBox(safe,'safe_hinge_leaf',.08,.22,.025,-.55,y,.47,materials.rust);
  for(const y of [.16,.5,.82]){
   const hinge=new T.Mesh(new T.CylinderGeometry(.055,.055,.17,8),materials.safeRust);
@@ -299,7 +399,7 @@ function buildOffice(root,site){
   const a=rand()*Math.PI*2,r=4.5+rand()*.75,s=.42+rand()*.64;
   earthItems.push({x:Math.cos(a)*r,y:.045,z:Math.sin(a)*r*.78,sx:s*1.5,sy:.11+rand()*.1,sz:s,ry:rand()*Math.PI});
  }
- makeInstances(root,'ether_ruins_buried_foundation_soil',rockGeo,materials.soil,earthItems,[0x584832,0x6b5537,0x4c422f]);
+ makeInstances(root,'ether_ruins_buried_foundation_soil',rockGeo,materials.soil,earthItems,[0x65563f,0x786447,0x5d513c]);
  const mossItems=[];
  for(let i=0;i<34;i++){
   const x=(rand()-.5)*9.5,z=(rand()-.5)*7.1,s=.2+rand()*.54;
@@ -313,13 +413,13 @@ function buildOffice(root,site){
   if(volume(x,z)<.23&&rand()>.35)continue;
   const h=.38+rand()*.58;
   grassItems.push({x,y:h*.5,z,sx:.65+rand()*.6,sy:h/.62,sz:.65+rand()*.6,ry:rand()*Math.PI,rz:(rand()-.5)*.32});
-  if(i%3===0)fernItems.push({x:x+(rand()-.5)*.18,y:.18,z:z+(rand()-.5)*.18,sx:.45+rand()*.45,sy:.9+rand()*.7,sz:.45+rand()*.45,ry:rand()*Math.PI,rz:(rand()-.5)*.5});
+  if(i%3===0)fernItems.push({x:x+(rand()-.5)*.18,y:.02,z:z+(rand()-.5)*.18,sx:.45+rand()*.45,sy:.9+rand()*.7,sz:.45+rand()*.45,ry:rand()*Math.PI,rz:(rand()-.5)*.5});
  }
- makeInstances(root,'ether_ruins_ferns',grassGeo,materials.leaf,fernItems,[0x617943,0x748b48,0x526e3b]);
- makeInstances(root,'ether_ruins_grass',grassGeo,materials.leaf,grassItems,[0x738642,0x83944b,0x657a37]);
+ makeInstances(root,'ether_ruins_ferns',makeFernGeometry(),plantMaterial,fernItems,[0x617943,0x748b48,0x526e3b]);
+ makeInstances(root,'ether_ruins_grass',grassGeo,plantMaterial,grassItems,[0x738642,0x83944b,0x657a37]);
 }
 
-export function createEtherOfficeRuins(parent,math){
+export function createEtherOfficeRuins(parent,math,windMaterial){
  const root=new T.Group();root.name='ether_project_office_ruins';root.visible=false;parent.add(root);
  let core=null,site=null,blocked=true,nearDetail=null;
  function sync(next){
@@ -328,7 +428,7 @@ export function createEtherOfficeRuins(parent,math){
    if(site){
     root.position.set(site.x,site.y,site.z);root.rotation.y=site.rotation;
     nearDetail=root.getObjectByName('ether_ruins_close_detail');
-    if(!nearDetail){buildOffice(root,site);nearDetail=root.getObjectByName('ether_ruins_close_detail');}
+    if(!nearDetail){buildOffice(root,site,windMaterial);nearDetail=root.getObjectByName('ether_ruins_close_detail');}
    }
   }
   if(site){

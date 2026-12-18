@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.37 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.40 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -510,7 +510,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=045","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=025","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=046","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=025","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -605,7 +605,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.37</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.40</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -711,7 +711,7 @@ import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
 import {createCoalMinerFX} from './coal-miner-fx-001.js?v=004';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=002';
-import {createFabrik3DCore} from './fabrik-regiao-043.js?v=045';
+import {createFabrik3DCore} from './fabrik-regiao-043.js?v=046';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {trainingTasks,trainingTarget} from './training-002.js?v=003';
 import {WORKSHOP_SIZE,WORKSHOP_CENTER,workshopCells,workshopPoint,workshopCatalog,workshopInputs} from './workshop-data-003.js?v=003';
@@ -738,6 +738,7 @@ import {createProceduralSky} from './sky-002.js?v=005';
 import {createHarvest} from './harvest-003.js?v=003';
 import {createVehicleInteraction} from './vehicle-interaction-001.js?v=004';
 import {createVisitCamera} from './visit-camera-024.js?v=029';
+import {createVisualSectorQuery} from './visual-sectors-001.js?v=001';
 import {createGamepad} from './gamepad-001.js?v=001';
 
 const SAVE_KEY='fabrik.lab3d.regiao64.save.v1';
@@ -1642,10 +1643,19 @@ function petroleumModel(m,i,parent){
  return g;
 }
 // End hardware belongs to the owning belt for picking and moves.
-function addBeltDocks(i,m,side){
- const p=core.coords(i),inward=side?(m.dir+side+4)%4:(m.dir+2)%4;
- for(const d of [inward,m.dir]){
-  const [dx,dz]=directions3D[d],x=p.x+dx,z=p.z+dz;
+function addBeltDocks(parent,p,dir,side,mask){
+ const inward=side?(dir+side+4)%4:(dir+2)%4;
+ for(let n=0;n<2;n++){
+  const mode=(mask>>(n*2))&3;if(!mode)continue;
+  const d=n===0?inward:dir,[dx,dz]=directions3D[d];
+  addTerminal(parent,p.x+dx*.5,p.z+dz*.5,d,mode===2);
+ }
+}
+function beltDockMask(i,m,side,p){
+ const inward=side?(m.dir+side+4)%4:(m.dir+2)%4;
+ let mask=0;
+ for(let n=0;n<2;n++){
+  const d=n===0?inward:m.dir,[dx,dz]=directions3D[d],x=p.x+dx,z=p.z+dz;
   const j=x<0||z<0||x>=core.W||z>=core.H?-1:core.idx(x,z);
   const raw=core.grid[j],other=raw?.type==='part'?core.grid[raw.owner]:raw;
   const travel=(d+2)%4;
@@ -1660,8 +1670,9 @@ function addBeltDocks(i,m,side){
     core.canConnectOutput(i,d)&&core.canConnectInput(j,d):
     core.canConnectOutput(j,travel)&&core.canConnectInput(i,travel));
   if(connected&&['tunnel','split','merge'].includes(other.type))continue;
-  addTerminal(machineGroup,p.x+dx*.5,p.z+dz*.5,d,!!connected);
+  mask|=(connected?2:1)<<(n*2);
  }
+ return mask;
 }
 // Batch only static belt meshes by geometry, material and 8-cell sector.
 // Instance picking retains the original logical cell for each individual component.
@@ -1706,25 +1717,72 @@ function updateBeltDetail(){
  }
 }
 function clearBeltBatches(){for(const m of beltBatches){m.removeFromParent();m.dispose();}beltBatches.length=0;beltLevels.length=0;movingTracks.length=0;portTracks.length=0;}
-function batchBeltMeshes(roots){
+// Each ordinary-conveyor sector owns its batches and their picking/LOD/track
+// records. Recompute compact visual descriptors from the authoritative grid
+// when editing, including cross-sector neighbours, curved downstream inputs
+// and ports on multi-cell footprints. Only changed outputs recreate meshes.
+const conveyorSectors=new Map(),conveyorScratch=new THREE.Group();
+let conveyorWorld=null;
+const conveyorStats={sectors:0,meshes:0};
+function disposeConveyorSector(sector){
+ for(const {mesh} of sector.entries){mesh.removeFromParent();mesh.dispose();}
+}
+function buildConveyorSector(cells){
  const buckets=new Map();
- for(const root of roots){
-  root.updateMatrixWorld(true);
-  const id=root.userData.machineIndex,p=core.coords(id),sector=Math.floor(p.x/8)+':'+Math.floor(p.z/8);
-  root.traverse(o=>{if(!o.isMesh)return;const key=sector+':'+o.geometry.uuid+':'+o.material.uuid;let bucket=buckets.get(key);if(!bucket){bucket={geometry:o.geometry,material:o.material,matrices:[],ids:[]};buckets.set(key,bucket);}bucket.matrices.push(o.matrixWorld.clone());bucket.ids.push(id);});
-  root.removeFromParent();
- }
- for(const b of buckets.values()){
-  const m=new THREE.InstancedMesh(b.geometry,b.material,b.matrices.length);
-  for(let j=0;j<b.matrices.length;j++)m.setMatrixAt(j,b.matrices[j]);
-  m.instanceMatrix.needsUpdate=true;m.userData.beltInstanceCells=b.ids;
-  m.computeBoundingBox();m.computeBoundingSphere();machineGroup.add(m);beltBatches.push(m);
-  if(b.material===beltMat){
-   m.instanceColor=new THREE.InstancedBufferAttribute(new Uint8Array(3*b.ids.length).fill(255),3,true).setUsage(THREE.DynamicDrawUsage);
-   movingTracks.push(m);
+ for(let n=0;n<cells.length;n+=4){
+  const i=cells[n],dir=cells[n+1],side=cells[n+2],p=core.coords(i);
+  conveyor(p.x,p.z,dir,conveyorScratch,side);
+  addBeltDocks(conveyorScratch,p,dir,side,cells[n+3]);
+  for(const root of conveyorScratch.children){
+   root.updateMatrixWorld(true);
+   root.traverse(o=>{
+    if(!o.isMesh)return;
+    const key=o.geometry.uuid+':'+o.material.uuid;
+    let bucket=buckets.get(key);
+    if(!bucket){bucket={geometry:o.geometry,material:o.material,matrices:[],ids:[]};buckets.set(key,bucket);}
+    bucket.matrices.push(o.matrixWorld.clone());bucket.ids.push(i);
+   });
   }
-  const far=distanceGeometry(b.geometry);
-  if(far)beltLevels.push({mesh:m,near:b.geometry,far});
+  conveyorScratch.clear();
+ }
+ const entries=[];
+ for(const b of buckets.values()){
+  const mesh=new THREE.InstancedMesh(b.geometry,b.material,b.matrices.length);
+  for(let j=0;j<b.matrices.length;j++)mesh.setMatrixAt(j,b.matrices[j]);
+  mesh.instanceMatrix.needsUpdate=true;mesh.userData.beltInstanceCells=b.ids;
+  mesh.computeBoundingBox();mesh.computeBoundingSphere();
+  const moving=b.material===beltMat,far=distanceGeometry(b.geometry);
+  if(moving)mesh.instanceColor=new THREE.InstancedBufferAttribute(
+   new Uint8Array(3*b.ids.length).fill(255),3,true).setUsage(THREE.DynamicDrawUsage);
+  entries.push({mesh,moving,level:far?{mesh,near:b.geometry,far}:null,first:b.ids[0]});
+ }
+ conveyorStats.sectors++;conveyorStats.meshes+=entries.length;
+ return {cells,entries};
+}
+function syncConveyorSectors(next,force){
+ conveyorStats.sectors=conveyorStats.meshes=0;
+ if(force||conveyorWorld!==core){
+  for(const sector of conveyorSectors.values())disposeConveyorSector(sector);
+  conveyorSectors.clear();conveyorWorld=core;
+ }
+ for(const [key,sector] of conveyorSectors){
+  if(!next.has(key)){disposeConveyorSector(sector);conveyorSectors.delete(key);conveyorStats.sectors++;}
+ }
+ const ordered=[];
+ for(const [key,cells] of next){
+  let sector=conveyorSectors.get(key);
+  if(!sector||sector.cells.length!==cells.length||cells.some((value,n)=>value!==sector.cells[n])){
+   if(sector)disposeConveyorSector(sector);
+   sector=buildConveyorSector(cells);conveyorSectors.set(key,sector);
+  }
+  for(const entry of sector.entries)ordered.push(entry);
+ }
+ // Keep the original row-major first-appearance order for picking ties.
+ ordered.sort((a,b)=>a.first-b.first);
+ for(const {mesh,moving,level} of ordered){
+  if(level){mesh.geometry=level.near;beltLevels.push(level);}
+  machineGroup.add(mesh);
+  if(moving)movingTracks.push(mesh);
  }
 }
 // Static machine parts: same sector/geometry/material buckets as belts.
@@ -1756,15 +1814,21 @@ function batchStaticMachines(){
  }
  for(const o of remove)o.removeFromParent();
 }
-function rebuild(){
- syncWorldSize();clearBeltBatches();const beltRoots=[];
+function rebuild(forceFull=false){
+ syncWorldSize();clearBeltBatches();const conveyorPlan=new Map(),sectorColumns=Math.ceil(core.W/8);
  for(const a of animated)if(a.type==='furnace'){a.glow.dispose();a.molten.dispose();a.ready.dispose();}
  machineGroup.clear();animated.length=0;poleLamps.length=0;beltIndices.length=0;beltCurves.clear();
  for(let i=0;i<core.grid.length;i++){
   const m=core.grid[i];if(!m||m.type==='part')continue;
   const p=core.coords(i),firstChild=machineGroup.children.length;
-  if(m.type==='belt'){const side=core.beltCurveSide(i,m);beltCurves.set(i,side);conveyor(p.x,p.z,m.dir,machineGroup,side);addBeltDocks(i,m,side);beltIndices.push(i);}
-  else if(baseType(m.type)==='mine')animated.push(makeMiner(m,p.x,p.z));
+  if(m.type==='belt'){
+   const side=core.beltCurveSide(i,m),key=Math.floor(p.x/8)+Math.floor(p.z/8)*sectorColumns;
+   let cells=conveyorPlan.get(key);
+   if(!cells){cells=[];conveyorPlan.set(key,cells);}
+   cells.push(i,m.dir,side,beltDockMask(i,m,side,p));
+   beltCurves.set(i,side);beltIndices.push(i);continue;
+  }
+  if(baseType(m.type)==='mine')animated.push(makeMiner(m,p.x,p.z));
   else if(baseType(m.type)==='forest')animated.push(makeForest(m,p.x,p.z));
   else if(baseType(m.type)==='furnace')animated.push(makeFurnace(m,p.x,p.z));
   else if(baseType(m.type)==='assembler')animated.push(makeAssembler(m,p.x,p.z));
@@ -1782,12 +1846,12 @@ function rebuild(){
   else if(PACK_TYPES.includes(baseType(m.type))){const a=makeIndustrialVisual(core,m,i);a.root.position.set(p.x,0,p.z);machineGroup.add(a.root);animated.push(a);if(m.type==='pole')poleLamps.push({root:a.root,m});}
   else {const cells=[i,...core.grid.flatMap((v,j)=>v?.type==='part'&&v.owner===i?[j]:[])];for(const j of cells){const q=core.coords(j);box(.94,.72,.94,q.x,.40,q.z,m.type==='shiplarge'?yellow:core.ELECTRIC_BASE[m.type]?electricBlue:steel,machineGroup);}const label=makeLabel(m.type==='shiplarge'?'EXPEDIÇÃO':(core.N[m.type]||m.type).toUpperCase());label.position.set(p.x+(m.type==='shiplarge'?1:0),.90,p.z);machineGroup.add(label);}
 
-  for(let j=firstChild;j<machineGroup.children.length;j++){const root=machineGroup.children[j];root.userData.machineIndex=i;if(m.type==='belt')beltRoots.push(root);
-   else if(m.type==='tunnel'||m.type==='split'||m.type==='merge')registerPortTracks(root,i);}
+  for(let j=firstChild;j<machineGroup.children.length;j++){const root=machineGroup.children[j];root.userData.machineIndex=i;
+   if(m.type==='tunnel'||m.type==='split'||m.type==='merge')registerPortTracks(root,i);}
  }
  for(const a of animated)if(a.root&&!core.ELECTRIC_BASE[a.machine.type]&&['forest','assembler','furnace','industrial'].includes(a.type))bindCoal(a);
  for(const a of animated)if(core.ELECTRIC_BASE[a.machine.type]){const kit=a.root.getObjectByName("electric-trim");if(kit)a.trim=kit.children.slice();}
- batchBeltMeshes(beltRoots);syncTrackMotion();batchStaticMachines();visitCamera?.refresh();
+ syncConveyorSectors(conveyorPlan,forceFull);syncTrackMotion();batchStaticMachines();visitCamera?.refresh();
  rebuildPowerOverlay();rebuildTunnels();environment.sync(core);syncDepositVisuals();installProceduralAO(machineGroup);installProceduralAO(scene.getObjectByName('decorative_environment'));rebuildContactShadows();prepareShadowMeshes();
 }
 // Materials from actual tick state, not a fake item generator.
@@ -2660,23 +2724,40 @@ let groupRoots=[],groupTiles=[],groupBounds=null,groupOffset={x:0,z:0},groupGest
 const selectionMat=new THREE.MeshBasicMaterial({color:0x71c9ff,transparent:true,opacity:.31,depthTest:false,depthWrite:false});
 const targetMat=new THREE.MeshBasicMaterial({color:0x65e6a2,transparent:true,opacity:.34,depthTest:false,depthWrite:false});
 const groupGeo=new THREE.BoxGeometry(.92,.045,.92);
-const groupSourceMesh=new THREE.InstancedMesh(groupGeo,selectionMat,Math.max(192*192,core.W*core.H));
-const groupTargetMesh=new THREE.InstancedMesh(groupGeo,targetMat,Math.max(192*192,core.W*core.H));
-for(const mesh of [groupSourceMesh,groupTargetMesh]){mesh.count=0;mesh.frustumCulled=false;mesh.renderOrder=12;scene.add(mesh);}
-groupTargetMesh.renderOrder=13;
+const GROUP_MESH_MIN=8;
+function makeGroupMesh(material,order,capacity){
+ const mesh=new THREE.InstancedMesh(groupGeo,material,capacity);
+ mesh.count=0;mesh.frustumCulled=false;mesh.renderOrder=order;scene.add(mesh);
+ return mesh;
+}
+let groupSourceMesh=makeGroupMesh(selectionMat,12,GROUP_MESH_MIN);
+let groupTargetMesh=makeGroupMesh(targetMat,13,GROUP_MESH_MIN);
+function resizeGroupMesh(mesh,capacity){
+ if(mesh.instanceMatrix.count===capacity){mesh.count=0;return mesh;}
+ const next=makeGroupMesh(mesh.material,mesh.renderOrder,capacity);
+ mesh.removeFromParent();mesh.dispose();
+ return next;
+}
 const groupMatrix=new THREE.Matrix4();
 const areaMesh=new THREE.Mesh(new THREE.BoxGeometry(1,.025,1),new THREE.MeshBasicMaterial({color:0x71c9ff,transparent:true,opacity:.17,depthWrite:false}));
 areaMesh.visible=false;scene.add(areaMesh);
 function clearGroupSelection(){
  areaStart=null;
  groupRoots=[];groupTiles=[];groupBounds=null;groupGesture=null;groupOffset={x:0,z:0};
- groupSourceMesh.count=0;groupTargetMesh.count=0;areaMesh.visible=false;
+ groupSourceMesh=resizeGroupMesh(groupSourceMesh,GROUP_MESH_MIN);
+ groupTargetMesh=resizeGroupMesh(groupTargetMesh,GROUP_MESH_MIN);areaMesh.visible=false;
  document.querySelector('#selectionDock').hidden=true;clearStructureActions();
 }
 function drawGroup(mesh,tiles,dx=0,dz=0){
- mesh.count=tiles.length;
+ const n=tiles.length;
+ if(n>mesh.instanceMatrix.count){
+  const capacity=Math.min(core.W*core.H,2**Math.ceil(Math.log2(n)));
+  mesh=resizeGroupMesh(mesh,Math.max(n,capacity));
+ }
+ mesh.count=n;
  for(let i=0;i<tiles.length;i++){const p=tiles[i];groupMatrix.makeTranslation(p.x+dx,.85,p.z+dz);mesh.setMatrixAt(i,groupMatrix);}
  mesh.instanceMatrix.needsUpdate=true;
+ return mesh;
 }
 function setGroupRoots(roots){
  groupRoots=[...new Set(roots)];groupTiles=core.groupCells(groupRoots).map(core.coords);
@@ -2697,7 +2778,7 @@ function renderGroupSelection(){
  clearStructureActions();
  beltIcon(cb,copying?'Colar':'Confirmar','M3 12l6 6L21 5');
  beltIcon(document.querySelector('#groupCancel'),placing?'Voltar':'Sair da seleção','M5 5l14 14M19 5 5 19');
- drawGroup(groupSourceMesh,groupTiles);
+ groupSourceMesh=drawGroup(groupSourceMesh,groupTiles);
  areaMesh.visible=!!groupGesture?.area&&!placing;
  if(areaMesh.visible){const b=groupGesture.area;areaMesh.scale.set(b.x2-b.x+1,1,b.z2-b.z+1);areaMesh.position.set((b.x+b.x2)/2,.065,(b.z+b.z2)/2);}
  let info=count?count+' estrutura(s) selecionada(s)':'Arraste sobre uma área para selecionar';
@@ -2705,13 +2786,13 @@ function renderGroupSelection(){
  if(placing){
   const d=groupOffset,check=copying?core.planGroupCopy(groupRoots,d.x,d.z):core.planGroupMove(groupRoots,d.x,d.z);
   targetMat.color.setHex(check.ok?0x65e6a2:0xff675e);
-  drawGroup(groupTargetMesh,groupTiles,d.x,d.z);
+  groupTargetMesh=drawGroup(groupTargetMesh,groupTiles,d.x,d.z);
   cb.disabled=!check.ok||(!d.x&&!d.z);
   if(copying){
    const cost=core.sandbox?'Grátis':check.ok?[...Object.entries(check.kits).map(([k,n])=>n+' '+(core.N[k]||k)+' (kit)'),...Object.entries(check.needed).map(([k,n])=>n+' '+(core.I[k]?.[0]||k))].join(' · '):'';
    info=check.ok?count+' estruturas · '+(cost||'Sem custo'):(!d.x&&!d.z?'Arraste a cópia para uma área livre':check.reason);
   }else info=check.ok?count+' estrutura(s) · arraste o grupo para mover':check.reason;
- }else groupTargetMesh.count=0;
+ }else groupTargetMesh=resizeGroupMesh(groupTargetMesh,GROUP_MESH_MIN);
  if(placing&&(visitCamera?.active||padActive))info=info.replace('arraste o grupo para mover','marque o destino').replace('Arraste a cópia para uma área livre','Marque uma área livre');
  document.querySelector('#selectionInfo').textContent=info;
 }
@@ -4207,7 +4288,7 @@ function startBenchmark(target,mode,effect='none'){
 }
 function finishBenchmark(completed){
  const b=benchmark;if(!b)return;benchmark=null;b.overlay.remove();orbit.enabled=true;const gpu=b.gpu?.finish()||{gpuMs:null,gpuSamples:0,gpuDisjoint:0};b.materials?.restore();
- if(completed){const r=summarizeBenchmark(b.samples);if(r){const avg=k=>b.samples.reduce((n,s)=>n+s[k],0)/b.samples.length;Object.assign(r,{simulationMs:avg('simulation'),visualMs:avg('visual'),renderCpuMs:avg('render'),ticks:b.samples.reduce((n,s)=>n+s.ticks,0),visibleSectors:avg('sectors'),animatedUpdated:avg('animated')});}if(r)benchmarkResult={...r,...gpu,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,effect:b.effect,materialModel:({unlit:'Basic',lambert:'Lambert',phong:'Phong'})[b.effect]||'PBR',seed:20261215,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};if(r)benchmarkRuns.push(benchmarkResult);}
+ if(completed){const r=summarizeBenchmark(b.samples);if(r){const avg=k=>b.samples.reduce((n,s)=>n+s[k],0)/b.samples.length;Object.assign(r,{simulationMs:avg('simulation'),visualMs:avg('visual'),renderCpuMs:avg('render'),ticks:b.samples.reduce((n,s)=>n+s.ticks,0),visibleSectors:avg('sectors'),sectorTests:avg('sectorTests'),animatedUpdated:avg('animated')});}if(r)benchmarkResult={...r,...gpu,built:b.factory.built,lines:b.factory.lines,mode:GRAPHICS_PROFILES[b.mode].label,effect:b.effect,materialModel:({unlit:'Basic',lambert:'Lambert',phong:'Phong'})[b.effect]||'PBR',seed:20261215,duration:12,viewport:renderer.domElement.width+'×'+renderer.domElement.height,userAgent:navigator.userAgent};if(r)benchmarkRuns.push(benchmarkResult);}
  const p=b.previous;core=p.core;elapsed=p.elapsed;phase=p.phase;moves=p.moves;playing=p.playing;graphicsPreference=p.preference;graphicsMode=p.mode;adaptiveScale=p.scale;resetAdaptive(performance.now());applyGraphics();rebuild();orbit.target.fromArray(p.target);camera.position.fromArray(p.position);orbit.update();refreshTestMode();openBenchmark();
 }
 function benchmarkCamera(now){
@@ -4224,17 +4305,16 @@ function benchmarkFrame(now){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&benchmark)finishBenchmark(false);});
 // Conservative camera frustum for visual updates only; shadow casters remain
 // in the scene and the complete simulation continues to tick.
-const visualFrustum=new THREE.Frustum(),visualProjection=new THREE.Matrix4();
-const sectorBounds=new Map(),visibleVisualSectors=new Set(),visualSphere=new THREE.Sphere();
+let visualSectorQuery=createVisualSectorQuery(THREE,core.W,core.H),visualFrustum=visualSectorQuery.frustum;
+let visualSectorW=core.W,visualSectorH=core.H;
+const visibleVisualSectors=new Set();
 function visualSector(x,z){return Math.floor(x/8)+':'+Math.floor(z/8);}
 function updateVisualSectors(){
- camera.updateMatrixWorld(true);visualProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);visualFrustum.setFromProjectionMatrix(visualProjection);
- visibleVisualSectors.clear();
- for(let z=0;z<core.H;z+=8)for(let x=0;x<core.W;x+=8){
-  const key=visualSector(x,z);let box=sectorBounds.get(key);
-  if(!box){box=new THREE.Box3(new THREE.Vector3(x-3,-2,z-3),new THREE.Vector3(x+11,8,z+11));sectorBounds.set(key,box);}
-  if(visualFrustum.intersectsBox(box))visibleVisualSectors.add(key);
+ if(visualSectorW!==core.W||visualSectorH!==core.H){
+  visualSectorW=core.W;visualSectorH=core.H;
+  visualSectorQuery=createVisualSectorQuery(THREE,visualSectorW,visualSectorH);visualFrustum=visualSectorQuery.frustum;
  }
+ visualSectorQuery.update(camera,visibleVisualSectors);
 }
 let benchmarkTiming={simulation:0,visual:0,render:0,ticks:0,sectors:0,animated:0};
 function loop(){
@@ -4333,7 +4413,7 @@ function loop(){
  const renderStart=measured?performance.now():0;lighting.render(camera,gfx,poleSpots);
  if(visitCamera?.active&&!ride.active)harvest?.draw(renderer);
  gpuTimer?.end();testMaterials?.reset();
- if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,animated:updatedAnimations};benchmarkFrame(end);}
+ if(benchmark){const end=performance.now();benchmarkTiming={simulation:simulationMs,visual:renderStart-frameStart-simulationMs,render:end-renderStart,ticks:tickCount,sectors:visibleVisualSectors.size,sectorTests:visualSectorQuery.leafTests+visualSectorQuery.nodeTests,animated:updatedAnimations};benchmarkFrame(end);}
  frames++;const now=performance.now();
  if(now-last>1100){
   fps=Math.round(frames*1000/(now-last));for(const id of ["fpsHud","visitFpsHud"]){const el=document.getElementById(id);el.textContent=fps+" FPS";el.dataset.level=fps>=55?"good":fps>=30?"mid":"low";}const st=core.snapshots();

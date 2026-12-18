@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
-import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=001';
+import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
 import {createEterSign} from './eter-sign-001.js?v=002';
 import {createEterLab} from './eter-lab-001.js?v=001';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
@@ -18,25 +18,29 @@ export function updateVegetationWind(time,quality,terrain=quality){
  windSmall.value=({basic:0,balanced:0,high:.10,ultra:.16})[quality]||0;
 }
 function windMaterial(mat,kind){
- const tree=kind==='crown', strength=tree?windTrees:windSmall;
+ const tree=kind==='crown'||kind==='branch', strength=tree?windTrees:windSmall;
+ const weight=kind==='branch'?'smoothstep(1.15,3.2,position.y)':tree?'smoothstep(-.3,.85,position.y)':'smoothstep(-0.5,0.5,position.y)';
  mat.onBeforeCompile=shader=>{
   shader.uniforms.fabrikWindTime=windTime;shader.uniforms.fabrikWindStrength=strength;
   shader.vertexShader='uniform float fabrikWindTime;\nuniform float fabrikWindStrength;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-#ifdef USE_INSTANCING
  if(fabrikWindStrength>0.0){
+#ifdef USE_INSTANCING
  vec3 windOrigin=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz;
- float windDistance=length(cameraPosition-windOrigin);
+#else
+ vec3 windOrigin=(modelMatrix*vec4(0.0,0.0,0.0,1.0)).xyz;
+#endif
+ vec3 windPosition=windOrigin+transformed;
+ float windDistance=length(cameraPosition-windPosition);
  float windFade=1.0-smoothstep(22.0,65.0,windDistance);
- float windPhase=dot(windOrigin.xz,vec2(0.37,0.23));
+ float windPhase=dot(windPosition.xz,vec2(0.37,0.23));
  float windWave=sin(fabrikWindTime*1.35+windPhase)*0.68+sin(fabrikWindTime*2.1-windPhase*0.7)*0.32;
- float windWeight=${tree?'smoothstep(0.4,1.9,position.y)':'smoothstep(-0.5,0.5,position.y)'};
+ float windWeight=${weight};
  transformed.x+=windWave*windWeight*fabrikWindStrength*windFade;
  transformed.z+=sin(fabrikWindTime*1.1+windPhase)*windWeight*fabrikWindStrength*windFade*0.45;
- }
-#endif`);
+ }`);
  };
- mat.customProgramCacheKey=()=> 'fabrik-wind-v1-'+kind;
+ mat.customProgramCacheKey=()=> 'fabrik-wind-v2-'+kind;
  return mat;
 }
 
@@ -144,7 +148,7 @@ export function createEnvironment(scene,floor,grid){
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
  const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
  const relic=createForestRelic(root);
- const etherRuins=createEtherOfficeRuins(root,environmentMath);
+ const etherRuins=createEtherOfficeRuins(root,environmentMath,windMaterial);
  const eterSign=createEterSign(root);
  const eterLab=createEterLab(root,{math:environmentMath,windMaterial});
  // Logical obstacles use the same deterministic samples and clearance as
