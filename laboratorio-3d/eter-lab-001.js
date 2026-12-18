@@ -6,6 +6,7 @@ import {chooseEterLabSite,createTerrainSampler,localToWorld} from './eter-lab-si
 import {SOLID_RECT,CLEAR_SMALL,CLEAR_TREE} from './eter-lab-layout-001.js?v=001';
 
 const FAR_LIMIT=150;                        // além disso a estrutura sai da cena
+const WALK={x:7,z0:0,z1:16};              // corredor (m, local) de acesso à fachada a partir do grid
 const NEAR=[14,22,30];                      // distância (m) do detalhe completo por perfil gráfico, com histerese de 3 m
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 
@@ -71,6 +72,12 @@ export function createEterLab(parent,{math,windMaterial}={}){
   const {u,v}=local(x,z);
   return u>SOLID_RECT.x0&&u<SOLID_RECT.x1&&v>SOLID_RECT.z0&&v<SOLID_RECT.z1;
  }
+ // Corredor livre fora do grid, da borda do mapa até a frente da fachada (modo operacional).
+ function walkable(x,z){
+  if(!site)return false;
+  const {u,v}=local(x,z);
+  return Math.abs(u)<=WALK.x&&v>=WALK.z0&&v<=WALK.z1&&!blocks(x,z);
+ }
  // Vegetação ambiente: limpa a pegada da estrutura (a vegetação própria da cena a substitui).
  function clears(x,z,tree){
   if(!site)return false;
@@ -78,7 +85,7 @@ export function createEterLab(parent,{math,windMaterial}={}){
   return u>r.x0&&u<r.x1&&v>r.z0&&v<r.z1;
  }
  return {
-  sync,update,blocks,clears,place,
+  sync,update,blocks,walkable,clears,place,
   group:root,
   site:()=>site,
   model:()=>model

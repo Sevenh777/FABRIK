@@ -632,7 +632,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),eterLab,waterMaterial:waterMat,
+ return {sync,update,configure,blocksCamera:(x,z)=>relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }

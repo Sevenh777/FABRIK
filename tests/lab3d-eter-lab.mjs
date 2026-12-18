@@ -83,3 +83,17 @@ lab.place(site);
 // Nada no grid/salvamento mudou.
 assert.equal(JSON.stringify([...core.grid]),gridBefore);
 console.log('lab3d-eter-lab: ok (distante '+far+' tri, próximo '+near+' tri)');
+
+// Corredor de acesso: o modo operacional chega até a fachada saindo do grid, mas não anda em outros pontos fora dele.
+{
+ const {createVisitCamera}=await import('../laboratorio-3d/visit-camera-024.js');
+ const lab2=createEterLab(new T.Group(),{math});lab2.sync(core);
+ const s=lab2.site(),w=(u,v)=>localToWorld(s,u,v);
+ const ok=(u,v)=>{const p=w(u,v);return lab2.walkable(p.x,p.z);};
+ assert.ok(ok(0,1.5)&&ok(0,6)&&ok(0,15),'corredor da frente até o grid');
+ assert.ok(!ok(0,-1)&&!ok(0,.2),'sem atravessar a fachada');
+ assert.ok(!ok(12,6)&&!ok(0,20),'só o corredor é liberado');
+ // o corredor é contínuo e plano o bastante para a altura fixa dos olhos (0,92 m)
+ for(let v=0.6;v<=15;v+=.5)for(const u of [-6,0,6]){const p=w(u,v);assert.ok(sample(p.x,p.z)<.6,'terreno do corredor baixo: '+v);}
+ void createVisitCamera;
+}
