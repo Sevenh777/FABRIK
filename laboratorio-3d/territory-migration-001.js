@@ -27,7 +27,7 @@ export function migrateTerritoryCopy(text,{signal}={}){
   abort();
   let legacy,sourceError;
   const parsed=parseSaveFile(text,{trainingTaskCount:trainingTasks.length,createCore(opts){
-   try{assertMaterializedLegacy(opts.state);legacy=createFabrik3DCore(opts);return legacy;}
+   try{assertMaterializedLegacy(opts.state);legacy=createFabrik3DCore({...opts,decorativeCompanies:false});return legacy;}
    catch(e){sourceError=e.message;throw e;}
   }});
   if(!parsed.ok){

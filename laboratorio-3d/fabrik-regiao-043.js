@@ -642,6 +642,7 @@ if(dryRun){
  if(options.size!==TEST_SIZE)throw Error('Dimensão do teste territorial inválida.');
  assertDryRunCore(options.state);
 }else if(options.size===TEST_SIZE||options.state?.territory)throw Error('A expansão não está disponível no jogo.');
+const dryLayout=dryRun?structuredClone(options.state.territory):null;
 const W=dryRun?TEST_SIZE:options.size===192?192:options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
 // The grid remains the source of truth. Record root membership only when
 // writing slots; idle or blocked machines stay in the simulation.
@@ -1947,7 +1948,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const cloneSave=o=>JSON.parse(JSON.stringify(o));
  function exportState(){
   return cloneSave({schema:1,W,H,vehicles:fleet.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
-   tutorialIronProduced,tutorialIronDelivered,tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(dryRun?{territory:options.state.territory}:{})});
+   tutorialIronProduced,tutorialIronDelivered,tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(dryRun?{territory:dryLayout}:{})});
  }
  function restoreState(raw){
   const s=cloneSave(raw),fail=()=>{throw Error('Save da região inválido');};

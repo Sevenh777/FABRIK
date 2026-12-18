@@ -140,3 +140,14 @@ test('save legado 64 continua no importador normal; teste territorial pede mater
  assert(seeded(12,()=>parseSaveFile(t,opts)).ok);
  assert.match(migrate(t).error,/192 × 192/);
 });
+
+test('não regenera empresa ausente e não retém metadados do chamador por referência',()=>{
+ const {core}=factory(0),i=core.grid.findIndex(m=>m?.type==='lumberyard');
+ assert(i>=0);
+ core.grid[i]=null;for(let j=0;j<core.grid.length;j++)if(core.grid[j]?.owner===i)core.grid[j]=null;
+ const r=migrate(JSON.stringify(wrap(core)));ok(r);
+ const b=open(r.file);
+ assert(!b.grid.some(m=>m?.type==='lumberyard'));
+ r.file.state.core.territory.legacy.visualRules='alterado';
+ assert.equal(b.exportState().territory.legacy.visualRules,'lab-0.3.39-192');
+});
