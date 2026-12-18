@@ -289,7 +289,7 @@ export function createForestRelic(parent){
  }
  function sync(c){
   if(core!==c){
-   core=c;site=forestSite(c);
+   core=c;site=c.territory?c.territory.legacy.landmarks.forestRelic:forestSite(c);
    if(site)root.position.set(site.x,0,site.z);
   }
   active=!!site&&!footprint.some(([i,j])=>sq(i,j)<=36&&c.grid[c.idx(site.x+i,site.z+j)]);

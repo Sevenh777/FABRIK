@@ -64,7 +64,7 @@ export function factory(level){
  }
  return {core,roots};
 }
-function project(raw){
+export function project(raw){
  const s=structuredClone(raw),a=Array(192**2).fill(null),w=Array(192**2).fill(0);
  const back=i=>Math.floor(i/384)*192+i%384;
  for(let i=0;i<192**2;i++){a[i]=s.grid[remap(i)];w[i]=s.water[remap(i)];

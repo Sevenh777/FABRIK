@@ -424,7 +424,7 @@ export function createEtherOfficeRuins(parent,math,windMaterial){
  let core=null,site=null,blocked=true,nearDetail=null;
  function sync(next){
   if(core!==next){
-   core=next;site=chooseEtherOfficeSite(core,math);
+   core=next;site=core.territory?core.territory.legacy.landmarks.etherOffice:chooseEtherOfficeSite(core,math);
    if(site){
     root.position.set(site.x,site.y,site.z);root.rotation.y=site.rotation;
     nearDetail=root.getObjectByName('ether_ruins_close_detail');

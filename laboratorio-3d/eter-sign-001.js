@@ -41,7 +41,7 @@ export function createEterSign(parent){
  }
  function sync(c){
   if(core!==c){
-   core=c;site=eterSignSite(c);
+   core=c;site=c.territory?c.territory.legacy.landmarks.eterSign:eterSignSite(c);
    if(site){cos=Math.cos(site.yaw);sin=Math.sin(site.yaw);}
   }
   // Construções do jogador têm prioridade: o painel apenas some enquanto a área estiver ocupada.

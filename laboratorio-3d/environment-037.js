@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {createForestRelic} from './forest-relic-001.js?v=001';
-import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
-import {createEterSign} from './eter-sign-001.js?v=001';
+import {createForestRelic} from './forest-relic-001.js?v=090';
+import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=090';
+import {createEterSign} from './eter-sign-001.js?v=090';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
@@ -145,7 +145,7 @@ function nearWater(core,x,z,radius=2){
 export function createEnvironment(scene,floor,grid){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
- const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
+ const level=(x,z)=>-.13-.09*(x+z)/(current.territory?384:current.W+current.H);
  const relic=createForestRelic(root);
  const etherRuins=createEtherOfficeRuins(root,environmentMath,windMaterial);
  const eterSign=createEterSign(root);
@@ -433,14 +433,14 @@ export function createEnvironment(scene,floor,grid){
  const skyline=trimmedCone(.70,2.06,5,1,true).translate(0,1.08,0);
  const ground=terrainDetailMaterial(new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));
  const dummy=new T.Object3D(),shade=new T.Color(),chunks=[];
- let current,sites;
+ let current,sites,legacySites;
  function buildChunk(core,X,Z){
   const pos=[],colors=[],idx=[],rgb=new T.Color(),c=[0,0,0],groups=[[],[],[],[],[]];
   const w=core.W,h=core.H;
   const nx=X<0||X>=w?8:32,nz=Z<0||Z>=h?8:32;
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
    const x=X+i*32/nx-.5,z=Z+j*32/nz-.5,y=elevation(x,z,w,h);
-   pos.push(x,y,z);colorAt(x,z,sites,c);
+   pos.push(x,y,z);colorAt(x,z,legacySites&&x<=191.5&&z<=191.5?legacySites:sites,c);
    rgb.setRGB(clamp(c[0]/255),clamp(c[1]/255),clamp(c[2]/255),T.SRGBColorSpace);
    if(y>5)rgb.lerp(shade.setHex(0x77796c),smooth((y-5)/10));
    else if(nearWater(core,x,z,1))rgb.lerp(shade.setHex(0xab9468),.48);
@@ -456,7 +456,7 @@ export function createEnvironment(scene,floor,grid){
   for(let j=Z;j<Z+32;j++)for(let i=X;i<X+32;i++){
    const id=core.idx(i,j);if(core.land[id]!=null)continue;
    const x=i+(hash(i,j,401)-.5)*.68,z=j+(hash(i,j,402)-.5)*.68;
-   const edge=1-smooth(Math.min(i,j,w-i,h-j)/23),patch=noise(x*.102,z*.102,403);
+   const legacy=legacySites&&i<192&&j<192,edge=1-smooth(Math.min(i,j,(legacy?192:w)-i,(legacy?192:h)-j)/23),patch=noise(x*.102,z*.102,403);
    const u=hash(i,j,404),v=hash(i,j,405),s=.65+.75*hash(i,j,406);
    const wet=core.waterAt(id),bank=nearWater(core,i,j,1);
    let type,tint,sx=s,sy=s,sz=s,y=0;
@@ -585,7 +585,7 @@ export function createEnvironment(scene,floor,grid){
   const changed=current!==core;
   if(changed){
    for(const ch of chunks){ch.group.removeFromParent();if(ch.water)for(const m of ch.group.children)if(m.name==="water_surface"||m.name==="river_bank")m.geometry.dispose();ch.land.geometry.dispose();for(const b of ch.batches)b.mesh.dispose();}
-   obstacles.clear();chunks.length=0;current=core;sites=sitesFor(core);rebuildWater(core);
+   obstacles.clear();chunks.length=0;current=core;sites=sitesFor(core);legacySites=core.territory?sitesFor({...core,deposits:core.deposits.slice(0,105)}):null;rebuildWater(core);
    for(let z=-96;z<core.H+96;z+=32)for(let x=-96;x<core.W+96;x+=32)buildChunk(core,x,z);
    for(const ch of chunks)ch.sphere=ch.bounds.getBoundingSphere(new T.Sphere());
    for(const m of [...waterRoot.children]){
