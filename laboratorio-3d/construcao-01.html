@@ -2665,23 +2665,40 @@ let groupRoots=[],groupTiles=[],groupBounds=null,groupOffset={x:0,z:0},groupGest
 const selectionMat=new THREE.MeshBasicMaterial({color:0x71c9ff,transparent:true,opacity:.31,depthTest:false,depthWrite:false});
 const targetMat=new THREE.MeshBasicMaterial({color:0x65e6a2,transparent:true,opacity:.34,depthTest:false,depthWrite:false});
 const groupGeo=new THREE.BoxGeometry(.92,.045,.92);
-const groupSourceMesh=new THREE.InstancedMesh(groupGeo,selectionMat,Math.max(192*192,core.W*core.H));
-const groupTargetMesh=new THREE.InstancedMesh(groupGeo,targetMat,Math.max(192*192,core.W*core.H));
-for(const mesh of [groupSourceMesh,groupTargetMesh]){mesh.count=0;mesh.frustumCulled=false;mesh.renderOrder=12;scene.add(mesh);}
-groupTargetMesh.renderOrder=13;
+const GROUP_MESH_MIN=8;
+function makeGroupMesh(material,order,capacity){
+ const mesh=new THREE.InstancedMesh(groupGeo,material,capacity);
+ mesh.count=0;mesh.frustumCulled=false;mesh.renderOrder=order;scene.add(mesh);
+ return mesh;
+}
+let groupSourceMesh=makeGroupMesh(selectionMat,12,GROUP_MESH_MIN);
+let groupTargetMesh=makeGroupMesh(targetMat,13,GROUP_MESH_MIN);
+function resizeGroupMesh(mesh,capacity){
+ if(mesh.instanceMatrix.count===capacity){mesh.count=0;return mesh;}
+ const next=makeGroupMesh(mesh.material,mesh.renderOrder,capacity);
+ mesh.removeFromParent();mesh.dispose();
+ return next;
+}
 const groupMatrix=new THREE.Matrix4();
 const areaMesh=new THREE.Mesh(new THREE.BoxGeometry(1,.025,1),new THREE.MeshBasicMaterial({color:0x71c9ff,transparent:true,opacity:.17,depthWrite:false}));
 areaMesh.visible=false;scene.add(areaMesh);
 function clearGroupSelection(){
  areaStart=null;
  groupRoots=[];groupTiles=[];groupBounds=null;groupGesture=null;groupOffset={x:0,z:0};
- groupSourceMesh.count=0;groupTargetMesh.count=0;areaMesh.visible=false;
+ groupSourceMesh=resizeGroupMesh(groupSourceMesh,GROUP_MESH_MIN);
+ groupTargetMesh=resizeGroupMesh(groupTargetMesh,GROUP_MESH_MIN);areaMesh.visible=false;
  document.querySelector('#selectionDock').hidden=true;clearStructureActions();
 }
 function drawGroup(mesh,tiles,dx=0,dz=0){
- mesh.count=tiles.length;
+ const n=tiles.length;
+ if(n>mesh.instanceMatrix.count){
+  const capacity=Math.min(core.W*core.H,2**Math.ceil(Math.log2(n)));
+  mesh=resizeGroupMesh(mesh,Math.max(n,capacity));
+ }
+ mesh.count=n;
  for(let i=0;i<tiles.length;i++){const p=tiles[i];groupMatrix.makeTranslation(p.x+dx,.85,p.z+dz);mesh.setMatrixAt(i,groupMatrix);}
  mesh.instanceMatrix.needsUpdate=true;
+ return mesh;
 }
 function setGroupRoots(roots){
  groupRoots=[...new Set(roots)];groupTiles=core.groupCells(groupRoots).map(core.coords);
@@ -2702,7 +2719,7 @@ function renderGroupSelection(){
  clearStructureActions();
  beltIcon(cb,copying?'Colar':'Confirmar','M3 12l6 6L21 5');
  beltIcon(document.querySelector('#groupCancel'),placing?'Voltar':'Sair da seleção','M5 5l14 14M19 5 5 19');
- drawGroup(groupSourceMesh,groupTiles);
+ groupSourceMesh=drawGroup(groupSourceMesh,groupTiles);
  areaMesh.visible=!!groupGesture?.area&&!placing;
  if(areaMesh.visible){const b=groupGesture.area;areaMesh.scale.set(b.x2-b.x+1,1,b.z2-b.z+1);areaMesh.position.set((b.x+b.x2)/2,.065,(b.z+b.z2)/2);}
  let info=count?count+' estrutura(s) selecionada(s)':'Arraste sobre uma área para selecionar';
@@ -2710,13 +2727,13 @@ function renderGroupSelection(){
  if(placing){
   const d=groupOffset,check=copying?core.planGroupCopy(groupRoots,d.x,d.z):core.planGroupMove(groupRoots,d.x,d.z);
   targetMat.color.setHex(check.ok?0x65e6a2:0xff675e);
-  drawGroup(groupTargetMesh,groupTiles,d.x,d.z);
+  groupTargetMesh=drawGroup(groupTargetMesh,groupTiles,d.x,d.z);
   cb.disabled=!check.ok||(!d.x&&!d.z);
   if(copying){
    const cost=core.sandbox?'Grátis':check.ok?[...Object.entries(check.kits).map(([k,n])=>n+' '+(core.N[k]||k)+' (kit)'),...Object.entries(check.needed).map(([k,n])=>n+' '+(core.I[k]?.[0]||k))].join(' · '):'';
    info=check.ok?count+' estruturas · '+(cost||'Sem custo'):(!d.x&&!d.z?'Arraste a cópia para uma área livre':check.reason);
   }else info=check.ok?count+' estrutura(s) · arraste o grupo para mover':check.reason;
- }else groupTargetMesh.count=0;
+ }else groupTargetMesh=resizeGroupMesh(groupTargetMesh,GROUP_MESH_MIN);
  if(placing&&(visitCamera?.active||padActive))info=info.replace('arraste o grupo para mover','marque o destino').replace('Arraste a cópia para uma área livre','Marque uma área livre');
  document.querySelector('#selectionInfo').textContent=info;
 }
