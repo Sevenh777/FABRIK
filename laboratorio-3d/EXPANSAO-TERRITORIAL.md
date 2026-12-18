@@ -30,3 +30,6 @@ Migração inicial com validação do destino: mediana 130,59 ms / P95 214,33 ms
 ## Reversão
 
 Fechar o experimental e voltar ao endereço oficial; o save oficial não é migrado nem sobrescrito. Para reabrir a Etapa 03 no ambiente privado, republicar sua versão anterior; cada etapa mantém as próprias chaves. No GitHub, manter ou descartar somente a branch experimental, sem alterar a main.
+
+### Correção LAB 0.3.42: limite de armazenamento
+Na 0.3.41, o Chrome podia esgotar a cota de LocalStorage ao gravar o backup antes da importação. A 0.3.42 compacta sem perdas a grade e a água no armazenamento interno; a cópia de teste caiu de 1.073.757 para 51.244 bytes. Continua lendo os autosaves da 0.3.41 e os arquivos de importação/exportação não mudam. Se o backup compacto ainda não couber, tenta confirmá-lo em um IndexedDB próprio do experimental. Sem backup confirmado, não grava a nova partida. Nenhuma chave das etapas anteriores é apagada. Reproduzido em testes com cota de 5 MiB, incluindo os callbacks reais de importação, reabertura, autosave, reinício e preservação após falha de gravação. Validação no Chrome do celular pendente.
