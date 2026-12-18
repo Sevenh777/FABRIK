@@ -8,3 +8,6 @@ LAB 0.3.43 EXPERIMENTAL, base oficial LAB 0.3.40 (`ec9675a`). Território de 192
 - A versão usa chaves próprias de armazenamento e a origem privada, em um caminho diferente do experimento de 384 × 384. O save oficial só entra via importação voluntária de um arquivo. Arquivos exportados preservam o formato de transferência e podem ser reabertos no próprio teste. Armazenamento local compactado com backup de contingência só experimental.
 
 Validação automatizada: doze mapas gerados com oito polos conectados; comparação integral do estado industrial com a versão sem estradas; simulação de condução pela divisa bloqueada; pontes e colisão; construção/coleta ainda bloqueadas; carga de fábrica com 130 esteiras e moto estacionada na estrada em terreno não comprado; reconstrução de cenário com geometria real em Three.js. Leitura visual e pilotagem com toque precisam de validação no Android.
+
+### 0.3.44: acabamento das estradas
+Superfície exclusiva da renderização: contorno irregular, trilhas duplas de pneu, grão de terra, ondulação baixa, depressões esparsas e capim baixo nas margens. O piso da moto, a máscara pública, as pontes trafegáveis, o traçado, os saves e as regras de compra de terreno não mudam. A geometria é montada por setor uma vez por mapa, sem objetos ou trabalho extra por quadro para cada buraco. A textura procedural é compartilhada.

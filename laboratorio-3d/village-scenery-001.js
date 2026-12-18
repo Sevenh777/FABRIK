@@ -1,10 +1,13 @@
 import * as T from 'three';
 import {companySites} from './village-roads-001.js?v=001';
 const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0xb47d78};
-const hue=(x,z)=>((Math.imul(x+17,15485863)^Math.imul(z+34,32452843))>>>0)%43/100;
+import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=001';
 export function createVillageScenery(scene){
  const root=new T.Group();root.name='village_roads';scene.add(root);
- const ground=new T.MeshStandardMaterial({vertexColors:true,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
+ const grain=new T.DataTexture(roadGrain(),64,64,T.RGBAFormat);
+ grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;
+ grain.generateMipmaps=true;grain.needsUpdate=true;
+ const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
  const cube=new T.BoxGeometry(),parts=new T.MeshStandardMaterial({roughness:.86});
  let current=null;
  function sign(name,color){
@@ -23,24 +26,12 @@ export function createVillageScenery(scene){
   root.traverse(m=>{if(m.userData.terrain)m.geometry.dispose();if(m.isSprite){m.material.map.dispose();m.material.dispose();}if(m.isInstancedMesh)m.dispose();});
   root.clear();
   const plan=core.publicRoads;if(!plan)return;
-  const chunks=new Map(),track=new Set(plan.spine),color=new T.Color(),pose=new T.Object3D();
-  function quad(x,z,width,length,y,rgb){
-   const key=Math.floor(x/24)+':'+Math.floor(z/24);let c=chunks.get(key);
-   if(!c)chunks.set(key,c={points:[],colors:[],tri:[]});
-   const a=c.points.length/3,w=width/2,l=length/2;
-   c.points.push(x-w,y,z-l,x+w,y,z-l,x-w,y,z+l,x+w,y,z+l);
-   c.tri.push(a,a+2,a+1,a+1,a+2,a+3);for(let j=0;j<4;j++)c.colors.push(rgb.r,rgb.g,rgb.b);
-  }
-  for(let i=0;i<plan.mask.length;i++){
-   if(!plan.mask[i])continue;
-   const {x,z}=core.coords(i),wet=core.waterAt(i);
-   color.setHex(wet?0x776043:track.has(i)?0x9a7d53:0x8d7855).multiplyScalar(.82+hue(x,z)*.72);
-   quad(x,z,1,1,wet?.017:.012,color);
-   if(wet){color.setHex(0x5f4d36);for(const dz of [-.32,0,.32])quad(x,z,.98,.036,.024,color);}
-  }
-  for(const c of chunks.values()){
+  const color=new T.Color(),pose=new T.Object3D();
+  for(const c of buildRoadSurface(core)){
    const g=new T.BufferGeometry();
-   g.setAttribute('position',new T.Float32BufferAttribute(c.points,3));g.setAttribute('color',new T.Float32BufferAttribute(c.colors,3));
+   g.setAttribute('position',new T.Float32BufferAttribute(c.points,3));
+   g.setAttribute('color',new T.Float32BufferAttribute(c.colors.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(c.uv,2));
    g.setIndex(c.tri);g.computeVertexNormals();g.computeBoundingSphere();
    const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
   }
