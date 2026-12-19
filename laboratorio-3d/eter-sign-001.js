@@ -46,7 +46,7 @@ export function roadsideEterSignSite(c){
  const free=(x,z)=>{
   if(!inStart(x,z))return false;
   const i=c.idx(x,z);
-  return !c.grid[i]&&c.land[i]==null&&!c.waterAt(i)&&!road.buildings[i];
+  return !c.grid[i]&&!c.agricultureReserved?.(i)&&c.land[i]==null&&!c.waterAt(i)&&!road.buildings[i];
  };
  let best=null,bestScore=Infinity;
  for(const i of road.spine){

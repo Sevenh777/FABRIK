@@ -2,7 +2,7 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const ceiling=28,launch=12,landingRadius=2.4,clearance=.02;
 const flatSurface=()=>0;
-const stickPreference='fabrik.lab3d.dr01.invert-sticks.v1';
+const stickPreference='fabrik.lab3d.experimental.agriculture.dr01.invert-sticks.v1';
 const floorAt=(s)=>(Math.abs(s.x-s.homeX)<=1&&Math.abs(s.z-s.homeZ)<=1
  ?Math.max(s.berth,s.surfaceY(s.x,s.z)):s.surfaceY(s.x,s.z));
 export function startDroneFlight(x,z,yaw,width,height,{surfaceY=flatSurface,berth=.18}={}){

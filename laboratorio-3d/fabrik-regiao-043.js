@@ -653,6 +653,7 @@ function newSmartWarehouse(dir,flip,source){
 }
 export function createFabrik3DCore(options={}){
 const sandbox=options.sandbox===true;
+const agricultureReserved=options.agricultureReserved||(()=>false);
 const W=options.size===192?192:options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
 // The grid remains the source of truth. Record root membership only when
 // writing slots; idle or blocked machines stay in the simulation.
@@ -1558,6 +1559,7 @@ function buildPipePath(points,previewOnly=false){
   }
   if(!unlocked(i))return {ok:false,reason:'Região bloqueada'};
   if(timberReserved(i))return {ok:false,reason:'Área reservada da TIMBER'};
+  if(agricultureReserved(i))return {ok:false,reason:'Terreno agrícola reservado'};
   if(fleet.collision.occupied(i))return {ok:false,reason:'Veículo ocupando a área'};
   if(waterAt(i))return {ok:false,reason:'Tubulação precisa estar em terra firme'};
   if(protectedWood(i))return woodBlocked();
@@ -1606,6 +1608,7 @@ const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize um
  if(['split','merge'].includes(type))cells.push(side(origin,dir,flip));
  if(cells.some(i=>i<0||grid[i]&&!(ignore instanceof Set?ignore.has(anchor(i)):anchor(i)===ignore)))return {ok:false,reason:'Terreno ocupado ou fora do mapa'};
  if(cells.some(timberReserved))return {ok:false,reason:'Área reservada da TIMBER'};
+ if(cells.some(agricultureReserved))return {ok:false,reason:'Terreno agrícola reservado'};
  if(cells.some(i=>!unlocked(i)))return {ok:false,reason:'Região bloqueada'};
  if(cells.some(fleet.collision.occupied))return {ok:false,reason:'Veículo ocupando a área'};
  if(cells.some(i=>waterAt(i)))return {ok:false,reason:'Terreno alagado. Construa em terra firme.'};
@@ -1652,6 +1655,7 @@ function planTunnel(a,b,type='tunnel'){
  if(i<0||j<0||grid[i]||grid[j])return {ok:false,reason:'Terminais precisam estar em células livres'};
  if(!unlocked(i)||!unlocked(j))return {ok:false,reason:'Região bloqueada'};
  if(timberReserved(i)||timberReserved(j))return {ok:false,reason:'Área reservada da TIMBER'};
+ if(agricultureReserved(i)||agricultureReserved(j))return {ok:false,reason:'Terreno agrícola reservado'};
  if(fleet.collision.occupied(i)||fleet.collision.occupied(j))return {ok:false,reason:'Veículo ocupando a área'};
  if(waterAt(i)||waterAt(j))return {ok:false,reason:'Terminais precisam estar em terra firme'};
  if(protectedWood(i)||protectedWood(j))return woodBlocked();
@@ -2188,5 +2192,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,lumberOrder,acceptLumberOrder:serial=>decideLumber(serial,true),refuseLumberOrder:serial=>decideLumber(serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {agricultureReserved,publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,lumberOrder,acceptLumberOrder:serial=>decideLumber(serial,true),refuseLumberOrder:serial=>decideLumber(serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

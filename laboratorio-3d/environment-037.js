@@ -1,8 +1,8 @@
-import {createVillageScenery} from './village-scenery-001.js?v=010';
+import {createVillageScenery} from './village-scenery-001.js?v=agri-010';
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
-import {createEterSign} from './eter-sign-001.js?v=003';
+import {createEterSign} from './eter-sign-001.js?v=agri1';
 import {createEterLab} from './eter-lab-001.js?v=001';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
@@ -144,7 +144,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -157,7 +157,7 @@ export function createEnvironment(scene,floor,grid){
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
  function cleared(core,p,tree){
-  if(village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
+  if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
    if(core.grid[i]||core.land[i]!=null)return true;
@@ -641,7 +641,12 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
+ return {sync,update,configure,agricultureBlocked(i,x,z){
+   return village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||etherRuins.clears(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
+  },refreshAgriculture(plot){
+   if(!current)return;
+   for(const ch of chunks)if(ch.batches.length&&ch.X<plot.x+plot.width&&ch.X+32>plot.x&&ch.Z<plot.z+plot.depth&&ch.Z+32>plot.z){ch.dirty=true;dirty=true;}
+  },blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }

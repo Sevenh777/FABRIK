@@ -23,7 +23,7 @@ export function selectFerrumFit(core,site,road){
  const region=site&&core.regions?.[site.id];
  if(!site?.build||!region)return null;
  const parked=core.fleet?.vehicles||[],protectedAreas=road.protectedAreas||[],ok=(x,z,i)=>i>=0&&
-  x>=region.x&&x<region.x+64&&z>=region.z&&z<region.z+64&&!core.grid[i]&&core.land[i]==null&&
+  x>=region.x&&x<region.x+64&&z>=region.z&&z<region.z+64&&!core.grid[i]&&!core.agricultureReserved?.(i)&&core.land[i]==null&&
   !core.waterAt(i)&&!road.buildings[i]&&!protectedAreas.some(p=>Math.abs(x-p.x)<=p.r&&Math.abs(z-p.z)<=p.r);
  // Memoize obstacle checks across the overlapping candidate rectangles.
  const memo=new Map(), safe=(x,z,i)=>{
@@ -74,7 +74,7 @@ export function selectFerrumFit(core,site,road){
 export function selectFerrumSign(core,site,road){
  for(const [dx,dz] of [[-2,1],[2,1],[-2,0],[2,0],[-2,-1],[2,-1],[0,-2]]){
   const x=site.x+dx,z=site.z+dz,i=core.idx(x,z);
-  if(i>=0&&!road.mask[i]&&!road.buildings[i]&&!core.grid[i]&&core.land[i]==null&&!core.waterAt(i)&&
+  if(i>=0&&!road.mask[i]&&!road.buildings[i]&&!core.grid[i]&&!core.agricultureReserved?.(i)&&core.land[i]==null&&!core.waterAt(i)&&
    !(road.protectedAreas||[]).some(p=>Math.abs(x-p.x)<=p.r&&Math.abs(z-p.z)<=p.r)&&
    !(core.fleet?.vehicles||[]).some(v=>Math.hypot(v.x-x,v.z-z)<.9))
    return {x,z,scale:1,clear:new Set([i]),only:true};
