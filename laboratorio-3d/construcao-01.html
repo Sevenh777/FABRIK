@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.65 EXPERIMENTAL · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.66 EXPERIMENTAL · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -623,7 +623,10 @@ body.hudHidden :is(#visitStick,#bikeSteer,#bikeRide .bikePedals){opacity:.55}
 #farmDriveUI [data-dir="left"]{grid-area:2/1}
 #farmDriveUI [data-dir="down"]{grid-area:2/2}
 #farmDriveUI [data-dir="right"]{grid-area:2/3}
-#farmDriveUI [data-implement]{position:absolute;right:12px;bottom:calc(15px + env(safe-area-inset-bottom));padding:0 10px}
+#farmDriveUI [data-machine-actions]{position:absolute;right:12px;bottom:calc(15px + env(safe-area-inset-bottom));display:grid;gap:5px}
+#farmDriveUI [data-machine-actions] button{padding:0 10px}
+#farmDriveUI button:disabled{opacity:.62}
+#farmDriveUI [data-unload]:not(:disabled){border-color:#ffd55c;background:#624719}
 body.farm-driving #top,body.farm-driving #commerceRail,body.farm-driving #orderBadge,body.farm-driving #restoreHud,body.farm-driving #instrumentStrip,body.farm-driving #bar{visibility:hidden}
 </style>
 <link rel="stylesheet" href="./vehicle-001.css?v=002">
@@ -667,14 +670,14 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
  <div data-arrows aria-label="Direção">
   <button data-dir="up" aria-label="Cima">↑</button><button data-dir="left" aria-label="Esquerda">←</button><button data-dir="down" aria-label="Baixo">↓</button><button data-dir="right" aria-label="Direita">→</button>
  </div>
- <button data-implement aria-pressed="false">Baixar implemento</button>
+ <div data-machine-actions><button data-unload hidden disabled>Descarregar</button><button data-implement aria-pressed="false">Baixar implemento</button></div>
 </section>
 <div id="collectFeedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <button id="orderBadge" hidden title="Madeireira · Ver encomenda"></button>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.65 EXPERIMENTAL</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.66 EXPERIMENTAL</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -820,10 +823,10 @@ import {createGamepad} from './gamepad-001.js?v=001';
 import {createVillageRoads,companySites} from './village-roads-001.js?v=007';
 import {forestSite} from './forest-relic-001.js?v=002';
 import {chooseEtherOfficeSite} from './ether-office-site-001.js';
-import {AGRICULTURE_ENABLED,createAgriculture,plotRect} from './agriculture-001.js?v=003';
-import {createAgricultureVisual} from './agriculture-visual-001.js?v=003';
-import {createFarmDrive} from './agriculture-drive-001.js?v=001';
-import {createFarmVehicle} from './agriculture-vehicle-001.js?v=001';
+import {AGRICULTURE_ENABLED,createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=004';
+import {createAgricultureVisual} from './agriculture-visual-001.js?v=004';
+import {createFarmDrive,chooseFarmDock} from './agriculture-drive-001.js?v=002';
+import {createFarmVehicle} from './agriculture-vehicle-001.js?v=002';
 import {legacyEterSignSite} from './eter-sign-001.js?v=agri1';
 import {chooseEterLabSite} from './eter-lab-site-001.js?v=001';
 const farmByWorld=new WeakMap();
@@ -2909,6 +2912,7 @@ let farmPanel=null,farmDrive=null;
 const farmDriveUI=document.querySelector('#farmDriveUI');
 const farmImplement=farmDriveUI.querySelector('[data-implement]');
 const farmExit=farmDriveUI.querySelector('[data-exit]');
+const farmUnload=farmDriveUI.querySelector('[data-unload]');
 const farmProgress=farmDriveUI.querySelector('[data-progress]');
 const farmDirections=new Map(),farmKeys=new Map();
 const farmKeyDirections={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
@@ -2920,36 +2924,49 @@ function clearFarmControls(){farmDirections.clear();farmKeys.clear();}
 window.addEventListener('blur',clearFarmControls);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFarmControls();});
 window.addEventListener('keydown',e=>{
- if(!farmDrive||!['Space','Escape',...Object.keys(farmKeyDirections)].includes(e.code))return;
+ if(!farmDrive||!['Space','Escape','KeyE',...Object.keys(farmKeyDirections)].includes(e.code))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(e.code==='Escape'){if(!e.repeat)stopFarmDrive();return;}
+ if(e.code==='KeyE'){if(!e.repeat)unloadFarmDrive();return;}
  if(e.code==='Space'){if(!e.repeat)toggleFarmImplement();return;}
  if(!e.repeat)farmKeys.set(e.code,farmKeyDirections[e.code]);
 },true);
 window.addEventListener('keyup',e=>{if(farmKeys.delete(e.code)){e.preventDefault();e.stopImmediatePropagation();}},true);
 function toggleFarmImplement(){
  if(!farmDrive)return;
+ if(farmDrive.unloading>0)return;
  const down=farmDrive.driver.toggle();farmImplement.setAttribute('aria-pressed',String(down));
- farmImplement.textContent=down?'Levantar implemento':'Baixar implemento';farmDrive.visual.render(farmDrive.driver);
- const ag=farmFor(core);driveProgress(farmDrive,ag,ag.get(farmDrive.id));
+ farmImplement.textContent=down?'Levantar implemento':'Baixar implemento';const ag=farmFor(core),p=ag.get(farmDrive.id);farmDrive.visual.render(farmDrive.driver,0,p.tank/harvestTankCapacity(p));
+ driveProgress(farmDrive,ag,p);
 }
 farmImplement.onclick=toggleFarmImplement;
 farmExit.onclick=()=>stopFarmDrive();
+farmUnload.onclick=unloadFarmDrive;
+function unloadFarmDrive(){
+ const d=farmDrive;
+ if(!d||d.world!==core||d.tool!=='harvest'||d.unloading>0||!d.driver.docked)return;
+ const ag=farmFor(core),result=ag.unload(d.id);
+ if(!result.ok)return;
+ d.unloading=.9;d.unloadQuantity=result.quantity;clearFarmControls();
+ farmVisual?.sync(ag.list(),core.getClock());saveGame();driveProgress(d,ag,result.plot);
+}
 function startFarmDrive(id,tool){
  if(farmDrive||ride.active||droneFlight?.active)return;
  const world=core,ag=farmFor(world),p=ag.get(id),c=p&&ag.coverage(p);
  if(!p||!c)return;
- if(tool==='plow'&&(!c.raw||c.seeded)||tool==='seed'&&(c.raw||!c.tilled)||tool==='harvest'&&ag.stage(p)!=='ripe')return;
+ if(tool==='plow'&&(!c.raw||c.seeded||p.tank)||tool==='seed'&&(c.raw||!c.tilled)||tool==='harvest'&&ag.stage(p)!=='ripe'&&!p.tank)return;
  if(dlg.open)dlg.close();
  if(visitCamera?.active)visitCamera.stop();
  const original=orbit.target.clone(),originalCamera=camera.position.clone(),enabled=orbit.enabled;
  setTool('inspect',false);orbit.enabled=false;
- const driver=createFarmDrive(p,tool,(...args)=>ag.work(id,tool,...args));
- farmDrive={id,world,tool,driver,visual:createFarmVehicle(scene,tool),original,originalCamera,enabled,dirty:false,saveDelay:0,visualDelay:0};
+ const dock=tool==='harvest'?chooseFarmDock(p,r=>ag.check(r).ok):null;
+ const driver=createFarmDrive(p,tool,(...args)=>ag.work(id,tool,...args),dock);
+ farmDrive={id,world,tool,driver,dock,visual:createFarmVehicle(scene,tool,dock),original,originalCamera,enabled,dirty:false,saveDelay:0,visualDelay:0,unloading:0};
  farmVisual?.setDriving(id);
- const x=p.x+(p.width-1)*.5,z=p.z+(p.depth-1)*.5,span=Math.max(p.depth,p.width/Math.max(.35,camera.aspect));
+ const l=Math.min(p.x,dock?.x??p.x),r=Math.max(p.x+p.width,dock?dock.x+dock.width:0),n=Math.min(p.z,dock?.z??p.z),b=Math.max(p.z+p.depth,dock?dock.z+dock.depth:0);
+ const x=(l+r-1)*.5,z=(n+b-1)*.5,span=Math.max(b-n,(r-l)/Math.max(.35,camera.aspect));
  orbit.target.set(x,0,z);camera.position.set(x,Math.max(11,span*1.47),z+Math.max(4,span*.54));camera.lookAt(orbit.target);
- farmDrive.visual.render(driver);
+ farmDrive.visual.render(driver,0,p.tank/harvestTankCapacity(p));
  farmDriveUI.querySelector('[data-name]').textContent={plow:'Trator · Arado',seed:'Trator · Semeadeira',harvest:'Colheitadeira · Plataforma'}[tool];
  farmImplement.textContent='Baixar implemento';farmImplement.setAttribute('aria-pressed','false');
  clearFarmControls();document.body.classList.add('farm-driving');farmDriveUI.hidden=false;driveProgress(farmDrive,ag,p);
@@ -2965,11 +2982,15 @@ function stopFarmDrive(){
  }
 }
 function driveProgress(d,ag,p){
- const c=ag.coverage(p);let label=d.tool==='plow'?'Arado: '+(p.area-c.raw)+' / '+p.area:
+ const c=ag.coverage(p),cap=harvestTankCapacity(p);let label=d.tool==='plow'?'Arado: '+(p.area-c.raw)+' / '+p.area:
  d.tool==='seed'?'Semeado: '+c.seeded+' / '+p.area:
- 'Trigo em pé: '+c.seeded+' · Estoque: '+p.stock+' / '+p.area*2;
- if(!d.driver.down)label+=' · Implemento levantado';
- else if(d.tool==='harvest'&&p.stock>=p.area*2)label+=' · Cheio: pare e ensaque';
+ 'Tanque: '+p.tank+'/'+cap+' · Estoque: '+p.stock+'/'+p.area*2+' · Em pé: '+c.seeded;
+ farmUnload.hidden=d.tool!=='harvest';
+ farmUnload.disabled=!d.driver.docked||p.tank===0||p.stock>=p.area*2||d.unloading>0;
+ if(d.unloading>0)label+=' · Descarregando '+d.unloadQuantity+' trigo';
+ else if(d.tool==='harvest'&&p.tank>0&&!d.driver.docked)label+=' · Dirija até a grade amarela';
+ else if(d.tool==='harvest'&&p.tank>0&&p.stock>=p.area*2)label+=' · Estoque cheio: saia e ensaque';
+ else if(!d.driver.down)label+=' · Implemento levantado';
  if(farmProgress.textContent!==label)farmProgress.textContent=label;
 }
 function updateFarmDrive(dt){
@@ -2977,8 +2998,11 @@ function updateFarmDrive(dt){
  if(d.world!==core){stopFarmDrive();return;}
  const ag=farmFor(core),p=ag.get(d.id);
  if(!p){stopFarmDrive();return;}
- const dir=[...farmDirections.values(),...farmKeys.values()].at(-1),result=d.driver.update(dt,dir);
- if(result.travel)d.visual.render(d.driver,result.travel);
+ const previousUnload=d.unloading;
+ d.unloading=Math.max(0,d.unloading-dt);
+ const dir=d.unloading>0?null:[...farmDirections.values(),...farmKeys.values()].at(-1),result=d.driver.update(dt,dir);
+ const current=ag.get(d.id);
+ if(result.travel||result.changed||previousUnload>0)d.visual.render(d.driver,result.travel,current.tank/harvestTankCapacity(current),d.unloading>0);
  if(result.changed)d.dirty=true;
  d.visualDelay-=dt;
  if(d.dirty&&d.visualDelay<=0){farmVisual?.sync(ag.list(),core.getClock());d.dirty=false;d.visualDelay=.12;}
@@ -2997,21 +3021,23 @@ function syncFarmPanel(){
  if(panel.status.textContent!==label)panel.status.textContent=label;
  const stock=p.stock+' / '+(p.area*2)+' trigo';
  if(panel.stock.textContent!==stock)panel.stock.textContent=stock;
+ const onboard=p.tank+' / '+harvestTankCapacity(p)+' trigo';
+ if(panel.onboard.textContent!==onboard)panel.onboard.textContent=onboard;
  const bagged=ag.bagged()+' trigo';
  if(panel.bagged.textContent!==bagged)panel.bagged.textContent=bagged;
- panel.plow.hidden=phase!=='raw';panel.sow.hidden=!['prepared','planting'].includes(phase);panel.harvest.hidden=phase!=='ripe';
- panel.harvest.disabled=p.stock===p.area*2;panel.collect.disabled=!p.stock;panel.remove.disabled=!!p.stock;
- const help=phase==='raw'?'Baixe o arado e dirija em faixas até preparar todo o terreno.':
+ panel.plow.hidden=phase!=='raw'||p.tank>0;panel.sow.hidden=!['prepared','planting'].includes(phase);panel.harvest.hidden=phase!=='ripe'&&!p.tank;
+ panel.collect.disabled=!p.stock;panel.remove.disabled=!!(p.stock||p.tank);
+ const help=p.tank?'Ainda tem trigo na colheitadeira. Dirija até a grade amarela para descarregar.':phase==='raw'?'Baixe o arado e dirija em faixas até preparar todo o terreno.':
  phase==='prepared'||phase==='planting'?'Baixe a semeadeira e passe nas faixas preparadas. O trigo começa a crescer ao terminar.':
- phase==='ripe'?(panel.harvest.disabled?'Estoque cheio. Ensaque o trigo antes de voltar à colheitadeira.':'Baixe a plataforma e passe sobre o trigo maduro.'):'A lavoura cresce enquanto você joga, mesmo longe daqui.';
+ phase==='ripe'?'Baixe a plataforma e passe sobre o trigo maduro. Descarregue na grade amarela.':'A lavoura cresce enquanto você joga, mesmo longe daqui.';
  if(panel.help.textContent!==help)panel.help.textContent=help;
 }
 function inspectFarm(plot){
  const world=core,id=plot.id;
  panelStart('farm','Terreno agrícola #'+id);
  line('Dimensões',plot.width+' × '+plot.depth+' células');line('Sulcos',plot.axis==='z'?'Norte–Sul':'Leste–Oeste');
- const status=document.createElement('strong'),stock=document.createElement('strong'),bagged=document.createElement('strong');
- line('Estado',status);line('Estoque na borda',stock);line('Trigo ensacado (teste)',bagged);
+ const status=document.createElement('strong'),stock=document.createElement('strong'),bagged=document.createElement('strong'),onboard=document.createElement('strong');
+ line('Estado',status);line('Tanque da colheitadeira',onboard);line('Estoque na borda',stock);line('Trigo ensacado (teste)',bagged);
  const help=element('small','ui-caption','');body.append(help);
  const plow=button('Dirigir trator para arar',()=>startFarmDrive(id,'plow'));
  const sow=button('Dirigir trator para semear',()=>startFarmDrive(id,'seed'));
@@ -3025,14 +3051,14 @@ function inspectFarm(plot){
  const remove=button('Remover terreno',async()=>{
   if(world!==core)return;
   const ag=farmFor(core),p=ag.get(id);
-  if(!p||p.stock)return;
+  if(!p||p.stock||p.tank)return;
   const message=p.cover.includes('2')?'Remover a demarcação e perder o trigo plantado?':'Remover esta demarcação e voltar ao solo original?';
   if(!await showFabrikDialog({title:'Remover terreno agrícola',message,acceptLabel:'Remover',danger:true})||world!==core)return;
   const removed=ag.remove(id);if(!removed)return;
   dlg.close();refreshFarm(removed);notice('Demarcação removida.');
  });
  line('Ações',plow,sow,harvest,collect,remove);
- farmPanel={world,id,status,stock,bagged,help,plow,sow,harvest,collect,remove};
+ farmPanel={world,id,status,stock,bagged,onboard,help,plow,sow,harvest,collect,remove};
  if(!dlg.open)dlg.showModal();
  syncFarmPanel();
 }

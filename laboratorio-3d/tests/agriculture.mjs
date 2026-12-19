@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
-import {createAgriculture,plotRect} from '../agriculture-001.js';
+import {createAgriculture,plotRect,harvestTankCapacity} from '../agriculture-001.js';
 import {createAgricultureVisual} from '../agriculture-visual-001.js';
-import {createFarmDrive} from '../agriculture-drive-001.js';
+import {createFarmDrive,chooseFarmDock,atFarmDock} from '../agriculture-drive-001.js';
 import {createFarmVehicle} from '../agriculture-vehicle-001.js';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 
@@ -85,12 +85,17 @@ test('máquinas: arado e semeadura por faixa; colheita parcial, estoque e persis
  const resume=createAgriculture(w);resume.load(a.snapshot());assert.deepEqual(resume.snapshot(),a.snapshot());
  t+=100;assert(a.updateClock());assert.equal(a.stage(a.get(p.id)),'ripe');
  assert.equal(a.work(p.id,'harvest',21,19.38,0,1).changed,3);
- assert.equal(a.get(p.id).stock,3);assert.equal(a.coverage(a.get(p.id)).seeded,61);
- assert.equal(workAll(a,p,'harvest'),61);assert.equal(a.get(p.id).stock,64);assert.equal(a.stage(a.get(p.id)),'raw');
- for(let i=0;i<2;i++){workAll(a,p,'plow');workAll(a,p,'seed');t+=150;assert.equal(workAll(a,p,'harvest'),i===0?64:0);}
- assert.equal(a.get(p.id).stock,128);assert.equal(a.coverage(a.get(p.id)).seeded,64);
- assert.equal(a.remove(p.id),null);assert.equal(a.collect(p.id).quantity,128);assert.equal(workAll(a,p,'harvest'),64);
- assert.equal(a.collect(p.id).quantity,64);assert.equal(a.bagged(),192);assert(a.remove(p.id));
+ assert.equal(a.get(p.id).tank,3);assert.equal(a.get(p.id).stock,0);
+ assert.equal(a.coverage(a.get(p.id)).seeded,61);
+ assert.equal(workAll(a,p,'harvest'),21);assert.equal(a.get(p.id).tank,24);assert.equal(a.get(p.id).stock,0);
+ assert.equal(workAll(a,p,'harvest'),0);assert.equal(a.coverage(a.get(p.id)).seeded,40);
+ assert.equal(a.remove(p.id),null);
+ const reloaded=createAgriculture(w);reloaded.load(a.snapshot());assert.equal(reloaded.get(p.id).tank,24);
+ assert.equal(a.unload(p.id).quantity,24);assert.equal(a.get(p.id).tank,0);
+ assert.equal(workAll(a,p,'harvest'),24);assert.equal(a.unload(p.id).quantity,24);
+ assert.equal(workAll(a,p,'harvest'),16);assert.equal(a.unload(p.id).quantity,16);
+ assert.equal(a.get(p.id).stock,64);assert.equal(a.stage(a.get(p.id)),'raw');
+ assert.equal(a.collect(p.id).quantity,64);assert.equal(a.bagged(),64);assert(a.remove(p.id));
 });
 test('migra versões 1 e 2 com safra, estoque e sacos; rejeita cobertura corrupta',()=>{
  const w=world();w.getClock=()=>150;
@@ -121,7 +126,30 @@ test('arado e trigo atualizam lote instanciado mantendo o terreno original e lib
  sync();const soil=v.root.children[0];assert.equal(soil.children.length,1);
  workAll(a,p,'plow');workAll(a,p,'seed');sync();assert.equal(soil.children.filter(o=>o.isInstancedMesh).length,1);
  t=50;sync();assert.equal(soil.children.filter(o=>o.isInstancedMesh).length,2);
- t=150;sync();workAll(a,p,'harvest');sync();assert.equal(soil.children.filter(o=>o.isInstancedMesh).length,0);
+ t=150;sync();for(let i=0;i<3;i++){workAll(a,p,'harvest');a.unload(p.id);}sync();assert.equal(soil.children.filter(o=>o.isInstancedMesh).length,0);
  assert.equal(v.root.children.length,1);assert.equal(v.root.children[0],soil);
  v.dispose();assert.equal(scene.children.length,0);
+});
+
+test('estoque cheio não apaga o conteúdo do tanque; descarga pode ser parcial; migra v3',()=>{
+ const w=world();w.getClock=()=>150;
+ const a=createAgriculture(w),slot={id:1,x:20,z:20,width:8,depth:8,area:64,state:'prepared',axis:'z',plantedAt:0,stock:127,cover:'2'.repeat(64)};
+ a.load({version:3,nextId:2,bagged:0,plots:[slot]});assert.equal(a.get(1).tank,0);
+ assert.equal(harvestTankCapacity(slot),24);
+ assert.equal(workAll(a,slot,'harvest'),24);
+ assert.equal(a.unload(1).quantity,1);assert.equal(a.get(1).tank,23);
+ const before=a.snapshot();assert(!a.unload(1).ok);assert.deepEqual(a.snapshot(),before);
+ assert.equal(a.collect(1).quantity,128);assert.equal(a.unload(1).quantity,23);assert.equal(a.get(1).stock,23);
+});
+test('acesso à descarga só pelo corredor livre; sem área externa usa o canto',()=>{
+ const p={x:10,z:10,width:8,depth:8,area:64};
+ const d=chooseFarmDock(p,r=>r.x>=18),fallback=chooseFarmDock(p,()=>false);
+ assert(d.external);assert(!fallback.external);assert(atFarmDock(fallback,17,17));
+ const machine=createFarmDrive(p,'harvest',()=>({}),d);
+ const hold=(dir,n)=>{for(let i=0;i<n;i++)machine.update(.1,dir);};
+ hold('right',50);assert(machine.x<18);assert(!machine.docked);
+ hold('down',50);hold('right',50);assert(machine.x>18);
+ assert(!atFarmDock(d,16,17));assert(machine.docked);
+ const z=machine.z;hold('up',50);assert(machine.z<z&&machine.z>=15.7);
+ const a=createFarmDrive(p,'plow',()=>({}),d);for(let i=0;i<80;i++)a.update(.1,'right');assert(a.x<18);
 });

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {wheatStage} from './agriculture-001.js?v=003';
+import {wheatStage} from './agriculture-001.js?v=004';
 
 // A single reusable tile contains three shallow furrows per cell. Grain and
 // low-frequency mottling are periodic, so large plots do not show tile seams.

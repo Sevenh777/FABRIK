@@ -3,6 +3,7 @@ export const AGRICULTURE_ENABLED=true;
 export const WHEAT_MATURE_TICKS=150; // 60 seconds of game simulation
 export const WHEAT_SPROUT_TICKS=50;
 const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
+export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(plot.area/3)));
 export function wheatStage(plot,clock){
  if(plot.plantedAt===null)return plot.cover.includes('2')?'planting':plot.cover.includes('0')?'raw':'prepared';
  const age=clock-plot.plantedAt;
@@ -56,8 +57,8 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
  function fill(r,id){
   for(let z=r.z;z<r.z+r.depth;z++){const i=world.idx(r.x,z);cells.fill(id,i,i+r.width);}
  }
- function record(r,id,axis,plantedAt=null,stock=0,cover='0'.repeat(r.width*r.depth)){
-  const p=Object.freeze({id,x:r.x,z:r.z,width:r.width,depth:r.depth,area:r.width*r.depth,state:'prepared',axis,plantedAt,stock,cover});
+ function record(r,id,axis,plantedAt=null,stock=0,cover='0'.repeat(r.width*r.depth),tank=0){
+  const p=Object.freeze({id,x:r.x,z:r.z,width:r.width,depth:r.depth,area:r.width*r.depth,state:'prepared',axis,plantedAt,stock,cover,tank});
   plots.set(id,p);fill(p,id);plan(p,now());return p;
  }
  function replace(p,changes){
@@ -84,18 +85,18 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
    const j=iz*p.width+ix;
    if(p.cover[j]===before)selected.add(j);
   }
-  let capacity=p.area*2-p.stock,stock=p.stock,done=0,cover=p.cover;
+  let capacity=harvestTankCapacity(p)-p.tank,tank=p.tank,done=0,cover=p.cover;
   for(const j of selected){
    if(tool==='harvest'&&capacity<=0)break;
    cover=cover.slice(0,j)+after+cover.slice(j+1);
-   if(tool==='harvest'){stock++;capacity--;}
+   if(tool==='harvest'){tank++;capacity--;}
    done++;
   }
   if(!done)return {ok:true,plot:p,changed:0,full:tool==='harvest'&&capacity<=0};
   let plantedAt=p.plantedAt;
   if(tool==='seed'&&!cover.includes('1'))plantedAt=now();
   if(tool==='harvest'&&!cover.includes('2'))plantedAt=null;
-  return {ok:true,changed:done,plot:replace(p,{cover,plantedAt,stock}),full:tool==='harvest'&&capacity<=0};
+  return {ok:true,changed:done,plot:replace(p,{cover,plantedAt,tank}),full:tool==='harvest'&&capacity<=0};
  }
  return {check,at:(x,z)=>plots.get(cells[world.idx(x,z)])??null,contains:i=>!!cells[i],list:()=>[...plots.values()],
   get:id=>plots.get(id)??null,bagged:()=>bagged,updateClock,stage:p=>wheatStage(p,now()),work,
@@ -106,17 +107,23 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
    if(!validAxis(axis)||nextId>=0xffffffff)return no('Dados de terreno inválidos');
    return {ok:true,plot:record(r,nextId++,axis)};
   },
+  unload(id){
+   const p=plots.get(id);if(!p?.tank)return no('Tanque da colheitadeira vazio');
+   const quantity=Math.min(p.tank,p.area*2-p.stock);
+   if(!quantity)return no('Estoque cheio. Ensaque o trigo para liberar espaço.');
+   return {ok:true,quantity,plot:replace(p,{tank:p.tank-quantity,stock:p.stock+quantity})};
+  },
   collect(id){
    const p=plots.get(id);if(!p?.stock)return no('Estoque da borda vazio');
    if(p.stock>MAX_BAGGED-bagged)return no('Limite de trigo ensacado atingido');
    bagged+=p.stock;
    return {ok:true,quantity:p.stock,plot:replace(p,{stock:0})};
   },
-  remove(id){const p=plots.get(id);if(!p||p.stock)return null;plots.delete(id);growing.delete(id);fill(p,0);return p;},
-  snapshot:()=>({version:3,nextId,bagged,plots:[...plots.values()]}),
+  remove(id){const p=plots.get(id);if(!p||p.stock||p.tank)return null;plots.delete(id);growing.delete(id);fill(p,0);return p;},
+  snapshot:()=>({version:4,nextId,bagged,plots:[...plots.values()]}),
   load(data){
    if(data===undefined)return;
-   if(plots.size||![1,2,3].includes(data?.version)||!Array.isArray(data.plots)||data.plots.length>cells.length||
+   if(plots.size||![1,2,3,4].includes(data?.version)||!Array.isArray(data.plots)||data.plots.length>cells.length||
     !Number.isSafeInteger(data.nextId)||data.nextId<1||data.nextId>0xffffffff||
     (data.version>=2&&(!Number.isSafeInteger(data.bagged)||data.bagged<0)))throw Error('Terrenos agrícolas inválidos');
    const legacy=data.version===1;
@@ -125,12 +132,13 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
      if(!Number.isSafeInteger(p?.id)||p.id<1||p.id>=data.nextId||plots.has(p.id)||
       !validAxis(p.axis)||p.state!=='prepared'||p.area!==p.width*p.depth||!check(p,true).ok)throw Error('Terreno agrícola inválido ou sobreposto');
      const plantedAt=legacy?null:p.plantedAt,stock=legacy?0:p.stock;
+     const tank=data.version<4?0:p.tank;
      const cover=data.version<3?(plantedAt===null?'1':'2').repeat(p.area):p.cover;
      if((plantedAt!==null&&(!Number.isSafeInteger(plantedAt)||plantedAt<0||plantedAt>now()))||
-      !Number.isSafeInteger(stock)||stock<0||stock>2*p.area||typeof cover!=='string'||cover.length!==p.area||
+      !Number.isSafeInteger(stock)||stock<0||stock>2*p.area||!Number.isSafeInteger(tank)||tank<0||tank>harvestTankCapacity(p)||typeof cover!=='string'||cover.length!==p.area||
       /[^012]/.test(cover)||(plantedAt!==null&&(!cover.includes('2')||cover.includes('1')))||
       (plantedAt===null&&cover.includes('2')&&cover.includes('0')))throw Error('Safra ou estoque inválido');
-     record(p,p.id,p.axis,plantedAt,stock,cover);
+     record(p,p.id,p.axis,plantedAt,stock,cover,tank);
     }
     nextId=data.nextId;bagged=legacy?0:data.bagged;
    }catch(e){plots.clear();growing.clear();nextUpdate=Infinity;cells.fill(0);throw e;}
