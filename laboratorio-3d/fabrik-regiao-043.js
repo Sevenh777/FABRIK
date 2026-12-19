@@ -1,4 +1,4 @@
-import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=001';
+import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=002';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,motorcycle,workshopInputs} from './workshop-data-003.js?v=003';
 
 const I = {
@@ -1931,9 +1931,10 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
 
  // LAB save schema 1: snapshot of simulation only, independent of rendering.
  const cloneSave=o=>JSON.parse(JSON.stringify(o));
+ let publicRoads=null,roadSave=null,deferredVehicles=null;
  function exportState(){
   return cloneSave({schema:1,W,H,vehicles:fleet.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
-   tutorialIronProduced,tutorialIronDelivered,tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot()});
+   tutorialIronProduced,tutorialIronDelivered,tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(publicRoads?{villageRoads:publicRoads.snapshot()}: {})});
  }
  function restoreState(raw){
   const s=cloneSave(raw),fail=()=>{throw Error('Save da região inválido');};
@@ -2037,7 +2038,10 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   if(s.water!==undefined){if(!Array.isArray(s.water)||s.water.length!==W*H||s.water.some((v,i)=>![0,1,2].includes(v)||v&&(s.grid[i]||restoredLand[i]!==null)))fail();water.set(s.water);}
   market.restore(s.market);
   for(let i=0;i<grid.length;i++){writeGrid(i,s.grid[i]);land[i]=restoredLand[i];}
-  if(s.vehicles!==undefined)fleet.restore(s.vehicles,fail);
+  if(options.roadPlanner&&W===192){
+   roadSave=s.villageRoads??null;
+   if(s.vehicles!==undefined){if(!Array.isArray(s.vehicles))fail();deferredVehicles=s.vehicles;}
+  }else if(s.vehicles!==undefined)fleet.restore(s.vehicles,fail);
   deposits.splice(0,deposits.length,...s.deposits);
   Object.assign(inv,s.inv);Object.assign(kit,s.kit);Object.assign(produced,s.produced);Object.assign(selfUse,s.selfUse);
   Object.assign(tutorialSales.manual,s.tutorialSales.manual);Object.assign(tutorialSales.auto,s.tutorialSales.auto);
@@ -2074,6 +2078,11 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const lumberIndex=grid.findIndex(m=>m?.type==='lumberyard');
  initLumber();
  if(regional&&(!options.state?.water||options.state.W!==W||options.state.hydrologyVersion!==2))generateHydrology();
+ if(options.roadPlanner&&W===192){
+  publicRoads=options.roadPlanner({W,H,idx,coords,grid,land,waterAt,regions,regionSize,regionAt,deposits,fleet:{vehicles:deferredVehicles??[]}},roadSave);
+  fleet.collision.setPublicTransit(publicRoads.allows,publicRoads.buildings);
+  if(deferredVehicles)fleet.restore(deferredVehicles,()=>{throw Error('Posição de veículo inválida.');});
+ }
  sampleMarketHistory();
 
 
@@ -2094,5 +2103,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {fleet,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,lumberOrder,acceptLumberOrder:serial=>decideLumber(serial,true),refuseLumberOrder:serial=>decideLumber(serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {publicRoads,fleet,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,lumberOrder,acceptLumberOrder:serial=>decideLumber(serial,true),refuseLumberOrder:serial=>decideLumber(serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

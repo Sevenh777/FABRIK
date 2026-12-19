@@ -1,3 +1,4 @@
+import {createVillageScenery} from './village-scenery-001.js?v=002';
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
@@ -145,6 +146,7 @@ function nearWater(core,x,z,radius=2){
 }
 export function createEnvironment(scene,floor,grid){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
+ const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
  const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
  const relic=createForestRelic(root);
@@ -155,7 +157,7 @@ export function createEnvironment(scene,floor,grid){
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
  function cleared(core,p,tree){
-  if(core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
+  if(core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
    if(core.grid[i]||core.land[i]!=null)return true;
@@ -584,6 +586,7 @@ export function createEnvironment(scene,floor,grid){
   etherRuins.sync(core);
   eterSign.sync(core);
   eterLab.sync(core);
+  village.sync(core);
   core.fleet?.collision.setScenery(blocksVehicle);
   dirty=true;
   const changed=current!==core;

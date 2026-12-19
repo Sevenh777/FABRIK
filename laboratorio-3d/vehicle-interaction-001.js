@@ -72,7 +72,8 @@ export function createVehicleInteraction({scene,camera,orbit,getCore,visit,get,b
   if(!getCore().sandbox||active())return;
   const p=orbit.target,heading=Math.atan2(camera.position.x-p.x,camera.position.z-p.z);
   visit.start();if(!visit.active)return;
-  const v=fleet.spawnTest(p.x,p.z,heading);
+  const start=getCore().publicRoads?.closest(p.x,p.z)??p;
+  const v=fleet.spawnTest(start.x,start.z,heading);
   known=fleet.vehicles.length;
   if(v)mount(v);else notice('Procure uma área livre para a moto.',true);
  }
