@@ -1,5 +1,5 @@
 // Deterministic public road layout. Roads and scenery never write to the industrial grid.
-import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=001';
+import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=002';
 export const companySites={
  0:['Reconstrutora Atlas','átlas'],1:['Polo Eletrônico','eletrônica'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
  3:['Madeireira','madeira'],5:['Horizonte Energia','energia'],6:['Posto Aurora','aurora'],

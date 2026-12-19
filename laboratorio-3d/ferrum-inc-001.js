@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {FERRUM_ID,FERRUM_NAME,FERRUM_MOTTO,FERRUM_SOLIDS} from './ferrum-site-001.js?v=001';
+import {FERRUM_ID,FERRUM_NAME,FERRUM_MOTTO,FERRUM_SOLIDS,FERRUM_SIZE,LOT} from './ferrum-site-001.js?v=002';
+import {CRANE,sampleCrane,sampleForklift} from './ferrum-motion-001.js?v=001';
 
 const C={ink:0x272c30,graphite:0x393f43,metal:0x687076,light:0x91989a,roof:0x4c5152,orange:0xb76b43,
  rail:0xca954b,warn:0xdcb450,cement:0x95948a,wood:0x816144,oil:0x544d45,dark:0x25252a,glass:0x645038,ore:0x453a36};
 const W=new T.Vector3(),temp=new T.Object3D(),color=new T.Color();
 const {PI,sin,cos,abs,min,max}=Math,tau=PI*2;
 const clamp=(v,a=0,b=1)=>max(a,min(b,v)), mod=(v,n)=>(v%n+n)%n;
-const ease=v=>{const q=clamp(v);return q*q*(3-2*q);};
 function noise(i){const x=sin(i*163.317+13.379)*43758.5453;return x-Math.floor(x);}
 function makeParts(parent,geo,mats){
  const bins=new Map();
@@ -34,7 +34,7 @@ function makeParts(parent,geo,mats){
  }
  return {box,cyl,cone,ring,line,part,mesh};
 }
-const up=new T.Vector3(0,1,0);
+const up=new T.Vector3(0,1,0),axle=new T.Vector3(),spin=new T.Quaternion();
 function boardTexture(){
  if(typeof document==='undefined')return null;
  const c=document.createElement('canvas');c.width=768;c.height=208;
@@ -118,7 +118,7 @@ export function createFerrum(scene){
  // behind, crane across the middle-right yard and dispatch shed on the right.
  const main=hall(-2.77,5.65,5.25,3.97,3.15);
  hall(4.94,3.25,2.55,3.08,1.7);
- box(0,-.102,5.32,13,.25,10.64,C.cement);
+ box(0,-.102,LOT.back/2,LOT.right-LOT.left,.25,LOT.back,C.cement);
  box(0,-.037,-.27,2.63,.119,1.15,0x8c897f);
  for(let x=-5.9;x<6;x+=1.42)d.part('marks',x,.027,5.32,.012,.004,10.42,0x68675e);
  for(let z=.87;z<10.3;z+=1.29)d.part('marks',0,.028,z,12.72,.004,.014,0x68675d);
@@ -241,7 +241,7 @@ export function createFerrum(scene){
  for(const x of main.centers)conveyor([x,.27,3.54],[x,.44,6.58],.78);
 
  // Gantry rails, diagonal bracing and suspended spans.
- const gx=[-.03,3.20],gz=[1.89,6.94],gy=2.95;
+ const gx=[CRANE.x0,CRANE.x1],gz=[CRANE.z0,CRANE.z1],gy=CRANE.railY;
  for(let i=0;i<2;i++){
   const x=gx[i],z=gz[i];
   for(const k of [-1,1]){
@@ -382,8 +382,8 @@ export function createFerrum(scene){
  }
  batchGlow(emberGroup,lampRows,lampGeometry,0,0);batchGlow(lightPools,poolRows,g,-PI*.5,2);
  const rotors=[];
- for(const [x,y,z,r] of [[4.39,2.03,4.30,.27],[5.39,1.92,5.63,.245],[-4.41,3.78,7.75,.25],[-1.32,3.79,8,.24]]){
-  cyl(x,y,z,r*1.18,.09,C.graphite);d.ring(x,y+.051,z,r*1.27,C.light,PI/2);
+ for(const [x,y,z,r] of [[4.39,2.13,4.30,.27],[5.39,2.03,5.63,.245],[-4.41,3.48,8.65,.25],[-1.32,3.48,8.63,.24]]){
+  cyl(x,y-.06,z,r*1.18,.21,C.graphite);d.ring(x,y+.051,z,r*1.27,C.light,PI/2);
   const part=new T.Group();part.position.set(x,y+.06,z);motion.add(part);
   const f=makeParts(part,geo,mats);
   for(let i=0;i<5;i++){const a=i*tau/5;f.box(cos(a)*r*.49,0,sin(a)*r*.49,r*.8,.02,r*.27,C.light,0,-a+.27);}
@@ -421,10 +421,9 @@ export function createFerrum(scene){
   a.mesh();return {m,load};
  }
  const forklifts=[forklift(),forklift()];
- const forkliftPaths=[
-  [[-3.05,3.40],[-1.29,4.29],[.17,4.57],[.77,3.41],[.42,2.14],[-1.25,2.06],[-2.61,2.52]],
-  [[3.74,2.66],[2.35,2.38],[1.44,3.3],[1.72,4.69],[2.57,5.43],[3.47,4.52],[3.27,3.7]]
- ];
+ const animationPose={x:0,z:0,depth:0,lift:0};
+ const approach=new T.InstancedMesh(geo.box,mats.steel,24);approach.count=0;approach.name='ferrum_apron';
+ scene.add(approach);
  const warn=luminous(.49,2.3,5.98,.095,.084,.093,amber,motion);
 
  // Small point pools run independently, with a strict low-profile cap.
@@ -439,25 +438,34 @@ export function createFerrum(scene){
  shell.userData.batch=true;b.mesh();d.mesh();
 
  let time=0,visibleLast=false,poseValid=false,signOnly=false,poses=0,updates=0;
- const bounds=new T.Sphere(),local=new T.Vector3(),eye=new T.Vector3(),inverse=new T.Matrix4();
+ const bounds=new T.Sphere(),local=new T.Vector3(),eye=new T.Vector3();
  const rollerPlaces=[.12,.86];
- function setPose({x,z,scale,yaw=0,only=false}){
+ function setPose({x,z,scale=1,yaw=0,only=false,approach:driveway=[]}){
   signOnly=only;poseValid=true;poses++;
-  root.position.set(x,0,z);root.rotation.y=yaw;root.scale.set(-scale,scale,scale);
-  root.updateMatrixWorld(true);inverse.copy(root.matrixWorld).invert();bounds.center.set(0,3.0,5.1).applyMatrix4(root.matrixWorld);bounds.radius=half*scale;
+  root.position.set(x,0,z);root.rotation.y=yaw;
+  if(only)root.scale.set(-scale,scale,scale);
+  else root.scale.set(-FERRUM_SIZE.width/(LOT.right-LOT.left),FERRUM_SIZE.heightScale,FERRUM_SIZE.depth/LOT.back);
+  root.updateMatrixWorld(true);inverse.copy(root.matrixWorld).invert();
+  bounds.center.set(0,3.0,LOT.back*.5).applyMatrix4(root.matrixWorld);bounds.radius=12.6;
+  approach.count=Math.min(approach.instanceMatrix.count,driveway.length);
+  for(let i=0;i<approach.count;i++){
+   const p=driveway[i];temp.position.set(p.x,.013,p.z);temp.scale.set(1,.035,1);temp.rotation.set(0,0,0);temp.updateMatrix();
+   approach.setMatrixAt(i,temp.matrix);approach.setColorAt(i,color.setHex(0x8b887e));
+  }
+  if(approach.count){approach.instanceMatrix.needsUpdate=true;approach.instanceColor.needsUpdate=true;approach.computeBoundingSphere();}
   shell.visible=detail.visible=motion.visible=emberGroup.visible=lightPools.visible=puffs.visible=!signOnly;
   signs.visible=!signOnly;marker.visible=signOnly;
   if(signOnly){bounds.center.copy(root.position);bounds.center.y=.8;bounds.radius=1.2;}
-  root.visible=true;
+  root.visible=true;approach.visible=approach.count>0&&!only;
  }
- const half=9.1;
- function detach(){poseValid=false;visibleLast=false;root.visible=false;}
+ function detach(){poseValid=false;visibleLast=false;root.visible=false;approach.visible=false;}
+ const inverse=new T.Matrix4();
  function blocks(x,z,r=0){
   if(signOnly)return poseValid&&(x-root.position.x)**2+(z-root.position.z)**2<(.055+r)**2;
-  if(!poseValid||abs(x-root.position.x)>bounds.radius+1||abs(z-bounds.center.z)>bounds.radius+1)return false;
+  if(!poseValid||abs(x-bounds.center.x)>bounds.radius+1||abs(z-bounds.center.z)>bounds.radius+1)return false;
   local.set(x,0,z).applyMatrix4(inverse);
-  const gap=r/root.scale.y;
-  return FERRUM_SOLIDS.some(b=>local.x>=b[0]-gap&&local.x<=b[1]+gap&&local.z>=b[2]-gap&&local.z<=b[3]+gap);
+  const rx=r/abs(root.scale.x),rz=r/root.scale.z;
+  return FERRUM_SOLIDS.some(b=>local.x>=b[0]-rx&&local.x<=b[1]+rx&&local.z>=b[2]-rz&&local.z<=b[3]+rz);
  }
  function animated(t){
   let index=0,ri=0;
@@ -470,24 +478,19 @@ export function createFerrum(scene){
    }
    for(const f of rollerPlaces){
     temp.position.set(T.MathUtils.lerp(q.a[0],q.end[0],f),T.MathUtils.lerp(q.a[1],q.end[1],f)+.022,T.MathUtils.lerp(q.a[2],q.end[2],f));
-    temp.scale.set(.064,q.w*.95,.062);temp.rotation.set(PI/2+q.angle,-q.yaw,t*(2.2+j*.13),'YXZ');temp.updateMatrix();rolls.setMatrixAt(ri++,temp.matrix);
+    temp.scale.set(.064,q.w*.86,.062);axle.set(q.rt[0],0,q.rt[1]);
+    temp.quaternion.setFromUnitVectors(up,axle).multiply(spin.setFromAxisAngle(up,t*(2.2+j*.13)));temp.updateMatrix();rolls.setMatrixAt(ri++,temp.matrix);
    }
   }
   ore.count=index;rolls.count=ri;ore.instanceMatrix.needsUpdate=rolls.instanceMatrix.needsUpdate=true;
   for(let i=0;i<rotors.length;i++)rotors[i].rotation.y=t*(3.1+i*.87)+i*1.185;
-  let a=mod(t+2.2,23);
-  const u=.18+.65*(a<5?.0:a<12?ease((a-5)/7):a<16?1:1-ease((a-16)/7));
-  const depth=.47+.98*(a<2?ease(a/2):a<5?1-ease((a-2)/3):a<12?0:a<14?ease((a-12)/2):a<16?1-ease((a-14)/2):0);
-  trolley.position.set(gx[0]+xx*u,gy+.16,gz[0]+zz*u);trolley.rotation.y=Math.atan2(xx,zz);
+  const crane=sampleCrane(t,animationPose),depth=crane.depth;
+  trolley.position.set(crane.x,CRANE.trolleyY,crane.z);trolley.rotation.y=Math.atan2(xx,zz);
   chain.position.set(0,-depth*.5,0);chain.scale.set(.018,depth,.018);lift.position.set(0,-depth-.14,0);
   for(let i=0;i<forklifts.length;i++){
-   const path=forkliftPaths[i],t0=mod(t+i*9.8,25+i*5),duration=(25+i*5)/path.length,k=Math.floor(t0/duration);
-   const a=path[k],b=path[(k+1)%path.length],c=path[(k+2)%path.length],h=t0/duration-k;
-   const f=ease(clamp((h-.08)/.80)),turn=ease(clamp((h-.86)/.14)),yaw=Math.atan2(b[0]-a[0],b[1]-a[1]),next=Math.atan2(c[0]-b[0],c[1]-b[1]);
-   const {m,load}=forklifts[i];
-   m.position.set(T.MathUtils.lerp(a[0],b[0],f),.033,T.MathUtils.lerp(a[1],b[1],f));
-   m.rotation.y=yaw+(mod(next-yaw+PI,tau)-PI)*turn;
-   load.position.y=.089+.19*ease(sin(t0*.8+i)*.5+.5)*(h<.12||h>.88?1:0);
+   const pos=sampleForklift(i,t,animationPose),{m,load}=forklifts[i];
+   m.position.set(pos.x,.033,pos.z);m.rotation.y=0;
+   load.position.y=pos.lift;
   }
   warn.visible=mod(t,2.63)<.58;
  }
@@ -510,7 +513,7 @@ export function createFerrum(scene){
    const steam=mod(t+1.3,7.7);
    if(steam<2.4)for(let i=0;i<8;i++){
     const v=steam-i*.135;if(v<0||v>1.15)continue;
-    add(3.90+v*.69,1.87+v*.53,8.33+sin(i)*.09*v,.10+v*.43,.76,.82,.84,sin(v/1.15*PI)*.58);
+    add(4.32+v*.41,3.60+v*.83,8.72+sin(i)*.12*v,.10+v*.43,.76,.82,.84,sin(v/1.15*PI)*.58);
    }
    for(let j=0;j<2;j++)for(let i=0;i<7;i++){
     const u=mod(t*(.92+j*.08)+i/7+j*.182,1);
@@ -524,7 +527,7 @@ export function createFerrum(scene){
   if(!poseValid||!camera||!frustum)return;
   camera.getWorldPosition(eye);
   const dist=eye.distanceTo(bounds.center),visible=dist<147&&frustum.intersectsSphere(bounds);
-  root.visible=visible;
+  root.visible=visible;approach.visible=visible&&approach.count>0&&!signOnly;
   if(!visible){visibleLast=false;return;}
   if(signOnly)return;
   const mode=settings?.detail,near=dist<(mode==='basic'?9:mode==='ultra'?47:34),active=dist<(mode==='basic'?43:70);

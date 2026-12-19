@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=002';
-import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=001';
-import {createFerrum} from './ferrum-inc-001.js?v=001';
+import {companySites} from './village-roads-001.js?v=003';
+import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
+import {createFerrum} from './ferrum-inc-001.js?v=002';
 const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0xb47d78};
 import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=001';
 export function createVillageScenery(scene){
@@ -17,7 +17,9 @@ export function createVillageScenery(scene){
   const fit=site&&(selectFerrumFit(core,site,plan)||selectFerrumSign(core,site,plan));
   if(!fit){if(activeFit)ferrum.detach();activeFit=null;return;}
   if(!ferrum)ferrum=createFerrum(scene);
-  if(!activeFit||fit.x!==activeFit.x||fit.z!==activeFit.z||fit.scale!==activeFit.scale||fit.only!==activeFit.only)ferrum.setPose(fit);
+  const key=[fit.x,fit.z,fit.yaw,!!fit.only,...(fit.approach||[]).map(p=>p.x+','+p.z)].join('|');
+  if(key!==activeFit?.key)ferrum.setPose(fit);
+  fit.key=key;
   activeFit=fit;
  }
  function sign(name,color){
