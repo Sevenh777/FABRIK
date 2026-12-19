@@ -1,5 +1,7 @@
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=001';
+import {companySites} from './village-roads-001.js?v=002';
+import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=001';
+import {createFerrum} from './ferrum-inc-001.js?v=001';
 const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0xb47d78};
 import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=001';
 export function createVillageScenery(scene){
@@ -9,7 +11,15 @@ export function createVillageScenery(scene){
  grain.generateMipmaps=true;grain.needsUpdate=true;
  const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
  const cube=new T.BoxGeometry(),parts=new T.MeshStandardMaterial({roughness:.86});
- let current=null;
+ let current=null,ferrum=null,activeFit=null;
+ function syncFerrum(core){
+  const plan=core.publicRoads,site=plan?.sites.find(p=>p.id===FERRUM_ID);
+  const fit=site&&(selectFerrumFit(core,site,plan)||selectFerrumSign(core,site,plan));
+  if(!fit){if(activeFit)ferrum.detach();activeFit=null;return;}
+  if(!ferrum)ferrum=createFerrum(scene);
+  if(!activeFit||fit.x!==activeFit.x||fit.z!==activeFit.z||fit.scale!==activeFit.scale||fit.only!==activeFit.only)ferrum.setPose(fit);
+  activeFit=fit;
+ }
  function sign(name,color){
   if(typeof document==='undefined')return null;
   const canvas=document.createElement('canvas');canvas.width=384;canvas.height=84;
@@ -21,6 +31,7 @@ export function createVillageScenery(scene){
   const m=new T.SpriteMaterial({map:tex,depthWrite:false}),label=new T.Sprite(m);label.scale.set(4.4,.96,1);return label;
  }
  function sync(core){
+  syncFerrum(core);
   if(current===core)return;
   current=core;
   root.traverse(m=>{if(m.userData.terrain)m.geometry.dispose();if(m.isSprite){m.material.map.dispose();m.material.dispose();}if(m.isInstancedMesh)m.dispose();});
@@ -36,6 +47,7 @@ export function createVillageScenery(scene){
    const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
   }
   for(const p of plan.sites){
+   if(p.id===FERRUM_ID)continue;
    const {id,x,z}=p,accent=accents[id],spec=[];
    const part=(u,v,y,w,d,h,hex,angle=0)=>spec.push([x+u,z+v,y,w,d,h,hex,angle]);
    if(p.build){
@@ -58,7 +70,7 @@ export function createVillageScenery(scene){
      part(0,1.8,1.94,2.6,.48,.13,accent);
      part(-1.55,5.5,2.64,.6,.7,.7,0x5c6054);
      if(id===5){part(1,4,2.74,1.65,1.7,.08,0x285066,.24);part(-.9,4,2.74,1.65,1.7,.08,0x285066,.24);}
-     if(id===2||id===7){part(1.56,5.3,2.55,.67,.67,3,0x56524f);part(1.56,5.3,4.1,.85,.84,.18,accent);}
+     if(id===7){part(1.56,5.3,2.55,.67,.67,3,0x56524f);part(1.56,5.3,4.1,.85,.84,.18,accent);}
      part(-1.8,2.09,.32,.55,.55,.55,0x956d49);
     }
    }else{
@@ -73,5 +85,6 @@ export function createVillageScenery(scene){
    if(label){label.position.set(x,p.build?3.22:2.35,z+(p.build?2:-1.8));root.add(label);}
   }
  }
- return {sync};
+ return {sync,clears:i=>activeFit?.clear.has(i)||false,blocks:(x,z,r)=>ferrum?.blocks(x,z,r)||false,
+  update:(camera,frustum,frame)=>{if(frame)ferrum?.update(camera,frustum,frame);}};
 }
