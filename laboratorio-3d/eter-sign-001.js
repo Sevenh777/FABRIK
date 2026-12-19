@@ -19,7 +19,7 @@ function isFree(c,x,z){
 
 // Determinístico para um mesmo mapa e ocupação: o primeiro local livre mais
 // próximo do ponto preferido. Sem local seguro, devolve null e o painel é omitido.
-export function eterSignSite(c){
+export function legacyEterSignSite(c){
  const start=c.regions.find(r=>r.id===4);
  if(!start||c.regionSize!==64)return null;
  const mid=(c.regionSize-1)/2,cx=start.x+mid,cz=start.z+mid;
@@ -31,6 +31,70 @@ export function eterSignSite(c){
  const found=candidates.find(p=>isFree(c,p.x,p.z));
  // A frente olha para o centro da região, por onde o jogador chega.
  return found?{x:found.x,z:found.z,yaw:Math.atan2(cx-found.x,cz-found.z)}:null;
+}
+
+// O traçado existente não é refeito para mover o painel. A colocação é
+// derivada da estrada já pronta, antes de montar a vegetação e as colisões.
+const DIRECTIONS=[[1,0],[-1,0],[0,1],[0,-1]];
+const MAX_START_DISTANCE=22;
+export function roadsideEterSignSite(c){
+ const road=c.publicRoads,start=c.regions.find(r=>r.id===4);
+ if(!road?.spine.length||!start)return null;
+ const cx=start.x+(c.regionSize-1)/2,cz=start.z+(c.regionSize-1)/2;
+ const spine=new Set(road.spine);
+ const inStart=(x,z)=>x>=start.x&&z>=start.z&&x<start.x+c.regionSize&&z<start.z+c.regionSize;
+ const free=(x,z)=>{
+  if(!inStart(x,z))return false;
+  const i=c.idx(x,z);
+  return !c.grid[i]&&c.land[i]==null&&!c.waterAt(i)&&!road.buildings[i];
+ };
+ let best=null,bestScore=Infinity;
+ for(const i of road.spine){
+  const q=c.coords(i);
+  if(!inStart(q.x,q.z)||!free(q.x,q.z)||Math.hypot(q.x-cx,q.z-cz)>MAX_START_DISTANCE+3)continue;
+  for(const [u,v] of DIRECTIONS){
+   // ±1 no eixo da via: painel paralelo a um trecho reto, não a uma esquina.
+   if(!spine.has(c.idx(q.x+v,q.z-u))||!spine.has(c.idx(q.x-v,q.z+u)))continue;
+   const x=q.x+3*u,z=q.z+3*v,score=(x-cx)**2+(z-cz)**2;
+   if(score>MAX_START_DISTANCE**2||score>bestScore||
+      (score===bestScore&&(z>best.z||z===best.z&&x>=best.x)))continue;
+   let clear=true;
+   for(let t=-3;t<=3&&clear;t++)for(let n=-1;n<=1;n++){
+    const a=x+t*v+n*u,b=z-t*u+n*v,k=c.idx(a,b);
+    if(!free(a,b)||road.mask[k]||
+       (road.protectedAreas??[]).some(p=>Math.abs(a-p.x)<=p.r&&Math.abs(b-p.z)<=p.r)||
+       c.fleet?.vehicles?.some(w=>Math.abs(a-w.x)<1&&Math.abs(b-w.z)<1)){clear=false;break;}
+   }
+   // A faixa de leitura e as duas faixas da via permanecem desobstruídas.
+   for(let t=-2;t<=2&&clear;t++)for(let n=1;n<=3;n++){
+    if(!free(q.x+t*v+n*u-u,q.z-t*u+n*v-v)){clear=false;break;}
+   }
+   if(clear){best={x,z,yaw:Math.atan2(-u,-v),road:true};bestScore=score;}
+  }
+ }
+ return best;
+}
+
+export function eterSignSite(c){
+ const roadside=roadsideEterSignSite(c);
+ if(roadside)return roadside;
+ const legacy=legacyEterSignSite(c),road=c.publicRoads;
+ if(!legacy||!road)return legacy;
+ // Em mapas antigos ou muito construídos, não improvisar em cima da via.
+ return disc.every(([dx,dz])=>{
+  const x=legacy.x+dx,z=legacy.z+dz,i=c.idx(x,z);
+  return !road.mask[i]&&!road.buildings[i]&&
+   !(road.protectedAreas??[]).some(p=>p.kind!=='legacy-eter-sign'&&Math.abs(x-p.x)<=p.r&&Math.abs(z-p.z)<=p.r)&&
+   !c.fleet?.vehicles?.some(w=>Math.abs(x-w.x)<1&&Math.abs(z-w.z)<1);
+ })?legacy:null;
+}
+
+function occupied(c,site){
+ if(!site.road)return disc.some(([i,j])=>c.grid[c.idx(site.x+i,site.z+j)]);
+ const u=Math.round(-Math.sin(site.yaw)),v=Math.round(-Math.cos(site.yaw));
+ for(let t=-3;t<=3;t++)for(let n=-1;n<=1;n++)
+  if(c.grid[c.idx(site.x+t*v+n*u,site.z-t*u+n*v)])return true;
+ return false;
 }
 
 export function createEterSign(parent){
@@ -45,7 +109,7 @@ export function createEterSign(parent){
    if(site){cos=Math.cos(site.yaw);sin=Math.sin(site.yaw);}
   }
   // Construções do jogador têm prioridade: o painel apenas some enquanto a área estiver ocupada.
-  active=!!site&&disc.every(([i,j])=>!c.grid[c.idx(site.x+i,site.z+j)]);
+  active=!!site&&!occupied(c,site);
   if(active&&!model&&typeof document!=='undefined'){model=createEterSignModel();parent.add(model.group);}
   if(model){
    model.group.visible=active;
