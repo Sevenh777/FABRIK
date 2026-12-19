@@ -850,7 +850,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(inner
 renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);
 // Size the zoom range for a local production line, independent of the world extent.
-function mapZoomLimit(){
+function mapZoomLimit(farm=false){
+ // Larger rectangles need to fit on a narrow phone screen while being marked.
+ if(farm)return Math.min(core.W*1.25,75/Math.min(1,camera.aspect));
  return Math.min(42,Math.max(26,48/camera.aspect),core.W*1.25);
 }
 orbit.enableDamping=false;orbit.minDistance=3.5;orbit.maxDistance=mapZoomLimit();
@@ -2017,7 +2019,7 @@ function setTool(next,announce=true){
  inspectedPowerType=null;
  clearStructureActions();cancelStructureHold();
  clearPlacement();cancelDrag();clearGroupSelection();resetFarmDraft();
- selected=next;
+ selected=next;orbit.maxDistance=mapZoomLimit(selected==='farm');
  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===selected||(b.dataset.tool==='select'&&['groupMove','groupCopy'].includes(selected))||(b.dataset.tool==='build'&&!['inspect','hand','select','groupMove','groupCopy'].includes(selected))));
  updateHeading();
  const msg=selected==='inspect'?'1 dedo: mover · 2 dedos: zoom, girar ou inclinar.':
@@ -4991,7 +4993,7 @@ function launchDR01(index){
 }
 droneFlight=createDroneFlight({hud:byId('droneFlight'),camera,orbit,canvas,onFrame:()=>{},onClose:()=>{shadowDirty=true;}});
 try{
- addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;orbit.maxDistance=mapZoomLimit();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;orbit.maxDistance=mapZoomLimit(selected==='farm');camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
  renderTraining();byId('checkLabUpdate').hidden=true; // prévia não instala atualizações oficiais
  renderHUD();
  loop();
