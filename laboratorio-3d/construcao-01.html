@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.59 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.62 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -510,7 +510,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=059","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=058","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=062","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=058","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -607,13 +607,46 @@ body.hudHidden :is(#visitStick,#bikeSteer,#bikeRide .bikePedals){opacity:.55}
 </style>
 <link rel="stylesheet" href="./vehicle-001.css?v=002">
 </head>
+<style>
+#droneFlight[hidden]{display:none!important}
+#droneFlight{position:fixed;inset:0;z-index:70;color:#edf3f4;touch-action:none;user-select:none}
+#droneFlight [data-look]{position:absolute;inset:0;touch-action:none}
+#droneFlight button,#droneFlight .flightStrip{border:1px solid #7e9197;border-radius:6px;background:#17242aed;color:#f3f6f8;padding:10px 14px;font-weight:700}
+#droneFlight button{min-height:46px;font-size:.95rem;touch-action:none}
+#droneFlight .flightStrip{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center;max-width:90vw;width:max-content;pointer-events:none}
+#droneFlight .flightStrip strong{display:block;color:#ffbe4d;letter-spacing:.09em;font-size:.87rem}
+#droneFlight .flightStrip div{margin-top:3px;font-variant-numeric:tabular-nums;font-size:.91rem}
+#droneFlight [data-stick]{position:absolute;bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px));width:clamp(96px,25vw,140px);width:clamp(96px,min(25vw,32dvh),140px);aspect-ratio:1;border:1px solid #a8bac0;border-radius:50%;background:#17242abc;display:grid;place-items:center;touch-action:none}
+#droneFlight [data-stick] span{display:grid;place-items:center;width:41%;aspect-ratio:1;border-radius:50%;background:#ffbf54;color:#17242a;font-size:19px;pointer-events:none}
+#droneFlight [data-stick="attitude"],#droneFlight[data-inverted] [data-stick="movement"]{right:auto;left:max(12px,env(safe-area-inset-left))}
+#droneFlight [data-stick="movement"],#droneFlight[data-inverted] [data-stick="attitude"]{left:auto;right:max(12px,env(safe-area-inset-right))}
+#droneFlight [data-stick] small{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:5px;padding:2px 5px;border-radius:4px;color:#f3f6f8;background:#17242aed;font-size:.72rem;font-weight:700;white-space:nowrap;pointer-events:none}
+#droneFlight [data-quit]{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:.8rem}
+#droneFlight [data-invert]{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(70px,calc(env(safe-area-inset-top) + 60px));font-size:.78rem;padding-inline:9px}
+#droneFlight [data-invert][aria-pressed="true"]{border-color:#ffbf54;color:#ffbf54}
+#droneFlight [data-land]{position:absolute;left:50%;bottom:max(23px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);padding-inline:10px}
+#droneFlight button:disabled{opacity:.55}
+#droneFlight .flightAim{position:absolute;inset:50% auto auto 50%;width:10px;height:10px;border:1px solid #eff6f5;border-radius:50%;pointer-events:none}
+body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#directionDock,#selectionDock,#restoreHud,#orderBadge,#minimap,#status){visibility:hidden!important;pointer-events:none!important}
+@media(max-width:580px){#droneFlight .flightStrip{left:8px;transform:none;max-width:calc(100vw - 99px);text-align:left;padding:7px 10px}}
+</style>
 <body>
+<section id="droneFlight" hidden aria-label="Câmera embarcada do DR-01">
+ <div data-look aria-label="Arraste para cima ou para baixo para inclinar a câmera"></div><i class="flightAim" aria-hidden="true"></i>
+ <header class="flightStrip"><strong>DR-01 · CÂMERA EMBARCADA</strong><div data-flight-status>Decolando…</div></header>
+ <button data-quit>Encerrar</button>
+ <button data-invert aria-pressed="false">Inverter analógicos</button>
+ <div data-stick="attitude" role="group" aria-label="Analógico de altura e giro"><span aria-hidden="true">↕</span><small>Altura · Giro</small></div>
+ <div data-stick="movement" role="group" aria-label="Analógico de deslocamento: frente, trás e lados"><span aria-hidden="true">✥</span><small>Deslocamento</small></div>
+ <button data-land disabled>Pousar</button>
+</section>
+
 <div id="collectFeedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <button id="orderBadge" hidden title="Madeireira · Ver encomenda"></button>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.59</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.62</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -722,11 +755,12 @@ import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
 import {createCoalMinerFX} from './coal-miner-fx-001.js?v=004';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=002';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=059';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=062';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {trainingTasks,trainingTarget} from './training-002.js?v=003';
 import {WORKSHOP_SIZE,WORKSHOP_CENTER,workshopCells,workshopCatalog,workshopInputs,workshopOutput,dr01} from './workshop-data-003.js?v=058';
 import {DOCK} from './drone-dock-state-001.js?v=001';
+import {createDroneFlight} from './drone-flight-001.js?v=062';
 import {makeDroneDock,syncDroneDock} from './drone-dock-001.js?v=001';
 import {makeWorkshop,updateWorkshop} from './workshop-001.js?v=003';
 import {makeSmartWarehouse,updateSmartWarehouse} from './smart-warehouse-001.js?v=001';
@@ -906,6 +940,7 @@ function syncDynamicShadows(){
  if(!enabled)return;
  const now=performance.now();if(!shadowDirty&&now-shadowStamp<(walking&&size>512?95:180))return;shadowStamp=now;shadowDirty=false;
  if(walking){camera.getWorldDirection(shadowFocus);shadowFocus.multiplyScalar(6).add(camera.position);shadowFocus.y=0;}else shadowFocus.copy(orbit.target);
+ if(droneFlight?.active)shadowFocus.set(camera.position.x,0,camera.position.z);
  const cam=sun.shadow.camera,r=walking?(size===512?10:14):size===2048?24:16;
  sun.updateMatrixWorld(true);sun.target.updateMatrixWorld(true);
  cam.position.copy(sun.position);cam.lookAt(sun.target.position);cam.updateMatrixWorld(true);
@@ -950,7 +985,7 @@ function applyGraphics(){
 }
 function syncGraphicsFog(){
  graphicsVisit=!!visitCamera?.active;
- const d=graphicsVisit?0:camera.position.distanceTo(orbit.target);
+ const d=graphicsVisit?0:droneFlight?.active?35:camera.position.distanceTo(orbit.target);
  // Keep resource visibility independent of atmospheric effects.
  const mist=lighting.state.level>0;
  const near=graphicsVisit?(mist?1.8:15):Math.max(32,d*1.45);
@@ -2635,7 +2670,7 @@ function commitRoute(){
 // Gestos móveis: arrasto ancorado no terreno, pinça/giro pelo centro dos dedos,
 // inclinação isolada. Nenhum gesto de câmera confirma uma construção.
 const canvas=renderer.domElement,activePointers=new Map();
-let visitCamera=null,ride=null,areaStart=null,padActive=false,visitMessageTimer;
+let visitCamera=null,ride=null,droneFlight=null,areaStart=null,padActive=false,visitMessageTimer;
 let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0,previewBeforeMulti=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TAP_SLOP=7;
@@ -3516,13 +3551,14 @@ function appendDroneStation(m){
   }
   saveGame();renderHUD();
  });
- const fly=button('Operação aérea',null);fly.disabled=true;
+ const fly=button('Operação aérea',()=>launchDR01(m.index));
  card.append(buildThumb(DOCK.type),element('small','ui-caption','Rede elétrica · '+DOCK.power+' unidade por ciclo'),power,
   element('small','ui-caption','Drone instalado'),unit,mode,charge,change,fly,
-  element('small','ui-caption','Voo ainda indisponível. Não há consumo nem recarga da bateria nesta etapa.'));
+  element('small','ui-caption','Voo manual com câmera embarcada. A bateria ainda não é consumida.'));
  body.append(card);
  card.refreshDock=()=>{
   const s=core.grid[m.index];if(s?.type!==DOCK.type)return;
+  fly.disabled=!s.drone||!s.electricOn;
   power.textContent=s.status;
   card.classList.toggle('operating',s.electricOn);
   unit.textContent=s.drone?dr01.name:'Estação vazia';
@@ -3939,7 +3975,7 @@ function saveGame(manual=false,replaceBlocked=false){
  }
  try{
   const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
-   camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
+   camera:droneFlight?.cameraSnapshot()||(visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()})};
   localStorage.setItem(SAVE_KEY,JSON.stringify(state));
   saveBlocked=false;lastSaveError=false;saveButton.textContent='Salvar partida';
   if(manual)notice('Partida salva neste dispositivo.');
@@ -3961,7 +3997,7 @@ saveButton.onclick=async()=>{
 const SAVE_BACKUP_KEY='fabrik.lab3d.regiao64.backup.v1';
 function currentSaveFile(){
  const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
-  camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
+  camera:droneFlight?.cameraSnapshot()||(visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()})};
  return buildSaveFile(state,{labVersion:document.getElementById('version').textContent.trim().replace(/^LAB\s+/,'')});
 }
 function downloadText(name,text){
@@ -4438,7 +4474,7 @@ function loop(){
  updateAdaptiveGraphics(performance.now());syncAdaptiveStatus();
  updateVegetationWind(performance.now()*.001,gfx.wind,gfx.terrain);
  const dt=Math.min(timer.getDelta(),.05);
- if(!benchmark)pollPad(dt);
+ if(!benchmark&&!droneFlight?.active)pollPad(dt);
  if(visitCamera?.active&&!ride.active){
   visitCamera.update(dt);harvest?.update(dt);
   const hint=byId('visitHint'),label=actionLabel();
@@ -4449,7 +4485,8 @@ function loop(){
  const simulationStart=measured?performance.now():0;let tickCount=0;
  if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();for(const [i,view] of dockVisuals)syncDroneDock(view,core.grid[i]);moves=core.getMoves();tickCount++;}}
  const simulationMs=measured?performance.now()-simulationStart:0;
- if(!visitCamera?.active&&!benchmark)orbit.update();
+ if(droneFlight?.active)droneFlight.update(dt);
+ else if(!visitCamera?.active&&!benchmark)orbit.update();
  updateVisualSectors();let updatedAnimations=0;
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
  const level=visitCamera?.active?gfx.operational:0;
@@ -4491,7 +4528,7 @@ function loop(){
  if(tickCount)syncTrackMotion();
  if(playing){beltTexture.offset.y=blend;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
  resetCargoBatches();let n=0;
- const cargoDistance=visitCamera?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52*detailRange[gfx.detail]?2:1;
+ const cargoDistance=visitCamera?.active||droneFlight?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52*detailRange[gfx.detail]?2:1;
  if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=CARGO_LIMIT)continue;
   const dest=core.coords(i),move=moves.get(i);if(!visibleVisualSectors.has(visualSector(dest.x,dest.z)))continue;n++;
   beltPoint(i,.5,cargoPoint);
@@ -4519,7 +4556,8 @@ function loop(){
  flushCargoBatches();
  overheadWires.visible=!!visitCamera?.active||cargoDistance<72;
  villageFrame.dt=playing?dt:0;villageFrame.night=furnaceNightFactor;villageFrame.settings=gfx;villageFrame.pixels=canvas.height;
- environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target,visualFrustum,camera,villageFrame);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));
+ const mobileView=visitCamera?.active||droneFlight?.active;
+ environment.update(mobileView?0:camera.position.distanceTo(orbit.target),selected,mobileView?camera.position:orbit.target,visualFrustum,camera,villageFrame);regionOverlay.visible=!mobileView;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));
  syncGraphicsFog();updateDepositDetail();
  syncPowerCoverage();
  syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,gfx.clouds,performance.now()*.001,sun,gfx.stars,level?lighting.state:null);
@@ -4825,6 +4863,23 @@ ride=createVehicleInteraction({scene,camera,orbit,getCore:()=>core,visit:visitCa
  save:saveGame,notice,resetTools:()=>{setTool('inspect',false);harvest?.reset();aimTile.visible=false;}
 });
 document.querySelector('#visitModeButton').onclick=()=>visitCamera.start();
+function flightSurfaceY(x,z){
+ const cell=core.idx(Math.round(x),Math.round(z));
+ // The existing gravel mesh reaches at most .041 above the terrain.
+ if(core.publicRoads?.clear[cell])return .041;
+ if(core.waterAt(cell))return -.13-.09*(x+z)/(core.W+core.H);
+ return environmentMath.elevation(x,z,core.W,core.H);
+}
+function launchDR01(index){
+ const m=core.grid[index],view=dockVisuals.get(index);
+ if(!m?.drone||!view||droneFlight?.active||ride?.active||benchmark)return false;
+ if(!m.electricOn){notice('A estação precisa de energia.',true);return false;}
+ if(dlg.open)dlg.close();
+ if(visitCamera.active)visitCamera.stop();
+ clearStructureActions();resetGesture();setTool('inspect',false);
+ return droneFlight.start({x:view.root.position.x,z:view.root.position.z,yaw:view.root.rotation.y+Math.PI,width:core.W,height:core.H,visual:view.drone?.root,surfaceY:flightSurfaceY,berth:view.root.position.y+DOCK.deck});
+}
+droneFlight=createDroneFlight({hud:byId('droneFlight'),camera,orbit,canvas,onFrame:()=>{},onClose:()=>{shadowDirty=true;}});
 try{
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;orbit.maxDistance=mapZoomLimit();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
  renderTraining();startLabUpdater();
