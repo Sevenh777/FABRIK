@@ -1,10 +1,12 @@
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=007';
+import {companySites} from './village-roads-001.js?v=008';
+import {VERTICE_ID} from './vertice-site-001.js?v=001';
+import {createVertice} from './vertice-001.js?v=001';
 import {TIMBER_REGION} from './timber-site-001.js?v=004';
 import {createTimber} from './timber-inc-001.js?v=005';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {createFerrum} from './ferrum-inc-001.js?v=002';
-const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0xb47d78};
+const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0x376d91};
 import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=002';
 export function createVillageScenery(scene){
  const root=new T.Group();root.name='village_roads';scene.add(root);
@@ -13,7 +15,7 @@ export function createVillageScenery(scene){
  grain.generateMipmaps=true;grain.needsUpdate=true;
  const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
  const cube=new T.BoxGeometry(),parts=new T.MeshStandardMaterial({roughness:.86});
- let current=null,ferrum=null,activeFit=null,timber=null;
+ let current=null,ferrum=null,activeFit=null,timber=null,vertice=null;
  function syncFerrum(core){
   const plan=core.publicRoads,site=plan?.sites.find(p=>p.id===FERRUM_ID);
   const fit=site&&(selectFerrumFit(core,site,plan)||selectFerrumSign(core,site,plan));
@@ -37,9 +39,10 @@ export function createVillageScenery(scene){
  function sync(core){
   syncFerrum(core);
   if(current===core)return;
-  timber?.dispose();timber=null;
+  timber?.dispose();timber=null;vertice?.dispose();vertice=null;
   current=core;
   if(core.publicRoads?.timber)timber=createTimber(scene,core,core.publicRoads.timber);
+  if(core.publicRoads?.vertice)vertice=createVertice(scene,core,core.publicRoads.vertice);
   root.traverse(m=>{if(m.userData.terrain)m.geometry.dispose();if(m.isSprite){m.material.map.dispose();m.material.dispose();}if(m.isInstancedMesh)m.dispose();});
   root.clear();
   const plan=core.publicRoads;if(!plan)return;
@@ -53,7 +56,7 @@ export function createVillageScenery(scene){
    const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
   }
   for(const p of plan.sites){
-   if(p.id===FERRUM_ID||p.id===TIMBER_REGION)continue;
+   if(p.id===FERRUM_ID||p.id===TIMBER_REGION||p.id===VERTICE_ID&&vertice)continue;
    const {id,x,z}=p,accent=accents[id],spec=[];
    const part=(u,v,y,w,d,h,hex,angle=0)=>spec.push([x+u,z+v,y,w,d,h,hex,angle]);
    if(p.build){
@@ -91,7 +94,7 @@ export function createVillageScenery(scene){
    if(label){label.position.set(x,p.build?3.22:2.35,z+(p.build?2:-1.8));root.add(label);}
   }
  }
- return {sync,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
-  blocks:(x,z,r)=>ferrum?.blocks(x,z,r)||timber?.blocks(x,z,r)||false,
-  update:(camera,frustum,frame)=>{if(frame){ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
+ return {sync,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||current?.publicRoads?.vertice?.clear.has(i)||false,
+  blocks:(x,z,r)=>ferrum?.blocks(x,z,r)||timber?.blocks(x,z,r)||vertice?.blocks(x,z,r)||false,
+  update:(camera,frustum,frame)=>{if(frame){ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);vertice?.update(camera,frustum,frame);}}};
 }
