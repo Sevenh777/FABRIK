@@ -3,9 +3,9 @@ import test from 'node:test';
 import * as THREE from 'three';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads,companySites} from '../village-roads-001.js';
-import {findTimber,TIMBER_GATE,TIMBER_PORTS,point,timberPorts} from '../timber-site-001.js';
+import {findTimber,findAnchoredTimber,TIMBER_GATE,TIMBER_PORTS,point,anchoredPoint,timberPorts} from '../timber-site-001.js';
 import {AISLES,TIMBER_SOLIDS,shuttle,CUT,cutState} from '../timber-motion-001.js';
-import {createTimber,makeTimberLegacyDock} from '../timber-inc-001.js';
+import {createTimber,makeTimberIntake} from '../timber-inc-001.js';
 import {createEnvironment,environmentMath} from '../environment-037.js';
 import {forestSite} from '../forest-relic-001.js';
 import {chooseEtherOfficeSite} from '../ether-office-site-001.js';
@@ -20,65 +20,88 @@ const model=(seed,state,withRoads=true)=>{
     .filter(([p])=>p).map(([p,r])=>({...p,r}))):null});
  }finally{Math.random=restore;}
 };
-test('TIMBER: área real, instalação única, estradas e compatibilidade de saves',()=>{
- let complete=0;
+test('24 mapas: as únicas três entradas ativas são as células da madeireira do save',()=>{
+ let complete=0,linked=0,compacts=0;
  for(let seed=0;seed<24;seed++){
-  const c=model(seed),state=c.exportState(),restored=model(seed+100,state),r=restored.publicRoads,t=r.timber;
-  assert.deepEqual(restored.exportState(),state);
-  const mill=restored.grid.findIndex(m=>m?.type==='lumberyard');
-  assert.equal(restored.grid.filter(m=>m?.type==='lumberyard').length,1);
+  const c=model(seed),save=c.exportState(),r=model(seed+100,save),t=r.publicRoads.timber;
+  assert.deepEqual(r.exportState(),save);
+  const mill=r.grid.findIndex(m=>m?.type==='lumberyard'),p=r.coords(mill);
+  assert.equal(r.grid.filter(m=>m?.type==='lumberyard').length,1);
   assert.equal(companySites[3][0],'TIMBER');
-  if(!t)continue;complete++;
-  assert.equal(restored.grid[t.owner],restored.grid[mill]);assert.deepEqual(t.anchor,c.coords(mill));
-  assert.equal(t.lot.size,144);assert.equal(t.ports.length,3);
-  const tiles=[...t.lot].map(i=>restored.coords(i)),xs=tiles.map(p=>p.x),zs=tiles.map(p=>p.z);
-  assert.equal(Math.max(...xs)-Math.min(...xs)+1,12);assert.equal(Math.max(...zs)-Math.min(...zs)+1,12);
-  for(const i of t.lot){assert(!r.mask[i]&&r.allows(i));assert.equal(c.grid[i],null);assert.equal(c.land[i],null);assert(!c.waterAt(i));}
-  assert(r.mask[t.approach.at(-1)]);
-  for(const p of t.ports){
-   assert(t.lot.has(c.idx(p.cell.x,p.cell.z)));
-   assert(!t.clear.has(-1)&&!t.lot.has(c.idx(p.connect.x,p.connect.z)));
-   assert.equal(p.height,.26);assert(!p.enabled);
+  assert(t);assert.equal(t.owner,mill);assert.deepEqual(t.anchor,p);
+  for(const [i,v] of t.ports.entries()){
+   assert.deepEqual(v.cell,{x:p.x+1+i,z:p.z+4});
+   assert.deepEqual(v.connect,{x:p.x+1+i,z:p.z+5});
+   assert.equal(v.dir,3);assert.equal(v.height,.26);assert(v.enabled);
+   assert(t.lot.has(c.idx(v.cell.x,v.cell.z)));
+   assert(!t.lot.has(c.idx(v.connect.x,v.connect.z)));
+  }
+  if(t.compact)compacts++;
+  else {
+   complete++;if(t.linked)linked++;
+   assert.equal(t.lot.size,t.linked?169:144);
+   for(const i of t.lot){
+    const g=c.grid[i];assert(!c.waterAt(i)&&!c.publicRoads.mask[i]);
+    assert(!g||i===mill||g.owner===mill);
+   }
+   for(const i of t.linkCells??[])assert(!c.grid[i]&&c.land[i]===null&&!c.waterAt(i));
   }
  }
- console.log('24 mapas com proteção narrativa; lotes completos: '+complete);
- assert(complete>=20);
+ console.log({complete,linked,compacts});
+ assert(complete>0&&linked>0);
 });
-test('terreno preservado: reserva e aproximação não tomam construções e jazidas',()=>{
- const c=model(0),road=c.publicRoads,t=road.timber;assert(t);
- const i=[...t.lot][30],{x,z}=c.coords(i);
- assert.match(c.plan('belt',x,z).reason,/TIMBER/);
+test('terreno protegido: se não couber expansão a TIMBER fica compacta, sem deslocar entradas',()=>{
+ const c=model(0),road=c.publicRoads,t=road.timber;
+ const compact=findAnchoredTimber(c,{...road,protectedAreas:[{...t.anchor,r:64}]});
+ assert(compact?.compact);
+ assert.deepEqual(compact.ports.map(p=>p.cell),t.ports.map(p=>p.cell));
+ assert.equal(compact.lot.size,25);
+ const i=[...t.linkCells??[]][0];
+ if(i===undefined)return;
+ const {x,z}=c.coords(i);assert.match(c.plan('belt',x,z).reason,/TIMBER/);
  const grid=c.grid.slice();grid[i]={type:'belt',dir:0,item:null};
- const repl=findTimber({...c,grid},road);
- assert(!repl||!repl.lot.has(i));
- assert.equal(findTimber(c,{...road,protectedAreas:[{...t.anchor,r:64}]}),null);
+ const fitted=findAnchoredTimber({...c,grid},road);
+ assert(!fitted.lot.has(i)&&!fitted.linkCells?.has(i));
 });
-test('porta futura: conecta fisicamente à célula externa, retém carga e não migra a lógica comercial',()=>{
+test('3 entradas ativas: catálogo, contrato, rejeição de minério e reabertura do save',()=>{
  const base=model(0),st=base.exportState();
  st.regions=st.regions.map(()=>true);st.kit.belt=99;st.cash=25000;
- const c=model(0,st),t=c.publicRoads.timber;assert(t);
- const before=c.lumberOrder(),p=t.ports[0];
- assert(c.canConnectInput(c.idx(c.coords(before.index).x+2,c.coords(before.index).z+4),3));
- const i=c.idx(p.connect.x,p.connect.z);
- assert(c.build('belt',p.connect.x,p.connect.z,p.dir).ok);
- c.grid[i].item='plank';
- for(let j=0;j<12;j++)c.tick();
- assert.equal(c.grid[i].item,'plank');assert.equal(c.getCash(),25000);
- assert.equal(c.lumberOrder().delivered,before.delivered);
- const save=c.exportState(),reopened=model(10,save);
- assert.equal(reopened.grid[i].item,'plank');assert.deepEqual(reopened.publicRoads.timber.ports,t.ports);
- assert.equal(reopened.grid.filter(m=>m?.type==='lumberyard').length,1);
- assert.deepEqual(reopened.exportState(),save);
- const order=reopened.lumberOrder(),legacy=reopened.coords(order.index),ix=reopened.idx(legacy.x+2,legacy.z+5);
- assert(reopened.acceptLumberOrder(order.serial));
- assert(reopened.build('belt',legacy.x+2,legacy.z+5,3).ok);
- reopened.grid[ix].item=order.product;
- for(let j=0;j<12;j++)reopened.tick();
- assert.equal(reopened.lumberOrder().delivered,1);
- assert.equal(reopened.grid[ix].item,null);
- assert.equal(reopened.grid[i].item,'plank');
- assert.equal(reopened.getCash(),25000);
-
+ const c=model(0,st),t=c.publicRoads.timber,order=c.lumberOrder();
+ assert(c.acceptLumberOrder(order.serial));
+ const i=t.ports.map(p=>{
+  const k=c.idx(p.cell.x,p.cell.z);
+  for(const k2 of ['plank','pallet','woodspool','plywood','woodpanel'])assert(c.canConnectInput(k,3,k2));
+  assert(!c.canConnectInput(k,3,'iron'));assert(!c.canConnectInput(k,0,'plank'));
+  assert(c.build('belt',p.connect.x,p.connect.z,p.dir).ok);
+  return c.idx(p.connect.x,p.connect.z);
+ });
+ c.grid[i[0]].item=order.product;c.grid[i[1]].item='pallet';c.grid[i[2]].item='iron';
+ for(let j=0;j<30;j++)c.tick();
+ assert.equal(c.lumberOrder().delivered,1);
+ assert.equal(c.grid[i[0]].item,null);assert.equal(c.grid[i[1]].item,null);assert.equal(c.grid[i[2]].item,'iron');
+ assert(c.getCash()>25000);
+ const save=c.exportState(),r=model(10,save);
+ assert.deepEqual(r.exportState(),save);
+ assert.deepEqual(r.publicRoads.timber.ports,t.ports);
+ assert.equal(r.lumberOrder().delivered,1);assert.equal(r.grid[i[2]].item,'iron');
+ for(let n=1;n<order.quantity;n++){
+  r.grid[i[n%2]].item=order.product;
+  for(let j=0;j<13;j++)r.tick();
+ }
+ assert.equal(r.lumberOrder().completed,order.completed+1);
+ assert(r.lumberOrder().rep>order.rep);
+});
+test('moto estacionada na antiga área pública da TIMBER continua carregando sem ser movida',()=>{
+ const base=model(0),s=base.exportState(),road=base.publicRoads,old=findTimber(base,road.sites?road:{});
+ assert(old);
+ const i=[...old.lot].find(i=>{
+  const {x,z}=base.coords(i);
+  return !road.allows(i)&&old.lot.has(base.idx(x,z+1))&&old.lot.has(base.idx(x,z-1));
+ });assert(i!==undefined);
+ const {x,z}=base.coords(i);
+ s.vehicles=[{id:1,type:'trail',x,z,yaw:0,fuel:4,distance:12}];
+ const r=model(100,s);
+ assert.deepEqual(r.exportState().vehicles,s.vehicles);
 });
 test('20 ciclos completos: chassis, garfos, carga, braço e estacas não atravessam sólidos nem outros veículos',()=>{
  const overlap=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
@@ -105,15 +128,15 @@ test('cena: dia/noite, liberação de recursos, colisões, LOD e pose girada',()
  const scene=new THREE.Scene(),env=createEnvironment(scene,new THREE.Mesh(),new THREE.GridHelper());
  env.sync(c);const m=scene.getObjectByName('timber');assert(m);assert.equal(scene.children.filter(v=>v.name==='timber').length,1);
  for(const xo of [7.25,7.50,7.75]){
-  const road=point(t,xo,TIMBER_GATE.z);assert(!c.fleet.collision.blocked(road.x,road.z,.20));
+  const road=anchoredPoint(t,xo,TIMBER_GATE.z);assert(!c.fleet.collision.blocked(road.x,road.z,.20));
  }
  for(let j=0;j<=38;j++){
-  const road=point(t,TIMBER_GATE.x,12.7-j*.06),yaw=t.turn*Math.PI/2;
+  const road=anchoredPoint(t,TIMBER_GATE.x,12.7-j*.06),yaw=t.turn*Math.PI/2;
   assert(c.fleet.collision.fits({type:'trail',...road,yaw}),JSON.stringify(road));
  }
  assert.deepEqual(c.exportState(),model(1,c.exportState()).exportState());
  const custom=new THREE.Scene(),a=createTimber(custom,c,t),frustum={intersectsBox:()=>true},camera=new THREE.PerspectiveCamera();
- a.setPose({...t,x:132.5,z:41.5,turn:1,cos:0,sin:1});
+ a.setPose({...t,x:132.5,z:41.5,turn:1,mirror:1});
  assert(!a.blocks(144,34,.13));assert(a.blocks(138,29.66,.17));
  const rotated=timberPorts({x:132.5,z:41.5,turn:1,cos:0,sin:1});
  assert.equal(rotated[0].id,TIMBER_PORTS[0].id);assert.deepEqual(rotated[0].cell,{x:134,z:41});
@@ -154,12 +177,13 @@ test('A entrada conserva a única placa TIMBER; fachada e doca legada ficam sem 
  plaque[0].getMatrixAt(0,pose);
  const p=new THREE.Vector3().setFromMatrixPosition(pose);
  assert(Math.abs(p.x-TIMBER_GATE.x)<.06&&Math.abs(p.z-TIMBER_GATE.z)<.25);
- makeTimberLegacyDock().traverse(o=>assert(!o.material?.map));
+ makeTimberIntake(false).traverse(o=>assert.notEqual(o.material?.name,'timber-gate-sign'));
  timber.dispose();
 });
 
 test('As três esteiras laterais têm vão de carga livre sob o galpão',()=>{
- const core=model(0),scene=new THREE.Scene(),timber=createTimber(scene,core,core.publicRoads.timber);
+ const core=model(0),scene=new THREE.Scene(),pose={...core.publicRoads.timber,ports:TIMBER_PORTS,linked:false};
+ const timber=createTimber(scene,core,pose);
  timber.setPose({x:30,z:40,turn:0});scene.updateMatrixWorld(true);
  const direction=new THREE.Vector3(1,0,0);
  for(const port of TIMBER_PORTS)for(const height of [.42,.70,.95])for(const u of [-.22,0,.22]){
@@ -167,4 +191,14 @@ test('As três esteiras laterais têm vão de carga livre sob o galpão',()=>{
   assert.equal(ray.intersectObject(timber.staticGroup,true).length,0,'obstáculo no vão de '+port.id);
  }
  timber.dispose();
+});
+
+test('os vãos de carga ficam desimpedidos no pavilhão ligado e na TIMBER compacta',()=>{
+ for(const compact of [false,true]){
+  const root=makeTimberIntake(compact);root.updateMatrixWorld(true);
+  for(let x=1;x<=3;x++)for(const v of [-.22,0,.22]){
+   const ray=new THREE.Raycaster(new THREE.Vector3(x+v,.43,4.75),new THREE.Vector3(0,0,-1),0,2.48);
+   assert.equal(ray.intersectObject(root,true).length,0);
+  }
+ }
 });

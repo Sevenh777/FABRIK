@@ -1,6 +1,6 @@
 // Deterministic public road layout. Roads and scenery never write to the industrial grid.
 import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=002';
-import {findTimber,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=001';
+import {findAnchoredTimber,previousTimberVehicleAccess,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=002';
 export const companySites={
  0:['Reconstrutora Atlas','átlas'],1:['Polo Eletrônico','eletrônica'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
  [TIMBER_REGION]:[TIMBER_NAME,'madeira'],5:['Horizonte Energia','energia'],6:['Posto Aurora','aurora'],
@@ -98,8 +98,9 @@ export function createVillageRoads(world,saved=null,protectedAreas=[]){
   pad(clear,p.x,p.z+4,3);
  }
  for(let i=0;i<N;i++)if(mask[i])clear[i]=1;
- const timber=findTimber(world,{sites,mask,buildings,protectedAreas});
- function allows(i){return mask[i]===1||!!timber&&(timber.lot.has(i)||timber.approachSet.has(i));}
+ const plan={sites,mask,buildings,protectedAreas};
+ const timber=findAnchoredTimber(world,plan),recover=previousTimberVehicleAccess(world,plan,timber);
+ function allows(i){return mask[i]===1||!!(timber&&!timber.compact&&timber.lot.has(i))||!!timber?.approachSet.has(i)||!!recover?.has(i);}
  function closest(x,z){let at=-1,d=Infinity;for(const i of spine){const q=coords(i),n=(q.x-x)**2+(q.z-z)**2;if(n<d){at=i;d=n;}}return at<0?null:coords(at);}
  return {sites,hub,spine,mask,clear,buildings,protectedAreas,timber,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
 }
