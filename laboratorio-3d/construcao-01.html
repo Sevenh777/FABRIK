@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.58 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.62 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -510,7 +510,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=058","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=058","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=062","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=058","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -607,13 +607,46 @@ body.hudHidden :is(#visitStick,#bikeSteer,#bikeRide .bikePedals){opacity:.55}
 </style>
 <link rel="stylesheet" href="./vehicle-001.css?v=002">
 </head>
+<style>
+#droneFlight[hidden]{display:none!important}
+#droneFlight{position:fixed;inset:0;z-index:70;color:#edf3f4;touch-action:none;user-select:none}
+#droneFlight [data-look]{position:absolute;inset:0;touch-action:none}
+#droneFlight button,#droneFlight .flightStrip{border:1px solid #7e9197;border-radius:6px;background:#17242aed;color:#f3f6f8;padding:10px 14px;font-weight:700}
+#droneFlight button{min-height:46px;font-size:.95rem;touch-action:none}
+#droneFlight .flightStrip{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center;max-width:90vw;width:max-content;pointer-events:none}
+#droneFlight .flightStrip strong{display:block;color:#ffbe4d;letter-spacing:.09em;font-size:.87rem}
+#droneFlight .flightStrip div{margin-top:3px;font-variant-numeric:tabular-nums;font-size:.91rem}
+#droneFlight [data-stick]{position:absolute;bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px));width:clamp(96px,25vw,140px);width:clamp(96px,min(25vw,32dvh),140px);aspect-ratio:1;border:1px solid #a8bac0;border-radius:50%;background:#17242abc;display:grid;place-items:center;touch-action:none}
+#droneFlight [data-stick] span{display:grid;place-items:center;width:41%;aspect-ratio:1;border-radius:50%;background:#ffbf54;color:#17242a;font-size:19px;pointer-events:none}
+#droneFlight [data-stick="attitude"],#droneFlight[data-inverted] [data-stick="movement"]{right:auto;left:max(12px,env(safe-area-inset-left))}
+#droneFlight [data-stick="movement"],#droneFlight[data-inverted] [data-stick="attitude"]{left:auto;right:max(12px,env(safe-area-inset-right))}
+#droneFlight [data-stick] small{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:5px;padding:2px 5px;border-radius:4px;color:#f3f6f8;background:#17242aed;font-size:.72rem;font-weight:700;white-space:nowrap;pointer-events:none}
+#droneFlight [data-quit]{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:.8rem}
+#droneFlight [data-invert]{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(70px,calc(env(safe-area-inset-top) + 60px));font-size:.78rem;padding-inline:9px}
+#droneFlight [data-invert][aria-pressed="true"]{border-color:#ffbf54;color:#ffbf54}
+#droneFlight [data-land]{position:absolute;left:50%;bottom:max(23px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);padding-inline:10px}
+#droneFlight button:disabled{opacity:.55}
+#droneFlight .flightAim{position:absolute;inset:50% auto auto 50%;width:10px;height:10px;border:1px solid #eff6f5;border-radius:50%;pointer-events:none}
+body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#directionDock,#selectionDock,#restoreHud,#orderBadge,#minimap,#status){visibility:hidden!important;pointer-events:none!important}
+@media(max-width:580px){#droneFlight .flightStrip{left:8px;transform:none;max-width:calc(100vw - 99px);text-align:left;padding:7px 10px}}
+</style>
 <body>
+<section id="droneFlight" hidden aria-label="Câmera embarcada do DR-01">
+ <div data-look aria-label="Arraste para cima ou para baixo para inclinar a câmera"></div><i class="flightAim" aria-hidden="true"></i>
+ <header class="flightStrip"><strong>DR-01 · CÂMERA EMBARCADA</strong><div data-flight-status>Decolando…</div></header>
+ <button data-quit>Encerrar</button>
+ <button data-invert aria-pressed="false">Inverter analógicos</button>
+ <div data-stick="attitude" role="group" aria-label="Analógico de altura e giro"><span aria-hidden="true">↕</span><small>Altura · Giro</small></div>
+ <div data-stick="movement" role="group" aria-label="Analógico de deslocamento: frente, trás e lados"><span aria-hidden="true">✥</span><small>Deslocamento</small></div>
+ <button data-land disabled>Pousar</button>
+</section>
+
 <div id="collectFeedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <button id="orderBadge" hidden title="Madeireira · Ver encomenda"></button>
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.58</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.62</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -722,10 +755,13 @@ import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
 import {createCoalMinerFX} from './coal-miner-fx-001.js?v=004';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=002';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=058';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=062';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {trainingTasks,trainingTarget} from './training-002.js?v=003';
 import {WORKSHOP_SIZE,WORKSHOP_CENTER,workshopCells,workshopCatalog,workshopInputs,workshopOutput,dr01} from './workshop-data-003.js?v=058';
+import {DOCK} from './drone-dock-state-001.js?v=001';
+import {createDroneFlight} from './drone-flight-001.js?v=062';
+import {makeDroneDock,syncDroneDock} from './drone-dock-001.js?v=001';
 import {makeWorkshop,updateWorkshop} from './workshop-001.js?v=003';
 import {makeSmartWarehouse,updateSmartWarehouse} from './smart-warehouse-001.js?v=001';
 import {makeExpedition,updateExpedition} from './expedicao-001.js?v=002';
@@ -882,8 +918,8 @@ const shadowFocus=new THREE.Vector3(),shadowLocal=new THREE.Vector3();
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;
-function prepareShadowMeshes(){
- machineGroup.traverse(o=>{
+function prepareShadowMeshes(root=machineGroup){
+ root.traverse(o=>{
   if(!o.isMesh)return;
   const mats=Array.isArray(o.material)?o.material:[o.material];
   for(const mat of mats)lighting.reflectMaterial(mat);
@@ -904,6 +940,7 @@ function syncDynamicShadows(){
  if(!enabled)return;
  const now=performance.now();if(!shadowDirty&&now-shadowStamp<(walking&&size>512?95:180))return;shadowStamp=now;shadowDirty=false;
  if(walking){camera.getWorldDirection(shadowFocus);shadowFocus.multiplyScalar(6).add(camera.position);shadowFocus.y=0;}else shadowFocus.copy(orbit.target);
+ if(droneFlight?.active)shadowFocus.set(camera.position.x,0,camera.position.z);
  const cam=sun.shadow.camera,r=walking?(size===512?10:14):size===2048?24:16;
  sun.updateMatrixWorld(true);sun.target.updateMatrixWorld(true);
  cam.position.copy(sun.position);cam.lookAt(sun.target.position);cam.updateMatrixWorld(true);
@@ -948,7 +985,7 @@ function applyGraphics(){
 }
 function syncGraphicsFog(){
  graphicsVisit=!!visitCamera?.active;
- const d=graphicsVisit?0:camera.position.distanceTo(orbit.target);
+ const d=graphicsVisit?0:droneFlight?.active?35:camera.position.distanceTo(orbit.target);
  // Keep resource visibility independent of atmospheric effects.
  const mist=lighting.state.level>0;
  const near=graphicsVisit?(mist?1.8:15):Math.max(32,d*1.45);
@@ -1838,7 +1875,9 @@ function batchStaticMachines(){
  }
  for(const o of remove)o.removeFromParent();
 }
+const dockVisuals=new Map();
 function rebuild(forceFull=false){
+ dockVisuals.clear();
  syncWorldSize();clearBeltBatches();const conveyorPlan=new Map(),sectorColumns=Math.ceil(core.W/8);
  for(const a of animated)if(a.type==='furnace'){a.glow.dispose();a.molten.dispose();a.ready.dispose();}
  machineGroup.clear();animated.length=0;poleLamps.length=0;beltIndices.length=0;beltCurves.clear();
@@ -1864,6 +1903,10 @@ function rebuild(forceFull=false){
   else if(m.type==='workshop'){
    const a=makeWorkshop(m);a.root.position.set(p.x+WORKSHOP_CENTER,0,p.z+WORKSHOP_CENTER);
    machineGroup.add(a.root);animated.push(a);
+  }
+  else if(m.type===DOCK.type){
+   const view=makeDroneDock(m.dir);view.root.position.set(p.x+.5,0,p.z+.5);
+   syncDroneDock(view,m);dockVisuals.set(i,view);machineGroup.add(view.root);
   }
   else if(m.type==='smartwarehouse'){
    const a=makeSmartWarehouse(m);a.root.position.set(p.x+1.5,0,p.z+1.5);machineGroup.add(a.root);animated.push(a);
@@ -2071,7 +2114,7 @@ const footprintMeshes=[];
 const workshopTiles=new THREE.InstancedMesh(footprintTileGeo,previewValidMat,WORKSHOP_SIZE**2);
 workshopCells(0,0).forEach(({x,z},i)=>workshopTiles.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,.12,z)));
 workshopTiles.visible=false;previewScene.add(workshopTiles);
-let workshopPreview=null;
+let workshopPreview=null,dockPreview=null;
 const ghostScene=new THREE.Group();previewScene.add(ghostScene);
 const previewOutput=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.78,0xfbc25e,.22,.15);
 const previewInput=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.46,0x75c8ff,.16,.1);
@@ -2114,7 +2157,7 @@ function footprintPositions(p){
  if(p.type==='workshop')return workshopCells(p.x,p.z);
  if(p.type==='smartwarehouse')return Array.from({length:16},(_,j)=>({x:p.x+j%4,z:p.z+Math.floor(j/4)}));
  const a=[{x:p.x,z:p.z}];
- if(['mine','forest','warehouse','oilrig'].includes(baseType(p.type)))a.push({x:p.x+1,z:p.z},{x:p.x,z:p.z+1},{x:p.x+1,z:p.z+1});
+ if(['mine','forest','warehouse','oilrig',DOCK.type].includes(baseType(p.type)))a.push({x:p.x+1,z:p.z},{x:p.x,z:p.z+1},{x:p.x+1,z:p.z+1});
  if(['split','merge'].includes(p.type)){
   const d=(p.dir+(p.flip?1:3))%4;
   a.push({x:p.x+directions3D[d][0],z:p.z+directions3D[d][1]});
@@ -2124,7 +2167,7 @@ function footprintPositions(p){
 function footprintDimensions(type,dir,flip){
  if(type==='workshop')return WORKSHOP_SIZE+' × '+WORKSHOP_SIZE;
  if(type==='smartwarehouse')return '4 × 4';
- if(['mine','forest','warehouse','oilrig'].includes(baseType(type)))return '2 × 2';
+ if(['mine','forest','warehouse','oilrig',DOCK.type].includes(baseType(type)))return '2 × 2';
  if(['split','merge'].includes(type))return '2 células';
  return '1 × 1';
 }
@@ -2147,6 +2190,9 @@ function previewGeometry(type,p){
   workshopPreview??=makeWorkshop(p,'preview').root;
   workshopPreview.rotation.y=(1-p.dir)*Math.PI/2;
   workshopPreview.position.set(WORKSHOP_CENTER,0,WORKSHOP_CENTER);ghostScene.add(workshopPreview);
+ }else if(type===DOCK.type){
+  dockPreview??=makeDroneDock(1,true).root;dockPreview.rotation.y=(1-p.dir)*Math.PI/2;
+  dockPreview.position.set(.5,0,.5);ghostScene.add(dockPreview);
  }else if(type==='smartwarehouse'){
   const a=makeSmartWarehouse({...p,electricOn:true,outputState:['sending','sending','sending']},'preview');
   a.root.position.set(1.5,0,1.5);ghostScene.add(a.root);
@@ -2204,7 +2250,7 @@ function renderPlacement(){
  ghostScene.position.set(p.x+(mining?.5:0),0,p.z+(mining?.5:0));
  const arm=['inserter','longinserter'].includes(p.type),reach=p.type==='longinserter'?2:1,energy=['generator','solar','pole','battery'].includes(p.type);
  coveragePreview.visible=false;
- ghostScene.rotation.y=(PACK_TYPES.includes(baseType(p.type))||['split','merge','belt','smartwarehouse','workshop'].includes(p.type))?0:(p.type==='belt'||p.type==='pump'||arm)?-p.dir*Math.PI/2:([Math.PI/2,0,-Math.PI/2,Math.PI][p.dir]||0);
+ ghostScene.rotation.y=(PACK_TYPES.includes(baseType(p.type))||['split','merge','belt','smartwarehouse','workshop',DOCK.type].includes(p.type))?0:(p.type==='belt'||p.type==='pump'||arm)?-p.dir*Math.PI/2:([Math.PI/2,0,-Math.PI/2,Math.PI][p.dir]||0);
  const [dx,dz]=directions3D[p.dir];
  previewOutput.position.set(p.x+dx*.23,.52,p.z+dz*.23);
  previewOutput.setDirection(new THREE.Vector3(dx,0,dz));
@@ -2624,7 +2670,7 @@ function commitRoute(){
 // Gestos móveis: arrasto ancorado no terreno, pinça/giro pelo centro dos dedos,
 // inclinação isolada. Nenhum gesto de câmera confirma uma construção.
 const canvas=renderer.domElement,activePointers=new Map();
-let visitCamera=null,ride=null,areaStart=null,padActive=false,visitMessageTimer;
+let visitCamera=null,ride=null,droneFlight=null,areaStart=null,padActive=false,visitMessageTimer;
 let touchStart=null,dragged=false,multi=false,previewGrab=null,gesture=null,gestureFrame=0,previewBeforeMulti=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TAP_SLOP=7;
@@ -3020,6 +3066,7 @@ const numberBR=new Intl.NumberFormat('pt-BR');
 const money=n=>'R$ '+numberBR.format(n);
 const stockCount=()=>Object.values(core.inv).reduce((sum,n)=>sum+(Number(n)||0),0);
 function renderHUD(){
+ if(dlg.open&&inspectedPowerType===DOCK.type)body.querySelector('[data-drone-station]')?.refreshDock?.();
  if(dlg.open&&inspectedPowerType==='reactor'){
   const header=body.querySelector('[data-reactor]');
   const m=header&&core.grid[header.dataset.reactor];
@@ -3055,7 +3102,7 @@ function renderHUD(){
 }
 document.querySelector('#powerOverlay').onclick=()=>{showPowerOverlay=!showPowerOverlay;powerOverlayGroup.visible=showPowerOverlay;document.querySelector('#powerOverlay').classList.toggle('active',showPowerOverlay);};
 const itemCategories=[['raw','Recursos','wood stone coal charcoal copper iron limestone oil'],['metal','Metalurgia','gravel crushed limepowder quicklime slag dri brick plate cuplate pig steel bar sheet cusheet steelsheet beam steelpipe copperpipe'],['materials','Matérias-primas industriais','plastic sand glass'],['parts','Componentes','gear bolt nut washer nail staple rivet spring bearing shaft piston gearbox industrialvalve structure housing'],['electric','Elétrica','wire steelwire terminal coil motor'],['automation','Automação','dronePropeller droneMotor droneFrame circuitBoard controlModule cameraModule dr01'],['wood','Madeira e embalagens','plank woodbeam plywood woodpanel woodspool crate reinforcedcrate industrialcrate pallet'],['auto','Automotivo','gasoline chassis tire dieselengine truckcab rubber motoFrame compactEngine wheel suspension fuelTank wiringKit compactBattery']];
-const machineCategories=[['extract','Extração',['mine','forest','oilrig']],['logistics','Logística',['belt','tunnel','storage','split','merge','warehouse','smartwarehouse','inserter','longinserter']],['production','Produção',['furnace','assembler','workshop','saw','crusher','blast','steelworks','rolling','drawing','forming']],['energy','Energia',['generator','solar','pole','battery']],['fluids','Fluidos',['pump','well','pipe','underpipe','tank','refinery','reactor','electrolyzer','vent','hydrogenfurnace']],['electrical','Máquinas elétricas',Object.values(core.ELECTRIC_UPGRADES)]];
+const machineCategories=[['extract','Extração',['mine','forest','oilrig']],['logistics','Logística',['belt','tunnel','storage','split','merge','warehouse','smartwarehouse','inserter','longinserter']],['production','Produção',['furnace','assembler','workshop',DOCK.type,'saw','crusher','blast','steelworks','rolling','drawing','forming']],['energy','Energia',['generator','solar','pole','battery']],['fluids','Fluidos',['pump','well','pipe','underpipe','tank','refinery','reactor','electrolyzer','vent','hydrogenfurnace']],['electrical','Máquinas elétricas',Object.values(core.ELECTRIC_UPGRADES)]];
 const uiNorm=s=>String(s||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const uiName=k=>core.I[k]?.[0]||names[k]||core.N[k]||core.FLUID_NAMES[k]||k;
 const itemCategory=k=>itemCategories.find(g=>g[2].split(' ').includes(k))?.[0]||'other';
@@ -3491,7 +3538,39 @@ function appendWorkshopPanel(m){
  header.refreshStock();
  body.append(panel);
 }
+function appendDroneStation(m){
+ const card=element('section','ui-card workshopCatalog');card.dataset.droneStation=m.index;
+ const power=element('strong','',''),unit=element('strong','',''),mode=element('small','ui-caption',''),charge=element('small','ui-caption','');
+ const change=button('',()=>{
+  const state=core.grid[m.index];if(state?.type!==DOCK.type)return;
+  const {x,z}=m.position,ok=state.drone?core.removeDrone(x,z):core.installDrone(x,z);
+  if(!ok)return;
+  const view=dockVisuals.get(m.index);
+  if(view){
+   syncDroneDock(view,state);installProceduralAO(view.root);prepareShadowMeshes(view.root);
+  }
+  saveGame();renderHUD();
+ });
+ const fly=button('Operação aérea',()=>launchDR01(m.index));
+ card.append(buildThumb(DOCK.type),element('small','ui-caption','Rede elétrica · '+DOCK.power+' unidade por ciclo'),power,
+  element('small','ui-caption','Drone instalado'),unit,mode,charge,change,fly,
+  element('small','ui-caption','Voo manual com câmera embarcada. A bateria ainda não é consumida.'));
+ body.append(card);
+ card.refreshDock=()=>{
+  const s=core.grid[m.index];if(s?.type!==DOCK.type)return;
+  fly.disabled=!s.drone||!s.electricOn;
+  power.textContent=s.status;
+  card.classList.toggle('operating',s.electricOn);
+  unit.textContent=s.drone?dr01.name:'Estação vazia';
+  mode.textContent=s.drone?'Estado operacional: estacionado':'DR-01 no inventário: '+core.inv.dr01;
+  charge.textContent=s.drone?'Bateria inicial: '+s.drone.charge+'%':'';
+  change.textContent=s.drone?'Retirar DR-01':'Instalar DR-01';
+  change.disabled=!s.drone&&core.inv.dr01<1;
+ };
+ card.refreshDock();
+}
 function openMachine(p,m){if(m?.type==='lumberyard'){if(core.sandbox)notice('Madeireira · Modo Teste');else showTraining(true);return;}if(m?.type==='belt'){showStructureActions(m);return;}panelStart('machine',names[m.type]||m.type);inspectedPowerType=m.type;
+ if(m.type===DOCK.type){appendDroneStation(m);if(!dlg.open)dlg.showModal();return;}
  if(m.type==='workshop'){appendWorkshopPanel(m);if(!dlg.open)dlg.showModal();return;}
  if(m.type==='smartwarehouse'){appendStoragePanel(m.position,true);if(!dlg.open)dlg.showModal();return;}
  const card=element('div','ui-card machineStatus'+(m.status==='Operando'?' operating':''));card.append(m.type==='solar'?buildThumb(m.type):uiItemIcon(m.type),element('span','ui-caption','Estado'),element('strong','statusValue',m.status||'Pronta'));if(m.type==='reactor')card.dataset.reactor=m.index;body.append(card);if(m.type==='solar')line('Geração solar: '+(m.status==='Gerando energia'?2:0)+' / tick');if(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(m.type)))line('Orientação',button('Espelhar',()=>{const r=core.flipAt(p.x,p.z);notice(r.reason||'Estrutura espelhada',!r.ok);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));saveGame();}}));if(['split','merge'].includes(m.type))appendJunctionFilters(p,m);if(['storage','warehouse'].includes(m.type)){appendStoragePanel(p);if(!dlg.open)dlg.showModal();return;}if(m.type==='tunnel'){const p2=core.coords(m.link),s=core.tunnelStatus(m.index);line((m.role==='in'?'Entrada':'Saída')+' '+icons[m.dir]+' · Terminal vinculado: '+p2.x+', '+p2.z);line(s.input?'Entrada conectada':s.inputPresent?'Entrada: esteira em sentido incorreto':'Entrada: sem alimentação');line(s.output?'Saída conectada':s.outputPresent?'Saída: direção incompatível':'Saída: sem esteira');if(s.blocked)line('Saída bloqueada');line('Entrada: '+(s.entryItem?core.I[s.entryItem][0]:'vazia')+' · Saída: '+(s.exitItem?core.I[s.exitItem][0]:'vazia'));line('Sentido',button('⇄ Inverter par',()=>{const r=core.reverseTunnel(p.x,p.z);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Sentido da subterrânea invertido.');}}));}if(core.ELECTRIC_UPGRADES[m.type]){const cost=core.upgradeCost(m.type),label=Object.entries(cost).map(([k,n])=>n+' '+core.I[k][0]).join(' · ');line('Conversão elétrica'+(core.sandbox?' · Grátis':' · '+label),button('⚡ Converter',async()=>{if(!await showFabrikDialog({title:'Conversão elétrica',message:'Converter para '+names[core.ELECTRIC_UPGRADES[m.type]]+'?',acceptLabel:'Converter'}))return;const r=core.upgradeAt(p.x,p.z);if(!r.ok){await showFabrikDialog({title:'Conversão indisponível',message:r.reason,acceptLabel:'Fechar',cancelLabel:null});return;}rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Máquina convertida para elétrica.');}));}if(['pump','pipe','tank','underpipe','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'].includes(m.type)){const f=core.getFluidInfo(m.index);line(f.conflict?'Conflito de fluidos':f.fluid?core.FLUID_NAMES[f.fluid]:'Vazio');line('Volume: '+f.volume+' / '+f.capacity+' u · Vazão: '+f.flow+' u/tick');if(m.type==='tank'){const bar=document.createElement('progress');bar.max=core.TANK_CAPACITY;bar.value=f.volume;bar.style.width='100%';body.append(bar);line('Reservatório',button('Esvaziar',async()=>{if(await showFabrikDialog({title:'Esvaziar reservatório',message:'Descartar todo o fluido armazenado?',acceptLabel:'Esvaziar',danger:true})){core.drainTank(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}}));}if(m.type==='pump')line('Captação provisória · 2 unidades a cada 4 ticks');if(m.type==='oilrig')line('Jazida: '+core.deposits[m.depositId].n+' unidades');if(['refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m.type)){for(const p of core.fluidPorts(m.index))line(icons[p.d]+' '+(p.mode==='in'?'Entrada ':'Saída ')+core.FLUID_NAMES[p.k]+' · '+((p.mode==='in'?m.fluids:m.fluidOut)[p.k]||0));}if(m.type==='vent'){const v=document.createElement('input');v.type='number';v.min=0;v.max=100;v.step=1;v.value=m.ventLimit;line('Reserva de oxigênio (0–100)',v,button('Aplicar',()=>{if(core.setVentLimit(p.x,p.z,Number(v.value)))openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.type==='underpipe')line('Terminal conectado: '+core.coords(m.link).x+', '+core.coords(m.link).z);}if(m.type==='shiplarge'){line('Receita '+money(m.revenue||0));line('Vendas automáticas',button(m.salesPaused?'Ativar':'Desativar',()=>{core.setSalesPaused(!m.salesPaused,m.index);saveGame();openMachine(p,core.inspectAt(p.x,p.z));}));line('Análise comercial',button('Mercado industrial',()=>openMarket()));}if(m.type==='generator')line('Potência: '+core.GENERATOR_OUTPUT+' unidades/tick · Combustível restante: '+m.heat+' ticks');if(m.type==='pole')line('Cobertura: 7 × 7 · Ligação entre postes: até 6 células (distância de Manhattan)');if(m.type==='battery'){line('Carga: '+m.charge+' / '+core.BATTERY_CAPACITY);const progress=document.createElement('progress');progress.max=core.BATTERY_CAPACITY;progress.value=m.charge;progress.style.width='100%';body.append(progress);}if(core.ELECTRIC_POWER[m.type])line('Consumo: '+core.ELECTRIC_POWER[m.type]+' unidades/tick · '+(m.status||'Aguardando'));if(['inserter','longinserter'].includes(m.type)){const filter=document.createElement('select');filter.setAttribute('aria-label','Material transportado');for(const k of ['all',...Object.keys(core.I)]){const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'Qualquer material':core.I[k][0];filter.append(o);}filter.value=m.filter;filter.onchange=()=>{core.setArmFilter(p.x,p.z,filter.value);};line('Filtro',filter);line('Alcance: '+(m.type==='longinserter'?2:1)+' célula(s) · '+icons[m.dir]);}const rs=core.recipes[m.type]||[];if(rs.length){const s=document.createElement('select');s.setAttribute('aria-label','Receita');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||core.N[k]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{if(core.setRecipe(p.x,p.z,s.value)&&m.type==='reactor')saveGame();openMachine(p,core.inspectAt(p.x,p.z));};line('Receita',s);if(m.type==='reactor'){
@@ -3754,12 +3833,13 @@ function openIndustrialGuide(initial=''){
     const chain=[...new Map(Object.keys(dr01.inputs).flatMap(a=>guideProductionStages(core,a)).map(stage=>[stage.key,stage])).values()];
     for(const stage of chain)flow(stage.key,stage.inputs,stage.out,stage.machine);
     flow(k,dr01.inputs,1,'workshop');
-    content.append(element('p','tradeNote','60 s na Oficina Mecânica. O DR-01 é um produto armazenável. Vidro para o módulo de câmera: disponível na loja.'));
+    content.append(element('p','tradeNote','60 s na Oficina Mecânica. Retire o DR-01 do estoque e instale na Estação de Operação de Drones. Para o Módulo de Câmera: Pedra → Areia no Britador → Vidro na Fornalha. O vidro também pode ser comprado.'));
    }else if(core.R[k]){
     const stages=guideProductionStages(core,k);for(const st of stages)flow(st.key,st.inputs,st.out,st.machine);
     const machines=stages.map(st=>st.machine).filter(Boolean);
     if(machines.length){const add=button('Adicionar máquinas da cadeia · '+machines.length,()=>addMachines(machines));add.classList.add('guideChainAdd');content.append(add,button('Ir para loja',()=>showShop('cart')));}
    }else if(core.C[k]){
+    if(k===DOCK.type)content.append(element('p','tradeNote','2 × 2 · Ligue à rede elétrica e instale um DR-01 do inventário. Retirar o drone ou desmontar a estação devolve o item. Voo e recarga ainda indisponíveis.'));
     if(k==='workshop')content.append(element('p','tradeNote',footprintDimensions(k)+' · Montagem de veículos. Iluminação: '+core.ELECTRIC_POWER.workshop+' por ciclo. Duas entradas traseiras para componentes. Forneça energia, entregue as peças e inicie a montagem. Retire o veículo na saída frontal e abasteça com gasolina da loja.'));
     if(k==='smartwarehouse')content.append(element('p','tradeNote','4 × 4 · 5.000 itens · 4 unidades de energia por ciclo. Ligue as esteiras às entradas E1–E3. Na engrenagem, escolha o produto de cada saída S1–S3 e ative a chave. Sem energia, o estoque fica preservado e as transferências param.'));
     flow(k,core.C[k],1,null,true);if(core.TYPES.includes(k))content.append(button('+ Carrinho',()=>addMachines([k])));
@@ -3808,6 +3888,7 @@ function buildThumb(k){
   else if(t==='split'||t==='merge')junctionModel({type:t,dir:0,flip:false},0,0,g);
   else if(t==='tunnel')tunnelModel('in',g);
   else if(t==='workshop')g.add(makeWorkshop({dir:1},'thumbnail').root);
+ else if(t===DOCK.type)g.add(makeDroneDock(1).root);
   else if(t==='smartwarehouse')g.add(makeSmartWarehouse({type:t,dir:0,flip:false,electricOn:true,outputState:['sending','sending','sending']},'thumbnail').root);
   else if(PACK_TYPES.includes(t))g.add(makeIndustrialVisual(core,{type:k,dir:0,flip:false},0,true).root);
   else return fallback();
@@ -3894,7 +3975,7 @@ function saveGame(manual=false,replaceBlocked=false){
  }
  try{
   const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
-   camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
+   camera:droneFlight?.cameraSnapshot()||(visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()})};
   localStorage.setItem(SAVE_KEY,JSON.stringify(state));
   saveBlocked=false;lastSaveError=false;saveButton.textContent='Salvar partida';
   if(manual)notice('Partida salva neste dispositivo.');
@@ -3916,7 +3997,7 @@ saveButton.onclick=async()=>{
 const SAVE_BACKUP_KEY='fabrik.lab3d.regiao64.backup.v1';
 function currentSaveFile(){
  const state={schema:1,savedAt:Date.now(),core:core.exportState(),trainingStep,trainingPan,trainingZoom,
-  camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
+  camera:droneFlight?.cameraSnapshot()||(visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()})};
  return buildSaveFile(state,{labVersion:document.getElementById('version').textContent.trim().replace(/^LAB\s+/,'')});
 }
 function downloadText(name,text){
@@ -4393,7 +4474,7 @@ function loop(){
  updateAdaptiveGraphics(performance.now());syncAdaptiveStatus();
  updateVegetationWind(performance.now()*.001,gfx.wind,gfx.terrain);
  const dt=Math.min(timer.getDelta(),.05);
- if(!benchmark)pollPad(dt);
+ if(!benchmark&&!droneFlight?.active)pollPad(dt);
  if(visitCamera?.active&&!ride.active){
   visitCamera.update(dt);harvest?.update(dt);
   const hint=byId('visitHint'),label=actionLabel();
@@ -4402,9 +4483,10 @@ function loop(){
  ride.update(dt);
  if(benchmark)benchmarkCamera(performance.now());
  const simulationStart=measured?performance.now():0;let tickCount=0;
- if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();moves=core.getMoves();tickCount++;}}
+ if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();for(const [i,view] of dockVisuals)syncDroneDock(view,core.grid[i]);moves=core.getMoves();tickCount++;}}
  const simulationMs=measured?performance.now()-simulationStart:0;
- if(!visitCamera?.active&&!benchmark)orbit.update();
+ if(droneFlight?.active)droneFlight.update(dt);
+ else if(!visitCamera?.active&&!benchmark)orbit.update();
  updateVisualSectors();let updatedAnimations=0;
  const blend=Math.min(1,elapsed/.4),tickNow=core.getClock();
  const level=visitCamera?.active?gfx.operational:0;
@@ -4446,7 +4528,7 @@ function loop(){
  if(tickCount)syncTrackMotion();
  if(playing){beltTexture.offset.y=blend;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
  resetCargoBatches();let n=0;
- const cargoDistance=visitCamera?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52*detailRange[gfx.detail]?2:1;
+ const cargoDistance=visitCamera?.active||droneFlight?.active?0:camera.position.distanceTo(orbit.target),close=cargoDistance<145,cargoLOD=cargoDistance<=52*detailRange[gfx.detail]?2:1;
  if(close)for(const i of beltIndices){const m=core.grid[i];if(!m.item||n>=CARGO_LIMIT)continue;
   const dest=core.coords(i),move=moves.get(i);if(!visibleVisualSectors.has(visualSector(dest.x,dest.z)))continue;n++;
   beltPoint(i,.5,cargoPoint);
@@ -4474,7 +4556,8 @@ function loop(){
  flushCargoBatches();
  overheadWires.visible=!!visitCamera?.active||cargoDistance<72;
  villageFrame.dt=playing?dt:0;villageFrame.night=furnaceNightFactor;villageFrame.settings=gfx;villageFrame.pixels=canvas.height;
- environment.update(visitCamera?.active?0:camera.position.distanceTo(orbit.target),selected,visitCamera?.active?camera.position:orbit.target,visualFrustum,camera,villageFrame);regionOverlay.visible=!visitCamera?.active;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));
+ const mobileView=visitCamera?.active||droneFlight?.active;
+ environment.update(mobileView?0:camera.position.distanceTo(orbit.target),selected,mobileView?camera.position:orbit.target,visualFrustum,camera,villageFrame);regionOverlay.visible=!mobileView;regionLineMaterial.opacity=THREE.MathUtils.lerp(.12,.28,THREE.MathUtils.smoothstep(camera.position.distanceTo(orbit.target),35,170));
  syncGraphicsFog();updateDepositDetail();
  syncPowerCoverage();
  syncDynamicShadows();proceduralSky.update(camera,dayNight.getHour(),furnaceNightFactor,gfx.clouds,performance.now()*.001,sun,gfx.stars,level?lighting.state:null);
@@ -4780,6 +4863,23 @@ ride=createVehicleInteraction({scene,camera,orbit,getCore:()=>core,visit:visitCa
  save:saveGame,notice,resetTools:()=>{setTool('inspect',false);harvest?.reset();aimTile.visible=false;}
 });
 document.querySelector('#visitModeButton').onclick=()=>visitCamera.start();
+function flightSurfaceY(x,z){
+ const cell=core.idx(Math.round(x),Math.round(z));
+ // The existing gravel mesh reaches at most .041 above the terrain.
+ if(core.publicRoads?.clear[cell])return .041;
+ if(core.waterAt(cell))return -.13-.09*(x+z)/(core.W+core.H);
+ return environmentMath.elevation(x,z,core.W,core.H);
+}
+function launchDR01(index){
+ const m=core.grid[index],view=dockVisuals.get(index);
+ if(!m?.drone||!view||droneFlight?.active||ride?.active||benchmark)return false;
+ if(!m.electricOn){notice('A estação precisa de energia.',true);return false;}
+ if(dlg.open)dlg.close();
+ if(visitCamera.active)visitCamera.stop();
+ clearStructureActions();resetGesture();setTool('inspect',false);
+ return droneFlight.start({x:view.root.position.x,z:view.root.position.z,yaw:view.root.rotation.y+Math.PI,width:core.W,height:core.H,visual:view.drone?.root,surfaceY:flightSurfaceY,berth:view.root.position.y+DOCK.deck});
+}
+droneFlight=createDroneFlight({hud:byId('droneFlight'),camera,orbit,canvas,onFrame:()=>{},onClose:()=>{shadowDirty=true;}});
 try{
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;orbit.maxDistance=mapZoomLimit();camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
  renderTraining();startLabUpdater();
