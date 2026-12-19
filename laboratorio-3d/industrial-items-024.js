@@ -222,6 +222,14 @@ define('industrialvalve',({tube,C,R,B,lod})=>{
 });
 define('motor dieselengine',({B,C,k,color,lod})=>{if(k==='motor'){C(.10,.25,0,.12,0,color,'x');for(const x of [-.145,.145])C(.11,.035,x,.12,0,dark,'x');C(.031,.11,.20,.12,0,steel,'x');B(.23,.035,.21,0,.025,0,dark);B(.09,.065,.09,0,.25,0,0x546b72);}else{B(.32,.17,.23,0,.10,0,color);B(.27,.08,.20,0,.22,0,dark);for(const x of [-.09,0,.09])B(.065,.035,.18,x,.28,0,steel);C(.078,.065,.18,.105,0,steel,'x');B(.28,.035,.07,0,.10,.14,dark);}});
 define('truckcab',({B,color})=>{B(.31,.15,.29,0,.08,0,color);B(.22,.14,.28,-.035,.22,0,color);B(.02,.09,.23,.079,.235,0,0x344e5a);for(const z of [-.145,.145])B(.15,.085,.012,-.035,.235,z,0x344e5a);B(.29,.03,.30,0,.025,0,dark);for(const z of [-.10,.10])B(.015,.04,.05,.16,.10,z,light);});
+define('sand',({add,O,lod})=>{
+ add(new T.CylinderGeometry(.028,.177,.127,10),0xd8b674,0,.064,0,0,.18,0,1,1,.86);
+ for(let i=0,n=lod===2?11:5;i<n;i++){
+  const a=i*2.4,r=.135*Math.sqrt((i+.3)/n);
+  O(.013+(.005*(i%3)),Math.cos(a)*r,.126-.49*r,Math.sin(a)*r*.84,
+   [0xe8cb96,0xc39c5d,0xf0d7a1][i%3],1.4,.76,1,a);
+ }
+});
 // Solid inventory models only: no flight hardware or operational entities.
 function miniPropeller({B,C},x,y,z,scale=1){
  C(.043*scale,.038*scale,x,y,z,0x444d56,'y',10);
