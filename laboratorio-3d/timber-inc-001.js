@@ -9,7 +9,8 @@ const palette={green:0x31563e,trim:0x6f8274,wood:0xd2b38b,bark:0x59412f,white:0x
  glass:0x769086,gate:0xa84738,light:0xffe3b6,beacon:0xffa130};
 const hash=(a,b)=>{const x=Math.sin(a*83.479+b*29.731+17.78)*43758.5453;return x-Math.floor(x);};
 const size=96,P=Math.PI,up=new T.Vector3(0,1,0);
-const spots=[[1.18,2.20,2.30],[4.55,2.65,4.43],[9.83,2.12,6.59],[.67,2.58,11.58],[11.47,2.58,9.24],[5.92,1.44,11.54]];
+// [x,y,z,(roof underside)]. The guard-house lamp hangs from the eave slab front lip.
+const spots=[[1.18,2.20,2.30],[4.55,2.65,4.43,3.25],[9.83,2.12,6.59,2.54],[.67,2.58,11.58],[11.47,2.58,9.24],[5.92,1.0365,11.62]];
 function grain(kind){
  const pixels=new Uint8Array(size*size*4);
  for(let v=0;v<size;v++)for(let u=0;u<size;u++){
@@ -130,11 +131,12 @@ export function createTimber(scene,core,pose){
  // Ground features are planar and inside the reservation, never obstacles.
  for(let i=0;i<88;i++){
   const x=.35+11.3*hash(i,7),z=.35+11.3*hash(i,9);
-  if(x<6.75&&z<8)d.B(.10+hash(i,15)*.23,.002,.035+hash(i,11)*.12,x,.043+i*.000001,z,'sawdust',0,hash(i,5)*P,0,.68+hash(i,3)*.30);
+  // Flakes sit above the joint lines (top .044), never coplanar with them.
+  if(x<6.75&&z<8)d.B(.10+hash(i,15)*.23,.002,.035+hash(i,11)*.12,x,.0462+(i%4)*.0008,z,'sawdust',0,hash(i,5)*P,0,.68+hash(i,3)*.30);
  }
  for(const k of [-.36,.36])for(let j=0;j<16;j++){
   const t=j/16,x=7.55+k+Math.sin(t*1.55)*1.28,z=11.73-t*3.92;
-  d.B(.087,.002,.28,x,.044,z,'oil',0,-Math.atan(.51*Math.cos(t*1.55)),0,.88);
+  d.B(.087,.002,.28,x,.0462,z,'oil',0,-Math.atan(.51*Math.cos(t*1.55)),0,.88);
  }
  function sign(x,y,z,w,angle=0){
   B(w+.075,w*.27,.073,x,y,z,'wood',0,angle);
@@ -150,10 +152,12 @@ export function createTimber(scene,core,pose){
    beam([xx,e-.53,zz],[xx+(xx===x0?.44:-.44),e+.02,zz],.071,'bark');
   }
   for(const xx of [x0,x1]) B(.17,.17,depth+.22,xx,e, z,'green');
+  // Rafters hang just under the cladding: their top face stays inside the roof sheet.
+  const pitch=Math.atan(lift/(w*.5)),sinkX=Math.sin(pitch)*.0225,sinkY=Math.cos(pitch)*.0225;
   for(const zz of [z0,z1,(z0+z1)/2]){
    beam([x0,e,zz],[x1,e,zz],.112,'bark');
    for(const s of [-1,1]){
-    beam([x+s*w/2,e,zz],[x,hip,zz],.12,'bark');
+    beam([x+s*(w/2-sinkX),e-sinkY,zz],[x-s*sinkX,hip-sinkY,zz],.12,'bark');
     beam([x+s*w*.26,e,zz],[x+s*w*.085,hip-lift*.16,zz],.067,'bark');
    }
    beam([x,e,zz],[x,hip,zz],.091,'bark');
@@ -167,28 +171,28 @@ export function createTimber(scene,core,pose){
    }
    for(const zz of [z-depth*.22,z+depth*.21]) d.B(span*.32,.022,.42,x+s*w*.27,e+lift*.46+.062,zz,'joint',0,0,-s*slope);
    B(.069,.088,depth+.39,x+s*(w*.5+.09),e-.03,z,'iron');
-   if(!open)B(.081,e-.22,depth,x+s*w*.5,(e+.06)*.5,z,'wood');
+   if(!open)B(.081,e-.12,depth,x+s*w*.5,(e-.04)*.5,z,'wood');
   }
   B(.11,.072,depth+.39,x,hip+.025,z,'steel');
-  if(!open)B(w,.128+e,.085,x,e/2+.085,z0,'wood');
+  // End wall stops inside the tie beam; taller, its corners pierced the roof sheet at the eaves.
+  if(!open)B(w,e+.009,.085,x,(e+.051)*.5,z0,'wood');
   for(let n=0;n<Math.floor(w/.12);n++){
    const xx=x0+.065+n*.12,h=lift*(1-Math.abs(xx-x)/(w*.5));
    if(h>.02)B(.115,h+.048,.082,xx,e+h/2,z1+.025,'wood',0,0,0,.75+hash(n,29)*.24);
   }
-  for(const x of [x0+.26,x1-.26])B(.24,.055,.16,x,e-.15,z1-.18,'light');
+  // Lamp strips are bolted under the end tie beam instead of hovering below it.
+  for(const x of [x0+.26,x1-.26])B(.24,.055,.16,x,e-.0735,z1-.10,'light');
  }
  gable(2.70,6.60,1.05,6.43,2.48,true);
  gable(depth===2?.41:.21,depth-.01,1.06+inletOffset,4.00+inletOffset,1.88,true,true,intake);
  gable(9.02,11.49,3.59,6.87,2.23,false);
- for(const x of [9.0,11.5])for(let j=0;j<25;j++)
-  d.B(.024,1.91,.024,x,1.03,3.65+j*.13,'bark',0,0,0,.73+hash(j,3)*.22);
  for(const x of [9.58,10.91]){
   B(1.15,1.81,.10,x,.96,5.24,'black');B(1.08,.53,.09,x,1.75,6.91,'green');
   for(const side of [-.59,.59])B(.10,1.93,.11,x+side,1.01,6.95,'green');
  }
  // Dry kilns, flanged ducting, biomass boiler, baghouse and fan heads.
  for(const x of [7.68,8.64]){
-  B(.90,1.68,2.63,x,.88,1.92,'steel');B(.96,.13,2.75,x,1.77,1.92,'roof',.045);
+  B(.90,1.68,2.63,x,.88,1.92,'steel');B(.96,.13,2.75,x,1.756,1.92,'roof',.02);
   for(let j=0;j<15;j++)d.B(.032,1.62,.071,x-.451,.89,.64+j*.18,'iron');
   B(.73,1.37,.066,x,.76,3.25,'iron');B(.56,1.24,.071,x,.74,3.295,'trim');
   d.B(.22,.04,.06,x+.13,.84,3.35,'black');beam([x,1.79,1.95],[x,2.10,1.95],.093,'steel',true);
@@ -272,14 +276,18 @@ export function createTimber(scene,core,pose){
    beam([x-s*.42,.12,z+q*s*.506],[x+s*.42,s-.014,z+q*s*.506],.051,'bark');
   }
  }
- crate(10.61,8.22,.29);crate(11.27,10.79,.36);crate(11.19,10.45,.30);crate(5.78,11.29,.23);
+ crate(10.61,8.22,.29);crate(11.27,10.79,.36);crate(11.19,10.45,.30);
  // Open gate held up; fence segments stop at conveyor and vehicle apertures.
+ // Corner posts shared by two runs are built once (same world cell, same mesh).
+ const fencePosts=new Set();
  function fence(a,b,target=plant){
   const {B,beam}=target,d=target===plant?detailBatch:target;
   const len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(len/.81);
   for(const y of [.083,.83])beam([a[0],y,a[1]],[b[0],y,b[1]],y<.1?.055:.025,y<.1?'concrete':'iron',false,.035);
   for(let j=0;j<=n;j++){
    const t=j/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
+   const key=(bodyX?(target===plant?'b':'i'):'w')+x.toFixed(3)+','+z.toFixed(3);
+   if(fencePosts.has(key))continue;fencePosts.add(key);
    B(.054,.84,.054,x,.436,z,'steel'); B(.106,.08,.106,x,.079,z,'concrete');
   }
   // Shared strip geometry mimics the mesh without a mesh/material per wire.
@@ -299,11 +307,13 @@ export function createTimber(scene,core,pose){
  B(.88,1.02,1.03,5.90,.555,11.016,'white');B(.98,.1,1.15,5.90,1.105,11.016,'green');
  B(.65,.40,.025,5.9,.76,11.54,'glass');B(.023,.39,.02,5.90,.76,11.56,'iron');
  for(const x of [6.41,8.67]){B(.16,2.12,.16,x,1.10,11.67,'bark');B(.25,.10,.23,x,.09,11.67,'concrete');}
- sign(7.54,1.95,11.70,2.42);
+ sign(7.54,1.95,11.74,2.42);
  B(.18,.52,.20,8.59,.31,11.49,'yellow');beam([8.57,.52,11.49],[7.96,1.70,11.49],.041,'white');
  for(let i=0;i<4;i++)d.B(.14,.046,.095,8.52-i*.142,.62+i*.276,11.49,'gate',0,0,-1.09);
- for(const [x,y,z] of spots){
+ for(const [x,y,z,roof] of spots){
   if(y===2.58){C(.034,y,x,y/2,z,'iron');C(.095,.11,x,.10,z,'concrete');}
+  // Hanging fixtures get a rod up to the underside of the roof sheet.
+  if(roof)C(.011,roof-y-.0385,x,(y+.0385+roof)*.5,z,'iron');
   B(.21,.077,.13,x,y,z,'iron');B(.17,.043,.109,x,y-.048,z,'light');
  }
  done();d.done();
@@ -327,7 +337,8 @@ export function createTimber(scene,core,pose){
 
  // These baffles hide entry/exit resets but leave the cutting line open.
  const hoodBatch=batch(details);
- for(const x of [3.30,4.59])hoodBatch.B(.11,.67,.33,x,.405,5.98,'green');
+ // Hoods stay inside the side shields (outer face .012 short of coplanar).
+ for(const x of [3.302,4.578])hoodBatch.B(.11,.67,.33,x,.405,5.98,'green');
  hoodBatch.done();
 
  const fans=[];

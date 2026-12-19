@@ -1,4 +1,4 @@
-# TIMBER · LAB 0.3.52 · integração direta
+# TIMBER · LAB 0.3.53 · integração direta
 
 A TIMBER é a representação da única entidade `lumberyard`. A geometria da antiga madeireira, a doca apartada e a proposta de transportador externo do PR #19 não fazem parte desta versão. O galpão de recebimento da própria TIMBER está no mesmo grupo 3D das outras partes da fábrica.
 
@@ -23,6 +23,17 @@ Usa exatamente o catálogo e a rotina comercial existentes. Sem pedido aceito, o
 ## Padrão para as próximas empresas
 
 Na substituição, conservar a identidade, o estado persistente e as células, altura e orientação das entradas reais. Vincular a geometria da entrada diretamente ao mesmo módulo da empresa. Contrato bonifica as entregas correspondentes, mas não filtra vendas normais. Cabe à representação visual coincidir com o comércio já existente, sem duplicatas nem ligações decorativas para compensar desalinhamento. Conservar as posições locais de elementos e portas para eventual realocação coordenada.
+
+## Refinamento geométrico (0.3.53)
+
+Somente `timber-inc-001.js`; identidade, células, entradas, economia, LOD e saves ficam como estavam.
+
+- Caibros do telhado deixam de atravessar a telha (sobravam ~1,2 cm acima dela).
+- Parede frontal do galpão leste termina dentro da viga de amarração; seus cantos furavam o telhado nos beirais.
+- Paredes laterais do mesmo galpão descem até o piso (antes pairavam a 10 cm, com ripas aparecendo por baixo); 50 ripas totalmente embutidas na parede foram removidas.
+- Luminárias penduradas ganham haste ou apoio (nenhuma flutuava no auditor); faixas de luz presas à viga.
+- Z-fighting corrigido por geometria: capôs da serra recuados do escudo lateral, serragem e óleo acima das juntas do piso, cantos de cerca sem postes duplicados, placa do portão afastada do plano dos pilares. Sem `polygonOffset` e sem mudança global.
+- Tampa inclinada dos fornos apoiada no corpo (descolava ~4 cm numa ponta); caixa que estava dentro da guarita removida.
 
 ## Validação
 
