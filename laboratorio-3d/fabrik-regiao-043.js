@@ -596,6 +596,10 @@ Object.assign(P,{oilrig:1800,refinery:4500,reactor:1200});
 Object.assign(ELECTRIC_POWER,{oilrig:3,refinery:6,reactor:4});
 Object.assign(I,{oil:['Petróleo bruto','#302a24',8],rubber:['Borracha sintética','#41484b',45]});
 R.rubber=[{naphtha:2},2];
+I.plastic=['Plástico','#e3e6e6',45];
+R.plastic=[{naphtha:2},2];
+recipes.reactor=['rubber','plastic'];
+const REACTOR_TICKS=10; // 10 × 0,4 s; os insumos só são debitados ao concluir.
 const componentTimes={};
 for(const [key,[name,color,seconds,inputs]] of Object.entries(componentRecipes)){
  const cost=Object.entries(inputs).reduce((total,[k,n])=>total+I[k][2]*n,0);
@@ -991,8 +995,14 @@ function transferStorage(x,z,k,n,withdraw=false){
  else{inv[k]-=moved;m.stock[k]=(m.stock[k]||0)+moved;}
  return moved;
 }
-function setRecipe(x,z,k){const m=grid[anchor(idx(x,z))];if(!m||!recipes[m.type]?.includes(k))return false;if(m.recipe!==k){take(m.buf);take(m.out);m.recipe=k;m.t=0;}return true;}
-function feed(x,z,k,n){const m=grid[anchor(idx(x,z))];if(!m?.buf||!Number.isInteger(n)||n<=0||!(((powered(m)||m.type==='generator')&&fuel[k])||R[m.recipe]?.[0][k]))return false;n=Math.min(n,sandbox?n:(inv[k]||0),20-(m.buf[k]||0));if(n<=0)return false;if(!sandbox)inv[k]-=n;m.buf[k]=(m.buf[k]||0)+n;return true;}
+function setRecipe(x,z,k){const m=grid[anchor(idx(x,z))];if(!m||!recipes[m.type]?.includes(k))return false;if(m.recipe!==k){
+ // As duas receitas recebem a mesma nafta. Nada é debitado até concluir o lote;
+ // a saída sólida conserva os lotes anteriores e escoa pela mesma porta.
+ if(m.type==='reactor'){m.electricOn=false;m.status='Aguardando';}
+ else{take(m.buf);take(m.out);}
+ m.recipe=k;m.t=0;
+ }return true;}
+function feed(x,z,k,n){const m=grid[anchor(idx(x,z))];if(!m?.buf||m.type==='reactor'||!Number.isInteger(n)||n<=0||!(((powered(m)||m.type==='generator')&&fuel[k])||R[m.recipe]?.[0][k]))return false;n=Math.min(n,sandbox?n:(inv[k]||0),20-(m.buf[k]||0));if(n<=0)return false;if(!sandbox)inv[k]-=n;m.buf[k]=(m.buf[k]||0)+n;return true;}
 function sell(k,n){if(!I[k]||!Number.isInteger(n)||n<1||inv[k]<n)return false;inv[k]-=n;market.enqueue(k,n);return true;}
 function craftCatalog(k){
  const machine=TYPES.includes(k)&&!!C[k],recipe=R[k],req=machine?C[k]:recipe?.[0];
@@ -1443,10 +1453,10 @@ function fluidTick(active,energy){
   if(groups.some(g=>g&&fluidKinds(g).size>1)){m.status='Conflito de fluidos';continue;}
   if(m.type==='oilrig'&&!deposits[m.depositId]?.n){m.status='Jazida esgotada';continue;}
   const outputs=m.type==='electrolyzer'?{hydrogen:2,oxygen:1}:m.type==='refinery'?{diesel:3,naphtha:1,residue:1}:m.type==='oilrig'?{oil:Math.min(2,deposits[m.depositId].n)}:m.type==='pump'?{water:2}:{};
-  const inputs=m.type==='electrolyzer'?{water:2}:m.type==='hydrogenfurnace'?{hydrogen:2}:m.type==='refinery'?{oil:5}:m.type==='reactor'?{naphtha:2}:{};
+  const inputs=m.type==='electrolyzer'?{water:2}:m.type==='hydrogenfurnace'?{hydrogen:2}:m.type==='refinery'?{oil:5}:m.type==='reactor'?recipeInputs(m):{};
   if(m.type==='hydrogenfurnace'&&(m.buf.crushed||0)<2){m.status='Sem minério moído';continue;}
   if(Object.entries(inputs).some(([k,n])=>(m.fluids[k]||0)<n)){m.status='Sem matéria-prima';continue;}
-  if((m.type==='reactor'&&sum(m.out)>4)||(m.type==='hydrogenfurnace'&&sum(m.out)>=6)){m.status='Saída bloqueada';continue;}
+  if((m.type==='reactor'&&sum(m.out)+R[m.recipe][1]>outputCapacity(m))||(m.type==='hydrogenfurnace'&&sum(m.out)>=6)){m.status='Saída bloqueada';continue;}
   let blocked=false;
   for(const [k,n] of Object.entries(outputs)){
    const g=net.byPort.get(i+':'+k+':out');
@@ -1457,12 +1467,12 @@ function fluidTick(active,energy){
   if(blocked)continue;
   if(!energy.request(i))continue;
   m.status='Operando';m.t++;
-  if(m.t<(['refinery','reactor'].includes(m.type)?10:4))continue;
+  if(m.t<(m.type==='reactor'?REACTOR_TICKS:m.type==='refinery'?10:4))continue;
   m.t=0;
   for(const [k,n] of Object.entries(inputs))m.fluids[k]-=n;
   for(const [k,n] of Object.entries(outputs))m.fluidOut[k]=(m.fluidOut[k]||0)+n;
   if(m.type==='oilrig')deposits[m.depositId].n-=outputs.oil;
-  if(m.type==='reactor'){m.out.rubber=(m.out.rubber||0)+2;produced.rubber=(produced.rubber||0)+2;}
+  if(m.type==='reactor'){const k=m.recipe,n=R[k][1];m.out[k]=(m.out[k]||0)+n;produced[k]=(produced[k]||0)+n;}
   if(m.type==='hydrogenfurnace'){m.buf.crushed-=2;m.out.dri=(m.out.dri||0)+1;produced.dri=(produced.dri||0)+1;}
  }
  for(const g of net.networks){
@@ -1630,7 +1640,7 @@ function build(type,x,z,dir=0,flip=false){
  type==='solar'?{type,dir:check.dir,status:'Aguardando'}:
  type==='pole'?{type,dir:check.dir,status:'Sem energia'}:
  type==='battery'?{type,dir:check.dir,charge:0,status:'Descarregada'}:
- ['pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace'].includes(type)?{type,dir:check.dir,fluidOut:{},fluids:{},buf:{},out:{},t:0,heat:0,recipe:type==='hydrogenfurnace'?'dri':null,depositId:check.depositId,electricOn:false,status:'Sem conexão'}:
+ ['pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace'].includes(type)?{type,dir:check.dir,fluidOut:{},fluids:{},buf:{},out:{},t:0,heat:0,recipe:type==='hydrogenfurnace'?'dri':type==='reactor'?recipes.reactor[0]:null,depositId:check.depositId,electricOn:false,status:'Sem conexão'}:
  type==='vent'?{type,dir:check.dir,ventLimit:0,status:'Aguardando oxigênio'}:
  type==='pipe'?{type,dir:check.dir,status:'Vazio'}:
  type==='tank'?{type,dir:check.dir,fluids:{},status:'Vazio'}:
@@ -1853,7 +1863,7 @@ function copyGroup(sources,dx,dz){
   if(type==='solar')return {type,dir:j.dir,status:'Aguardando'};
   if(type==='pole')return {type,dir:j.dir,status:'Sem energia'};
   if(type==='battery')return {type,dir:j.dir,charge:0,status:'Descarregada'};
-  if(['pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace'].includes(type))return {type,dir:j.dir,fluidOut:{},fluids:{},buf:{},out:{},t:0,heat:0,recipe:type==='hydrogenfurnace'?'dri':null,depositId:j.depositId,electricOn:false,status:'Sem conexão'};
+  if(['pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace'].includes(type))return {type,dir:j.dir,fluidOut:{},fluids:{},buf:{},out:{},t:0,heat:0,recipe:type==='hydrogenfurnace'?'dri':type==='reactor'?m.recipe:null,depositId:j.depositId,electricOn:false,status:'Sem conexão'};
   if(type==='vent')return {type,dir:j.dir,ventLimit:m.ventLimit,status:'Aguardando oxigênio'};
   if(type==='pipe')return {type,dir:j.dir,status:'Vazio'};
   if(type==='tank')return {type,dir:j.dir,fluids:{},status:'Vazio'};
@@ -2024,8 +2034,9 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
    if(m.type==='battery'&&(!Number.isFinite(m.charge)||m.charge<0||m.charge>BATTERY_CAPACITY))fail();
    if(m.type==='tank'&&(!counts(m.fluids,Object.keys(FLUID_NAMES))||sum(m.fluids)>TANK_CAPACITY||Object.values(m.fluids).filter(n=>n>0).length>1))fail();
    if(fluidMachine(m)){
-    if(!counts(m.fluidOut,Object.keys(FLUID_NAMES))||Object.values(m.fluidOut).some(n=>n>PUMP_CAPACITY)||!count(m.t)||m.t>=(['refinery','reactor'].includes(m.type)?10:4))fail();
+    if(!counts(m.fluidOut,Object.keys(FLUID_NAMES))||Object.values(m.fluidOut).some(n=>n>PUMP_CAPACITY)||!count(m.t)||m.t>=(m.type==='reactor'?REACTOR_TICKS:m.type==='refinery'?10:4))fail();
     m.fluids??={};m.out??={};if(!counts(m.fluids,Object.keys(FLUID_NAMES))||sum(m.fluids)>PUMP_CAPACITY||!counts(m.out,items))fail();
+    if(m.type==='reactor'){m.recipe??=recipes.reactor[0];m.buf??={};m.heat??=0;}
     if(m.type==='oilrig'){const d=s.deposits[m.depositId];if(!d||d.k!=='oil'||!cells.some(j=>d.cells.includes(j)))fail();}
    }
    if(m.type==='vent'&&(!count(m.ventLimit)||m.ventLimit>100))fail();
