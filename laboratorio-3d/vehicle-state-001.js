@@ -1,4 +1,4 @@
-import {workshopCatalog,workshopPoint} from './workshop-data-003.js?v=003';
+import {workshopCatalog,workshopPoint} from './workshop-data-003.js?v=056';
 import {createCollision} from './vehicle-collision-001.js?v=002';
 import {drive,stop} from './vehicle-drive-001.js?v=001';
 import {fillTank} from './vehicle-fuel-001.js?v=001';
@@ -52,8 +52,8 @@ export function createFleet(world){
  }
  function availability(i,type){
   const m=world.grid[i],model=recipes.get(type);
-  if(m?.type!=='workshop'||!model?.enabled||!types[type])return 'Modelo indisponível';
-  if(m.assembly)return m.assembly.remaining?'Montagem em andamento':'Libere a saída';
+  if(m?.type!=='workshop'||!model?.enabled||(!model.product&&!types[type]))return 'Modelo indisponível';
+  if(m.assembly)return m.assembly.remaining?'Montagem em andamento':recipes.get(m.assembly.type)?.product?'Libere espaço no estoque':'Libere a saída';
   if(!m.lights||!m.electricOn)return 'Ligue a oficina e forneça energia';
   if(Object.entries(model.inputs).some(([k,n])=>!(m.stock[k]>=n)))return 'Faltam componentes';
   return '';
@@ -71,6 +71,12 @@ export function createFleet(world){
   const job=m.assembly;if(!job)return;
   if(job.remaining&&m.electricOn)job.remaining--;
   if(job.remaining)return;
+  const product=recipes.get(job.type)?.product;
+  if(product){
+   if(!world.storeWorkshopProduct(m,product)){m.status='Estoque cheio';return;}
+   delete m.assembly;
+   return;
+  }
   // The completed assembly stays in the bay until the whole apron is clear.
   const {x,z}=workshopPoint({...world.coords(i),dir:m.dir},'exit');
   if(add(job.type,x,z,[-Math.PI/2,Math.PI,Math.PI/2,0][m.dir],0,.6))delete m.assembly;

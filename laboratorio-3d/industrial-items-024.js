@@ -222,6 +222,68 @@ define('industrialvalve',({tube,C,R,B,lod})=>{
 });
 define('motor dieselengine',({B,C,k,color,lod})=>{if(k==='motor'){C(.10,.25,0,.12,0,color,'x');for(const x of [-.145,.145])C(.11,.035,x,.12,0,dark,'x');C(.031,.11,.20,.12,0,steel,'x');B(.23,.035,.21,0,.025,0,dark);B(.09,.065,.09,0,.25,0,0x546b72);}else{B(.32,.17,.23,0,.10,0,color);B(.27,.08,.20,0,.22,0,dark);for(const x of [-.09,0,.09])B(.065,.035,.18,x,.28,0,steel);C(.078,.065,.18,.105,0,steel,'x');B(.28,.035,.07,0,.10,.14,dark);}});
 define('truckcab',({B,color})=>{B(.31,.15,.29,0,.08,0,color);B(.22,.14,.28,-.035,.22,0,color);B(.02,.09,.23,.079,.235,0,0x344e5a);for(const z of [-.145,.145])B(.15,.085,.012,-.035,.235,z,0x344e5a);B(.29,.03,.30,0,.025,0,dark);for(const z of [-.10,.10])B(.015,.04,.05,.16,.10,z,light);});
+// Solid inventory models only: no flight hardware or operational entities.
+function miniPropeller({B,C},x,y,z,scale=1){
+ C(.043*scale,.038*scale,x,y,z,0x444d56,'y',10);
+ for(let i=0;i<3;i++){
+  const a=i*2*Math.PI/3;
+  const blade=(r,l,c)=>B(l*scale,.018*scale,.057*scale,x+Math.cos(a)*r*scale,y,z+Math.sin(a)*r*scale,c,0,-a);
+  blade(.086,.123,0x242b30);blade(.153,.035,0xf0b93c);
+ }
+}
+define('glass',({B})=>{
+ for(const [y,w] of [[.025,.25],[.064,.28],[.103,.31]])B(w,.025,.19,0,y,0,0xa6d4d8,0,.15);
+ B(.22,.006,.014,-.01,.119,.045,0xd3f3f2,0,.15);
+});
+define('dronePropeller',(a)=>miniPropeller(a,0,.035,0));
+define('droneMotor',({C,B,lod})=>{
+ C(.097,.134,0,.079,0,steel,'y',lod===2?14:8);
+ C(.105,.027,0,.025,0,dark,'y',10);
+ C(.106,.027,0,.146,0,0xd8a745,'y',10);
+ C(.024,.102,0,.190,0,0xbcc8cc,'y',8);
+ for(const [x,c] of [[-.035,0xdd6744],[.035,copper]])B(.021,.014,.082,x,.047,.105,c);
+});
+function miniAirframe({B,C},assembled){
+ B(.150,.055,.144,0,.062,0,0x37434e);
+ B(.146,.044,.128,0,.104,0,assembled?0xd8a745:0xa8b9bf);
+ for(const [x,z,a] of [[1,1,-.785],[1,-1,.785],[-1,-1,-.785],[-1,1,.785]]){
+  B(.138,.038,.034,x*.109,.054,z*.109,0x7c8d96,0,a);
+  B(.103,.016,.024,x*.113,.079,z*.113,0xafbec4,0,a);
+  C(.043,.042,x*.159,.061,z*.159,0x33414a,'y',8);
+  if(assembled)C(.038,.028,x*.159,.091,z*.159,0x8c9ba0,'y',8);
+ }
+}
+define('droneFrame',a=>miniAirframe(a,false));
+define('circuitBoard',({B,lod})=>{
+ B(.281,.031,.20,0,.028,0,0x347154);
+ B(.091,.033,.07,0,.054,0,0x273138);
+ for(let i=0;i<(lod===2?7:4);i++){
+  const x=(i-(lod===2?3:1.5))*.032;
+  B(.011,.004,.044,x,.047,.065,0xe2b06e);
+  B(.011,.008,.033,x,.049,-.059,0xc0c8c7);
+ }
+ B(.033,.025,.055,-.107,.055,0,0xb3bbc0);
+});
+define('controlModule',({B,C})=>{
+ B(.25,.105,.19,0,.060,0,0x34434e);
+ B(.231,.020,.166,0,.121,0,0x526672);
+ for(const x of [-.076,.075])B(.054,.047,.032,x,.058,.108,0x9babad);
+ for(const x of [-.054,0,.054])C(.011,.006,x,.134,.039,x===0?0xebbf4e:0x72d39e,'y',6);
+});
+define('cameraModule',({B,C,lod})=>{
+ B(.191,.123,.139,0,.069,0,0x35434e);
+ C(.058,.058,0,.074,.086,0x667885,'z',lod===2?14:8);
+ C(.041,.014,0,.074,.119,0x23394d,'z',10);
+ C(.022,.010,0,.077,.127,0x63a3bd,'z',8);
+ B(.089,.021,.045,0,.140,-.018,0x87949d);
+});
+define('dr01',a=>{
+ miniAirframe(a,true);
+ const {B,C}=a;
+ B(.088,.058,.046,0,.029,.075,0x273740);
+ C(.023,.024,0,.032,.107,0x63a3bd,'z',8);
+ for(const x of [-.159,.159])for(const z of [-.159,.159])miniPropeller(a,x,.117,z,.43);
+});
 define('plastic',({O,lod})=>{
  // Lote compacto de grânulos: uma geometria compartilhada por nível de detalhe.
  const palette=[0xe9edea,0xc6cecf,0xf7f8f4,0xd7dddd];
