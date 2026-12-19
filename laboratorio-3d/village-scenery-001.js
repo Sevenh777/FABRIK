@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=006';
-import {TIMBER_REGION} from './timber-site-001.js?v=003';
+import {companySites} from './village-roads-001.js?v=007';
+import {TIMBER_REGION} from './timber-site-001.js?v=004';
 import {createTimber} from './timber-inc-001.js?v=005';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {createFerrum} from './ferrum-inc-001.js?v=002';

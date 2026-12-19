@@ -1,6 +1,7 @@
 // Deterministic public road layout. Roads and scenery never write to the industrial grid.
 import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=002';
-import {findTimber,previousTimberParking,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=003';
+import {findTimber,previousTimberParking,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=004';
+import {planNewTimber} from './timber-development-001.js?v=001';
 export const companySites={
  0:['Reconstrutora Atlas','átlas'],1:['Polo Eletrônico','eletrônica'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
  [TIMBER_REGION]:[TIMBER_NAME,'madeira'],5:['Horizonte Energia','energia'],6:['Posto Aurora','aurora'],
@@ -58,7 +59,7 @@ export function createVillageRoads(world,saved=null,protectedAreas=[]){
   hub=pick(regions[4],{x:86,z:96},false);
   const yard=grid.findIndex(m=>m?.type==='lumberyard'),possible=[];
   for(const r of regions){
-   if(!Object.hasOwn(companySites,r.id))continue;
+   if(!Object.hasOwn(companySites,r.id)||r.id===TIMBER_REGION&&world.placeTimber)continue;
    const near=starts(r),y=yard<0?null:coords(yard);
    const p=pick(r,r.id===3&&y?{x:y.x+8,z:y.z+2}:near,true);if(p)possible.push(p);
   }
@@ -96,6 +97,15 @@ export function createVillageRoads(world,saved=null,protectedAreas=[]){
  for(const p of sites)if(p.build&&p.id!==FERRUM_ID&&p.id!==TIMBER_REGION){
   for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const j=idx(p.x+dx,p.z+4+dz);if(j>=0)buildings[j]=1;}
   pad(clear,p.x,p.z+4,3);
+ }
+ if(saved===null&&world.placeTimber){
+  const site=planNewTimber(world,{spine,mask,buildings,protectedAreas});
+  if(site&&world.placeTimber(site.x,site.z)){
+   const prior=new Set(spine);
+   for(const i of site.route)if(!prior.has(i)){prior.add(i);spine.push(i);}
+   for(const i of site.route){const q=coords(i);pad(mask,q.x,q.z,1);}
+   sites.push({id:TIMBER_REGION,...site.gate,build:true,timber:{x:site.x,z:site.z,mirror:site.mirror,size:site.n}});
+  }
  }
  for(let i=0;i<N;i++)if(mask[i])clear[i]=1;
  const plan={sites,mask,buildings,protectedAreas};

@@ -160,6 +160,19 @@ export function findTimber(world,plan){
   return {...p,anchor,owner,gate,interaction:anchor,lot,clear,approach,approachSet:new Set(),
    ports:ports.map(d=>({...d,local:local(p,d.cell.x,d.cell.z),external:local(p,d.connect.x,d.connect.z)}))};
  }
+ // The road planner pins the selected pose to its public gate marker. No
+ // relocation is attempted when reading an earlier save with no marker.
+ const preferred=plan.sites?.find(r=>r.id===TIMBER_REGION)?.timber;
+ if(preferred?.x===anchor.x&&preferred?.z===anchor.z&&[1,-1].includes(preferred.mirror)&&
+    Number.isInteger(preferred.size)&&preferred.size>=5&&preferred.size<=12){
+  const result=candidate(preferred.size,preferred.size,preferred.mirror,0);
+  if(result&&result.approach.length===1){
+   for(let z=anchor.z+5;z<=anchor.z+8;z++)for(let x=anchor.x;x<=anchor.x+4;x++){
+    const i=idx(x,z);if(safe(x,z,i)&&!plan.mask[i])result.clear.add(i);
+   }
+   return result;
+  }
+ }
  const dimensions=[];
  for(let x=5;x<=12;x++)for(let z=5;z<=12;z++)dimensions.push([x,z]);
  dimensions.sort((a,b)=>b[0]*b[1]-a[0]*a[1]||Math.abs(a[0]-a[1])-Math.abs(b[0]-b[1]));

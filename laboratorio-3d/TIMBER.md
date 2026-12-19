@@ -1,4 +1,4 @@
-# TIMBER · LAB 0.3.51 · integração direta
+# TIMBER · LAB 0.3.52 · integração direta
 
 A TIMBER é a representação da única entidade `lumberyard`. A geometria da antiga madeireira, a doca apartada e a proposta de transportador externo do PR #19 não fazem parte desta versão. O galpão de recebimento da própria TIMBER está no mesmo grupo 3D das outras partes da fábrica.
 
@@ -27,3 +27,9 @@ Na substituição, conservar a identidade, o estado persistente e as células, a
 ## Validação
 
 Testes automatizados incluem 24 mapas com proteção narrativa, posse do mesmo identificador, trajetórias de carga livres, vendas sem contrato pelas três linhas, contabilização/reputação e conclusão de encomenda pelas três linhas, rejeição de ferro, reabertura de save em andamento e de fábrica com 1.100 esteiras, e moto na região antiga. São testadas apenas uma instância da TIMBER e a presença das três entradas no mesmo grupo visual.
+
+## Partidas novas: escolha conjunta de terreno e rua
+
+A TIMBER não herda um ponto antigo que ainda não existe no save. O gerador termina terreno e rede pública primeiro; em seguida escolhe um ponto seguro na Florestal e uma rua pública seca até o portão. O lote não pode sobrepor outra estrutura, jazida, água ou área protegida. As três entradas devem ter quatro células contínuas e edificáveis à frente, incluindo a faixa lateral para curvas. O trecho da rua integra a malha existente; não é doca, ponte ou esteira artificial. O mapa registra esse encaixe junto ao traçado. Em mapas novos, a posição varia com a geração e não fica presa à antiga madeireira.
+
+Quando uma tentativa não encontra um terreno válido, o gerador tenta outro mapa antes de mostrar a partida; nunca coloca a TIMBER em um terreno inválido. Não há migração de partidas anteriores. Para testar a nova distribuição, use **Nova partida** (ou **Reiniciar** dentro do Modo Teste). O Modo Teste permite construir, mas não executa vendas nem contratos. A validação de comércio foi feita na partida normal. Em 48 mapas novos, a TIMBER coube inteira (12 × 12), a rua chegou ao portão e as 576 células testadas nas linhas de acesso estavam livres.
