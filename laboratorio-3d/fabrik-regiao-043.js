@@ -1509,6 +1509,7 @@ function buildPipePath(points,previewOnly=false){
    return {ok:false,reason:'Estrutura bloqueando a tubulação'};
   }
   if(!unlocked(i))return {ok:false,reason:'Região bloqueada'};
+  if(timberReserved(i))return {ok:false,reason:'Área reservada da TIMBER'};
   if(fleet.collision.occupied(i))return {ok:false,reason:'Veículo ocupando a área'};
   if(waterAt(i))return {ok:false,reason:'Tubulação precisa estar em terra firme'};
   if(protectedWood(i))return woodBlocked();
@@ -1542,7 +1543,12 @@ const allowedTypes=new Set(TYPES);
 // Active wood reserves are protected from ordinary construction; ambient trees are visual only.
 const protectedWood=i=>i>=0&&deposits[land[i]]?.k==='wood'&&deposits[land[i]].n>0;
 const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize uma extratora ou construa ao redor'});
-function plan(type,x,z,dir=0,flip=false,ignore=-1){
+// Decorative industrial reservations never become save/grid objects.
+ const timberReserved=(i,forBelt=false)=>{
+  const timber=publicRoads?.timber;
+  return !!timber&&(timber.lot.has(i)||timber.approachSet.has(i)||!forBelt&&timber.portCells.has(i));
+ };
+ function plan(type,x,z,dir=0,flip=false,ignore=-1){
  if(!allowedTypes.has(type))return {ok:false,reason:'Estrutura indisponível neste teste'};
  if(!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(dir))return {ok:false,reason:'Posição inválida'};
  dir=((dir%4)+4)%4;
@@ -1551,6 +1557,7 @@ function plan(type,x,z,dir=0,flip=false,ignore=-1){
  if(isWide(type)){for(const [dx,dz] of [[1,0],[0,1],[1,1]])cells.push(idx(x+dx,z+dz));}
  if(['split','merge'].includes(type))cells.push(side(origin,dir,flip));
  if(cells.some(i=>i<0||grid[i]&&!(ignore instanceof Set?ignore.has(anchor(i)):anchor(i)===ignore)))return {ok:false,reason:'Terreno ocupado ou fora do mapa'};
+ if(cells.some(i=>timberReserved(i,type==='belt')))return {ok:false,reason:'Área reservada da TIMBER'};
  if(cells.some(i=>!unlocked(i)))return {ok:false,reason:'Região bloqueada'};
  if(cells.some(fleet.collision.occupied))return {ok:false,reason:'Veículo ocupando a área'};
  if(cells.some(i=>waterAt(i)))return {ok:false,reason:'Terreno alagado. Construa em terra firme.'};
@@ -1596,6 +1603,7 @@ function planTunnel(a,b,type='tunnel'){
  const i=idx(a.x,a.z),j=idx(b.x,b.z),dx=b.x-a.x,dz=b.z-a.z,dist=Math.abs(dx)+Math.abs(dz);
  if(i<0||j<0||grid[i]||grid[j])return {ok:false,reason:'Terminais precisam estar em células livres'};
  if(!unlocked(i)||!unlocked(j))return {ok:false,reason:'Região bloqueada'};
+ if(timberReserved(i)||timberReserved(j))return {ok:false,reason:'Área reservada da TIMBER'};
  if(fleet.collision.occupied(i)||fleet.collision.occupied(j))return {ok:false,reason:'Veículo ocupando a área'};
  if(waterAt(i)||waterAt(j))return {ok:false,reason:'Terminais precisam estar em terra firme'};
  if(protectedWood(i)||protectedWood(j))return woodBlocked();

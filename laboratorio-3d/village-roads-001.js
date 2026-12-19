@@ -1,8 +1,9 @@
 // Deterministic public road layout. Roads and scenery never write to the industrial grid.
 import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=002';
+import {findTimber,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=001';
 export const companySites={
  0:['Reconstrutora Atlas','átlas'],1:['Polo Eletrônico','eletrônica'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
- 3:['Madeireira','madeira'],5:['Horizonte Energia','energia'],6:['Posto Aurora','aurora'],
+ [TIMBER_REGION]:[TIMBER_NAME,'madeira'],5:['Horizonte Energia','energia'],6:['Posto Aurora','aurora'],
  7:['Petroquímica','petróleo'],8:['Vértice Robótica','robótica']
 };
 const SIDE=192,N=SIDE**2;
@@ -92,12 +93,13 @@ export function createVillageRoads(world,saved=null,protectedAreas=[]){
  }
  const mask=new Uint8Array(N);
  for(const i of spine){const {x,z}=coords(i);pad(mask,x,z,1);}
- for(const p of sites)if(p.build&&p.id!==FERRUM_ID){
+ for(const p of sites)if(p.build&&p.id!==FERRUM_ID&&p.id!==TIMBER_REGION){
   for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const j=idx(p.x+dx,p.z+4+dz);if(j>=0)buildings[j]=1;}
   pad(clear,p.x,p.z+4,3);
  }
  for(let i=0;i<N;i++)if(mask[i])clear[i]=1;
- function allows(i){return mask[i]===1;}
+ const timber=findTimber(world,{sites,mask,buildings,protectedAreas});
+ function allows(i){return mask[i]===1||!!timber&&(timber.lot.has(i)||timber.approachSet.has(i));}
  function closest(x,z){let at=-1,d=Infinity;for(const i of spine){const q=coords(i),n=(q.x-x)**2+(q.z-z)**2;if(n<d){at=i;d=n;}}return at<0?null:coords(at);}
- return {sites,hub,spine,mask,clear,buildings,protectedAreas,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
+ return {sites,hub,spine,mask,clear,buildings,protectedAreas,timber,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
 }
