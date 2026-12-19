@@ -3,6 +3,8 @@ import test from 'node:test';
 import * as T from 'three';
 import {createAgriculture,plotRect} from '../agriculture-001.js';
 import {createAgricultureVisual} from '../agriculture-visual-001.js';
+import {createFarmDrive} from '../agriculture-drive-001.js';
+import {createFarmVehicle} from '../agriculture-vehicle-001.js';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 
 function world(w=192,h=192){
@@ -61,47 +63,65 @@ test('uma malha de dois triângulos por terreno, textura comum e descarte locali
  v.sync([plots[0],plots[2]]);assert.equal(freed,1);assert.deepEqual(v.root.children,[first,third]);v.dispose();assert.equal(scene.children.length,0);
 });
 
-test('Etapa 02: trigo cresce pelo relógio do jogo, não pela câmera; estoque cheio retém a safra',()=>{
+
+function workAll(a,p,tool){
+ const travel=tool==='harvest'?.62:-.48;
+ let count=0;
+ for(let x=p.x;x<p.x+p.width;x++)for(let z=p.z;z<p.z+p.depth;z++)
+  count+=a.work(p.id,tool,x,z-travel,0,1).changed??0;
+ return count;
+}
+test('máquinas: arado e semeadura por faixa; colheita parcial, estoque e persistência',()=>{
  const w=world();let t=100;w.getClock=()=>t;const a=createAgriculture(w);
  const p=a.add({x:20,z:20,width:8,depth:8}).plot;
- assert(a.sow(p.id).ok);assert(!a.sow(p.id).ok);assert(!a.harvest(p.id).ok);
- assert.equal(a.secondsLeft(a.get(p.id)),60);
- t+=49;assert(!a.updateClock());assert.equal(a.stage(a.get(p.id)),'sown');
- t++;assert(a.updateClock());assert.equal(a.stage(a.get(p.id)),'green');
- t+=99;assert(!a.updateClock());assert(!a.harvest(p.id).ok);
- t++;assert(a.updateClock());assert.equal(a.stage(a.get(p.id)),'ripe');
- assert.equal(a.harvest(p.id).quantity,64);assert(!a.harvest(p.id).ok);
- a.sow(p.id);t+=150;assert.equal(a.harvest(p.id).plot.stock,128);
- a.sow(p.id);t+=150;const full=a.snapshot();
- assert(!a.harvest(p.id).ok);assert.equal(a.remove(p.id),null);assert.deepEqual(a.snapshot(),full);
- assert.equal(a.collect(p.id).quantity,128);assert.equal(a.bagged(),128);assert(!a.collect(p.id).ok);
- assert.equal(a.harvest(p.id).quantity,64);assert.equal(a.collect(p.id).quantity,64);assert(a.remove(p.id));
- const restored=createAgriculture(w);restored.load(a.snapshot());assert.equal(restored.bagged(),192);assert.equal(restored.list().length,0);
+ assert.equal(a.stage(p),'raw');assert(!a.work(p.id,'seed',20,20,0,1).ok);
+ assert.equal(a.work(p.id,'plow',21,20.48,0,1).changed,3);
+ assert.equal(a.work(p.id,'plow',21,20.48,0,1).changed,0);
+ assert.equal(workAll(a,p,'plow'),61);assert.equal(a.stage(a.get(p.id)),'prepared');
+ assert.equal(a.work(p.id,'seed',21,20.48,0,1).changed,3);assert.equal(a.stage(a.get(p.id)),'planting');
+ t+=150;assert(!a.updateClock());assert(!a.work(p.id,'harvest',20,20,0,1).ok);
+ assert.equal(workAll(a,p,'seed'),61);assert.equal(a.secondsLeft(a.get(p.id)),60);
+ t+=50;assert(a.updateClock());assert.equal(a.stage(a.get(p.id)),'green');
+ const resume=createAgriculture(w);resume.load(a.snapshot());assert.deepEqual(resume.snapshot(),a.snapshot());
+ t+=100;assert(a.updateClock());assert.equal(a.stage(a.get(p.id)),'ripe');
+ assert.equal(a.work(p.id,'harvest',21,19.38,0,1).changed,3);
+ assert.equal(a.get(p.id).stock,3);assert.equal(a.coverage(a.get(p.id)).seeded,61);
+ assert.equal(workAll(a,p,'harvest'),61);assert.equal(a.get(p.id).stock,64);assert.equal(a.stage(a.get(p.id)),'raw');
+ for(let i=0;i<2;i++){workAll(a,p,'plow');workAll(a,p,'seed');t+=150;assert.equal(workAll(a,p,'harvest'),i===0?64:0);}
+ assert.equal(a.get(p.id).stock,128);assert.equal(a.coverage(a.get(p.id)).seeded,64);
+ assert.equal(a.remove(p.id),null);assert.equal(a.collect(p.id).quantity,128);assert.equal(workAll(a,p,'harvest'),64);
+ assert.equal(a.collect(p.id).quantity,64);assert.equal(a.bagged(),192);assert(a.remove(p.id));
 });
-test('reabre com trigo em crescimento e estoque; lê saves v1 e rejeita safra inválida sem carga parcial',()=>{
- const w=world();let t=18;w.getClock=()=>t;const a=createAgriculture(w),r={x:20,z:20,width:8,depth:8};
- a.load({version:1,nextId:2,plots:[{...r,id:1,axis:'x',state:'prepared',area:64}]});
- assert.equal(a.stage(a.get(1)),'prepared');assert.equal(a.get(1).stock,0);assert.equal(a.get(1).axis,'x');
- a.sow(1);t+=150;a.harvest(1);a.sow(1);t+=70;
- const data=JSON.parse(JSON.stringify(a.snapshot()));
- const b=createAgriculture(w);b.load(data);
- assert.deepEqual(b.snapshot(),data);assert.equal(b.stage(b.get(1)),'green');
- t+=80;assert(b.updateClock());assert.equal(b.stage(b.get(1)),'ripe');
- const bad=createAgriculture(w),invalid={...data,nextId:3,plots:[data.plots[0],{...data.plots[0],id:2,x:30,plantedAt:t+1}]};
- assert.throws(()=>bad.load(invalid),/Safra/);assert(!bad.at(20,20));assert(!bad.updateClock());bad.load(data);assert.deepEqual(bad.snapshot(),data);
+test('migra versões 1 e 2 com safra, estoque e sacos; rejeita cobertura corrupta',()=>{
+ const w=world();w.getClock=()=>150;
+ const r={id:1,x:10,z:10,width:8,depth:8,area:64,state:'prepared',axis:'x'};
+ const legacy=createAgriculture(w);legacy.load({version:1,nextId:2,plots:[r]});
+ assert.equal(legacy.stage(legacy.get(1)),'prepared');assert.equal(legacy.coverage(legacy.get(1)).tilled,64);
+ const b=createAgriculture(w);b.load({version:2,nextId:2,bagged:17,plots:[{...r,plantedAt:0,stock:64}]});
+ assert.equal(b.stage(b.get(1)),'ripe');assert.equal(b.coverage(b.get(1)).seeded,64);assert.equal(b.get(1).stock,64);assert.equal(b.bagged(),17);
+ const data=JSON.parse(JSON.stringify(b.snapshot()));const c=createAgriculture(w);c.load(data);assert.deepEqual(c.snapshot(),data);
+ const bad=createAgriculture(w);assert.throws(()=>bad.load({...data,plots:[r]}),/Safra/);assert.equal(bad.list().length,0);
 });
-test('estágios do trigo usam instâncias, reaproveitam solo e não duplicam lotes nos ciclos',()=>{
- const w=world();let t=0;w.getClock=()=>t;
- const scene=new T.Scene(),v=createAgricultureVisual(scene),a=createAgriculture(w);
- const {id}=a.add({x:1,z:1,width:32,depth:32},'x').plot;
- const sync=()=>v.sync(a.list(),t);
- sync();const soil=v.root.children[0],bin=soil.children[0];assert.equal(bin.children[1].visible,false);
- for(let j=0;j<4;j++){
-  a.sow(id);sync();assert.equal(soil.children.length,1);
-  t+=50;sync();const green=soil.children.find(o=>o.isInstancedMesh);assert(green);assert(green.count<=1280);
-  t+=100;sync();const gold=soil.children.find(o=>o.isInstancedMesh);assert(gold);assert.notEqual(green.material,gold.material);
-  a.harvest(id);sync();assert.equal(soil.children.length,1);assert.equal(bin.children[1].visible,true);
-  a.collect(id);sync();assert.equal(bin.children[1].visible,false);assert.equal(v.root.children[0],soil);
+test('dirigir não trabalha com implemento alto; barrado pela borda e faz amostragem contínua',()=>{
+ const w=world();const a=createAgriculture(w),p=a.add({x:10,z:10,width:8,depth:8}).plot;
+ const d=createFarmDrive(p,'plow',(...args)=>a.work(p.id,'plow',...args));
+ const push=(dir,n)=>{for(let i=0;i<n;i++)d.update(.1,dir);};
+ push('down',30);assert.equal(a.coverage(a.get(p.id)).tilled,0);
+ assert(d.z<18);assert.equal(d.x,10);
+ d.toggle();for(let i=0;i<8;i++){
+  push('up',25);push('down',25);if(i<7)push('right',i===6?5:3);
  }
+ assert.equal(a.coverage(a.get(p.id)).raw,0);
+ push('right',100);assert(d.x<18);
+ const scene=new T.Scene(),v=createFarmVehicle(scene,'harvest');v.render(d,.2);assert.equal(scene.children.length,1);v.dispose();assert.equal(scene.children.length,0);
+});
+test('arado e trigo atualizam lote instanciado mantendo o terreno original e liberam a malha colhida',()=>{
+ const w=world();let t=0;w.getClock=()=>t;const a=createAgriculture(w),p=a.add({x:1,z:1,width:8,depth:8}).plot;
+ const scene=new T.Scene(),v=createAgricultureVisual(scene),sync=()=>v.sync(a.list(),t);
+ sync();const soil=v.root.children[0];assert.equal(soil.children.length,1);
+ workAll(a,p,'plow');workAll(a,p,'seed');sync();assert.equal(soil.children.filter(o=>o.isInstancedMesh).length,1);
+ t=50;sync();assert.equal(soil.children.filter(o=>o.isInstancedMesh).length,2);
+ t=150;sync();workAll(a,p,'harvest');sync();assert.equal(soil.children.filter(o=>o.isInstancedMesh).length,0);
+ assert.equal(v.root.children.length,1);assert.equal(v.root.children[0],soil);
  v.dispose();assert.equal(scene.children.length,0);
 });
