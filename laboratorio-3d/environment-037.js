@@ -1,4 +1,4 @@
-import {createVillageScenery} from './village-scenery-001.js?v=002';
+import {createVillageScenery} from './village-scenery-001.js?v=004';
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
@@ -157,7 +157,7 @@ export function createEnvironment(scene,floor,grid){
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
  function cleared(core,p,tree){
-  if(core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
+  if(village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
    if(core.grid[i]||core.land[i]!=null)return true;
@@ -165,6 +165,7 @@ export function createEnvironment(scene,floor,grid){
   return false;
  }
  function blocksVehicle(x,z,r){
+  if(village.blocks(x,z,r))return true;
   if(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r))return true;
   if(eterSign.blocks(x,z)||eterSign.blocks(x-r,z)||eterSign.blocks(x+r,z)||eterSign.blocks(x,z-r)||eterSign.blocks(x,z+r))return true;
   if(eterLab.blocks(x,z)||eterLab.blocks(x-r,z)||eterLab.blocks(x+r,z)||eterLab.blocks(x,z-r)||eterLab.blocks(x,z+r))return true;
@@ -608,9 +609,10 @@ export function createEnvironment(scene,floor,grid){
   }
  }
  // Stream cached sectors into the scene. Reuse buffers across pans and rotations.
- function update(distance,tool,focus,frustum,camera){
+ function update(distance,tool,focus,frustum,camera,villageFrame){
   waterTime.value=windTime.value;grid.visible=tool!=='inspect'&&tool!=='hand'&&distance<140;grid.material.opacity=.34;
   if(!focus||!frustum)return;
+  village.update(camera,frustum,villageFrame);
   if(camera){relic.update(camera,soilDetail.value,windTime.value);etherRuins.update(camera);eterSign.update(camera,soilDetail.value);eterLab.update(camera,soilDetail.value);}
   for(let i=0;i<chunks.length;i++){
    const ch=chunks[i],d=ch.bounds.distanceToPoint(focus);
@@ -639,7 +641,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
+ return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }
