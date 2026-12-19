@@ -133,9 +133,10 @@ export function createTimber(scene,core,pose){
   B(w+.075,w*.27,.073,x,y,z,'wood',0,angle);
   B(w,w*.25,.079,x,y,z+.012,'brand',0,angle);
  }
- function gable(x0,x1,z0,z1,e,open){
+ function gable(x0,x1,z0,z1,e,open,clearIntake=false){
   const x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,depth=z1-z0,lift=w*.22,hip=e+lift;
-  for(const xx of [x0,x1])for(const zz of [z0,(z0+z1)/2,z1]){
+  // The clear-span receiving canopy keeps vertical supports out of the middle belt.
+  for(const xx of [x0,x1])for(const zz of clearIntake?[z0,z1]:[z0,(z0+z1)/2,z1]){
    B(.23,.17,.23,xx,.126,zz,'concrete'); B(.145,e,.15,xx,e/2+.04,zz,'bark');
    for(const y of [.33,e-.09])d.B(.163,.06,.166,xx,y,zz,'iron');
    beam([xx,e-.53,zz],[xx+(xx===x0?.44:-.44),e+.02,zz],.071,'bark');
@@ -169,7 +170,7 @@ export function createTimber(scene,core,pose){
   for(const x of [x0+.26,x1-.26])B(.24,.055,.16,x,e-.15,z1-.18,'light');
  }
  gable(2.70,6.60,1.05,6.43,2.48,true);
- gable(.41,1.99,1.06,4.00,1.88,true);
+ gable(.41,1.99,1.06,4.00,1.88,true,true);
  gable(9.02,11.49,3.59,6.87,2.23,false);
  for(const x of [9.0,11.5])for(let j=0;j<25;j++)
   d.B(.024,1.91,.024,x,1.03,3.65+j*.13,'bark',0,0,0,.73+hash(j,3)*.22);

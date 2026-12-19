@@ -157,3 +157,14 @@ test('A entrada conserva a única placa TIMBER; fachada e doca legada ficam sem 
  makeTimberLegacyDock().traverse(o=>assert(!o.material?.map));
  timber.dispose();
 });
+
+test('As três esteiras laterais têm vão de carga livre sob o galpão',()=>{
+ const core=model(0),scene=new THREE.Scene(),timber=createTimber(scene,core,core.publicRoads.timber);
+ timber.setPose({x:30,z:40,turn:0});scene.updateMatrixWorld(true);
+ const direction=new THREE.Vector3(1,0,0);
+ for(const port of TIMBER_PORTS)for(const height of [.42,.70,.95])for(const u of [-.22,0,.22]){
+  const ray=new THREE.Raycaster(new THREE.Vector3(29.7,height,40+port.local.z+u),direction,0,2.4);
+  assert.equal(ray.intersectObject(timber.staticGroup,true).length,0,'obstáculo no vão de '+port.id);
+ }
+ timber.dispose();
+});

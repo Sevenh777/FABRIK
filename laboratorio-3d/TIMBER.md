@@ -56,3 +56,5 @@ O cenário de referência não possuía o novo complexo naquela posição; mede 
 ### Revisão visual
 
 A placa da fachada da serraria foi removida para não cruzar o telhado. A identidade visual fica apenas no portão principal, sem placa adicional na doca legada. Não houve alteração nas entregas, no mapa nem nos saves.
+
+Os pilares intermediários do galpão de recebimento foram removidos das três linhas. A cobertura continua apoiada pelas extremidades e os vãos foram verificados até a altura de carga.
