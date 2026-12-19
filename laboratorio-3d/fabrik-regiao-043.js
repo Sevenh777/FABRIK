@@ -1,6 +1,6 @@
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
-import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=002';
-import {WORKSHOP_SIZE,workshopCells,componentRecipes,motorcycle,workshopInputs} from './workshop-data-003.js?v=003';
+import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
+import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
 
 const I = {
   gasoline: ['Gasolina (1 L)', '#c6432d', 6],
@@ -613,6 +613,8 @@ for(const [key,[name,color,seconds,inputs]] of Object.entries(componentRecipes))
  recipes.assembler.push(key);recipes.electricassembler.push(key);
  SHOP_ADVANCED.add(key);
 }
+I.dr01=[dr01.name,'#d8a745',Math.ceil(Object.entries(dr01.inputs).reduce((n,[k,q])=>n+I[k][2]*q,0)*1.25)];
+SHOP_ADVANCED.add('dr01');
 const TYPES=['mine','forest','belt','split','merge','furnace','assembler','workshop','storage','saw','crusher','blast','steelworks','rolling','drawing','forming','warehouse','smartwarehouse','inserter','longinserter','generator','pole','battery','solar','tunnel','pump','pipe','tank','oilrig','refinery','reactor','underpipe','electrolyzer','hydrogenfurnace','vent',...Object.values(ELECTRIC_UPGRADES)];
 // Port coordinates are relative to the top-left cell of the 4x4 footprint.
 // d is the direction of travel, including at entrances. The preview, model,
@@ -635,8 +637,8 @@ const isSmart=m=>m?.type==='smartwarehouse';
 const isWorkshop=m=>m?.type==='workshop';
 const hasStorage=m=>isWorkshop(m)||isSmart(m)||m?.type==='warehouse'||m?.type==='storage';
 const capacity=m=>isSmart(m)?SMART_CAPACITY:m.type==='warehouse'?1000:100;
-function newWorkshop(dir,lights=true,stock={}){
- return {type:'workshop',dir,lights,stock,filter:'all',electricOn:false,status:lights?'Sem conexão':'Desligada'};
+function newWorkshop(dir,lights=true,stock={},exportDrone=false){
+ return {type:'workshop',dir,lights,stock,export:exportDrone,filter:'all',electricOn:false,status:lights?'Sem conexão':'Desligada'};
 }
 function newSmartWarehouse(dir,flip,source){
  return {type:'smartwarehouse',dir,flip:!!flip,stock:{},filter:source?.filter||'all',
@@ -673,7 +675,11 @@ const regionNames={stone:'Rochosa',coal:'Carvão',iron:'Ferro',wood:'Florestal',
 const regions=regionKinds.map((k,id)=>({id,k,name:regional&&id===4?'Inicial':regional&&id===8?'Expansão':regionNames[k],x:id%regionCols*regionSize,z:Math.floor(id/regionCols)*regionSize,owned:!regional||id===4,price:1500+(id%regionCols+Math.floor(id/regionCols))*500}));
 function regionAt(i){return i>=0&&i<W*H?regions[Math.floor(i/W/regionSize)*regionCols+Math.floor(i%W/regionSize)]:null;}
 const unlocked=i=>!!regionAt(i)&&(sandbox||regionAt(i).owned);
-const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbox});
+const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbox,storeWorkshopProduct(m,k){
+ if(sum(m.stock)>=capacity(m))return false;
+ m.stock[k]=(m.stock[k]||0)+1;produced[k]=(produced[k]||0)+1;
+ return true;
+}});
 function regionPrice(id){const r=regions[id];return r?Math.round(r.price*Math.pow(1.5,Math.max(0,regions.filter(q=>q.owned).length-1))/100)*100:0;}
 function regionAdjacent(id){const r=regions[id];return !!r&&regions.some(q=>q.owned&&Math.abs(q.x-r.x)+Math.abs(q.z-r.z)===regionSize);}
 function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();return {ok:true,price:sandbox?0:price};}
@@ -784,6 +790,7 @@ function minePorts(i,d){const right=near(i,0),bottom=near(i,1),corner=near(right
 function minePort(i,d){return minePorts(i,d)[0]}
 function activeMinePorts(i,m){return minePorts(i,m.dir).slice(0,ELECTRIC_BASE[m.type]?2:1)}
 function workshopIndices(x,z){return workshopCells(x,z).map(p=>idx(p.x,p.z));}
+function workshopOutputCell(i,m){const p=workshopOutput[m.dir];return i+p.x+p.z*W;}
 function setWorkshopLights(x,z,on){
  const m=grid[anchor(idx(x,z))];
  if(m?.type!=='workshop'||typeof on!=='boolean')return false;
@@ -800,6 +807,7 @@ function smartPortIndex(i,m,raw,d,group){
 // Portas físicas compartilhadas pela construção, simulação e desenho.
 function outputPorts(i,m=grid[i]){
  if(!m)return [];
+ if(isWorkshop(m))return m.export?[near(workshopOutputCell(i,m),m.dir)].filter(j=>j>=0):[];
  if(['reactor','hydrogenfurnace'].includes(m.type))return [near(i,m.dir)].filter(j=>j>=0);
  if(m.type==='tunnel')return m.role==='out'?[near(i,m.dir)].filter(j=>j>=0):[];
  if(extract(m))return activeMinePorts(i,m);
@@ -909,7 +917,7 @@ function lumberReceive(m,k){
 function inputPort(raw,travel,k=null,fromArm=false){
  const i=anchor(raw),m=grid[i];if(!unlocked(raw)||!m||m.type==='part')return false;
  if(isWorkshop(m)){
-  if(travel!==m.dir||(k!==null&&!Object.hasOwn(motorcycle.inputs,k)))return false;
+  if(travel!==m.dir||(k!==null&&!workshopMaterials.has(k)))return false;
   return workshopInputs[m.dir].some(p=>raw===i+p.x+p.z*W);
  }
  if(m.type==='lumberyard'){
@@ -989,10 +997,10 @@ function setJunctionFilter(x,z,j,k){
  m.filters[j]=k;return true;
 }
 function setStorageFilter(x,z,k){const m=storageAt(x,z);if(!m||isWorkshop(m)||(k!=='all'&&!Object.hasOwn(I,k)))return false;m.filter=k;return true;}
-function setStorageExport(x,z,on){const m=storageAt(x,z);if(!m||isWorkshop(m)||isSmart(m)||typeof on!=='boolean')return false;m.export=on;return true;}
+function setStorageExport(x,z,on){const m=storageAt(x,z);if(!m||isSmart(m)||typeof on!=='boolean')return false;m.export=on;return true;}
 function transferStorage(x,z,k,n,withdraw=false){
  const m=storageAt(x,z);if(!m||(isSmart(m)&&!m.electricOn)||!Object.hasOwn(I,k)||!(n===Infinity||Number.isSafeInteger(n)&&n>0))return 0;
- if(isWorkshop(m)&&!Object.hasOwn(motorcycle.inputs,k))return 0;
+ if(isWorkshop(m)&&!workshopMaterials.has(k)&&!(withdraw&&k===dr01.product))return 0;
  if(!withdraw&&m.filter!=='all'&&m.filter!==k)return 0;
  const moved=Math.min(n,withdraw?(m.stock[k]||0):Math.min(inv[k]||0,capacity(m)-sum(m.stock)));
  if(moved<=0)return 0;
@@ -1230,7 +1238,7 @@ function inserterTick(active,energy){
   const reach=arm.type==='longinserter'?2:1;
   const rawSource=armCell(i,(arm.dir+2)%4,reach),rawTarget=armCell(i,arm.dir,reach);
   const si=anchor(rawSource),ti=anchor(rawTarget),source=grid[si],target=grid[ti];
-  if(!source||isWorkshop(source)||!target||si===ti||isArm(source)||isArm(target)){
+  if(!source||isWorkshop(source)&&(source.dir!==arm.dir||rawSource!==workshopOutputCell(si,source))||!target||si===ti||isArm(source)||isArm(target)){
    arm.status='Aguardando origem e destino';continue;
   }
   if(['crusher','rolling','drawing','forming','saw'].includes(baseType(source.type))&&arm.dir!==source.dir){
@@ -1245,6 +1253,7 @@ function inserterTick(active,energy){
   const candidates=(kind==='item'?(source.item?[source.item]:[]):Object.keys(source[kind]||{}).filter(k=>source[kind][k]>0)).filter(k=>arm.filter==='all'||arm.filter===k);
   if(!candidates.length){arm.status='Aguardando item';continue;}
   const key=candidates.find(k=>{
+   if(isWorkshop(source)&&k!==dr01.product)return false;
    if(smart&&source.outputs[lane].filter!=='all'&&source.outputs[lane].filter!==k)return false;
    if(source.type==='merge'&&!junctionAllows(source,0,k))return false;
    if(source.type==='split'&&arm.dir===source.dir&&!junctionAllows(source,rawSource===si?0:1,k))return false;
@@ -1304,6 +1313,8 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
       k = m.item;
       s = 'item';
       if (k) occupied.add(i);
+    } else if (isWorkshop(m)&&m.export) {
+      k=m.stock[dr01.product]>0?dr01.product:null;s='stock';
     } else if (['storage', 'warehouse'].includes(m.type) && m.export) {
       k = Object.keys(m.stock).find((k) => m.stock[k] > 0);
       s = 'stock';
@@ -1317,10 +1328,10 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
   moves.sort((a, b) => {
     const ma = grid[a[0]],
       mb = grid[b[0]];
-    const targetA = ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(ma?.type)
+    const targetA = isWorkshop(ma)?outputPorts(a[0],ma)[0]:['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(ma?.type)
         ? minePort(a[0], ma.dir)
         : near(a[0], ma.dir),
-      targetB = ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(mb?.type)
+      targetB = isWorkshop(mb)?outputPorts(b[0],mb)[0]:['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(mb?.type)
         ? minePort(b[0], mb.dir)
         : near(b[0], mb.dir);
     const ia = targetA >= 0 ? anchor(targetA) : -1,
@@ -1380,7 +1391,7 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
                 ? port.j
                   ? side(i, m.dir, m.flip)
                   : i
-                : ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest', 'dock', 'warehouse'].includes(m.type)
+                : ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest', 'dock', 'warehouse','workshop'].includes(m.type)
                   ? near(port.i, (m.dir + 2) % 4)
                   : i,
             item: k
@@ -1774,7 +1785,7 @@ function moveAt(source,x,z,dir,flip){
  for(let j=0;j<grid.length;j++)if(j===root||(grid[j]?.type==='part'&&grid[j].owner===root))writeGrid(j,null);
  m.dir=check.dir;
  if(isSmart(m)){m.electricOn=false;m.status='Sem conexão';}
- if(m.type==='workshop')Object.assign(m,newWorkshop(m.dir,m.lights,m.stock));
+ if(m.type==='workshop')Object.assign(m,newWorkshop(m.dir,m.lights,m.stock,m.export));
  if('flip' in m)m.flip=check.flip;
  if((extract(m)||m.type==='oilrig')&&m.depositId!==check.depositId){
   // Uma jazida diferente exige iniciar um novo ciclo de extração.
@@ -1830,7 +1841,7 @@ function moveGroup(sources,dx,dz){
   if(['tunnel','underpipe'].includes(m.type))m.link=mapped.get(m.link);
   if((extract(m)||m.type==='oilrig')&&m.depositId!==j.depositId){m.depositId=j.depositId;m.t=0;m.selfBurn=false;}
   if(isSmart(m)){m.electricOn=false;m.status='Sem conexão';}
-  if(m.type==='workshop')Object.assign(m,newWorkshop(m.dir,m.lights,m.stock));
+  if(m.type==='workshop')Object.assign(m,newWorkshop(m.dir,m.lights,m.stock,m.export));
   writeGrid(j.index,m);for(const i of j.cells.slice(1))writeGrid(i,{type:'part',owner:j.index});
  }
  beltVisualMoves=new Map();
@@ -1874,7 +1885,7 @@ function copyGroup(sources,dx,dz){
   if(type==='pipe')return {type,dir:j.dir,status:'Vazio'};
   if(type==='tank')return {type,dir:j.dir,fluids:{},status:'Vazio'};
   if(['split','merge'].includes(type))return {type,dir:j.dir,flip:j.flip,filters:[...m.filters],turn:0,item:null};
-  if(type==='workshop')return newWorkshop(j.dir,m.lights);
+  if(type==='workshop')return newWorkshop(j.dir,m.lights,{},m.export);
   if(isSmart(m))return newSmartWarehouse(j.dir,j.flip,m);
   if(['storage','warehouse'].includes(type))return {type,dir:j.dir,stock:{},filter:m.filter||'all',export:!!m.export};
   return {type,dir:j.dir,flip:j.flip,buf:{},out:{},t:0,heat:0,status:'Aguardando',depositId:j.depositId,recipe:m.recipe};
@@ -2004,9 +2015,10 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
    if(m.type==='workshop'){
     if(typeof m.lights!=='boolean')fail();
     cells=workshopIndices(p.x,p.z);
+    if(m.export!==undefined&&typeof m.export!=='boolean')fail();
     if(m.stock===undefined)m.stock={}; // LAB 0.3.12–13
-    if(!obj(m.stock)||Object.keys(m.stock).some(k=>!own(motorcycle.inputs,k)))fail();
-    s.grid[i]=newWorkshop(m.dir,m.lights,m.stock);
+    if(!obj(m.stock)||Object.keys(m.stock).some(k=>!workshopMaterials.has(k)&&k!==dr01.product))fail();
+    s.grid[i]=newWorkshop(m.dir,m.lights,m.stock,m.export);
     if(m.assembly!==undefined)s.grid[i].assembly=restoreAssembly(m.assembly,fail);
    }
    if(isSmart(m))cells=smartCells(p.x,p.z);
