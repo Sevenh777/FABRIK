@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {TIMBER_NAME,TIMBER_PORTS,local,timberPose} from './timber-site-001.js?v=001';
+import {TIMBER_NAME,TIMBER_PORTS,anchoredLocal,timberPose} from './timber-site-001.js?v=002';
 import {TIMBER_SOLIDS,AISLES,hits,shuttle,CUT,cutState} from './timber-motion-001.js?v=001';
 
 const palette={green:0x31563e,trim:0x6f8274,wood:0xd2b38b,bark:0x59412f,white:0xe5e0d5,
@@ -213,7 +213,7 @@ export function createTimber(scene,core,pose){
    C(.037,width,X(0,t),deck-.038,Z(0,t),'steel',axis==='x'?'z':'x');
   }
  }
- for(const p of TIMBER_PORTS){
+ if(!pose.linked)for(const p of (pose.ports||TIMBER_PORTS)){
   conveyor(.895,p.local.z,1.75,'x',p.height);
   B(.06,.14,.79,.062,.13,p.local.z,'iron');
   for(const s of [-1,1])B(.07,.40,.11,.24,.23,p.local.z+s*.345,'green');
@@ -280,7 +280,8 @@ export function createTimber(scene,core,pose){
   }
  }
  fence([.16,.17],[11.84,.17]);fence([11.84,.17],[11.84,11.84]);
- fence([.16,.17],[.16,.98]);fence([.16,4.03],[.16,11.84]);
+ if(pose.linked)fence([.16,.17],[.16,11.84]);
+ else{fence([.16,.17],[.16,.98]);fence([.16,4.03],[.16,11.84]);}
  fence([.16,11.84],[6.26,11.84]);fence([8.77,11.84],[11.84,11.84]);
  B(.88,1.02,1.03,5.90,.555,11.016,'white');B(.98,.1,1.15,5.90,1.105,11.016,'green');
  B(.65,.40,.025,5.9,.76,11.54,'glass');B(.023,.39,.02,5.90,.76,11.56,'iron');
@@ -427,26 +428,61 @@ export function createTimber(scene,core,pose){
   const light=new T.PointLight(0xffdab0,0,3.4,2);light.position.set(x,y-.13,z);ambient.add(light);return light;
  });
  const rough=batch(apron);
- const bounds=new T.Box3(),cen=new T.Vector3(),windowBox=new T.Box3(new T.Vector3(-.08,0,-.08),new T.Vector3(12.08,5.6,12.08));
+ const bounds=new T.Box3(),spanBounds=new T.Box3(),linkBounds=new T.Box3(),cen=new T.Vector3(),windowBox=new T.Box3(new T.Vector3(-.08,0,-.08),new T.Vector3(12.08,5.6,12.08));
  const target=new T.Vector3(),snap={};
  // An approach uses already-validated cells. It touches the existing road;
  // it is not part of the 144-cell lot or the serialized network.
  for(const i of pose.approachSet){
   if(core.publicRoads.mask[i])continue;
-  const p=core.coords(i),q=local(pose,p.x,p.z);
+  const p=core.coords(i),q=anchoredLocal(pose,p.x,p.z);
   rough.B(1.001,.014,1.001,q.x,.023,q.z,'concrete',0,0,0,.84+hash(p.x,p.z)*.12);
+ }
+ const support=[];
+ if(pose.linked){
+  const track=[];
+  for(const i of pose.link){
+   const p=core.coords(i),q=anchoredLocal(pose,p.x,p.z);
+   track.push({...q,road:!!core.publicRoads.mask[i]||!pose.linkCells?.has(i)});
+   linkBounds.expandByPoint(new T.Vector3(q.x-.4,0,q.z-.4));
+   linkBounds.expandByPoint(new T.Vector3(q.x+.4,3.2,q.z+.4));
+  }
+  // The company link is overhead, leaving public roads usable. Supports are
+  // installed off the road and inside the already verified link cells.
+  for(let j=0;j<track.length;j++){
+   const a=track[j],y=2.65;
+   if(j){const b=track[j-1],x=(a.x+b.x)/2,z=(a.z+b.z)/2,alongX=Math.abs(a.x-b.x)>.5;
+    rough.B(alongX?1.02:.56,.27,alongX?.56:1.02,x,y,z,'green');
+    rough.B(alongX?1.02:.61,.07,alongX?.61:1.02,x,y+.17,z,'roof');
+    rough.B(alongX?1.02:.61,.05,alongX?.61:1.02,x,y-.17,z,'iron');
+   }
+   if(j%3===1&&j<track.length-1&&!a.road){
+    rough.B(.113,y-.25,.113,a.x,(y-.25)/2,a.z,'steel');
+    rough.B(.22,.15,.22,a.x,.075,a.z,'concrete');support.push(a);
+   }
+  }
+  const e=track.at(-1);
+  rough.B(.61,1.16,.61,e.x,2.07,e.z,'iron'); // Enclosed material drop inside the hall.
  }
  rough.done();
  function setPose(p){
-  pose={...p,...timberPose(p.x,p.z,p.turn)};root.position.set(pose.x,0,pose.z);root.rotation.y=pose.turn*P/2;root.updateMatrixWorld(true);
+  pose={...p,...timberPose(p.x,p.z,p.turn)};
+  root.position.set(pose.x,0,pose.z);root.rotation.y=pose.turn*P/2;
+  root.scale.z=pose.mirror??1;
+  if(blankSign){blankSign.repeat.x=root.scale.z;blankSign.offset.x=root.scale.z<0?1:0;}
+  root.updateMatrixWorld(true);
   bounds.copy(windowBox).applyMatrix4(root.matrixWorld);bounds.getCenter(cen);
+  if(!linkBounds.isEmpty())spanBounds.copy(linkBounds).applyMatrix4(root.matrixWorld);
  }
  setPose(pose);
  let t=0,active=true,visible=true,shadowing=false;
  function update(camera,frustum,frame={}){
   const settings=frame.settings??{},distance=bounds.distanceToPoint(camera.position);
-  visible=distance<105&&(!frustum||frustum.intersectsBox(bounds));root.visible=visible;
-  if(!visible)return;
+  visible=distance<105&&(!frustum||frustum.intersectsBox(bounds));
+  const spanVisible=!spanBounds.isEmpty()&&spanBounds.distanceToPoint(camera.position)<80&&(!frustum||frustum.intersectsBox(spanBounds));
+  root.visible=visible||spanVisible;
+  staticGroup.visible=visible;apron.visible=root.visible;
+  if(!visible){details.visible=mobile.visible=ambient.visible=false;return;}
+
   const near=distance<24,high=settings.operational!==0;
   details.visible=distance<(high?42:24);mobile.visible=distance<60;
   active=distance<36;
@@ -491,9 +527,10 @@ export function createTimber(scene,core,pose){
   }
  }
  function blocks(x,z,r){
-  const dx=x-pose.x,dz=z-pose.z,u=pose.cos*dx-pose.sin*dz,v=pose.sin*dx+pose.cos*dz;
+  const dx=x-pose.x,dz=z-pose.z,u=pose.cos*dx-pose.sin*dz,v=(pose.sin*dx+pose.cos*dz)*(pose.mirror??1);
+  if(support.some(s=>Math.hypot(s.x-u,s.z-v)<.12+r))return true;
   if(u<-r||u>12+r||v<-r||v>12+r)return false;
-  if(hits(u,v,r))return true;
+  if(hits(u,v,r)||pose.linked&&Math.abs(u-.16)<.07+r&&v>=.98-r&&v<=4.03+r)return true;
   for(const {s,state} of fleet){
    const cross=s.axis==='x'?v:u,on=s.axis==='x'?u:v;
    if(Math.abs(cross-s.cross)<s.halfWidth+r&&on>state.at-s.back-r&&on<state.at+s.front+r)return true;
@@ -505,36 +542,65 @@ export function createTimber(scene,core,pose){
  return {root,update,setPose,blocks,dispose,staticGroup,animables:fleet,solids:TIMBER_SOLIDS};
 }
 
-// A loading apron for the SAME company, on the original commercial cells.
-// This keeps all three active legacy belts accessible in existing saves. No
-// new input machine is registered; the three TIMBER bays remain dormant.
-let legacyTemplate;
-export function makeTimberLegacyDock(){
- if(!legacyTemplate){
+// The integrated receiving pavilion is on the original company cells. No
+// separate commercial entity is created. Where no land exists for an
+// extension, this is a complete compact TIMBER with the same working doors.
+const intakeTemplates=new Map();
+export function makeTimberIntake(compact=false){
+ if(!intakeTemplates.has(compact)){
   const g=new T.Group(),geo=new T.BoxGeometry();
-  const material=(color,extras)=>new T.MeshStandardMaterial({color,roughness:.87,...extras});
+  g.name=compact?'timber-compact':'timber-recebimento';
+  const material=(color,map=null)=>new T.MeshStandardMaterial({color,map,roughness:.87});
   const concrete=material(palette.concrete),steel=material(palette.iron),green=material(palette.green);
+  const wood=material(palette.wood,grain('wood')),roof=material(palette.roof,grain('roof')),brand=compact?material(0xffffff,signTexture()):null;
+  if(brand)brand.name='timber-gate-sign';
   const batches=new Map(),stamp=new T.Object3D();
-  function slab(x,y,z,w,h,d,m){
+  function slab(x,y,z,w,h,d,m,rx=0,rz=0){
    let list=batches.get(m);if(!list)batches.set(m,list=[]);
-   stamp.position.set(x,y,z);stamp.scale.set(w,h,d);stamp.updateMatrix();list.push(stamp.matrix.clone());
+   stamp.position.set(x,y,z);stamp.scale.set(w,h,d);stamp.rotation.set(rx,0,rz);stamp.updateMatrix();list.push(stamp.matrix.clone());
   }
-  slab(2,.026,2,4.95,.055,4.95,concrete);
-  for(const x of [.45,3.55])for(const z of [2.21,3.78])slab(x,.64,z,.15,1.28,.15,steel);
-  slab(2,1.31,3.0,3.40,.11,1.82,green);
+  slab(2,.026,2,4.98,.054,4.98,concrete);
+  for(const x of [.43,3.57])for(const z of [1.90,4.16]){
+   slab(x,.11,z,.23,.16,.25,concrete);slab(x,.80,z,.142,1.43,.15,wood);
+  }
+  slab(2,1.57,3.058,3.37,.108,2.49,roof,.060);
+  slab(2,1.49,4.23,3.35,.14,.13,green);
   for(const x of [1,2,3]){
-   slab(x,.119,3.66,.64,.14,1.62,steel);
-   for(let j=0;j<11;j++)slab(x,.225,2.96+j*.139,.57,.068,.053,concrete);
+   for(const side of [-.33,.33]){
+    slab(x+side,.217,3.36,.064,.11,2.26,green);
+    for(const z of [2.48,3.57,4.23])slab(x+side,.107,z,.09,.14,.086,steel);
+   }
+   for(let i=0;i<16;i++)slab(x,.226,2.333+i*.139,.59,.068,.059,concrete);
   }
-  // The legacy intake apron is tiny and rebuilt with machine picking:
-  // bake one buffer per material so rebuilds clone only mesh references.
+  // Rear equipment stage receives all three graphic lanes; the visible
+  // carrier cover turns toward the main saw hall when the site can expand.
+  slab(2,.40,1.67,3.38,.75,.91,green);slab(2,.83,1.67,3.43,.13,1.02,roof);
+  slab(2,.81,.46,1.03,1.54,1.55,steel);slab(2,1.61,.46,1.11,.11,1.62,roof);
+  for (const x of [1.10,2.90])for(let j=0;j<3;j++)
+   slab(x,.10+j*.108,.55,.63,.099,.92,wood);
+  if(compact){
+   slab(3.62,1.18,3.72,.14,2.24,.15,wood);
+   slab(3.62,2.12,3.78,1.42,.36,.083,brand);
+  }else{
+   slab(2,2.24,.12,.62,1.04,.63,green);
+   slab(2,2.83,.13,.74,.13,.69,roof);
+  }
   for(const [mat,matrices] of batches){
    const parts=matrices.map(q=>geo.clone().applyMatrix4(q)),buffer=mergeGeometries(parts);
    for(const part of parts)part.dispose();
    const mesh=new T.Mesh(buffer,mat);mesh.receiveShadow=true;g.add(mesh);
   }
-  geo.dispose();
-  legacyTemplate=g;
+  geo.dispose();intakeTemplates.set(compact,g);
  }
- return legacyTemplate.clone(true);
+ return intakeTemplates.get(compact).clone(true);
+}
+
+let portPick;
+export function makeTimberPortInspector(){
+ if(!portPick){
+  portPick=new T.Mesh(new T.BoxGeometry(3.1,.24,.59),new T.MeshBasicMaterial({
+   colorWrite:false,depthWrite:false
+  }));
+ }
+ return portPick.clone();
 }

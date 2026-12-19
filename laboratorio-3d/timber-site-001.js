@@ -1,3 +1,4 @@
+import {TIMBER_LANES as TIMBER_PRODUCTION_LANES} from "./timber-intakes-001.js?v=001";
 import {hits} from './timber-motion-001.js?v=001';
 // Timber is the existing commercial lumberyard, not a new grid machine.
 // The immutable local layout uses cell centres at n + 0.5 relative to the lot.
@@ -19,7 +20,7 @@ export function timberPose(x,z,turn){
  const [cos,sin]=axes[turn];
  return {x,z,turn,cos,sin};
 }
-export function findTimber(world,plan){
+export function findTimber(world,plan,linked=null){
  const {grid,idx,coords,land,waterAt,regions}=world;
  const owner=grid.findIndex(m=>m?.type===TIMBER_COMPANY);
  if(owner<0)return null;
@@ -97,7 +98,147 @@ export function findTimber(world,plan){
     best={...p,anchor,owner,lot,ports,portCells:external,interaction:point(p,TIMBER_INTERACTION.x,TIMBER_INTERACTION.z),gate:point(p,TIMBER_GATE.x,TIMBER_GATE.z),approach,approachSet:apron,clear:new Set([...lot,...apron,...plants])};
    }
   }
-  if(best)return best;
+  if(best){
+   if(!linked)return best;
+   const link=linked(best);
+   if(link)return {...best,link};
+  }
  }
  return null; // Dense legacy save: retain the old location, port behaviour and visual.
+}
+
+// Only the layout anchored to the original logical ports may appear in the
+// game. The old free placement above is retained for parked-vehicle recovery.
+export function timberPortPose({x,z},mirror=1){
+ return {...timberPose(x+(mirror>0?-.5:4.5),z+4.5,1),mirror};
+}
+export function anchoredPoint(p,x,z){return point(p,x,z*(p.mirror??1));}
+export function anchoredLocal(p,x,z){const v=local(p,x,z);v.z*=p.mirror??1;return v;}
+export function activeTimberPorts(p,anchor){
+ return TIMBER_PRODUCTION_LANES.map(lane=>{
+  const cell={x:anchor.x+lane.dx,z:anchor.z+lane.dz},connect={x:cell.x,z:cell.z+1};
+  return {...lane,enabled:true,cell,connect,local:anchoredLocal(p,cell.x,cell.z),external:anchoredLocal(p,connect.x,connect.z)};
+ });
+}
+export function findAnchoredTimber(world,plan){
+ const {grid,idx,coords,land,waterAt,regions}=world,owner=grid.findIndex(m=>m?.type===TIMBER_COMPANY);
+ if(owner<0)return null;
+ const anchor=coords(owner),district=regions.find(r=>anchor.x>=r.x&&anchor.x<r.x+64&&anchor.z>=r.z&&anchor.z<r.z+64);
+ const base=timberPortPose(anchor),ports=activeTimberPorts(base,anchor);
+ const legacy=new Set(Array.from({length:25},(_,i)=>idx(anchor.x+i%5,anchor.z+(i/5|0))));
+ const portCells=new Set(ports.map(d=>idx(d.connect.x,d.connect.z)).filter(i=>i>=0));
+ const compact={...base,anchor,owner,ports,portCells,lot:legacy,approachSet:new Set(),approach:[],
+  interaction:anchor,gate:null,clear:new Set(legacy),size:5,compact:true};
+ if(!district)return compact;
+ const safe=(x,z,i=idx(x,z))=>i>=0&&x>=district.x&&x<district.x+64&&z>=district.z&&z<district.z+64&&
+  (legacy.has(i)||!grid[i])&&land[i]==null&&!waterAt(i)&&!plan.buildings[i]&&
+  (legacy.has(i)||!(plan.protectedAreas||[]).some(a=>Math.abs(x-a.x)<=a.r&&Math.abs(z-a.z)<=a.r));
+ const isRoad=i=>i>=0&&plan.mask[i]&&!waterAt(i)&&!plan.buildings[i]&&!grid[i]&&land[i]==null;
+ let best=null;
+ for(const mirror of [1,-1]){
+  const p=timberPortPose(anchor,mirror),lot=new Set();
+  for(let j=0;j<12;j++){
+   for(let k=0;k<12;k++){
+    const {x,z}=anchoredPoint(p,k+.5,j+.5),i=idx(x,z);
+    if(!safe(x,z,i)||plan.mask[i])break;
+    lot.add(i);
+   }
+   if(lot.size!==(j+1)*12)break;
+  }
+  if(lot.size!==144)continue;
+  // Do not build new scenery around a parked player vehicle.
+  if((world.fleet?.vehicles||[]).some(q=>{
+   const v=anchoredLocal(p,q.x,q.z);
+   return v.x>-.73&&v.x<12.73&&v.z>-.73&&v.z<12.73;
+  }))continue;
+  const endOutside=anchoredPoint(p,TIMBER_GATE.x,12.5),first=idx(endOutside.x,endOutside.z);
+  if(!isRoad(first)&&!safe(endOutside.x,endOutside.z,first))continue;
+  const seen=new Map([[first,-1]]),queue=[first];
+  let end=-1;
+  for(let j=0;j<queue.length&&j<550;j++){
+   const i=queue[j];if(isRoad(i)){end=i;break;}
+   const {x,z}=coords(i);
+   for(const [dx,dz] of axes){
+    const X=x+dx,Z=z+dz,k=idx(X,Z);
+    if(k<0||seen.has(k)||lot.has(k)||portCells.has(k)||
+     Math.abs(X-endOutside.x)+Math.abs(Z-endOutside.z)>23||!isRoad(k)&&!safe(X,Z,k))continue;
+    seen.set(k,i);queue.push(k);
+   }
+  }
+  // The old destination remains safe even if the public road is not close.
+  // In that case keep the complex intact, but don't invent a public corridor.
+  const approach=[],apron=new Set(),plants=new Set();
+  for(let i=end;i>=0;i=seen.get(i))approach.push(i);
+  approach.reverse();
+  for(const i of approach){
+   const {x,z}=coords(i);
+   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+    const X=x+dx,Z=z+dz,k=idx(X,Z);
+    if(!lot.has(k)&&!portCells.has(k)&&!plan.mask[k]&&safe(X,Z,k))apron.add(k);
+   }
+  }
+  // Clear only removable vegetation in front of the exact three ports.
+  for(const d of ports)for(let k=0;k<3;k++){
+   const i=idx(d.connect.x,d.connect.z+k);
+   if(i>=0&&!grid[i]&&land[i]==null&&!plan.buildings[i]&&!waterAt(i)&&
+    !(plan.protectedAreas||[]).some(a=>Math.abs(coords(i).x-a.x)<=a.r&&Math.abs(coords(i).z-a.z)<=a.r))plants.add(i);
+  }
+  const score=end>=0?approach.length:1000;
+  if(!best||score<best.score)best={...p,owner,anchor,ports:activeTimberPorts(p,anchor),portCells,lot,size:12,
+   approach,approachSet:apron,clear:new Set([...lot,...apron,...plants]),gate:anchoredPoint(p,TIMBER_GATE.x,TIMBER_GATE.z),
+   interaction:anchor,compact:false,score};
+ }
+ if(best&&best.score<1000)return best;
+ // Occupied or irregular maps can retain the full plant by connecting its
+ // internal yard to the old footprint. Only the old lanes remain exposed.
+ const annex=findTimber(world,plan,site=>{
+  if(ports.some(d=>[0,1].some(n=>site.lot.has(idx(d.connect.x,d.connect.z+n))||site.approachSet.has(idx(d.connect.x,d.connect.z+n)))))return null;
+  const parked=world.fleet?.vehicles||[];
+  const past=new Set(site.approachSet),target=point(site,.5,2.5),dest=idx(target.x,target.z);
+  const start=idx(anchor.x+2,anchor.z),origin=coords(start);
+  const prev=new Map([[start,-1]]),queue=[start];
+  for(let j=0;j<queue.length&&j<1700;j++){
+   const i=queue[j];
+   if(i===dest){
+    const path=[];for(let k=i;k>=0;k=prev.get(k))path.push(k);path.reverse();
+    return path.length<=42?path:null;
+   }
+   const {x,z}=coords(i);
+   for(const [dx,dz] of axes){
+    const X=x+dx,Z=z+dz,k=idx(X,Z);
+    if(k<0||prev.has(k)||Math.abs(X-origin.x)+Math.abs(Z-origin.z)>40||
+       portCells.has(k)||past.has(k))continue;
+    // Start on the north side of the active hall. Use either flank if the
+    // direct exit is blocked, but never cross the apron in front of the lanes.
+    if(Z>anchor.z+4&&X>=anchor.x-1&&X<=anchor.x+5)continue;
+    if(legacy.has(k)&&(!legacy.has(i)||Z>anchor.z+1))continue;
+    if(k!==dest&&(!safe(X,Z,k)||site.lot.has(k)||
+       parked.some(v=>Math.abs(v.x-X)<.9&&Math.abs(v.z-Z)<.9)))continue;
+    prev.set(k,i);queue.push(k);
+   }
+  }
+  return null;
+ });
+ if(!annex)return best||compact;
+ const cells=annex.link.slice(1,-1),reserved=new Set(cells.filter(i=>!plan.mask[i]&&!legacy.has(i)));
+ return {...annex,size:12,owner,anchor,interaction:anchor,ports,portCells,compact:false,linked:true,
+  campus:new Set([...legacy,...annex.lot,...reserved]),linkCells:reserved,
+  lot:new Set([...legacy,...annex.lot]),clear:new Set([...legacy,...annex.clear,...reserved]),
+  gate:point(annex,TIMBER_GATE.x,TIMBER_GATE.z)};
+}
+
+export function previousTimberVehicleAccess(world,plan,timber){
+ const parked=world.fleet?.vehicles||[];
+ const owned=(x,z)=>world.regions.find(r=>x>=r.x&&x<r.x+64&&z>=r.z&&z<r.z+64)?.owned;
+ const mayNeed=parked.some(v=>{
+  const x=Math.round(v.x),z=Math.round(v.z),i=world.idx(x,z);
+  return i>=0&&!owned(x,z)&&!plan.mask[i]&&(!timber||!timber.lot.has(i));
+ });
+ if(!mayNeed)return null;
+ // Only restore driving rights on the exact old, already public dry corridor.
+ // No saved coordinates, resources or nearby structures need to be changed.
+ const old=findTimber(world,plan);
+ const beforeParking=findTimber({...world,fleet:{vehicles:[]}},plan);
+ return new Set([...(old?.lot||[]),...(old?.approachSet||[]),
+  ...(beforeParking?.lot||[]),...(beforeParking?.approachSet||[])]);
 }
