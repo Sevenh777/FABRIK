@@ -1,60 +1,35 @@
-# TIMBER · LAB 0.3.49
+# TIMBER · LAB 0.3.52 · integração direta
 
-**Base:** LAB 0.3.48, `23cc696eb6127d9927ac8f44f9a7f13b95c46bad`. O território oficial permanece em 192 × 192.
-**Escopo:** LAB 3D; sem mudanças na FERRUM.INC, empresas de outras regiões, Projeto Éter, economia ou controles.
+A TIMBER é a representação da única entidade `lumberyard`. A geometria da antiga madeireira, a doca apartada e a proposta de transportador externo do PR #19 não fazem parte desta versão. O galpão de recebimento da própria TIMBER está no mesmo grupo 3D das outras partes da fábrica.
 
-## Uma empresa, dois tipos de interface
-
-A mesma máquina lógica `lumberyard` permanece nas coordenadas do save, com o mesmo índice, região, reputação, ofertas, progressão e três entradas ativas. Seu antigo galpão passa a ser a doca de recebimento legado da TIMBER; não existe uma segunda serraria ou empresa comercial. O complexo de **144 células** ocupa o terreno seco e desimpedido mais próximo que se conecta à estrada já existente. O núcleo não cria máquinas para representar o complexo, nem salva objetos decorativos no grid. O trecho até o portão preserva a estrada preexistente e não libera construções em regiões bloqueadas. O restante da rede de vilas é preservado.
-
-Se não existir área segura de 12 × 12 com conexão, permanece o visual legado e todas as entregas funcionam; nenhum recurso, veículo já estacionado num sólido nem construção do jogador é removido para forçar encaixe. O pátio não é encolhido. Nenhuma alteração no esquema do save. A reserva é derivada na abertura do mapa e é protegida da construção, inclusive de terminais subterrâneos; o corredor externo admite esteiras nas células especificadas. Por ser derivado, um descarte/reconstrução de obstáculos de um save antigo pode liberar um encaixe mais próximo em outra abertura. As próximas entradas devem ancorar a posição quando se tornarem comerciais.
-
-## Três portas futuras
-
-Os registros em `core.publicRoads.timber.ports` seguem o formato local/direção usado no núcleo para as portas de máquinas. São metadados, não destinos do tick industrial. Referenciam `companyId: "lumberyard"`, têm `type: "material-input"`, conectam a duas células ortogonalmente adjacentes e usam **Y = 0,26**, o nível da superfície da esteira existente.
-
-| ID estável | Célula interna local (X, Z) | Célula externa local (X, Z) | Sentido local |
+| Identificador permanente | Célula em relação à origem existente | Última célula externa | Direção |
 |---|---|---|---|
-| `lumberyard.material-in.1` | (0,5; 1,5) | (-0,5; 1,5) | +X |
-| `lumberyard.material-in.2` | (0,5; 2,5) | (-0,5; 2,5) | +X |
-| `lumberyard.material-in.3` | (0,5; 3,5) | (-0,5; 3,5) | +X |
+| `lumberyard.material-in.1` | (1, 4) | (1, 5) | norte (-Z) |
+| `lumberyard.material-in.2` | (2, 4) | (2, 5) | norte (-Z) |
+| `lumberyard.material-in.3` | (3, 4) | (3, 5) | norte (-Z) |
 
-O jogo permite instalar uma esteira no ponto externo quando a região permite construir. Com `enabled: false`, o destino interno continua sem máquina: o material para no fim da esteira, não gera pagamento nem é descartado. A doca legada continua recebendo na direção e nas células anteriores. As toras, veículos e peças animados na TIMBER não têm vínculo com esse fluxo.
+As três esteiras físicas dessa entrada estão à altura 0,26 e têm as mesmas coordenadas, direção e proprietário lógico que as linhas já conectadas. **Localizar entradas** marca essas coordenadas. A entrada não cria outra máquina, entidade comercial, doca, suporte externo ou rota simulada.
 
-## Divisão do código
+## Implantação e saves
 
-- `timber-site-001.js`: identidade, planta, portão, ponto futuro de interação, portas rotativas e encaixe protegido.
-- `timber-motion-001.js`: volumes de colisão e envelopes de carga, circulação e corte com funções determinísticas.
-- `timber-inc-001.js`: modelo Three.js; texturas compartilhadas, lotes instanciados, serragem no contato da lâmina, garra articulada, trajetórias com aceleração/pausa, tratamento dia/noite, limites de partículas e descarte explícito. A reposição visual de toras ocorre atrás do alimentador e da cobertura da descarga.
-- `village-roads-001.js`, `village-scenery-001.js`, `environment-037.js`: encaixe, aproximação, ciclo de vida, remoção seletiva de decoração e colisões no mundo.
-- `fabrik-regiao-043.js`: proteção da área física e das conexões na construção; nenhuma alteração no tick ou no código de comércio. `construcao-01.html`: integração jogável, apron legado e versão.
-- `tests/timber.mjs`: testes de área, proteção, contato das portas, comércio antigo, saves, rotação, descarte, culling e ciclos completos.
+A planta gira/espelha e busca a maior área retangular segura a partir da fachada original. Se 12 × 12 não couber, o restante do **mesmo modelo** é ajustado em X/Z às dimensões encontradas; sem trocar suas peças, processos ou posição da entrada. O galpão de recebimento é ajustado ao bordo da implantação e seus três roletes mantêm a largura e a altura da grade. A altura do restante do modelo não é reduzida. Trata-se de um ajuste de implantação, não de uma segunda empresa ou remodelagem. Nenhuma jazida, estrada, construção ou área narrativa é removida. Não há novas estruturas fora do lote.
 
-**Escala medida no jogo:** grade de 1 unidade por célula; câmera operacional em 0,92; piso da esteira em 0,26; veículo leve do jogo com raio 0,20 e semi-eixo 0,39. Beiral de 2,48, cumeeira de ~3,34 e chaminé de ~3,08; a largura útil do portão é superior a 2 células. A portaria, as estufas, a cobertura corrugada, o pátio aberto e as três portas no lado esquerdo seguem a referência conceitual entregue. O tratamento é procedural e low poly, não réplica pixel a pixel.
+Nada muda no formato do save, nos índices ou nos contratos. O traçado da estrada original é preservado. O encaixe da versão anterior é calculado apenas para recuperar o direito de circulação de uma moto já salva em seu antigo pátio, sem criar cenário ou mover o veículo.
 
-## Futuro: realocação e recebimento efetivo
+## Comércio
 
-`timberPose(x,z,turn)` usa quartos de volta e é aplicada tanto ao grupo Three.js quanto aos pontos/colisões e aos vetores de direção. A geometria não precisa ser refeita ao mover ou girar. Antes de habilitar recebimento, validar a posição persistida, a borda navegável e as três células externas; conservar ou redirecionar explicitamente as linhas antigas, sem consumir itens de um segmento desconectado. Uma eventual mudança deve tratar o encaixe visual separado do registro lógico `lumberyard` e preservar seus contratos e a referência da doca legada. Nenhuma migração ou expansão é aplicada aqui.
+Usa exatamente o catálogo e a rotina comercial existentes. Sem pedido aceito, os produtos do setor são vendidos normalmente. Com pedido ativo, o produto correto conta pra encomenda e a conclusão paga a recompensa e a reputação; os demais itens aceitos continuam sendo vendidos normalmente. Fora do catálogo (ex.: minério de ferro), o item permanece na esteira. Não se introduziu novo sistema comercial.
 
-## Validação e limites
+## Padrão para as próximas empresas
 
-- Testes de regressão em Node cobrem 24 mapas determinísticos com proteção de narrativa, partida reaberta com 1.100 esteiras, continuidade de contrato e material retido nas portas. Em 23 mapas coube o lote protegido; 1 manteve a solução legada. Ciclos de movimento amostrados a cada 25 ms em 840 s.
-- A colisão usa as mesmas coordenadas locais do modelo e não depende de FPS, distância ou câmera. Animações e luzes temporárias obedecem à distância, enquadramento e opções gráficas.
-- Há validação de navegador desktop com dados descartáveis; valores de renderização por software não equivalem a desempenho num telefone. A aprovação em Android com fábrica grande continua pendente.
+Na substituição, conservar a identidade, o estado persistente e as células, altura e orientação das entradas reais. Vincular a geometria da entrada diretamente ao mesmo módulo da empresa. Contrato bonifica as entregas correspondentes, mas não filtra vendas normais. Cabe à representação visual coincidir com o comércio já existente, sem duplicatas nem ligações decorativas para compensar desalinhamento. Conservar as posições locais de elementos e portas para eventual realocação coordenada.
 
-### Medição preliminar do trecho da serraria
+## Validação
 
-Mesmo save descartável, câmera isométrica fixa, resolução 1.000 × 650, mesma configuração, Chromium com SwiftShader, 44 quadros úteis por build. É um cenário de renderização por CPU muito mais lento que o jogo no celular: mede o custo relativo de pôr todo o complexo neste enquadramento, não o FPS esperado em Android.
+Testes automatizados incluem 24 mapas com proteção narrativa, posse do mesmo identificador, trajetórias de carga livres, vendas sem contrato pelas três linhas, contabilização/reputação e conclusão de encomenda pelas três linhas, rejeição de ferro, reabertura de save em andamento e de fábrica com 1.100 esteiras, e moto na região antiga. São testadas apenas uma instância da TIMBER e a presença das três entradas no mesmo grupo visual.
 
-| Build | Draw calls | Triângulos | FPS do ensaio | Frame médio | P95 | P99 |
-|---|---:|---:|---:|---:|---:|---:|
-| Oficial 0.3.48 | 146 | 135.114 | 4,19 | 238,6 ms | 483,4 ms | 500,0 ms |
-| PR TIMBER 0.3.49 | 214 | 156.186 | 2,41 | 415,1 ms | 1.066,6 ms | 1.483,4 ms |
+## Partidas novas: escolha conjunta de terreno e rua
 
-O cenário de referência não possuía o novo complexo naquela posição; mede o custo total que o modelo adiciona à cena. O orçamento cresceu localmente (+68 chamadas, +21.072 triângulos no quadro). Não há evidência suficiente para aprovar mobile: o PR fica como rascunho até comparar os tempos reais em Android, sobretudo perto da serraria com um save avançado aberto.
+A TIMBER não herda um ponto antigo que ainda não existe no save. O gerador termina terreno e rede pública primeiro; em seguida escolhe um ponto seguro na Florestal e uma rua pública seca até o portão. O lote não pode sobrepor outra estrutura, jazida, água ou área protegida. As três entradas devem ter quatro células contínuas e edificáveis à frente, incluindo a faixa lateral para curvas. O trecho da rua integra a malha existente; não é doca, ponte ou esteira artificial. O mapa registra esse encaixe junto ao traçado. Em mapas novos, a posição varia com a geração e não fica presa à antiga madeireira.
 
-### Revisão visual
-
-A placa da fachada da serraria foi removida para não cruzar o telhado. A identidade visual fica apenas no portão principal, sem placa adicional na doca legada. Não houve alteração nas entregas, no mapa nem nos saves.
-
-Os pilares intermediários do galpão de recebimento foram removidos das três linhas. A cobertura continua apoiada pelas extremidades e os vãos foram verificados até a altura de carga.
+Quando uma tentativa não encontra um terreno válido, o gerador tenta outro mapa antes de mostrar a partida; nunca coloca a TIMBER em um terreno inválido. Não há migração de partidas anteriores. Para testar a nova distribuição, use **Nova partida** (ou **Reiniciar** dentro do Modo Teste). O Modo Teste permite construir, mas não executa vendas nem contratos. A validação de comércio foi feita na partida normal. Em 48 mapas novos, a TIMBER coube inteira (12 × 12), a rua chegou ao portão e as 576 células testadas nas linhas de acesso estavam livres.

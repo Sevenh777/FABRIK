@@ -24,11 +24,21 @@ function connected(c){
  }
  return spine;
 }
-test('oito polos conectados, rios e território preservados em 12 mapas',()=>{
+test('oito polos conectados; planejamento não sobrescreve jazidas ou progresso',()=>{
  for(let k=0;k<12;k++){
   const plain=seed(k,()=>make()),trial=seed(k,()=>make({roadPlanner}));
   connected(trial);const state=trial.exportState();delete state.villageRoads;
-  assert.deepEqual(state,plain.exportState());assert.equal(trial.regions.filter(r=>r.owned).length,1);
+  // The new world plans TIMBER after hydrology. Other buildings, regions and
+  // deposits do not move. Importing an existing world still preserves rivers.
+  const withoutTimber=grid=>grid.map((m,i)=>m?.type==='lumberyard'||m?.type==='part'&&grid[m.owner]?.type==='lumberyard'?null:m);
+  const expected=plain.exportState();
+  assert.deepEqual(withoutTimber(state.grid),withoutTimber(expected.grid));
+  assert.deepEqual(state.deposits,expected.deposits);assert.deepEqual(state.regions,expected.regions);
+  assert.deepEqual(make({state}).exportState(),state);
+  const legacy=make({state:expected,roadPlanner});
+  const saved=legacy.exportState();delete saved.villageRoads;
+  assert.deepEqual(saved,expected);
+  assert.equal(trial.regions.filter(r=>r.owned).length,1);
  }
 });
 test('moto cruza estrada em terrenos bloqueados e pontes, sem liberar construção',()=>{

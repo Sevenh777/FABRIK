@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=004';
-import {TIMBER_REGION} from './timber-site-001.js?v=001';
-import {createTimber} from './timber-inc-001.js?v=003';
+import {companySites} from './village-roads-001.js?v=007';
+import {TIMBER_REGION} from './timber-site-001.js?v=004';
+import {createTimber} from './timber-inc-001.js?v=005';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {createFerrum} from './ferrum-inc-001.js?v=002';
 const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0xb47d78};
-import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=001';
+import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=002';
 export function createVillageScenery(scene){
  const root=new T.Group();root.name='village_roads';scene.add(root);
  const grain=new T.DataTexture(roadGrain(),64,64,T.RGBAFormat);

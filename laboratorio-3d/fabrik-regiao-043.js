@@ -1,3 +1,4 @@
+import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=002';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,motorcycle,workshopInputs} from './workshop-data-003.js?v=003';
 
@@ -905,7 +906,7 @@ function inputPort(raw,travel,k=null,fromArm=false){
  if(m.type==='lumberyard'){
   if(sandbox||(k!==null&&!lumberBuys.includes(k)))return false;
   const p=coords(raw),q=coords(i);
-  return travel===3&&p.z===q.z+4&&p.x>q.x&&p.x<q.x+4;
+  return timberAcceptsSide(p.x-q.x,p.z-q.z,travel);
  }
  if(m.type==='shiplarge'){
   const p=coords(raw),q=coords(i),x=p.x-q.x,z=p.z-q.z;
@@ -946,7 +947,7 @@ function canConnectOutput(raw,d){
  const i=anchor(raw),m=grid[i],target=near(raw,d);
  return !!m&&m.dir===d&&target>=0&&outputPorts(i,m).includes(target);
 }
-function canConnectInput(raw,d){return raw>=0&&inputPort(raw,d);}
+function canConnectInput(raw,d,item=null){return raw>=0&&inputPort(raw,d,item);}
 function accept(i,k,travel,fromArm=false,dry=false){
  const raw=i;i=anchor(i);const m=grid[i];
  if(!inputPort(raw,travel,k,fromArm))return false;
@@ -1544,9 +1545,9 @@ const allowedTypes=new Set(TYPES);
 const protectedWood=i=>i>=0&&deposits[land[i]]?.k==='wood'&&deposits[land[i]].n>0;
 const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize uma extratora ou construa ao redor'});
 // Decorative industrial reservations never become save/grid objects.
- const timberReserved=(i,forBelt=false)=>{
+ const timberReserved=i=>{
   const timber=publicRoads?.timber;
-  return !!timber&&(timber.lot.has(i)||timber.approachSet.has(i)||!forBelt&&timber.portCells.has(i));
+  return !!timber&&(timber.lot.has(i)||timber.approachSet.has(i));
  };
  function plan(type,x,z,dir=0,flip=false,ignore=-1){
  if(!allowedTypes.has(type))return {ok:false,reason:'Estrutura indisponível neste teste'};
@@ -1557,7 +1558,7 @@ const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize um
  if(isWide(type)){for(const [dx,dz] of [[1,0],[0,1],[1,1]])cells.push(idx(x+dx,z+dz));}
  if(['split','merge'].includes(type))cells.push(side(origin,dir,flip));
  if(cells.some(i=>i<0||grid[i]&&!(ignore instanceof Set?ignore.has(anchor(i)):anchor(i)===ignore)))return {ok:false,reason:'Terreno ocupado ou fora do mapa'};
- if(cells.some(i=>timberReserved(i,type==='belt')))return {ok:false,reason:'Área reservada da TIMBER'};
+ if(cells.some(timberReserved))return {ok:false,reason:'Área reservada da TIMBER'};
  if(cells.some(i=>!unlocked(i)))return {ok:false,reason:'Região bloqueada'};
  if(cells.some(fleet.collision.occupied))return {ok:false,reason:'Veículo ocupando a área'};
  if(cells.some(i=>waterAt(i)))return {ok:false,reason:'Terreno alagado. Construa em terra firme.'};
@@ -2072,8 +2073,18 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   restoreState(state);
   if(regional&&deposits.length===7){for(const r of regions)if(r.id!==4){generateRegion(r);placeShip(r);}}
  }
+ // In new regional games the road planner chooses the TIMBER site after
+ // rivers and other companies, so the three port approaches are guaranteed.
+ const placeNewTimber=!options.state&&W===192&&!!options.roadPlanner&&options.decorativeCompanies!==false;
+ function putTimber(x,z){
+  const cells=lumberCells(x,z);
+  if(cells.some(i=>i<0||grid[i]||land[i]!==null||waterAt(i)))return false;
+  writeGrid(cells[0],{type:'lumberyard',dir:1,status:'Decorativa'});
+  for(const i of cells.slice(1))writeGrid(i,{type:'part',owner:cells[0]});
+  return true;
+ }
  // Regional company site: place only on free land, never overwrite a factory or resource.
- if(options.decorativeCompanies!==false&&W>=32&&!grid.some(m=>m?.type==='lumberyard')){
+ if(!placeNewTimber&&options.decorativeCompanies!==false&&W>=32&&!grid.some(m=>m?.type==='lumberyard')){
   const forest=regional?regions[3]:regions[0];const wood=coords(deposits.find(d=>d.k==='wood'&&regionAt(d.cells[0])===forest).cells[0]);let best=null,score=Infinity;
   for(let z=forest.z+2;z<=forest.z+regionSize-7;z++)for(let x=forest.x+2;x<=forest.x+regionSize-7;x++){
    const d=Math.hypot(x+2-wood.x,z+2-wood.z),s=Math.abs(d-9)+.08*Math.hypot(x+2-W/2,z+2-H/2);
@@ -2083,14 +2094,21 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   }
   if(best){writeGrid(best[0],{type:'lumberyard',dir:1,status:'Decorativa'});for(const i of best.slice(1))writeGrid(i,{type:'part',owner:best[0]});}
  }
- const lumberIndex=grid.findIndex(m=>m?.type==='lumberyard');
- initLumber();
  if(regional&&(!options.state?.water||options.state.W!==W||options.state.hydrologyVersion!==2))generateHydrology();
  if(options.roadPlanner&&W===192){
-  publicRoads=options.roadPlanner({W,H,idx,coords,grid,land,waterAt,regions,regionSize,regionAt,deposits,fleet:{vehicles:deferredVehicles??[]}},roadSave);
+  publicRoads=options.roadPlanner({W,H,idx,coords,grid,land,waterAt,regions,regionSize,regionAt,deposits,fleet:{vehicles:deferredVehicles??[]},placeTimber:placeNewTimber?putTimber:null},roadSave);
   fleet.collision.setPublicTransit(publicRoads.allows,publicRoads.buildings);
   if(deferredVehicles)fleet.restore(deferredVehicles,()=>{throw Error('Posição de veículo inválida.');});
  }
+ const lumberIndex=grid.findIndex(m=>m?.type==='lumberyard');
+ if(placeNewTimber&&lumberIndex<0){
+  // A failed layout is never offered as a new game. Retry only while the
+  // draft world is disposable; no loaded save may enter this branch.
+  const attempt=options.timberGenerationAttempt??0;
+  if(attempt>=3)throw Error('Não foi possível gerar um terreno acessível para a TIMBER.');
+  return createFabrik3DCore({...options,timberGenerationAttempt:attempt+1});
+ }
+ initLumber();
  sampleMarketHistory();
 
 

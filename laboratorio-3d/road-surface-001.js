@@ -20,6 +20,13 @@ const tint=(a,k)=>a.map(v=>clamp(v*k));
 export function buildRoadSurface(core){
  const plan=core.publicRoads;if(!plan?.spine.length)return [];
  const spine=new Set(plan.spine),{idx,coords}=core, chunks=new Map(), samples=new Map();
+ // A normal road endpoint has a rounded nose that stops just short of a
+ // building edge. Continue the same gravel shape to the new TIMBER gate,
+ // clipped by the already validated road mask (no extra road cells).
+ const timber=plan.timber,marker=plan.sites?.find(p=>p.id===3&&p.timber);
+ const apron=marker&&timber?.approach.length===1?{
+  x:marker.x,z:marker.z,dx:-(marker.timber.mirror===-1?-1:1)*1.5,dz:timber.gate.z-marker.z
+ }:null;
  function sample(x,z,cache=true){
   const k=Math.round((x+.5)*DIV)+1024*Math.round((z+.5)*DIV);if(cache&&samples.has(k))return samples.get(k);
   let best=Infinity,axis=0;
@@ -35,6 +42,12 @@ export function buildRoadSurface(core){
     const d=(x-i)**2+(z-j-clamp(z-j))**2;
     if(d<best){best=d;axis=1;}
    }
+  }
+  if(apron&&Math.abs(x-apron.x)<3&&Math.abs(z-apron.z)<3){
+   const {x:sx,z:sz,dx,dz}=apron;
+   const t=clamp(((x-sx)*dx+(z-sz)*dz)/(dx*dx+dz*dz));
+   const d=(x-sx-t*dx)**2+(z-sz-t*dz)**2;
+   if(d<best){best=d;axis=0;}
   }
   const distance=Math.sqrt(best), width=1.26+.15*noise(x*.47,z*.47,31)+.06*noise(x*1.43,z*1.43,37);
   const waviness=.008*noise(x*.62,z*.62,18)+.008*noise(x*.28,z*.28,19);

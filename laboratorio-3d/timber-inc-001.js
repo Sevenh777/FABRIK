@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {TIMBER_NAME,TIMBER_PORTS,local,timberPose} from './timber-site-001.js?v=001';
+import {TIMBER_NAME,TIMBER_PORTS,local,timberPose} from './timber-site-001.js?v=003';
 import {TIMBER_SOLIDS,AISLES,hits,shuttle,CUT,cutState} from './timber-motion-001.js?v=001';
 
 const palette={green:0x31563e,trim:0x6f8274,wood:0xd2b38b,bark:0x59412f,white:0xe5e0d5,
@@ -55,8 +55,10 @@ export function createTimber(scene,core,pose){
  }
  mats.brand=own(new T.MeshStandardMaterial({color:blankSign?0xffffff:palette.green,map:blankSign,roughness:.86,emissive:palette.green,emissiveIntensity:.15}));
  mats.brand.name='timber-gate-sign';
- const staticGroup=new T.Group(),details=new T.Group(),mobile=new T.Group(),ambient=new T.Group(),apron=new T.Group();
- for(const g of [staticGroup,details,mobile,ambient,apron])root.add(g);
+ const body=new T.Group(),intakeGroup=new T.Group(),staticGroup=new T.Group(),details=new T.Group(),mobile=new T.Group(),ambient=new T.Group();
+ intakeGroup.name='timber-recebimento-integrado';
+ root.add(body,intakeGroup);
+ for(const g of [staticGroup,details,mobile,ambient])body.add(g);
  // One instanced draw per shared material/geometry in each rigid assembly.
  function batch(g,bake=false){
   const data=new Map();
@@ -113,8 +115,13 @@ export function createTimber(scene,core,pose){
   }
   return {B,C,beam,log,put,done};
  }
- const {B,C,beam,log,done}=batch(staticGroup);
- const d=batch(details);
+ const plant=batch(staticGroup),intake=batch(intakeGroup),detailBatch=batch(details);
+ const {B,C,beam,log,done}=plant,d=detailBatch;
+ const sizeX=pose.sizeX??12,sizeZ=pose.sizeZ??12,bodyX=pose.bodyX??0,scaleX=pose.bodyScaleX??1,scaleZ=pose.bodyScaleZ??1;
+ const inletOffset=pose.intakeOffset??0,depth=pose.intakeDepth??2;
+ const lanes=pose.ports??TIMBER_PORTS,clearBand0=.98+inletOffset,clearBand1=4.03+inletOffset;
+ body.position.x=bodyX;body.scale.set(scaleX,1,scaleZ);
+ if(bodyX)intake.B(bodyX,.055,sizeZ,bodyX*.5,.013,sizeZ*.5,'concrete');
  const floor=.045;
  B(12,.055,12,6,.013,6,'concrete');
  for(let j=1;j<6;j++){
@@ -133,7 +140,8 @@ export function createTimber(scene,core,pose){
   B(w+.075,w*.27,.073,x,y,z,'wood',0,angle);
   B(w,w*.25,.079,x,y,z+.012,'brand',0,angle);
  }
- function gable(x0,x1,z0,z1,e,open,clearIntake=false){
+ function gable(x0,x1,z0,z1,e,open,clearIntake=false,target=plant){
+  const {B,beam}=target,d=target===plant?detailBatch:target;
   const x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,depth=z1-z0,lift=w*.22,hip=e+lift;
   // The clear-span receiving canopy keeps vertical supports out of the middle belt.
   for(const xx of [x0,x1])for(const zz of clearIntake?[z0,z1]:[z0,(z0+z1)/2,z1]){
@@ -170,7 +178,7 @@ export function createTimber(scene,core,pose){
   for(const x of [x0+.26,x1-.26])B(.24,.055,.16,x,e-.15,z1-.18,'light');
  }
  gable(2.70,6.60,1.05,6.43,2.48,true);
- gable(.41,1.99,1.06,4.00,1.88,true,true);
+ gable(depth===2?.41:.21,depth-.01,1.06+inletOffset,4.00+inletOffset,1.88,true,true,intake);
  gable(9.02,11.49,3.59,6.87,2.23,false);
  for(const x of [9.0,11.5])for(let j=0;j<25;j++)
   d.B(.024,1.91,.024,x,1.03,3.65+j*.13,'bark',0,0,0,.73+hash(j,3)*.22);
@@ -199,7 +207,8 @@ export function createTimber(scene,core,pose){
  beam([9.58,2.29,.97],[11.09,2.29,.97],.096,'steel',true);
  beam([11.09,2.29,.97],[11.09,1.53,1.43],.096,'steel',true);
  // Mill hardware. Stock stays below roof and clear of belts and swept aisles.
- function conveyor(cx,cz,len,axis,deck,width=.66){
+ function conveyor(cx,cz,len,axis,deck,width=.66,target=plant){
+  const {B,C}=target,d=target===plant?detailBatch:target;
   const X=(u,v)=>cx+(axis==='x'?v:u),Z=(u,v)=>cz+(axis==='x'?u:v);
   for(const s of [-1,1]){
    B(axis==='x'?len:.065,.09,axis==='x'?.065:len,X(s*width*.52,0),deck-.018,Z(s*width*.52,0),'yellow');
@@ -213,10 +222,10 @@ export function createTimber(scene,core,pose){
    C(.037,width,X(0,t),deck-.038,Z(0,t),'steel',axis==='x'?'z':'x');
   }
  }
- for(const p of TIMBER_PORTS){
-  conveyor(.895,p.local.z,1.75,'x',p.height);
-  B(.06,.14,.79,.062,.13,p.local.z,'iron');
-  for(const s of [-1,1])B(.07,.40,.11,.24,.23,p.local.z+s*.345,'green');
+ for(const p of lanes){
+  conveyor(.02+depth*.4375,p.local.z,depth*.875,'x',p.height,.66,intake);
+  intake.B(.06,.14,.79,.062,.13,p.local.z,'iron');
+  for(const s of [-1,1])intake.B(.07,.40,.11,.24,.23,p.local.z+s*.345,'green');
  }
  conveyor(CUT.x,3.82,4.58,'z',CUT.y-CUT.radius,.91);
  conveyor(5.62,3.95,3.98,'z',.38,.81);
@@ -265,7 +274,8 @@ export function createTimber(scene,core,pose){
  }
  crate(10.61,8.22,.29);crate(11.27,10.79,.36);crate(11.19,10.45,.30);crate(5.78,11.29,.23);
  // Open gate held up; fence segments stop at conveyor and vehicle apertures.
- function fence(a,b){
+ function fence(a,b,target=plant){
+  const {B,beam}=target,d=target===plant?detailBatch:target;
   const len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(len/.81);
   for(const y of [.083,.83])beam([a[0],y,a[1]],[b[0],y,b[1]],y<.1?.055:.025,y<.1?'concrete':'iron',false,.035);
   for(let j=0;j<=n;j++){
@@ -280,7 +290,11 @@ export function createTimber(scene,core,pose){
   }
  }
  fence([.16,.17],[11.84,.17]);fence([11.84,.17],[11.84,11.84]);
- fence([.16,.17],[.16,.98]);fence([.16,4.03],[.16,11.84]);
+ fence([.16,.17],[.16,clearBand0],intake);fence([.16,clearBand1],[.16,sizeZ-.16],intake);
+ if(bodyX){
+  fence([.16,.17],[bodyX+.17*scaleX,.17],intake);
+  fence([.16,sizeZ-.16],[bodyX+.17*scaleX,sizeZ-.16],intake);
+ }
  fence([.16,11.84],[6.26,11.84]);fence([8.77,11.84],[11.84,11.84]);
  B(.88,1.02,1.03,5.90,.555,11.016,'white');B(.98,.1,1.15,5.90,1.105,11.016,'green');
  B(.65,.40,.025,5.9,.76,11.54,'glass');B(.023,.39,.02,5.90,.76,11.56,'iron');
@@ -426,19 +440,17 @@ export function createTimber(scene,core,pose){
  const lights=spots.filter((_,i)=>[1,2,3].includes(i)).map(([x,y,z])=>{
   const light=new T.PointLight(0xffdab0,0,3.4,2);light.position.set(x,y-.13,z);ambient.add(light);return light;
  });
- const rough=batch(apron);
- const bounds=new T.Box3(),cen=new T.Vector3(),windowBox=new T.Box3(new T.Vector3(-.08,0,-.08),new T.Vector3(12.08,5.6,12.08));
+ const bounds=new T.Box3(),cen=new T.Vector3(),windowBox=new T.Box3(new T.Vector3(-.08,0,-.08),new T.Vector3(sizeX+.08,5.6,sizeZ+.08));
  const target=new T.Vector3(),snap={};
- // An approach uses already-validated cells. It touches the existing road;
- // it is not part of the 144-cell lot or the serialized network.
- for(const i of pose.approachSet){
-  if(core.publicRoads.mask[i])continue;
-  const p=core.coords(i),q=local(pose,p.x,p.z);
-  rough.B(1.001,.014,1.001,q.x,.023,q.z,'concrete',0,0,0,.84+hash(p.x,p.z)*.12);
- }
- rough.done();
+ const bodySolids=TIMBER_SOLIDS.filter((_,i)=>![2,3,6,7].includes(i)&&i<TIMBER_SOLIDS.length-3);
+ const intakeSolids=[[.1,.15,.22,clearBand0],[.1,clearBand1,.22,sizeZ-.12],
+  [.11,clearBand0,depth+.05,clearBand0+.15],[.11,clearBand1-.13,depth+.05,clearBand1+.03],
+  ...lanes.map(d=>[.02,d.local.z-.35,depth*.891,d.local.z+.35])];
+ intake.done();
  function setPose(p){
-  pose={...p,...timberPose(p.x,p.z,p.turn)};root.position.set(pose.x,0,pose.z);root.rotation.y=pose.turn*P/2;root.updateMatrixWorld(true);
+  pose={...p,...timberPose(p.x,p.z,p.turn)};root.position.set(pose.x,0,pose.z);root.rotation.y=pose.turn*P/2;root.scale.z=pose.mirror??1;
+  if(blankSign){blankSign.repeat.x=root.scale.z;blankSign.offset.x=root.scale.z<0?1:0;}
+  root.updateMatrixWorld(true);
   bounds.copy(windowBox).applyMatrix4(root.matrixWorld);bounds.getCenter(cen);
  }
  setPose(pose);
@@ -451,7 +463,7 @@ export function createTimber(scene,core,pose){
   details.visible=distance<(high?42:24);mobile.visible=distance<60;
   active=distance<36;
   const nextShadow=!!settings.shadows&&near;
-  if(shadowing!==nextShadow){shadowing=nextShadow;for(const m of staticGroup.children)m.castShadow=nextShadow;}
+  if(shadowing!==nextShadow){shadowing=nextShadow;for(const m of staticGroup.children)m.castShadow=nextShadow;for(const m of intakeGroup.children)m.castShadow=nextShadow;}
 
   ambient.visible=distance<30;
   dust.p.visible=near&&settings.particles!=='off'&&settings.particles!==false;smoke.p.visible=ambient.visible&&settings.particles!=='off'&&settings.particles!==false;
@@ -491,9 +503,12 @@ export function createTimber(scene,core,pose){
   }
  }
  function blocks(x,z,r){
-  const dx=x-pose.x,dz=z-pose.z,u=pose.cos*dx-pose.sin*dz,v=pose.sin*dx+pose.cos*dz;
-  if(u<-r||u>12+r||v<-r||v>12+r)return false;
-  if(hits(u,v,r))return true;
+  const q=local(pose,x,z);
+  if(q.x<-r||q.x>sizeX+r||q.z<-r||q.z>sizeZ+r)return false;
+  if(hits(q.x,q.z,r,intakeSolids))return true;
+  const u=(q.x-bodyX)/scaleX,v=q.z/scaleZ;
+  r/=Math.min(scaleX,scaleZ);
+  if(hits(u,v,r,bodySolids))return true;
   for(const {s,state} of fleet){
    const cross=s.axis==='x'?v:u,on=s.axis==='x'?u:v;
    if(Math.abs(cross-s.cross)<s.halfWidth+r&&on>state.at-s.back-r&&on<state.at+s.front+r)return true;
@@ -502,39 +517,13 @@ export function createTimber(scene,core,pose){
   return false;
  }
  function dispose(){root.removeFromParent();for(const m of meshes)m.dispose();for(const p of resources)p.dispose();}
- return {root,update,setPose,blocks,dispose,staticGroup,animables:fleet,solids:TIMBER_SOLIDS};
+ return {root,update,setPose,blocks,dispose,staticGroup,intakeGroup,animables:fleet,solids:TIMBER_SOLIDS};
 }
 
-// A loading apron for the SAME company, on the original commercial cells.
-// This keeps all three active legacy belts accessible in existing saves. No
-// new input machine is registered; the three TIMBER bays remain dormant.
-let legacyTemplate;
-export function makeTimberLegacyDock(){
- if(!legacyTemplate){
-  const g=new T.Group(),geo=new T.BoxGeometry();
-  const material=(color,extras)=>new T.MeshStandardMaterial({color,roughness:.87,...extras});
-  const concrete=material(palette.concrete),steel=material(palette.iron),green=material(palette.green);
-  const batches=new Map(),stamp=new T.Object3D();
-  function slab(x,y,z,w,h,d,m){
-   let list=batches.get(m);if(!list)batches.set(m,list=[]);
-   stamp.position.set(x,y,z);stamp.scale.set(w,h,d);stamp.updateMatrix();list.push(stamp.matrix.clone());
-  }
-  slab(2,.026,2,4.95,.055,4.95,concrete);
-  for(const x of [.45,3.55])for(const z of [2.21,3.78])slab(x,.64,z,.15,1.28,.15,steel);
-  slab(2,1.31,3.0,3.40,.11,1.82,green);
-  for(const x of [1,2,3]){
-   slab(x,.119,3.66,.64,.14,1.62,steel);
-   for(let j=0;j<11;j++)slab(x,.225,2.96+j*.139,.57,.068,.053,concrete);
-  }
-  // The legacy intake apron is tiny and rebuilt with machine picking:
-  // bake one buffer per material so rebuilds clone only mesh references.
-  for(const [mat,matrices] of batches){
-   const parts=matrices.map(q=>geo.clone().applyMatrix4(q)),buffer=mergeGeometries(parts);
-   for(const part of parts)part.dispose();
-   const mesh=new T.Mesh(buffer,mat);mesh.receiveShadow=true;g.add(mesh);
-  }
-  geo.dispose();
-  legacyTemplate=g;
- }
- return legacyTemplate.clone(true);
+// Picking goes to the original grid owner without drawing a duplicate dock.
+let timberPortPick;
+export function makeTimberPortInspector(){
+ if(!timberPortPick)timberPortPick=new T.Mesh(new T.BoxGeometry(3.1,.24,.59),
+  new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));
+ return timberPortPick.clone();
 }
