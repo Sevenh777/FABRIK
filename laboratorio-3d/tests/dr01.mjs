@@ -47,14 +47,14 @@ export {inspectorFixture};
 test('seis receitas na montadora: ingredientes e tempos; nada produzido antes da hora',()=>{
  const {c,x,z}=lot();
  const a=put(c,'assembler',x+10,z+2,0);
- put(c,'crusher',x+4,z+6);
- put(c,'belt',x+5,z+6);
- put(c,'furnace',x+6,z+6);
- assert(c.setRecipe(x+4,z+6,'sand'));assert(c.setRecipe(x+6,z+6,'glass'));
+ put(c,'crusher',x+4,z+9);
+ put(c,'belt',x+5,z+9);
+ put(c,'furnace',x+6,z+9);
+ assert(c.setRecipe(x+4,z+9,'sand'));assert(c.setRecipe(x+6,z+9,'glass'));
  c.inv.stone=1;c.inv.coal=2;
- assert(c.feed(x+4,z+6,'stone',1));assert(c.feed(x+4,z+6,'coal',1));assert(c.feed(x+6,z+6,'coal',1));
+ assert(c.feed(x+4,z+9,'stone',1));assert(c.feed(x+4,z+9,'coal',1));assert(c.feed(x+6,z+9,'coal',1));
  tick(c,24);
- assert(c.collect(x+6,z+6).ok);assert.equal(c.inv.glass,1);
+ assert(c.collect(x+6,z+9).ok);assert.equal(c.inv.glass,1);
  for(const [k,[seconds,needs]] of Object.entries(expected)){
   assert(c.recipes.assembler.includes(k));assert(c.recipes.electricassembler.includes(k));
   assert.deepEqual(c.R[k],[needs,1]);assert.equal(c.componentTimes[k],seconds);
