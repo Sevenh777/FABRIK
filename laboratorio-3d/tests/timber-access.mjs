@@ -3,6 +3,7 @@ import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import * as THREE from 'three';
+import {buildRoadSurface} from '../road-surface-001.js';
 import {environmentMath,createEnvironment} from '../environment-037.js';
 import {forestSite} from '../forest-relic-001.js';
 import {chooseEtherOfficeSite} from '../ether-office-site-001.js';
@@ -80,4 +81,14 @@ test('se não houver lote válido, refaz só o mapa novo em vez de lançar uma T
   ++attempts===1?{...w,placeTimber:null}:w,s)});
  assert.equal(attempts,2);
  assert(core.publicRoads.timber?.approach.length===1);
+});
+
+test('o piso da rua encosta visualmente no portão, não termina num bico arredondado',()=>{
+ const a=make(11),t=a.publicRoads.timber,site=a.publicRoads.sites.find(s=>s.id===3);
+ const borderX=site.x-1.5*site.timber.mirror;
+ let touches=false;
+ for(const chunk of buildRoadSurface(a))for(let i=0;i<chunk.points.length;i+=3){
+  if(Math.abs(chunk.points[i]-borderX)<.001&&Math.abs(chunk.points[i+2]-t.gate.z)<.45){touches=true;break;}
+ }
+ assert(touches);
 });
