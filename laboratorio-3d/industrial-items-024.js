@@ -222,6 +222,22 @@ define('industrialvalve',({tube,C,R,B,lod})=>{
 });
 define('motor dieselengine',({B,C,k,color,lod})=>{if(k==='motor'){C(.10,.25,0,.12,0,color,'x');for(const x of [-.145,.145])C(.11,.035,x,.12,0,dark,'x');C(.031,.11,.20,.12,0,steel,'x');B(.23,.035,.21,0,.025,0,dark);B(.09,.065,.09,0,.25,0,0x546b72);}else{B(.32,.17,.23,0,.10,0,color);B(.27,.08,.20,0,.22,0,dark);for(const x of [-.09,0,.09])B(.065,.035,.18,x,.28,0,steel);C(.078,.065,.18,.105,0,steel,'x');B(.28,.035,.07,0,.10,.14,dark);}});
 define('truckcab',({B,color})=>{B(.31,.15,.29,0,.08,0,color);B(.22,.14,.28,-.035,.22,0,color);B(.02,.09,.23,.079,.235,0,0x344e5a);for(const z of [-.145,.145])B(.15,.085,.012,-.035,.235,z,0x344e5a);B(.29,.03,.30,0,.025,0,dark);for(const z of [-.10,.10])B(.015,.04,.05,.16,.10,z,light);});
+define('plastic',({O,lod})=>{
+ // Lote compacto de grânulos: uma geometria compartilhada por nível de detalhe.
+ const palette=[0xe9edea,0xc6cecf,0xf7f8f4,0xd7dddd];
+ for(const [y,n,r,sz] of [[.045,lod===2?11:7,.087,.048],[.107,lod===2?7:4,.058,.046],[.149,1,0,.041]]){
+  for(let j=0;j<n;j++){
+   const t=(j/n)*2*Math.PI+y*19,s=sz*(.92+(j%3)*.05);
+   O(s,Math.cos(t)*r,y,Math.sin(t)*r*.83,palette[j%4],1.14,.91,.97,t);
+  }
+ }
+});
+define('naphtha',({C,B})=>{
+ C(.101,.247,0,.124,0,0xb7a276,'y',10);
+ for(const y of [.027,.216])C(.105,.021,0,y,0,0x5e686b,'y',10);
+ C(.035,.027,.028,.26,0,0x454e50,'y',8);
+ B(.082,.059,.009,0,.134,.098,0xe5d292);
+});
 define('rubber',({B,lod})=>{
  for(let i=0;i<3;i++)B(.312,.055,.234,0,.029+i*.06,0,i===1?0x3d464b:rubber,0,(i-1)*.044);
  for(const x of [-.091,.091])B(.026,.189,.258,x,.093,0,0x151c21);
