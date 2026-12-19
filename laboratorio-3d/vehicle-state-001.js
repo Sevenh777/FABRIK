@@ -1,5 +1,5 @@
 import {workshopCatalog,workshopPoint} from './workshop-data-003.js?v=003';
-import {createCollision} from './vehicle-collision-001.js?v=001';
+import {createCollision} from './vehicle-collision-001.js?v=002';
 import {drive,stop} from './vehicle-drive-001.js?v=001';
 import {fillTank} from './vehicle-fuel-001.js?v=001';
 
