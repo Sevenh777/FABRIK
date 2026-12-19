@@ -624,7 +624,7 @@ body.hudHidden :is(#visitStick,#bikeSteer,#bikeRide .bikePedals){opacity:.55}
 #farmDriveUI [data-dir="down"]{grid-area:2/2}
 #farmDriveUI [data-dir="right"]{grid-area:2/3}
 #farmDriveUI [data-implement]{position:absolute;right:12px;bottom:calc(15px + env(safe-area-inset-bottom));padding:0 10px}
-body.farm-driving #top,body.farm-driving #commerceRail,body.farm-driving #orderBadge,body.farm-driving #restoreHud,body.farm-driving #instrumentStrip{visibility:hidden}
+body.farm-driving #top,body.farm-driving #commerceRail,body.farm-driving #orderBadge,body.farm-driving #restoreHud,body.farm-driving #instrumentStrip,body.farm-driving #bar{visibility:hidden}
 </style>
 <link rel="stylesheet" href="./vehicle-001.css?v=002">
 </head>
@@ -2931,6 +2931,7 @@ function toggleFarmImplement(){
  if(!farmDrive)return;
  const down=farmDrive.driver.toggle();farmImplement.setAttribute('aria-pressed',String(down));
  farmImplement.textContent=down?'Levantar implemento':'Baixar implemento';farmDrive.visual.render(farmDrive.driver);
+ const ag=farmFor(core);driveProgress(farmDrive,ag,ag.get(farmDrive.id));
 }
 farmImplement.onclick=toggleFarmImplement;
 farmExit.onclick=()=>stopFarmDrive();
