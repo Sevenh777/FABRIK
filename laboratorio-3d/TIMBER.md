@@ -52,3 +52,7 @@ Mesmo save descartável, câmera isométrica fixa, resolução 1.000 × 650, mes
 | PR TIMBER 0.3.49 | 214 | 156.186 | 2,41 | 415,1 ms | 1.066,6 ms | 1.483,4 ms |
 
 O cenário de referência não possuía o novo complexo naquela posição; mede o custo total que o modelo adiciona à cena. O orçamento cresceu localmente (+68 chamadas, +21.072 triângulos no quadro). Não há evidência suficiente para aprovar mobile: o PR fica como rascunho até comparar os tempos reais em Android, sobretudo perto da serraria com um save avançado aberto.
+
+### Revisão visual
+
+A placa da fachada da serraria foi removida para não cruzar o telhado. A identidade visual fica apenas no portão principal, sem placa adicional na doca legada. Não houve alteração nas entregas, no mapa nem nos saves.

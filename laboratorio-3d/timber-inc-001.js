@@ -54,6 +54,7 @@ export function createTimber(scene,core,pose){
    metalness:['steel','roof','iron'].includes(id)?.24:0,emissive:id==='light'||id==='beacon'?color:0,emissiveIntensity:.1}));
  }
  mats.brand=own(new T.MeshStandardMaterial({color:blankSign?0xffffff:palette.green,map:blankSign,roughness:.86,emissive:palette.green,emissiveIntensity:.15}));
+ mats.brand.name='timber-gate-sign';
  const staticGroup=new T.Group(),details=new T.Group(),mobile=new T.Group(),ambient=new T.Group(),apron=new T.Group();
  for(const g of [staticGroup,details,mobile,ambient,apron])root.add(g);
  // One instanced draw per shared material/geometry in each rigid assembly.
@@ -132,7 +133,7 @@ export function createTimber(scene,core,pose){
   B(w+.075,w*.27,.073,x,y,z,'wood',0,angle);
   B(w,w*.25,.079,x,y,z+.012,'brand',0,angle);
  }
- function gable(x0,x1,z0,z1,e,open,brand=false){
+ function gable(x0,x1,z0,z1,e,open){
   const x=(x0+x1)/2,z=(z0+z1)/2,w=x1-x0,depth=z1-z0,lift=w*.22,hip=e+lift;
   for(const xx of [x0,x1])for(const zz of [z0,(z0+z1)/2,z1]){
    B(.23,.17,.23,xx,.126,zz,'concrete'); B(.145,e,.15,xx,e/2+.04,zz,'bark');
@@ -165,10 +166,9 @@ export function createTimber(scene,core,pose){
    const xx=x0+.065+n*.12,h=lift*(1-Math.abs(xx-x)/(w*.5));
    if(h>.02)B(.115,h+.048,.082,xx,e+h/2,z1+.025,'wood',0,0,0,.75+hash(n,29)*.24);
   }
-  if(brand)sign(x,hip-.29,z1+.12,w*.61);
   for(const x of [x0+.26,x1-.26])B(.24,.055,.16,x,e-.15,z1-.18,'light');
  }
- gable(2.70,6.60,1.05,6.43,2.48,true,true);
+ gable(2.70,6.60,1.05,6.43,2.48,true);
  gable(.41,1.99,1.06,4.00,1.88,true);
  gable(9.02,11.49,3.59,6.87,2.23,false);
  for(const x of [9.0,11.5])for(let j=0;j<25;j++)
@@ -513,7 +513,6 @@ export function makeTimberLegacyDock(){
   const g=new T.Group(),geo=new T.BoxGeometry();
   const material=(color,extras)=>new T.MeshStandardMaterial({color,roughness:.87,...extras});
   const concrete=material(palette.concrete),steel=material(palette.iron),green=material(palette.green);
-  const brand=material(0xffffff,{map:signTexture()});
   const batches=new Map(),stamp=new T.Object3D();
   function slab(x,y,z,w,h,d,m){
    let list=batches.get(m);if(!list)batches.set(m,list=[]);
@@ -522,7 +521,6 @@ export function makeTimberLegacyDock(){
   slab(2,.026,2,4.95,.055,4.95,concrete);
   for(const x of [.45,3.55])for(const z of [2.21,3.78])slab(x,.64,z,.15,1.28,.15,steel);
   slab(2,1.31,3.0,3.40,.11,1.82,green);
-  slab(2,1.22,3.81,1.86,.465,.061,brand);
   for(const x of [1,2,3]){
    slab(x,.119,3.66,.64,.14,1.62,steel);
    for(let j=0;j<11;j++)slab(x,.225,2.96+j*.139,.57,.068,.053,concrete);

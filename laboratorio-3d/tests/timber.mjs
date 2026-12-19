@@ -5,7 +5,7 @@ import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads,companySites} from '../village-roads-001.js';
 import {findTimber,TIMBER_GATE,TIMBER_PORTS,point,timberPorts} from '../timber-site-001.js';
 import {AISLES,TIMBER_SOLIDS,shuttle,CUT,cutState} from '../timber-motion-001.js';
-import {createTimber} from '../timber-inc-001.js';
+import {createTimber,makeTimberLegacyDock} from '../timber-inc-001.js';
 import {createEnvironment,environmentMath} from '../environment-037.js';
 import {forestSite} from '../forest-relic-001.js';
 import {chooseEtherOfficeSite} from '../ether-office-site-001.js';
@@ -142,4 +142,18 @@ test('save industrial com 1.100 esteiras mantém mapa, fábrica e contrato ao re
  assert.equal(r.lumberOrder().serial,c.lumberOrder().serial);
  for(let i=0;i<24;i++){c.tick();r.tick();}
  assert.deepEqual(c.exportState(),r.exportState());
+});
+
+test('A entrada conserva a única placa TIMBER; fachada e doca legada ficam sem placa',()=>{
+ const core=model(0),scene=new THREE.Scene(),timber=createTimber(scene,core,core.publicRoads.timber);
+ const plaque=[];
+ timber.root.traverse(o=>{if(o.material?.name==='timber-gate-sign')plaque.push(o);});
+ assert.equal(plaque.length,1);
+ assert.equal(plaque[0].count,1);
+ const pose=new THREE.Matrix4();
+ plaque[0].getMatrixAt(0,pose);
+ const p=new THREE.Vector3().setFromMatrixPosition(pose);
+ assert(Math.abs(p.x-TIMBER_GATE.x)<.06&&Math.abs(p.z-TIMBER_GATE.z)<.25);
+ makeTimberLegacyDock().traverse(o=>assert(!o.material?.map));
+ timber.dispose();
 });
