@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCampaign,handJob,campaignSites,campaignLesson,FIRST_TRACTOR_PRICE} from '../campaign-001.js';
+import {createCampaign,handJob,campaignSites,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE} from '../campaign-001.js';
 import {createAgriculture} from '../agriculture-001.js';
 
 test('manual harvest puts wheat in bags, never the combine tank; flour and money are conserved',()=>{
@@ -44,7 +44,7 @@ test('optional first order unlocks after a sale, preserves surplus and pays the 
  assert.equal(g.deliverOrder(),0);assert.equal(g.state().flour,11);
  const reload=createCampaign({...g.state(),flour:14});
  assert.equal(reload.deliverOrder(),144);
- assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete'});
+ assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false});
  assert.equal(createCampaign(reload.state()).deliverOrder(),0);
  assert.equal(reload.sell(),16);assert(reload.buy(()=>true));
  assert(!createCampaign({tractor:true,sold:24}).acceptOrder());
@@ -62,4 +62,15 @@ test('guide advances from actual field work, flour and sale rather than UI click
  for(let i=0;i<4;i++)g.grind(f);
  assert.equal(step(),'sell');g.sell();assert.equal(step(),'offer');
  g.acceptOrder();assert.equal(step(),'plow');
+});
+
+test('combine is only sold after the tractor, with enough money and a safe delivery',()=>{
+ const cash=FIRST_TRACTOR_PRICE+FIRST_COMBINE_PRICE;
+ const g=createCampaign({cash,sold:100});
+ assert(!g.buyCombine(()=>{throw Error('must own tractor');}));
+ assert(g.buy(()=>true));assert(!g.buyCombine(()=>false));assert.equal(g.state().cash,FIRST_COMBINE_PRICE);
+ assert(g.buyCombine(()=>true));assert(!g.buyCombine(()=>true));assert.equal(g.state().cash,0);
+ assert(createCampaign(g.state()).state().combine);
+ assert(!createCampaign({cash,tractor:false,combine:true}).state().combine);
+ assert(!createCampaign({cash:1,tractor:true}).buyCombine(()=>true));
 });

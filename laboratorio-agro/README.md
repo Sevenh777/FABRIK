@@ -244,3 +244,7 @@ A chegada agora dura 19 s. A câmera abre por cima do caminhão em movimento, ac
 ### LAB 0.1.44 · Clima natural, sem seletor
 
 Campanha e Laboratório livre não têm botão, painel ou atalho de clima. O jogo sorteia as condições iniciais e as próximas mudanças, com durações variáveis e transições graduais. Tempestades são mais raras. O estado e o tempo restante do clima atual acompanham a partida quando ela é reaberta; saves antigos carregam normalmente e não usam a preferência manual da versão anterior. A mudança continua somente visual.
+
+### LAB 0.1.45 · Colheitadeira na Campanha
+
+Depois do trator pequeno, a colheitadeira pode ser comprada na Loja de Veículos por R$ 560. É entregue perto do primeiro campo e permanece onde o jogador estacionar. Aproxime-se a pé para entrar, baixe a plataforma e dirija sobre o trigo maduro. Pare ao alcance da doca, descarregue e recolha o trigo a pé para levar à moenda. A colheita manual continua disponível. Compra, posição, tanque, estoque de doca e trigo no saco são persistentes, sem mexer no Laboratório livre.

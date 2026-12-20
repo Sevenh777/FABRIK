@@ -1,12 +1,13 @@
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
-export const FIRST_TRACTOR_PRICE=320, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
+export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=560, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 export function createCampaign(old){
  let cash=count(old?.cash,1e12),flour=count(old?.flour,1e9),sold=count(old?.sold,1e9),owned=old?.tractor===true;
+ let combine=owned&&old?.combine===true;
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -27,6 +28,10 @@ export function createCampaign(old){
    const proceeds=flour*FLOUR_UNIT_PRICE;
    sold+=flour;flour=0;cash+=proceeds;return proceeds;
   },
+  buyCombine(park){
+   if(!owned||combine||cash<FIRST_COMBINE_PRICE||!park())return false;
+   cash-=FIRST_COMBINE_PRICE;combine=true;return true;
+  },
   buy(park){
    if(owned||cash<FIRST_TRACTOR_PRICE||!park())return false;
    cash-=FIRST_TRACTOR_PRICE;owned=true;return true;
@@ -44,10 +49,13 @@ export function campaignLesson(farm,p,state){
  if(state.order==='active'&&state.flour>=FIRST_ORDER_FLOUR)return 'deliver';
  if(!state.tractor&&state.cash>=FIRST_TRACTOR_PRICE)return 'buy';
  if(!state.tractor&&state.sold&&state.order==='available')return 'offer';
+ if(state.tractor&&!state.combine&&state.cash>=FIRST_COMBINE_PRICE)return 'buyCombine';
+ if(state.combine&&p.stock)return 'collect';
+ if(state.combine&&p.tank)return 'driveCombine';
  if(work==='harvest'&&(!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
  if(wheat)return 'mill';
  if(state.flour&&state.order!=='active')return 'sell';
- if(work)return work;
+ if(work)return work==='harvest'&&state.combine?'driveCombine':work;
  return 'grow';
 }
 // Locate a mill and cooperative desk off the field, on the same walkable patch.

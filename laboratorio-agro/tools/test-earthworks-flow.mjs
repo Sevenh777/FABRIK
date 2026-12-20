@@ -25,10 +25,16 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,startDrive,startPlane,startHaul};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
+export function positionCombineForTest(p){
+ const g=drive,plot=farm.get(g.id);
+ g.d=createCombineDrive(p,(x,z,yaw)=>combineFieldSpace(plot,x,z,yaw),(x,z,dx,dz,foot)=>farm.work(g.id,'harvest',x,z,dx,dz,foot),g.dock);
+ syncDrive(plot,0);
+}
+export function combineFrames(n,dir){for(let i=0;i<n;i++)moveDrive(1/60,new Set([dir]));}
 export function gameFrames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}
 export function placeTractor(p){Object.assign(tractorDrive.pose,p);tractor.render({...gradeTractor(p),dt:1});syncEarthHud();}
 export function frame(n){for(let i=0;i<n;i++){moveTractor(1/60,new Set());earth.tick(1/60,tractor.bucketFrame);refreshEarth(1/60);}}`);
@@ -233,6 +239,40 @@ try{
  const resume=await import(options.href+'?campaign-reopen');
  assert.equal(resume.campArrival,'farm');assert.deepEqual(resume.campHome,camp.campHome);
  assert.equal(resume.campaign.state().cash,16);assert(resume.campaign.state().tractor&&resume.compactHaul.pose);
+ // Synthetic funds in a disposable save; buy through the real shop, then harvest and unload.
+ const purchase=JSON.parse(storage.get(campaignStorage));
+ purchase.campaign.cash=576;
+ storage.set(campaignStorage,JSON.stringify(purchase));const c=await import(options.href+'?campaign-combine-buy');
+ els.get('walk').onclick();c.locateWalker(c.campSites.shop.x+1,c.campSites.shop.z);els.get('inspectWalk').onclick();
+ const buyCombine=together('Comprar colheitadeira · R$ 560');
+ assert(buyCombine&&!buyCombine.disabled);buyCombine.onclick();buyCombine.onclick();
+ assert(c.campaign.state().combine);assert.equal(c.campaign.state().cash,16);assert(c.parkedManual);
+ els.get('close').onclick();
+ const p=c.farm.list()[0], q=c.lastManualCombine; c.locateWalker(q.x+1.35,q.z);
+ assert.equal(els.get('inspectWalk').textContent,'Entrar na colheitadeira');els.get('inspectWalk').onclick();
+ assert.equal(c.mode,'combine');assert(els.get('cartUnload').hidden);
+ const safe=[];
+ for(let z=p.z-1;z<=p.z+p.depth;z+=.5)for(let x=p.x-1;x<=p.x+p.width;x+=.5)
+  for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2])if(c.combineFieldSpace(p,x,z,yaw))safe.push({x,z,yaw});
+ let harvested=0;
+ for(const start of safe){
+  c.positionCombineForTest(start);els.get('implement').onclick();c.combineFrames(29,'up');
+  harvested=c.farm.get(p.id).tank;if(harvested)break;
+ }
+ assert(harvested>0,'colheitadeira deve colher fisicamente trigo maduro');
+ for(const start of safe){
+  c.positionCombineForTest(start);
+  if(!els.get('unload').disabled)break;
+ }
+ assert(!els.get('unload').disabled,'deve existir uma posição para descarregar');
+ els.get('unload').onclick();assert.equal(c.farm.get(p.id).tank,0);assert.equal(c.farm.get(p.id).stock,harvested);
+ c.gameFrames(66);els.get('exit').onclick();assert.equal(c.mode,'walk');
+ const pad=c.campaignDockPoint();c.locateWalker(pad.x,pad.z);assert.equal(els.get('inspectWalk').textContent,'Recolher trigo');els.get('inspectWalk').onclick();
+ assert.equal(c.farm.get(p.id).stock,0);assert.equal(c.farm.baggedCrops().wheat,harvested);
+ const harvestSave=await import(options.href+'?campaign-combine-reopen');assert(harvestSave.parkedManual);
+ assert.equal(harvestSave.campaign.state().cash,16);assert(harvestSave.campaign.state().combine);
+ assert.equal(harvestSave.farm.baggedCrops().wheat,harvested);assert.equal(storage.get(active),labState);
+ console.log('Campanha: compra única da colheitadeira, condução, colheita, doca e save validados.');
  // Skip restores exactly the same spawn and does not grant the tools.
  const savedFarm=storage.get(campaignStorage);
  storage.set(campaignStorage,freshCamp);
@@ -242,12 +282,12 @@ try{
  assert(els.get('arrivalScene').hidden&&els.get('handTool').hidden);
  const afterSkip=await import(options.href+'?campaign-skip-reopen');
  assert.equal(afterSkip.campArrival,'house');assert.equal(afterSkip.mode,'walk');
- const legacy=JSON.parse(savedFarm);delete legacy.arrival;
+ const legacy=JSON.parse(savedFarm);delete legacy.arrival;delete legacy.campaign.combine;
  storage.set(campaignStorage,JSON.stringify(legacy));
  const oldCamp=await import(options.href+'?legacy-campaign');
  assert.equal(oldCamp.campArrival,null);
  assert.equal(oldCamp.campaign.state().cash,16);
- assert.deepEqual(oldCamp.farm.snapshot(),resume.farm.snapshot());
+ assert.deepEqual(oldCamp.farm.snapshot(),harvestSave.farm.snapshot());
  assert.equal(storage.get(active),labState);
  console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');
  console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, encomenda, compra, direção e saves independentes validados.');
