@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
+import {guideConnection,guidePhase} from '../training-belt-001.js';
 import {trainingTasks,timberLesson,trainingTarget} from '../training-002.js';
 
 const options={empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
@@ -55,7 +56,14 @@ test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender 
  put(c,'mine',mx,mz); assert(ready(c,14));
  assert(c.feed(mx,mz,'coal',15)); assert(ready(c,15));
  brew(c,fx,fz,'plate','iron',6);
- const r=c.buildBeltPath([0,1,2,3,4].map(i=>({x:mx+i,z:mz})),0);
+ const guide=guideConnection(c);
+ const from=guidePhase(c,guide,[]).point;
+ assert(c.canConnectOutput(c.idx(from.x,from.z),0));
+ assert.deepEqual(guidePhase(c,guide,[from]).point,{x:fx,z:fz});
+ assert.equal(guidePhase(c,guide,guide.path).confirm,true);
+ assert.match(guidePhase(c,guide,[guide.target]).text,/saída/);
+ assert(!ready(c,16));
+ const r=c.buildBeltPath(guide.path,0);
  assert(r.ok,JSON.stringify(r));assert.equal(r.built,2);
  c.feed(fx,fz,'coal',12);ticks(c,250);
  assert(ready(c,16)&&ready(c,17));
@@ -69,7 +77,10 @@ test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender 
  assert(sale);
  const {x,z,dx,dz,dir}=sale;
  put(c,'furnace',x,z,dir);
- assert(c.buildBeltPath([0,1,2,3].map(i=>({x:x+i*dx,z:z+i*dz})),dir).ok);
+ const shipment=guideConnection(c,true,{x,z});
+ assert.equal(c.inspectAt(shipment.target.x,shipment.target.z).type,'shiplarge');
+ assert(guidePhase(c,shipment,shipment.path).confirm);
+ assert(c.buildBeltPath(shipment.path,dir).ok);
  assert.equal(timberLesson(c).target,'shiplarge');
  const price=c.regionPrice(3);
  let lots=0;
