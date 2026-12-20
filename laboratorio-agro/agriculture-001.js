@@ -3,6 +3,8 @@ import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS} from './crop-stages-001.j
 export {wheatStage,WHEAT_MATURE_TICKS};
 export const AGRICULTURE_ENABLED=true;
 const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
+// No gameplay limit in the Agro lab; only guard exact integer accounting.
+export const MAX_FIELD_STOCK=Number.MAX_SAFE_INTEGER;
 export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(plot.area/3)));
 export const plotRect=(a,b)=>({x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),
  width:Math.abs(a.x-b.x)+1,depth:Math.abs(a.z-b.z)+1});
@@ -102,7 +104,7 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
   },
   unload(id){
    const p=plots.get(id);if(!p?.tank)return no('Tanque da colheitadeira vazio');
-   const quantity=Math.min(p.tank,p.area*2-p.stock);
+   const quantity=Math.min(p.tank,MAX_FIELD_STOCK-p.stock);
    if(!quantity)return no('Estoque cheio. Ensaque o trigo para liberar espaço.');
    return {ok:true,quantity,plot:replace(p,{tank:p.tank-quantity,stock:p.stock+quantity})};
   },
@@ -128,7 +130,7 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
      const tank=data.version<4?0:p.tank;
      const cover=data.version<3?(plantedAt===null?'1':'2').repeat(p.area):p.cover;
      if((plantedAt!==null&&(!Number.isSafeInteger(plantedAt)||plantedAt<0||plantedAt>now()))||
-      !Number.isSafeInteger(stock)||stock<0||stock>2*p.area||!Number.isSafeInteger(tank)||tank<0||tank>harvestTankCapacity(p)||typeof cover!=='string'||cover.length!==p.area||
+      !Number.isSafeInteger(stock)||stock<0||!Number.isSafeInteger(tank)||tank<0||tank>harvestTankCapacity(p)||typeof cover!=='string'||cover.length!==p.area||
       /[^012]/.test(cover)||(plantedAt!==null&&(!cover.includes('2')||cover.includes('1')))||
       (plantedAt===null&&cover.includes('2')&&cover.includes('0')))throw Error('Safra ou estoque inválido');
      record(p,p.id,p.axis,plantedAt,stock,cover,tank);

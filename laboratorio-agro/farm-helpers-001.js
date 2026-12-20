@@ -1,7 +1,7 @@
 // Field jobs run on the same world clock, implement footprints and silo as manual play.
-import {harvestTankCapacity} from './agriculture-001.js?v=007';
-import {COMBINE_HEADER,TRACTOR_IMPLEMENT} from './combine-drive-001.js?v=004';
-import {unloadAvailability,withinUnloadReach} from './combine-unload-001.js?v=001';
+import {harvestTankCapacity,MAX_FIELD_STOCK} from './agriculture-001.js?v=008';
+import {COMBINE_HEADER,TRACTOR_IMPLEMENT} from './combine-drive-001.js?v=005';
+import {unloadAvailability,withinUnloadReach} from './combine-unload-001.js?v=002';
 export const CROPS=Object.freeze({wheat:'Trigo'});
 export const MACHINES=Object.freeze({tractor:'Trator do Agro',combine:'Colheitadeira do Agro'});
 export const HELPER_LABELS=Object.freeze({paused:'Pausado',plow:'Arando',seed:'Semeando',grow:'Aguardando amadurecer',
@@ -139,7 +139,7 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
    return {changed,view};
   };
   m.travel=0;
-  if(job==='deliver'&&p.stock>=p.area*2&&withinUnloadReach(r.dock,m.x,m.z)){m.speed=0;m.down=false;return present('full');}
+  if(job==='deliver'&&p.stock>=MAX_FIELD_STOCK&&withinUnloadReach(r.dock,m.x,m.z)){m.speed=0;m.down=false;return present('full');}
   const safe=(x,z,yaw)=>canDrive(machine,p,x,z,yaw);
   if(!Number.isFinite(m.x)||!safe(m.x,m.z,m.yaw)){
    m.speed=0;m.down=false;return present('blocked');
@@ -199,7 +199,7 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
   m.speed=0;m.steer=0;r.path=null;
   if(parking){r.parked[machine]=true;return present();}
   if(job==='deliver'){
-   if(p.stock>=p.area*2)return present('full');
+   if(p.stock>=MAX_FIELD_STOCK)return present('full');
    if(!unloadAvailability(p,m,r.dock).ok){r.retry=1;return present('blocked');}
    const result=farm.unload(p.id);
    if(result.ok&&!result.plot.tank&&!result.plot.cover.includes('2')&&!result.plot.cover.includes('1')){plan.cycles++;r.lastDelivered=true;}

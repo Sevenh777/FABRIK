@@ -55,14 +55,15 @@ test('seleção explícita, fila sem reservar a mesma máquina, pausa e retomada
  assert.equal(e.farm.get(1).stock,64);assert.equal(e.farm.get(1).tank,0);
  assert(e.farm.get(2).cover.split('').every(v=>v==='0'));
 });
-test('maturação respeitada, múltiplas descargas e ciclos completos sem perda com doca cheia',()=>{
+test('maturação, capacidade do tanque e quatro safras acima do antigo limite da doca',()=>{
  const d=setup();d.helpers.configure(1,crew);d.helpers.enable(1,true);
  d.run(()=>d.helpers.status(1)==='grow');assert.equal(d.farm.get(1).tank,0);
  d.run(()=>d.helpers.get(1).cycles===2);assert.equal(d.farm.get(1).stock,128);
- d.run(()=>d.helpers.status(1)==='full');
- const full=d.farm.get(1);assert.equal(full.tank,24);assert.equal(full.stock,128);
+ d.run(()=>d.helpers.get(1).cycles===3);assert.equal(d.farm.get(1).stock,192);
  const e=setup(d.save());
- assert.equal(e.farm.collect(1).quantity,128);
- e.run(()=>e.helpers.get(1).cycles===3);
- assert.equal(e.farm.bagged(),128);assert.equal(e.farm.get(1).stock,64);assert.equal(e.farm.get(1).tank,0);
+ assert.equal(e.helpers.activeId,1);
+ e.run(()=>e.helpers.get(1).cycles===4);
+ assert.equal(e.farm.get(1).stock,256);assert.equal(e.farm.get(1).tank,0);
+ assert.equal(e.farm.collect(1).quantity,256);
+ assert.equal(e.farm.bagged(),256);assert.equal(e.farm.get(1).stock,0);
 });

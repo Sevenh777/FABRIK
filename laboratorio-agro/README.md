@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.8
+# FABRIK Agro · Laboratório 0.1.9
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -51,8 +51,8 @@ Não é preciso estacionar o corpo da colheitadeira em cima da grade. Pare com a
 
 ### Ajudantes por campo
 
-Abra **Meu campo**, toque no talhão e entre em **Automação do campo**. Escolha a cultura, o trator que ara e semeia e a colheitadeira que colhe e entrega. O laboratório cadastra o trigo e uma máquina de cada tipo; cada máquina pode servir a apenas um campo ativo por vez. Não há contratação, custos ou consumo de sementes nesta etapa.
+Abra **Ajudantes** no menu ou pelo painel do campo. **Começar safra automática** já usa trigo, o trator para arar e semear e a colheitadeira para colher e entregar. Os detalhes de cultivo e máquinas ficam em uma seção opcional. A lista de etapas destaca a atividade em curso e mostra o tempo de maturação. Use **Acompanhar no mapa** para ver os veículos ou **Pausar ajudantes** para parar. O laboratório cadastra o trigo e uma máquina de cada tipo; cada máquina pode servir a apenas um campo ativo por vez. Não há contratação, custos ou consumo de sementes nesta etapa.
 
-Inspirado nas [faixas e cabeceiras dos ajudantes de Farming Simulator 25](https://www.farming-simulator.com/newsArticle.php?news_id=573), o Agro combina passadas alternadas e um ciclo persistente: solo → arado → semeadura → maturação no mesmo relógio da cultura → colheita → doca → novo arado. Reutiliza o corte, os limites do tanque e a grade da partida manual. O estoque de borda não é vendido nem ensacado automaticamente. Encha o tanque, descarregue em lotes e mantenha a carga restante se o estoque estiver cheio. Use **Ensacar trigo** para retomar. Não há processamento com o jogo fechado.
+Inspirado nas [faixas e cabeceiras dos ajudantes de Farming Simulator 25](https://www.farming-simulator.com/newsArticle.php?news_id=573), o Agro combina passadas alternadas e um ciclo persistente: solo → arado → semeadura → maturação no mesmo relógio da cultura → colheita → doca → novo arado. Reutiliza o corte, os limites do tanque e a grade da partida manual. O tanque mantém sua capacidade e exige viagens para descarregar. Neste teste a doca não tem limite de jogo, e o trigo fica lá até que você decida ensacar. O save atual abre normalmente os saves anteriores; para voltar a uma versão que ainda limita a doca, ensaque o excedente na 0.1.9 primeiro. Não há processamento com o jogo fechado.
 
 O plano e as posições são salvos; passadas são retomadas das células já processadas, sem voltar fases nem duplicar cargas. Assumir uma máquina manualmente pausa a automação. Trajetos impossíveis aparecem como bloqueados e não atravessam a restrição para concluir o trabalho. As manobras dos ajudantes ainda são simplificadas, não reproduzem toda a física da pilotagem manual.

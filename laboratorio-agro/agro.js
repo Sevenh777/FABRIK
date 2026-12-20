@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=002';
-import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=007';
+import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=008';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=007';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {createAgroCombine} from './combine-model-001.js?v=002';
-import {unloadAvailability} from './combine-unload-001.js?v=001';
-import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=004';
+import {unloadAvailability} from './combine-unload-001.js?v=002';
+import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=005';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch} from './wheel-input-001.js?v=001';
@@ -17,7 +17,7 @@ import {createAgroTractor} from './tractor-model-001.js?v=001';
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=002';
 
-import {createFarmHelpers,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=001';
+import {createFarmHelpers,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=002';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
@@ -25,7 +25,7 @@ const walkingTouch=bindWalkStick(el('walkStick'),el('walkStickKnob'));
 const drivingTouch=bindVehicleTouch({wheel:el('driveWheel'),pedal:el('drivePedal'),track:el('pedalTrack'),readout:el('pedalReadout')});
 const uiText=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const button=(text,click)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b;};
-const defaultHint='Toque no campo para trabalhar. Arraste o mapa e use dois dedos para ampliar.';
+const defaultHint='Quer cultivar sem dirigir? Abra Ajudantes. Toque no campo para ver mais opções.';
 let scene,camera,renderer,orbit,env,visual,world,farm,map,starterId,preview,helpers,helperCombine=null,helperDock=null,helperDirty=false;
 let combinePark=null;
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
@@ -90,7 +90,7 @@ function refresh(p=null){
 }
 function showPanel(title){
  if(walk){walkingTouch.reset();keys.clear();lookDrag=null;}
- delete panel.dataset.field;delete panel.dataset.phase;
+ delete panel.dataset.field;delete panel.dataset.phase;delete panel.dataset.helpers;
  uiText(el('panelTitle'),title);panelBody.replaceChildren();if(!panel.open)panel.showModal();
 }
 function lines(...strings){
@@ -120,14 +120,14 @@ function inspect(id){
  badge.append(soilDot(info.color),label,time);panelBody.append(badge);
  if(phase==='raw'&&c.tilled)lines('Arado: '+c.tilled+'/'+p.area+' células');
  if(phase==='planting')lines('Semeado: '+c.seeded+'/'+p.area+' células');
- lines('Tanque: '+p.tank+'/'+harvestTankCapacity(p)+' · Estoque da borda: '+p.stock+'/'+p.area*2,'Trigo ensacado: '+farm.bagged());
+ lines('Tanque: '+p.tank+'/'+harvestTankCapacity(p)+' · Estoque da borda: '+p.stock+' un.','Trigo ensacado: '+farm.bagged());
  const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
  if(phase==='raw'&&!p.tank)rows.append(button('Trator · Arar',()=>startDrive(id,'plow')));
  if(phase==='prepared'||phase==='planting')rows.append(button('Trator · Semear',()=>startDrive(id,'seed')));
  rows.append(button(phase==='ripe'||p.tank?'Colheitadeira':'Colheitadeira · Treinar direção',()=>startDrive(id,'harvest')));
- const plan=helpers.get(id);
- if(plan){const state=document.createElement('p');state.className='helper-state';rows.before(state);syncHelperStatus(id);}
- rows.append(button('Automação do campo',()=>configureHelpers(id)));
+ const crew=button('Ajudantes · Cultivar automaticamente',()=>configureHelpers(id));
+ crew.className='helper-primary helper-entry';rows.before(crew);
+ if(helpers.get(id)){const state=document.createElement('p');state.className='helper-state';crew.after(state);syncHelperStatus(id);}
  rows.append(button('Legenda dos estágios',()=>fieldLegend(id)));
  if(p.stock)rows.append(button('Ensacar trigo',()=>{farm.collect(id);refresh();save();inspect(id);}));
  if(!p.stock&&!p.tank&&id!==starterId)rows.append(button('Remover demarcação',()=>{
@@ -135,39 +135,100 @@ function inspect(id){
   panelBody.append(button('Remover',()=>{const removed=farm.remove(id);if(removed){helpers.remove(id);closePanel();refresh(removed);save();}}),button('Cancelar',()=>inspect(id)));
  }));
 }
+const helperSteps=[
+ ['Arar','O trator prepara a terra.'],['Semear','O trator planta o trigo.'],['Esperar','O trigo cresce sozinho.'],
+ ['Colher','A colheitadeira recolhe o trigo maduro.'],['Descarregar','A colheitadeira leva o trigo para a doca.']
+];
+const helperStepFor={plow:0,seed:1,parkTractor:2,grow:2,harvest:3,deliver:4,unloading:4,parkCombine:4,full:4};
 function syncHelperStatus(id){
- const target=panelBody.querySelector('.helper-state'),plan=helpers.get(id);
- if(target&&plan)uiText(target,'Ajudantes: '+HELPER_LABELS[helpers.status(id)]+' · Ciclos concluídos: '+plan.cycles);
+ const plan=helpers.get(id),p=farm.get(id);
+ if(!p)return;
+ const kind=plan?.enabled?helpers.status(id):'paused';
+ const status=panelBody.querySelector('.helper-state');
+ if(status&&plan){
+  const text=HELPER_LABELS[kind];
+  uiText(status,text+' · Safras concluídas: '+plan.cycles);
+ }
+ const progress=panelBody.querySelector('.helper-progress');
+ if(!progress)return;
+ const index=plan?.enabled?helperStepFor[kind]:undefined;
+ for(const [i,row] of [...panelBody.querySelectorAll('.helper-steps li')].entries()){
+  if(i===index)row.setAttribute('aria-current','step');else row.removeAttribute('aria-current');
+ }
+ const total=p.area;
+ let current=plan?.enabled?'As máquinas seguem para o próximo passo.':'';
+ if(kind==='plow'&&plan?.enabled)current=total-farm.coverage(p).raw+' de '+total+' células aradas.';
+ if(kind==='seed'&&plan?.enabled)current=farm.coverage(p).seeded+' de '+total+' células semeadas.';
+ if(kind==='grow')current='Faltam '+farm.secondsLeft(p)+' s de jogo. A colheita começa sozinha.';
+ if(kind==='harvest')current=farm.coverage(p).seeded+' células ainda por colher.';
+ if(kind==='deliver'||kind==='unloading')current='Tanque: '+p.tank+' de '+harvestTankCapacity(p)+' unidades.';
+ if(kind==='blocked')current='Pause os ajudantes para reposicionar a máquina e depois retome.';
+ if(kind==='full')current='Ensaque o trigo para liberar espaço de contagem.';
+ uiText(progress,current);progress.hidden=!current;
+ const stock=panelBody.querySelector('.helper-stock');
+ if(stock)uiText(stock,'Trigo na doca: '+p.stock+' un. · Sem limite neste teste');
+ const bag=panelBody.querySelector('.helper-bag');
+ if(bag){bag.disabled=p.stock===0;bag.hidden=p.stock===0;}
 }
 function configureHelpers(id){
  const p=farm.get(id);if(!p)return;
- const plan=helpers.get(id);
- showPanel('Automação · Campo '+id);
- lines('Os ajudantes aram, semeiam, esperam o trigo amadurecer, colhem e entregam na doca. Depois repetem o ciclo. O trigo fica no estoque da borda até você ensacar.');
- const status=document.createElement('p');status.className='helper-state';panelBody.append(status);syncHelperStatus(id);
- const form=document.createElement('div');form.className='helper-form';panelBody.append(form);
- function select(label,options,value){
-  const line=document.createElement('label'),control=document.createElement('select');
-  line.append(label,control);form.append(line);
-  for(const [id,name] of options){const item=document.createElement('option');item.value=id;item.textContent=name;control.append(item);}
-  control.value=value??'';control.disabled=!!plan?.enabled;return control;
+ const plan=helpers.get(id),busy=helpers.activeId!==null&&helpers.activeId!==id;
+ showPanel('Ajudantes · Campo '+id);panel.dataset.helpers=String(id);
+ // This dialog stays open as stages change. Updating text in place preserves
+ // keyboard focus and lets a beginner watch state without reopening the panel.
+ const intro=document.createElement('p');intro.className='helper-intro';
+ intro.textContent=plan?.enabled?'A safra recomeça sozinha depois da última descarga.':'O trator e a colheitadeira cuidam da safra. Você pode acompanhar ou pausar quando quiser.';
+ panelBody.append(intro);
+ const status=document.createElement('p');
+ status.className='helper-state';status.setAttribute('role','status');
+ status.hidden=!plan;panelBody.append(status);
+ const progress=document.createElement('p');progress.className='helper-progress';panelBody.append(progress);
+ const action=document.createElement('div');action.className='helper-actions';panelBody.append(action);
+ const equip=document.createElement('details');equip.className='helper-options';
+ const summary=document.createElement('summary');
+ summary.textContent='Cultivo e máquinas · '+CROPS[plan?.crop??'wheat'];
+ equip.append(summary);
+ const form=document.createElement('div');form.className='helper-form';equip.append(form);
+ function select(key,label,options,value){
+  const line=document.createElement('div'),name=document.createElement('label'),control=document.createElement('select');
+  control.id='helper-choice-'+key;name.htmlFor=control.id;name.textContent=label;
+  line.append(name,control);form.append(line);
+  for(const [key,name] of options){const item=document.createElement('option');item.value=key;item.textContent=name;control.append(item);}
+  control.value=value;control.disabled=!!plan?.enabled;return control;
  }
- const crop=select('Cultivo',[['','Escolha a cultura'],...Object.entries(CROPS)],plan?.crop);
- const tr=select('Arar e semear',[['','Escolha o trator'],['tractor',MACHINES.tractor]],plan?.tractor);
- const co=select('Colher e descarregar',[['','Escolha a colheitadeira'],['combine',MACHINES.combine]],plan?.combine);
- const launch=button('Iniciar ciclo',()=>{
-  if(helpers.activeId!==null&&helpers.activeId!==id)return;
-  if(!helpers.configure(id,{crop:crop.value,tractor:tr.value,combine:co.value}))return;
-  helpers.enable(id,true);save();inspect(id);uiText(hint,'Ajudantes ativos no campo '+id+'.');
+ const crop=select('crop','Cultivo',Object.entries(CROPS),plan?.crop??'wheat');
+ const tr=select('tractor','Arar e semear',[['tractor',MACHINES.tractor]],plan?.tractor??'tractor');
+ const co=select('combine','Colher e descarregar',[['combine',MACHINES.combine]],plan?.combine??'combine');
+ const watch=button('Acompanhar no mapa',()=>{
+  if(mode!=='map')leave();
+  setMark(false);closePanel();
+  const span=Math.max(11,Math.max(p.width,p.depth)/Math.min(1,camera.aspect))*1.25;
+  viewAt(p.x+(p.width-1)/2,p.z+(p.depth-1)/2,span);
  });
- const update=()=>{launch.disabled=!crop.value||!tr.value||!co.value||(helpers.activeId!==null&&helpers.activeId!==id);};
- form.onchange=update;update();
- if(plan?.enabled)panelBody.append(button('Pausar ajudantes',()=>{helpers.enable(id,false);clearHelperCombine();save();inspect(id);}));
- else{
-  if(helpers.activeId!==null&&helpers.activeId!==id)lines('As máquinas estão reservadas para o campo '+helpers.activeId+'. Pause aquele campo antes de trocar.');
-  panelBody.append(launch);
+ watch.className='helper-primary';
+ if(plan?.enabled){
+  action.append(watch,button('Pausar ajudantes',()=>{helpers.enable(id,false);clearHelperCombine();save();configureHelpers(id);}));
+ }else if(busy){
+  const occupied=document.createElement('p');occupied.textContent='As máquinas estão no campo '+helpers.activeId+'. Pause aquele campo para usá-las aqui.';
+  action.append(occupied,button('Ver campo em trabalho',()=>configureHelpers(helpers.activeId)));
+ }else{
+  const launch=button(plan?'Retomar safra':'Começar safra automática',()=>{
+   if(helpers.activeId!==null&&helpers.activeId!==id)return;
+   if(!helpers.configure(id,{crop:crop.value,tractor:tr.value,combine:co.value}))return;
+   helpers.enable(id,true);save();configureHelpers(id);
+  });
+  launch.className='helper-primary';action.append(launch);
  }
- panelBody.append(button('Voltar ao campo',()=>inspect(id)));
+ const steps=document.createElement('ol');steps.className='helper-steps';steps.setAttribute('aria-label','Etapas da safra');
+ for(const [label,help] of helperSteps){
+  const li=document.createElement('li'),name=document.createElement('strong'),desc=document.createElement('small');
+  name.textContent=label;desc.textContent=help;li.append(name,desc);steps.append(li);
+ }
+ const stock=document.createElement('small');stock.className='helper-stock';
+ const bag=button('Ensacar trigo da doca',()=>{const result=farm.collect(id);if(result.ok){refresh();save();syncHelperStatus(id);}});
+ bag.className='helper-bag';
+ panelBody.append(steps,stock,bag,equip,button('Voltar ao campo',()=>inspect(id)));
+ syncHelperStatus(id);
 }
 function pauseHelpers(){
  const id=helpers.activeId;if(id===null)return;
@@ -175,6 +236,7 @@ function pauseHelpers(){
 }
 function syncFieldStatus(){
  if(!panel.open)return;
+ const helperId=Number(panel.dataset.helpers);if(helperId){syncHelperStatus(helperId);return;}
  const id=Number(panel.dataset.field);if(!id)return;
  syncHelperStatus(id);
  const p=farm.get(id);if(!p)return;
@@ -348,7 +410,7 @@ function syncDrive(p,travel=0){
  let status;
  if(g.tool==='plow')status='Arado: '+(p.area-c.raw)+'/'+p.area;
  else if(g.tool==='seed')status='Semeado: '+c.seeded+'/'+p.area;
- else status='Tanque: '+p.tank+'/'+cap+' · Estoque: '+p.stock+'/'+p.area*2+' · Trigo em pé: '+c.seeded;
+ else status='Tanque: '+p.tank+'/'+cap+' · Estoque: '+p.stock+' un. · Trigo em pé: '+c.seeded;
  let canUnload=false;
  if(g.tool==='harvest'){
   const result=unloadAvailability(p,g.d,g.dock,g.unloading);
@@ -454,6 +516,11 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();lookDrag=null;save();}});
  el('save').onclick=()=>save(true);el('walk').onclick=startWalk;el('inspectWalk').onclick=inspectAhead;
  el('tractor').onclick=startTractor;tractorCamera.onclick=toggleTractorCamera;bucketButton.onclick=()=>uiText(bucketButton,tractor.toggleBucket()?'Baixar caçamba':'Levantar caçamba');
+ el('helpersMenu').onclick=()=>{
+  const p=farm.get(helpers.activeId??starterId)??farm.list()[0];
+  if(!p){uiText(hint,'Demarque um campo antes de chamar ajudantes.');return;}
+  setMark(false);configureHelpers(p.id);
+ };
  el('homePlot').onclick=()=>{setMark(false);goHome();};el('mark').onclick=()=>setMark(!marking);
  el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
  el('exit').onclick=()=>leave(mode==='drive'||mode==='combine');implement.onclick=toggle;unload.onclick=emptyTank;
