@@ -273,3 +273,7 @@ No médio e no de esteiras, pare e levante o implemento antes de trocar entre ar
 ### LAB 0.1.48 · Serra 250, moto de trilha
 
 Moto própria do Agro, inspirada na silhueta de trilha da Sanchez: para-lama alto, banco estreito e rodas raiadas. As rodas giram, o garfo segue o guidão e a moto inclina na curva. Usa os mesmos controles mobile e câmeras em primeira/terceira pessoa; **Sair do veículo** devolve ao modo a pé. Está em **Veículos** no Laboratório livre. Na Campanha, custa R$ 420 no catálogo após o trator pequeno. A posição é salva em cada modo; não muda a motocicleta do FABRIK 3D.
+
+### LAB 0.1.49 · Teste livre dos tratores
+
+**Laboratório livre → Veículos** permite pilotar o **Trator de esteiras · Valtra** e o **Trator médio** sem comprá-los. Os dois trabalham sobre campos demarcados com arado e semeadeira largos. Mudanças de posição e de implemento ficam no save livre; a compra e o progresso da Campanha continuam separados.

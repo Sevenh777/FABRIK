@@ -54,6 +54,18 @@ try{
  els.get('tractorCamera').onclick();assert(!base.campAux.bike.visual.root.getObjectByName('Piloto da moto').visible);
  for(let k=0;k<24;k++)base.moveAux(1/60,new Set());
  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
+ assert(base.campAux.medium&&base.campAux.tracked,'os dois tratores devem estar disponíveis em save livre novo');
+ for(const [id,label] of [['medium','Trator médio'],['tracked','Trator de esteiras · Valtra']]){
+  els.get('vehicles').onclick();
+  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
+  assert(card&&!card.disabled,label);card.onclick();assert.equal(base.mode,id);
+  const t=base.campAux[id],q={...t.pose};
+  for(let k=0;k<14;k++)base.moveAux(1/60,new Set(['up']));
+  assert(Math.hypot(t.pose.x-q.x,t.pose.z-q.z)>.04,label);
+  for(let k=0;k<60;k++)base.moveAux(1/60,new Set());
+  els.get('exit').onclick();assert.equal(base.mode,'walk');
+  els.get('exit').onclick();assert.equal(base.mode,'map');
+ }
  els.get('earthMenu').onclick();
  assert.equal(els.get('panelTitle').textContent,'Terraplanagem livre');
  assert(!els.get('panelBody').children.some(b=>b.textContent.includes('Demarcar área')));
@@ -91,6 +103,7 @@ try{
  assert(Math.hypot(base.walk.x-fill.x,base.walk.z-(fill.z-1.6))<2.5);
  const reopened=await import(options.href+'?reopen');
  assert.deepEqual(reopened.earth.snapshot(),base.earth.snapshot());
+ assert(reopened.campAux.tracked&&reopened.campAux.medium);
  assert(reopened.tractor.root.getObjectByName('Pá carregadeira removível'));
  const active='fabrik.agro.lab.save.v1',backup=active+'.previous',old=storage.get(active);
  const menu=label=>els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent===label);
