@@ -143,8 +143,6 @@ export function createAgroTractor(scene){
   prism(bucket,'steel',B.map((y,i)=>[x+.013,y,Z[i]]),B.map((y,i)=>[x-.013,y,Z[i]]));
   box(bucket,'dark',s*.579,.089,.100,.047,.06,.45,.49);
  }
- const earthPile=new T.Mesh(new T.DodecahedronGeometry(.45,0),new T.MeshStandardMaterial({color:0x704625,roughness:1,flatShading:true}));
- earthPile.position.set(0,.10,.13);earthPile.visible=false;bucket.add(earthPile);
  const plow=new T.Group(),seeder=new T.Group();
  plow.position.set(0,.365,-.79);seeder.position.copy(plow.position);
  root.add(plow,seeder);
@@ -176,13 +174,13 @@ export function createAgroTractor(scene){
   }
   attachBatch(parent,solid,opaque);
  }
- let loaderStand=null,loaderMounted=false,loaderCargo=0,loaderDump=0;
- function setLoader(mounted,stand,amount){
+ let loaderStand=null,loaderMounted=false,loaderDump=0,manual=false,armGoal=-.26,tiltGoal=-.18,tiltNow=0;
+ function setLoader(mounted,stand){
   if(loaderMounted!==mounted){
    (mounted?root:scene).add(frontImplement);frontImplement.position.set(0,0,0);frontImplement.rotation.set(0,0,0);
-   raised=true;loaderDump=0;
+   raised=true;loaderDump=0;armGoal=-.26;tiltGoal=-.18;
   }
-  loaderMounted=mounted;loaderStand=stand;loaderCargo=amount;
+  loaderMounted=mounted;loaderStand=stand;
   frontImplement.visible=mounted||!!stand;
   if(!mounted&&stand){frontImplement.position.set(stand.x,.027,stand.z);frontImplement.rotation.y=stand.yaw;}
  }
@@ -196,12 +194,12 @@ export function createAgroTractor(scene){
   if(!loaderMounted&&!loaderStand)return;
   loaderDump=Math.max(0,loaderDump-dt);
   const trim=Math.max(-.11,Math.min(.58,.19+(ground-cutGround-1.74*pitch)*.67));
-  const goal=loaderMounted?(raised?-.34:trim):.14;
+  const goal=loaderMounted?(manual?armGoal:raised?-.34:trim):.14;
   arm+=(goal-arm)*Math.min(1,dt*8);loader.rotation.x=arm;
   const tip=loaderDump>0?Math.min(1,(.76-loaderDump)*9,loaderDump*5)*.77:0;
-  bucket.rotation.x=-arm*.65+tip;
-  earthPile.visible=loaderMounted&&loaderCargo>0;
-  earthPile.scale.set(1.06,.19+loaderCargo*.045,.61+loaderCargo*.033);
+  const phi=manual&&loaderMounted?tiltGoal:-arm*.65+tip;
+  tiltNow+=(phi-tiltNow)*Math.min(1,dt*10);
+  bucket.rotation.x=tiltNow;
   loader.updateMatrix();
   for(const h of cylinders){
    tmp.copy(h.tipPin).applyMatrix4(loader.matrix).sub(h.basePin);
@@ -215,6 +213,24 @@ export function createAgroTractor(scene){
   setInterior(value){glass.opacity=value?.08:.18;},setLoader,
   get bucketRaised(){return raised;},toggleBucket(){if(loaderMounted)raised=!raised;return raised;},
   tipBucket(){loaderDump=.76;},
+  bucketFrame:bucket,
+  get loaderPose(){return {arm:armGoal,tilt:tiltGoal};},
+  configureLoader(saved){
+   manual=true;
+   armGoal=Number.isFinite(saved?.arm)?Math.max(-.53,Math.min(.55,saved.arm)):-.26;
+   tiltGoal=Number.isFinite(saved?.tilt)?Math.max(-.60,Math.min(.94,saved.tilt)):-.18;
+  },
+  controlLoader(lift,tip,dt,ground=0,cutGround=0,pitch=0){
+   if(!loaderMounted)return;
+   const cap=Math.max(-.06,Math.min(.55,.225+(ground-cutGround-1.74*pitch)*.71));
+   armGoal=Math.max(-.53,Math.min(cap,armGoal-lift*dt*.87));
+   tiltGoal=Math.max(-.60,Math.min(.94,tiltGoal+tip*dt*1.48));
+   if(lift>.08&&Math.abs(tip)<.07&&tiltGoal>-.10)tiltGoal=Math.max(-.10,tiltGoal-lift*dt*2.2);
+   // Do not let the cutting edge continue curling through solid ground.
+   const bottom=.027+ground+.768-.48*Math.cos(armGoal)-1.245*Math.sin(armGoal)-pitch*1.74;
+   const maxTip=Math.asin(Math.max(-.82,Math.min(1,(bottom-cutGround+.075)/.424)));
+   tiltGoal=Math.min(tiltGoal,maxTip);
+  },
   bucketLip(out){return bucket.localToWorld(out.set(0,.015,.424));},
-  dispose(){root.removeFromParent();frontImplement.removeFromParent();earthPile.material.dispose();earthPile.geometry.dispose();for(const m of meshes)m.geometry.dispose();opaque.dispose();glass.dispose();}};
+  dispose(){root.removeFromParent();frontImplement.removeFromParent();for(const m of meshes)m.geometry.dispose();opaque.dispose();glass.dispose();}};
 }

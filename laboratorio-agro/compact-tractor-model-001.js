@@ -65,11 +65,11 @@ export function createCompactRig(scene){
  return {root,cart,bed,eye:out=>root.localToWorld(out.copy(eye)),setInterior:()=>{},
   render(p,t,{travel=0,slip=0,stuck=false,dt=.04,cargo=0,tipping=false}={}){
    sink+=((stuck?.064:0)-sink)*Math.min(1,dt*7);
-   root.position.set(p.x,.026-sink,p.z);root.rotation.y=p.yaw;spin+=travel+slip;
+   root.position.set(p.x,.026-sink+(p.ground??0),p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');spin+=travel+slip;
    for(const w of wheels){w.pivot.rotation.y=w.front?p.steer??0:0;w.spin.rotation.x=spin/w.r;}
    steer.rotation.z=-(p.steer??0)*2.6;
    cart.visible=!!t;if(!t)return;
-   cart.position.set(t.x,.026,t.z);cart.rotation.y=t.yaw;
+   cart.position.set(t.x,.026+(t.ground??0),t.z);cart.rotation.set(t.pitch??0,t.yaw,t.roll??0,'YXZ');
    if(previous){const d=Math.hypot(t.x-previous.x,t.z-previous.z);if(d<1)cartSpin+=Math.sign(travel||1)*d;}
    previous={x:t.x,z:t.z};for(const w of rollWheels)w.spin.rotation.x=cartSpin/w.r;
    tip+=((tipping?-.62:0)-tip)*Math.min(1,dt*5);bed.rotation.x=tip;tail.rotation.x=tipping?-.68:0;

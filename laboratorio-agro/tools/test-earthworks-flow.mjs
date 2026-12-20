@@ -24,48 +24,42 @@ globalThis.gameThree={...T,WebGLRenderer:Renderer};
 const transformed=src.replace("import * as T from 'three';","const T=globalThis.gameThree;")
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
-writeFileSync(options,transformed+`\nexport {earth,worksBlocked,world,camera,orbit,viewAt,scene,tractor,gradeTractor};
-export function placeTractor(p){Object.assign(tractorDrive.pose,p);tractor.render({...gradeTractor(p),dt:1});syncEarthHud();}`);
+writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor};
+export function placeTractor(p){Object.assign(tractorDrive.pose,p);tractor.render({...gradeTractor(p),dt:1});syncEarthHud();}
+export function frame(n){for(let i=0;i<n;i++){moveTractor(1/60,new Set());earth.tick(1/60,tractor.bucketFrame);refreshEarth(1/60);}}`);
 try{
  const base=await import(options.href+'?initial');
  assert(doc.body.dataset.ready);assert(base.earth.stand,'vaga não encontrada no mapa real');
  assert(!base.tractor.root.getObjectByName('Pá carregadeira removível'));
  els.get('earthMenu').onclick();
- assert.equal(els.get('panelTitle').textContent,'Terraplanagem · Área de teste');
- els.get('panelBody').children.find(b=>b.textContent==='Demarcar área de teste').onclick();
- const {world,worksBlocked,camera,viewAt}=base;
- let area=null;
- for(let z=86;z<122&&!area;z++)for(let x=86;x<130&&!area;x++){
-  let free=true;
-  for(let j=z-1;free&&j<=z+6;j++)for(let i=x-1;i<=x+6;i++){
-   const n=world.idx(i,j);
-   if(world.waterAt(n)||world.grid[n]||world.land[n]!=null||world.publicRoads.mask[n]||world.publicRoads.buildings[n]||world.protectedCells.has(n)||worksBlocked(n,i,j)) {free=false;break;}
-  }
-  if(free)area={x,z,width:6,depth:6};
- }
- assert(area,'nenhuma área de teste válida perto da fazenda');
- viewAt(area.x+2.5,area.z+2.5,9);
- camera.updateMatrixWorld();
- const canvas=els.get('view').children.at(-1);
- for(const [x,z] of [[area.x,area.z],[area.x+5,area.z+5]]){
-  const pt=new T.Vector3(x,0,z).project(camera);
-  const evt={button:0,pointerId:1,clientX:(pt.x+1)*195,clientY:(1-pt.y)*360};
-  for(const f of canvas.listeners.pointerdown)f(evt);for(const f of canvas.listeners.pointerup)f(evt);
- }
- assert(!els.get('confirm').disabled,els.get('draftText').textContent);els.get('confirm').onclick();assert.deepEqual(base.earth.area,area);
- els.get('earthMenu').onclick();els.get('panelBody').children.find(b=>b.textContent==='Entrar no trator grande').onclick();
+ assert.equal(els.get('panelTitle').textContent,'Terraplanagem livre');
+ assert(!els.get('panelBody').children.some(b=>b.textContent.includes('Demarcar área')));
+ els.get('panelBody').children.find(b=>b.textContent==='Entrar no trator grande').onclick();
+ assert(els.get('earthJoystick').hidden);
  base.placeTractor({...base.earth.stand,speed:0});assert(!els.get('loaderHitch').disabled);
- els.get('loaderHitch').onclick();assert(base.earth.mounted);
- els.get('bucket').onclick();
- base.placeTractor({x:area.x+2,z:area.z+.3,yaw:0,speed:0});
- els.get('scoop').onclick();assert.equal(base.earth.amount,1,els.get('operationInfo').textContent);
- els.get('bucket').onclick();
- base.placeTractor({x:area.x+4,z:area.z+.3,yaw:0,speed:0});
- els.get('dumpEarth').onclick();assert.equal(base.earth.amount,0);
- assert(base.earth.height(area.x+2,area.z+2)<0);assert(base.earth.height(area.x+4,area.z+2)>0);
+ els.get('loaderHitch').onclick();assert(base.earth.mounted&&!els.get('earthJoystick').hidden);
+ const ground=[];
+ for(let z=85;z<115;z++)for(let x=85;x<125;x++)if(base.earth.allowed(x,z))ground.push({x,z});
+ const cut=ground[0],fill=ground.find(p=>p.x>cut.x+5&&base.earth.allowed(p.x,p.z+1)&&base.earth.allowed(p.x,p.z+2));
+ assert(cut&&fill);
+ const stick=els.get('loaderStick');
+ function steer(id,x,y,n){
+  const e={button:0,pointerId:id,clientX:195+x,clientY:360+y,preventDefault:noop};
+  for(const f of stick.listeners.pointerdown)f(e);base.frame(n);for(const f of stick.listeners.pointerup)f(e);
+ }
+ base.placeTractor({...cut,z:cut.z-1.74,yaw:0,speed:0});
+ steer(4,0,100,66);base.frame(22);
+ els.get('scoop').onclick();assert.equal(base.earth.amount,10,els.get('operationInfo').textContent);
+ assert(base.earth.height(cut.x,cut.z)<0);
+ steer(5,0,-100,63);
+ const pending=base.earth.amount;assert.equal(pending,10);
+ base.placeTractor({...fill,z:fill.z-1.6,yaw:0,speed:0});
+ steer(6,100,0,66);base.frame(180);
+ assert.equal(base.earth.amount,0);
+ assert(base.earth.height(fill.x,fill.z)>0||base.earth.height(fill.x,fill.z+1)>0||base.earth.height(fill.x,fill.z+2)>0);
  els.get('exit').onclick();els.get('save').onclick();
  const reopened=await import(options.href+'?reopen');
  assert.deepEqual(reopened.earth.snapshot(),base.earth.snapshot());
  assert(reopened.tractor.root.getObjectByName('Pá carregadeira removível'));
- console.log('Boot, demarcação pelo mapa, engate, corte, aterro e reabertura validados no mapa real: ',area,base.earth.stand);
+ console.log('Mapa real: interface, engate, analógico da lança e da concha, corte, queda, aterro e reabertura validados.',cut,fill,base.earth.stand);
 }finally{unlinkSync(options);}

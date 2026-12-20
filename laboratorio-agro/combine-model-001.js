@@ -149,8 +149,8 @@ export function createAgroCombine(scene,dock=null){
  for(const [p,sets] of batches)sets.forEach((a,i)=>{
   if(!a.length)return;const m=new T.Mesh(mergeGeometries(a),i?glass:shared);a.forEach(g=>g.dispose());m.renderOrder=i?3:0;p.add(m);meshes.push(m);
  });
- function render({x,z,yaw=0,steer=0,travel=0,dt=.016,down=false,working=false,load=0,unloading=false,unloadTo=null}){
-  root.position.set(x,.027,z);root.rotation.y=yaw;roll+=travel;
+ function render({x,z,yaw=0,steer=0,travel=0,dt=.016,down=false,working=false,load=0,unloading=false,unloadTo=null,ground=0,pitch=0,roll:gradeRoll=0}){
+  root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,gradeRoll,'YXZ');roll+=travel;
   for(const w of wheels){w.pivot.rotation.y=w.rear?-steer*(1+w.side*steer*.16):0;w.wheel.rotation.x=roll/w.r;}
   steering.rotation.y=-steer*3.6;
   angle+=((down?0:-.28)-angle)*Math.min(1,dt*8);platform.rotation.x=angle;

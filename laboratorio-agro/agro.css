@@ -185,4 +185,10 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 #earthMenu{border-color:#c4a766}
 #operate[data-mode=tractor] #actions{grid-template-columns:repeat(2,minmax(0,1fr));width:min(63vw,310px);gap:5px}
 #operate[data-mode=tractor] #actions button{font-size:clamp(11px,3vw,14px);padding:6px;min-height:36px}
-:is(#scoop,#dumpEarth,#loaderHitch):not(:disabled){border-color:#d5a34f;background:#564427}
+:is(#scoop,#loaderHitch):not(:disabled){border-color:#d5a34f;background:#564427}
+
+#earthJoystick{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 79px);bottom:max(12px,env(safe-area-inset-bottom));width:clamp(82px,27vw,108px);display:grid;justify-items:center;gap:1px;color:#fff0c9;white-space:nowrap;text-shadow:0 1px 2px #15140f;font-size:11px}
+#loaderStick{position:relative;width:92%;aspect-ratio:1;border-radius:50%;background:#302a19e8;border:1px solid #d4ae65;box-shadow:inset 0 0 0 5px #604a2a88;touch-action:none;pointer-events:auto;user-select:none}
+#loaderStick::before{content:'';position:absolute;inset:17%;border:1px solid #ac884a88;border-radius:50%;pointer-events:none}
+#loaderKnob{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;border:1px solid #eadba9;border-radius:50%;background:#c59955;transform:translate(calc(-50% + var(--stick-x,0px)),calc(-50% + var(--stick-y,0px)));pointer-events:none}
+#earthJoystick small{font-size:9px}#loaderAmount{font-weight:700}

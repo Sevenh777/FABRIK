@@ -1,0 +1,185 @@
+import {Vector3,Quaternion} from 'three';
+import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
+
+export const CAPACITY=72, SOIL_UNIT=.082/12;
+const DEPTH=96, SLOPE=60, MAX_LOOSE=144, STEP=1/90, G=7.75, R=.039;
+const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
+const finite=Number.isFinite;
+const grain=(x,y,z,vx=0,vy=0,vz=0,rest=false)=>({x,y,z,vx,vy,vz,rest});
+const iv=(n)=>Math.round(n);
+function restoredGrain(g){
+ return Array.isArray(g)&&g.length===7&&g.slice(0,6).every(finite)?grain(...g):null;
+}
+const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
+
+// Independent terrain, bucket payload and loose soil. Each rendered grain is
+// a simulated parcel with conserved volume, not an untracked particle effect.
+export function createGranularEarth(world,raw,protectedCell=()=>false){
+ const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],loose=[];
+ let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;
+ const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
+ const key=(x,z)=>z*width+x, at=(x,z)=>vertices.get(key(x,z))??0;
+ const changed=(x,z)=>{
+  if(!bounds)bounds={x0:x,z0:z,x1:x,z1:z};
+  else{bounds.x0=Math.min(bounds.x0,x);bounds.z0=Math.min(bounds.z0,z);bounds.x1=Math.max(bounds.x1,x);bounds.z1=Math.max(bounds.z1,z);}
+ };
+ const write=(x,z,n)=>{if(n)vertices.set(key(x,z),n);else vertices.delete(key(x,z));};
+ function addHeld(n){
+  for(let i=0;i<n;i++){
+   const k=serial++,s=held.length;
+   held.push(grain((k%9-4)*.105,.10+.078*Math.floor(s/18),.03+.113*(Math.floor(k/9)%3)));
+  }
+ }
+ if(raw?.version===2){
+  if(Array.isArray(raw.vertices))for(const pair of raw.vertices.slice(0,width*depth)){
+   if(!Array.isArray(pair))continue;
+   const [k,h]=pair;
+   if(Number.isInteger(k)&&k>width&&k<(depth-1)*width&&k%width>0&&k%width<width-1&&Number.isInteger(h)&&h&&Math.abs(h)<=DEPTH){
+    vertices.set(k,h);changed(k%width,Math.floor(k/width));
+   }
+  }
+  const loc=raw.stand;
+  if(loc&&[loc.x,loc.z,loc.yaw].every(finite)&&world.idx(iv(loc.x),iv(loc.z))>=0)stand={x:loc.x,z:loc.z,yaw:loc.yaw};
+  mounted=!!stand&&raw.mounted===true;
+  if(mounted&&Array.isArray(raw.held)){
+   for(const g of raw.held.slice(0,CAPACITY).map(restoredGrain))if(g&&Math.abs(g.x)<1&&g.y>=0&&g.y<1&&g.z>=-.3&&g.z<.6)held.push(g);
+   serial=held.length;
+  }
+  if(Array.isArray(raw.loose))for(const g of raw.loose.slice(0,MAX_LOOSE).map(restoredGrain)){
+   if(g&&Math.abs(g.y)<10&&Math.abs(g.vx)<15&&Math.abs(g.vy)<30&&Math.abs(g.vz)<15&&world.idx(iv(g.x),iv(g.z))>=0)loose.push(g);
+  }
+ }else if(raw?.version===1){
+  const old=createEarthworks(world,raw),state=old.snapshot();
+  mounted=state.mounted;stand=state.stand;
+  if(state.area){
+   const r=state.area,n=r.width+1;
+   for(let i=0;i<state.vertices.length;i++)if(state.vertices[i]){
+    const x=r.x+i%n,z=r.z+Math.floor(i/n);
+    write(x,z,state.vertices[i]*12);changed(x,z);
+   }
+  }
+  addHeld(state.amount*12);
+ }
+ function height(x,z){
+  if(!vertices.size||x<-.5||z<-.5||x>=world.W-.5||z>=world.H-.5)return 0;
+  const u=x+.5,t=z+.5,i=Math.floor(u),j=Math.floor(t),a=u-i,b=t-j;
+  const h00=at(i,j),h10=at(i+1,j),h01=at(i,j+1),h11=at(i+1,j+1);
+  return SOIL_UNIT*(a+b<=1?(1-a-b)*h00+a*h10+b*h01:(a+b-1)*h11+(1-b)*h10+(1-a)*h01);
+ }
+ function hasGround(x,z){
+  const a=iv(x),b=iv(z);
+  return !!(at(a,b)||at(a+1,b)||at(a,b+1)||at(a+1,b+1));
+ }
+ function allowed(x,z){
+  if(!Number.isInteger(x)||!Number.isInteger(z)||x<1||x>=world.W-1||z<1||z>=world.H-1)return false;
+  // Keep the one-cell slope skirt off things resting on the original grade.
+  for(let j=z-1;j<=z+1;j++)for(let i=x-1;i<=x+1;i++){
+   const index=world.idx(i,j);
+   if(index<0||world.waterAt(index)||world.publicRoads?.mask[index]||world.publicRoads?.buildings[index]||
+     world.protectedCells?.has(index)||world.grid?.[index]||world.land?.[index]!=null||protectedCell(index,i,j))return false;
+  }
+  return true;
+ }
+ function change(x,z,d,known=false){
+  if(!known&&!allowed(x,z))return false;
+  const k=[key(x,z),key(x+1,z),key(x,z+1),key(x+1,z+1)];
+  for(const i of k){
+   const h=(vertices.get(i)??0)+d;
+   if(Math.abs(h)>DEPTH||[i-1,i+1,i-width,i+width].some(j=>!k.includes(j)&&Math.abs(h-(vertices.get(j)??0))>SLOPE))return false;
+  }
+  for(const i of k){const h=(vertices.get(i)??0)+d;if(h)vertices.set(i,h);else vertices.delete(i);}
+  revision++;changed(x,z);changed(x+1,z+1);return true;
+ }
+ function cut(x,z,n=5){
+  if(!mounted||!Number.isFinite(x)||!Number.isFinite(z))return 0;
+  const a=iv(x),b=iv(z),room=Math.min(CAPACITY-held.length,CAPACITY+MAX_LOOSE-held.length-loose.length);
+  if(!room)return 0;
+  let gained=0;
+  // Reclaim loose clods that previously stopped on hard surfaces.
+  for(let i=loose.length-1;i>=0&&gained<n&&gained<room;i--){
+   const g=loose[i];
+   if(g.rest&&Math.hypot(g.x-x,g.z-z)<.67){loose.splice(i,1);gained++;}
+  }
+  const free=allowed(a,b);
+  if(free)while(gained<n&&gained<room&&change(a,b,-1,true))gained++;
+  if(gained)addHeld(gained);
+  return gained;
+ }
+ function holdPhysics(dt,bucket,motion){
+  bucket.updateWorldMatrix(true,false);bucket.getWorldQuaternion(q);qInv.copy(q).invert();
+  localG.set(0,-G,0).applyQuaternion(qInv);
+  // Side walls, heel and cutting edge follow the procedural mesh's local axes.
+  for(let i=held.length-1;i>=0;i--){
+   const g=held[i];
+   g.vx=(g.vx+localG.x*dt)*.974;g.vy=(g.vy+localG.y*dt)*.974;g.vz=(g.vz+localG.z*dt)*.974;
+   g.x+=g.vx*dt;g.y+=g.vy*dt;g.z+=g.vz*dt;
+   if(Math.abs(g.x)>.515){g.x=clamp(g.x,-.515,.515);g.vx*=-.17;}
+   if(g.z<-.098){g.z=-.098;g.vz=Math.max(0,-g.vz*.15);}
+   const floor=.037-.055*g.z;
+   if(g.y<floor){
+    g.y=floor;g.vy=Math.max(0,-g.vy*.13);g.vx*=.82;g.vz*=.94;
+    const friction=Math.max(0,-localG.y)*(.31+.07*Math.abs(g.x));
+    if(Math.abs(localG.z)<friction&&Math.abs(g.vz)<.13)g.vz=0;
+   }
+   if(g.z>.395){
+    if(localG.z>2.15&&loose.length<MAX_LOOSE){
+     p.set(g.x,g.y,g.z+.045).applyMatrix4(bucket.matrixWorld);
+     v.set(g.vx,g.vy,g.vz).applyQuaternion(q);
+     loose.push(grain(p.x,p.y,p.z,v.x+motion.x,v.y,v.z+motion.z));
+     held.splice(i,1);continue;
+    }
+    g.z=.395;g.vz=Math.min(0,-g.vz*.10);
+   }
+  }
+  // A bounded contact pass avoids grains all collapsing into the same thin sheet.
+  for(let i=0;i<held.length;i++)for(let j=0;j<i;j++){
+   const a=held[i],b=held[j],x=a.x-b.x,y=a.y-b.y,z=a.z-b.z,d=x*x+y*y+z*z,min=.076;
+   if(d<1e-7||d>=min*min)continue;
+   const t=(min/Math.sqrt(d)-1)*.43;
+   a.x+=x*t;a.y+=y*t;a.z+=z*t;b.x-=x*t;b.y-=y*t;b.z-=z*t;
+  }
+ }
+ function fall(dt){
+  for(let i=loose.length-1;i>=0;i--){
+   const g=loose[i];if(g.rest)continue;
+   g.vy-=G*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;g.z+=g.vz*dt;
+   // The edge of the playable map is a hard boundary; no parcels are lost.
+   if(g.x<-.49||g.x>world.W-.51){g.x=clamp(g.x,-.49,world.W-.51);g.vx*=-.18;}
+   if(g.z<-.49||g.z>world.H-.51){g.z=clamp(g.z,-.49,world.H-.51);g.vz*=-.18;}
+   const floor=height(g.x,g.z)+R;
+   if(g.y>floor)continue;
+   g.y=floor;
+   if(g.vy<-.8){g.vy*=-.19;g.vx*=.62;g.vz*=.62;continue;}
+   if(change(iv(g.x),iv(g.z),1)){loose.splice(i,1);continue;}
+   // Roads / occupied spots catch loose soil without changing the structure.
+   g.vx=g.vy=g.vz=0;g.rest=true;
+  }
+ }
+ return {
+  height,hasGround,cut,held,loose,allowed,
+  get amount(){return held.length;},get mounted(){return mounted;},get stand(){return stand;},get revision(){return revision;},
+  setStand(s){if(!stand)stand=s;},
+  hitch(p){
+   if(!loaderAtStand(stand,p))return {ok:false,message:'Pare na vaga, de frente para a pá.'};
+   if(mounted&&held.length)return {ok:false,message:'Esvazie a concha antes de desengatar.'};
+   mounted=!mounted;return {ok:true,message:mounted?'Pá engatada.':'Pá deixada no pátio.'};
+  },
+  tick(dt,bucket,motion={x:0,z:0}){
+   if(!held.length&&!loose.length){carry=0;return;}
+   carry+=clamp(dt,0,.092);
+   while(carry>=STEP){
+    if(mounted&&held.length&&bucket)holdPhysics(STEP,bucket,motion);
+    if(loose.length)fall(STEP);
+    carry-=STEP;
+   }
+  },
+  dirty(){
+   if(!bounds)return null;
+   const {x0,z0,x1,z1}=bounds;bounds=null;
+   // vertices live at half-cell positions.
+   return {x:x0,z:z0,width:Math.max(1,x1-x0),depth:Math.max(1,z1-z0)};
+  },
+  snapshot:()=>({version:2,vertices:Array.from(vertices).sort((a,b)=>a[0]-b[0]),mounted,stand:stand?{...stand}:null,
+   held:held.map(dumpGrain),loose:loose.map(dumpGrain)})
+ };
+}
