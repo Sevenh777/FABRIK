@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {circuitAt,circuitToWorld,raptorLoopPoint} from './raptor-circuit-001.js?v=003';
+import {circuitAt,circuitToWorld,raptorLoopPoint} from './raptor-circuit-001.js?v=004';
 
 export function addRaptorCircuit(scene,course){
  if(!course)return null;

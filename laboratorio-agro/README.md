@@ -165,3 +165,9 @@ Pneus jogam terra para trás durante a aceleração em terra; o efeito tem quant
 ### LAB 0.1.31 · Agro sem o som da Raptor
 
 O áudio experimental da Raptor e seu botão foram removidos. Física, velocímetro, controles e saves não mudaram.
+
+### LAB 0.1.32 · Saltos e looping sem impulso artificial
+
+- O salto usa o ângulo do lábio da rampa e a velocidade que a Raptor traz. A força do pedal altera a aceleração antes do salto; no ar, não há tração. Inclinação, gravidade e suspensão controlam decolagem e aterrissagem. A terra áspera limita a velocidade nas aproximações das rampas, sem reduzir a máxima na estrada.
+- O looping não completa a volta sozinho. A Raptor pode subir e voltar com pouco embalo, ou perder contato e cair se frear ou sair da faixa. Com velocidade suficiente, a inércia pode completar o percurso. O modelo usa gravidade e contato simplificado, não simulação mecânica completa.
+- O áudio continua removido. Não há mudanças no formato do save.

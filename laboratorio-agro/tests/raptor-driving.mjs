@@ -152,7 +152,7 @@ test('polilinha da rota alcança de verdade o novo circuito a partir do pátio d
 
 test('velocímetro a 60 km/h corresponde à distância percorrida na escala da picape',()=>{
  const d=createRaptorDrive(flat,{x:20,z:20,yaw:0}),pedal=(60/raptorKmh(RAPTOR.gameTopSpeed))**(1/1.4);
- const s=run(d,100,pedal,0),start=s.z;run(d,40,pedal,0);
+ const s=run(d,150,pedal,0),start=s.z;run(d,40,pedal,0);
  const wheelbase=2.584,realWheelbase=3.270;
  assert.equal(Math.round(raptorKmh(s.speed)),60);
  assert(Math.abs((s.z-start)*realWheelbase/wheelbase-(60/3.6)*2)<.012);
@@ -177,25 +177,31 @@ test('câmera de velocidade responde nas duas vistas sem exagerar o FOV parado',
  }
 });
 
-test('rampa do mapa tira os quatro pneus do chão e depois aterrissa; devagar não salta',()=>{
+test('salto na rampa depende do pedal, da aproximação e da inclinação: sem impulso artificial',()=>{
  const c=findRaptorCircuit(w,map.spawn),terrain=raptorTerrain(w,[],[],()=>false,c);
- const first=circuitToWorld(c,0,1),yaw=Math.atan2(c.dx,c.dz);
- function drive(gas){
-  const d=createRaptorDrive(terrain,{...first,yaw},'4H');let full=0,landed=false,observedAir=false;
-  for(let i=0;i<210;i++){
-   const s=d.step(.022,gas,0);
+ const yaw=Math.atan2(c.dx,c.dz);
+ function jump(gas,yawOffset=0,preset=0,dt=.022){
+  const d=createRaptorDrive(terrain,{...circuitToWorld(c,0,1),yaw:yaw+yawOffset},'4H');
+  d.state.speed=preset;
+  let full=0,landed=false,start=null,dist=0,seconds=0;
+  for(let i=0;i<Math.ceil(5.8/dt);i++){
+   const s=d.step(dt,gas,0);
    if(s.airborne){
-    observedAir=true;
+    start??={x:s.x,z:s.z};seconds+=dt;
     const points=[[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]];
-    if(points.every(([a,b],i)=>s.wheelHeight[i]-terrain.sample(s.x+a*Math.cos(yaw)+b*Math.sin(yaw),s.z-a*Math.sin(yaw)+b*Math.cos(yaw)).height>.16))full+=.022;
+    if(points.every(([a,b],i)=>s.wheelHeight[i]-terrain.sample(s.x+a*Math.cos(s.yaw)+b*Math.sin(s.yaw),s.z-a*Math.sin(s.yaw)+b*Math.cos(s.yaw)).height>.16))full+=dt;
     assert(!Object.hasOwn(d.snapshot().pose,'bodyY'));
    }
-   if(observedAir&&!s.airborne&&s.landing>0){landed=true;break;}
+   if(start&&!s.airborne&&s.landing>0){landed=true;dist=Math.hypot(s.x-start.x,s.z-start.z);break;}
   }
-  return {full,landed,observedAir};
+  return {full,landed,dist,seconds};
  }
- const fast=drive(1);assert(fast.full>.12,JSON.stringify(fast));assert(fast.landed);
- assert(!drive(.18).observedAir);
+ const fast=jump(1);assert(fast.full>.12&&fast.landed,JSON.stringify(fast));
+ assert(fast.dist>3&&fast.dist<8&&fast.seconds<.88,JSON.stringify(fast));
+ const mid=jump(.55);assert(mid.landed&&mid.dist<fast.dist-.48,JSON.stringify({mid,fast}));
+ assert(!jump(.18).landed);assert(!jump(1,.75).landed); // nose pointed across the ramp
+ const extreme=jump(1,0,RAPTOR.gameTopSpeed);assert(extreme.landed&&extreme.dist<29&&extreme.seconds<1.15,JSON.stringify(extreme));
+ const mobile=jump(1,0,0,.054);assert(mobile.landed&&Math.abs(mobile.dist-fast.dist)<.75);
 });
 
 test('looping acessível no mapa gira fisicamente a Raptor e retorna ao solo na saída',()=>{
@@ -220,6 +226,29 @@ test('looping acessível no mapa gira fisicamente a Raptor e retorna ao solo na 
   }
  }
  assert(inverted&&completed&&maximum>6.16);
+});
+
+test('looping não atravessa devagar, exige tração em ritmo médio e deixa cair quando freia',()=>{
+ const c=findRaptorCircuit(w,map.spawn),terrain=raptorTerrain(w,[],[],()=>false,c),start=raptorLoopRunup(c),yaw=Math.atan2(c.dx,c.dz);
+ function loop(gas,{release=false,brakeAt=0,turnAfter=0,preset=0}={}){
+  const d=createRaptorDrive(terrain,{...start,yaw},'4H');d.state.speed=preset;
+  let entered=false,maximum=0,fall=false,recovered=false,finished=false,reverse=false;
+  for(let i=0;i<840;i++){
+   const prev={...d.state},s=d.step(.021,entered&&release?0:gas,maximum>turnAfter&&turnAfter>0?.98:0,{brake:brakeAt>0&&maximum>=brakeAt});
+   assert(Math.hypot(prev.x-s.x,prev.z-s.z)<.86,'sem atravessar o circuito por teleporte');
+   if(s.loopAngle!=null){entered=true;maximum=Math.max(maximum,s.loopAngle);reverse||=s.speed<0;}
+   if(s.airborne&&s.airRotation){fall=true;assert(s.bodyY>0);}
+   if(fall&&s.recovering===0&&!s.airborne){recovered=true;break;}
+   if(entered&&s.loopAngle==null&&!s.airborne&&!s.recovering){finished=maximum>6;break;}
+  }
+  return {entered,maximum,fall,recovered,finished,reverse};
+ }
+ const low=loop(.18);assert(low.entered&&low.reverse&&low.maximum<1.4&&!low.finished,JSON.stringify(low));
+ const medium=loop(.55,{release:true});assert(medium.entered&&!medium.finished,JSON.stringify(medium));
+ const coast=loop(1,{release:true});assert(coast.fall&&coast.recovered&&!coast.finished,JSON.stringify(coast));
+ const braked=loop(1,{brakeAt:1.22});assert(braked.fall&&braked.recovered&&!braked.finished,JSON.stringify(braked));
+ const side=loop(1,{turnAfter:.32});assert(side.fall&&!side.finished,JSON.stringify(side));
+ assert(loop(1,{release:true,preset:16}).finished,'inércia suficiente é válida');
 });
 
 test('a página do Agro não carrega o áudio removido nem exibe o botão de som',()=>{

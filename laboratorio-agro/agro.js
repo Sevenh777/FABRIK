@@ -29,13 +29,13 @@ import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
 import {createAgroTruck} from './agro-truck-model-001.js?v=003';
 import {placeRoadMud,createMudTraction,mudStatusText} from './road-mud-001.js?v=002';
-import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=005';
-import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=005';
+import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=006';
+import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=006';
 import {createRaptorDirt} from './raptor-dirt-001.js?v=001';
 import {createRaptorRouteVisual} from './raptor-route-visual-001.js?v=001';
 import {planRaptorRoute,routeProgress,drawRaptorScreen} from './raptor-navigation-001.js?v=002';
-import {findRaptorCircuit,circuitAt,circuitToWorld,raptorLoopRunup} from './raptor-circuit-001.js?v=003';
-import {addRaptorCircuit} from './raptor-circuit-visual-001.js?v=003';
+import {findRaptorCircuit,circuitAt,circuitToWorld,raptorLoopRunup} from './raptor-circuit-001.js?v=004';
+import {addRaptorCircuit} from './raptor-circuit-visual-001.js?v=004';
 import {RAPTOR_DEAL,createRaptorDeal,raptorDisplaySpot} from './raptor-unlock-001.js?v=001';
 import {addRoadMud} from './road-mud-visual-001.js?v=002';
 
@@ -499,7 +499,7 @@ function enter(name,title){
 }
 function leave(reopen=false){
  if(isRaptor()){
-  if(raptorDrive.state.airborne||raptorDrive.state.loopAngle!==null||Math.abs(raptorDrive.state.speed)>.22){raptorSay('Pare a picape antes de sair.');return;}
+  if(raptorDrive.state.airborne||raptorDrive.state.recovering||raptorDrive.state.loopAngle!==null||Math.abs(raptorDrive.state.speed)>.22){raptorSay('Pare a picape antes de sair.');return;}
   delete document.body.dataset.raptorDriving;camera.up.copy(worldUp);
   for(const b of raptorControls)b.hidden=true;
   raptorHeld.clear();raptorPointers.clear();raptorMesh.setInterior(false);setRaptorScreen();save();
@@ -599,7 +599,7 @@ function applyVehicleSight(eye,target){
 function applyTractorCamera(dt,instant=false){
  if(!tractorCam)return;
  const p=tractorState(),yaw=p.yaw+tractorCam.look;
- const stunt=isRaptor()&&p.loopAngle!=null;
+ const stunt=isRaptor()&&(p.loopAngle!=null||p.airRotation);
  const first=tractorCam.first,followYaw=p.yaw+tractorCam.orbit,combine=isCombine();
  const model=isRaptor()?raptorMesh:isTruck()?truckMesh:isCompact()?compactMesh:combine?drive.visual:tractor;
  const portrait=camera.aspect<.93,raptorView=isRaptor()?raptorCameraSpeed(stunt?0:p.speed,portrait,first):null;
@@ -1474,7 +1474,7 @@ function openRaptorDestinations(){
  if(raptorTrail.rockEntry)vehicleCard(list,'Pista de pedras','Passe sobre obstáculos de um lado de cada vez.',()=>setRaptorDestination('rocks'));
  if(raptorTrail.ford)vehicleCard(list,'Travessia rasa do rio','Chegue até a margem e use o 4x4.',()=>setRaptorDestination('ford'));
  if(raptorCircuit)vehicleCard(list,'Circuito off-road','Saltos, pedras, costelas, inclinação lateral e looping de aço.',()=>setRaptorDestination('circuit'));
- if(raptorCircuit?.path)vehicleCard(list,'Entrada do looping','Alinhe com as setas pintadas no chão e acelere.',()=>setRaptorDestination('loop'));
+ if(raptorCircuit?.path)vehicleCard(list,'Entrada do looping','Alinhe com as setas e pegue embalo. Frear no alto pode derrubar a Raptor.',()=>setRaptorDestination('loop'));
  panelBody.append(button('Limpar destino',()=>setRaptorDestination(null)));
 }
 function remainingRaptorRoute(){
@@ -1533,7 +1533,7 @@ function bindRaptorHold(btn,name){
 function moveRaptor(dt,dirs){
  const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
  const s=raptorDrive.step(dt,throttle,turn,{brake:raptorPressed('brake'),handbrake:raptorPressed('handbrake'),headlights:raptorLights});
- raptorMesh.render(s,s.travel);if(!s.airborne&&s.loopAngle==null)raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
+ raptorMesh.render(s,s.travel);if(!s.airborne&&!s.recovering&&s.loopAngle==null)raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
  raptorReplan-=dt;
  if(raptorNav&&raptorReplan<=0){
   const near=Math.hypot(raptorNav.point.x-s.x,raptorNav.point.z-s.z)<2.65;
