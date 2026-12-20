@@ -1,28 +1,37 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=002';
-import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=009';
-import {createAgricultureVisual} from './agriculture-visual-001.js?v=008';
+import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=010';
+import {createAgricultureVisual} from './agriculture-visual-001.js?v=009';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {createAgroCombine} from './combine-model-001.js?v=003';
-import {unloadAvailability} from './combine-unload-001.js?v=003';
-import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=006';
+import {unloadAvailability} from './combine-unload-001.js?v=004';
+import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=007';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch} from './wheel-input-001.js?v=001';
-import {FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cropName,stockText} from './crop-stages-001.js?v=002';
+import {FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cropName,stockText} from './crop-stages-001.js?v=003';
 import {canTractorOccupy} from './tractor-collision-001.js?v=001';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {createAgroTractor} from './tractor-model-001.js?v=001';
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=002';
 
-import {createFarmHelpers,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=003';
+import {createFarmHelpers,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=004';
+
+import {createAgroPlane} from './agro-plane-model-001.js?v=001';
+import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=001';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
 const walkingTouch=bindWalkStick(el('walkStick'),el('walkStickKnob'));
 const drivingTouch=bindVehicleTouch({wheel:el('driveWheel'),pedal:el('drivePedal'),track:el('pedalTrack'),readout:el('pedalReadout')});
+const planeControls=el('planeControls'),planeCamera=el('planeCamera'),planeAssist=el('planeAssist'),planeSpray=el('planeSpray'),planeSwap=el('planeSwap');
+const flightDirection=bindWalkStick(el('planeDirection'),el('planeDirection').querySelector('span'));
+const flightAltitude=bindWalkStick(el('planeAltitude'),el('planeAltitude').querySelector('span'));
+const flightKeys=new Set(),flightCodes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','ControlLeft','ControlRight','KeyQ','KeyE','Space','KeyL','KeyC','Escape']);
+let airstrip=null,planeState=null,planeMesh=null,planeView=null,planeNotice=0,planeFertTime=0,planeChanged=0,planeCells=0,planeInvert=false,planeSpraying=false,planeSprayLast=null;
+const planeEye=new T.Vector3(),planeAim=new T.Vector3(),planeOffset=new T.Vector3();
 const uiText=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const button=(text,click)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b;};
 const defaultHint='Quer cultivar sem dirigir? Abra Ajudantes. Toque no campo para ver mais opções.';
@@ -51,7 +60,7 @@ function loadProgress(){
 }
 function save(manual=false){
  if(saveLocked){if(manual)uiText(hint,'O save antigo está protegido porque não foi possível carregá-lo.');return;}
- try{const p=tractorDrive?.pose??tractorPose;localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),combinePark,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
+ try{const p=tractorDrive?.pose??tractorPose;localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
  catch{if(manual)uiText(hint,'O navegador não conseguiu gravar a partida.');}
 }
 function viewAt(x,z,span=13){
@@ -120,6 +129,7 @@ function inspect(id){
  badge.append(soilDot(info.color),label,time);panelBody.append(badge);
  if(phase==='raw'&&c.tilled)lines('Arado: '+c.tilled+'/'+p.area+' células');
  if(phase==='planting')lines('Semeado: '+c.seeded+'/'+p.area+' células');
+ if(p.fertilized)lines('Adubo aplicado: '+p.fertilized+' de '+p.area+' células.'+(p.fertilized>=Math.ceil(p.area*.5)?' A plantação cresce mais rápido.':''));
  lines(cropName(p)+' · Tanque: '+p.tank+'/'+harvestTankCapacity(p),'Na doca: '+(stockText(p.stockCrops)||'vazia'),'Ensacado: '+(stockText(farm.baggedCrops())||'nenhum'));
  const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
  if(phase==='raw'&&!p.tank)rows.append(button('Trator · Arar',()=>startDrive(id,'plow')));
@@ -417,11 +427,16 @@ function syncFieldStatus(){
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
  mode=name;op.dataset.mode=name;orbit.enabled=false;drivingTouch.reset();
- el('walkStick').hidden=name!=='walk';el('driveTouch').hidden=name==='walk';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
+ el('walkStick').hidden=name!=='walk';el('driveTouch').hidden=name==='walk'||name==='plane';planeControls.hidden=name!=='plane';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
  uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive'&&name!=='combine';unload.hidden=true;tractorCamera.hidden=true;bucketButton.hidden=true;
  walkingTouch.reset();keys.clear();
 }
 function leave(reopen=false){
+ if(mode==='plane'){
+  if(!planeState?.ground||planeState.speed>.45){planeMessage('Pare no chão antes de sair.');return;}
+  planeView=null;planeSpraying=false;planeMesh.interior(false);resetFlightTouch();
+  planeControls.hidden=true;uiText(el('exit'),'Voltar');camera.up.set(0,1,0);save();
+ }
  const id=drive?.id;
  if(tractorDrive){const {x,z,yaw}=tractorDrive.pose;tractorPose={x,z,yaw};tractorDrive=null;save();}
  if(drive){const dock=drive.dock;drive.visual?.dispose();drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();}
@@ -663,19 +678,115 @@ function stepHelpers(dt){
  }
 }
 const keyDir={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+function resetFlightTouch(){flightKeys.clear();flightDirection.reset();flightAltitude.reset();}
+function flightFace(){
+ planeControls.classList.toggle('plane-swapped',planeInvert);
+ planeSwap.setAttribute('aria-pressed',String(planeInvert));
+}
+function clearPlaneGround(x,z){
+ for(const [dx,dz] of [[0,0],[-.48,0],[.48,0],[0,-.52],[0,.52]]){
+  const i=world.idx(Math.round(x+dx),Math.round(z+dz));
+  if(i<0||world.grid[i]||world.publicRoads.buildings[i]||world.agroBlockAt(i)||world.protectedCells.has(i)||
+     world.waterAt(i)&&!world.publicRoads.mask[i])return false;
+ }
+ return true;
+}
+function planeMessage(text){planeNotice=2.6;uiText(el('operationInfo'),text);}
+function startPlane(){
+ if(!planeMesh){uiText(hint,'Não encontrei espaço livre para uma pista nesta partida.');return;}
+ setMark(false);closePanel();storeView();
+ planeView={first:false,yaw:0,pitch:0};planeChanged=0;planeCells=0;planeFertTime=0;planeSprayLast=null;planeSpraying=false;
+ resetFlightTouch();enter('plane','Avião agrícola');
+ uiText(el('exit'),'Sair do avião');uiText(planeCamera,'Câmera: 3ª pessoa');planeCamera.setAttribute('aria-pressed','false');
+ planeSpray.setAttribute('aria-pressed','false');uiText(planeSpray,'Soltar adubo');
+ flightFace();applyPlaneCamera(.04,true);
+ planeMessage(planeState.ground?'Toque em Decolar. Depois use um analógico para virar e o outro para subir ou descer.':'Direção de um lado, altura do outro. Voe baixo sobre uma plantação para adubar.');
+}
+function applyPlaneCamera(dt,instant=false){
+ if(!planeView||!planeState)return;
+ const s=planeState,first=planeView.first,portrait=camera.aspect<.93;
+ const fov=first?(portrait?76:66):(portrait?59:53);
+ if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+ planeMesh.interior(first);
+ const yaw=s.yaw+planeView.yaw;
+ if(first){
+  planeMesh.eye(planeEye);camera.position.copy(planeEye);
+  const pitch=s.pitch+planeView.pitch-.045;
+  planeAim.copy(planeEye).add(planeOffset.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)));
+  camera.up.set(0,1,0).applyQuaternion(planeMesh.root.quaternion);camera.lookAt(planeAim);
+ }else{
+  const arm=portrait?9.0:6.6;
+  planeEye.set(s.x-Math.sin(yaw)*arm,s.y+(portrait?3.12:2.6)+planeView.pitch*2.8,s.z-Math.cos(yaw)*arm);
+  camera.position.lerp(planeEye,instant?1:Math.min(1,dt*7));
+  planeAim.set(s.x+Math.sin(s.yaw)*1.8,s.y+.72,s.z+Math.cos(s.yaw)*1.8);
+  camera.up.set(0,1,0);camera.lookAt(planeAim);
+ }
+}
+function togglePlaneView(){
+ if(!planeView)return;
+ planeView.first=!planeView.first;planeView.pitch=0;planeView.yaw=0;
+ uiText(planeCamera,planeView.first?'Câmera: 1ª pessoa':'Câmera: 3ª pessoa');
+ planeCamera.setAttribute('aria-pressed',String(planeView.first));applyPlaneCamera(.04,true);
+}
+function assistPlane(){
+ const s=planeState;if(!planeView||!s)return;
+ if(s.assist){s.assist=null;planeMessage('Agora você está no comando.');return;}
+ if(s.ground){
+  if(requestPlaneTakeoff(s,airstrip))planeMessage('Decolando pela pista…');
+  else planeMessage('Volte à pista para usar a decolagem assistida.');
+ }else if(requestPlaneLanding(s,airstrip)){
+  planeSpraying=false;planeSpray.setAttribute('aria-pressed','false');uiText(planeSpray,'Soltar adubo');
+  planeMessage('Pousando na pista…');
+ }else planeMessage('Para o pouso assistido, voe baixo e aponte para o começo da pista.');
+}
+function togglePlaneSpray(){
+ if(!planeView||!planeState||planeState.ground)return;
+ planeSpraying=!planeSpraying;planeSpray.setAttribute('aria-pressed',String(planeSpraying));uiText(planeSpray,planeSpraying?'Parar adubo':'Soltar adubo');
+ if(planeSpraying&&!canApplyFertilizer(planeState))planeMessage('Adubo armado. Voe baixo e com as asas niveladas.');
+}
+function updatePlane(dt){
+ const s=planeState,keys=(...codes)=>Number(codes.some(c=>flightKeys.has(c)));
+ const turn=flightDirection.state.x+keys('KeyD','ArrowRight')-keys('KeyA','ArrowLeft');
+ const power=flightDirection.state.forward+keys('KeyE','ShiftLeft','ShiftRight')-keys('KeyQ','ControlLeft','ControlRight');
+ const lift=flightAltitude.state.forward+keys('KeyW','ArrowUp')-keys('KeyS','ArrowDown');
+ const prev={x:s.x,z:s.z};
+ stepAgroPlane(s,dt,{turn,power,lift},world,airstrip,clearPlaneGround);
+ if(s.ground&&planeSpraying){planeSpraying=false;planeSpray.setAttribute('aria-pressed','false');uiText(planeSpray,'Soltar adubo');}
+ const treated=planeSpraying&&canApplyFertilizer(s);
+ if(treated){
+  planeSprayLast??=prev;planeFertTime-=dt;
+  if(planeFertTime<=0){
+   planeFertTime=.10;
+   const n=farm.fertilize(sprayCells(planeSprayLast,s));planeChanged+=n;planeCells+=n;
+   planeSprayLast={x:s.x,z:s.z};
+  }
+ }else{planeFertTime=0;planeSprayLast=null;}
+ planeMesh.render(s,dt,treated);applyPlaneCamera(dt);
+ uiText(planeAssist,s.assist?'Assumir controle':s.ground?'Decolar':'Pouso assistido');
+ planeSpray.disabled=s.ground||s.assist?.kind==='landing';
+ planeNotice-=dt;
+ if(planeNotice<=0){
+  const cx=airstrip.x+(airstrip.width-1)/2,cz=airstrip.z+(airstrip.depth-1)/2;
+  const d=Math.hypot(cx-s.x,cz-s.z),rel=Math.atan2(Math.sin(Math.atan2(cx-s.x,cz-s.z)-s.yaw),Math.cos(Math.atan2(cx-s.x,cz-s.z)-s.yaw));
+  const way=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(rel/(Math.PI/4))+8)%8];
+  const msg=s.ground?(onAirstrip(airstrip,s.x,s.z)?'Na pista':'Taxiando'):'Altura '+s.y.toFixed(1).replace('.',',')+' · Pista '+way+' '+Math.round(d);
+  uiText(el('operationInfo'),msg+' · Potência '+Math.round(s.power*100)+'%'+(planeSpraying?(treated?' · Adubando ('+planeCells+' células)':' · Baixe e nivele as asas'):''));
+ }
+}
 function bind(){
  const canvas=renderer.domElement,taps=new Map();
  canvas.addEventListener('pointerdown',e=>{
   if(panel.open||e.button!==0)return;
-  if(mode==='walk'||hasVehicleView()){if(mode==='walk'&&lookDrag)return;lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
+  if(mode==='walk'||mode==='plane'||hasVehicleView()){if((mode==='walk'||mode==='plane')&&lookDrag)return;lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
   if(mode!=='map')return;
   taps.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:taps.size>0});
   if(taps.size>1)for(const p of taps.values())p.moved=true;
  });
  canvas.addEventListener('pointermove',e=>{
-  if(lookDrag?.id===e.pointerId&&(mode==='walk'||hasVehicleView())){
+  if(lookDrag?.id===e.pointerId&&(mode==='walk'||mode==='plane'||hasVehicleView())){
    const dx=(e.clientX-lookDrag.x)*.008,dy=(e.clientY-lookDrag.y)*.008;
    if(walk){walk.yaw+=dx;walk.pitch=Math.max(-1.24,Math.min(1.24,walk.pitch-dy));}
+   else if(planeView){planeView.yaw=Math.max(-1.6,Math.min(1.6,planeView.yaw-dx));planeView.pitch=Math.max(-.45,Math.min(.45,planeView.pitch-dy));}
    else if(tractorCam?.first){tractorCam.look=Math.max(-1.16,Math.min(1.16,tractorCam.look+driverLookShift(dx)));tractorCam.pitch=Math.max(-.68,Math.min(.45,tractorCam.pitch-dy));}
    else if(tractorCam)tractorCam.orbit-=dx;
    lookDrag.x=e.clientX;lookDrag.y=e.clientY;return;
@@ -689,13 +800,21 @@ function bind(){
  canvas.addEventListener('pointercancel',e=>{taps.delete(e.pointerId);if(lookDrag?.id===e.pointerId)lookDrag=null;});
  window.addEventListener('keydown',e=>{
   if(mode==='map'||panel.open)return;
+  if(mode==='plane'){
+   if(!flightCodes.has(e.code))return;
+   e.preventDefault();flightKeys.add(e.code);
+   if(!e.repeat){if(e.code==='KeyC')togglePlaneView();if(e.code==='KeyL')assistPlane();if(e.code==='Space')togglePlaneSpray();if(e.code==='Escape')leave();}
+   return;
+  }
   if(Object.hasOwn(keyDir,e.code)){e.preventDefault();if(!e.repeat)keys.set(e.code,keyDir[e.code]);}
   if(e.repeat)return;
   if(e.code==='Escape')leave(mode==='drive'||mode==='combine');if(e.code==='KeyC')toggleTractorCamera();if(e.code==='Space'){if(tractorDrive)bucketButton.click();else toggle();}if(e.code==='KeyE'){if(walk)inspectAhead();else emptyTank();}
  });
- window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{walkingTouch.reset();keys.clear();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();lookDrag=null;save();}});
+ window.addEventListener('keyup',e=>{keys.delete(e.code);flightKeys.delete(e.code);});window.addEventListener('blur',()=>{walkingTouch.reset();keys.clear();resetFlightTouch();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();resetFlightTouch();lookDrag=null;save();}});
  el('save').onclick=()=>save(true);el('walk').onclick=startWalk;el('inspectWalk').onclick=inspectAhead;
+ el('plane').onclick=startPlane;planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
+ planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
  el('tractor').onclick=startTractor;tractorCamera.onclick=toggleTractorCamera;bucketButton.onclick=()=>uiText(bucketButton,tractor.toggleBucket()?'Baixar caçamba':'Levantar caçamba');
  el('helpersMenu').onclick=()=>{
   const p=farm.get(helpers.activeId??starterId)??farm.list()[0];
@@ -719,22 +838,22 @@ function bind(){
  };
  window.addEventListener('resize',()=>{
   walkingTouch.reset();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
-  if(tractorCam)applyTractorCamera(.016,true);
+  if(tractorCam)applyTractorCamera(.016,true);if(planeView){resetFlightTouch();applyPlaneCamera(.016,true);}
  });
 }
 function loop(now){
  const dt=Math.min(.055,last?(now-last)*.001:0);last=now;
  const dirs=new Set(keys.values());
- if(!panel.open){if(walk)moveWalk(dt,dirs);else if(tractorDrive)moveTractor(dt,dirs);else if(drive)moveDrive(dt,dirs);else orbit.update();}
+ if(!panel.open){if(planeView)updatePlane(dt);else if(walk)moveWalk(dt,dirs);else if(tractorDrive)moveTractor(dt,dirs);else if(drive)moveDrive(dt,dirs);else orbit.update();}
  if((helpers.activeId!==null||helpers.itineraryRunning)&&!drive&&!tractorDrive)stepHelpers(dt);
  timeCarry+=dt;auto+=dt;
  if(timeCarry>=.4){
-  timeCarry-=.4;world.advance();if(farm.updateClock()||helperDirty){refresh();helperDirty=false;}syncFieldStatus();
+  timeCarry-=.4;world.advance();if(farm.updateClock()||helperDirty||planeChanged){refresh();helperDirty=false;planeChanged=0;}syncFieldStatus();
  }
  if(auto>=8){auto=0;save();}
  updateVegetationWind(now*.001,true,1);
  camera.updateMatrixWorld();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
- if(walk||tractorCam?.first)focus.copy(camera.position);else if(tractorCam){const p=tractorState();focus.set(p.x,0,p.z);}else focus.copy(orbit.target);
+ if(planeView)focus.set(planeState.x,0,planeState.z);else if(walk||tractorCam?.first)focus.copy(camera.position);else if(tractorCam){const p=tractorState();focus.set(p.x,0,p.z);}else focus.copy(orbit.target);
  env.update(walk||tractorCam?.first?0:camera.position.distanceTo(focus),marking?'farm':'inspect',focus,frustum,camera,{dt,night:0,settings,pixels:innerHeight});
  renderer.render(scene,camera);requestAnimationFrame(loop);
 }
@@ -755,16 +874,25 @@ async function boot(){
  preview=new T.Mesh(new T.BoxGeometry(1,.014,1),new T.MeshBasicMaterial({transparent:true,opacity:.35,color:0x99d57f}));scene.add(preview);preview.visible=false;
  env=createEnvironment(scene,floor,grid,{agricultureClears:(w,i)=>{
   if(farm?.contains(i))return true;
+  const {x,z}=w.coords(i);if(onAirstrip(airstrip,x,z))return true;
   const d=drive?.dock??helperDock;if(!d?.external)return false;
-  const {x,z}=w.coords(i);return x>=d.x&&x<d.x+d.width&&z>=d.z&&z<d.z+d.depth;
+  return x>=d.x&&x<d.x+d.width&&z>=d.z&&z<d.z+d.depth;
  }});
  env.configure(settings);env.sync(world);
- farm=createAgriculture(world,{protectedCell:(i,loading)=>{const {x,z}=world.coords(i);return world.protectedCells.has(i)||(!loading&&env.agricultureBlocked(i,x,z));}});
+ farm=createAgriculture(world,{protectedCell:(i,loading)=>{const {x,z}=world.coords(i);return world.protectedCells.has(i)||(!loading&&(onAirstrip(airstrip,x,z)||env.agricultureBlocked(i,x,z)));}});
  if(saveData)try{farm.load(saveData.farm);starterId=saveData.starterId;}
  catch{saveLocked=true;}
  if(!starterId){
   const made=farm.add(map.starter);if(!made.ok)throw Error('Área inicial indisponível: '+made.reason);
   starterId=made.plot.id;env.refreshAgriculture(made.plot);
+ }
+ const runwayFree=(i,x,z)=>!farm.contains(i);
+ if(!saveLocked&&airstripAvailable(world,saveData?.airstrip,runwayFree))airstrip=saveData.airstrip;
+ else airstrip=findAirstrip(world,map.spawn,runwayFree);
+ if(airstrip){
+  env.refreshAgriculture(airstrip);planeMesh=createAgroPlane(scene,airstrip);
+  planeState=restorePlane(saveLocked?null:saveData?.airplane,airstrip,world,clearPlaneGround);
+  planeInvert=!saveLocked&&saveData?.planeInvert===true;planeMesh.render(planeState);
  }
  visual=createAgricultureVisual(scene);refresh();
  tractor=createAgroTractor(scene);

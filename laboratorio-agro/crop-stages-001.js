@@ -30,7 +30,10 @@ export function nextWheatChange(p,t){
 
 export const CROPS=Object.freeze({wheat:'Trigo',canola:'Canola',corn:'Milho'});
 const CROP_TICKS=Object.freeze({wheat:150,canola:180,corn:225});
-export const cropTicks=p=>CROP_TICKS[p.crop]??WHEAT_MATURE_TICKS;
+export const cropTicks=p=>{
+ const base=CROP_TICKS[p.crop]??WHEAT_MATURE_TICKS;
+ return p.fertilized>0&&p.fertilized>=Math.ceil(p.area*.5)?Math.ceil(base*.85):base;
+};
 export const cropName=p=>CROPS[p.crop]??CROPS.wheat;
 const cropTick=(stage,p)=>Math.ceil(stage.tick*cropTicks(p)/WHEAT_MATURE_TICKS);
 export const stockText=counts=>Object.entries(CROPS).filter(([id])=>counts?.[id]).map(([id,name])=>name+': '+counts[id]).join(' · ');

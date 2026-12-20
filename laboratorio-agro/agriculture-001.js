@@ -1,5 +1,5 @@
 // Agricultural plots are independent of the industrial grid and save schema.
-import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS,cropTicks,CROPS} from './crop-stages-001.js?v=002';
+import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS,cropTicks,CROPS} from './crop-stages-001.js?v=003';
 export {wheatStage,WHEAT_MATURE_TICKS};
 export const AGRICULTURE_ENABLED=true;
 const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
@@ -52,8 +52,8 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
  function fill(r,id){
   for(let z=r.z;z<r.z+r.depth;z++){const i=world.idx(r.x,z);cells.fill(id,i,i+r.width);}
  }
- function record(r,id,axis,plantedAt=null,stock=0,cover='0'.repeat(r.width*r.depth),tank=0,crop='wheat',stockCrops=stock?{wheat:stock}:{}){
-  const p=Object.freeze({id,x:r.x,z:r.z,width:r.width,depth:r.depth,area:r.width*r.depth,state:'prepared',axis,plantedAt,stock,cover,tank,crop,stockCrops:Object.freeze({...stockCrops})});
+ function record(r,id,axis,plantedAt=null,stock=0,cover='0'.repeat(r.width*r.depth),tank=0,crop='wheat',stockCrops=stock?{wheat:stock}:{},treated=null,fertilized=0){
+  const p=Object.freeze({id,x:r.x,z:r.z,width:r.width,depth:r.depth,area:r.width*r.depth,state:'prepared',axis,plantedAt,stock,cover,tank,crop,stockCrops:Object.freeze({...stockCrops}),treated,fertilized});
   plots.set(id,p);fill(p,id);plan(p,now());return p;
  }
  function replace(p,changes){
@@ -92,8 +92,9 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
   if(!done)return {ok:true,plot:p,changed:0,full:tool==='harvest'&&capacity<=0};
   let plantedAt=p.plantedAt;
   if(tool==='seed'&&!cover.includes('1'))plantedAt=now();
-  if(tool==='harvest'&&!cover.includes('2'))plantedAt=null;
-  return {ok:true,changed:done,plot:replace(p,{cover,plantedAt,tank}),full:tool==='harvest'&&capacity<=0};
+  const reset=tool==='harvest'&&!cover.includes('2');
+  if(reset)plantedAt=null;
+  return {ok:true,changed:done,plot:replace(p,reset?{cover,plantedAt,tank,treated:null,fertilized:0}:{cover,plantedAt,tank}),full:tool==='harvest'&&capacity<=0};
  }
  return {check,at:(x,z)=>plots.get(cells[world.idx(x,z)])??null,contains:i=>!!cells[i],list:()=>[...plots.values()],
   get:id=>plots.get(id)??null,bagged:()=>bagged,baggedCrops:()=>bags,updateClock,stage:p=>wheatStage(p,now()),work,
@@ -103,6 +104,23 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
    const c=check(r);if(!c.ok)return c;
    if(!validAxis(axis)||nextId>=0xffffffff)return no('Dados de terreno inválidos');
    return {ok:true,plot:record(r,nextId++,axis)};
+  },
+  fertilize(points){
+   const byPlot=new Map(),t=now();
+   for(const {x,z} of points){
+    const p=plots.get(cells[world.idx(x,z)]);
+    if(!p||p.plantedAt===null||wheatStage(p,t)==='ripe')continue;
+    const j=(z-p.z)*p.width+x-p.x;
+    if(p.cover[j]!=='2'||p.treated?.[j]==='1')continue;
+    if(!byPlot.has(p.id))byPlot.set(p.id,new Set());byPlot.get(p.id).add(j);
+   }
+   let changed=0;
+   for(const [id,which] of byPlot){
+    const p=plots.get(id),marks=(p.treated??'0'.repeat(p.area)).split('');
+    for(const j of which)marks[j]='1';
+    replace(p,{treated:marks.join(''),fertilized:p.fertilized+which.size});changed+=which.size;
+   }
+   return changed;
   },
   setCrop(id,crop){
    const p=plots.get(id);
@@ -146,7 +164,10 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
       (plantedAt===null&&cover.includes('2')&&cover.includes('0')))throw Error('Safra ou estoque inválido');
      const crop=data.version===5?p.crop:'wheat',stockCrops=data.version===5?p.stockCrops:stock?{wheat:stock}:{};
      if(!Object.hasOwn(CROPS,crop)||!validCounts(stockCrops,stock))throw Error('Cultura ou estoque inválido');
-     record(p,p.id,p.axis,plantedAt,stock,cover,tank,crop,stockCrops);
+     const treated=data.version===5?p.treated??null:null;
+     if(treated!==null&&(plantedAt===null||typeof treated!=='string'||treated.length!==p.area||/[^01]/.test(treated)))throw Error('Adubação inválida');
+     const fertilized=treated===null?0:treated.replaceAll('0','').length;
+     record(p,p.id,p.axis,plantedAt,stock,cover,tank,crop,stockCrops,treated,fertilized);
     }
     nextId=data.nextId;bagged=legacy?0:data.bagged;bags=Object.freeze(data.version===5?{...data.baggedCrops}:bagged?{wheat:bagged}:{});
    }catch(e){plots.clear();growing.clear();nextUpdate=Infinity;cells.fill(0);throw e;}

@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.11
+# FABRIK Agro · Laboratório 0.1.12
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -64,3 +64,11 @@ Abra **Ajudantes → Trabalhar em vários campos**. Escolha o primeiro campo, to
 Exemplo: campo 1 para trigo e campo 2 para canola. O trator ara e semeia o primeiro e, por padrão, parte para o segundo. A colheitadeira segue sua própria posição na fila: aguarda maturação, colhe, faz as viagens à doca e só então parte para a próxima parada. Em “aguardar a colheita”, o trator estaciona e espera a entrega final antes de seguir. Os veículos se deslocam pelas coordenadas do mapa e verificam terreno e obstáculos; não saltam entre talhões. Um acesso impossível é sinalizado em vez de atravessar o obstáculo. As manobras continuam simplificadas neste laboratório.
 
 Cada cultura tem um visual e tempo experimental de maturação: trigo 60 s, canola 72 s, milho 90 s de jogo. As docas não têm limite de jogo e mantêm os grãos separados por cultura, inclusive ao ensacar. O save continua local: partidas antigas inicializam cultura e estoques legados como trigo; os saves novos preservam fila, posições, culturas e progresso. Ao reabrir, as rotas são recalculadas e o trabalho é retomado sem apagar as passadas concluídas. Não progride com o jogo fechado. O formato novo é lido na 0.1.10 em diante; mantenha uma cópia do save antigo se pretender voltar de versão.
+
+### Avião agrícola
+
+Abra **Avião agrícola → Decolar**. O avião acelera na pista antes de subir. No toque, um analógico vira e regula a potência; o outro sobe e desce. Solte os analógicos para manter a direção e a potência escolhidas. **Trocar analógicos** inverte os lados, e **Câmera** alterna cabine e visão externa. Com teclado: A/D para virar, W/S para altura, Q/E para potência, C para câmera, Espaço para adubo e L para decolagem ou pouso assistido.
+
+O bocal solta **adubo** quando o avião faz uma passagem baixa com as asas niveladas sobre plantas em crescimento. O painel do campo mostra as células adubadas. Ao cobrir metade do campo, a safra amadurece até 15% mais cedo. Repetir sobre as mesmas células não acumula o efeito; a cobertura zera depois da colheita. O tanque de adubo não tem custo nem limite nesta fase. Não há pragas ou pesticidas nesta versão.
+
+Para o **Pouso assistido**, volte baixo e alinhado ao começo da pista. Você também pode descer manualmente em terreno livre. Pare no chão para **Sair do avião**. A pista usa área livre sem apagar campos, estradas ou jazidas. Posição, adubação e preferência de analógicos ficam no save local. O voo é arcade e roda apenas com o jogo aberto. O avião tem 15 lotes de malha e 1.540 triângulos no modelo, fora as marcações da pista e as partículas.
