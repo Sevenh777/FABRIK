@@ -105,7 +105,6 @@ dialog p{line-height:1.5;margin:8px 0}
 .route-workers>div{border:1px solid #78987c;border-radius:9px;padding:9px 11px;background:#192f25}
 .route-workers p{margin:3px 0 0;color:#dce9cb;line-height:1.25}
 
-.plane-entry{background:#51472b;border-color:#c0a459}
 #planeControls{position:absolute;inset:0;pointer-events:none}
 #planeTools{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--flight-stick) + 25px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-width:280px}
 #planeTools button{pointer-events:auto;touch-action:manipulation;padding:6px 8px}
@@ -139,3 +138,10 @@ dialog p{line-height:1.5;margin:8px 0}
 #compactTip:not(:disabled),#cartUnload:not(:disabled){background:#4d6540;border-color:#c9dd95}
 #flourOrder{border-color:#c4bd79;color:#fff2c1}
 #panel[data-flour-order]{max-height:calc(100dvh - 24px)}
+#panel[data-vehicles]{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.vehicle-list{display:grid;gap:7px;margin:10px 0}
+.vehicle-card{display:block;width:100%;min-height:53px;padding:8px 11px;text-align:left}
+.vehicle-card strong{font-size:15px}
+.vehicle-card small{margin-top:2px;font-size:12px;font-weight:500}
+.vehicle-card:disabled{opacity:1;background:#26392f;color:#bccbb9;border-style:dashed}
+.vehicle-card:disabled small{color:#c4d1bf}

@@ -98,3 +98,7 @@ Para o teste de grãos, estacione a carretinha ao lado do tubo da colheitadeira.
 ### LAB 0.1.19: primeiro pedido da Loja Agrícola
 
 O botão **Primeiro pedido** abre a oferta de entrega de 8 sacas de farinha. O guia mostra uma ação por vez, aproveitando o que o jogador já plantou, moeu ou carregou. Somente vendas manuais no balcão, com o caminhão parado, contam; o preço normal de R$ 10 por saca é mantido. As entregas podem ser parciais. O progresso fica no mesmo save, sem zerar estoques de partidas antigas. Uma rota existente pode ser retomada depois do pedido; o jogo não liga o piloto automático por conta própria.
+
+### LAB 0.1.20: tela de veículos
+
+No mapa, **Veículos** reúne o trator pequeno, o trator grande, a colheitadeira, o caminhão e o avião agrícola. Se houver mais de um campo, a colheitadeira pede que o jogador escolha onde usar a máquina. Caminhão e avião mostram por que estão indisponíveis quando falta moenda ou pista. Os atalhos de contexto do campo, da moenda e do pedido continuam funcionando. Nenhum veículo, controle ou save foi alterado.
