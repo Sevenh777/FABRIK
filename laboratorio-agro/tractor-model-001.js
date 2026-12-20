@@ -115,7 +115,8 @@ export function createAgroTractor(scene){
   for(let i=0;i<6;i++){const a=i*Math.PI/3;cyl(wheel,'dark',s*wd*.729,Math.cos(a)*r*.305,Math.sin(a)*r*.305,r*.038,r*.038,.026,5,Math.PI/2);}
  }
  // Twin loader arms and a welded open bucket, with moving hydraulic rods.
- const loader=new T.Group();loader.position.set(0,.768,.127);root.add(loader);
+ const frontImplement=new T.Group();frontImplement.name='Pá carregadeira removível';scene.add(frontImplement);frontImplement.visible=false;
+ const loader=new T.Group();loader.position.set(0,.768,.127);frontImplement.add(loader);
  const cylinders=[];
  for(const s of [-1,1]){
   const x=s*.362;box(root,'gold',x,.703,.139,.125,.389,.232,-.23);
@@ -125,7 +126,7 @@ export function createAgroTractor(scene){
   cyl(loader,'steel',s*.463,.108,.772,.038,.038,.036,8,Math.PI/2);
   cyl(loader,'gold',s*.411,-.431,1.204,.058,.058,.098,8,Math.PI/2);
   const basePin=new T.Vector3(s*.426,.486,.318),tipPin=new T.Vector3(s*.424,.076,.716);
-  const mount=new T.Group();root.add(mount);
+  const mount=new T.Group();frontImplement.add(mount);
   const barrel=new T.Group(),rod=new T.Group();mount.add(barrel,rod);
   cyl(barrel,'dark',0,0,0,.036,.043,1,8);
   cyl(rod,'steel',0,0,0,.020,.020,1,8);
@@ -142,6 +143,8 @@ export function createAgroTractor(scene){
   prism(bucket,'steel',B.map((y,i)=>[x+.013,y,Z[i]]),B.map((y,i)=>[x-.013,y,Z[i]]));
   box(bucket,'dark',s*.579,.089,.100,.047,.06,.45,.49);
  }
+ const earthPile=new T.Mesh(new T.DodecahedronGeometry(.45,0),new T.MeshStandardMaterial({color:0x704625,roughness:1,flatShading:true}));
+ earthPile.position.set(0,.10,.13);earthPile.visible=false;bucket.add(earthPile);
  const plow=new T.Group(),seeder=new T.Group();
  plow.position.set(0,.365,-.79);seeder.position.copy(plow.position);
  root.add(plow,seeder);
@@ -173,14 +176,32 @@ export function createAgroTractor(scene){
   }
   attachBatch(parent,solid,opaque);
  }
- function render({x,z,yaw=0,steer=0,travel=0,dt=.016,tool=null,down=false}){
-  root.position.set(x,.027,z);root.rotation.y=yaw;
+ let loaderStand=null,loaderMounted=false,loaderCargo=0,loaderDump=0;
+ function setLoader(mounted,stand,amount){
+  if(loaderMounted!==mounted){
+   (mounted?root:scene).add(frontImplement);frontImplement.position.set(0,0,0);frontImplement.rotation.set(0,0,0);
+   raised=true;loaderDump=0;
+  }
+  loaderMounted=mounted;loaderStand=stand;loaderCargo=amount;
+  frontImplement.visible=mounted||!!stand;
+  if(!mounted&&stand){frontImplement.position.set(stand.x,.027,stand.z);frontImplement.rotation.y=stand.yaw;}
+ }
+ function render({x,z,yaw=0,steer=0,travel=0,dt=.016,tool=null,down=false,ground=0,pitch=0,roll=0,cutGround=0}){
+  root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,roll,'YXZ');
   tireRoll+=travel;
   for(const w of wheels){w.pivot.rotation.y=w.front?steer*(1+w.s*steer*.18):0;w.wheel.rotation.x=tireRoll/w.r;}
   steering.rotation.y=-steer*3.7;
   plow.visible=tool==='plow';seeder.visible=tool==='seed';
   for(const g of [plow,seeder])g.rotation.x+=(Number(!down)*.43-g.rotation.x)*Math.min(1,dt*9);
-  const goal=raised?-.29:-.025;arm+=(goal-arm)*Math.min(1,dt*7);loader.rotation.x=arm;bucket.rotation.x=-arm*.65;
+  if(!loaderMounted&&!loaderStand)return;
+  loaderDump=Math.max(0,loaderDump-dt);
+  const trim=Math.max(-.11,Math.min(.58,.19+(ground-cutGround-1.74*pitch)*.67));
+  const goal=loaderMounted?(raised?-.34:trim):.14;
+  arm+=(goal-arm)*Math.min(1,dt*8);loader.rotation.x=arm;
+  const tip=loaderDump>0?Math.min(1,(.76-loaderDump)*9,loaderDump*5)*.77:0;
+  bucket.rotation.x=-arm*.65+tip;
+  earthPile.visible=loaderMounted&&loaderCargo>0;
+  earthPile.scale.set(1.06,.19+loaderCargo*.045,.61+loaderCargo*.033);
   loader.updateMatrix();
   for(const h of cylinders){
    tmp.copy(h.tipPin).applyMatrix4(loader.matrix).sub(h.basePin);
@@ -191,6 +212,9 @@ export function createAgroTractor(scene){
  }
  return {root,render,stats:{drawCalls:meshes.length,triangles:meshes.reduce((a,m)=>a+m.geometry.attributes.position.count/3,0)},
   eye:out=>root.localToWorld(out.copy(eye)),
-  setInterior(value){glass.opacity=value?.08:.18;},toggleBucket(){raised=!raised;return raised;},
-  dispose(){root.removeFromParent();for(const m of meshes)m.geometry.dispose();opaque.dispose();glass.dispose();}};
+  setInterior(value){glass.opacity=value?.08:.18;},setLoader,
+  get bucketRaised(){return raised;},toggleBucket(){if(loaderMounted)raised=!raised;return raised;},
+  tipBucket(){loaderDump=.76;},
+  bucketLip(out){return bucket.localToWorld(out.set(0,.015,.424));},
+  dispose(){root.removeFromParent();frontImplement.removeFromParent();earthPile.material.dispose();earthPile.geometry.dispose();for(const m of meshes)m.geometry.dispose();opaque.dispose();glass.dispose();}};
 }

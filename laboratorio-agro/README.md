@@ -185,3 +185,10 @@ Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3
 - Massa do chassi no jogo: 3.050 kg. Maior inércia de arfagem e recalibração da suspensão; gravidade normal e sem impulso de rampa. O esterçamento máximo a baixa velocidade passa de 0,49 para 0,69 rad (28° → 40°), reduzido progressivamente em velocidade.
 - Aceleração só para frente. O segundo pedal freia proporcionalmente e engata a ré ao ser mantido perto do topo após a picape parar. Soltar cada pedal zera seu comando. No teclado, ↑/W acelera, ↓/S ou B aciona freio/ré e Espaço continua sendo o freio de mão. Nenhum controle dos demais veículos foi alterado.
 - Comparação isolada com o solver Rapier: trajetória de uma curva de 90° com 35% de acelerador, de aproximadamente 9,46 para 6,23 células. Na primeira rampa, a inclinação de pico no ar passou de cerca de 20° para 17°, com duração similar (0,40 e 0,42 s). Não é uma medição em Android.
+
+### LAB 0.1.35 · Terraplanagem de teste
+
+- **Obras → Demarcar área de teste**: escolha dois cantos de um terreno livre (4×4 a 24×24). A borda fica intacta; estradas, água, plantações, jazidas, conjuntos existentes e seus acessos ficam fora da obra.
+- No trator grande, procure a vaga amarela do pátio e pare de frente para a pá. **Engatar pá** monta o implemento frontal, sem alterar o engate traseiro. Baixe a pá para recolher devagar (ou use **Recolher terra**), levante para levar e pare para **Despejar terra**. A capacidade é de seis porções; quando o aterro chega ao limite, sobra terra na concha. A área, os desníveis, a carga e o engate são gravados no save existente.
+- O corte e o aterro modificam os vértices dos chunks tocados. O trator grande e a caminhada acompanham o solo; a picape amostra o relevo. Compacto, caminhão, colheitadeira e avião em solo ficam fora da área experimental. Não há nova máquina escavadeira, física de grãos nem alterações no FABRIK 3D oficial.
+- Verificação adicional: `node laboratorio-agro/tools/test-earthworks-flow.mjs` inicia o mapa real com DOM/renderizador simulados e percorre as ações até reabrir o save. Não é um teste de renderização WebGL nem de desempenho em Android.

@@ -1,3 +1,4 @@
+import {deformEarthMesh} from './earthworks-001.js?v=001';
 import {createVillageScenery} from '../laboratorio-3d/village-scenery-001.js?v=010';
 import * as T from 'three';
 import {createForestRelic} from '../laboratorio-3d/forest-relic-001.js?v=001';
@@ -662,6 +663,16 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
  }
  return {sync,update,configure,setVehicleSight,agricultureBlocked(i,x,z){
    return village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||etherRuins.clears(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
+  },updateEarthworks(plot,height){
+   if(!current||!plot)return;
+   for(const ch of chunks){
+    if(ch.X<0||ch.Z<0||ch.X>=current.W||ch.Z>=current.H||
+        ch.X-.5>plot.x+plot.width-.5||ch.X+31.5<plot.x-.5||
+        ch.Z-.5>plot.z+plot.depth-.5||ch.Z+31.5<plot.z-.5)continue;
+    const g=ch.land.geometry;
+    ch.earthColors??=g.attributes.color.array.slice();
+    deformEarthMesh(g,plot,height,ch.earthColors,(x,z)=>hash(x,z,451));
+   }
   },refreshAgriculture(plot){
    if(!current)return;
    for(const ch of chunks)if(ch.batches.length&&ch.X<plot.x+plot.width&&ch.X+32>plot.x&&ch.Z<plot.z+plot.depth&&ch.Z+32>plot.z){ch.dirty=true;dirty=true;}

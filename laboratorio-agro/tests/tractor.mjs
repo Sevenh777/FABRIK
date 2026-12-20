@@ -15,7 +15,7 @@ test('trator: malha low poly, quatro rodas, direção dianteira, volante, caçam
  t.render({x:1,z:2,yaw:Math.PI/2,steer:-.39,travel:-.23});
  assert(front.every(o=>o.rotation.y<-.25));assert(roll.every(o=>Math.abs(o.rotation.x)<1e-8));assert(wheel.rotation.y>1);
  const eye=t.eye(new T.Vector3());assert(eye.y>1.2&&eye.y<1.5&&eye.x<1);
- assert(t.stats.triangles<7000);assert(t.stats.drawCalls<=15);assert.equal(t.toggleBucket(),true);assert.equal(t.toggleBucket(),false);
+ assert(t.stats.triangles<7000);assert(t.stats.drawCalls<=15);assert(!t.root.getObjectByName('Pá carregadeira removível'));t.setLoader(true,{x:4,z:5,yaw:0},0);assert.equal(t.toggleBucket(),false);assert.equal(t.toggleBucket(),true);
  console.log('Trator isolado:',t.stats);
  t.dispose();assert.equal(scene.children.length,0);
 });

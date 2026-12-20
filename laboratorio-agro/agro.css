@@ -181,3 +181,8 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 #raptorBrakeTrack em{position:absolute;top:var(--position,100%);left:-5px;right:-5px;height:13px;border-radius:5px;background:#ce9d87;border:1px solid #ffe3d8;transform:translateY(-50%);transition:top 110ms ease-out}
 #raptorBrakePedal.held em{transition:none}
 #raptorBrakePedal.reverse-engaged #raptorBrakeTrack i{background:#efbb63}
+
+#earthMenu{border-color:#c4a766}
+#operate[data-mode=tractor] #actions{grid-template-columns:repeat(2,minmax(0,1fr));width:min(63vw,310px);gap:5px}
+#operate[data-mode=tractor] #actions button{font-size:clamp(11px,3vw,14px);padding:6px;min-height:36px}
+:is(#scoop,#dumpEarth,#loaderHitch):not(:disabled){border-color:#d5a34f;background:#564427}
