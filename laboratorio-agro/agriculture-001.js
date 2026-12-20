@@ -77,8 +77,8 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
   if(!Array.isArray(parts))return no('Implemento inválido');
   const [before,after]=parts,selected=new Set();
   // The cutter is in front of the combine. The plow and seeder trail the tractor.
-  const offset=tool==='harvest'?(cut?.offset??.62):-.48;
-  const width=tool==='harvest'?cut?.halfWidth:undefined;
+  const offset=cut?.offset??(tool==='harvest'?.62:-.48);
+  const width=cut?.halfWidth;
   const across=width?[-width,-width*.5,0,width*.5,width]:[-.6,0,.6];
   for(const spread of across){
    const ix=Math.floor(x+dx*offset-dz*spread+.5)-p.x;

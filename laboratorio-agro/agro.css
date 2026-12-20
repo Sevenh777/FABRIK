@@ -35,3 +35,12 @@ dialog p{line-height:1.5;margin:8px 0}
 #operate:is([data-mode="tractor"],[data-mode="combine"]) #actions{bottom:calc(67px + env(safe-area-inset-bottom))}
 #operate button[data-dir]{background:#253c31d9}
 #operate button[data-dir]:active{background:#59764c}
+
+.mastActions{display:flex;align-items:center;gap:5px}#fullscreen{white-space:nowrap}
+#operate:is([data-mode="tractor"],[data-mode="combine"],[data-mode="drive"]) #pad{left:0;right:0;display:block;pointer-events:none}
+#operate[data-mode="drive"] #pad button{position:absolute;bottom:0;width:49px;height:46px}
+#operate[data-mode="drive"] #pad [data-dir=left]{left:12px}
+#operate[data-mode="drive"] #pad [data-dir=right]{left:66px}
+#operate[data-mode="drive"] #pad [data-dir=up]{right:66px}
+#operate[data-mode="drive"] #pad [data-dir=down]{right:12px}
+#operate[data-mode="drive"] #actions{bottom:calc(67px + env(safe-area-inset-bottom))}

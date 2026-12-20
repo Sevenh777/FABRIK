@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.2
+# FABRIK Agro · Laboratório 0.1.3
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -26,3 +26,7 @@ Use **Trator** para condução livre. Acelere/ré com ↑/↓ (W/S) e esterçe c
 Inspecione um campo e escolha **Colheitadeira**. Na cabine ou em terceira pessoa, use ↑/↓ para acelerar e dar ré, ←/→ para esterçar e Espaço para baixar a plataforma. O molinete gira em trabalho. A largura modelada da plataforma é usada no corte: só o trigo maduro atingido no avanço vai para o tanque. O eixo traseiro esterça. Tanque cheio ou marcha à ré não cortam. A indicação da grade aponta a direção da descarga; pare sobre ela e descarregue. A máquina trabalha no campo e na cabeceira próxima, sem alterar outros talhões.
 
 Referências de funcionamento: [John Deere — como uma colheitadeira funciona](https://edge.machinefinderpro.deere.com/ww/en-US/faq/how-combine-harvesters-work) e [CLAAS — plataforma CONVIO](https://www.claas.com/en-us/agricultural-machinery/combine-harvesters/convio).
+
+### Controles e tela cheia
+
+Trator livre, trator trabalhando no talhão e colheitadeira usam a mesma conversão de direção em `vehicle-controls-001.js`: ← e → são sempre os lados do motorista. A câmera não altera o sentido da direção. O navegador recebe o pedido de tela cheia a partir do primeiro gesto real sem bloquear o comando. Quem sair de tela cheia pode voltar pelo botão **Tela cheia**. O manifesto solicita a abertura em tela cheia quando o navegador oferece instalação. Sem serviço em segundo plano e sem alteração de saves.

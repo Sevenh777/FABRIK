@@ -4,12 +4,19 @@ import {atFarmDock} from './agriculture-drive-001.js?v=002';
 export const COMBINE_HEADER=Object.freeze({offset:1.38,halfWidth:1.06});
 
 export function createCombineDrive(pose,canDrive,cut,dock){
- const choices={forward:2.9,reverse:1.62,wheelbase:1.23,steeringLimit:.64,afterMove};
+ return createFieldVehicleDrive(pose,canDrive,cut,dock,COMBINE_HEADER,{forward:2.9,reverse:1.62,wheelbase:1.23,steeringLimit:.64});
+}
+export const TRACTOR_IMPLEMENT=Object.freeze({offset:-1.26,halfWidth:.55});
+export function createFieldTractorDrive(pose,canDrive,work){
+ return createFieldVehicleDrive(pose,canDrive,work,null,TRACTOR_IMPLEMENT,{forward:2.85,reverse:1.7,wheelbase:1.10,steeringLimit:.63});
+}
+function createFieldVehicleDrive(pose,canDrive,cut,dock,footprint,tuning){
+ const choices={...tuning,afterMove};
  const controller=createTractorDrive(pose,canDrive,choices);
  let down=false,changed=0,full=false;
  function afterMove(p,ds){
   if(!down||ds<=1e-7)return;
-  const r=cut(p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw),COMBINE_HEADER);
+  const r=cut(p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw),footprint);
   changed+=r.changed??0;full||=!!r.full;
  }
  return {get x(){return controller.pose.x;},get z(){return controller.pose.z;},get yaw(){return controller.pose.yaw;},

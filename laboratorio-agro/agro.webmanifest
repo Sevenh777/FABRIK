@@ -1,0 +1,11 @@
+{
+ "id":"./",
+ "name":"FABRIK Agro · Laboratório",
+ "short_name":"FABRIK Agro",
+ "start_url":"./",
+ "scope":"./",
+ "display":"fullscreen",
+ "background_color":"#19281e",
+ "theme_color":"#19281e",
+ "icons":[{"src":"./agro-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
