@@ -13,7 +13,7 @@ function batch(root,name,material){
  const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(.5,.5,1,10),plane=new T.PlaneGeometry();
  const ribs=new T.CylinderGeometry(.5,.5,1,6);
  const p=new T.Vector3(),n=new T.Vector3(),c=new T.Color();
- function add(g,x,y,z,w,h,d,color,q,rect){
+ function add(g,x,y,z,w,h,d,color,q,rect,emission=0){
   const first=positions.length/3,a=g.attributes;
   c.setHex(color);
   for(let i=0;i<a.position.count;i++){
@@ -34,17 +34,20 @@ function batch(root,name,material){
      const f=Math.max(0,1-((p.x-X)**2+(p.z-Z)**2)/(.52+dy*1.1))**2/(1+dy*.39);
      if(blue)cold=Math.max(cold,f*1.56);else hot=Math.max(hot,f);
     }
-    light.push(hot,cold);
+    // Reflexo local do tanque nos tubos, aros e suporte, calculado só na montagem.
+    const distance2=((p.x-4)*.55)**2+(p.y-3.47)**2+(p.z+10.56)**2;
+    const reflected=p.y>=2.62 ? .28*Math.max(0,1-distance2/4.6)**2:0;
+    light.push(hot,cold,emission?emission*(.86+.2*n.y):reflected);
    }
   }
   for(const j of g.index.array)indices.push(first+j);
  }
  function box(x,y,z,w,h,d,color){add(cube,x,y,z,w,h,d,color);}
- function rod(a,b,width,color,round=false){
+ function rod(a,b,width,color,round=false,emission=0){
   const [x,y,z]=a,[X,Y,Z]=b;
   p.set(X-x,Y-y,Z-z);
   const h=p.length(),q=new T.Quaternion().setFromUnitVectors(up,p.normalize());
-  add(round?(width<=.2?ribs:cylinder):cube,(X+x)/2,(Y+y)/2,(Z+z)/2,width,h,width,color,q);
+  add(round?(width<=.2?ribs:cylinder):cube,(X+x)/2,(Y+y)/2,(Z+z)/2,width,h,width,color,q,null,emission);
  }
  function face(x,y,z,w,h,rect,angle=0){
   add(plane,x,y,z,w,h,1,0xffffff,new T.Quaternion().setFromAxisAngle(up,angle),rect);
@@ -60,7 +63,7 @@ function batch(root,name,material){
  function tile(x,z,color){add(plane,x,floor,z,1,1,1,color,horizontal);}
  function finish(){
   const g=new T.BufferGeometry();
-  for(const [key,data,size] of [['position',positions,3],['normal',normals,3],['color',colors,3],['uv',uv,2],['spill',light,2]])
+  for(const [key,data,size] of [['position',positions,3],['normal',normals,3],['color',colors,3],['uv',uv,2],['spill',light,3]])
    if(data.length)g.setAttribute(key,new T.Float32BufferAttribute(data,size));
   g.setIndex(indices);g.computeBoundingSphere();cube.dispose();cylinder.dispose();ribs.dispose();plane.dispose();
   const mesh=new T.Mesh(g,material);mesh.name=name;mesh.receiveShadow=!!material.userData.baked;
@@ -76,21 +79,24 @@ function surfaces(){
   data.set([a,a,a,255],4*j);
  }
  const grain=new T.DataTexture(data,64,64);grain.wrapS=grain.wrapT=T.RepeatWrapping;
- grain.generateMipmaps=true;grain.minFilter=T.LinearMipmapLinearFilter;grain.needsUpdate=true;
- const night={value:0};
+ grain.anisotropy=4;grain.generateMipmaps=true;grain.minFilter=T.LinearMipmapLinearFilter;grain.needsUpdate=true;
+ const night={value:0},pulse={value:0};
  function surface(roughness,metalness){
   const m=new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,map:grain});
   m.userData.baked=true;
   m.onBeforeCompile=s=>{
-   s.uniforms.infinNight=night;
-   s.vertexShader='attribute vec2 spill; varying vec2 lightMix;\n'+s.vertexShader
+   s.uniforms.infinNight=night;s.uniforms.tankPulse=pulse;
+   s.vertexShader='attribute vec3 spill; varying vec3 lightMix;\n'+s.vertexShader
     .replace('#include <begin_vertex>','#include <begin_vertex>\nlightMix=spill;');
-   s.fragmentShader='uniform float infinNight; varying vec2 lightMix;\n'+s.fragmentShader
-    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=infinNight*(lightMix.x*vec3(1.,.58,.21)+lightMix.y*vec3(.42,.78,1.))*(.087+diffuseColor.rgb*1.5);');
+   s.fragmentShader='uniform float infinNight, tankPulse; varying vec3 lightMix;\n'+s.fragmentShader
+    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+     totalEmissiveRadiance+=infinNight*(lightMix.x*vec3(1.,.58,.21)+lightMix.y*vec3(.42,.78,1.))*(.087+diffuseColor.rgb*1.5);
+     totalEmissiveRadiance+=tankPulse*lightMix.z*vec3(.43,.055,1.);
+    `);
   };
   return m;
  }
- return {night,grain,metal:surface(.57,.32),concrete:surface(.91,.04),glow:new T.MeshBasicMaterial({vertexColors:true})};
+ return {night,pulse,grain,metal:surface(.57,.32),concrete:surface(.91,.04),glow:new T.MeshBasicMaterial({vertexColors:true})};
 }
 
 // Um único atlas local para a marca, placas e reflexos das salas técnicas.
@@ -105,8 +111,14 @@ function signage(){
  }
  c.fillStyle='#fff2cc';c.font='bold 105px sans-serif';c.fillText('INFIN',270,112);
  c.font='bold 88px sans-serif';c.fillText('ENERGY',266,206);
- c.fillStyle='#dbe6ec';c.font='bold 55px sans-serif';c.fillText('SETOR E-7',17,323);
- c.font='bold 29px sans-serif';c.fillStyle='#ffa54c';c.fillText('ACESSO RESTRITO',20,362);
+ // Pista do cofre do programador, complementar ao PROTOCOLO 07 do laboratório.
+ c.save();c.textAlign='center';
+ c.fillStyle='#edf4fc';c.font='bold 47px sans-serif';c.fillText('PROJETO ÉTER',172,311,315);
+ c.font='bold 46px sans-serif';
+ const label='unidade ',digit='6',left=172-c.measureText(label+digit).width/2;
+ c.textAlign='left';c.fillStyle='#ffa54c';c.fillText(label,left,363);
+ c.fillStyle='#ffdc51';c.fillText(digit,left+c.measureText(label).width,363);
+ c.restore();
  for(let j=0;j<3;j++){
   c.fillStyle='#ffcb63';c.font='bold 76px sans-serif';c.fillText('0'+(j+1),393+j*202,349);
   c.fillRect(390+j*202,359,105,6);
@@ -128,7 +140,7 @@ function signage(){
 
 export function createInfin(scene,pose){
  const root=new T.Group();root.name=INFIN_NAME;root.position.set(pose.x,0,pose.z);root.rotation.y=pose.yaw;scene.add(root);
- const {metal,concrete,glow,grain,night}=surfaces(),sign=signage();
+ const {metal,concrete,glow,grain,night,pulse}=surfaces(),sign=signage();
  const main=batch(root,'subestacao',metal),detail=batch(root,'acabamento',metal),
   slab=batch(root,'fundacao',concrete),lit=batch(root,'sinalizacao',glow),atlas=sign&&batch(root,'placas',sign);
  const {box:b,rod:r}=main,{box:d,rod:t}=detail,{box:l,rod:beam}=lit;
@@ -138,7 +150,7 @@ export function createInfin(scene,pose){
  }
  function rail(x,u,y,z){
   const count=Math.ceil((u-x)/.85);
-  for(let j=0;j<=count;j++)d(x+(u-x)*j/count,y+.24,z,.034,.48,.034,brass);
+  for(let j=0;j<=count;j++)d(x+(u-x)*j/count,y+.24,z,.034,.48,.046,brass);
   for(const h of [.25,.48])d((u+x)/2,y+h,z,u-x+.03,.034,.034,brass);
  }
  function window(x,y,z,w,h,angle=0){
@@ -203,9 +215,9 @@ export function createInfin(scene,pose){
  for(const p of pose.ports){
   const x=p.local.x;
   b(x,.615,-.42,.84,.97,.058,black);
-  b(x,.148,.029,.72,.224,.942,iron);
+  b(x,(floor+p.height)/2,.029,.72,p.height-floor,.942,iron);
   for(const s of [-1,1]){
-   b(x+s*.354,.275,.035,.048,.132,.93,steel);
+   b(x+s*.354,.275,.028,.048,.132,.916,steel);
    b(x+s*.427,.61,-.299,.078,1.1,.225,brass);
    for(let j=0;j<4;j++)d(x+s*.427,.23+.204*j,-.18,.08,.086,.021,black);
    r([x+s*.204,.248,.384],[x,.248,.198],.042,brass);
@@ -266,9 +278,10 @@ export function createInfin(scene,pose){
   l(x,2.71,-8.93,.091,.105,.091,red);
  }
  b(4,2.95,-10.56,3.66,.54,1.44,iron);
- pipe([2.23,3.47,-10.56],[5.77,3.47,-10.56],1.61,steel);
+ // Um único ciclo para a carcaça e os dois anéis, no mesmo lote de metal.
+ r([2.23,3.47,-10.56],[5.77,3.47,-10.56],1.61,0x77788c,true,.68);
  for(const x of [2.24,2.56,3.44,4.37,5.43,5.76])pipe([x-.06,3.47,-10.56],[x+.06,3.47,-10.56],1.75,iron);
- for(const x of [3.63,4.17])beam([x-.04,3.47,-10.56],[x+.04,3.47,-10.56],1.66,0xb795ff,true);
+ for(const x of [3.63,4.17])r([x-.04,3.47,-10.56],[x+.04,3.47,-10.56],1.66,0xb795ff,true,2.4);
  for(const z of [-11.31,-9.85]){
   duct([[1.85,2.69,z],[1.85,4.19,z],[2.19,4.53,z],[5.82,4.53,z],[6.16,4.19,z],[6.16,2.69,z]],.186,steel);
  }
@@ -320,7 +333,9 @@ export function createInfin(scene,pose){
    slab.box(x,.139,z,.36,.17,.36,0x76757a);
    for(const s of [-1,1]){
     b(x+s*.128,1.705,z,.069,3.04,.132,iron);
-    for(let j=0;j<6;j++)t([x+s*.128,.21+j*.5,z],[x-s*.128,.71+j*.5,z],.033,steel);
+    // Travessas em planos distintos para evitar faces sobrepostas no X.
+    const depth=z+s*.019;
+    for(let j=0;j<6;j++)t([x+s*.128,.21+j*.5,depth],[x-s*.128,.71+j*.5,depth],.033,steel);
    }
   }
   for(const y of [3.07,3.36])b(.06,y,z,10.94,.088,.14,iron);
@@ -328,7 +343,7 @@ export function createInfin(scene,pose){
   r([-5.33,3.42,z],[5.46,3.42,z],.061,zinc);
   for(const x of banks){
    b(x,3.01,z,.62,.086,.26,slate);
-   l(x,2.941,z,.53,.075,.26,ice);
+   l(x,2.941,z,.53,.075,.235,ice);
    l(x,3.013,z+.145,.52,.068,.044,ice);
   }
  }
@@ -348,12 +363,14 @@ export function createInfin(scene,pose){
   cable([tx,y+.61,Z],[5.37,3.42,z],.29);
  }
  l(tx,5.68,tz,.11,.146,.11,red);
+ const posts=new Set();
  for(const [x,z,u,v] of fences){
   const length=Math.hypot(x-u,z-v),n=Math.ceil(length/1.28);
   for(const y of [.15,.93])r([x,y,z],[u,y,v],.048,slate);
   for(let j=0;j<=n;j++){
    const X=x+(u-x)*j/n,Z=z+(v-z)*j/n;
-   b(X,.51,Z,.065,.93,.065,iron);
+   const key=X+','+Z;
+   if(!posts.has(key)){b(X,.51,Z,.065,.93,.065,iron);posts.add(key);}
    if(j===n)break;
    for(let k=1;k<6;k++)d(X+(u-x)*k/(6*n),.54,Z+(v-z)*k/(6*n),.019,.77,.019,steel);
   }
@@ -361,13 +378,17 @@ export function createInfin(scene,pose){
  const body=main.finish(),trim=detail.finish();slab.finish();lit.finish();atlas?.finish();
  const center=new T.Vector3(0,3.6,-6).applyEuler(root.rotation).add(root.position);
  const bounds=new T.Sphere(center,10.65);
+ let pulseTime=0;
+ const period=3.6;
  function update(camera,frustum,frame){
+  pulseTime=(pulseTime+(frame.dt??0))%period;
   const distance=camera.position.distanceTo(center);
   root.visible=distance<120&&(!frustum||frustum.intersectsSphere(bounds));
   if(!root.visible)return;
   const {settings={},night:value=0}=frame;
   trim.visible=distance<(settings.operational===0?23:40);
   body.castShadow=!!settings.shadows&&distance<27;
+  pulse.value=(.12+.44*(1-Math.cos(2*Math.PI*pulseTime/period)))*(1-.18*value);
   night.value=value;glow.color.setScalar(.69+.54*value);
   if(sign)sign.emissiveIntensity=.29+.84*value;
  }
