@@ -2,7 +2,7 @@
 // Tudo é construído em coordenadas locais (ver launch-station-layout-001.js) e agrupado em partes
 // estruturais independentes. Não lê mundo, grid nem salvamento. Sem luz, sem animação operacional.
 import * as T from 'three';
-import {STATION_ID,STATION_PARTS,PAD,PIT,MOUNT,CHANNEL,PLINTH,TOWER,TOWER_HEIGHT} from './launch-station-layout-001.js?v=001';
+import {STATION_ID,STATION_PARTS,PAD,PIT,MOUNT,STAIRS,CHANNEL,PLINTH,TOWER,TOWER_HEIGHT} from './launch-station-layout-001.js?v=002';
 
 const V=T.Vector3,PI=Math.PI;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
@@ -157,7 +157,7 @@ function earthFunctions(ground){
   const dx=Math.max(0,Math.abs(x)-half),dz=Math.max(0,Math.abs(z)-half),d=Math.hypot(dx,dz);
   if(d<=0)return 0;
   const g=ground(x,z),t=smooth(d/RW);
-  return d>=RW?g:lerp(-.35,g-.35,t)+(t>=1?.35:0)*0;
+  return lerp(0,g,t);
  };
  return {surf,ground,half,RW};
 }
@@ -265,10 +265,9 @@ function structure(detail,env,audit){
    }
   }
   // degraus de acesso ao topo da mesa pela face norte
-  for(let i=0;i<17;i++){
-   if(i===6||(i===11&&R(i,20)>.2))continue;
-   const top=(i+1)*mTop/17,zc=-mh-(16-i)*.3-.15;
-   box('concrete',3.0,top+.3,.3,0,top/2-.15,zc,C.conc,{kind:'concrete',rz:i===9?.02:0});
+  for(let i=0;i<STAIRS.count;i++){
+   const top=(i+1)*mTop/STAIRS.count,zc=-mh-(STAIRS.count-i-.5)*STAIRS.depth;
+   box('concrete',2*STAIRS.halfWidth,top+.3,STAIRS.depth,0,top/2-.15,zc,C.conc,{kind:'concrete',rz:i===9?.02:0});
   }
  }
  // rampa de acesso (frente, +Z): três lajes que acompanham o terreno, uma delas assentada
@@ -695,12 +694,13 @@ function structure(detail,env,audit){
    blob('organic',sx*h*.3+.6,y+.1*s,sz*h*.8-.2,.4*s,.25*s,.4*s,C.moss,'moss',0,.2,k,k+1);
   }
   // capim junto às bordas da laje, fendas e fundação
+  B.cur.identity();
   const gb=near?170:0;
   for(let i=0;i<gb;i++){
    const a=R(i,140)*PI*2,e=R(i,141);let x,z;
    if(e<.5){const s=Math.floor(R(i,142)*4);const t=(R(i,143)-.5)*34;[x,z]=[[t,-17.3],[t,17.3],[-17.3,t],[17.3,t]][s];if(Math.abs(x)<3&&z>0)continue;}
    else{const gx=[-12,-6,0,6,12][Math.floor(R(i,144)*5)];x=gx;z=(R(i,145)-.5)*32;if(blocked(x,z,.2))continue;}
-   B.blade(x,e<.5?surf(x,z):.0,z,.4+R(i,146)*.5,i);
+   B.blade(x,e<.5?Math.max(ground(x,z),surf(x,z)):Math.max(-PAD.tile,ground(x,z)),z,.4+R(i,146)*.5,i);
   }
  }
  return B;
@@ -781,6 +781,43 @@ function instanced(items,geo,mat,kind){
  return m;
 }
 
+// Indexe a geometria próxima ao piso uma única vez, independentemente do LOD visual.
+function pedestrianFloor(source,ground){
+ const cells=new Map(),stride=128,cell=(x,z)=>(Math.floor(x)+50)*stride+Math.floor(z)+50;
+ for(const b of source.buckets.values()){
+  if(!['pad','tower_foundation','auxiliary','debris'].includes(b.part))continue;
+  const p=b.pos;
+  for(let i=0;i<p.length;i+=9){
+   const [x,y,z,bx,by,bz,cx,cy,cz]=p.slice(i,i+9);
+   if(Math.min(y,by,cy)>6)continue;
+   const ux=bx-x,uz=bz-z,vx=cx-x,vz=cz-z,det=ux*vz-uz*vx;
+   if(det>=-1e-8)continue;
+   const tri={x,y,z,ux,uz,vx,vz,det,uy:by-y,vy:cy-y};
+   for(let u=Math.floor(Math.min(x,bx,cx));u<=Math.floor(Math.max(x,bx,cx));u++)
+   for(let v=Math.floor(Math.min(z,bz,cz));v<=Math.floor(Math.max(z,bz,cz));v++){
+    const key=cell(u,v);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(tri);
+   }
+  }
+ }
+ return (x,z,feet)=>{
+  // As fendas entre placas são mais estreitas que o pé do jogador.
+  const onPad=Math.max(Math.abs(x),Math.abs(z))<=PAD.half;
+  const underLintel=x>=PIT.half&&x<=MOUNT.half&&Math.abs(z)<CHANNEL.half&&feet+1.25<MOUNT.tunnel;
+  let floor=onPad?Math.max(-.08,ground(x,z)):ground(x,z);
+  const extent=Math.max(Math.abs(x),Math.abs(z));
+  if(!underLintel&&extent>=PIT.half&&extent<=MOUNT.half)floor=Math.max(floor,MOUNT.top-.012);
+  for(const t of cells.get(cell(x,z))||[]){
+   const dx=x-t.x,dz=z-t.z;
+   const a=(dx*t.vz-dz*t.vx)/t.det,b=(t.ux*dz-t.uz*dx)/t.det;
+   if(a< -1e-7||b< -1e-7||a+b>1.0000001)continue;
+   const y=t.y+a*t.uy+b*t.vy;
+   if(underLintel&&y>=MOUNT.tunnel-.001)continue;
+   floor=Math.max(floor,y);
+  }
+  return floor;
+ };
+}
+
 export function createLaunchStationModel(options={}){
  const {ground=()=>0,color,windMaterial,audit=false}=options;
  const env=earthFunctions(ground);
@@ -813,7 +850,13 @@ export function createLaunchStationModel(options={}){
   }
  }
  // nível distante construído já; o próximo, sob demanda e guardado (alternar não recria nada)
- const far=structure(false,env,audit);let nearS=null,fine=false;
+ const far=structure(false,env,audit);
+ let nearS=null,fine=false,walkIndex=null;
+ const nearSource=()=>nearS??=structure(true,env,false);
+ function floorAt(x,z,feet){
+  walkIndex??=pedestrianFloor(nearSource(),ground);
+  return walkIndex(x,z,feet);
+ }
  const meshMap=new Map();
  function mountMeshes(src){
   for(const b of src.buckets.values()){
@@ -836,8 +879,8 @@ export function createLaunchStationModel(options={}){
  let farLeaves=far.leaves,farBlades=far.blades,nearLeaves=null,nearBlades=null;
 
  function setDetail(wantFine,detail=1){
-  if(wantFine&&!nearS){
-   nearS=structure(true,env,false);
+  if(wantFine&&!nearGeo){
+   nearSource();
    nearGeo=new Map([...nearS.buckets].map(([k,b])=>[k,toGeometry(b)]));
    mountMeshes(nearS);               // partes que só existem no nível próximo
    earthNear=earthGeometry(env,groundColor,true);decalsNear=decalGeometry(true);
@@ -864,7 +907,7 @@ export function createLaunchStationModel(options={}){
   for(const m of [...Object.values(mats),groundMat,decalMat,leafMat,bladeBase,bladeMat])m.dispose();
  }
  return {
-  group,setDetail,dispose,isFine:()=>fine,partGroups,
+  group,setDetail,dispose,floorAt,isFine:()=>fine,partGroups,
   parts:{get leaves(){return leavesMesh;},get blades(){return bladesMesh;},earth,decals},
   environment:env,
   audit:()=>far.records

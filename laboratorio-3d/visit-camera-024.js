@@ -4,6 +4,7 @@ import {Raycaster,Vector2} from 'three';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const VISIT_EYE_Y=.92;
 const reach=3.6,radius=.165;
+const footprint=[[radius,0],[-radius,0],[0,radius],[0,-radius]];
 export function visitMotion(yaw,x,z,out={}){
  const l=Math.max(1,Math.hypot(x,z));x/=l;z/=l;
  out.x=Math.cos(yaw)*x-Math.sin(yaw)*z;out.z=-Math.sin(yaw)*x-Math.cos(yaw)*z;
@@ -105,8 +106,17 @@ function inspectionRay(camera,machines,getCore){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks:blocksFn,walkable,blocked,tool,apply,highlight,hold,onEnter,onExit}){
- const blocks=blocksFn&&Object.assign((x,z)=>blocksFn(x,z),{walkable});
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks:blocksFn,walkable,floorAt=()=>0,blocked,tool,apply,highlight,hold,onEnter,onExit}){
+ let feet=0;
+ const blocks=Object.assign((x,z)=>{
+  if(blocksFn?.(x,z))return true;
+  const h=floorAt(x,z,feet);
+  if(Math.abs(h-feet)>.341)return true;
+  for(const [dx,dz] of footprint){
+   if(floorAt(x+dx,z+dz,h)>h+.341)return true;
+  }
+  return false;
+ },{walkable});
  const el=id=>document.querySelector('#visit'+id);
  const ui=el('UI'),stick=el('Stick'),knob=el('Knob'),run=el('Run'),use=el('Inspect');
  const title=el('Name'),status=el('Status'),aim=inspectionRay(camera,machines,getCore);
@@ -164,20 +174,22 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
   const c=getCore(),p=camera.position;
   // Um divisor espelhado pode passar a ocupar a posição do jogador.
   if(!free(c,p.x,p.z,blocks)){
+   feet=0;
    const next=spawn(c,p,p,0,blocks);
    if(!next){stop();return;}
-   p.set(next.x,VISIT_EYE_Y,next.z);
+   feet=floorAt(next.x,next.z,0);p.set(next.x,feet+VISIT_EYE_Y,next.z);
   }
   aim.refresh();scan=0;
  }
  function start(){
   if(saved)return;
+  feet=0;
   const p=orbit.target,old=camera.position,cell=spawn(getCore(),p,old,2.25,blocks);if(!cell)return;
   onEnter();
   saved={position:old.toArray(),target:p.toArray(),fov:camera.fov,near:camera.near};
   const {x,z}=cell,dx=p.x-x,dz=p.z-z;
   yaw=Math.hypot(dx,dz)>.15?Math.atan2(-dx,-dz):Math.atan2(old.x-p.x,old.z-p.z);
-  pitch=-.30;camera.position.set(x,VISIT_EYE_Y,z);camera.fov=70;camera.near=.035;camera.updateProjectionMatrix();orient();
+  pitch=-.30;feet=floorAt(x,z,0);camera.position.set(x,feet+VISIT_EYE_Y,z);camera.fov=70;camera.near=.035;camera.updateProjectionMatrix();orient();
   phase=bob=0;reset();setRun(false);refresh();target(point());
   document.body.classList.add('visitMode');ui.hidden=false;
  }
@@ -198,15 +210,15 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
   // Subpassos menores que o raio, com deslizamento lateral junto às paredes.
   const n=Math.max(1,Math.ceil(speed*dt/.12)),dx=v.x*speed*dt/n,dz=v.z*speed*dt/n;
   for(let i=0;i<n;i++){
-   if(dx&&free(c,p.x+dx,p.z,blocks))p.x+=dx;
-   if(dz&&free(c,p.x,p.z+dz,blocks))p.z+=dz;
+   if(dx&&free(c,p.x+dx,p.z,blocks)){p.x+=dx;feet=floorAt(p.x,p.z,feet);}
+   if(dz&&free(c,p.x,p.z+dz,blocks)){p.z+=dz;feet=floorAt(p.x,p.z,feet);}
   }
   const distance=Math.hypot(p.x-px,p.z-pz);
   phase=(phase+distance*(running?4.1:5.1))%(Math.PI*2);
   const strength=reduced.matches?0:Math.min(1,distance/Math.max(.001,dt*speed))*(running?.034:.019);
   bob+=(strength-bob)*Math.min(1,dt*15);
   if(bob<.0001)bob=0;
-  p.y=VISIT_EYE_Y+Math.sin(phase)*bob;
+  p.y=feet+VISIT_EYE_Y+Math.sin(phase)*bob;
   scan-=dt;
   if(scan<=0||lastTool!==tool()){lastTool=tool();target(point());scan=.105;}
  }
@@ -263,7 +275,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
  function resumeAt(x,z,heading){
   if(!saved)return;
   reset();setRun(false);phase=bob=0;yaw=heading;pitch=-.36;
-  camera.position.set(x,VISIT_EYE_Y,z);orient();refresh();
+  feet=floorAt(x,z,0);camera.position.set(x,feet+VISIT_EYE_Y,z);orient();refresh();
  }
  return {resumeAt,start,stop,update,snapshot,refresh,interact,drive,point,get active(){return saved!==null;}};
 }
