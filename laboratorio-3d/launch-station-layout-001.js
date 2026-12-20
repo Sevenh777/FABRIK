@@ -27,6 +27,7 @@ export const PAD={half:17,tile:.5,massBottom:-6,rampHalf:3,rampZ0:17,rampZ1:18.4
 // Mesa de lançamento elevada (o terreno ao redor cobriria qualquer cavidade): bloco com abertura central
 // de exaustão (PIT) e túnel para o canal. Piso da abertura = topo da laje.
 export const MOUNT={half:6.6,top:3.4,tunnel:2.1};
+export const STAIRS={count:17,depth:.3,halfWidth:1.5};
 export const PIT={half:3.5,floor:0};
 export const CHANNEL={x0:6.6,x1:17,half:1.8,wall:1.5};
 // Bloco de fundação da torre: assentou do lado -X e arrastou a torre para lá.
