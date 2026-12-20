@@ -114,3 +114,11 @@ Cinco trechos do mapa atual recebem poças, marcas escuras e placas **LAMA**. O 
 ### LAB 0.1.23: atola de verdade, sem placas
 
 As poças e os sulcos continuam visíveis, sem placas, postes ou marcadores no minimapa. O caminhão e o trator pequeno com carga pesada podem parar completamente no miolo mesmo se entrarem acelerando. As rodas continuam patinando, mas o veículo não avança, e o chassi afunda um pouco. A ré recupera a tração. Se um caminhão atolar na rota automática, a rota pausa e preserva a carga para o jogador tirar o veículo da lama. A faixa seca continua transitável.
+
+### LAB 0.1.24: Ford Ranger Raptor
+
+**Veículos → Ford Ranger Raptor** mostra a picape no pátio da Loja Agrícola antes da compra. A ficha pede o primeiro pedido de farinha concluído, 192 sacas entregues pelo caminhão (contadas desde esta versão), três viagens manuais descarregando pelo menos 24 sacas cada e R$ 3.000 do saldo da fazenda. A rota automática contribui para as 192 sacas e gera receita, mas não substitui as três viagens manuais. Compra e chaves ficam no save; a picape fica no pátio até ser retirada.
+
+Modelo procedural em Three.js: grade com FORD em relevo, placa RAPTOR, faróis em C, caçamba aberta, cabine dupla, pneus AT, amortecedores animados e quatro rodas que acompanham o solo. Câmeras interna e externa. Direção pelo volante virtual ou teclado; botão **Tração** ou tecla **T** alterna 2H, 4A, 4H e 4L. Pare e solte o acelerador para entrar ou sair de 4L. O GPS local aponta um vau e um trecho de pedras. A picape não atola: 2H perde tração na lama, 4A redistribui sob demanda, 4H divide entre eixos e 4L privilegia força e controle. Água funda e objetos sólidos permanecem como limites. Nenhuma mudança nos outros veículos.
+
+Referências: [Ford Brasil, ficha da Ranger Raptor](https://www.ford.com.br/picapes/ranger-raptor/raptor-4wd-at/) para 397 cv, 583 Nm, 10 marchas, pneus e imersão de 850 mm; [Ford Brasil, modos de tração](https://www.ford.com.br/picapes/ranger-raptor/performance/); [Ford, dados de lançamento](https://www.fromtheroad.ford.com/br/pt/articles/2023/ford-lanca-a-ranger-raptor--a-picape-mais-rapida-e-capaz-do-merc) para 0–100 em 5,8 s. O limite de 180 km/h é de gameplay, não uma especificação homologada. Simulação simplificada e escalada ao mapa.

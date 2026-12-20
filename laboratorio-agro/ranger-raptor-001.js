@@ -1,0 +1,146 @@
+import {roadMudAt} from './road-mud-001.js?v=002';
+
+// Brazilian Ranger Raptor V6; speed and terrain distances are scaled for the Lab.
+export const RAPTOR=Object.freeze({powerCV:397,torqueNm:583,gears:10,zeroTo100:5.8,wadeMm:850,metres:[5.381,2.208,1.922],wheelbaseMetres:3.270,tire:'285/70 R17',gameMaxKmh:180,scale:.79});
+export const RAPTOR_MODES=Object.freeze(['2H','4A','4H','4L']);
+export const RAPTOR_WHEELS=Object.freeze([[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]]);
+export const TIRE=.326, KMH_PER_CELL_RATE=180/12.6;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const towards=(a,b,n)=>a+clamp(b-a,-n,n);
+const mix=(a,b,t)=>a+(b-a)*t;
+const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.yaw);
+const points=[...RAPTOR_WHEELS,[0,0],[-.68,1.91],[.68,1.91],[-.69,-1.91],[.69,-1.91]];
+const clean=p=>({x:p.x,z:p.z,yaw:p.yaw});
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+export function raptorCourse(w,spawn,freeExtra=()=>true){
+ const candidates=[];
+ for(const [dx,dz] of [[0,1],[1,0]])for(let z=5;z<w.H-5;z++)for(let x=5;x<w.W-5;x++){
+  const i=w.idx(x,z);
+  if(w.waterAt(i)!==1||w.waterAt(w.idx(x-dx,z-dz)))continue;
+  let length=0;while(length<=7&&w.waterAt(w.idx(x+length*dx,z+length*dz))===1)length++;
+  if(length<2||length>7||w.waterAt(w.idx(x+length*dx,z+length*dz)))continue;
+  let ok=true;
+  for(let l=-4;l<=length+3&&ok;l++)for(let s=-1;s<=1;s++){
+   const j=w.idx(x+dx*l+dz*s,z+dz*l-dx*s);
+   if(j<0||w.grid[j]||w.publicRoads.buildings[j]||w.publicRoads.mask[j]||w.protectedCells.has(j)||
+     w.land[j]!=null||w.waterAt(j)!==(l>=0&&l<length?1:0)){ok=false;break;}
+  }
+  if(ok){const entry={x:x-3*dx,z:z-3*dz,yaw:Math.atan2(dx,dz)};
+   candidates.push({entry,exit:{x:x+(length+2)*dx,z:z+(length+2)*dz},x,z,dx,dz,length,distance:distance(entry,spawn)});}
+ }
+ candidates.sort((a,b)=>a.distance-b.distance||a.z-b.z||a.x-b.x);
+ const ford=candidates[0]??null,rocks=[];
+ // Small course near the farm on plain soil. No rocks in traffic lanes or crops at spawn.
+ const rect=w.starterRect;
+ const free=(x,z)=>{const i=w.idx(x,z);return i>=0&&!w.waterAt(i)&&!w.publicRoads.mask[i]&&!w.publicRoads.buildings[i]&&
+  !w.protectedCells.has(i)&&!w.grid[i]&&w.land[i]==null&&freeExtra(i,x,z)&&!(rect&&x>=rect.x-2&&x<rect.x+rect.width+2&&z>=rect.z-2&&z<rect.z+rect.depth+2);};
+ // Place on a straight spur so players can run only one tire over the obstacle.
+ let rockEntry=null;
+ for(let r=9;r<=22&&!rockEntry;r++)for(const [u,v] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]]){
+  const x=Math.round(spawn.x+u*r),z=Math.round(spawn.z+v*r);
+  if(![-2,-1,0,1,2].every(a=>[-3,-2,-1,0,1,2,3].every(b=>free(x+a,z+b))))continue;
+  rockEntry={x,z:z-3,yaw:0};rocks.push({x:x-.72,z:z-.65,r:.72,h:.17},{x:x+.72,z:z+1.30,r:.95,h:.32});break;
+ }
+ return {ford,rocks,rockEntry};
+}
+export function raptorTerrain(w,rocks,mud,solid=()=>false){
+ return {sample(x,z){
+  const i=w.idx(Math.round(x),Math.round(z));
+  if(i<0||w.agroBlockAt(i)||solid(x,z))return {blocked:true,height:0,depth:0,loose:false,rock:0,mud:0};
+  const road=!!w.publicRoads.mask[i],water=road?0:w.waterAt(i),depth=water===1?.55:water>=2?1.05:0;
+  const mudLevel=roadMudAt(mud,x,z)?.strength??0;
+  let rock=0,height=road?.026:water===1?-.20:water?-.33:.019*Math.sin(1.9*x+.6*z)*Math.sin(1.3*z);
+  for(const r of rocks){
+   const t=distance(r,{x,z})/r.r;
+   if(t<1){const uplift=r.h*(.5+.5*Math.cos(Math.PI*t));height+=uplift;rock=Math.max(rock,uplift);}
+  }
+  height-=mudLevel*.067;
+  return {blocked:false,height,depth,rock,loose:!road||depth>0||mudLevel>.12,mud:mudLevel};
+ }};
+}
+export function findRaptorStart(ground,spawn,free=()=>true){
+ for(let d=3;d<=12;d++)for(const [x,z] of [[d,0],[-d,0],[0,d],[0,-d],[d,d],[-d,d],[d,-d],[-d,-d]]){
+  const pose={x:spawn.x+x,z:spawn.z+z,yaw:0};
+  if(free(pose)&&[-.90,0,.90].every(u=>[-2,0,2].every(v=>{const q=ground.sample(pose.x+u,pose.z+v);return !q.blocked&&!q.depth&&!q.rock;})))return pose;
+ }
+ return null;
+}
+function surface(ground,x,z,yaw,wheels){
+ const s=Math.sin(yaw),c=Math.cos(yaw);let depth=0,rock=0,mud=0,loose=false,blocked=false;
+ for(let i=0;i<points.length;i++){
+  const [u,v]=points[i],q=ground.sample(x+u*c+v*s,z-u*s+v*c);
+  depth=Math.max(depth,q.depth);rock=Math.max(rock,q.rock);mud=Math.max(mud,q.mud);loose||=q.loose;blocked||=q.blocked;
+  if(wheels&&i<4)wheels[i]=q.height;
+ }
+ return {depth,rock,mud,loose,blocked};
+}
+export function raptorProfile(mode,{depth,rock,mud,loose}){
+ const front=mode==='2H'?0:mode==='4A'?(depth||mud>.13||rock>.08?.44:loose?.23:.12):.50;
+ const low=mode==='4L';
+ const obstacle=low?.40:mode==='4H'?.33:mode==='4A'?.24:.18;
+ const water=mode==='2H'?.39:RAPTOR.wadeMm/1000;
+ const forward=low?2.45:depth?(mode==='4H'?2.75:2.40):rock>.11?(mode==='4H'?3.65:3.25):
+  mud>.08?12.6*(1-mud*(mode==='2H'?.61:mode==='4H'?.28:.35)):12.6;
+ const accel=low?2.8:depth?1.34:mud>.15?mix(.65,1.34,front/.5):1.215;
+ return {front,obstacle,water,forward,accel};
+}
+export function restoreRaptor(saved,ground,home){
+ if(saved?.version!==1||!finite(saved.pose)||!RAPTOR_MODES.includes(saved.mode))return {pose:clean(home),mode:'2H'};
+ const surf=surface(ground,saved.pose.x,saved.pose.z,saved.pose.yaw),limits=raptorProfile(saved.mode,surf);
+ return !surf.blocked&&surf.depth<=limits.water&&surf.rock<=limits.obstacle?{pose:clean(saved.pose),mode:saved.mode}:{pose:clean(home),mode:'2H'};
+}
+export function createRaptorDrive(ground,pose,mode='2H'){
+ const s={...clean(pose),speed:0,steer:0,travel:0,mode,front:0,note:'',bodyY:0,pitch:0,roll:0,
+  contacts:[0,0,0,0],wheelHeight:[0,0,0,0],wheelVelocity:[0,0,0,0],gear:1};
+ let throttle=0;
+ function suspension(dt,accel=0){
+  surface(ground,s.x,s.z,s.yaw,s.contacts);
+  const b=Math.min(.024,Math.max(.001,dt));let avg=0;
+  for(let i=0;i<4;i++){
+   const error=s.contacts[i]-s.wheelHeight[i];
+   s.wheelVelocity[i]=(s.wheelVelocity[i]+error*b*99)*Math.exp(-b*11.5);
+   s.wheelHeight[i]+=s.wheelVelocity[i]*b;avg+=s.wheelHeight[i]*.25;
+  }
+  const pitch=clamp((s.wheelHeight[0]+s.wheelHeight[1]-s.wheelHeight[2]-s.wheelHeight[3])/5.168+accel*.011,-.23,.23);
+  const roll=clamp((s.wheelHeight[1]+s.wheelHeight[3]-s.wheelHeight[0]-s.wheelHeight[2])/2.88-s.steer*s.speed*.018,-.24,.24);
+  s.bodyY=mix(s.bodyY,avg,Math.min(1,b*7.8));s.pitch=mix(s.pitch,pitch,Math.min(1,b*8));s.roll=mix(s.roll,roll,Math.min(1,b*8));
+ }
+ surface(ground,s.x,s.z,s.yaw,s.wheelHeight);s.bodyY=s.wheelHeight.reduce((a,b)=>a+b,0)/4;
+ function select(next){
+  if(!RAPTOR_MODES.includes(next))return {ok:false,reason:'Modo desconhecido.'};
+  if(next===s.mode)return {ok:true,reason:''};
+  if((next==='4L'||s.mode==='4L')&&(Math.abs(s.speed)>.10||Math.abs(throttle)>.04))
+   return {ok:false,reason:'Pare e solte o acelerador para trocar de ou para 4L.'};
+  s.mode=next;return {ok:true,reason:''};
+ }
+ function step(dt,gas,turn){
+  dt=clamp(dt,0,.09);throttle=clamp(gas,-1,1);turn=clamp(turn,-1,1);s.travel=0;s.note='';
+  while(dt>1e-7){
+   const h=Math.min(dt,.022);dt-=h;const now=surface(ground,s.x,s.z,s.yaw),p=raptorProfile(s.mode,now);
+   const locked=s.mode==='4H'||s.mode==='4L',bind=locked&&!now.loose&&Math.abs(turn)>.65;
+   s.front=p.front;
+   const maxSteer=mix(.59,.19,clamp(Math.abs(s.speed)/12.6,0,1))*(bind?.75:1);
+   s.steer=towards(s.steer,turn*maxSteer,h*2.6);
+   const cap=throttle<0?(s.mode==='4L'?1.45:2.7):p.forward;
+   const target=throttle*cap*(bind?.76:1),last=s.speed;
+   s.speed=towards(s.speed,target,h*(Math.abs(target)<Math.abs(s.speed)||target*s.speed<0?7:p.accel));
+   const ds=s.speed*h, yaw=s.yaw+ds*Math.tan(s.steer)/2.585;
+   const x=s.x+Math.sin((s.yaw+yaw)*.5)*ds,z=s.z+Math.cos((s.yaw+yaw)*.5)*ds;
+   const q=surface(ground,x,z,yaw),limits=raptorProfile(s.mode,q);
+   if(q.blocked||q.depth>limits.water||q.rock>limits.obstacle){
+    s.note=q.blocked?'Obstáculo sólido ou limite do mapa.':q.depth>RAPTOR.wadeMm/1000?'Água funda demais. Procure um vau.':q.depth>limits.water?'Trecho raso: selecione 4A, 4H ou 4L.':'Obstáculo alto para este modo. Pare e selecione 4L.';
+    s.speed=0;
+   }else{
+    s.x=x;s.z=z;s.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));s.travel+=ds;
+    s.note=q.depth?'Travessia rasa':q.rock>.08?'Suspensão articulando':q.mud>.16?'Lama · tração mantida':
+     bind?'Piso firme: prefira 2H ou 4A.':'';
+   }
+   suspension(h,(s.speed-last)/h);
+  }
+  const kmh=Math.abs(s.speed)*KMH_PER_CELL_RATE;
+  s.gear=s.speed<-.05?'R':Math.abs(throttle)<.02&&kmh<1?'N':Math.min(10,1+Math.floor(kmh/18));
+  return s;
+ }
+ return {state:s,step,select,snapshot:()=>({version:1,pose:clean(s),mode:s.mode})};
+}

@@ -145,3 +145,7 @@ dialog p{line-height:1.5;margin:8px 0}
 .vehicle-card small{margin-top:2px;font-size:12px;font-weight:500}
 .vehicle-card:disabled{opacity:1;background:#26392f;color:#bccbb9;border-style:dashed}
 .vehicle-card:disabled small{color:#c4d1bf}
+#operate[data-mode=raptor] #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 8px)}
+#raptorTraction{border-color:#dda970;color:#ffe8c6}
+#raptorYardAccess{position:fixed;left:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 104px);z-index:3}
+#panel[data-raptor-sheet]{max-height:calc(100dvh - 24px);overscroll-behavior:contain}

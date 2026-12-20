@@ -33,6 +33,10 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
  }
  return {
   state:()=>({...s,mill:s.mill?{...s.mill}:null}),purchaseReady,
+  spendCash(amount){
+   if(!n(amount)||!amount||s.cash<amount)return false;
+   s.cash-=amount;return true;
+  },
   deliver(){
    if(s.ore<C.orePerOrder)return result(false,'Você precisa de 6 minérios de ferro.');
    s.ore-=C.orePerOrder;s.plates+=C.platesPerOrder;return result(true,'A FERRUM devolveu 3 chapas de aço.');
