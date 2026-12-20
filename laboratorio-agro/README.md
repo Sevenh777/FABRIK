@@ -199,3 +199,9 @@ Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3
 - Com a pá frontal engatada no trator grande, **↑/↓** move a lança e **←/→** recolhe ou vira a concha. Soltar o analógico segura a posição; subir a lança sem virar recolhe a concha. No teclado: **I/K** lança e **J/L** inclinação. A escavação exige a borda da pá encostada no solo e pode ser feita avançando ou tocando em **Recolher terra**.
 - A concha comporta 72 grãos simulados, cada um representando uma porção de solo. Eles têm gravidade, contato, atrito e velocidade de saída e deixam volume no terreno onde pousam. Grãos sobre piso protegido ou aterro saturado ficam soltos e podem ser recolhidos. O total visual é limitado a 216 grãos, em uma malha instanciada. Não é uma simulação microscópica. O terreno é um mapa esparso de vértices e só as malhas tocadas são atualizadas.
 - A edição, os grãos em trânsito/soltos, a pá e seus ângulos ficam no save. As áreas da 0.1.35 conservam seus cortes e aterros no mapa aberto. O código de solo é independente do modelo 3D da pá para reaproveitamento em outros implementos.
+
+### LAB 0.1.37 · Descarga da concha
+
+- O limite de 216 grãos passa a ser compartilhado: um grão na concha pode sempre sair, mesmo se já houver 144 grãos soltos. Ao atingir o limite total, o jogo limita novos cortes, mas permite recolher terra solta. Não se apaga terra para abrir espaço.
+- A concha vira mais com a lança levantada, inclusive em subidas, e o limite junto ao chão considera a inclinação do trator e da lança. Recolher a concha continua interrompendo a descarga.
+- O formato do save, as áreas protegidas e o FABRIK 3D oficial não mudaram.

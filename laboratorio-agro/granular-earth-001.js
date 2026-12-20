@@ -1,8 +1,8 @@
 import {Vector3,Quaternion} from 'three';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
-export const CAPACITY=72, SOIL_UNIT=.082/12;
-const DEPTH=96, SLOPE=60, MAX_LOOSE=144, STEP=1/90, G=7.75, R=.039;
+export const CAPACITY=72, MAX_GRAINS=216, SOIL_UNIT=.082/12;
+const DEPTH=96, SLOPE=60, STEP=1/90, G=7.75, R=.039;
 const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
 const finite=Number.isFinite;
 const grain=(x,y,z,vx=0,vy=0,vz=0,rest=false)=>({x,y,z,vx,vy,vz,rest});
@@ -45,7 +45,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
    for(const g of raw.held.slice(0,CAPACITY).map(restoredGrain))if(g&&Math.abs(g.x)<1&&g.y>=0&&g.y<1&&g.z>=-.3&&g.z<.6)held.push(g);
    serial=held.length;
   }
-  if(Array.isArray(raw.loose))for(const g of raw.loose.slice(0,MAX_LOOSE).map(restoredGrain)){
+  if(Array.isArray(raw.loose))for(const g of raw.loose.slice(0,MAX_GRAINS-held.length).map(restoredGrain)){
    if(g&&Math.abs(g.y)<10&&Math.abs(g.vx)<15&&Math.abs(g.vy)<30&&Math.abs(g.vz)<15&&world.idx(iv(g.x),iv(g.z))>=0)loose.push(g);
   }
  }else if(raw?.version===1){
@@ -92,7 +92,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
  }
  function cut(x,z,n=5){
   if(!mounted||!Number.isFinite(x)||!Number.isFinite(z))return 0;
-  const a=iv(x),b=iv(z),room=Math.min(CAPACITY-held.length,CAPACITY+MAX_LOOSE-held.length-loose.length);
+  const a=iv(x),b=iv(z),room=CAPACITY-held.length;
   if(!room)return 0;
   let gained=0;
   // Reclaim loose clods that previously stopped on hard surfaces.
@@ -101,7 +101,8 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
    if(g.rest&&Math.hypot(g.x-x,g.z-z)<.67){loose.splice(i,1);gained++;}
   }
   const free=allowed(a,b);
-  if(free)while(gained<n&&gained<room&&change(a,b,-1,true))gained++;
+  // Reserve room for every held grain to fall, even over protected ground.
+  if(free)while(gained<n&&gained<room&&held.length+loose.length+gained<MAX_GRAINS&&change(a,b,-1,true))gained++;
   if(gained)addHeld(gained);
   return gained;
  }
@@ -122,7 +123,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
     if(Math.abs(localG.z)<friction&&Math.abs(g.vz)<.13)g.vz=0;
    }
    if(g.z>.395){
-    if(localG.z>2.15&&loose.length<MAX_LOOSE){
+    if(localG.z>2.15){
      p.set(g.x,g.y,g.z+.045).applyMatrix4(bucket.matrixWorld);
      v.set(g.vx,g.vy,g.vz).applyQuaternion(q);
      loose.push(grain(p.x,p.y,p.z,v.x+motion.x,v.y,v.z+motion.z));

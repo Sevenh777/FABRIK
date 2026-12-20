@@ -54,7 +54,13 @@ try{
  steer(5,0,-100,63);
  const pending=base.earth.amount;assert.equal(pending,10);
  base.placeTractor({...fill,z:fill.z-1.6,yaw:0,speed:0});
- steer(6,100,0,66);base.frame(180);
+ // Full bucket and raised boom on an uphill stance: drive the actual touch control.
+ for(let n=0;n<5;n++)base.earth.cut(ground[n+1].x,ground[n+1].z,14);
+ assert.equal(base.earth.amount,72);
+ const originalGrade=base.tractor.render;
+ base.tractor.render=p=>originalGrade({...p,pitch:-.19});
+ steer(6,100,0,100);base.frame(180);
+ base.tractor.render=originalGrade;
  assert.equal(base.earth.amount,0);
  assert(base.earth.height(fill.x,fill.z)>0||base.earth.height(fill.x,fill.z+1)>0||base.earth.height(fill.x,fill.z+2)>0);
  els.get('exit').onclick();els.get('save').onclick();
