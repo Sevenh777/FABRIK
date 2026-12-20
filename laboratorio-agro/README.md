@@ -235,3 +235,8 @@ A aba **Campanha**, no próprio FABRIK Agro, usa o mesmo mapa e tem progresso lo
 ### LAB 0.1.42 · Abertura com câmera aérea
 
 A chegada agora dura 19 s. A câmera abre por cima do caminhão em movimento, acompanha a fumaça e o balanço e desce até a área da casa. Após o motorista descer, as peças se soltam em momentos separados e o quadro permanece no caminhão antes de passar o controle. A cena reutiliza até 12 instâncias de fumaça e não roda o tick da fazenda enquanto está ativa. As regras de pular a abertura, os saves e o tutorial continuam iguais.
+
+### LAB 0.1.43 · Desembarque direto e clima visual
+
+- **Sair do veículo** (ou Esc) coloca o jogador em primeira pessoa a pé, ao lado do veículo estacionado. Se um lado estiver bloqueado, tenta uma saída livre, sem mandar o jogador de volta ao mapa. O carro/avião em movimento ou no ar não permite desembarque. Da caminhada, **Voltar** continua abrindo o mapa.
+- **Clima** no mapa e durante a operação: Automático, Aberto, Nublado, Chuva e Tempestade. Luz, céu, neblina e chuva suave mudam em transição; a tempestade tem clarões discretos desativados pela preferência de movimento reduzido. A preferência é do navegador e não altera o save, as plantas, o solo ou a física.

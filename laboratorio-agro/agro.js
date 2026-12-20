@@ -1,3 +1,6 @@
+import {findVehicleExit,vehicleCovers} from './vehicle-exit-001.js?v=001';
+import {WEATHER_OPTIONS,WEATHER_KEY,createWeather} from './weather-agro-001.js?v=001';
+import {createWeatherView} from './weather-view-agro-001.js?v=001';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=003';
@@ -42,7 +45,7 @@ import {addRaptorCircuit,raptorSteelDeck} from './raptor-circuit-visual-001.js?v
 import {RAPTOR_DEAL,createRaptorDeal,raptorDisplaySpot} from './raptor-unlock-001.js?v=001';
 import {addRoadMud} from './road-mud-visual-001.js?v=002';
 
-import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements} from './farm-implements-001.js?v=001';
+import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,implementContains} from './farm-implements-001.js?v=001';
 import {createFarmImplementModels} from './farm-implement-models-001.js?v=002';
 import {createImplementHelper} from './implement-helper-001.js?v=001';
 import {createCompactHaul,CART_LIMIT,trailerAfterMove,trailerReceiveStatus,trailerOccupies,findCompactStart} from './compact-tractor-001.js?v=004';
@@ -54,6 +57,7 @@ import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBloc
 import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=002';
 import {addCampaignCounter,makeHandTools} from './campaign-visual-001.js?v=001';
 
+let weather,weatherView,weatherNow='clear',exitNotice='',exitNoticeUntil=0;
 let campArrival=null,campHome=null,campFilm=null,campTime=0;
 const isCampaign=new URLSearchParams(location.search).get('modo')==='campanha';
 let campaign,campSites,campWalker,campMarker,campDisplay,campVisit=null,handActive=false,handCell=-1,campCrank=0,campRefresh=0,handTools,handMotion=0,handShown=null;
@@ -123,6 +127,7 @@ const compactBlockText={
 };
 const compactHitch=el('compactHitch'),compactTip=el('compactTip'),compactWork=el('compactWork'),compactSwitch=el('compactSwitch'),cartUnload=el('cartUnload');
 const trialMoney=n=>'R$ '+n.toLocaleString('pt-BR');
+const quietWeather=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const settings={trees:1,grass:.62,reach:.84,water:true,contact:false,detail:1,particles:'off'};
 
 function compatibleProgress(s){
@@ -200,6 +205,22 @@ function confirmProgress(restore=false){
  const cancel=button('Cancelar',closePanel);cancel.setAttribute('autofocus','');
  const notice=document.createElement('p');notice.setAttribute('role','status');
  row.append(cancel,confirm);panelBody.append(row,notice);
+}
+function showWeather(){
+ showPanel('Clima');
+ lines('Agora: '+WEATHER_OPTIONS[weatherNow]+'. O clima muda só o visual, não a lavoura nem a direção.');
+ const row=document.createElement('div');row.className='rows weather-options';
+ for(const [mode,label] of Object.entries(WEATHER_OPTIONS)){
+  const b=button(label,()=>{
+   weather.choose(mode);
+   try{localStorage.setItem(WEATHER_KEY,mode);}catch{}
+   if(mode!=='auto')weatherNow=mode;
+   showWeather();
+  });
+  b.setAttribute('aria-pressed',String(weather.setting===mode));
+  row.append(b);
+ }
+ panelBody.append(row);
 }
 function showGameMenu(){
  showPanel('Partida');
@@ -852,15 +873,16 @@ function syncFieldStatus(){
 }
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
- mode=name;op.dataset.mode=name;orbit.enabled=false;drivingTouch.splitPedals(name==='raptor');raptorPedals.reset();
+ mode=name;op.dataset.mode=name;exitNoticeUntil=0;
+ uiText(el('exit'),name==='walk'?'Voltar':name==='plane'?'Sair do avião':'Sair do veículo');orbit.enabled=false;drivingTouch.splitPedals(name==='raptor');raptorPedals.reset();
  el('handTool').hidden=true;el('walkStick').hidden=name!=='walk';el('driveTouch').hidden=name==='walk'||name==='plane';planeControls.hidden=name!=='plane';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
  uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive'&&name!=='combine';unload.hidden=true;tractorCamera.hidden=true;for(const b of worksButtons)b.hidden=true;loaderTouch.reset();loaderKeys.clear();
  walkingTouch.reset();keys.clear();
 }
-function leave(reopen=false){
+function leave(reopen=false,parkOnFoot=false){
  if(isCampaign){
   if(walk)campWalker={...walk};
-  if(isCompact()&&Math.abs(compactDrive?.pose.speed??0)<=.24){
+  if(!parkOnFoot&&isCompact()&&Math.abs(compactDrive?.pose.speed??0)<=.24){
    const q=compactDrive.pose;
    for(const dx of [1,-1,2,-2])if(canWalk(q.x+dx,q.z)){campWalker={x:q.x+dx,z:q.z,yaw:0,pitch:-.32};break;}
   }
@@ -893,13 +915,16 @@ function leave(reopen=false){
  if(tractorDrive){if(earth.mounted)tractor.configureLoader({arm:-.28,tilt:-.21});loaderTouch.reset();loaderKeys.clear();const {x,z,yaw}=tractorDrive.pose;tractorPose={x,z,yaw};tractorDrive=null;largeRack?.raise();largeTools?.render(largeRack,tractorPose,.1);largeHitch.hidden=largeWork.hidden=yardGuide.hidden=true;save();}
  if(drive){
   const dock=drive.dock;
-  if(drive.visual&&compactHaul?.pose){
+  if(drive.visual&&(parkOnFoot||compactHaul?.pose)){
    clearParkedCombine();
    lastManualCombine={id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw};
    drive.visual.setInterior(false);drive.visual.setDockReady(false);
    const p=farm.get(drive.id);drive.visual.render({...gradeTractor(lastManualCombine),down:false,load:p.tank/harvestTankCapacity(p)});
    parkedManual={visual:drive.visual,dock};
-  }else drive.visual?.dispose();
+  }else{
+   if(parkOnFoot&&isFieldTractor()){const {x,z,yaw}=drive.d;tractorPose={x,z,yaw};}
+   drive.visual?.dispose();
+  }
   drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();
  }
  tractorCam=null;applyVehicleSight(null,null);camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=!isCampaign;tractor.render(gradeTractor(tractorPose));
@@ -909,10 +934,37 @@ function leave(reopen=false){
  previousView=null;
  if(reopen&&id)inspect(id);
 }
-function startWalk(){
+function exitOperation(){
+ if(walk){leave();return;}
+ if(mode==='map')return;
+ const pose=mode==='plane'?planeState:isCompact()?compactDrive?.pose:
+  mode==='drive'||mode==='combine'?drive?.d:tractorState();
+ if(!pose)return;
+ const note=text=>{exitNotice=text;exitNoticeUntil=last+2600;uiText(el('operationInfo'),text);};
+ if(mode==='plane'&&(!pose.ground||pose.recovery>0||pose.speed>.45)){note('Pouse e pare o avião para sair.');return;}
+ if(isRaptor()&&(pose.airborne||pose.recovering||pose.loopAngle!==null||pose.rigid&&(pose.rigid.deckContacts||pose.rigid.up<.55))){note('Espere a picape voltar ao chão e parar.');return;}
+ if(isTruck()&&haul.active){note('Pause a rota e pare o caminhão para sair.');return;}
+ if(mode!=='plane'&&Math.abs(pose.speed??0)>(mode==='raptor'?.22:.24)){note('Pare o veículo para sair.');return;}
+ const nearby=[['tractor',isCampaign?null:tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],
+  ['raptor',raptorDeal?.owned?raptorDrive?.state:null],['combine',lastManualCombine],
+  ['combine',helperCombine?combinePark:null],['plane',planeState?.ground?planeState:null]];
+ // Exclude the active/overlapping parked representation; the active shape is checked separately.
+ const others=nearby.filter(([kind,p])=>p&&!(kind===mode&&Math.hypot(p.x-pose.x,p.z-pose.z)<.1));
+ const attachedParts=[[compactRack,compactHaul?.pose],[largeRack,tractorDrive?.pose??tractorPose]];
+ const safe=(x,z)=>canWalk(x,z)&&!trailerOccupies(compactHaul?.trailer,x,z,.19)&&
+    !attachedParts.some(([rack,at])=>rack&&(rack.ownOccupies(x,z)||rack.attached&&implementContains(rack.getPos(rack.attached,at),x,z)))&&
+    !others.some(([kind,p])=>vehicleCovers(kind,p,x,z,.19));
+ const spot=findVehicleExit(mode,pose,safe);
+ if(!spot){note('Não há espaço livre ao lado. Estacione em outro ponto para sair.');return;}
+ leave(false,true);
+ if(mode!=='map')return;
+ if(isCampaign)campWalker={...spot};
+ startWalk(spot);save();
+}
+function startWalk(spawnPose=null){
  setMark(false);closePanel();storeView();
  const x=orbit.target.x,z=orbit.target.z,loc=canWalk(x,z)?{x,z}:map.spawn;
- walk=isCampaign?{...campWalker}:{x:loc.x,z:loc.z,yaw:0,pitch:-.17};
+ walk=spawnPose?{...spawnPose}:isCampaign?{...campWalker}:{x:loc.x,z:loc.z,yaw:0,pitch:-.17};
  handActive=false;handCell=-1;
  enter('walk',isCampaign?'Campanha · A pé':'Exploração a pé');uiText(el('operationInfo'),'Analógico para andar · Arraste a visão para olhar');applyWalkCamera();if(isCampaign)campaignWalkStatus();
 }
@@ -2116,21 +2168,22 @@ function bind(){
   if(mode==='plane'){
    if(!flightCodes.has(e.code))return;
    e.preventDefault();flightKeys.add(e.code);
-   if(!e.repeat){if(e.code==='KeyC')togglePlaneView();if(e.code==='KeyL')assistPlane();if(e.code==='Space')togglePlaneSpray();if(e.code==='Escape')leave();}
+   if(!e.repeat){if(e.code==='KeyC')togglePlaneView();if(e.code==='KeyL')assistPlane();if(e.code==='Space')togglePlaneSpray();if(e.code==='Escape')exitOperation();}
    return;
   }
   if(Object.hasOwn(keyDir,e.code)){e.preventDefault();if(!e.repeat)keys.set(e.code,keyDir[e.code]);}
   if(e.repeat)return;
-  if(e.code==='Escape')leave(mode==='drive'||mode==='combine');if(e.code==='KeyC')toggleTractorCamera();if(e.code==='Space'){if(tractorDrive){if(largeRack.attached)applyLargeWork();else if(earth.mounted)workEarth(true);}else toggle();}if(e.code==='KeyE'){if(walk)inspectAhead();else emptyTank();}
+  if(e.code==='Escape')exitOperation();if(e.code==='KeyC')toggleTractorCamera();if(e.code==='Space'){if(tractorDrive){if(largeRack.attached)applyLargeWork();else if(earth.mounted)workEarth(true);}else toggle();}if(e.code==='KeyE'){if(walk)inspectAhead();else emptyTank();}
  });
  window.addEventListener('keyup',e=>{keys.delete(e.code);flightKeys.delete(e.code);loaderKeys.delete(e.code);
   if(e.code==='KeyB')raptorHeld.delete('brake');if(e.code==='Space')raptorHeld.delete('handbrake');
  });window.addEventListener('blur',()=>{walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
+ el('weatherMenu').onclick=el('weatherOperate').onclick=showWeather;
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=toggleHand;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0142':'./?modo=campanha&v=0142';};
- el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=startWalk;el('inspectWalk').onclick=inspectAhead;
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0143':'./?modo=campanha&v=0143';};
+ el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
  compactHitch.onclick=smallHitch;compactTip.onclick=smallTip;compactWork.onclick=smallWork;compactSwitch.onclick=switchSmall;cartUnload.onclick=unloadCart;
@@ -2145,7 +2198,7 @@ function bind(){
  el('homePlot').onclick=()=>{routeMark=null;setMark(false);goHome();};el('mark').onclick=()=>{routeMark=null;setMark(!marking);};
  el('earthMenu').onclick=()=>{setMark(false);showEarthMenu();};
  el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
- el('exit').onclick=()=>leave(mode==='drive'||mode==='combine');implement.onclick=toggle;unload.onclick=emptyTank;
+ el('exit').onclick=exitOperation;implement.onclick=toggle;unload.onclick=emptyTank;
  el('cancel').onclick=()=>{const pending=routeMark;routeMark=null;setMark(false);if(pending)routeReview(pending.d);};
  el('confirm').onclick=()=>{
   const r=farm.add(draft);if(!r.ok)return;
@@ -2185,6 +2238,11 @@ function bind(){
  });
 }
 function drawFrame(now,dt){
+ if(campArrival!=='cinematic'){
+  const sky=weather.tick(dt,quietWeather);
+  weatherNow=sky.kind;weatherView.update(dt,sky,camera);
+ }
+ if(mode!=='map'&&mode!=='walk'&&now<exitNoticeUntil)uiText(el('operationInfo'),exitNotice);
  updateVegetationWind(now*.001,true,1);
  camera.updateMatrixWorld();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
  if(campArrival==='cinematic')focus.set(campHome.x,0,campHome.z);
@@ -2241,8 +2299,11 @@ async function boot(){
  el('view').append(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);
  orbit.minPolarAngle=.09;orbit.maxPolarAngle=1.33;orbit.minDistance=3;orbit.maxDistance=190;orbit.enableDamping=false;
  orbit.touches.ONE=T.TOUCH.PAN;orbit.touches.TWO=T.TOUCH.DOLLY_PAN;orbit.mouseButtons.LEFT=T.MOUSE.PAN;
- scene.add(new T.HemisphereLight(0xf7f6e2,0x6d7758,2.5));
+ const ambient=new T.HemisphereLight(0xf7f6e2,0x6d7758,2.5);scene.add(ambient);
  const sun=new T.DirectionalLight(0xffead1,2.3);sun.position.set(-66,108,-24);scene.add(sun);
+ let savedWeather;try{savedWeather=localStorage.getItem(WEATHER_KEY);}catch{}
+ weather=createWeather(savedWeather);
+ weatherView=createWeatherView(scene,sun,ambient,(x,y,z)=>!!(campHome&&y<3&&insideHouse(campHome,x,z)));
  const floor=new T.Mesh(new T.PlaneGeometry(192,192),new T.MeshBasicMaterial()),grid=new T.GridHelper(192,192);
  floor.rotation.x=-Math.PI/2;grid.position.set(95.5,.014,95.5);scene.add(floor,grid);
  preview=new T.Mesh(new T.BoxGeometry(1,.014,1),new T.MeshBasicMaterial({transparent:true,opacity:.35,color:0x99d57f}));scene.add(preview);preview.visible=false;
@@ -2415,7 +2476,7 @@ async function boot(){
  });
  if(!saveLocked&&!isCampaign){helpers.load(saveData?.helpers);helpers.loadSequence(saveData?.itinerary);}
  const manual=saveData?.lastManualCombine,pmanual=manual&&farm.get(manual.id);
- if(compactHaul.pose&&pmanual&&[manual.x,manual.z,manual.yaw].every(Number.isFinite)&&!helpers.itineraryRunning&&helpers.activeId===null&&
+ if(!isCampaign&&pmanual&&[manual.x,manual.z,manual.yaw].every(Number.isFinite)&&!helpers.itineraryRunning&&helpers.activeId===null&&
     combineFieldSpace(pmanual,manual.x,manual.z,manual.yaw)){
   lastManualCombine=manual;
   const dock=chooseFarmDock(pmanual,r=>farm.check(r).ok);

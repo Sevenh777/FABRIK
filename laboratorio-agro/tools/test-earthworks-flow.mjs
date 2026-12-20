@@ -25,7 +25,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,weatherNow,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,startDrive,startPlane,startHaul};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -69,6 +69,8 @@ try{
  assert.equal(base.earth.amount,0);
  assert(base.earth.height(fill.x,fill.z)>0||base.earth.height(fill.x,fill.z+1)>0||base.earth.height(fill.x,fill.z+2)>0);
  els.get('exit').onclick();els.get('save').onclick();
+ assert.equal(base.mode,'walk');assert(!els.get('walkStick').hidden);
+ assert(Math.hypot(base.walk.x-fill.x,base.walk.z-(fill.z-1.6))<2.5);
  const reopened=await import(options.href+'?reopen');
  assert.deepEqual(reopened.earth.snapshot(),base.earth.snapshot());
  assert(reopened.tractor.root.getObjectByName('Pá carregadeira removível'));
@@ -91,6 +93,42 @@ try{
  assert.deepEqual(restored.earth.snapshot(),base.earth.snapshot());
  assert.deepEqual(JSON.parse(storage.get(backup)).earth,fresh.earth.snapshot());
  console.log('Nova partida: cancelar, falha de armazenamento, reiniciar, proteger de outra aba e recuperar validados.');
+ // Soil weather does not change crop/stock data or terrain, and can be changed afoot or in a cab.
+ els.get('weatherMenu').onclick();
+ menu('Tempestade').onclick();els.get('close').onclick();
+ const priorTerrain=restored.earth.snapshot(),priorFarm=restored.farm.snapshot();
+ restored.gameFrames(240);
+ assert.equal(restored.weatherNow,'storm');assert(restored.scene.getObjectByName('Chuva do Agro').visible);
+ assert.deepEqual(restored.earth.snapshot(),priorTerrain);
+ assert.deepEqual(restored.farm.snapshot(),priorFarm);
+ assert.equal(storage.get('fabrik.agro.visual-weather.v1'),'storm');
+ els.get('weatherMenu').onclick();menu('Aberto').onclick();els.get('close').onclick();restored.gameFrames(240);
+ assert(!restored.scene.getObjectByName('Chuva do Agro').visible);
+ const f=restored.farm.list()[0];
+ const dismount=(kind,pose,game=restored)=>{
+  assert.equal(game.mode,kind);assert(els.get('exit').textContent.includes('Sair'));
+  els.get('exit').onclick();assert.equal(game.mode,'walk',els.get('operationInfo').textContent);
+  assert(!els.get('walkStick').hidden&&Number.isFinite(game.walk.x));
+  assert(game.canWalk(game.walk.x,game.walk.z));
+  assert(Math.hypot(game.walk.x-pose.x,game.walk.z-pose.z)<3.5);
+  els.get('exit').onclick();assert.equal(game.mode,'map');
+ };
+ restored.startPlane();assert.equal(restored.mode,'plane');
+ restored.planeState.ground=false;els.get('exit').onclick();assert.equal(restored.mode,'plane');
+ restored.planeState.ground=true;dismount('plane',restored.planeState);
+ restored.startDrive(f.id,'plow');dismount('drive',{...restored.tractorState()});
+ restored.startDrive(f.id,'harvest');dismount('combine',{...restored.tractorState()});assert(restored.parkedManual);
+ assert(restored.millTrial.order('retail').ok);restored.installMill(f.id);
+ restored.startHaul();dismount('truck',{...restored.haul.pose});
+ const parkedLab=storage.get(active),owned=JSON.parse(parkedLab);
+ owned.raptorDeal={version:1,flour:192,manualTrips:3,owned:true};
+ storage.set(active,JSON.stringify(owned));location.search='?fisica=classica';
+ const raptor=await import(options.href+'?raptor-test');
+ await raptor.startRaptor();assert.equal(raptor.mode,'raptor');
+ raptor.raptorDrive.state.airborne=true;els.get('exit').onclick();assert.equal(raptor.mode,'raptor');
+ raptor.raptorDrive.state.airborne=false;dismount('raptor',{...raptor.raptorDrive.state},raptor);
+ storage.set(active,parkedLab);
+ console.log('Clima visual e saída direta no avião, trator de campo, colheitadeira, caminhão e Raptor validados.');
  const labState=storage.get(active);
  location.search='?modo=campanha';
  const camp=await import(options.href+'?campaign');
@@ -174,6 +212,11 @@ try{
  const beforeDriving={...camp.compactHaul.pose};
  camp.driveFrames(18);
  assert(Math.hypot(camp.compactHaul.pose.x-beforeDriving.x,camp.compactHaul.pose.z-beforeDriving.z)>.04);
+ els.get('exit').onclick();assert.equal(camp.mode,'compact'); // still moving
+ for(let i=0;i<60;i++)camp.gameFrames(1);
+ const parked={...camp.compactHaul.pose};
+ els.get('exit').onclick();assert.equal(camp.mode,'walk',els.get('operationInfo').textContent);
+ assert.deepEqual(camp.compactHaul.pose,parked);assert(Math.hypot(camp.walk.x-parked.x,camp.walk.z-parked.z)<2);
  camp.saveForTest();
  assert.equal(storage.get(active),labState);
  const resume=await import(options.href+'?campaign-reopen');
