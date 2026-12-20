@@ -1,4 +1,4 @@
-import {canAgroTractorCross} from './tractor-collision-001.js?v=002';
+import {agroFootprintBlock} from './tractor-collision-001.js?v=003';
 
 // Light experimental tractor with a single-axle passive grain trailer.
 export const CART_LIMIT=24,COMPACT_CUT=Object.freeze({offset:-.82,halfWidth:.34});
@@ -14,14 +14,11 @@ const bodyPoints=[[0,0],[-.38,-.56],[.38,-.56],[-.40,.07],[.40,.07],[-.33,.71],[
 const cartPoints=[[0,0],[-.51,-.62],[.51,-.62],[-.51,.55],[.51,.55],[0,.86]];
 const msg=(ok,reason,quantity=0)=>({ok,reason,quantity});
 
-export function compactClear(w,p,cart=false){
- if(!pairOk(p,w))return false;
- for(const [u,v] of (cart?cartPoints:bodyPoints)){
-  const q=point(p,u,v),i=w.idx(Math.round(q.x),Math.round(q.z));
-  if(!canAgroTractorCross(w,i,q.x,q.z))return false;
- }
- return true;
+function compactBlock(w,p,cart=false){
+ if(!pairOk(p,w))return 'boundary';
+ return agroFootprintBlock(w,p.x,p.z,p.yaw,cart?cartPoints:bodyPoints);
 }
+export function compactClear(w,p,cart=false){return !compactBlock(w,p,cart);}
 export const parkedTrailerBehind=p=>({...point(p,0,-HITCH-DRAWBAR),yaw:p.yaw});
 export function trailerAfterMove(tractor,trailer){
  const hitch=hitchOf(tractor),dx=hitch.x-trailer.x,dz=hitch.z-trailer.z;
@@ -75,14 +72,14 @@ export function createCompactHaul(w,saved=null){
   if(!start)return null;
   pose={...start,speed:0,steer:0};trailer=parkedTrailerBehind(start);attached=true;return pose;
  }
- function canDrive(x,z,yaw){
-  const q={x,z,yaw};
-  if(!compactClear(w,q))return false;
-  if(!trailer)return true;
-  if(!attached)return !bodyPoints.some(([u,v])=>{const a=point(q,u,v);return trailerOccupies(trailer,a.x,a.z,.05);});
+ function driveBlock(x,z,yaw){
+  const q={x,z,yaw},block=compactBlock(w,q);
+  if(block||!trailer)return block;
+  if(!attached)return bodyPoints.some(([u,v])=>{const a=point(q,u,v);return trailerOccupies(trailer,a.x,a.z,.05);})?'trailer':null;
   const next=trailerAfterMove(q,trailer);
-  return !!next&&compactClear(w,next,true);
+  return next?compactBlock(w,next,true):'hitch';
  }
+ function canDrive(x,z,yaw){return !driveBlock(x,z,yaw);}
  function moved(p){
   pose=p;if(attached&&trailer){const v=trailerAfterMove(p,trailer);if(v)trailer=v;}
  }
@@ -95,7 +92,7 @@ export function createCompactHaul(w,saved=null){
   if(!candidate||!compactClear(w,candidate,true))return msg(false,'Falta espaço para engatar.');
   trailer=candidate;attached=true;return msg(true,'Carretinha engatada.');
  }
- return {ensure,canDrive,moved,hitch,
+ return {ensure,canDrive,driveBlock,moved,hitch,
   get pose(){return pose;},get trailer(){return trailer;},get attached(){return attached;},get cargo(){return cargo;},
   intake(farm,id,driver,busy){
    const state=trailerReceiveStatus(farm.get(id),driver,trailer,cargo,busy);

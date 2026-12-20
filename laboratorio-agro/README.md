@@ -102,3 +102,7 @@ O botão **Primeiro pedido** abre a oferta de entrega de 8 sacas de farinha. O g
 ### LAB 0.1.20: tela de veículos
 
 No mapa, **Veículos** reúne o trator pequeno, o trator grande, a colheitadeira, o caminhão e o avião agrícola. Se houver mais de um campo, a colheitadeira pede que o jogador escolha onde usar a máquina. Caminhão e avião mostram por que estão indisponíveis quando falta moenda ou pista. Os atalhos de contexto do campo, da moenda e do pedido continuam funcionando. Nenhum veículo, controle ou save foi alterado.
+
+### LAB 0.1.21: reservas antigas não travam os veículos
+
+A verificação de solo dos veículos não usa áreas reservadas, grade, jazidas ou volumes de cenário do mapa industrial como bloqueios de movimento. Caminhão, colheitadeira e avião em solo seguem a mesma regra já usada pelos tratores. As verificações de água sem estrada, bordas e obstáculos reais do Agro permanecem, assim como as regras de demarcação, montagem de pista e os limites de trabalho dos campos. O trator pequeno indica o motivo quando algo bloqueia o veículo ou a carretinha. Não há mudança no formato dos saves.

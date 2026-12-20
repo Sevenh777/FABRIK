@@ -66,7 +66,7 @@ test('não atravessa um bloqueio adicionado durante a rota e deixa a carga intac
  const t=fixture({quantity:64}),h=t.h;
  assert(manualDelivery(h).ok);assert(h.enable().ok);
  runUntil(h,()=>h.cargo===32);
- t.w.grid[t.w.idx(17,14)]={type:'obstáculo'};
+ t.w.agroBlockAt=i=>i===t.w.idx(17,14);
  runUntil(h,()=>!h.active);
  assert.match(h.status,/bloqueada/);assert.equal(t.money(),320);assert.equal(h.cargo,32);
 });

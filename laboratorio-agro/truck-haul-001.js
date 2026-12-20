@@ -1,3 +1,5 @@
+import {agroFootprintBlock} from './tractor-collision-001.js?v=003';
+
 export const HAUL_LIMIT=32,HAUL_REACH=3.1;
 const STOP=.34,MAX_POINTS=900;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -9,13 +11,9 @@ const say=(ok,reason,quantity=0,value=0)=>({ok,reason,quantity,value});
 const validPoint=(p,w)=>p&&[p.x,p.z].every(Number.isFinite)&&p.x>=0&&p.z>=0&&p.x<w.W-1&&p.z<w.H-1;
 const validTape=(path,w,min=1)=>Array.isArray(path)&&path.length>=min&&path.length<=MAX_POINTS&&path.every((p,i)=>validPoint(p,w)&&(!i||gap(path[i-1],p)<=2.3));
 const still=p=>Math.abs(p.speed??0)<=STOP;
+const TRUCK_FOOTPRINT=[[0,0],[-.53,-1.12],[.53,-1.12],[-.62,.28],[.62,.28],[-.54,1.16],[.54,1.16]];
 export function canHaulAt(w,x,z,yaw){
- const s=Math.sin(yaw),c=Math.cos(yaw);
- for(const [u,v] of [[0,0],[-.53,-1.12],[.53,-1.12],[-.62,.28],[.62,.28],[-.54,1.16],[.54,1.16]]){
-  const i=w.idx(Math.round(x+u*c+v*s),Math.round(z-u*s+v*c));
-  if(i<0||w.grid[i]||w.publicRoads.buildings[i]||w.protectedCells.has(i)||w.agroBlockAt(i)||w.waterAt(i)&&!w.publicRoads.mask[i])return false;
- }
- return true;
+ return !agroFootprintBlock(w,x,z,yaw,TRUCK_FOOTPRINT);
 }
 export function findTruckStart(w,mill){
  const starts=[];
