@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.1
+# FABRIK Agro · Laboratório 0.1.2
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -20,3 +20,9 @@ Com Three.js 0.160.1 disponível no ambiente de desenvolvimento, execute `node -
 ### Trator
 
 Use **Trator** para condução livre. Acelere/ré com ↑/↓ (W/S) e esterçe com ←/→ (A/D). **Câmera** (C) alterna entre a cabine e uma visão externa; arraste para olhar. **Caçamba** (Espaço na condução livre) levanta o carregador. A caçamba é visual neste protótipo; arado e semeadeira continuam disponíveis ao inspecionar um campo. O trator estacionado volta na posição salva. O modelo usa geometria low poly agrupada e rodas, carregador e volante articulados.
+
+### Colheitadeira
+
+Inspecione um campo e escolha **Colheitadeira**. Na cabine ou em terceira pessoa, use ↑/↓ para acelerar e dar ré, ←/→ para esterçar e Espaço para baixar a plataforma. O molinete gira em trabalho. A largura modelada da plataforma é usada no corte: só o trigo maduro atingido no avanço vai para o tanque. O eixo traseiro esterça. Tanque cheio ou marcha à ré não cortam. A indicação da grade aponta a direção da descarga; pare sobre ela e descarregue. A máquina trabalha no campo e na cabeceira próxima, sem alterar outros talhões.
+
+Referências de funcionamento: [John Deere — como uma colheitadeira funciona](https://edge.machinefinderpro.deere.com/ww/en-US/faq/how-combine-harvesters-work) e [CLAAS — plataforma CONVIO](https://www.claas.com/en-us/agricultural-machinery/combine-harvesters/convio).

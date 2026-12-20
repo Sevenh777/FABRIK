@@ -1,12 +1,13 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=001';
-import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=004';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=002';
+import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=005';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=004';
 import {createFarmDrive,chooseFarmDock} from './agriculture-drive-001.js?v=002';
-import {createFarmVehicle} from './agriculture-vehicle-001.js?v=002';
+import {createAgroCombine} from './combine-model-001.js?v=001';
+import {createCombineDrive} from './combine-drive-001.js?v=001';
 import {createAgroTractor} from './tractor-model-001.js?v=001';
-import {createTractorDrive,angleDelta} from './tractor-drive-001.js?v=001';
+import {createTractorDrive,angleDelta} from './tractor-drive-001.js?v=002';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=001';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
@@ -23,6 +24,8 @@ const walkAim=new T.Vector3(),walkLook=new T.Vector3(),focus=new T.Vector3();
 const tractorCamera=el('tractorCamera'),bucketButton=el('bucket'),eyes=new T.Vector3(),cameraTarget=new T.Vector3(),offset=new T.Vector3(),front=new T.Vector3(),worldUp=new T.Vector3(0,1,0);
 const isFieldTractor=()=>!!drive&&drive.tool!=='harvest';
 const isTractor=()=>mode==='tractor'||isFieldTractor();
+const isCombine=()=>mode==='combine';
+const hasVehicleView=()=>isTractor()||isCombine();
 const settings={trees:1,grass:.62,reach:.84,water:true,contact:false,detail:1,particles:'off'};
 
 function loadProgress(){
@@ -41,10 +44,6 @@ function save(manual=false){
 function viewAt(x,z,span=13){
  orbit.enabled=true;orbit.target.set(x,0,z);
  camera.position.set(x+span*.48,span,z+span*.63);camera.lookAt(orbit.target);orbit.update();
-}
-function frameRect(l,r,n,b){
- const x=(l+r)*.5,z=(n+b)*.5,span=Math.max(b-n,(r-l)/Math.max(.32,camera.aspect));
- orbit.target.set(x,0,z);camera.position.set(x,Math.max(11,span*1.53),z+Math.max(4,span*.55));camera.lookAt(orbit.target);
 }
 function goHome(){
  const p=farm.get(starterId)??farm.list()[0];
@@ -94,7 +93,7 @@ function inspect(id){
  const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
  if(phase==='raw'&&!p.tank)rows.append(button('Trator · Arar',()=>startDrive(id,'plow')));
  if(phase==='prepared'||phase==='planting')rows.append(button('Trator · Semear',()=>startDrive(id,'seed')));
- if(phase==='ripe'||p.tank)rows.append(button('Colheitadeira',()=>startDrive(id,'harvest')));
+ rows.append(button(phase==='ripe'||p.tank?'Colheitadeira':'Colheitadeira · Treinar direção',()=>startDrive(id,'harvest')));
  if(seconds)rows.append(button('Atualizar progresso',()=>inspect(id)));
  if(p.stock)rows.append(button('Ensacar trigo',()=>{farm.collect(id);refresh();save();inspect(id);}));
  if(!p.stock&&!p.tank&&id!==starterId)rows.append(button('Remover demarcação',()=>{
@@ -105,14 +104,14 @@ function inspect(id){
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
  mode=name;op.dataset.mode=name;orbit.enabled=false;el('hud').hidden=true;hint.hidden=true;op.hidden=false;
- uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive';unload.hidden=true;tractorCamera.hidden=true;bucketButton.hidden=true;
+ uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive'&&name!=='combine';unload.hidden=true;tractorCamera.hidden=true;bucketButton.hidden=true;
  controls.clear();keys.clear();
 }
 function leave(reopen=false){
  const id=drive?.id;
  if(tractorDrive){const {x,z,yaw}=tractorDrive.pose;tractorPose={x,z,yaw};tractorDrive=null;save();}
  if(drive){const dock=drive.dock;drive.visual?.dispose();drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();}
- tractorCam=null;camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=true;tractor.render(tractorPose);
+ tractorCam=null;env.setVehicleSight(null,null);camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=true;tractor.render(tractorPose);
  walk=null;lookDrag=null;mode='map';controls.clear();keys.clear();
  el('hud').hidden=false;hint.hidden=false;op.hidden=true;orbit.enabled=true;
  if(previousView){camera.position.copy(previousView.pos);orbit.target.copy(previousView.target);orbit.update();}
@@ -162,25 +161,28 @@ function canTractor(x,z,yaw){
  return true;
 }
 function tractorState(){
+ if(isCombine())return drive.d;
  return tractorDrive?.pose??(isFieldTractor()?{x:drive.d.x,z:drive.d.z,yaw:drive.yaw,steer:drive.steer,tool:drive.tool,down:drive.d.down}:tractorPose);
 }
 function applyTractorCamera(dt,instant=false){
  if(!tractorCam)return;
  const p=tractorState(),yaw=p.yaw+tractorCam.look;
- const first=tractorCam.first,followYaw=p.yaw+tractorCam.orbit;
+ const first=tractorCam.first,followYaw=p.yaw+tractorCam.orbit,combine=isCombine();
+ const model=combine?drive.visual:tractor;
  const portrait=camera.aspect<.93,fov=first?(portrait?72:62):(portrait?53:47);
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
- tractor.setInterior(first);
+ model.setInterior(first);
  if(first){
-  tractor.eye(eyes);camera.position.copy(eyes);
+  model.eye(eyes);camera.position.copy(eyes);
   front.set(Math.sin(yaw)*Math.cos(tractorCam.pitch),Math.sin(tractorCam.pitch),Math.cos(yaw)*Math.cos(tractorCam.pitch));
-  camera.lookAt(cameraTarget.copy(eyes).add(front));
+  camera.lookAt(cameraTarget.copy(eyes).add(front));env.setVehicleSight(null,null);
  }else{
-  offset.set(.85,portrait?2.56:2.04,portrait?-5.14:-3.52).applyAxisAngle(worldUp,followYaw);
+  offset.set(combine?1.12:.85,combine?(portrait?3.1:2.7):(portrait?2.56:2.04),combine?(portrait?-6.05:-4.63):(portrait?-5.14:-3.52)).applyAxisAngle(worldUp,followYaw);
   eyes.set(p.x,.31,p.z).add(offset);
   if(!canWalk(eyes.x,eyes.z))eyes.y+=.8;
   camera.position.lerp(eyes,instant?1:Math.min(1,dt*7));
   cameraTarget.set(p.x+Math.sin(p.yaw)*.28,.68,p.z+Math.cos(p.yaw)*.28);camera.lookAt(cameraTarget);
+  env.setVehicleSight(combine?camera.position:null,combine?cameraTarget:null);
  }
 }
 function beginTractorView(){
@@ -189,7 +191,7 @@ function beginTractorView(){
  applyTractorCamera(.016,true);
 }
 function toggleTractorCamera(){
- if(!isTractor()||!tractorCam)return;
+ if(!hasVehicleView()||!tractorCam)return;
  tractorCam.first=!tractorCam.first;
  tractorCamera.setAttribute('aria-pressed',String(tractorCam.first));
  uiText(tractorCamera,tractorCam.first?'Câmera: 1ª pessoa':'Câmera: 3ª pessoa');
@@ -207,72 +209,105 @@ function moveTractor(dt,dirs){
  const travel=tractorDrive.update(dt,gas,steer),p=tractorDrive.pose;
  tractor.render({...p,travel,dt});applyTractorCamera(dt);
 }
+function combineFieldSpace(plot,x,z,yaw){
+ // Tight working area plus headlands, only where the base map is safe.
+ if(x<plot.x-2.4||z<plot.z-2.4||x>plot.x+plot.width+1.4||z>plot.z+plot.depth+1.4)return false;
+ const s=Math.sin(yaw),c=Math.cos(yaw);
+ for(const [u,v] of [[0,0],[-.63,-.88],[.63,-.88],[-.69,.58],[.69,.58],[-1.04,1.38],[1.04,1.38],[0,1.38]]){
+  const a=x+u*c+v*s,b=z-u*s+v*c,i=world.idx(Math.round(a),Math.round(b));
+  if(i<0||world.grid[i]||world.publicRoads.buildings[i]||world.land[i]!=null||
+   world.waterAt(i)&&!world.publicRoads.mask[i]||env.blocksCamera(a,b))return false;
+ }
+ return true;
+}
+function combinePose(p){
+ const choices=[
+  {x:p.x+.42,z:p.z-1.45,yaw:0},{x:p.x+.42,z:p.z+p.depth+.23,yaw:Math.PI},
+  {x:p.x-1.42,z:p.z+.42,yaw:Math.PI*.5},{x:p.x+p.width+.3,z:p.z+.42,yaw:-Math.PI*.5}
+ ];
+ for(let z=0;z<p.depth;z++)for(let x=0;x<p.width;x++)if(x<3||z<3)choices.push({x:p.x+x,z:p.z+z,yaw:0});
+ return choices.find(q=>combineFieldSpace(p,q.x,q.z,q.yaw))??null;
+}
 function startDrive(id,tool){
  const p=farm.get(id);if(!p)return;
+ const combine=tool==='harvest',pose=combine?combinePose(p):null;
+ if(combine&&!pose){const message=document.createElement('p');message.textContent='Não há entrada segura para a colheitadeira neste campo.';panelBody.prepend(message);return;}
  if(mode!=='map')leave();
  setMark(false);closePanel();storeView();
- const dock=tool==='harvest'?chooseFarmDock(p,r=>farm.check(r).ok):null;
- const d=createFarmDrive(p,tool,(...args)=>farm.work(id,tool,...args),dock);
- drive={id,tool,d,dock,visual:tool==='harvest'?createFarmVehicle(scene,tool,dock):null,pulse:0,unloading:0,amount:0,dirty:false,yaw:d.yaw,steer:0};
- const title={plow:'Trator · Arado',seed:'Trator · Semeadeira',harvest:'Colheitadeira'}[tool];
- enter('drive',title);frameRect(Math.min(p.x,dock?.x??p.x),Math.max(p.x+p.width-1,dock?dock.x+dock.width-1:0),
-  Math.min(p.z,dock?.z??p.z),Math.max(p.z+p.depth-1,dock?dock.z+dock.depth-1:0));
- implement.setAttribute('aria-pressed','false');uiText(implement,'Baixar implemento');
+ const dock=combine?chooseFarmDock(p,r=>farm.check(r).ok):null;
+ const work=(...args)=>farm.work(id,tool,...args);
+ const d=combine?createCombineDrive(pose,(x,z,yaw)=>combineFieldSpace(p,x,z,yaw),work,dock):createFarmDrive(p,tool,work);
+ drive={id,tool,d,dock,visual:combine?createAgroCombine(scene,dock):null,pulse:0,unloading:0,amount:0,dirty:false,yaw:d.yaw,steer:0};
+ const title={plow:'Trator · Arado',seed:'Trator · Semeadeira',harvest:'Colheitadeira · Trigo'}[tool];
+ enter(combine?'combine':'drive',title);
+ implement.setAttribute('aria-pressed','false');uiText(implement,combine?'Baixar plataforma':'Baixar implemento');
  if(dock?.external)env.refreshAgriculture(dock);
  visual.setDriving(id);
- tractor.root.visible=tool!=='harvest';syncDrive(p,0);
- if(tool!=='harvest'){tractor.render(tractorState());beginTractorView();}
+ tractor.root.visible=!combine;syncDrive(p,0);
+ if(!combine)tractor.render(tractorState());
+ beginTractorView();
 
 }
 function syncDrive(p,travel=0){
  const g=drive,c=farm.coverage(p),cap=harvestTankCapacity(p);
- g.visual?.render(g.d,travel,p.tank/cap,g.unloading>0);
+ if(g.visual)g.visual.render({x:g.d.x,z:g.d.z,yaw:g.d.yaw,steer:g.d.steer,down:g.d.down,travel,dt:0,load:p.tank/cap,unloading:g.unloading>0});
  let status;
  if(g.tool==='plow')status='Arado: '+(p.area-c.raw)+'/'+p.area;
  else if(g.tool==='seed')status='Semeado: '+c.seeded+'/'+p.area;
  else status='Tanque: '+p.tank+'/'+cap+' · Estoque: '+p.stock+'/'+p.area*2+' · Trigo em pé: '+c.seeded;
  if(g.unloading>0)status+=' · Descarregando '+g.amount;
- else if(g.tool==='harvest'&&p.tank&&!g.d.docked)status+=' · Vá até a grade amarela';
+ else if(g.tool==='harvest'&&p.tank&&!g.d.docked){
+  const dx=g.dock.centerX-g.d.x,dz=g.dock.centerZ-g.d.z,heading=angleDelta(g.d.yaw,Math.atan2(dx,dz));
+  const arrows=['↑','↗','→','↘','↓','↙','←','↖'],index=(Math.round(heading/(Math.PI/4))+8)%8;
+  status+=' · Grade '+arrows[index]+' '+Math.max(1,Math.round(Math.hypot(dx,dz)))+' células';
+ }
  else if(g.tool==='harvest'&&p.tank&&p.stock>=p.area*2)status+=' · Estoque cheio: volte e ensaque';
- else if(!g.d.down)status+=' · Implemento levantado';
+ else if(!g.d.down)status+=g.tool==='harvest'?' · Plataforma levantada':' · Implemento levantado';
+ else if(g.tool==='harvest'&&farm.stage(p)!=='ripe')status+=' · Sem trigo maduro nesta faixa';
  uiText(el('operationInfo'),status);
  unload.hidden=g.tool!=='harvest';
- unload.disabled=!g.d.docked||!p.tank||p.stock>=p.area*2||g.unloading>0;
+ unload.disabled=!g.d.docked||Math.abs(g.d.speed??0)>.12||!p.tank||p.stock>=p.area*2||g.unloading>0;
 }
 function toggle(){
  if(!drive||drive.unloading>0)return;
- const down=drive.d.toggle();implement.setAttribute('aria-pressed',String(down));uiText(implement,down?'Levantar implemento':'Baixar implemento');syncDrive(farm.get(drive.id));
+ const down=drive.d.toggle(),noun=isCombine()?'plataforma':'implemento';implement.setAttribute('aria-pressed',String(down));uiText(implement,(down?'Levantar ':'Baixar ')+noun);syncDrive(farm.get(drive.id));
 }
 function emptyTank(){
- if(!drive||!drive.d.docked||drive.unloading>0||drive.tool!=='harvest')return;
+ if(!drive||!drive.d.docked||Math.abs(drive.d.speed??0)>.12||drive.unloading>0||drive.tool!=='harvest')return;
  const r=farm.unload(drive.id);if(!r.ok)return;
  drive.unloading=.85;drive.amount=r.quantity;controls.clear();keys.clear();refresh();save();syncDrive(r.plot);
 }
-function moveDrive(dt,dir){
- const g=drive,was=g.unloading;g.unloading=Math.max(0,g.unloading-dt);
- const m=g.d.update(dt,g.unloading?null:dir);
+function moveDrive(dt,dir,all=[]){
+ const g=drive;g.unloading=Math.max(0,g.unloading-dt);
+ const combine=isCombine(),active=new Set(g.unloading?[]:all);
+ const thrust=Number(active.has('up'))-Number(active.has('down')),steer=Number(active.has('right'))-Number(active.has('left'));
+ const m=combine?g.d.update(dt,thrust,steer):g.d.update(dt,g.unloading?null:dir);
  if(m.changed)g.dirty=true;
  g.pulse-=dt;
  if(g.pulse<=0){if(g.dirty){refresh();g.dirty=false;}g.pulse=.10;syncDrive(farm.get(g.id));}
- if(isFieldTractor()){
+ if(combine){
+  const p=farm.get(g.id),cap=harvestTankCapacity(p);
+  g.visual.render({x:g.d.x,z:g.d.z,yaw:g.d.yaw,steer:g.d.steer,down:g.d.down,travel:m.travel,dt,
+   working:g.d.down&&g.d.speed>0&&p.tank<cap&&g.unloading===0,load:p.tank/cap,unloading:g.unloading>0});
+  applyTractorCamera(dt);
+ }else{
   const delta=angleDelta(g.yaw,g.d.yaw);
   g.steer+=(Math.max(-.53,Math.min(.53,delta))-g.steer)*Math.min(1,dt*11);
-  g.yaw+=delta*Math.min(1,dt*9);
-  tractor.render({...tractorState(),travel:m.travel,dt});applyTractorCamera(dt);
- }else if(m.travel||was>0){const p=farm.get(g.id);g.visual.render(g.d,m.travel,p.tank/harvestTankCapacity(p),g.unloading>0);}
+  g.yaw+=delta*Math.min(1,dt*9);tractor.render({...tractorState(),travel:m.travel,dt});applyTractorCamera(dt);
+ }
 }
 const keyDir={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 function bind(){
  const canvas=renderer.domElement,taps=new Map();
  canvas.addEventListener('pointerdown',e=>{
   if(panel.open||e.button!==0)return;
-  if(mode==='walk'||isTractor()){lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
+  if(mode==='walk'||hasVehicleView()){lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
   if(mode!=='map')return;
   taps.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:taps.size>0});
   if(taps.size>1)for(const p of taps.values())p.moved=true;
  });
  canvas.addEventListener('pointermove',e=>{
-  if(lookDrag?.id===e.pointerId&&(mode==='walk'||isTractor())){
+  if(lookDrag?.id===e.pointerId&&(mode==='walk'||hasVehicleView())){
    const dx=(e.clientX-lookDrag.x)*.008,dy=(e.clientY-lookDrag.y)*.008;
    if(walk){walk.yaw+=dx;walk.pitch=Math.max(-1.24,Math.min(1.24,walk.pitch-dy));}
    else if(tractorCam?.first){tractorCam.look=Math.max(-1.16,Math.min(1.16,tractorCam.look+dx));tractorCam.pitch=Math.max(-.68,Math.min(.45,tractorCam.pitch-dy));}
@@ -294,7 +329,7 @@ function bind(){
   if(mode==='map'||panel.open)return;
   if(Object.hasOwn(keyDir,e.code)){e.preventDefault();if(!e.repeat)keys.set(e.code,keyDir[e.code]);}
   if(e.repeat)return;
-  if(e.code==='Escape')leave(mode==='drive');if(e.code==='KeyC')toggleTractorCamera();if(e.code==='Space'){if(tractorDrive)bucketButton.click();else toggle();}if(e.code==='KeyE'){if(walk)inspectAhead();else emptyTank();}
+  if(e.code==='Escape')leave(mode==='drive'||mode==='combine');if(e.code==='KeyC')toggleTractorCamera();if(e.code==='Space'){if(tractorDrive)bucketButton.click();else toggle();}if(e.code==='KeyE'){if(walk)inspectAhead();else emptyTank();}
  });
  window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{controls.clear();keys.clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){controls.clear();keys.clear();save();}});
@@ -302,7 +337,7 @@ function bind(){
  el('tractor').onclick=startTractor;tractorCamera.onclick=toggleTractorCamera;bucketButton.onclick=()=>uiText(bucketButton,tractor.toggleBucket()?'Baixar caçamba':'Levantar caçamba');
  el('homePlot').onclick=()=>{setMark(false);goHome();};el('mark').onclick=()=>setMark(!marking);
  el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
- el('exit').onclick=()=>leave(mode==='drive');implement.onclick=toggle;unload.onclick=emptyTank;
+ el('exit').onclick=()=>leave(mode==='drive'||mode==='combine');implement.onclick=toggle;unload.onclick=emptyTank;
  el('cancel').onclick=()=>setMark(false);
  el('confirm').onclick=()=>{
   const r=farm.add(draft);if(!r.ok)return;
@@ -316,16 +351,13 @@ function bind(){
  };
  window.addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
-  if(drive&&!isFieldTractor()){
-   const p=farm.get(drive.id),d=drive.dock??p;
-   frameRect(Math.min(p.x,d.x),Math.max(p.x+p.width-1,d.x+d.width-1),Math.min(p.z,d.z),Math.max(p.z+p.depth-1,d.z+d.depth-1));
-  }
+  if(tractorCam)applyTractorCamera(.016,true);
  });
 }
 function loop(now){
  const dt=Math.min(.055,last?(now-last)*.001:0);last=now;
  const dirs=[...controls.values(),...keys.values()],dir=dirs.at(-1);
- if(!panel.open){if(walk)moveWalk(dt,dir);else if(tractorDrive)moveTractor(dt,new Set(dirs));else if(drive)moveDrive(dt,dir);else orbit.update();}
+ if(!panel.open){if(walk)moveWalk(dt,dir);else if(tractorDrive)moveTractor(dt,new Set(dirs));else if(drive)moveDrive(dt,dir,dirs);else orbit.update();}
  timeCarry+=dt;auto+=dt;
  if(timeCarry>=.4){
   timeCarry-=.4;world.advance();if(farm.updateClock())refresh();

@@ -66,7 +66,7 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
   plots.set(p.id,next);plan(next,now());return next;
  }
  const validAxis=axis=>axis==='x'||axis==='z';
- function work(id,tool,x,z,dx,dz){
+ function work(id,tool,x,z,dx,dz,cut=null){
   const p=plots.get(id);if(!p)return no('Terreno não encontrado');
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(Math.hypot(dx,dz)-1)>1e-7||
    !Number.isFinite(dx)||!Number.isFinite(dz))return no('Percurso inválido');
@@ -77,8 +77,10 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
   if(!Array.isArray(parts))return no('Implemento inválido');
   const [before,after]=parts,selected=new Set();
   // The cutter is in front of the combine. The plow and seeder trail the tractor.
-  const offset=tool==='harvest'?.62:-.48;
-  for(const spread of [-.6,0,.6]){
+  const offset=tool==='harvest'?(cut?.offset??.62):-.48;
+  const width=tool==='harvest'?cut?.halfWidth:undefined;
+  const across=width?[-width,-width*.5,0,width*.5,width]:[-.6,0,.6];
+  for(const spread of across){
    const ix=Math.floor(x+dx*offset-dz*spread+.5)-p.x;
    const iz=Math.floor(z+dz*offset+dx*spread+.5)-p.z;
    if(ix<0||iz<0||ix>=p.width||iz>=p.depth)continue;

@@ -540,6 +540,25 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
  }
  const heading=new T.Vector3();
  let viewX=0,viewZ=0,cone=-1;
+ let sight=null,sightKey='';
+ function setVehicleSight(eye,target){
+  const key=eye&&target?[eye.x,eye.y,eye.z,target.x,target.y,target.z].map(n=>Math.round(n*2)).join(':'):'';
+  if(key===sightKey)return;
+  sightKey=key;dirty=true;
+  if(!key){sight=null;return;}
+  const dx=target.x-eye.x,dz=target.z-eye.z;
+  sight={x:eye.x,y:eye.y,z:eye.z,dx,dz,dy:target.y-eye.y,span:dx*dx+dz*dz};
+ }
+ function obscuresSight(a,i,k){
+  if(!sight||sight.span<.01||k>2)return false;
+  const x=a[i+12]-sight.x,z=a[i+14]-sight.z;
+  if(Math.abs(x)>11||Math.abs(z)>11)return false;
+  const t=clamp((x*sight.dx+z*sight.dz)/sight.span);
+  const radius=Math.hypot(a[i],a[i+2])*(k<2?.79:1.15)+.23;
+  const pointY=sight.y+sight.dy*t;
+  const maxY=a[i+13]+Math.abs(a[i+5])*(k<2?2.45:1.32);
+  return pointY<=maxY+.24&&(x-t*sight.dx)**2+(z-t*sight.dz)**2<radius*radius;
+ }
  function upload(){
   totals.fill(0);
   for(const ch of chunks)if(ch.state)for(const b of ch.batches){
@@ -555,7 +574,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
     }
     // Retain nearby shadow casters behind the viewer. Pad the cone for turns.
     const hidden=cone>=0&&d>100&&dx*viewX+dz*viewZ<Math.sqrt(d)*cone-4;
-    const band=hidden?255:d<closeRange?k+6:d<midRange?k:d<farRange&&k<2?5:255;
+    const band=hidden||obscuresSight(a,i*16,k)?255:d<closeRange?k+6:d<midRange?k:d<farRange&&k<2?5:255;
     b.band[i]=band;
     if(band===255)continue;
     totals[band]++;
@@ -641,7 +660,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,agricultureBlocked(i,x,z){
+ return {sync,update,configure,setVehicleSight,agricultureBlocked(i,x,z){
    return village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||etherRuins.clears(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
   },refreshAgriculture(plot){
    if(!current)return;
