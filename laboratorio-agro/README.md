@@ -1,0 +1,18 @@
+# FABRIK Agro · Laboratório 0.1.0
+
+Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
+
+## Jogar
+
+Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use as setas na tela ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use as setas para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
+
+## Fronteira com o FABRIK 3D
+
+- Geografia: mapa de 192×192 do FABRIK 3D, exportado com semente reproduzível para estabilizar este primeiro laboratório. Mantém terreno, água, vegetação, estradas, empresas e pontos de referência. As empresas são cenário, sem contratos nem comércio. O mapa não é sorteado a cada partida.
+- Runtime: módulos agrícolas e visuais compartilhados sem importar o núcleo de fábrica, economia, receitas, eletricidade, esteiras, moto, drone ou tutorial industrial. `tools/export-map.mjs` usa a geração original apenas fora do jogo, no momento de gerar o mapa.
+- Persistência: `fabrik.agro.lab.save.v1`, vinculada ao mapa e separada de todos os saves FABRIK. Sem importação automática. Seu progresso anterior fica no teste de Agricultura anterior.
+- Hospedagem: `tools/package-preview.mjs` coleta apenas a árvore de dependências necessárias; não publica a página 3D industrial. O código e os arquivos do `main` não são alterados.
+
+## Testes
+
+Com Three.js 0.160.1 disponível no ambiente de desenvolvimento, execute `node --test laboratorio-agro/tests/*.mjs` desde a raiz. Use `node --experimental-vm-modules laboratorio-agro/tools/package-preview.mjs <dist> <pasta-three-0.160.1>` para montar a prévia com Three.js local.

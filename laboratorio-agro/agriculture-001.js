@@ -1,0 +1,147 @@
+// Agricultural plots are independent of the industrial grid and save schema.
+export const AGRICULTURE_ENABLED=true;
+export const WHEAT_MATURE_TICKS=150; // 60 seconds of game simulation
+export const WHEAT_SPROUT_TICKS=50;
+const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
+export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(plot.area/3)));
+export function wheatStage(plot,clock){
+ if(plot.plantedAt===null)return plot.cover.includes('2')?'planting':plot.cover.includes('0')?'raw':'prepared';
+ const age=clock-plot.plantedAt;
+ return age>=WHEAT_MATURE_TICKS?'ripe':age>=WHEAT_SPROUT_TICKS?'green':'sown';
+}
+export const plotRect=(a,b)=>({x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),
+ width:Math.abs(a.x-b.x)+1,depth:Math.abs(a.z-b.z)+1});
+const no=reason=>({ok:false,reason});
+export function createAgriculture(world,{protectedCell=()=>false}={}){
+ const plots=new Map(),cells=new Uint32Array(world.W*world.H);
+ const growing=new Map();
+ let nextId=1,bagged=0,nextUpdate=Infinity;
+ const now=()=>world.getClock?.()??0;
+ function deadline(p,t){
+  const phase=wheatStage(p,t);
+  return phase==='sown'?p.plantedAt+WHEAT_SPROUT_TICKS:phase==='green'?p.plantedAt+WHEAT_MATURE_TICKS:Infinity;
+ }
+ function plan(p,t){
+  const due=deadline(p,t);
+  if(Number.isFinite(due)){growing.set(p.id,due);nextUpdate=Math.min(nextUpdate,due);}
+  else growing.delete(p.id);
+ }
+ function updateClock(){
+  const t=now();
+  if(t<nextUpdate)return false;
+  let changed=false;nextUpdate=Infinity;
+  for(const [id,due] of growing){
+   if(t>=due){plan(plots.get(id),t);changed=true;}
+   else nextUpdate=Math.min(nextUpdate,due);
+  }
+  return changed;
+ }
+ function check(r,loading=false){
+  if(!r||![r.x,r.z,r.width,r.depth].every(Number.isSafeInteger)||r.x<0||r.z<0||
+   r.width<1||r.depth<1||r.width>world.W-r.x||r.depth>world.H-r.z)return no('Área fora do mapa');
+  const road=world.publicRoads;
+  // Vehicle and reservation checks share the same occupancy as ordinary construction.
+  for(let z=r.z;z<r.z+r.depth;z++)for(let x=r.x;x<r.x+r.width;x++){
+   const i=world.idx(x,z);
+   if(cells[i])return no('Já existe um terreno agrícola nessa área');
+   if(!world.unlocked(i))return no('A região precisa estar desbloqueada');
+   if(world.grid[i])return no('Há uma estrutura na área');
+   if(world.waterAt(i))return no('A demarcação cruza um rio ou lago');
+   if(world.land[i]!=null)return no('A demarcação cruza uma jazida');
+   if(road?.mask[i])return no('A demarcação cruza uma estrada');
+   if(road?.buildings[i]||road?.timber?.clear.has(i)||protectedCell(i,loading))return no('Área reservada do mapa');
+   if(!loading&&world.fleet?.collision?.occupied(i))return no('Há um veículo na área');
+  }
+  return {ok:true};
+ }
+ function fill(r,id){
+  for(let z=r.z;z<r.z+r.depth;z++){const i=world.idx(r.x,z);cells.fill(id,i,i+r.width);}
+ }
+ function record(r,id,axis,plantedAt=null,stock=0,cover='0'.repeat(r.width*r.depth),tank=0){
+  const p=Object.freeze({id,x:r.x,z:r.z,width:r.width,depth:r.depth,area:r.width*r.depth,state:'prepared',axis,plantedAt,stock,cover,tank});
+  plots.set(id,p);fill(p,id);plan(p,now());return p;
+ }
+ function replace(p,changes){
+  const next=Object.freeze({...p,...changes});
+  plots.set(p.id,next);plan(next,now());return next;
+ }
+ const validAxis=axis=>axis==='x'||axis==='z';
+ function work(id,tool,x,z,dx,dz){
+  const p=plots.get(id);if(!p)return no('Terreno não encontrado');
+  if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(Math.hypot(dx,dz)-1)>1e-7||
+   !Number.isFinite(dx)||!Number.isFinite(dz))return no('Percurso inválido');
+  if(tool==='plow'&&p.plantedAt!==null)return no('Não é possível arar trigo em crescimento');
+  if(tool==='seed'&&(p.plantedAt!==null||p.cover.includes('0')))return no('Are todo o terreno antes de semear');
+  if(tool==='harvest'&&wheatStage(p,now())!=='ripe')return no('O trigo ainda não está maduro');
+  const parts={plow:['0','1'],seed:['1','2'],harvest:['2','0']}[tool];
+  if(!Array.isArray(parts))return no('Implemento inválido');
+  const [before,after]=parts,selected=new Set();
+  // The cutter is in front of the combine. The plow and seeder trail the tractor.
+  const offset=tool==='harvest'?.62:-.48;
+  for(const spread of [-.6,0,.6]){
+   const ix=Math.floor(x+dx*offset-dz*spread+.5)-p.x;
+   const iz=Math.floor(z+dz*offset+dx*spread+.5)-p.z;
+   if(ix<0||iz<0||ix>=p.width||iz>=p.depth)continue;
+   const j=iz*p.width+ix;
+   if(p.cover[j]===before)selected.add(j);
+  }
+  let capacity=harvestTankCapacity(p)-p.tank,tank=p.tank,done=0,cover=p.cover;
+  for(const j of selected){
+   if(tool==='harvest'&&capacity<=0)break;
+   cover=cover.slice(0,j)+after+cover.slice(j+1);
+   if(tool==='harvest'){tank++;capacity--;}
+   done++;
+  }
+  if(!done)return {ok:true,plot:p,changed:0,full:tool==='harvest'&&capacity<=0};
+  let plantedAt=p.plantedAt;
+  if(tool==='seed'&&!cover.includes('1'))plantedAt=now();
+  if(tool==='harvest'&&!cover.includes('2'))plantedAt=null;
+  return {ok:true,changed:done,plot:replace(p,{cover,plantedAt,tank}),full:tool==='harvest'&&capacity<=0};
+ }
+ return {check,at:(x,z)=>plots.get(cells[world.idx(x,z)])??null,contains:i=>!!cells[i],list:()=>[...plots.values()],
+  get:id=>plots.get(id)??null,bagged:()=>bagged,updateClock,stage:p=>wheatStage(p,now()),work,
+  coverage:p=>{let raw=0,tilled=0,seeded=0;for(const v of p.cover){if(v==='0')raw++;else if(v==='1')tilled++;else seeded++;}return {raw,tilled,seeded};},
+  secondsLeft:p=>p.plantedAt===null?0:Math.ceil(Math.max(0,p.plantedAt+WHEAT_MATURE_TICKS-now())*2/5),
+  add(r,axis='z'){
+   const c=check(r);if(!c.ok)return c;
+   if(!validAxis(axis)||nextId>=0xffffffff)return no('Dados de terreno inválidos');
+   return {ok:true,plot:record(r,nextId++,axis)};
+  },
+  unload(id){
+   const p=plots.get(id);if(!p?.tank)return no('Tanque da colheitadeira vazio');
+   const quantity=Math.min(p.tank,p.area*2-p.stock);
+   if(!quantity)return no('Estoque cheio. Ensaque o trigo para liberar espaço.');
+   return {ok:true,quantity,plot:replace(p,{tank:p.tank-quantity,stock:p.stock+quantity})};
+  },
+  collect(id){
+   const p=plots.get(id);if(!p?.stock)return no('Estoque da borda vazio');
+   if(p.stock>MAX_BAGGED-bagged)return no('Limite de trigo ensacado atingido');
+   bagged+=p.stock;
+   return {ok:true,quantity:p.stock,plot:replace(p,{stock:0})};
+  },
+  remove(id){const p=plots.get(id);if(!p||p.stock||p.tank)return null;plots.delete(id);growing.delete(id);fill(p,0);return p;},
+  snapshot:()=>({version:4,nextId,bagged,plots:[...plots.values()]}),
+  load(data){
+   if(data===undefined)return;
+   if(plots.size||![1,2,3,4].includes(data?.version)||!Array.isArray(data.plots)||data.plots.length>cells.length||
+    !Number.isSafeInteger(data.nextId)||data.nextId<1||data.nextId>0xffffffff||
+    (data.version>=2&&(!Number.isSafeInteger(data.bagged)||data.bagged<0)))throw Error('Terrenos agrícolas inválidos');
+   const legacy=data.version===1;
+   try{
+    for(const p of data.plots){
+     if(!Number.isSafeInteger(p?.id)||p.id<1||p.id>=data.nextId||plots.has(p.id)||
+      !validAxis(p.axis)||p.state!=='prepared'||p.area!==p.width*p.depth||!check(p,true).ok)throw Error('Terreno agrícola inválido ou sobreposto');
+     const plantedAt=legacy?null:p.plantedAt,stock=legacy?0:p.stock;
+     const tank=data.version<4?0:p.tank;
+     const cover=data.version<3?(plantedAt===null?'1':'2').repeat(p.area):p.cover;
+     if((plantedAt!==null&&(!Number.isSafeInteger(plantedAt)||plantedAt<0||plantedAt>now()))||
+      !Number.isSafeInteger(stock)||stock<0||stock>2*p.area||!Number.isSafeInteger(tank)||tank<0||tank>harvestTankCapacity(p)||typeof cover!=='string'||cover.length!==p.area||
+      /[^012]/.test(cover)||(plantedAt!==null&&(!cover.includes('2')||cover.includes('1')))||
+      (plantedAt===null&&cover.includes('2')&&cover.includes('0')))throw Error('Safra ou estoque inválido');
+     record(p,p.id,p.axis,plantedAt,stock,cover,tank);
+    }
+    nextId=data.nextId;bagged=legacy?0:data.bagged;
+   }catch(e){plots.clear();growing.clear();nextUpdate=Infinity;cells.fill(0);throw e;}
+  }
+ };
+}

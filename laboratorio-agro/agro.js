@@ -1,0 +1,300 @@
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=001';
+import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=004';
+import {createAgricultureVisual} from './agriculture-visual-001.js?v=004';
+import {createFarmDrive,chooseFarmDock} from './agriculture-drive-001.js?v=002';
+import {createFarmVehicle} from './agriculture-vehicle-001.js?v=002';
+import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=001';
+
+const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
+const op=el('operate'),implement=el('implement'),unload=el('unload');
+const uiText=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
+const button=(text,click)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b;};
+const defaultHint='Toque no campo para trabalhar. Arraste o mapa e use dois dedos para ampliar.';
+let scene,camera,renderer,orbit,env,visual,world,farm,map,starterId,preview;
+let mode='map',walk=null,drive=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
+let saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
+const controls=new Map(),keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
+const pointer=new T.Vector2(),groundPlane=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster(),hit=new T.Vector3();
+const walkAim=new T.Vector3(),walkLook=new T.Vector3(),focus=new T.Vector3();
+const settings={trees:1,grass:.62,reach:.84,water:true,contact:false,detail:1,particles:'off'};
+
+function loadProgress(){
+ try{
+  const raw=localStorage.getItem(AGRO_SAVE_KEY);if(!raw)return null;
+  const s=JSON.parse(raw);if(s?.version!==1||s.seed!==map.seed||!Number.isSafeInteger(s.clock)||s.clock<0||
+    !Number.isInteger(s.starterId)||s.starterId<1||!s.farm)throw Error('Save inválido');
+  return s;
+ }catch{saveLocked=true;return null;}
+}
+function save(manual=false){
+ if(saveLocked){if(manual)uiText(hint,'O save antigo está protegido porque não foi possível carregá-lo.');return;}
+ try{localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot()}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
+ catch{if(manual)uiText(hint,'O navegador não conseguiu gravar a partida.');}
+}
+function viewAt(x,z,span=13){
+ orbit.enabled=true;orbit.target.set(x,0,z);
+ camera.position.set(x+span*.48,span,z+span*.63);camera.lookAt(orbit.target);orbit.update();
+}
+function frameRect(l,r,n,b){
+ const x=(l+r)*.5,z=(n+b)*.5,span=Math.max(b-n,(r-l)/Math.max(.32,camera.aspect));
+ orbit.target.set(x,0,z);camera.position.set(x,Math.max(11,span*1.53),z+Math.max(4,span*.55));camera.lookAt(orbit.target);
+}
+function goHome(){
+ const p=farm.get(starterId)??farm.list()[0];
+ if(p){const span=Math.max(9,Math.max(p.width,p.depth)/Math.min(1,camera.aspect))*1.25;viewAt(p.x+(p.width-1)/2,p.z+(p.depth-1)/2,span);}
+ else viewAt(map.starter.x+3.5,map.starter.z+3.5);
+}
+function mapPoint(x,y){
+ pointer.set(x/innerWidth*2-1,1-y/innerHeight*2);camera.updateMatrixWorld();
+ ray.setFromCamera(pointer,camera);
+ if(!ray.ray.intersectPlane(groundPlane,hit))return null;
+ const ix=Math.round(hit.x),iz=Math.round(hit.z);return world.idx(ix,iz)<0?null:{x:ix,z:iz};
+}
+function setMark(on){
+ marking=on;corner=null;draft=null;preview.visible=false;el('draft').hidden=true;
+ el('mark').setAttribute('aria-pressed',String(on));
+ uiText(hint,on?'Toque em dois cantos para demarcar o terreno.':defaultHint);
+}
+function mapTap(e){
+ const p=mapPoint(e.clientX,e.clientY);if(!p)return;
+ if(!marking){const found=farm.at(p.x,p.z);if(found)inspect(found.id);return;}
+ if(!corner){corner=p;uiText(hint,'Agora toque no canto oposto.');return;}
+ draft=plotRect(corner,p);corner=null;
+ const c=farm.check(draft);
+ preview.visible=true;preview.position.set(draft.x+(draft.width-1)/2,.065,draft.z+(draft.depth-1)/2);
+ preview.scale.set(draft.width,1,draft.depth);preview.material.color.setHex(c.ok?0x99d57f:0xf07a54);
+ el('draft').hidden=false;el('confirm').disabled=!c.ok;
+ uiText(el('draftText'),draft.width+' × '+draft.depth+' · '+(c.ok?'Terreno livre':c.reason));
+}
+function refresh(p=null){
+ visual.sync(farm.list(),world.getClock());if(p)env.refreshAgriculture(p);
+}
+function showPanel(title){
+ uiText(el('panelTitle'),title);panelBody.replaceChildren();if(!panel.open)panel.showModal();
+}
+function lines(...strings){
+ for(const text of strings){const p=document.createElement('p');p.textContent=text;panelBody.append(p);}
+}
+function closePanel(){inspectId=null;panel.close();}
+function inspect(id){
+ const p=farm.get(id);if(!p)return;
+ inspectId=id;
+ const phase=farm.stage(p),c=farm.coverage(p),seconds=farm.secondsLeft(p);
+ const head={raw:'Células por arar: '+c.raw,prepared:'Solo preparado',planting:'Células semeadas: '+c.seeded+'/'+p.area,sown:'Trigo semeado',green:'Trigo crescendo',ripe:'Trigo maduro: '+c.seeded+' células'};
+ showPanel('Campo '+p.id+' · '+p.width+' × '+p.depth);
+ lines(head[phase]+(seconds?' · '+seconds+' s de jogo':''),'Tanque: '+p.tank+'/'+harvestTankCapacity(p)+' · Estoque da borda: '+p.stock+'/'+p.area*2,
+  'Trigo ensacado: '+farm.bagged());
+ const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
+ if(phase==='raw'&&!p.tank)rows.append(button('Trator · Arar',()=>startDrive(id,'plow')));
+ if(phase==='prepared'||phase==='planting')rows.append(button('Trator · Semear',()=>startDrive(id,'seed')));
+ if(phase==='ripe'||p.tank)rows.append(button('Colheitadeira',()=>startDrive(id,'harvest')));
+ if(seconds)rows.append(button('Atualizar progresso',()=>inspect(id)));
+ if(p.stock)rows.append(button('Ensacar trigo',()=>{farm.collect(id);refresh();save();inspect(id);}));
+ if(!p.stock&&!p.tank&&id!==starterId)rows.append(button('Remover demarcação',()=>{
+  showPanel('Remover este campo?');lines(p.cover.includes('2')?'O trigo que está no campo será perdido.':'O terreno volta ao estado original.');
+  panelBody.append(button('Remover',()=>{const removed=farm.remove(id);if(removed){closePanel();refresh(removed);save();}}),button('Cancelar',()=>inspect(id)));
+ }));
+}
+function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
+function enter(name,title){
+ mode=name;orbit.enabled=false;el('hud').hidden=true;hint.hidden=true;op.hidden=false;
+ uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive';unload.hidden=true;
+ controls.clear();keys.clear();
+}
+function leave(reopen=false){
+ const id=drive?.id;
+ if(drive){const dock=drive.dock;drive.visual.dispose();drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();}
+ walk=null;lookDrag=null;mode='map';controls.clear();keys.clear();
+ el('hud').hidden=false;hint.hidden=false;op.hidden=true;orbit.enabled=true;
+ if(previousView){camera.position.copy(previousView.pos);orbit.target.copy(previousView.target);orbit.update();}
+ previousView=null;
+ if(reopen&&id)inspect(id);
+}
+function startWalk(){
+ setMark(false);closePanel();storeView();
+ const x=orbit.target.x,z=orbit.target.z,loc=canWalk(x,z)?{x,z}:map.spawn;
+ walk={x:loc.x,z:loc.z,yaw:0,pitch:-.17};
+ enter('walk','Exploração a pé');uiText(el('operationInfo'),'Arraste para olhar · setas para andar');applyWalkCamera();
+}
+function canWalk(x,z){
+ const i=world.idx(Math.round(x),Math.round(z));
+ if(i<0||world.grid[i]||world.publicRoads.buildings[i]||env.blocksCamera(x,z))return false;
+ return !world.waterAt(i)||!!world.publicRoads.mask[i];
+}
+function applyWalkCamera(){
+ const {x,z,yaw,pitch}=walk;
+ camera.position.set(x,.92,z);
+ walkLook.set(x+Math.sin(yaw)*Math.cos(pitch),.92+Math.sin(pitch),z-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(walkLook);
+}
+function moveWalk(dt,dir){
+ if(dir){
+  const basis={up:[0,1],down:[0,-1],left:[-1,0],right:[1,0]},[a,b]=basis[dir];
+  const s=Math.sin(walk.yaw),c=Math.cos(walk.yaw),v=dt*3.1;
+  const x=walk.x+(a*c+b*s)*v,z=walk.z+(a*s-b*c)*v;
+  if(canWalk(x,walk.z))walk.x=x;if(canWalk(walk.x,z))walk.z=z;
+ }
+ applyWalkCamera();
+}
+function inspectAhead(){
+ camera.getWorldDirection(walkAim);
+ for(const d of [1.7,.7,0,2.7,3.5]){
+  const p=farm.at(Math.round(walk.x+walkAim.x*d),Math.round(walk.z+walkAim.z*d));if(p){inspect(p.id);return;}
+ }
+ uiText(el('operationInfo'),'Chegue perto de um campo e olhe para ele.');
+}
+function startDrive(id,tool){
+ const p=farm.get(id);if(!p)return;
+ if(mode!=='map')leave();
+ setMark(false);closePanel();storeView();
+ const dock=tool==='harvest'?chooseFarmDock(p,r=>farm.check(r).ok):null;
+ const d=createFarmDrive(p,tool,(...args)=>farm.work(id,tool,...args),dock);
+ drive={id,tool,d,dock,visual:createFarmVehicle(scene,tool,dock),pulse:0,unloading:0,amount:0,dirty:false};
+ const title={plow:'Trator · Arado',seed:'Trator · Semeadeira',harvest:'Colheitadeira'}[tool];
+ enter('drive',title);frameRect(Math.min(p.x,dock?.x??p.x),Math.max(p.x+p.width-1,dock?dock.x+dock.width-1:0),
+  Math.min(p.z,dock?.z??p.z),Math.max(p.z+p.depth-1,dock?dock.z+dock.depth-1:0));
+ implement.setAttribute('aria-pressed','false');uiText(implement,'Baixar implemento');
+ if(dock?.external)env.refreshAgriculture(dock);
+ visual.setDriving(id);syncDrive(p,0);
+}
+function syncDrive(p,travel=0){
+ const g=drive,c=farm.coverage(p),cap=harvestTankCapacity(p);
+ g.visual.render(g.d,travel,p.tank/cap,g.unloading>0);
+ let status;
+ if(g.tool==='plow')status='Arado: '+(p.area-c.raw)+'/'+p.area;
+ else if(g.tool==='seed')status='Semeado: '+c.seeded+'/'+p.area;
+ else status='Tanque: '+p.tank+'/'+cap+' · Estoque: '+p.stock+'/'+p.area*2+' · Trigo em pé: '+c.seeded;
+ if(g.unloading>0)status+=' · Descarregando '+g.amount;
+ else if(g.tool==='harvest'&&p.tank&&!g.d.docked)status+=' · Vá até a grade amarela';
+ else if(g.tool==='harvest'&&p.tank&&p.stock>=p.area*2)status+=' · Estoque cheio: volte e ensaque';
+ else if(!g.d.down)status+=' · Implemento levantado';
+ uiText(el('operationInfo'),status);
+ unload.hidden=g.tool!=='harvest';
+ unload.disabled=!g.d.docked||!p.tank||p.stock>=p.area*2||g.unloading>0;
+}
+function toggle(){
+ if(!drive||drive.unloading>0)return;
+ const down=drive.d.toggle();implement.setAttribute('aria-pressed',String(down));uiText(implement,down?'Levantar implemento':'Baixar implemento');syncDrive(farm.get(drive.id));
+}
+function emptyTank(){
+ if(!drive||!drive.d.docked||drive.unloading>0||drive.tool!=='harvest')return;
+ const r=farm.unload(drive.id);if(!r.ok)return;
+ drive.unloading=.85;drive.amount=r.quantity;controls.clear();keys.clear();refresh();save();syncDrive(r.plot);
+}
+function moveDrive(dt,dir){
+ const g=drive,was=g.unloading;g.unloading=Math.max(0,g.unloading-dt);
+ const m=g.d.update(dt,g.unloading?null:dir);
+ if(m.changed)g.dirty=true;
+ g.pulse-=dt;
+ if(g.pulse<=0){if(g.dirty){refresh();g.dirty=false;}g.pulse=.10;syncDrive(farm.get(g.id));}
+ if(m.travel||was>0){const p=farm.get(g.id);g.visual.render(g.d,m.travel,p.tank/harvestTankCapacity(p),g.unloading>0);}
+}
+const keyDir={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+function bind(){
+ const canvas=renderer.domElement,taps=new Map();
+ canvas.addEventListener('pointerdown',e=>{
+  if(panel.open||e.button!==0)return;
+  if(mode==='walk'){lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
+  if(mode!=='map')return;
+  taps.set(e.pointerId,{x:e.clientX,y:e.clientY,moved:taps.size>0});
+  if(taps.size>1)for(const p of taps.values())p.moved=true;
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(mode==='walk'&&lookDrag?.id===e.pointerId){
+   walk.yaw+=(e.clientX-lookDrag.x)*.008;walk.pitch=Math.max(-1.24,Math.min(1.24,walk.pitch-(e.clientY-lookDrag.y)*.008));
+   lookDrag.x=e.clientX;lookDrag.y=e.clientY;return;
+  }
+  const p=taps.get(e.pointerId);if(p&&Math.hypot(p.x-e.clientX,p.y-e.clientY)>7)p.moved=true;
+ });
+ canvas.addEventListener('pointerup',e=>{
+  if(lookDrag?.id===e.pointerId)lookDrag=null;
+  const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(p&&!p.moved&&mode==='map')mapTap(e);
+ });
+ canvas.addEventListener('pointercancel',e=>{taps.delete(e.pointerId);if(lookDrag?.id===e.pointerId)lookDrag=null;});
+ for(const b of document.querySelectorAll('[data-dir]')){
+  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);controls.set(e.pointerId,b.dataset.dir);};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>controls.delete(e.pointerId);
+ }
+ window.addEventListener('keydown',e=>{
+  if(mode==='map'||panel.open)return;
+  if(Object.hasOwn(keyDir,e.code)){e.preventDefault();if(!e.repeat)keys.set(e.code,keyDir[e.code]);}
+  if(e.repeat)return;
+  if(e.code==='Escape')leave(mode==='drive');if(e.code==='Space')toggle();if(e.code==='KeyE'){if(walk)inspectAhead();else emptyTank();}
+ });
+ window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{controls.clear();keys.clear();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){controls.clear();keys.clear();save();}});
+ el('save').onclick=()=>save(true);el('walk').onclick=startWalk;el('inspectWalk').onclick=inspectAhead;
+ el('homePlot').onclick=()=>{setMark(false);goHome();};el('mark').onclick=()=>setMark(!marking);
+ el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
+ el('exit').onclick=()=>leave(mode==='drive');implement.onclick=toggle;unload.onclick=emptyTank;
+ el('cancel').onclick=()=>setMark(false);
+ el('confirm').onclick=()=>{
+  const r=farm.add(draft);if(!r.ok)return;
+  setMark(false);refresh(r.plot);save();inspect(r.plot.id);
+ };
+ el('companies').onclick=()=>{
+  setMark(false);inspectId=null;showPanel('Empresas do mapa');
+  lines('Pontos de referência do FABRIK, ligados pelas estradas. Comércio agrícola ainda não faz parte deste laboratório.');
+  const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
+  for(const p of [...world.publicRoads.sites].sort((a,b)=>a.id-b.id))rows.append(button(companySites[p.id][0],()=>{closePanel();viewAt(p.x,p.z,12);uiText(hint,companySites[p.id][0]+' · referência no mapa');}));
+ };
+ window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+  if(drive){
+   const p=farm.get(drive.id),d=drive.dock??p;
+   frameRect(Math.min(p.x,d.x),Math.max(p.x+p.width-1,d.x+d.width-1),Math.min(p.z,d.z),Math.max(p.z+p.depth-1,d.z+d.depth-1));
+  }
+ });
+}
+function loop(now){
+ const dt=Math.min(.055,last?(now-last)*.001:0);last=now;
+ const dir=[...controls.values(),...keys.values()].at(-1);
+ if(!panel.open){if(walk)moveWalk(dt,dir);else if(drive)moveDrive(dt,dir);else orbit.update();}
+ timeCarry+=dt;auto+=dt;
+ if(timeCarry>=.4){
+  timeCarry-=.4;world.advance();if(farm.updateClock())refresh();
+ }
+ if(auto>=8){auto=0;save();}
+ updateVegetationWind(now*.001,true,1);
+ camera.updateMatrixWorld();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
+ if(walk)focus.copy(camera.position);else focus.copy(orbit.target);
+ env.update(walk?0:camera.position.distanceTo(focus),marking?'farm':'inspect',focus,frustum,camera,{dt,night:0,settings,pixels:innerHeight});
+ renderer.render(scene,camera);requestAnimationFrame(loop);
+}
+async function boot(){
+ const response=await fetch('./mapa-fabrik.json?v=001');if(!response.ok)throw Error('Mapa indisponível.');
+ map=await response.json();const saveData=loadProgress();world=createAgroWorld(map,saveData?.clock??0);
+ scene=new T.Scene();scene.background=new T.Color(0xa5bfcc);scene.fog=new T.FogExp2(0xa5bfcc,.0065);
+ camera=new T.PerspectiveCamera(47,innerWidth/innerHeight,.05,650);
+ renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;
+ el('view').append(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);
+ orbit.minPolarAngle=.09;orbit.maxPolarAngle=1.33;orbit.minDistance=3;orbit.maxDistance=190;orbit.enableDamping=false;
+ orbit.touches.ONE=T.TOUCH.PAN;orbit.touches.TWO=T.TOUCH.DOLLY_PAN;orbit.mouseButtons.LEFT=T.MOUSE.PAN;
+ scene.add(new T.HemisphereLight(0xf7f6e2,0x6d7758,2.5));
+ const sun=new T.DirectionalLight(0xffead1,2.3);sun.position.set(-66,108,-24);scene.add(sun);
+ const floor=new T.Mesh(new T.PlaneGeometry(192,192),new T.MeshBasicMaterial()),grid=new T.GridHelper(192,192);
+ floor.rotation.x=-Math.PI/2;grid.position.set(95.5,.014,95.5);scene.add(floor,grid);
+ preview=new T.Mesh(new T.BoxGeometry(1,.014,1),new T.MeshBasicMaterial({transparent:true,opacity:.35,color:0x99d57f}));scene.add(preview);preview.visible=false;
+ env=createEnvironment(scene,floor,grid,{agricultureClears:(w,i)=>{
+  if(farm?.contains(i))return true;
+  const d=drive?.dock;if(!d?.external)return false;
+  const {x,z}=w.coords(i);return x>=d.x&&x<d.x+d.width&&z>=d.z&&z<d.z+d.depth;
+ }});
+ env.configure(settings);env.sync(world);
+ farm=createAgriculture(world,{protectedCell:(i,loading)=>{const {x,z}=world.coords(i);return world.protectedCells.has(i)||(!loading&&env.agricultureBlocked(i,x,z));}});
+ if(saveData)try{farm.load(saveData.farm);starterId=saveData.starterId;}
+ catch{saveLocked=true;}
+ if(!starterId){
+  const made=farm.add(map.starter);if(!made.ok)throw Error('Área inicial indisponível: '+made.reason);
+  starterId=made.plot.id;env.refreshAgriculture(made.plot);
+ }
+ visual=createAgricultureVisual(scene);refresh();
+ const natural=new T.Group();natural.name='jazidas cenográficas';scene.add(natural);
+ for(const d of world.deposits)if(d.k==='wood')makeWoodDeposit(world,d,natural);
+ goHome();bind();save();
+ uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':defaultHint);
+ document.body.dataset.ready='true';requestAnimationFrame(loop);
+}
+boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});

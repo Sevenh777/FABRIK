@@ -1,0 +1,27 @@
+:root{color-scheme:dark;font:14px system-ui,sans-serif;color:#eff1de;background:#263a2b;--line:#71856e;--panel:#1b3027ed}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;height:100dvh}
+[hidden]{display:none!important}
+#view,#view canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{cursor:pointer;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#2a4536;color:inherit;font:inherit;font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.48;cursor:default}
+button:active,button[aria-pressed=true]{background:#4f6940;border-color:#b4d981}
+#hud{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;max-width:480px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.mast,#operate header,dialog header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mast strong{font-size:20px;letter-spacing:.08em}.mast b{color:#bddd8f}
+small{display:block;color:#d9e5cc;line-height:1.4}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+#hint,#draft{position:fixed;z-index:2;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:480px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px}
+#draft{display:flex;align-items:center;gap:5px;bottom:65px}
+#draft span{flex:1}
+#operate{position:fixed;inset:0;z-index:4;pointer-events:none}
+#operate button{pointer-events:auto;touch-action:none;user-select:none}
+#operate header{position:absolute;top:max(9px,env(safe-area-inset-top));left:10px;right:10px;background:var(--panel);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+#pad{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:12px;display:grid;grid-template-columns:repeat(3,46px);grid-auto-rows:46px;gap:4px}
+#pad [data-dir=up]{grid-area:1/2}#pad [data-dir=left]{grid-area:2/1}#pad [data-dir=down]{grid-area:2/2}#pad [data-dir=right]{grid-area:2/3}
+#actions{position:absolute;right:12px;bottom:max(15px,env(safe-area-inset-bottom));display:grid;gap:5px}
+#unload:not(:disabled){background:#624b25;border-color:#f0ca53}
+dialog{width:min(430px,calc(100vw - 20px));background:#21372c;color:inherit;border:1px solid var(--line);border-radius:14px;padding:14px}
+dialog::backdrop{background:#111c1480}h2{margin:0;font-size:19px}.rows{display:grid;gap:7px;margin-top:10px}
+dialog p{line-height:1.5;margin:8px 0}
+@media(max-width:390px){button{padding:7px 8px;font-size:13px}nav{gap:4px}}
