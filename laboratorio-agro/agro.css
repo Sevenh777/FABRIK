@@ -135,3 +135,5 @@ dialog p{line-height:1.5;margin:8px 0}
 #truckLoad:not(:disabled),#truckDrop:not(:disabled){background:#42623b;border-color:#b0cf80}
 #truckRoute{background:#394b36;border-color:#99ae71}
 @media(orientation:landscape){#truckMap{width:126px;height:93px;top:73px}}
+#operate[data-mode=compact] #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 8px)}
+#compactTip:not(:disabled),#cartUnload:not(:disabled){background:#4d6540;border-color:#c9dd95}

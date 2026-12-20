@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.16
+# FABRIK Agro · Laboratório 0.1.17
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -88,3 +88,9 @@ A venda é no mesmo balcão da loja, sem expedição. O saldo de teste, as carga
 Depois de fazer farinha, toque em **Levar farinha no caminhão** na moenda ou **Caminhão** no menu. O caminhão de teste aparece perto da moenda na primeira vez e mantém a posição nas próximas. Encoste, pare e toque em **Carregar farinha**. A caçamba leva até 32 unidades. Siga o minimapa até a loja da madeireira, pare perto do balcão e toque em **Entregar farinha**. O pagamento só entra nesse momento. A loja continua aceitando trigo ensacado pelo balcão, mas o botão de vender farinha sem viagem foi removido.
 
 Depois da primeira entrega manual, **Salvar e repetir rota** usa o caminho que foi dirigido. O mesmo caminhão volta à moenda, espera surgir farinha, carrega e entrega novamente. Não transporta nada com o jogo fechado. **Pausar rota** devolve os controles; para retomar, pare perto do trajeto. Uma obstrução pode interromper o percurso sem perder carga ou atravessar o obstáculo. Posição, carga, saldo e trajeto ficam no save. A primeira versão testa um caminhão, uma moenda, uma loja e um produto, sem diesel, filas de doca ou frete industrial. A condução automática usa manobras simplificadas.
+
+### Trator pequeno e carretinha
+
+**Trator pequeno** é o veículo inicial de teste: menos velocidade, manobra mais curta, câmera de cabine e câmera externa. A carretinha de um eixo começa engatada, acompanha o trator e fica no lugar quando você desengata parado. Para reengatar, aproxime o engate de ré e alinhe a lança. Sem a carretinha, o trator pequeno pode **Arar faixa estreita** e **Semear faixa estreita** perto de um campo. O trator existente e os ajudantes mantêm as funções anteriores.
+
+Para o teste de grãos, estacione a carretinha ao lado do tubo da colheitadeira. Pare a colheitadeira e toque em **Descarregar na carretinha**. A carga aparece no veículo e sai do tanque da colheitadeira sem passar pela doca do campo. A carretinha leva até 24 unidades de trigo. Em **Voltar ao trator pequeno**, leve a carga até a moenda e toque em **Despejar na moenda**. O trigo fica disponível para moer. Neste teste, a transferência é com as duas máquinas paradas e só para trigo; a doca continua funcionando para os ajudantes e para as outras culturas. Posição, engate e carga são guardados no save.

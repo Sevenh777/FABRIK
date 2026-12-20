@@ -149,7 +149,7 @@ export function createAgroCombine(scene,dock=null){
  for(const [p,sets] of batches)sets.forEach((a,i)=>{
   if(!a.length)return;const m=new T.Mesh(mergeGeometries(a),i?glass:shared);a.forEach(g=>g.dispose());m.renderOrder=i?3:0;p.add(m);meshes.push(m);
  });
- function render({x,z,yaw=0,steer=0,travel=0,dt=.016,down=false,working=false,load=0,unloading=false}){
+ function render({x,z,yaw=0,steer=0,travel=0,dt=.016,down=false,working=false,load=0,unloading=false,unloadTo=null}){
   root.position.set(x,.027,z);root.rotation.y=yaw;roll+=travel;
   for(const w of wheels){w.pivot.rotation.y=w.rear?-steer*(1+w.side*steer*.16):0;w.wheel.rotation.x=roll/w.r;}
   steering.rotation.y=-steer*3.6;
@@ -157,8 +157,10 @@ export function createAgroCombine(scene,dock=null){
   if(working)spin+=dt*6.1;reel.rotation.x=spin;
   grain.visible=load>0;grain.position.y=1.55+Math.max(0,Math.min(1,load))*.22;
   let aim=0,extension=1;
-  if(unloading&&dock){
-   const point=root.worldToLocal(end.set(dock.centerX,.087,dock.centerZ));
+  const target=unloadTo??dock;
+  const deliveryHeight=unloadTo?.height??.087;
+  if(unloading&&target){
+   const point=root.worldToLocal(end.set(target.centerX,deliveryHeight,target.centerZ));
    const dx=point.x-arm.position.x,dz=point.z-arm.position.z;
    aim=Math.atan2(-dx,-dz);
    extension=Math.min(1.65,Math.max(.72,Math.hypot(dx,dz)/1.06));
@@ -166,9 +168,9 @@ export function createAgroCombine(scene,dock=null){
   const wind=Math.min(1,dt*9);
   armYaw+=Math.atan2(Math.sin(aim-armYaw),Math.cos(aim-armYaw))*wind;arm.rotation.y=armYaw;
   arm.scale.z+=(extension-arm.scale.z)*wind;
-  flow.visible=!!dock&&unloading;
+  flow.visible=!!target&&unloading;
   if(flow.visible){
-   arm.localToWorld(origin.set(0,.021,-1.07));end.set(dock.centerX,.087,dock.centerZ);line.copy(origin).sub(end);
+   arm.localToWorld(origin.set(0,.021,-1.07));end.set(target.centerX,deliveryHeight,target.centerZ);line.copy(origin).sub(end);
    flow.scale.y=line.length();flow.quaternion.setFromUnitVectors(axis,line.normalize());flow.position.copy(end).lerp(origin,.5);
   }
  }
