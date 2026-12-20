@@ -5,15 +5,17 @@ import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=005';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {createAgroCombine} from './combine-model-001.js?v=001';
-import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=002';
+import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=003';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
-import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=001';
+import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
+import {bindVehicleTouch} from './wheel-input-001.js?v=001';
 import {createAgroTractor} from './tractor-model-001.js?v=001';
-import {createTractorDrive} from './tractor-drive-001.js?v=002';
+import {createTractorDrive} from './tractor-drive-001.js?v=003';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=001';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
+const drivingTouch=bindVehicleTouch({wheel:el('driveWheel'),pedal:el('drivePedal'),track:el('pedalTrack'),readout:el('pedalReadout')});
 const uiText=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const button=(text,click)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b;};
 const defaultHint='Toque no campo para trabalhar. Arraste o mapa e use dois dedos para ampliar.';
@@ -106,7 +108,8 @@ function inspect(id){
 }
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
- mode=name;op.dataset.mode=name;orbit.enabled=false;el('hud').hidden=true;hint.hidden=true;op.hidden=false;
+ mode=name;op.dataset.mode=name;orbit.enabled=false;drivingTouch.reset();
+ el('pad').hidden=name!=='walk';el('driveTouch').hidden=name==='walk';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
  uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive'&&name!=='combine';unload.hidden=true;tractorCamera.hidden=true;bucketButton.hidden=true;
  controls.clear();keys.clear();
 }
@@ -115,7 +118,7 @@ function leave(reopen=false){
  if(tractorDrive){const {x,z,yaw}=tractorDrive.pose;tractorPose={x,z,yaw};tractorDrive=null;save();}
  if(drive){const dock=drive.dock;drive.visual?.dispose();drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();}
  tractorCam=null;applyVehicleSight(null,null);camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=true;tractor.render(tractorPose);
- walk=null;lookDrag=null;mode='map';controls.clear();keys.clear();
+ walk=null;lookDrag=null;mode='map';drivingTouch.reset();controls.clear();keys.clear();
  el('hud').hidden=false;hint.hidden=false;op.hidden=true;orbit.enabled=true;
  if(previousView){camera.position.copy(previousView.pos);orbit.target.copy(previousView.target);orbit.update();}
  previousView=null;
@@ -217,10 +220,10 @@ function startTractor(){
  tractorDrive=createTractorDrive(tractorPose,canTractor);
  enter('tractor','Trator · Direção livre');bucketButton.hidden=false;tractor.root.visible=true;
  tractor.render(tractorDrive.pose);beginTractorView();
- uiText(el('operationInfo'),'↑ Acelerar · ↓ Ré · ← → Esterçar · Arraste para olhar');
+ uiText(el('operationInfo'),'Volante para virar · Barra para frente ou ré · Solte para parar');
 }
 function moveTractor(dt,dirs){
- const {throttle,turn}=vehicleAxes(dirs);
+ const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
  const travel=tractorDrive.update(dt,throttle,turn),p=tractorDrive.pose;
  tractor.render({...p,travel,dt});applyTractorCamera(dt);
 }
@@ -294,12 +297,12 @@ function toggle(){
 function emptyTank(){
  if(!drive||!drive.d.docked||Math.abs(drive.d.speed??0)>.12||drive.unloading>0||drive.tool!=='harvest')return;
  const r=farm.unload(drive.id);if(!r.ok)return;
- drive.unloading=.85;drive.amount=r.quantity;controls.clear();keys.clear();refresh();save();syncDrive(r.plot);
+ drive.unloading=.85;drive.amount=r.quantity;controls.clear();keys.clear();drivingTouch.reset();refresh();save();syncDrive(r.plot);
 }
 function moveDrive(dt,all=[]){
  const g=drive;g.unloading=Math.max(0,g.unloading-dt);
  const combine=isCombine(),active=new Set(g.unloading?[]:all);
- const {throttle,turn}=vehicleAxes(active);
+ const {throttle,turn}=vehicleAxes(active,g.unloading?null:drivingTouch.state);
  const m=g.d.update(dt,throttle,turn);
  if(m.changed)g.dirty=true;
  g.pulse-=dt;

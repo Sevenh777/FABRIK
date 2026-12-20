@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.3
+# FABRIK Agro · Laboratório 0.1.4
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -30,3 +30,7 @@ Referências de funcionamento: [John Deere — como uma colheitadeira funciona](
 ### Controles e tela cheia
 
 Trator livre, trator trabalhando no talhão e colheitadeira usam a mesma conversão de direção em `vehicle-controls-001.js`: ← e → são sempre os lados do motorista. A câmera não altera o sentido da direção. O navegador recebe o pedido de tela cheia a partir do primeiro gesto real sem bloquear o comando. Quem sair de tela cheia pode voltar pelo botão **Tela cheia**. O manifesto solicita a abertura em tela cheia quando o navegador oferece instalação. Sem serviço em segundo plano e sem alteração de saves.
+
+### Volante e barra de aceleração no toque
+
+Gire pelo aro ou deslize no miolo do volante à esquerda. A barra à direita é progressiva: acima do meio, frente; abaixo, ré. Use os dois dedos simultaneamente. Ao soltar o volante ele centraliza; ao soltar a barra ela volta ao neutro e o veículo freia. Caminhada continua com setas e o teclado continua disponível para dirigir.

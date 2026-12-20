@@ -26,21 +26,23 @@ dialog::backdrop{background:#111c1480}h2{margin:0;font-size:19px}.rows{display:g
 dialog p{line-height:1.5;margin:8px 0}
 @media(max-width:390px){button{padding:7px 8px;font-size:13px}nav{gap:4px}}
 
-#operate:is([data-mode="tractor"],[data-mode="combine"]) #pad{left:0;right:0;display:block;pointer-events:none}
-#operate:is([data-mode="tractor"],[data-mode="combine"]) #pad button{position:absolute;bottom:0;width:49px;height:46px}
-#operate:is([data-mode="tractor"],[data-mode="combine"]) #pad [data-dir=left]{left:12px}
-#operate:is([data-mode="tractor"],[data-mode="combine"]) #pad [data-dir=right]{left:66px}
-#operate:is([data-mode="tractor"],[data-mode="combine"]) #pad [data-dir=up]{right:66px}
-#operate:is([data-mode="tractor"],[data-mode="combine"]) #pad [data-dir=down]{right:12px}
-#operate:is([data-mode="tractor"],[data-mode="combine"]) #actions{bottom:calc(67px + env(safe-area-inset-bottom))}
-#operate button[data-dir]{background:#253c31d9}
-#operate button[data-dir]:active{background:#59764c}
 
-.mastActions{display:flex;align-items:center;gap:5px}#fullscreen{white-space:nowrap}
-#operate:is([data-mode="tractor"],[data-mode="combine"],[data-mode="drive"]) #pad{left:0;right:0;display:block;pointer-events:none}
-#operate[data-mode="drive"] #pad button{position:absolute;bottom:0;width:49px;height:46px}
-#operate[data-mode="drive"] #pad [data-dir=left]{left:12px}
-#operate[data-mode="drive"] #pad [data-dir=right]{left:66px}
-#operate[data-mode="drive"] #pad [data-dir=up]{right:66px}
-#operate[data-mode="drive"] #pad [data-dir=down]{right:12px}
-#operate[data-mode="drive"] #actions{bottom:calc(67px + env(safe-area-inset-bottom))}
+#operate{--wheel-size:clamp(106px,31vw,153px);--pedal-height:clamp(113px,24dvh,177px)}
+#driveTouch{position:absolute;inset:0;pointer-events:none}
+#driveWheel,#drivePedal{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;position:absolute}
+#driveWheel{bottom:max(12px,env(safe-area-inset-bottom));left:max(11px,env(safe-area-inset-left));width:var(--wheel-size);height:var(--wheel-size);border-radius:50%;background:#20312acc;box-shadow:0 4px 12px #0006}
+#driveWheel svg{width:100%;height:100%;display:block;pointer-events:none;transform:rotate(var(--turn,0deg));transition:transform 120ms ease-out}
+#driveWheel.held svg{transition:none}
+#drivePedal{bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));width:72px;height:var(--pedal-height);display:grid;grid-template-rows:14px 1fr 14px 15px;justify-items:center;align-items:center;padding:5px 8px 6px;background:#1d3128e8;border:1px solid #748d75;border-radius:12px;color:#dcecca}
+#drivePedal>span{font-size:10px;pointer-events:none}
+#drivePedal small{white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums;pointer-events:none}
+#pedalTrack{position:relative;width:26px;height:100%;background:#11241b;border:1px solid #63765d;border-radius:12px;pointer-events:none}
+#pedalTrack i,#pedalTrack b,#pedalTrack em{position:absolute;display:block}
+#pedalTrack i{left:3px;right:3px}
+#pedalTrack .forward{bottom:50%;height:var(--fwd,0%);background:#7aa759;border-radius:8px 8px 0 0}
+#pedalTrack .reverse{top:50%;height:var(--rev,0%);background:#c8a16a;border-radius:0 0 8px 8px}
+#pedalTrack b{top:50%;left:-3px;right:-3px;height:1px;background:#b8c8ab}
+#pedalTrack em{top:var(--position,50%);left:-5px;right:-5px;height:13px;border-radius:5px;background:#aec798;border:1px solid #e4efd8;transform:translateY(-50%);transition:top 110ms ease-out}
+#drivePedal.held em{transition:none}
+#operate:is([data-mode="tractor"],[data-mode="combine"],[data-mode="drive"]) #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 8px)}
+@media (orientation:landscape){#operate{--wheel-size:clamp(104px,31dvh,147px);--pedal-height:clamp(108px,34dvh,155px)}}

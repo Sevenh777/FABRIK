@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19281e">
-<title>FABRIK Agro · LAB 0.1.3</title>
+<title>FABRIK Agro · LAB 0.1.4</title>
 <link rel="manifest" href="./agro.webmanifest">
 <link rel="icon" href="./agro-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./agro.css?v=004">
+<link rel="stylesheet" href="./agro.css?v=005">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="view" aria-label="Mapa 3D"></div>
 <header id="hud">
- <div class="mast"><div><strong>FABRIK <b>AGRO</b></strong><small>LAB 0.1.3 · EXPERIMENTAL</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
+ <div class="mast"><div><strong>FABRIK <b>AGRO</b></strong><small>LAB 0.1.4 · EXPERIMENTAL</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
  <nav aria-label="Explorar">
   <button id="homePlot">Meu campo</button><button id="mark" aria-pressed="false">Demarcar</button><button id="walk">Caminhar</button><button id="companies">Empresas</button><button id="tractor">Trator</button>
  </nav>
@@ -23,9 +23,26 @@
 <div id="operate" hidden>
   <header><div><strong id="operationTitle"></strong><small id="operationInfo"></small></div><button id="exit">Voltar</button></header>
   <div id="pad" aria-label="Direção"><button data-dir="up" aria-label="Cima">↑</button><button data-dir="left" aria-label="Esquerda">←</button><button data-dir="down" aria-label="Baixo">↓</button><button data-dir="right" aria-label="Direita">→</button></div>
+  <div id="driveTouch" hidden aria-label="Controles do veículo">
+   <div id="driveWheel" role="slider" aria-label="Volante" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+     <circle cx="60" cy="60" r="50" fill="#26332c" stroke="#131c18" stroke-width="13"/>
+     <circle cx="60" cy="60" r="48" fill="none" stroke="#81977e" stroke-width="1.7"/>
+     <path d="M60 11v11" stroke="#d0e2a0" stroke-width="6" stroke-linecap="round"/>
+     <path d="M17 57l38 3m48-3-38 3m-5 4v37" stroke="#82917b" stroke-width="10" stroke-linecap="round"/>
+     <circle cx="60" cy="60" r="17" fill="#33483c" stroke="#667e65" stroke-width="3"/>
+    </svg>
+   </div>
+   <div id="drivePedal" role="slider" aria-label="Acelerador e ré" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <span aria-hidden="true">▲</span>
+    <div id="pedalTrack" aria-hidden="true"><i class="forward"></i><i class="reverse"></i><b></b><em></em></div>
+    <span aria-hidden="true">▼</span>
+    <small id="pedalReadout" aria-hidden="true">Neutro</small>
+   </div>
+  </div>
   <div id="actions"><button id="tractorCamera" hidden>Câmera: 3ª pessoa</button><button id="bucket" hidden>Levantar caçamba</button><button id="inspectWalk" hidden>Inspecionar</button><button id="unload" hidden>Descarregar</button><button id="implement" hidden>Baixar implemento</button></div>
 </div>
 <dialog id="panel"><header><h2 id="panelTitle"></h2><button id="close" aria-label="Fechar">✕</button></header><div id="panelBody"></div></dialog>
-<script type="module" src="./agro.js?v=004"></script>
+<script type="module" src="./agro.js?v=005"></script>
 </body>
 </html>
