@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {companySites} from './village-roads-001.js?v=009';
 import {INFIN_ID,blocksInfin,infinFloor} from './infin-site-001.js?v=001';
-import {createInfin} from './infin-inc-001.js?v=001';
+import {createInfin} from './infin-inc-001.js?v=002';
 import {VERTICE_ID,blocksVertice,verticeFloor} from './vertice-site-001.js?v=001';
 import {createVertice} from './vertice-inc-001.js?v=001';
 import {TIMBER_REGION} from './timber-site-001.js?v=004';

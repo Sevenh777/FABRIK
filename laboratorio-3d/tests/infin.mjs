@@ -159,3 +159,31 @@ test('Realocar a sede com contrato em curso troca os destinos sem trocar a empre
   assert.deepEqual(site(reload(m).exportState()).infin,next);
  }
 });
+
+test('Unidade 6 · luz roxa pulsa no lote existente, respeita pausa e não afeta o restante da fachada',()=>{
+ const v=infinPose({x:150,z:92,turn:0},(x,z)=>x+192*z);
+ const scene=new T.Scene(),model=createInfin(scene,v),camera=new T.PerspectiveCamera();
+ camera.position.set(150,2,92);
+ const body=model.root.getObjectByName('subestacao');
+ const {position,spill}=body.geometry.attributes;
+ let tank=0;
+ for(let i=0;i<position.count;i++){
+  const amount=spill.getZ(i);
+  assert(Number.isFinite(amount));
+  if(position.getZ(i)>-4)assert.equal(amount,0);
+  if(amount>.3) tank++;
+ }
+ assert(tank>0);
+ assert(!model.root.children.some(m=>m.isLight));
+ const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <emissivemap_fragment>'};
+ body.material.onBeforeCompile(shader);
+ const sample=dt=>{
+  model.update(camera,null,{night:1,dt});
+  return shader.uniforms.tankPulse.value;
+ };
+ const low=sample(0),mid=sample(.9),high=sample(.9);
+ assert(low>0&&low<mid&&mid<high);
+ assert.equal(sample(0),high);
+ assert(Math.abs(sample(1.8)-low)<1e-6);
+ model.dispose();
+});
