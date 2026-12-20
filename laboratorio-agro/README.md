@@ -126,3 +126,9 @@ Referências: [Ford Brasil, ficha da Ranger Raptor](https://www.ford.com.br/pica
 ### LAB 0.1.25: caixas de roda da Ranger Raptor
 
 Forros internos curvos fecham a vista através dos quatro para-lamas sem tampar a abertura livre para o pneu. A base dos vidros laterais também ganhou acabamento. A suspensão continua animando as quatro rodas independentemente; tração, condução e compra não mudaram.
+
+### LAB 0.1.26: implementos físicos e troca automática
+
+O arado de três aivecas e a semeadeira de quatro linhas são modelos Three.js independentes, com chassi, engate, apoios e discos/rodas que acompanham o trabalho. Os dois tratores têm peças próprias, nos pátios próximos ao campo inicial. Abra **Veículos → Pátio do trator pequeno/grande** para localizar. Dê ré, alinhe a traseira, pare e toque em **Engatar**. Para trabalhar, baixe o implemento e avance pelo campo. Levante antes de desengatar. A carretinha do trator pequeno usa o mesmo engate e precisa ser desengatada para montar outra peça. Equipamentos estacionados e engates persistem no save; ao reabrir, trabalham só depois de baixados novamente.
+
+O ajudante do trator grande vai ao pátio antes de arar ou semear, alinha, dá ré, para e engata. Quando muda de tarefa, guarda a peça antiga e busca a outra, sem trocar por teleporte. A rota pausa no acesso se um objeto bloquear a manobra. A colheitadeira e a carga da carretinha não mudaram.

@@ -9,6 +9,7 @@ export const HELPER_LABELS=Object.freeze({paused:'Pausado',plow:'Arando',seed:'S
  harvest:'Colhendo',deliver:'Indo à doca',unloading:'Descarregando',full:'Estoque cheio. Ensaque o trigo para continuar.',
  parkTractor:'Estacionando o trator',parkCombine:'Liberando a passagem após descarregar',
  transit:'Em deslocamento',waiting:'Aguardando preparo ou maturação',done:'Roteiro concluído',
+ toolPlow:'Buscando e engatando o arado',toolSeed:'Buscando e engatando a semeadeira',toolReturn:'Guardando o implemento no pátio',toolBlocked:'Acesso ao implemento bloqueado.',
  blocked:'Trajeto bloqueado. Reposicione a máquina ou verifique o acesso.'});
 const DIRECTIONS=[[0,1],[1,0],[0,-1],[-1,0]];
 const TURNS=[1,-1];
@@ -98,7 +99,7 @@ export function routeHelper(from,to,safe,bounds){
  }
  return null;
 }
-export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCandidates=()=>[],worldWidth,worldDepth}){
+export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCandidates=()=>[],worldWidth,worldDepth,prepareImplement=null,tractorCut=()=>TRACTOR_IMPLEMENT}){
  const plans=new Map();let runner=null,activeId=null,sequence=null;
  const sequenceRunners={tractor:null,combine:null};let sequenceDelay=null;
  const stage=p=>{
@@ -234,6 +235,11 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
   m.travel=0;
   if(job==='deliver'&&p.stock>=MAX_FIELD_STOCK&&withinUnloadReach(r.dock,m.x,m.z)){m.speed=0;m.down=false;return present('full');}
   const safe=(x,z,yaw)=>canDrive(machine,p,x,z,yaw);
+  if(machine==='tractor'&&(job==='plow'||job==='seed'||transit)&&prepareImplement){
+   const task=transit?(p.cover.includes('0')?'plow':'seed'):job;
+   const swapping=prepareImplement(task,m,dt,safe);
+   if(swapping){r.path=null;r.retry=0;return present(swapping);}
+  }
   if(!Number.isFinite(m.x)||!safe(m.x,m.z,m.yaw)){
    m.speed=0;m.down=false;return present('blocked');
   }
@@ -268,7 +274,7 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
     for(const q of candidates){const path=route(q);if(path){r.path=path;r.target=q;break;}}
    }else{
     const prev={plow:'0',seed:'1',harvest:'2'}[job];
-    const cut=job==='harvest'?COMBINE_HEADER:TRACTOR_IMPLEMENT;
+    const cut=job==='harvest'?COMBINE_HEADER:tractorCut(job);
     // Skip completed stripes in O(n) total, not by rescanning the whole map.
     while(r.cursor<r.lanes.length&&p.cover[r.lanes[r.cursor].index]!==prev)r.cursor++;
     const cell=r.lanes[r.cursor];

@@ -149,3 +149,6 @@ dialog p{line-height:1.5;margin:8px 0}
 #raptorTraction{border-color:#dda970;color:#ffe8c6}
 #raptorYardAccess{position:fixed;left:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 104px);z-index:3}
 #panel[data-raptor-sheet]{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+#largeHitch:not(:disabled),#compactHitch:not(:disabled){border-color:#c0d18e;background:#3b5132}
+#largeWork:not(:disabled),#compactWork:not(:disabled){border-color:#d3b97f}
+#yardGuide{font-size:12px}

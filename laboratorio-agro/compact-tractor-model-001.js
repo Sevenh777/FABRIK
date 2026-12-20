@@ -2,7 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function createCompactRig(scene){
- const root=new T.Group(),cart=new T.Group(),bed=new T.Group(),tools=new T.Group(),steer=new T.Group(),wheels=[],rollWheels=[];
+ const root=new T.Group(),cart=new T.Group(),bed=new T.Group(),steer=new T.Group(),wheels=[],rollWheels=[];
  const draws=new Map();
  root.name='agro-trator-pequeno';cart.name='agro-carretinha';root.rotation.order='YXZ';scene.add(root,cart);
  const mats=[0xb95937,0x2e3836,0xc4b796,0x84998f,0x556d79,0xdebb72,0xebdba8,0x252c2d].map(color=>new T.MeshStandardMaterial({color,roughness:.83}));
@@ -42,17 +42,6 @@ export function createCompactRig(scene){
  for(const s of [-1,1]){
   wheel(root,s*.40,-.38,.381,.192,false);wheel(root,s*.365,.44,.222,.135,true);
  }
- // The light implements are narrower than the tractor's wheels.
- const plow=new T.Group(),seeder=new T.Group();
- tools.position.set(0,.42,-.62);root.add(tools);tools.add(plow,seeder);
- box(plow,2,0,-.14,-.26,.55,.071,.26);
- for(const x of [-.22,0,.22]){
-  box(plow,3,x,-.245,-.27,.059,.22,.08,-.32);
-  box(plow,1,x,-.35,-.25,.105,.048,.18,-.35);
- }
- box(seeder,4,0,-.22,-.22,.60,.16,.28);
- box(seeder,5,0,-.122,-.22,.56,.051,.24);
- for(const x of [-.24,0,.24])box(seeder,3,x,-.345,-.26,.044,.16,.07,-.30);
  // Trailer towbar stays on the chassis while the bed tips on the rear hinge.
  box(cart,1,0,.28,.059,.87,.13,1.18);
  box(cart,3,0,.310,.787,.10,.085,.43);
@@ -71,16 +60,14 @@ export function createCompactRig(scene){
  for(const [p,by] of draws)for(const [k,gs] of by){
   const g=mergeGeometries(gs);gs.forEach(v=>v.dispose());if(g)p.add(new T.Mesh(g,mats[k]));
  }
- let spin=0,cartSpin=0,tip=0,toolY=0,sink=0,previous=null;
+ let spin=0,cartSpin=0,tip=0,sink=0,previous=null;
  const eye=new T.Vector3(0,1.255,-.20);
  return {root,cart,bed,eye:out=>root.localToWorld(out.copy(eye)),setInterior:()=>{},
-  render(p,t,{travel=0,slip=0,stuck=false,dt=.04,cargo=0,tool=null,down=false,tipping=false}={}){
+  render(p,t,{travel=0,slip=0,stuck=false,dt=.04,cargo=0,tipping=false}={}){
    sink+=((stuck?.064:0)-sink)*Math.min(1,dt*7);
    root.position.set(p.x,.026-sink,p.z);root.rotation.y=p.yaw;spin+=travel+slip;
    for(const w of wheels){w.pivot.rotation.y=w.front?p.steer??0:0;w.spin.rotation.x=spin/w.r;}
    steer.rotation.z=-(p.steer??0)*2.6;
-   plow.visible=tool==='plow';seeder.visible=tool==='seed';
-   toolY+=((down?0:-.28)-toolY)*Math.min(1,dt*9);tools.rotation.x=toolY;
    cart.visible=!!t;if(!t)return;
    cart.position.set(t.x,.026,t.z);cart.rotation.y=t.yaw;
    if(previous){const d=Math.hypot(t.x-previous.x,t.z-previous.z);if(d<1)cartSpin+=Math.sign(travel||1)*d;}
