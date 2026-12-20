@@ -20,7 +20,7 @@ import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=002'
 import {createFarmHelpers,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=004';
 
 import {createAgroPlane} from './agro-plane-model-001.js?v=001';
-import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=001';
+import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,canRecoverPlane,recoverPlane,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=002';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
@@ -433,8 +433,9 @@ function enter(name,title){
 }
 function leave(reopen=false){
  if(mode==='plane'){
+  if(planeState?.recovery>0)recoverPlane(planeState,airstrip);
   if(!planeState?.ground||planeState.speed>.45){planeMessage('Pare no chão antes de sair.');return;}
-  planeView=null;planeSpraying=false;planeMesh.interior(false);resetFlightTouch();
+  planeView=null;planeSpraying=false;planeMesh.interior(false);planeMesh.render(planeState,0,false);resetFlightTouch();
   planeControls.hidden=true;uiText(el('exit'),'Voltar');camera.up.set(0,1,0);save();
  }
  const id=drive?.id;
@@ -700,7 +701,7 @@ function startPlane(){
  uiText(el('exit'),'Sair do avião');uiText(planeCamera,'Câmera: 3ª pessoa');planeCamera.setAttribute('aria-pressed','false');
  planeSpray.setAttribute('aria-pressed','false');uiText(planeSpray,'Soltar adubo');
  flightFace();applyPlaneCamera(.04,true);
- planeMessage(planeState.ground?'Toque em Decolar. Depois use um analógico para virar e o outro para subir ou descer.':'Direção de um lado, altura do outro. Voe baixo sobre uma plantação para adubar.');
+ planeMessage(canRecoverPlane(planeState,airstrip)?'Fora da pista? Toque em Voltar à pista para recuperar o avião.':planeState.ground?'Toque em Decolar. Depois use um analógico para virar e o outro para subir ou descer.':'Direção de um lado, altura do outro. Voe baixo sobre uma plantação para adubar.');
 }
 function applyPlaneCamera(dt,instant=false){
  if(!planeView||!planeState)return;
@@ -728,8 +729,17 @@ function togglePlaneView(){
  uiText(planeCamera,planeView.first?'Câmera: 1ª pessoa':'Câmera: 3ª pessoa');
  planeCamera.setAttribute('aria-pressed',String(planeView.first));applyPlaneCamera(.04,true);
 }
+function onPlaneRecovery(){
+ resetFlightTouch();planeSpraying=false;planeFertTime=0;planeSprayLast=null;lookDrag=null;
+ planeSpray.setAttribute('aria-pressed','false');uiText(planeSpray,'Soltar adubo');
+ if(planeView){planeView.yaw=0;planeView.pitch=0;}
+ planeMesh.render(planeState,0,false);applyPlaneCamera(.04,true);
+ planeMessage('Avião de volta à pista. Toque em Decolar para voar de novo.');
+ save();
+}
 function assistPlane(){
  const s=planeState;if(!planeView||!s)return;
+ if(recoverPlane(s,airstrip)){onPlaneRecovery();return;}
  if(s.assist){s.assist=null;planeMessage('Agora você está no comando.');return;}
  if(s.ground){
   if(requestPlaneTakeoff(s,airstrip))planeMessage('Decolando pela pista…');
@@ -750,7 +760,10 @@ function updatePlane(dt){
  const power=flightDirection.state.forward+keys('KeyE','ShiftLeft','ShiftRight')-keys('KeyQ','ControlLeft','ControlRight');
  const lift=flightAltitude.state.forward+keys('KeyW','ArrowUp')-keys('KeyS','ArrowDown');
  const prev={x:s.x,z:s.z};
- stepAgroPlane(s,dt,{turn,power,lift},world,airstrip,clearPlaneGround);
+ const event=stepAgroPlane(s,dt,{turn,power,lift},world,airstrip,clearPlaneGround);
+ if(event==='crashed'){
+  resetFlightTouch();planeMessage('O avião caiu. Voltando à pista…');save();
+ }else if(event==='recovered')onPlaneRecovery();
  if(s.ground&&planeSpraying){planeSpraying=false;planeSpray.setAttribute('aria-pressed','false');uiText(planeSpray,'Soltar adubo');}
  const treated=planeSpraying&&canApplyFertilizer(s);
  if(treated){
@@ -762,14 +775,16 @@ function updatePlane(dt){
   }
  }else{planeFertTime=0;planeSprayLast=null;}
  planeMesh.render(s,dt,treated);applyPlaneCamera(dt);
- uiText(planeAssist,s.assist?'Assumir controle':s.ground?'Decolar':'Pouso assistido');
+ const recovery=canRecoverPlane(s,airstrip);
+ uiText(planeAssist,recovery?'Voltar à pista':s.assist?'Assumir controle':s.ground?'Decolar':'Pouso assistido');
+ planeAssist.classList.toggle('plane-recover',recovery);
  planeSpray.disabled=s.ground||s.assist?.kind==='landing';
  planeNotice-=dt;
  if(planeNotice<=0){
   const cx=airstrip.x+(airstrip.width-1)/2,cz=airstrip.z+(airstrip.depth-1)/2;
   const d=Math.hypot(cx-s.x,cz-s.z),rel=Math.atan2(Math.sin(Math.atan2(cx-s.x,cz-s.z)-s.yaw),Math.cos(Math.atan2(cx-s.x,cz-s.z)-s.yaw));
   const way=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(rel/(Math.PI/4))+8)%8];
-  const msg=s.ground?(onAirstrip(airstrip,s.x,s.z)?'Na pista':'Taxiando'):'Altura '+s.y.toFixed(1).replace('.',',')+' · Pista '+way+' '+Math.round(d);
+  const msg=recovery?'Fora da pista · Toque em Voltar à pista':s.ground?'Na pista':'Altura '+s.y.toFixed(1).replace('.',',')+' · Pista '+way+' '+Math.round(d);
   uiText(el('operationInfo'),msg+' · Potência '+Math.round(s.power*100)+'%'+(planeSpraying?(treated?' · Adubando ('+planeCells+' células)':' · Baixe e nivele as asas'):''));
  }
 }

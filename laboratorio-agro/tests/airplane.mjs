@@ -5,7 +5,7 @@ import * as T from 'three';
 import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture} from '../agriculture-001.js';
 import {createAgroPlane} from '../agro-plane-model-001.js';
-import {findAirstrip,airstripAvailable,onAirstrip,initialPlane,requestPlaneTakeoff,requestPlaneLanding,stepAgroPlane,canApplyFertilizer,sprayCells,planeSnapshot,restorePlane,PLANE_CEILING} from '../plane-flight-001.js';
+import {findAirstrip,airstripAvailable,onAirstrip,initialPlane,requestPlaneTakeoff,requestPlaneLanding,stepAgroPlane,canApplyFertilizer,sprayCells,planeSnapshot,restorePlane,canRecoverPlane,recoverPlane,PLANE_CEILING} from '../plane-flight-001.js';
 
 const map=JSON.parse(readFileSync(new URL('../mapa-fabrik.json',import.meta.url),'utf8'));
 const w=createAgroWorld(map);
@@ -67,4 +67,36 @@ test('avião low-poly: modelo, pista, ponto de cabine e aspersão são component
  assert(eye.y>1&&eye.y<2);assert(plane.stats.triangles<3200);assert(plane.stats.batches<18);
  assert.notEqual(plane.root,plane.runway);assert(scene.children.some(m=>m.isPoints&&!m.visible));
  plane.render({...s,y:2},.05,true);assert(scene.children.some(m=>m.isPoints&&m.visible));
+});
+test('impacto fora da pista recupera no mesmo ponto de partida e libera nova decolagem',()=>{
+ const parked=initialPlane(strip);
+ const s={...parked,x:map.starter.x,z:map.starter.z,y:.04,ground:false,speed:6,power:.5};
+ assert(!recoverPlane(s,strip));
+ assert.equal(stepAgroPlane(s,.05,{lift:-1},w,strip,flat),'crashed');
+ assert(s.recovery>0);const site={x:s.x,z:s.z};
+ tick(s,12,{turn:1,lift:1,power:1});
+ assert.deepEqual({x:s.x,z:s.z},site);
+ tick(s,20);
+ assert.deepEqual(s,parked);
+ assert(requestPlaneTakeoff(s,strip));tick(s,64);assert(!s.ground);
+});
+test('cair na água e recarregar antes da recuperação devolve o avião à pista',()=>{
+ const parked=initialPlane(strip);
+ const i=w.water.findIndex((v,i)=>v>0&&!w.publicRoads.mask[i]&&i%w.W>5&&i%w.W<w.W-5&&Math.floor(i/w.W)>5&&Math.floor(i/w.W)<w.H-5);
+ const s={...parked,...w.coords(i),y:.035,ground:false,speed:4,power:.1};
+ assert.equal(stepAgroPlane(s,.05,{lift:-.6},w,strip,()=>false),'crashed');
+ const saved=planeSnapshot(s);assert(saved.recovering);
+ assert.deepEqual(restorePlane(JSON.parse(JSON.stringify(saved)),strip,w,()=>false),parked);
+ tick(s,34,{},()=>false);assert.deepEqual(s,parked);
+});
+test('pouso leve fora da pista fica no lugar; retorno por botão também atende save antigo',()=>{
+ const parked=initialPlane(strip);
+ const s={...parked,x:map.starter.x,z:map.starter.z,y:.035,ground:false,speed:4.4,power:0};
+ tick(s,1,{lift:-.45});assert(s.ground);assert.equal(s.recovery,0);assert.notEqual(s.x,parked.x);
+ tick(s,42);assert(s.ground&&s.speed===0);assert.notEqual(s.x,parked.x);
+ const old={x:s.x,y:0,z:s.z,yaw:s.yaw,speed:0,power:0};
+ const reloaded=restorePlane(old,strip,w,flat);
+ assert(canRecoverPlane(reloaded,strip));assert(!requestPlaneTakeoff(reloaded,strip));
+ assert(recoverPlane(reloaded,strip));assert.deepEqual(reloaded,parked);
+ assert(!canRecoverPlane(reloaded,strip));
 });

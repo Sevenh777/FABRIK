@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.12
+# FABRIK Agro · Laboratório 0.1.13
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -71,4 +71,4 @@ Abra **Avião agrícola → Decolar**. O avião acelera na pista antes de subir.
 
 O bocal solta **adubo** quando o avião faz uma passagem baixa com as asas niveladas sobre plantas em crescimento. O painel do campo mostra as células adubadas. Ao cobrir metade do campo, a safra amadurece até 15% mais cedo. Repetir sobre as mesmas células não acumula o efeito; a cobertura zera depois da colheita. O tanque de adubo não tem custo nem limite nesta fase. Não há pragas ou pesticidas nesta versão.
 
-Para o **Pouso assistido**, volte baixo e alinhado ao começo da pista. Você também pode descer manualmente em terreno livre. Pare no chão para **Sair do avião**. A pista usa área livre sem apagar campos, estradas ou jazidas. Posição, adubação e preferência de analógicos ficam no save local. O voo é arcade e roda apenas com o jogo aberto. O avião tem 15 lotes de malha e 1.540 triângulos no modelo, fora as marcações da pista e as partículas.
+Para o **Pouso assistido**, volte baixo e alinhado ao começo da pista. Você também pode descer manualmente em terreno livre. Pare no chão para **Sair do avião**. Se bater ou cair na água, o avião é recuperado automaticamente na pista. Em um pouso fora da pista ou se ficar preso no chão, toque em **Voltar à pista**. A recuperação só reposiciona o avião: não reinicia a partida, não desfaz adubo e não apaga o trabalho das outras máquinas. A pista usa área livre sem apagar campos, estradas ou jazidas. Posição, adubação e preferência de analógicos ficam no save local. O voo é arcade e roda apenas com o jogo aberto. O avião tem 15 lotes de malha e 1.540 triângulos no modelo, fora as marcações da pista e as partículas.

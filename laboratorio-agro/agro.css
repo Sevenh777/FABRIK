@@ -117,3 +117,4 @@ dialog p{line-height:1.5;margin:8px 0}
 #planeDirection,.plane-swapped #planeAltitude{left:max(11px,env(safe-area-inset-left));right:auto}
 #planeAltitude,.plane-swapped #planeDirection{right:max(11px,env(safe-area-inset-right));left:auto}
 @media (orientation:landscape){#operate[data-mode=plane]{--flight-stick:clamp(93px,31dvh,123px)}#planeTools{right:calc(var(--flight-stick) + 20px);bottom:12px}}
+#planeAssist.plane-recover{background:#684b26;border-color:#ebcd8a;color:#fff0d1}

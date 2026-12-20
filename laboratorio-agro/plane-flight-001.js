@@ -1,10 +1,11 @@
 // Arcade aircraft, in game cells. A shared camera-relative convention with
-// the DR-01 (separate attitude/input, bounded dt, assistance, no teleport).
+// the DR-01 (separate attitude/input, bounded dt and assisted flight).
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
 const approach=(v,t,d)=>v+clamp(t-v,-d,d);
 const angle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yawTo=(dx,dz)=>Math.atan2(dx,dz);
 export const PLANE_CEILING=27;
+const RECOVERY_DELAY=1.6;
 export const APPLY_MIN=.82,APPLY_MAX=3.55;
 export const canApplyFertilizer=s=>!!s&&!s.ground&&s.y>=APPLY_MIN&&s.y<=APPLY_MAX&&s.speed>=4.2&&Math.abs(s.bank)<.48;
 export const onAirstrip=(r,x,z,pad=0)=>!!r&&x>=r.x-.5+pad&&x<r.x+r.width-.5-pad&&z>=r.z-.5+pad&&z<r.z+r.depth-.5-pad;
@@ -36,19 +37,28 @@ export function airstripAvailable(w,r,allowed){
 }
 const axisYaw=(r,dir=1)=>r.axis==='x'?dir*Math.PI*.5:dir===1?0:Math.PI;
 export function initialPlane(r){
- return {x:r.x+2,y:0,z:r.z+2,yaw:axisYaw(r),pitch:0,bank:0,speed:0,power:0,ground:true,assist:null};
+ return {x:r.x+2,y:0,z:r.z+2,yaw:axisYaw(r),pitch:0,bank:0,speed:0,power:0,ground:true,assist:null,recovery:0};
 }
 export function restorePlane(old,r,w,clearGround){
  const base=initialPlane(r);
- if(!old||!['x','y','z','yaw','speed','power'].every(k=>Number.isFinite(old[k])))return base;
+ if(!old||old.recovering===true||!['x','y','z','yaw','speed','power'].every(k=>Number.isFinite(old[k])))return base;
  if(old.x<2||old.x>w.W-3||old.z<2||old.z>w.H-3||old.y<0||old.y>PLANE_CEILING)return base;
  if(old.y===0&&!clearGround(old.x,old.z))return base;
  return {...base,x:old.x,y:old.y===0?0:old.y,z:old.z,yaw:angle(0,old.yaw),
   speed:clamp(old.speed,0,10),power:clamp(old.power,0,1),ground:old.y===0};
 }
-export const planeSnapshot=s=>({x:s.x,y:s.y,z:s.z,yaw:s.yaw,speed:s.speed,power:s.power});
+export const planeSnapshot=s=>({x:s.x,y:s.y,z:s.z,yaw:s.yaw,speed:s.speed,power:s.power,recovering:s.recovery>0});
+export const canRecoverPlane=(s,r)=>!!s&&!!r&&(s.recovery>0||s.ground&&!onAirstrip(r,s.x,s.z,.45));
+export function recoverPlane(s,r){
+ if(!canRecoverPlane(s,r))return false;
+ Object.assign(s,initialPlane(r));return true;
+}
+function crashPlane(s){
+ Object.assign(s,{y:0,speed:0,power:0,pitch:0,bank:0,ground:true,assist:null,recovery:RECOVERY_DELAY});
+ return 'crashed';
+}
 export function requestPlaneTakeoff(s,r){
- if(!s.ground||!onAirstrip(r,s.x,s.z,.45))return false;
+ if(s.recovery>0||!s.ground||!onAirstrip(r,s.x,s.z,.45))return false;
  const forward=r.axis==='x'?Math.sin(s.yaw):Math.cos(s.yaw),sign=forward>=0?1:-1;
  const a=r.axis==='x'?s.x:s.z,lo=r.axis==='x'?r.x:r.z,span=r.axis==='x'?r.width:r.depth;
  const available=sign>0?lo+span-a:a-lo;
@@ -66,6 +76,10 @@ export function requestPlaneLanding(s,r){
 export function stepAgroPlane(s,dt,axes,w,r,clearGround){
  if(!Number.isFinite(dt)||dt<=0)return;
  let time=Math.min(.085,dt);
+ if(s.recovery>0){
+  if(s.recovery<=time+1e-8){recoverPlane(s,r);return 'recovered';}
+  s.recovery-=time;return;
+ }
  const turn=clamp(axes.turn||0,-1,1),trim=clamp(axes.power||0,-1,1),lift=clamp(axes.lift||0,-1,1);
  while(time>1e-7){
   const h=Math.min(.025,time);time-=h;
@@ -98,6 +112,7 @@ export function stepAgroPlane(s,dt,axes,w,r,clearGround){
   s.pitch=approach(s.pitch,air?pitch*.32:s.speed>=5.2&&pitch>0?pitch*.19:0,h*1.7);
   const x=clamp(s.x+Math.sin(s.yaw)*s.speed*h,2,w.W-3),z=clamp(s.z+Math.cos(s.yaw)*s.speed*h,2,w.H-3);
   if(s.ground&&!clearGround(x,z)){
+   if(s.speed>=3.2)return crashPlane(s);
    s.speed=0;s.power=0;s.assist=null;s.pitch=0;return;
   }
   s.x=x;s.z=z;
@@ -105,7 +120,10 @@ export function stepAgroPlane(s,dt,axes,w,r,clearGround){
   if(!s.ground){
    const climb=descent??(pitch>=0?pitch*3.8:pitch*3.3);
    const y=s.y+climb*h;
-   if(y<=0&&clearGround(s.x,s.z)){
+   if(y<=0){
+    const goodGround=clearGround(s.x,s.z);
+    const heavyImpact=climb< -2.95&&s.speed>=5.25&&!onAirstrip(r,s.x,s.z,.22);
+    if(!goodGround||heavyImpact)return crashPlane(s);
     s.y=0;s.ground=true;s.pitch=0;if(!s.assist)s.power=Math.min(s.power,.22);
    }else s.y=clamp(y,.02,PLANE_CEILING);
   }
