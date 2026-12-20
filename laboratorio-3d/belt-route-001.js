@@ -46,7 +46,7 @@ function search(core,start,end,fixed){
  const goals=terminals(core,end,false);
  if(!starts.length||!goals.length)return null;
  const targets=goals.map(coords),closed=new Set(fixed.map(p=>idx(p.x,p.z)));
- const intake=i=>core.publicRoads?.vertice?.inputs.has(i);
+ const intake=i=>core.publicRoads?.vertice?.inputs.has(i)||core.publicRoads?.infin?.inputs.has(i);
  const canPlace=i=>grid[i]||intake(i)||core.plan('belt',i%core.W,Math.floor(i/core.W)).ok;
  if(!canPlace(idx(start.x,start.z))||!canPlace(idx(end.x,end.z)))return null;
  const best=new Map(),open=[];
