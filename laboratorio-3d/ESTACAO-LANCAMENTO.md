@@ -1,4 +1,4 @@
-# Estação de Lançamento Abandonada · LAB 0.3.58
+# Estação de Lançamento Abandonada · LAB 0.3.63
 
 Cenário inerte do futuro megaprojeto. Identificador permanente: `megaproject.launch-station` (`root.userData.megaprojectId`, nome do grupo `megaproject_launch_station`). Sem foguete, sem luz, sem animação, sem restauração, sem gravação no salvamento, sem ocupar o grid.
 

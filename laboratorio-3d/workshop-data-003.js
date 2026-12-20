@@ -12,13 +12,29 @@ export const componentRecipes={
  fuelTank:['Tanque de combustível','#ae4833',10,{steelsheet:3,steelpipe:1}],
  // Industrial batteries are building kits. This smaller battery travels on belts.
  compactBattery:['Bateria compacta','#414b58',8,{steelsheet:1,cuplate:2,rubber:1}],
- wiringKit:['Sistema elétrico','#356875',12,{wire:4,compactBattery:1}]
+ wiringKit:['Sistema elétrico','#356875',12,{wire:4,compactBattery:1}],
+ dronePropeller:['Hélice','#252b31',8,{plastic:2}],
+ droneMotor:['Motor elétrico leve','#a4b5bd',15,{coil:2,bearing:1,bar:1}],
+ droneFrame:['Chassi leve','#9caab0',15,{steelpipe:2,steelsheet:2}],
+ circuitBoard:['Circuito eletrônico','#347154',12,{plastic:2,wire:2}],
+ controlModule:['Módulo de controle','#354757',20,{circuitBoard:2,wire:2}],
+ cameraModule:['Módulo de câmera','#33414b',15,{circuitBoard:1,glass:1,plastic:1}]
 };
 export const motorcycle={id:'trail',name:'Motocicleta de trilha',seconds:60,enabled:true,
  inputs:{motoFrame:1,compactEngine:1,tire:2,wheel:2,suspension:2,gearbox:1,fuelTank:1,wiringKit:1}};
+export const dr01={id:'dr01',name:'DR-01 · Drone de Reconhecimento Industrial',seconds:60,enabled:true,product:'dr01',
+ inputs:{dronePropeller:4,droneMotor:4,droneFrame:1,controlModule:1,cameraModule:1,compactBattery:1}};
 export const workshopCatalog=Object.freeze([
- {id:'motorcycles',name:'Motocicletas',models:[motorcycle]}
+ {id:'motorcycles',name:'Motocicletas',models:[motorcycle]},
+ {id:'industrialProducts',name:'Produtos industriais',models:[dr01]}
 ]);
+export const workshopMaterials=new Set([...Object.keys(motorcycle.inputs),...Object.keys(dr01.inputs)]);
+// Porta de expedição: uma célula da abertura frontal, rotacionada como E1/E2.
+export const workshopOutput=Array.from({length:4},(_,dir)=>{
+ let x=3,z=WORKSHOP_SIZE-1;
+ for(let i=0;i<(dir+3)%4;i++)[x,z]=[WORKSHOP_SIZE-1-z,x];
+ return {x,z};
+});
 
 export function workshopCells(x,z){
  return Array.from({length:WORKSHOP_SIZE**2},(_,i)=>({
