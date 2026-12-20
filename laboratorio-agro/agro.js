@@ -9,7 +9,7 @@ import {unloadAvailability} from './combine-unload-001.js?v=006';
 import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=009';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
-import {bindVehicleTouch} from './wheel-input-001.js?v=001';
+import {bindVehicleTouch,createPedalTransmission} from './wheel-input-001.js?v=002';
 import {FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cropName,stockText} from './crop-stages-001.js?v=003';
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=003';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
@@ -29,7 +29,7 @@ import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
 import {createAgroTruck} from './agro-truck-model-001.js?v=003';
 import {placeRoadMud,createMudTraction,mudStatusText} from './road-mud-001.js?v=002';
-import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=006';
+import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=007';
 import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=007';
 import {createRaptorDirt} from './raptor-dirt-001.js?v=001';
 import {createRaptorRouteVisual} from './raptor-route-visual-001.js?v=001';
@@ -48,7 +48,8 @@ import {createCompactRig} from './compact-tractor-model-001.js?v=004';
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
 const walkingTouch=bindWalkStick(el('walkStick'),el('walkStickKnob'));
-const drivingTouch=bindVehicleTouch({wheel:el('driveWheel'),pedal:el('drivePedal'),track:el('pedalTrack'),readout:el('pedalReadout')});
+const drivingTouch=bindVehicleTouch({wheel:el('driveWheel'),pedal:el('drivePedal'),track:el('pedalTrack'),readout:el('pedalReadout'),brake:el('raptorBrakePedal'),brakeTrack:el('raptorBrakeTrack'),brakeReadout:el('raptorBrakeReadout')});
+const raptorPedals=createPedalTransmission();
 const planeControls=el('planeControls'),planeCamera=el('planeCamera'),planeAssist=el('planeAssist'),planeSpray=el('planeSpray'),planeSwap=el('planeSwap');
 const flightDirection=bindWalkStick(el('planeDirection'),el('planeDirection').querySelector('span'));
 const flightAltitude=bindWalkStick(el('planeAltitude'),el('planeAltitude').querySelector('span'));
@@ -72,10 +73,10 @@ let raptorDeal,raptorDrive,raptorMesh,raptorLand,raptorYard,raptorTrail,raptorNo
 const raptorTraction=el('raptorTraction'),raptorDestination=el('raptorDestination'),raptorRecover=el('raptorRecover');
 let useRigidRaptor=new URLSearchParams(location.search).get('fisica')!=='classica',loadingRaptor=false,circuitVisual;
 
-const raptorHeadlights=el('raptorHeadlights'),raptorBrake=el('raptorBrake'),raptorHandbrake=el('raptorHandbrake');
+const raptorHeadlights=el('raptorHeadlights'),raptorHandbrake=el('raptorHandbrake');
 const raptorHeld=new Set(),raptorPointers=new Map();
 const raptorGpsHUD=el('raptorGpsHUD'),raptorGpsCanvas=el('raptorGpsCanvas'),raptorGpsText=el('raptorGpsText');
-const raptorControls=[raptorTraction,raptorDestination,raptorHeadlights,raptorBrake,raptorHandbrake];
+const raptorControls=[raptorTraction,raptorDestination,raptorHeadlights,raptorHandbrake];
 const raptorPressed=(k)=>raptorHeld.has(k)||raptorPointers.has(k);
 const isCompact=()=>mode==='compact';
 const isTractor=()=>mode==='tractor'||isFieldTractor();
@@ -494,7 +495,7 @@ function syncFieldStatus(){
 }
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
- mode=name;op.dataset.mode=name;orbit.enabled=false;drivingTouch.reset();
+ mode=name;op.dataset.mode=name;orbit.enabled=false;drivingTouch.splitPedals(name==='raptor');raptorPedals.reset();
  el('walkStick').hidden=name!=='walk';el('driveTouch').hidden=name==='walk'||name==='plane';planeControls.hidden=name!=='plane';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
  uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive'&&name!=='combine';unload.hidden=true;tractorCamera.hidden=true;bucketButton.hidden=true;
  walkingTouch.reset();keys.clear();
@@ -1417,7 +1418,7 @@ function showRaptorSheet(){
  const bank=millTrial.state(),r=raptorDeal.snapshot(),deal=RAPTOR_DEAL,first=flourContract.delivered===FLOUR_GOAL;
  lines('V6 3.0 biturbo · '+RAPTOR.powerCV+' cv · '+RAPTOR.torqueNm+' Nm',
   'Automático de '+RAPTOR.gears+' marchas · 4x4 liga/desliga · Suspensão de longo curso',
-  useRigidRaptor?'No Agro: chassi de 2,48 toneladas, suspensão independente e aderência por pneu (parâmetros de jogo).':
+  useRigidRaptor?'No Agro: chassi de 3,05 toneladas, suspensão independente e aderência por pneu (parâmetros de jogo).':
   'No Agro: 0 a 100 km/h em cerca de '+RAPTOR.gameZeroTo100.toFixed(1).replace('.',',')+' s e limite de '+RAPTOR.gameMaxKmh+' km/h (valores de jogo).');
  if(!r.owned){
   inventoryRows([['Primeiro pedido de farinha',first?'Concluído':'Pendente'],['Farinha entregue desde a atualização',r.flour+'/'+deal.flour],
@@ -1441,7 +1442,7 @@ async function startRaptor(){
  if(useRigidRaptor&&!raptorDrive.state.rigid){
   loadingRaptor=true;
   try{
-   const api=await import('./raptor-rigidbody-001.js?v=001');
+   const api=await import('./raptor-rigidbody-001.js?v=002');
    await api.initRaptorRigid();
    if(mode!=='map')return;
    const {pose,mode:traction}=raptorDrive.snapshot();
@@ -1463,6 +1464,7 @@ async function startRaptor(){
  raptorRecover.hidden=!raptorDrive.state.rigid;
  raptorMesh.render(raptorDrive.state);beginTractorView();setRaptorScreen();syncRaptorCab();
  if(!useRigidRaptor&&new URLSearchParams(location.search).get('fisica')!=='classica')raptorSay('Física nova indisponível neste navegador.');
+ else raptorSay('Suba os pedais. Freio no topo após parar: ré.');
 }
 function createPhysicalRaptor(api,pose,traction){
  return api.createRaptorRigid(raptorLand,pose,traction,raptorCircuit?raptorSteelDeck(raptorCircuit,true):null);
@@ -1545,7 +1547,6 @@ function syncRaptorCab(){
  const s=raptorDrive.state,on=s.mode!=='2H';
  uiText(raptorTraction,'4x4: '+(on?'ligado':'desligado'));raptorTraction.setAttribute('aria-pressed',String(on));
  uiText(raptorHeadlights,raptorLights?'Faróis ligados':'Faróis desligados');raptorHeadlights.setAttribute('aria-pressed',String(raptorLights));
- raptorBrake.setAttribute('aria-pressed',String(raptorPressed('brake')));
  raptorHandbrake.setAttribute('aria-pressed',String(raptorPressed('handbrake')));
  if(raptorNotice>0)return;
  const details=s.note||(on?'4x4':'Tração traseira');
@@ -1563,8 +1564,13 @@ function bindRaptorHold(btn,name){
  btn.addEventListener('keyup',e=>{if(e.key==='Enter')raptorHeld.delete(name);});
 }
 function moveRaptor(dt,dirs){
- const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
- const s=raptorDrive.step(dt,throttle,turn,{brake:raptorPressed('brake'),handbrake:raptorPressed('handbrake'),headlights:raptorLights});
+ const touch=drivingTouch.state;
+ const {turn}=vehicleAxes(dirs,touch);
+ const gas=touch.throttleHeld?touch.throttle:Number(dirs.has('up'));
+ const handbrake=raptorPressed('handbrake'),current=raptorDrive.state;
+ const {throttle,brake,reverse}=raptorPedals.sample(dt,{gas,brake:Math.max(touch.brake,Number(dirs.has('down')||raptorPressed('brake'))),speed:current.speed,grounded:!current.airborne&&!current.recovering&&(current.rigid?.up??1)>.45,handbrake});
+ drivingTouch.showReverse(reverse);
+ const s=raptorDrive.step(dt,throttle,turn,{brake,handbrake,headlights:raptorLights});
  raptorMesh.render(s,s.travel);if(!s.airborne&&!s.recovering&&s.loopAngle==null)raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
  raptorReplan-=dt;
  if(raptorNav&&raptorReplan<=0){
@@ -1697,7 +1703,7 @@ function bind(){
   raptorMesh.render(raptorDrive.state);applyTractorCamera(.016,true);refreshRaptorRoute();save();
   raptorSay('Raptor no último ponto seguro.');
  };
- bindRaptorHold(raptorBrake,'brake');bindRaptorHold(raptorHandbrake,'handbrake');
+ bindRaptorHold(raptorHandbrake,'handbrake');
  el('raptorYardAccess').onclick=showRaptorSheet;
  largeHitch.onclick=applyLargeHitch;largeWork.onclick=applyLargeWork;yardGuide.onclick=()=>showToolsYard(isCompact()?compactYard:largeYard);
  truckLoad.onclick=()=>truckAction('load');truckDrop.onclick=()=>truckAction('drop');truckRoute.onclick=switchTruckRoute;

@@ -124,7 +124,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
 
   const engine=throttle<0?throttle*1.7:throttle*3.45;
   const free=s.speed+(engine-GRAVITY*Math.sin(a))*h;
-  s.speed=towards(free,0,h*(brake?13:handbrake?7:.33+Math.abs(s.speed)*.042));
+  s.speed=towards(free,0,h*(brake?13*clamp(Number(brake),0,1):handbrake?7:.33+Math.abs(s.speed)*.042));
   const end=2*Math.PI,next=clamp(a+s.speed*h/radius,0,end);
   const q=raptorLoopPoint(loop.course,next,loop.offset),dq=raptorLoopPoint(loop.course,next+.001,loop.offset);
   s.x=q.x;s.z=q.z;s.loopY=q.y+.028;s.loopAngle=next;s.note=s.speed<0?'Recuperando embalo · em ré':'Looping';s.pitch=s.roll=s.bodyY=0;
@@ -227,7 +227,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    const oldX=s.x,oldZ=s.z;
    const locked=s.mode==='4H'||s.mode==='4L',bind=locked&&!now.loose&&Math.abs(turn)>.65;
    s.front=p.front;
-   const maxSteer=mix(.59,handbrake?.19:.092,clamp(Math.abs(s.speed)/22,0,1))*(bind?.75:1);
+   const maxSteer=mix(.69,handbrake?.19:.092,clamp(Math.abs(s.speed)/22,0,1))*(bind?.75:1);
    s.steer=towards(s.steer,turn*maxSteer,h*2.6);
    paceClock-=h;
    if(s.speed>RAMP_PACE*.85&&paceClock<=0&&ground.rampAhead){
@@ -242,7 +242,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    const burnout=brake&&s.mode==='2H'&&throttle>.32&&Math.abs(last)<.46;
    const pullFront=handbrake&&!brake&&p.front>.10&&throttle>.20;
    const drift=handbrake&&!brake&&Math.abs(last)>.80&&Math.abs(s.steer)>.11;
-   if(brake)s.speed=towards(last,0,h*18);
+   if(brake)s.speed=towards(last,0,h*18*clamp(Number(brake),0,1));
    else if(handbrake){
     if(pullFront&&Math.abs(last)<1.25)s.speed=towards(last,throttle*1.54,h*1.50);
     else s.speed=towards(last,0,h*(drift?1.25:3.15));

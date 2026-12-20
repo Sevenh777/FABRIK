@@ -154,11 +154,30 @@ dialog p{line-height:1.5;margin:8px 0}
 #yardGuide{font-size:12px}
 #operate[data-mode=raptor] #actions{grid-template-columns:repeat(2,minmax(0,1fr));width:min(52vw,270px);gap:5px}
 #operate[data-mode=raptor] #actions button{min-height:40px;font-size:clamp(11px,2.9vw,14px);padding:6px}
-#operate[data-mode=raptor] #raptorBrake,
 #operate[data-mode=raptor] #raptorHandbrake{border-color:#9c7968;background:#4b372d}
-#operate[data-mode=raptor] #raptorBrake[aria-pressed=true],
 #operate[data-mode=raptor] #raptorHandbrake[aria-pressed=true]{background:#82382c;border-color:#f2c08b}
 #raptorGpsHUD{position:fixed;z-index:3;right:12px;bottom:70px;width:clamp(145px,39vw,208px);padding:4px;background:#111f2bef;border:1px solid #5986a0;border-radius:8px;color:#d8efff;pointer-events:none}
 #raptorGpsHUD canvas{display:block;width:100%;aspect-ratio:512/320}
 #raptorGpsHUD small{display:block;font-size:11px;line-height:1.2;padding:4px 2px;color:#d8efff}
 body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(env(safe-area-inset-top) + 76px));bottom:auto}
+
+/* Independent, spring-return pedals on the Raptor. Other vehicles keep the old slider. */
+#drivePedal .raptor-pedal-name{display:none}
+#operate[data-mode=raptor]{--pedal-width:clamp(57px,19vw,76px)}
+#operate[data-mode=raptor] #drivePedal,
+#raptorBrakePedal{width:var(--pedal-width);grid-template-rows:17px minmax(0,1fr) 17px;gap:4px}
+#operate[data-mode=raptor] #drivePedal .pedal-arrow,
+#operate[data-mode=raptor] #pedalTrack b,
+#operate[data-mode=raptor] #pedalTrack .reverse{display:none}
+#operate[data-mode=raptor] #drivePedal .raptor-pedal-name{display:block}
+#operate[data-mode=raptor] #pedalTrack .forward{bottom:0}
+#operate[data-mode=raptor] #pedalTrack,#raptorBrakeTrack{height:calc(100% - 12px)}
+#operate[data-mode=raptor] #drivePedal strong,#raptorBrakePedal strong,
+#raptorBrakePedal small{font-size:11px;white-space:nowrap;pointer-events:none}
+#raptorBrakePedal{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + var(--pedal-width) + 8px);height:var(--pedal-height);display:grid;justify-items:center;align-items:center;padding:5px 3px 6px;box-sizing:border-box;color:#ffe7d8;background:#4b3029ed;border:1px solid #bd8d78;border-radius:12px;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
+#raptorBrakePedal[hidden]{display:none}
+#raptorBrakeTrack{position:relative;width:26px;background:#291913;border:1px solid #977364;border-radius:12px;pointer-events:none}
+#raptorBrakeTrack i{position:absolute;left:3px;right:3px;bottom:0;height:var(--fwd,0%);border-radius:7px;background:#cc6c4a}
+#raptorBrakeTrack em{position:absolute;top:var(--position,100%);left:-5px;right:-5px;height:13px;border-radius:5px;background:#ce9d87;border:1px solid #ffe3d8;transform:translateY(-50%);transition:top 110ms ease-out}
+#raptorBrakePedal.held em{transition:none}
+#raptorBrakePedal.reverse-engaged #raptorBrakeTrack i{background:#efbb63}

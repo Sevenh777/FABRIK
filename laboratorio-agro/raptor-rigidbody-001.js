@@ -1,10 +1,10 @@
 import R from '@dimforge/rapier3d-compat';
 import {Quaternion,Vector3,Euler} from 'three';
-import {RAPTOR,RAPTOR_WHEELS,raptorKmh,RAPTOR_GEAR_STEP_KMH,METRES_PER_CELL,TIRE} from './ranger-raptor-001.js?v=006';
+import {RAPTOR,RAPTOR_WHEELS,raptorKmh,RAPTOR_GEAR_STEP_KMH,METRES_PER_CELL,TIRE} from './ranger-raptor-001.js?v=007';
 
 // World units are cells, time is seconds, mass is in kg. The geometry of the
 // prototype pickup is not an engineering model; mass/inertia are tunable.
-export const RIGID_RAPTOR=Object.freeze({mass:2480,cg:.65,dt:1/120,gravity:9.81/METRES_PER_CELL});
+export const RIGID_RAPTOR=Object.freeze({mass:3050,cg:.65,steerLow:.69,steerHigh:.12,dt:1/120,gravity:9.81/METRES_PER_CELL});
 const H=RIGID_RAPTOR.dt,CG=RIGID_RAPTOR.cg,M=RIGID_RAPTOR.mass,DOWN={x:0,y:-1,z:0};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const signed=(v,a)=>Math.min(Math.abs(v),a)*Math.sign(v);
@@ -21,7 +21,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
  const yawQ=yaw=>({x:0,y:Math.sin(yaw*.5),z:0,w:Math.cos(yaw*.5)});
  const ch=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(pose.x,land.sample(pose.x,pose.z).height+CG+.08,pose.z)
   .setRotation(yawQ(pose.yaw)).setCcdEnabled(true).setCanSleep(false).setLinearDamping(.014).setAngularDamping(.34)
-  .setAdditionalMassProperties(M,uniform(0,0,0),uniform(3910,4300,1000),yawQ(0)));
+  .setAdditionalMassProperties(M,uniform(0,0,0),uniform(5650,5350,1410),yawQ(0)));
  const hull=(x,y,z,hx,hy,hz)=>world.createCollider(R.ColliderDesc.cuboid(hx,hy,hz).setTranslation(x,y,z)
   .setDensity(0).setFriction(.56).setRestitution(.07),ch);
  hull(0,-.065,0,.72,.22,1.58);
@@ -32,7 +32,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
   const [x,z]=RAPTOR_WHEELS[i];
   controller.addWheel(uniform(x,-.055,z),DOWN,uniform(-1,0,0),.32,TIRE);
   controller.setWheelSuspensionStiffness(i,38);
-  controller.setWheelSuspensionCompression(i,5.7);controller.setWheelSuspensionRelaxation(i,6.2);
+  controller.setWheelSuspensionCompression(i,6.25);controller.setWheelSuspensionRelaxation(i,7.1);
   controller.setWheelMaxSuspensionForce(i,28500);
   controller.setWheelMaxSuspensionTravel(i,.24);
   controller.setWheelSideFrictionStiffness(i,1.16);
@@ -111,9 +111,10 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
   q.set(rotation.x,rotation.y,rotation.z,rotation.w);f.set(0,0,1).applyQuaternion(q);
   const forward=v.x*f.x+v.y*f.y+v.z*f.z,speed=Math.abs(forward),terrain=land.sample(start.x,start.z);
   const limit=throttle<0?2.85:terrain.depth>.1?(state.mode==='4H'?3.1:2.4):RAPTOR.gameTopSpeed;
-  const wheelTurn=(.49-.37*clamp(speed/27,0,1))*steer;
-  state.steer=approach(state.steer,wheelTurn,H*1.7);
-  const drive=clamp(1.05-speed/limit,0,1)*M*6.0*(terrain.depth>.12?.73:1)*Math.abs(throttle)**1.16*Math.sign(throttle);
+  const blend=clamp((speed-2.7)/21,0,1);
+  const wheelTurn=(RIGID_RAPTOR.steerLow+(RIGID_RAPTOR.steerHigh-RIGID_RAPTOR.steerLow)*blend)*steer;
+  state.steer=approach(state.steer,wheelTurn,H*2.3);
+  const drive=clamp(1.05-speed/limit,0,1)*M*5.72*(terrain.depth>.12?.73:1)*Math.abs(throttle)**1.16*Math.sign(throttle);
   const vdrag=.31*Math.hypot(v.x,v.y,v.z);
   ch.resetForces(false);ch.addForce(uniform(-v.x*vdrag,-v.y*vdrag,-v.z*vdrag),false);
   state.front=state.mode==='4H'?.5:0;state.sliding=handbrake&&speed>.9;
@@ -132,7 +133,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
    controller.setWheelEngineForce(i,powered&&!brake&&(!handbrake||front)?drive*share:0);
    const idle=Math.abs(throttle)<.05;
    const hold=idle?(speed<.17?58:3.8+speed*.11):0;
-   controller.setWheelBrake(i,brake?M*H*3.15:handbrake&&!front?M*H*2.1:hold);
+   controller.setWheelBrake(i,brake?M*H*3.15*clamp(Number(brake),0,1):handbrake&&!front?M*H*2.1:hold);
   }
   controller.updateVehicle(H,R.QueryFilterFlags.EXCLUDE_DYNAMIC,undefined,wheelFilter);
   world.step();

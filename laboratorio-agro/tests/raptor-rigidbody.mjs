@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
+import {createPedalTransmission} from '../wheel-input-001.js';
 import {initRaptorRigid,createRaptorRigid,RIGID_RAPTOR} from '../raptor-rigidbody-001.js';
 import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {raptorTerrain,METRES_PER_CELL} from '../ranger-raptor-001.js';
@@ -105,5 +106,38 @@ test('capotamento não endireita sozinho; recuperação manual restaura o últim
   assert(Math.hypot(s.x-snapshot.pose.x,s.z-snapshot.pose.z)<.05);
   assert(s.rigid.up>.98&&s.rigid.tireContacts===4);
   assert.equal(d.snapshot().version,1);
+ });
+});
+
+test('volante no batente faz curva mais fechada em baixa sem inverter a direção',()=>{
+ for(const direction of [-1,1])using(flat,{x:40,z:40,yaw:0},'4H',null,d=>{
+  let distance=0;
+  for(let n=0;n<375;n++){
+   const s=d.step(.02,.35,direction);
+   distance+=Math.abs(s.travel);
+   if(s.yaw*direction>=Math.PI/2)break;
+  }
+  assert(Math.abs(d.state.steer)>.64);
+  assert(d.state.yaw*direction>=Math.PI/2);
+  assert((d.state.x-40)*direction>0);
+  assert(distance<7, distance);
+ });
+});
+test('controle real no Rapier freia antes da ré, acende luzes e desliga tração ao soltar',()=>{
+ using(flat,{x:40,z:40,yaw:0},'4H',null,d=>{
+  const p=createPedalTransmission(),s=step(d,75,.7);assert(s.speed>3);
+  let sawStop=false,sawReverse=false,braked=false;
+  for(let i=0;i<170;i++){
+   const {throttle,brake,reverse}=p.sample(.02,{gas:0,brake:1,speed:s.speed,grounded:!s.airborne,handbrake:false});
+   sawStop||=Math.abs(s.speed)<.23;
+   if(reverse){assert(sawStop);sawReverse=true;}
+   d.step(.02,throttle,0,{brake});
+   if(s.braking)braked=true;
+   if(s.speed<-1&&sawReverse)break;
+  }
+  assert(braked&&sawReverse&&s.speed<-1&&s.reversing);
+  const out=p.sample(.02,{gas:0,brake:0,speed:s.speed,grounded:true,handbrake:false});
+  assert.equal(out.throttle,0);assert.equal(out.brake,0);
+  step(d,100,0,0,{brake:out.brake});assert(Math.abs(s.speed)<.23);
  });
 });
