@@ -1,6 +1,6 @@
 import {findVehicleExit,vehicleCovers} from './vehicle-exit-001.js?v=001';
-import {WEATHER_OPTIONS,WEATHER_KEY,createWeather} from './weather-agro-001.js?v=001';
-import {createWeatherView} from './weather-view-agro-001.js?v=001';
+import {createWeather} from './weather-agro-001.js?v=002';
+import {createWeatherView} from './weather-view-agro-001.js?v=002';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=003';
@@ -57,7 +57,7 @@ import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBloc
 import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=002';
 import {addCampaignCounter,makeHandTools} from './campaign-visual-001.js?v=001';
 
-let weather,weatherView,weatherNow='clear',exitNotice='',exitNoticeUntil=0;
+let weather,weatherView,exitNotice='',exitNoticeUntil=0;
 let campArrival=null,campHome=null,campFilm=null,campTime=0;
 const isCampaign=new URLSearchParams(location.search).get('modo')==='campanha';
 let campaign,campSites,campWalker,campMarker,campDisplay,campVisit=null,handActive=false,handCell=-1,campCrank=0,campRefresh=0,handTools,handMotion=0,handShown=null;
@@ -146,7 +146,7 @@ function loadProgress(){
 }
 function snapshotProgress(){
  const p=tractorDrive?.pose??tractorPose;
- return JSON.stringify({version:1,run:activeRun,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:raptorDeal?.owned?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,earth:earth?.snapshot(),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
+ return JSON.stringify({version:1,run:activeRun,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),weather:weather?.snapshot(),...(isCampaign?{campaign:campaign.state(),walker:walk??campWalker,arrival:campArrival}:{}),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:raptorDeal?.owned?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,earth:earth?.snapshot(),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
 }
 function readActiveRun(raw){return raw?JSON.parse(raw)?.run??null:null;}
 function save(manual=false){
@@ -205,22 +205,6 @@ function confirmProgress(restore=false){
  const cancel=button('Cancelar',closePanel);cancel.setAttribute('autofocus','');
  const notice=document.createElement('p');notice.setAttribute('role','status');
  row.append(cancel,confirm);panelBody.append(row,notice);
-}
-function showWeather(){
- showPanel('Clima');
- lines('Agora: '+WEATHER_OPTIONS[weatherNow]+'. O clima muda só o visual, não a lavoura nem a direção.');
- const row=document.createElement('div');row.className='rows weather-options';
- for(const [mode,label] of Object.entries(WEATHER_OPTIONS)){
-  const b=button(label,()=>{
-   weather.choose(mode);
-   try{localStorage.setItem(WEATHER_KEY,mode);}catch{}
-   if(mode!=='auto')weatherNow=mode;
-   showWeather();
-  });
-  b.setAttribute('aria-pressed',String(weather.setting===mode));
-  row.append(b);
- }
- panelBody.append(row);
 }
 function showGameMenu(){
  showPanel('Partida');
@@ -2179,10 +2163,9 @@ function bind(){
   if(e.code==='KeyB')raptorHeld.delete('brake');if(e.code==='Space')raptorHeld.delete('handbrake');
  });window.addEventListener('blur',()=>{walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
- el('weatherMenu').onclick=el('weatherOperate').onclick=showWeather;
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=toggleHand;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0143':'./?modo=campanha&v=0143';};
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0144':'./?modo=campanha&v=0144';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2240,7 +2223,7 @@ function bind(){
 function drawFrame(now,dt){
  if(campArrival!=='cinematic'){
   const sky=weather.tick(dt,quietWeather);
-  weatherNow=sky.kind;weatherView.update(dt,sky,camera);
+  weatherView.update(dt,sky,camera);
  }
  if(mode!=='map'&&mode!=='walk'&&now<exitNoticeUntil)uiText(el('operationInfo'),exitNotice);
  updateVegetationWind(now*.001,true,1);
@@ -2301,8 +2284,7 @@ async function boot(){
  orbit.touches.ONE=T.TOUCH.PAN;orbit.touches.TWO=T.TOUCH.DOLLY_PAN;orbit.mouseButtons.LEFT=T.MOUSE.PAN;
  const ambient=new T.HemisphereLight(0xf7f6e2,0x6d7758,2.5);scene.add(ambient);
  const sun=new T.DirectionalLight(0xffead1,2.3);sun.position.set(-66,108,-24);scene.add(sun);
- let savedWeather;try{savedWeather=localStorage.getItem(WEATHER_KEY);}catch{}
- weather=createWeather(savedWeather);
+ weather=createWeather(saveLocked?null:saveData?.weather);
  weatherView=createWeatherView(scene,sun,ambient,(x,y,z)=>!!(campHome&&y<3&&insideHouse(campHome,x,z)));
  const floor=new T.Mesh(new T.PlaneGeometry(192,192),new T.MeshBasicMaterial()),grid=new T.GridHelper(192,192);
  floor.rotation.x=-Math.PI/2;grid.position.set(95.5,.014,95.5);scene.add(floor,grid);

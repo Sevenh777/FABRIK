@@ -240,3 +240,7 @@ A chegada agora dura 19 s. A câmera abre por cima do caminhão em movimento, ac
 
 - **Sair do veículo** (ou Esc) coloca o jogador em primeira pessoa a pé, ao lado do veículo estacionado. Se um lado estiver bloqueado, tenta uma saída livre, sem mandar o jogador de volta ao mapa. O carro/avião em movimento ou no ar não permite desembarque. Da caminhada, **Voltar** continua abrindo o mapa.
 - **Clima** no mapa e durante a operação: Automático, Aberto, Nublado, Chuva e Tempestade. Luz, céu, neblina e chuva suave mudam em transição; a tempestade tem clarões discretos desativados pela preferência de movimento reduzido. A preferência é do navegador e não altera o save, as plantas, o solo ou a física.
+
+### LAB 0.1.44 · Clima natural, sem seletor
+
+Campanha e Laboratório livre não têm botão, painel ou atalho de clima. O jogo sorteia as condições iniciais e as próximas mudanças, com durações variáveis e transições graduais. Tempestades são mais raras. O estado e o tempo restante do clima atual acompanham a partida quando ela é reaberta; saves antigos carregam normalmente e não usam a preferência manual da versão anterior. A mudança continua somente visual.

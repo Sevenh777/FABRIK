@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {WEATHER_LOOK} from './weather-agro-001.js?v=001';
+import {WEATHER_LOOK} from './weather-agro-001.js?v=002';
 const MAX=288,HEIGHT=18,AREA=15;
 export function createWeatherView(scene,sun,ambient,shelter){
  const geometry=new T.BufferGeometry(),points=new Float32Array(MAX*6),data=[];
