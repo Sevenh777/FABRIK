@@ -11,7 +11,7 @@ import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch} from './wheel-input-001.js?v=001';
 import {FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cropName,stockText} from './crop-stages-001.js?v=003';
-import {canTractorOccupy} from './tractor-collision-001.js?v=001';
+import {canTractorOccupy} from './tractor-collision-001.js?v=002';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {createAgroTractor} from './tractor-model-001.js?v=001';
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
@@ -28,7 +28,7 @@ import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=001';
 import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=001';
 import {createAgroTruck} from './agro-truck-model-001.js?v=001';
 
-import {createCompactHaul,COMPACT_CUT,CART_LIMIT,trailerAfterMove,trailerReceiveStatus,trailerOccupies} from './compact-tractor-001.js?v=002';
+import {createCompactHaul,COMPACT_CUT,CART_LIMIT,trailerAfterMove,trailerReceiveStatus,trailerOccupies} from './compact-tractor-001.js?v=003';
 import {createCompactRig} from './compact-tractor-model-001.js?v=001';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');

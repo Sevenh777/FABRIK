@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.17
+# FABRIK Agro · Laboratório 0.1.18
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -39,7 +39,7 @@ Gire pelo aro ou deslize no miolo do volante à esquerda. A barra à direita é 
 
 Solo neutro claro, arado escuro com sulcos largos e semeado com linhas finas e marcas de grão. A textura responde imediatamente à passada do implemento, inclusive num campo parcialmente trabalhado. Depois de concluir a semeadura, o relógio salvo do campo avança por broto (8 s), crescimento médio (20 s), crescimento total (32 s), amadurecimento (44 s) e pronto para colher (60 s). A colheita só é liberada no último estágio. O painel do campo mostra o nome da etapa, o tempo restante e uma legenda. Não há nova mecânica de fertilizante ou estações.
 
-O trator não usa a malha de colisão dos enfeites, árvores, jazidas ou prédios antigos importados do mapa. Só os futuros objetos sólidos do Agro usam o cadastro `agroSolids`. Limites do território e rios sem passagem continuam sendo restrições do terreno, não colisões de cenário. Caminhada e colheitadeira não mudaram.
+Os dois tratores e a carretinha não usam a malha de colisão dos enfeites, árvores, jazidas ou prédios antigos importados do mapa. Só os objetos sólidos do próprio Agro usam o cadastro `agroSolids`. Os perímetros reservados do mapa continuam valendo para demarcar, mas não bloqueiam a direção. Limites do território e rios sem passagem continuam sendo restrições do terreno. Colisão com objetos próprios do Agro, como a moenda, continua ativa. Caminhada e colheitadeira não mudaram.
 
 ### Analógico a pé
 

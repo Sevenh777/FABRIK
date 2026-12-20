@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture,harvestTankCapacity} from '../agriculture-001.js';
 import {createTractorDrive} from '../tractor-drive-001.js';
-import {CART_LIMIT,COMPACT_CUT,createCompactHaul,trailerAfterMove,trailerReceiveStatus,compactClear,findCompactStart} from '../compact-tractor-001.js';
+import {CART_LIMIT,COMPACT_CUT,createCompactHaul,trailerAfterMove,trailerReceiveStatus,compactClear,findCompactStart,parkedTrailerBehind} from '../compact-tractor-001.js';
 const map=JSON.parse(readFileSync(new URL('../mapa-fabrik.json',import.meta.url),'utf8'));
 function flat(){
  const W=64,H=64,idx=(x,z)=>x<0||z<0||x>=W||z>=H?-1:x+z*W;
@@ -64,4 +64,36 @@ test('o implemento estreito trabalha uma faixa e o arado normal não mudou',()=>
  const result=f.work(p.id,'plow',32,34+.82,0,1,COMPACT_CUT);
  assert.equal(result.changed,1);
  assert.equal(f.coverage(f.get(p.id)).tilled,1);
+});
+
+test('estrada real cruza a antiga reserva do Éter sem parar trator ou carretinha',()=>{
+ const w=createAgroWorld(map),pose={x:84,z:98,yaw:Math.PI};
+ for(let z=84;z<=94;z++){
+  const i=w.idx(84,z);
+  assert(w.protectedCells.has(i)&&w.publicRoads.mask[i]&&!w.waterAt(i));
+ }
+ const rig=createCompactHaul(w,{version:1,pose,trailer:parkedTrailerBehind(pose),attached:true,cargo:7});
+ const d=createTractorDrive(rig.pose,rig.canDrive,{forward:3.13,afterMove:rig.moved});
+ for(let i=0;i<120;i++)d.update(.05,1,0);
+ assert(d.pose.z<83,JSON.stringify(d.pose));
+ assert(rig.trailer.z<84&&rig.attached);
+ assert.equal(rig.cargo,7);
+ assert.equal(w.protectedCells.has(w.idx(84,90)),true,'demarcação continua protegida');
+});
+
+test('trator pequeno e carretinha respeitam só terrenos não transitáveis e sólidos do Agro',()=>{
+ const w=flat(),i=w.idx(20,24),p={x:20,z:24,yaw:0};
+ w.protectedCells.add(i);
+ w.grid[i]={type:'legacy'};
+ w.publicRoads.buildings[i]=1;
+ for(const cart of [false,true])assert(compactClear(w,p,cart));
+ w.agroBlockAt=j=>j===i;
+ for(const cart of [false,true])assert(!compactClear(w,p,cart));
+ w.agroBlockAt=()=>false;w.waterAt=j=>+(j===i);
+ for(const cart of [false,true])assert(!compactClear(w,p,cart));
+ w.publicRoads.mask[i]=1;
+ for(const cart of [false,true]){
+  assert(compactClear(w,p,cart));
+  assert(!compactClear(w,{x:0,z:0,yaw:0},cart));
+ }
 });

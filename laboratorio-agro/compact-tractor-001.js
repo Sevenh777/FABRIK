@@ -1,3 +1,5 @@
+import {canAgroTractorCross} from './tractor-collision-001.js?v=002';
+
 // Light experimental tractor with a single-axle passive grain trailer.
 export const CART_LIMIT=24,COMPACT_CUT=Object.freeze({offset:-.82,halfWidth:.34});
 const HITCH=.79,DRAWBAR=1.02;
@@ -16,8 +18,7 @@ export function compactClear(w,p,cart=false){
  if(!pairOk(p,w))return false;
  for(const [u,v] of (cart?cartPoints:bodyPoints)){
   const q=point(p,u,v),i=w.idx(Math.round(q.x),Math.round(q.z));
-  if(i<0||w.grid[i]||w.publicRoads.buildings[i]||
-     w.protectedCells.has(i)||w.agroBlockAt(i)||w.waterAt(i)&&!w.publicRoads.mask[i])return false;
+  if(!canAgroTractorCross(w,i,q.x,q.z))return false;
  }
  return true;
 }
