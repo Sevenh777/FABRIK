@@ -205,3 +205,23 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 #arrivalScene{position:fixed;inset:0;z-index:7;pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(transparent 75%,#1720157a)}
 #arrivalCaption{font-size:clamp(17px,5vw,27px);font-weight:700;text-shadow:0 2px 8px #142016;color:#fff7df;padding-block:10px}
 #arrivalSkip{pointer-events:auto;min-height:46px;background:#26392ade;flex-shrink:0}
+
+/* Larger tractors have three work/camera controls. Keep their hit areas
+   separate from the live steering wheel and pedal, not merely behind them. */
+#operate:is([data-mode="medium"],[data-mode="tracked"]) #actions{
+ left:max(12px,env(safe-area-inset-left));
+ right:max(12px,env(safe-area-inset-right));
+ bottom:calc(max(12px,env(safe-area-inset-bottom)) + max(var(--pedal-height),var(--wheel-size)) + 10px);
+ display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;
+}
+#operate:is([data-mode="medium"],[data-mode="tracked"]) #actions button{
+ min-height:44px;font-size:clamp(12px,3.3vw,14px);padding:6px 9px;
+}
+@media (orientation:landscape) and (min-width:560px){
+ #operate:is([data-mode="medium"],[data-mode="tracked"]) #actions{
+  left:auto;
+  right:calc(max(12px,env(safe-area-inset-right)) + 72px + 12px);
+  bottom:max(12px,env(safe-area-inset-bottom));
+  display:grid;justify-items:stretch;grid-template-columns:1fr;
+ }
+}

@@ -277,3 +277,7 @@ Moto própria do Agro, inspirada na silhueta de trilha da Sanchez: para-lama alt
 ### LAB 0.1.49 · Teste livre dos tratores
 
 **Laboratório livre → Veículos** permite pilotar o **Trator de esteiras · Valtra** e o **Trator médio** sem comprá-los. Os dois trabalham sobre campos demarcados com arado e semeadeira largos. Mudanças de posição e de implemento ficam no save livre; a compra e o progresso da Campanha continuam separados.
+
+### LAB 0.1.50 · Acelerador livre
+
+Nos tratores médio e de esteiras, os comandos de câmera e implemento ficam ao lado do pedal em paisagem e acima dos controles em retrato. O pedal continua no canto inferior direito e funciona como antes. O HUD foi medido no navegador em quatro tamanhos nos dois modos, sem sobreposição depois da correção.
