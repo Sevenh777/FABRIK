@@ -46,7 +46,8 @@ function search(core,start,end,fixed){
  const goals=terminals(core,end,false);
  if(!starts.length||!goals.length)return null;
  const targets=goals.map(coords),closed=new Set(fixed.map(p=>idx(p.x,p.z)));
- const canPlace=i=>grid[i]||core.plan('belt',i%core.W,Math.floor(i/core.W)).ok;
+ const intake=i=>core.publicRoads?.vertice?.inputs.has(i);
+ const canPlace=i=>grid[i]||intake(i)||core.plan('belt',i%core.W,Math.floor(i/core.W)).ok;
  if(!canPlace(idx(start.x,start.z))||!canPlace(idx(end.x,end.z)))return null;
  const best=new Map(),open=[];
  const before=(a,b)=>a.score!==b.score?a.score<b.score:
@@ -100,7 +101,8 @@ function search(core,start,end,fixed){
    const j=idx(p.x+steps[d][0],p.z+steps[d][1]);
    if(j<0||closed.has(j))continue;
    if(grid[i]&&!core.canConnectOutput(i,d))continue;
-   if(grid[j]){
+   if(intake(j)){if(!goals.includes(j)||!core.canConnectInput(j,d))continue;}
+   else if(grid[j]){
     if(grid[j].type!=='belt'&&!goals.includes(j))continue;
     if(!core.canConnectInput(j,d))continue;
    }else if(!canPlace(j))continue;

@@ -1,4 +1,4 @@
-import {createVillageScenery} from './village-scenery-001.js?v=010';
+import {createVillageScenery} from './village-scenery-001.js?v=011';
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
@@ -167,7 +167,7 @@ export function createEnvironment(scene,floor,grid){
   return false;
  }
  function blocksVehicle(x,z,r){
-  if(village.blocks(x,z,r))return true;
+  if(village.blocks(x,z,r,true))return true;
   if(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r))return true;
   if(eterSign.blocks(x,z)||eterSign.blocks(x-r,z)||eterSign.blocks(x+r,z)||eterSign.blocks(x,z-r)||eterSign.blocks(x,z+r))return true;
   if(eterLab.blocks(x,z)||eterLab.blocks(x-r,z)||eterLab.blocks(x+r,z)||eterLab.blocks(x,z-r)||eterLab.blocks(x,z+r))return true;
@@ -645,7 +645,9 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),floorAt:launchStation.floorAt,viewFloor:launchStation.viewFloor,walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
+ return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),pickVertice:village.pickVertice,
+  floorAt:(x,z,feet)=>village.floorAt(x,z)??launchStation.floorAt(x,z,feet),
+  viewFloor:(x,z,feet)=>village.floorAt(x,z)??launchStation.viewFloor(x,z,feet),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }
