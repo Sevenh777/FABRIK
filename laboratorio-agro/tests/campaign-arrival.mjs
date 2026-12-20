@@ -1,19 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {arrivalFrame,freshArrival,localPoint,worldPoint,houseBlocks,insideHouse,doorstep} from '../campaign-arrival-001.js';
+import * as T from 'three';
+import {ARRIVAL_SECONDS,ARRIVAL_STOP,ARRIVAL_EXIT,ARRIVAL_BUMPER,ARRIVAL_HOOD,ARRIVAL_CAP,arrivalCamera,arrivalFrame,freshArrival,localPoint,worldPoint,houseBlocks,insideHouse,doorstep} from '../campaign-arrival-001.js';
 
-test('arrival starts on the road and sheds the parts in order, after the player steps out',()=>{
+test('arrival has a driving shot, spaced breakdown and two seconds to see the wreck',()=>{
  assert.equal(arrivalFrame(0).z,6);
- assert(arrivalFrame(0).x<arrivalFrame(4.2).x);
- assert.equal(arrivalFrame(4.2).x,arrivalFrame(10).x);
- assert.equal(arrivalFrame(4.2).z,arrivalFrame(10).z);
- assert(arrivalFrame(5.5).door>.8);
- assert.equal(arrivalFrame(6.6).step,1);assert.equal(arrivalFrame(6.6).bumper,0);
- assert(arrivalFrame(6.98).bumper>0);assert.equal(arrivalFrame(6.98).hood,0);
- assert(arrivalFrame(7.27).hood>0);assert.equal(arrivalFrame(7.27).cap,0);
- assert(arrivalFrame(7.8).cap>0);
- const end=arrivalFrame(10);
- assert.deepEqual([end.bumper,end.hood,end.cap,end.person,end.done],[1,1,1,false,true]);
+ assert(arrivalFrame(0).x<arrivalFrame(ARRIVAL_STOP).x);
+ assert.equal(arrivalFrame(ARRIVAL_STOP).x,arrivalFrame(ARRIVAL_SECONDS).x);
+ assert.equal(arrivalFrame(ARRIVAL_STOP).z,arrivalFrame(ARRIVAL_SECONDS).z);
+ assert(arrivalFrame(ARRIVAL_EXIT+.55).door>.8);assert(arrivalFrame(2).motor>0);
+ assert.equal(arrivalFrame(ARRIVAL_BUMPER-.10).step,1);assert.equal(arrivalFrame(ARRIVAL_BUMPER-.10).bumper,0);
+ assert(arrivalFrame(ARRIVAL_BUMPER+.3).bumper>0);assert.equal(arrivalFrame(ARRIVAL_BUMPER+.3).hood,0);
+ assert(arrivalFrame(ARRIVAL_HOOD+.25).hood>0);assert.equal(arrivalFrame(ARRIVAL_HOOD+.25).cap,0);
+ assert(arrivalFrame(ARRIVAL_CAP+.5).cap>0);
+ assert(ARRIVAL_SECONDS-ARRIVAL_CAP-2.58>2);
+ const end=arrivalFrame(ARRIVAL_SECONDS);
+ assert.deepEqual([end.bumper,end.cap,end.person,end.motor,end.done],[1,1,false,0,true]);
+});
+test('tracking camera starts overhead, moves continuously and fits the breakdown in portrait and landscape',()=>{
+ for(const aspect of [320/720,390/700,16/9]){
+  const lens=new T.PerspectiveCamera(47,aspect,.05,650),v=new T.Vector3();
+  let previous=null;
+  for(let t=0;t<=ARRIVAL_SECONDS;t+=1/30){
+   const f=arrivalFrame(t),c=arrivalCamera(f,aspect);
+   lens.position.set(c.x,c.y,c.z);lens.lookAt(c.lookX,c.lookY,c.lookZ);lens.updateMatrixWorld();
+   if(t===0)assert(c.y>7&&c.y/Math.hypot(c.x-c.lookX,c.z-c.lookZ)>1.7);
+   if(previous)assert(lens.position.distanceTo(previous)<.20,JSON.stringify({aspect,t,delta:lens.position.distanceTo(previous)}));
+   previous=lens.position.clone();
+   const targets=[[f.x-1.39,.8,f.z],[f.x+(t>=ARRIVAL_BUMPER?1.82:1.39),.35,f.z]];
+   if(f.person)targets.push([-2.17+1.65*f.step,1.35,3.07+.63*f.step]);
+   if(t>=ARRIVAL_CAP)targets.push([-.18,.17,2.42]);
+   for(const xyz of targets){
+    v.set(...xyz).project(lens);
+    assert(Math.abs(v.x)<.95&&Math.abs(v.y)<.93,JSON.stringify({aspect,t,xyz,x:v.x,y:v.y}));
+   }
+  }
+ }
 });
 test('door remains walkable and walls and wreck rotate their collision along with the model',()=>{
  for(const [c,s] of [[1,0],[0,1],[-1,0],[0,-1]]){

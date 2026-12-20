@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {arrivalFrame,localPoint,doorstep,ARRIVAL_SECONDS} from './campaign-arrival-001.js?v=001';
+import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_SECONDS} from './campaign-arrival-001.js?v=002';
 import {createAgroTruck} from './agro-truck-model-001.js?v=005';
 
 const colors=[0x7f6046,0xa48c68,0x594334,0xded6ae,0x617163,0x84756c,0x5c6c75,0x3b403c,0x989255,0x736a41];
@@ -68,6 +68,9 @@ export function makeArrivalScene(scene,site){
  };
  block(actor,fabric,0,.90,0,.35,.45,.22);
  block(actor,skin,0,1.217,0,.22,.23,.20);block(actor,boots,0,1.361,.02,.28,.074,.26);
+ const seated=new T.Group();seated.name='Motorista';seated.position.set(-.27,0,.47);truck.root.add(seated);
+ block(seated,fabric,0,1.001,0,.30,.28,.18);
+ block(seated,skin,0,1.204,.028,.19,.19,.167);block(seated,boots,0,1.313,.048,.235,.055,.205);
  const legs=[],arms=[];
  for(const side of [-1,1]){
   const leg=new T.Group();actor.add(leg);leg.position.set(side*.088,.69,0);legs.push(leg);
@@ -75,26 +78,48 @@ export function makeArrivalScene(scene,site){
   const arm=new T.Group();actor.add(arm);arm.position.set(side*.231,1.045,0);arms.push(arm);
   block(arm,fabric,0,-.166,0,.115,.33,.126);block(arm,skin,0,-.355,0,.094,.092,.101);
  }
+ // A tiny fixed pool of faceted puffs. No per-frame creation or particle physics.
+ const smokeSlots=12,smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
+  new T.MeshBasicMaterial({color:0x606764,transparent:true,opacity:.34,depthWrite:false}),smokeSlots);
+ smoke.name='Fumaça do escapamento';smoke.frustumCulled=false;scene.add(smoke);
+ const puff=new T.Object3D(),aim=new T.Vector3();
  let previous=null;
- const aim=new T.Vector3();
+ function exhaust(t){
+  let count=0;
+  const interval=.32,latest=Math.floor(t/interval);
+  for(let j=0;j<smokeSlots;j++){
+   const birth=(latest-j)*interval,age=t-birth;
+   if(birth<-.9||age>2.68)break; // Start with a little smoke already in the air.
+   const e=arrivalFrame(Math.max(0,birth));if(e.motor<.06)continue;
+   const c=Math.cos(e.yaw),s=Math.sin(e.yaw);
+   const q=localPoint(site,e.x-.47*c-1.38*s-.12*age,e.z+.47*s-1.38*c+.17*age);
+   const hard=.7+.3*Math.sin((latest-j)*2.24),life=age/2.68;
+   const size=(.09+.43*life)*hard*e.motor*(1-life**3);
+   puff.position.set(q.x,.35+age*(.37+.14*hard)+.055*Math.sin(age*3.2),q.z);
+   puff.rotation.set(age*.62,age*.25+j*.44,hard*.33);
+   puff.scale.set(size*1.35,size*.88,size);puff.updateMatrix();
+   smoke.setMatrixAt(count++,puff.matrix);
+  }
+  smoke.visible=count>0;smoke.count=count;
+  if(count)smoke.instanceMatrix.needsUpdate=true;
+ }
  return {truck,render(t,camera){
-  const f=arrivalFrame(t),q=localPoint(site,f.x,f.z),a=localPoint(site,-2.25+1.73*f.step,3.02+.68*f.step);
+  const f=arrivalFrame(t),q=localPoint(site,f.x,f.z),a=localPoint(site,-2.17+1.65*f.step,3.07+.63*f.step);
   const travel=previous===null?0:Math.hypot(q.x-previous.x,q.z-previous.z);previous=q;
-  truck.render({...q,yaw:site.yaw+f.yaw,roll:f.shake,ground:(1-f.bumper)*f.shake*.25},travel,0);
+  truck.render({...q,yaw:site.yaw+f.yaw,roll:f.rattle,pitch:f.rattle*.37,ground:f.bob,steer:f.steer},travel,0);
   truck.setBreakdown(f);
+  seated.visible=f.driver;
   actor.visible=f.person;
-  actor.position.set(a.x,.029+(1-f.step)*.37,a.z);actor.rotation.y=site.yaw+Math.PI*.53;
-  const gait=Math.sin(f.step*Math.PI*5)*.68*Math.min(1,(1-f.step)*5);
+  actor.position.set(a.x,.029+.32*Math.max(0,1-f.step*2.65),a.z);
+  actor.rotation.y=site.yaw+Math.PI*.38+f.lookBack*2.89;
+  const gait=Math.sin(f.step*Math.PI*5.8)*.51*Math.min(1,(1-f.step)*4);
   for(let i=0;i<2;i++){legs[i].rotation.x=gait*(i?1:-1);arms[i].rotation.x=-gait*(i?1:-1);}
+  exhaust(t);
   if(!camera)return;
-  const blend=f.cameraBlend;
-  const pos=localPoint(site,f.x-2.8+6.0*blend,f.z+5.2+blend*2.3);
-  const look=localPoint(site,f.x+(0-f.x)*blend*.62,f.z+(1.12-f.z)*blend*.54);
-  // Pull back on a narrow phone so the pickup and front porch share the frame.
-  const portrait=Math.max(1,Math.min(2.3,.96/camera.aspect));
-  const back=1+(portrait-1)*.52;
-  camera.position.set(look.x+(pos.x-look.x)*back,2.45+blend*1.35+(portrait-1)*.55,look.z+(pos.z-look.z)*back);
-  aim.set(look.x,1.04+blend*.36,look.z);camera.lookAt(aim);
+  const frame=arrivalCamera(f,camera.aspect);
+  const pos=localPoint(site,frame.x,frame.z),look=localPoint(site,frame.lookX,frame.lookZ);
+  camera.position.set(pos.x,frame.y,pos.z);
+  aim.set(look.x,frame.lookY,look.z);camera.lookAt(aim);
  },park(){this.render(ARRIVAL_SECONDS);},walkStart(){
   return {...localPoint(site,doorstep.x,doorstep.z),yaw:-site.yaw+.255,pitch:-.08};
  }};

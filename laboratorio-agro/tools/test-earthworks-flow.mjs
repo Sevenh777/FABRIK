@@ -106,7 +106,8 @@ try{
  const freshCamp=storage.get(campaignStorage);
  const firstCam=camp.camera.position.clone();
  camp.gameFrames(250);assert(camp.camera.position.distanceTo(firstCam)>.6);
- camp.gameFrames(370);assert.equal(camp.campArrival,'house');assert.equal(camp.mode,'walk');
+ assert.equal(camp.world.getClock(),0);assert(camp.scene.getObjectByName('Fumaça do escapamento').visible);
+ camp.gameFrames(910);assert.equal(camp.campArrival,'house');assert.equal(camp.mode,'walk');
  assert.equal(els.get('operationTitle').textContent,'Entre na casa');
  assert(els.get('handTool').hidden);
  camp.walkFrames(77,'up');

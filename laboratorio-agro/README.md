@@ -231,3 +231,7 @@ A aba **Campanha**, no próprio FABRIK Agro, usa o mesmo mapa e tem progresso lo
 - Nova Campanha abre com uma cena de dez segundos renderizada no próprio mapa. O caminhão velho encosta, o personagem desce e o para-choque, o capô e a calota se soltam em sequência. É possível pular. A carcaça não é um veículo da frota e fica no recuo, fora da estrada.
 - A casa é acessível a pé. Passe pela porta, aproxime-se do mural e pegue a enxada e as sementes para iniciar o tutorial da primeira safra. Quarto e bancada são apenas cenário; dormir, computador e automação ficaram para uma etapa futura.
 - Uma partida iniciada antes da atualização continua de onde parou e não recebe a cena obrigatória. Em partidas novas o estágio da chegada persiste; se reaberta durante a cena ela reinicia, e, concluído ou pulado o filme, ele não volta. O modo livre e os campos não mudaram.
+
+### LAB 0.1.42 · Abertura com câmera aérea
+
+A chegada agora dura 19 s. A câmera abre por cima do caminhão em movimento, acompanha a fumaça e o balanço e desce até a área da casa. Após o motorista descer, as peças se soltam em momentos separados e o quadro permanece no caminhão antes de passar o controle. A cena reutiliza até 12 instâncias de fumaça e não roda o tick da fazenda enquanto está ativa. As regras de pular a abertura, os saves e o tutorial continuam iguais.

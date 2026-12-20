@@ -1,6 +1,7 @@
 // Local +Z faces the road. Select a clear roadside lot without moving the field or road.
-export const ARRIVAL_SECONDS=10;
+export const ARRIVAL_SECONDS=19;
 const clamp=(n)=>Math.max(0,Math.min(1,n));
+export const ARRIVAL_STOP=6.1, ARRIVAL_EXIT=8.15, ARRIVAL_BUMPER=11.45, ARRIVAL_HOOD=12.65, ARRIVAL_CAP=14.15;
 const ease=(n)=>{const t=clamp(n);return t*t*(3-2*t);};
 const mix=(a,b,t)=>a+(b-a)*t;
 export const freshArrival=(saved,locked=false)=>locked?null:!saved?'cinematic':
@@ -55,11 +56,32 @@ export function chooseHome(spawn,road,available,walkable){
 }
 const truckPathZ=x=>mix(6,2.65,ease((x+9)/6.3));
 export function arrivalFrame(t){
- const x=mix(-11,-2.72,1-Math.pow(1-clamp(t/4.2),1.48)),z=truckPathZ(x);
+ const drive=clamp(t/ARRIVAL_STOP);
+ // The scene opens mid-drive: continuous road speed, then a measured stop.
+ const x=mix(-11,-2.72,1-(1-drive)**1.6),z=truckPathZ(x);
  const yaw=Math.atan2(.08,truckPathZ(x+.04)-truckPathZ(x-.04));
- const door=1.11*(ease((t-4.84)/.42)-ease((t-6.17)/.35));
- const step=ease((t-5.02)/1.13);
- const bumper=ease((t-6.76)/.5),hood=ease((t-7.08)/.33),cap=ease((t-7.36)/1.35);
- return {x,z,yaw,door,bumper,hood,cap,step,person:t>=5&&t<10,shake:(1-ease(t/4.2))*.022*Math.sin(t*19),
-  cameraBlend:ease((t-3.55)/2.1),done:t>=ARRIVAL_SECONDS};
+ const door=1.15*(ease((t-7.42)/.72)-ease((t-10.22)/.56));
+ const step=ease((t-ARRIVAL_EXIT)/2.05);
+ const fall=clamp((t-ARRIVAL_BUMPER)/.57),bumper=fall**2;
+ const hoodAge=Math.max(0,t-ARRIVAL_HOOD);
+ const hood=hoodAge<=.36?ease(hoodAge/.36):
+  .72+.28*Math.exp(-(hoodAge-.36)*3.25)*Math.cos((hoodAge-.36)*16);
+ const roll=clamp((t-ARRIVAL_CAP)/2.58),cap=1-(1-roll)**1.65;
+ const motor=1-ease((t-6.2)/1.37);
+ const rattle=motor*(.017*Math.sin(t*15.2)+.011*Math.sin(t*21.6));
+ const bob=motor*(.012+.011*Math.sin(t*17.1))+Math.sin(ease((t-5.75)/.71)*Math.PI)**2*.014;
+ return {x,z,yaw,drive,door,bumper,hood,cap,step,person:t>=ARRIVAL_EXIT&&t<ARRIVAL_SECONDS,driver:t<ARRIVAL_EXIT,
+  motor,rattle,bob,steer:(Math.PI/2-yaw)*.52,lookBack:ease((t-10.56)/.62),
+  cameraBlend:ease((t-4.65)/4.65),push:ease((t-10.84)/6.2),done:t>=ARRIVAL_SECONDS};
+}
+export function arrivalCamera(f,aspect){
+ const b=f.cameraBlend, p=f.push;
+ // Overhead road-tracking shot descends onto the front wing and stays for the breakdown.
+ const lookX=f.x+mix(.13,.49,b)+.58*p,lookZ=mix(f.z,2.36,b);
+ const x=f.x+mix(-1.4,4.8,b)-.43*p,z=mix(f.z+2.12,6.29,b)-.81*p;
+ const narrow=Math.max(1,Math.min(2.4,.92/aspect));
+ const back=1+(narrow-1)*mix(.54,.88,b);
+ return {x:lookX+(x-lookX)*back,z:lookZ+(z-lookZ)*back,
+  y:mix(7.45,3.01,b)-.33*p+(narrow-1)*mix(2.65,1.14,b)+Math.sin(Math.PI*b)*1.75,
+  lookX,lookZ,lookY:mix(.48,.79,b)};
 }
