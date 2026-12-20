@@ -17,8 +17,11 @@ nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 #operate{position:fixed;inset:0;z-index:4;pointer-events:none}
 #operate button{pointer-events:auto;touch-action:none;user-select:none}
 #operate header{position:absolute;top:max(9px,env(safe-area-inset-top));left:10px;right:10px;background:var(--panel);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
-#pad{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:12px;display:grid;grid-template-columns:repeat(3,46px);grid-auto-rows:46px;gap:4px}
-#pad [data-dir=up]{grid-area:1/2}#pad [data-dir=left]{grid-area:2/1}#pad [data-dir=down]{grid-area:2/2}#pad [data-dir=right]{grid-area:2/3}
+#walkStick{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:clamp(109px,29vw,136px);aspect-ratio:1;border-radius:50%;border:1px solid #8fa58ba6;background:#1c3028b5;box-shadow:inset 0 0 0 5px #253e3280,0 3px 14px #13271d66;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#walkStick::before{content:'';position:absolute;inset:12%;border-radius:50%;border:1px solid #a8bea94d;pointer-events:none}
+#walkStickKnob{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;border-radius:50%;background:#6f8b74dc;border:1px solid #d6e6cf;box-shadow:0 2px 8px #122319a6;transform:translate(-50%,-50%) translate(var(--stick-x,0px),var(--stick-y,0px));transition:transform .11s ease-out;pointer-events:none}
+#walkStick.is-held #walkStickKnob{transition:none}
+@media (orientation:landscape){#walkStick{width:clamp(104px,29dvh,131px)}}
 #actions{position:absolute;right:12px;bottom:max(15px,env(safe-area-inset-bottom));display:grid;gap:5px}
 #unload:not(:disabled){background:#624b25;border-color:#f0ca53}
 dialog{width:min(430px,calc(100vw - 20px));background:#21372c;color:inherit;border:1px solid var(--line);border-radius:14px;padding:14px}
