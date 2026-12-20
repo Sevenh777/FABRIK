@@ -1,10 +1,14 @@
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=007';
+import {companySites} from './village-roads-001.js?v=009';
+import {INFIN_ID,blocksInfin,infinFloor} from './infin-site-001.js?v=001';
+import {createInfin} from './infin-inc-001.js?v=002';
+import {VERTICE_ID,blocksVertice,verticeFloor} from './vertice-site-001.js?v=001';
+import {createVertice} from './vertice-inc-001.js?v=001';
 import {TIMBER_REGION} from './timber-site-001.js?v=004';
 import {createTimber} from './timber-inc-001.js?v=005';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {createFerrum} from './ferrum-inc-001.js?v=002';
-const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2,8:0xb47d78};
+const accents={0:0xc49044,1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1,7:0x637ac2};
 import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=002';
 export function createVillageScenery(scene){
  const root=new T.Group();root.name='village_roads';scene.add(root);
@@ -13,7 +17,7 @@ export function createVillageScenery(scene){
  grain.generateMipmaps=true;grain.needsUpdate=true;
  const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
  const cube=new T.BoxGeometry(),parts=new T.MeshStandardMaterial({roughness:.86});
- let current=null,ferrum=null,activeFit=null,timber=null;
+ let current=null,ferrum=null,activeFit=null,timber=null,vertice=null,infin=null;
  function syncFerrum(core){
   const plan=core.publicRoads,site=plan?.sites.find(p=>p.id===FERRUM_ID);
   const fit=site&&(selectFerrumFit(core,site,plan)||selectFerrumSign(core,site,plan));
@@ -38,6 +42,10 @@ export function createVillageScenery(scene){
   syncFerrum(core);
   if(current===core)return;
   timber?.dispose();timber=null;
+  infin?.dispose();
+  infin=core.publicRoads?.infin?createInfin(scene,core.publicRoads.infin):null;
+  vertice?.dispose();
+  vertice=core.publicRoads?.vertice?createVertice(scene,core.publicRoads.vertice):null;
   current=core;
   if(core.publicRoads?.timber)timber=createTimber(scene,core,core.publicRoads.timber);
   root.traverse(m=>{if(m.userData.terrain)m.geometry.dispose();if(m.isSprite){m.material.map.dispose();m.material.dispose();}if(m.isInstancedMesh)m.dispose();});
@@ -53,7 +61,7 @@ export function createVillageScenery(scene){
    const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
   }
   for(const p of plan.sites){
-   if(p.id===FERRUM_ID||p.id===TIMBER_REGION)continue;
+   if(p.id===INFIN_ID||p.id===VERTICE_ID||p.id===FERRUM_ID||p.id===TIMBER_REGION)continue;
    const {id,x,z}=p,accent=accents[id],spec=[];
    const part=(u,v,y,w,d,h,hex,angle=0)=>spec.push([x+u,z+v,y,w,d,h,hex,angle]);
    if(p.build){
@@ -75,7 +83,6 @@ export function createVillageScenery(scene){
      part(1.55,1.92,1.38,.72,.11,.52,0x8ea69c);
      part(0,1.8,1.94,2.6,.48,.13,accent);
      part(-1.55,5.5,2.64,.6,.7,.7,0x5c6054);
-     if(id===5){part(1,4,2.74,1.65,1.7,.08,0x285066,.24);part(-.9,4,2.74,1.65,1.7,.08,0x285066,.24);}
      if(id===7){part(1.56,5.3,2.55,.67,.67,3,0x56524f);part(1.56,5.3,4.1,.85,.84,.18,accent);}
      part(-1.8,2.09,.32,.55,.55,.55,0x956d49);
     }
@@ -92,6 +99,19 @@ export function createVillageScenery(scene){
   }
  }
  return {sync,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
-  blocks:(x,z,r)=>ferrum?.blocks(x,z,r)||timber?.blocks(x,z,r)||false,
-  update:(camera,frustum,frame)=>{if(frame){ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
+  pickCompany(ray){
+   let closest=null;
+   for(const [model,pose] of [[vertice,current.publicRoads?.vertice],[infin,current.publicRoads?.infin]]){
+    if(!model?.root.visible)continue;
+    model.root.updateWorldMatrix(true,true);
+    const hit=ray.intersectObject(model.root,true).find(h=>h.object.visible&&h.object.name!=='fundacao');
+    if(hit&&(!closest||hit.distance<closest.distance))closest={index:current.idx(pose.door.x,pose.door.z),distance:hit.distance};
+   }
+   return closest;
+  },
+  floorAt:(x,z)=>(infin?infinFloor(current.publicRoads.infin,x,z):null)??(vertice?verticeFloor(current.publicRoads.vertice,x,z):null),
+  blocks:(x,z,r,vehicle=false)=>ferrum?.blocks(x,z,r)||timber?.blocks(x,z,r)||
+   !!infin&&blocksInfin(current.publicRoads.infin,x,z,r,vehicle)||
+   !!vertice&&blocksVertice(current.publicRoads.vertice,x,z,r,vehicle),
+  update:(camera,frustum,frame)=>{if(frame){infin?.update(camera,frustum,frame);vertice?.update(camera,frustum,frame);ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
 }

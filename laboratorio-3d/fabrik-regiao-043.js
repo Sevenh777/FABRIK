@@ -1,3 +1,5 @@
+import {INFIN_ID,INFIN_PRODUCTS} from './infin-site-001.js?v=001';
+import {VERTICE_ID,VERTICE_PRODUCTS} from './vertice-site-001.js?v=001';
 import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './drone-dock-state-001.js?v=001';
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
@@ -689,7 +691,7 @@ const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbo
 }});
 function regionPrice(id){const r=regions[id];return r?Math.round(r.price*Math.pow(1.5,Math.max(0,regions.filter(q=>q.owned).length-1))/100)*100:0;}
 function regionAdjacent(id){const r=regions[id];return !!r&&regions.some(q=>q.owned&&Math.abs(q.x-r.x)+Math.abs(q.z-r.z)===regionSize);}
-function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();return {ok:true,price:sandbox?0:price};}
+function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();if(r.id===VERTICE_ID)verticeTick();if(r.id===INFIN_ID)infinTick();return {ok:true,price:sandbox?0:price};}
 function generateRegion(r){
  for(const k of resourceKeys){
   const count=r.k===k?7:1;
@@ -833,38 +835,39 @@ const junctionAllows=(m,j,k)=>m.filters[j]==='all'||m.filters[j]===k;
 // The forest company follows the 2D offer cycle. Deadlines use simulation ticks.
 const lumberProducts=['plank','crate','woodbeam','plywood','woodpanel','woodspool','pallet','industrialcrate'].filter(k=>I[k]&&R[k]);
 const lumberBuys=Object.freeze([...new Set(['wood','plank','crate','pallet',...lumberProducts])]);
-const lumberLevels=['Desconhecido','Fornecedor iniciante','Fornecedor confiável','Fornecedor preferencial','Parceiro estratégico'];
-const lumberTier=rep=>Math.min(4,Math.floor(rep/25));
-const lumberGain=a=>Math.max(2,Math.min(15,Math.round(2+Math.sqrt(a.quantity)/3+Math.log2(Math.max(1,I[a.product][2]))/2)));
-const lumberPay=(k,n)=>Math.ceil(I[k][2]*n*1.8);
+const companyLevels=['Desconhecido','Fornecedor iniciante','Fornecedor confiável','Fornecedor preferencial','Parceiro estratégico'];
+const companyTier=rep=>Math.min(4,Math.floor(rep/25));
+const companyGain=a=>Math.max(2,Math.min(15,Math.round(2+Math.sqrt(a.quantity)/3+Math.log2(Math.max(1,I[a.product][2]))/2)));
+const companyPay=(k,n)=>Math.ceil(I[k][2]*n*1.8);
 const offerEnd=()=>clock+450+Math.floor(Math.random()*901);
-function scheduleLumber(c){
+function scheduleCompany(c){
  c.offer=null;c.active=null;c.next=clock+75+Math.floor(Math.random()*526);
 }
-function validCompany(c){
+function validCompany(c,products=lumberProducts){
  const count=n=>Number.isSafeInteger(n)&&n>=0;
  if(!c||typeof c!=='object'||!count(c.next)||!count(c.completed)||!count(c.rep)||c.rep>100||
-    !count(c.serial)||c.serial<c.completed||(c.last!==null&&!lumberProducts.includes(c.last))||
+    !count(c.serial)||c.serial<c.completed||(c.last!==null&&!products.includes(c.last))||
     (c.active&&c.offer))return false;
  for(const a of [c.offer,c.active]){
   if(a===null)continue;
-  if(!a||!lumberProducts.includes(a.product)||a.product!==c.last||!count(a.quantity)||
-     a.quantity<20||a.quantity>180||a.quantity%5!==0||a.reward!==lumberPay(a.product,a.quantity))return false;
+  if(!a||!products.includes(a.product)||a.product!==c.last||!count(a.quantity)||
+     a.quantity<20||a.quantity>180||a.quantity%5!==0||a.reward!==companyPay(a.product,a.quantity))return false;
   if(a===c.offer&&a.end!==null&&!count(a.end))return false;
   if(a===c.active&&(!count(a.delivered)||a.delivered>=a.quantity))return false;
  }
  return true;
 }
+const newCompany=()=>({next:0,last:null,offer:null,active:null,completed:0,rep:0,serial:0});
 function initLumber(){
  if(lumberIndex<0)return;
  const m=grid[lumberIndex];
  if(!m.company){
-  const c=m.company={next:0,last:null,offer:null,active:null,completed:0,rep:0,serial:0};
+  const c=m.company=newCompany();
   // An accepted 0.3.6 order keeps its original lot and price, even at zero delivered.
   if(m.trainingPlanks!==undefined){
-   const a={product:'plank',quantity:20,reward:lumberPay('plank',20),delivered:m.trainingPlanks};
+   const a={product:'plank',quantity:20,reward:companyPay('plank',20),delivered:m.trainingPlanks};
    c.last='plank';c.serial=1;
-   if(a.delivered===20){c.completed=1;c.rep=lumberGain(a);scheduleLumber(c);}
+   if(a.delivered===20){c.completed=1;c.rep=companyGain(a);scheduleCompany(c);}
    else c.active=a;
    delete m.trainingPlanks;
   }
@@ -873,56 +876,84 @@ function initLumber(){
 }
 function lumberTick(){
  if(sandbox||lumberIndex<0)return;
- const m=grid[lumberIndex],c=m.company;
+ companyTick(grid[lumberIndex],lumberIndex,lumberProducts);
+}
+function verticeTick(){
+ if(!sandbox&&robotics&&unlocked(verticeIndex)&&clock>=robotics.company.next)companyTick(robotics,verticeIndex,VERTICE_PRODUCTS);
+}
+function infinTick(){
+ if(!sandbox&&powerSite&&unlocked(infinIndex)&&clock>=powerSite.company.next)companyTick(powerSite,infinIndex,INFIN_PRODUCTS);
+}
+function infinOrder(){
+ return !powerSite||sandbox?null:companyOrder(powerSite,infinIndex,INFIN_PRODUCTS);
+}
+function companyTick(m,index,products){
+ const c=m.company;
  if(c.active)return;
- const open=unlocked(lumberIndex);
+ const open=unlocked(index);
  if(c.offer&&open){
   c.offer.end??=offerEnd();
-  if(clock>=c.offer.end)scheduleLumber(c);
+  if(clock>=c.offer.end)scheduleCompany(c);
  }
  if(!c.offer&&clock>=c.next){
-  const tier=lumberTier(c.rep);
-  const pool=lumberProducts.slice(0,Math.max(2+Math.ceil(tier*1.5),2+c.completed));
+  const tier=companyTier(c.rep);
+  const pool=products.slice(0,Math.max(2+Math.ceil(tier*1.5),2+c.completed));
   const i=pool.indexOf(c.last),others=pool.slice(i+1).concat(pool.slice(0,i));
   const product=i<0?pool[0]:others.find(k=>!(produced[k]>0))||others[0]||pool[i];
   const quantity=20+5*Math.floor(Math.random()*17)+tier*20;
   c.last=product;c.serial++;
-  c.offer={product,quantity,reward:lumberPay(product,quantity),end:open?offerEnd():null};
+  c.offer={product,quantity,reward:companyPay(product,quantity),end:open?offerEnd():null};
  }
- m.status=c.offer?'Encomenda disponível':'Compra permanente';
+ m.status=c.offer?'Encomenda disponível':(m===robotics||m===powerSite)?'Aguardando encomenda':'Compra permanente';
 }
 function lumberOrder(){
  if(lumberIndex<0||sandbox)return null;
- const c=grid[lumberIndex].company,a=c.active||c.offer,tier=lumberTier(c.rep);
- return {index:lumberIndex,serial:c.serial,completed:c.completed,rep:c.rep,tier,level:lumberLevels[tier],
-  buys:lumberBuys,accepted:!!c.active,product:a?.product,quantity:a?.quantity,reward:a?.reward,
-  delivered:c.active?.delivered||0,gain:a?Math.min(100-c.rep,lumberGain(a)):0,
-  end:c.offer?.end??null,next:c.next,locked:!unlocked(lumberIndex)};
+ return companyOrder(grid[lumberIndex],lumberIndex,lumberBuys);
 }
-function decideLumber(serial,accept){
- if(sandbox||lumberIndex<0||!unlocked(lumberIndex))return false;
- const m=grid[lumberIndex],c=m.company,a=c.offer;
+function verticeOrder(){
+ if(!robotics||sandbox)return null;
+ return companyOrder(robotics,verticeIndex,VERTICE_PRODUCTS);
+}
+function companyOrder(m,index,buys){
+ const c=m.company,a=c.active||c.offer,tier=companyTier(c.rep);
+ return {index,serial:c.serial,completed:c.completed,rep:c.rep,tier,level:companyLevels[tier],
+  buys,accepted:!!c.active,product:a?.product,quantity:a?.quantity,reward:a?.reward,
+  delivered:c.active?.delivered||0,gain:a?Math.min(100-c.rep,companyGain(a)):0,
+  end:c.offer?.end??null,next:c.next,locked:!unlocked(index)};
+}
+function decideCompany(m,index,serial,accept){
+ if(sandbox||!m||!unlocked(index))return false;
+ const c=m.company,a=c.offer;
  if(!a||(serial!==undefined&&serial!==c.serial)||(a.end!=null&&clock>=a.end))return false;
  if(accept){
   c.active={product:a.product,quantity:a.quantity,reward:a.reward,delivered:0};
   c.offer=null;m.status='Aguardando entrega';
- }else{scheduleLumber(c);m.status='Compra permanente';}
+ }else{scheduleCompany(c);m.status=(m===robotics||m===powerSite)?'Aguardando encomenda':'Compra permanente';}
  return true;
 }
-function lumberReceive(m,k){
+function companyReceive(m,k){
  const c=m.company,a=c.active;
- // Excess and unrelated catalogue goods go through the usual market settlement.
- if(!a||a.product!==k){market.enqueue(k,1,'auto',lumberIndex);return;}
+ // Só a TIMBER admite venda avulsa.
+ if(!a||a.product!==k){if(m===grid[lumberIndex])market.enqueue(k,1,'auto',lumberIndex);return;}
  a.delivered++;
  m.status=I[k][0]+' · '+a.delivered+' / '+a.quantity;
  if(a.delivered<a.quantity)return;
  cash+=a.reward;
  const row=salesByProduct[k]??={quantity:0,revenue:0,manual:0,auto:0};
  row.quantity+=a.quantity;row.auto+=a.quantity;row.revenue+=a.reward;
- c.completed++;c.rep=Math.min(100,c.rep+lumberGain(a));
- scheduleLumber(c);m.status='Encomenda concluída';
+ c.completed++;c.rep=Math.min(100,c.rep+companyGain(a));
+ scheduleCompany(c);m.status='Encomenda concluída';
 }
 function inputPort(raw,travel,k=null,fromArm=false){
+ const dock=infin?.inputs.get(raw);
+ if(dock){
+  if(travel!==dock.dir||fromArm||!unlocked(raw))return false;
+  if(k===null)return true;
+  const a=powerSite.company.active;
+  return !sandbox&&a?.product===k&&a.delivered+powerSite.transit.length<a.quantity&&!powerSite.transit.includes(dock.id);
+ }
+ const port=vertice?.inputs.get(raw);
+ if(port)return travel===port.dir&&unlocked(raw)&&(k===null||(!sandbox&&robotics.company.active?.product===k));
  const i=anchor(raw),m=grid[i];if(!unlocked(raw)||!m||m.type==='part')return false;
  if(isWorkshop(m)){
   if(travel!==m.dir||(k!==null&&!workshopMaterials.has(k)))return false;
@@ -976,7 +1007,24 @@ function canConnectInput(raw,d,item=null){return raw>=0&&inputPort(raw,d,item);}
 function accept(i,k,travel,fromArm=false,dry=false){
  const raw=i;i=anchor(i);const m=grid[i];
  if(!inputPort(raw,travel,k,fromArm))return false;
- if(m.type==='lumberyard'){if(!dry)lumberReceive(m,k);return true;}
+ const dock=infin?.inputs.get(raw);
+ if(dock){
+  const from=near(raw,(travel+2)%4);
+  if(grid[from]?.type!=='belt'||grid[from].dir!==travel)return false;
+  if(!dry){
+   powerSite.transit.push(dock.id);
+   beltVisualMoves.set(raw,{from,item:k});
+  }
+  return true;
+ }
+ if(vertice?.inputs.has(raw)){
+  if(!dry){
+   companyReceive(robotics,k);
+   beltVisualMoves.set(raw,{from:near(raw,(travel+2)%4),item:k});
+  }
+  return true;
+ }
+ if(m.type==='lumberyard'){if(!dry)companyReceive(m,k);return true;}
  if(m.type==='shiplarge'){if(m.salesPaused||!I[k])return false;if(!dry)market.enqueue(k,1,'auto',i);return true;}
  if(hasStorage(m)){if(sum(m.stock)>=capacity(m))return false;if(!dry)m.stock[k]=(m.stock[k]||0)+1;return true;}
  if(m.type==='merge'){if(m.item)return false;if(!dry){m.item=k;m.turn=raw===i?1:0;}return true;}
@@ -1313,6 +1361,13 @@ function dispatchSmart(i,m,available,occupied){
 }
 function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
   beltVisualMoves = new Map();
+  // A carga percorre o último trecho durante um tick. Reserva a quantidade
+  // ao sair da esteira e credita apenas na chegada ao centro da doca.
+  if(powerSite?.transit.length){
+    const {product}=powerSite.company.active;
+    for(let j=0;j<powerSite.transit.length;j++)companyReceive(powerSite,product);
+    powerSite.transit.length=0;
+  }
   const occupied = new Set(),smartJobs=[],
     moves = [];
   active.forEach((i) => {
@@ -1560,6 +1615,8 @@ function buildPipePath(points,previewOnly=false){
    return {ok:false,reason:'Estrutura bloqueando a tubulação'};
   }
   if(!unlocked(i))return {ok:false,reason:'Região bloqueada'};
+  if(vertice?.lot.has(i))return {ok:false,reason:"Área reservada da VÉRTICE"};
+  if(infin?.lot.has(i))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
   if(timberReserved(i))return {ok:false,reason:'Área reservada da TIMBER'};
   if(fleet.collision.occupied(i))return {ok:false,reason:'Veículo ocupando a área'};
   if(waterAt(i))return {ok:false,reason:'Tubulação precisa estar em terra firme'};
@@ -1571,7 +1628,7 @@ function buildPipePath(points,previewOnly=false){
  if(!previewOnly)for(const p of jobs){const q=build('pipe',p.x,p.z);if(!q.ok)throw Error(q.reason);}
  return {ok:true,built:jobs.length,reused};
 }
-function tick(){clock++;lumberTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales)sales[o.product]=(sales[o.product]||0)+o.quantity;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();const energy=electricTick(active);productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);energy.finish();transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
+function tick(){clock++;lumberTick();verticeTick();infinTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales)sales[o.product]=(sales[o.product]||0)+o.quantity;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();const energy=electricTick(active);productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);energy.finish();transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
 function sampleMarketHistory(){
  const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice];}
  if(marketHistory.at(-1)?.clock===clock)marketHistory.pop();
@@ -1608,6 +1665,8 @@ const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize um
  if(isWide(type)){for(const [dx,dz] of [[1,0],[0,1],[1,1]])cells.push(idx(x+dx,z+dz));}
  if(['split','merge'].includes(type))cells.push(side(origin,dir,flip));
  if(cells.some(i=>i<0||grid[i]&&!(ignore instanceof Set?ignore.has(anchor(i)):anchor(i)===ignore)))return {ok:false,reason:'Terreno ocupado ou fora do mapa'};
+ if(vertice&&cells.some(i=>vertice.lot.has(i)))return {ok:false,reason:"Área reservada da VÉRTICE"};
+ if(infin&&cells.some(i=>infin.lot.has(i)))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
  if(cells.some(timberReserved))return {ok:false,reason:'Área reservada da TIMBER'};
  if(cells.some(i=>sceneryReserved.has(i)))return {ok:false,reason:'Área reservada da Estação de Lançamento'};
  if(cells.some(i=>!unlocked(i)))return {ok:false,reason:'Região bloqueada'};
@@ -1655,6 +1714,8 @@ function planTunnel(a,b,type='tunnel'){
  const i=idx(a.x,a.z),j=idx(b.x,b.z),dx=b.x-a.x,dz=b.z-a.z,dist=Math.abs(dx)+Math.abs(dz);
  if(i<0||j<0||grid[i]||grid[j])return {ok:false,reason:'Terminais precisam estar em células livres'};
  if(!unlocked(i)||!unlocked(j))return {ok:false,reason:'Região bloqueada'};
+ if(vertice?.lot.has(i)||vertice?.lot.has(j))return {ok:false,reason:"Área reservada da VÉRTICE"};
+ if(infin?.lot.has(i)||infin?.lot.has(j))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
  if(timberReserved(i)||timberReserved(j))return {ok:false,reason:'Área reservada da TIMBER'};
  if(fleet.collision.occupied(i)||fleet.collision.occupied(j))return {ok:false,reason:'Veículo ocupando a área'};
  if(waterAt(i)||waterAt(j))return {ok:false,reason:'Terminais precisam estar em terra firme'};
@@ -1736,6 +1797,12 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
   const d=dirs(cells[sourceEnd],cells[sourceEnd+1]);
   if(!canConnectOutput(indices[sourceEnd],d))return {ok:false,reason:'Comece na saída da máquina ('+(N[firstMachine.type]||firstMachine.type)+')'};
  }
+ const powerTarget=indices.length>1&&infin?.inputs.has(lastRoot);
+ const companyTarget=powerTarget||indices.length>1&&vertice?.inputs.has(lastRoot);
+ if(companyTarget){
+  targetStart=indices.length-1;
+  if(!canConnectInput(lastRoot,dirs(cells[targetStart-1],cells[targetStart])))return {ok:false,reason:'Ligue a esteira pela frente da '+(powerTarget?'INFIN ENERGY':'VÉRTICE')};
+ }
  if(target>=0){
   while(targetStart>0&&anchor(indices[targetStart-1])===target)targetStart--;
   const d=dirs(cells[targetStart-1],cells[targetStart]);
@@ -1759,7 +1826,7 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
  }
  const directions=[];
  for(let n=0;n<cells.length;n++){
-  if(covered.has(n)){directions.push(null);continue;}
+  if(covered.has(n)||(companyTarget&&n===targetStart)){directions.push(null);continue;}
   const p=cells[n],i=indices[n],m=grid[i];
   let dir=n+1<cells.length?dirs(p,cells[n+1]):
     n>0?dirs(cells[n-1],p):((defaultDir%4)+4)%4;
@@ -1782,14 +1849,14 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
  for(const [type,count] of [['belt',jobs.length],['tunnel',tunnels.length*2]])for(const [k,v] of Object.entries(C[type]))costs[k]=(costs[k]||0)+v*Math.max(0,count-(kit[type]||0));
  if(!sandbox&&Object.entries(costs).some(([k,v])=>(inv[k]||0)<v))return {ok:false,reason:'Materiais insuficientes para esteiras e subterrâneas'};
  const occupied=[...jobs.map(p=>idx(p.x,p.z)),...tunnels.flatMap(t=>[idx(t.a.x,t.a.z),idx(t.b.x,t.b.z)])];
- if(previewOnly)return {ok:true,built:jobs.length+tunnels.length*2,beltCount:jobs.length,tunnels,occupied,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||lastMachine?.type==='belt'};
+ if(previewOnly)return {ok:true,built:jobs.length+tunnels.length*2,beltCount:jobs.length,tunnels,occupied,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||!!companyTarget||lastMachine?.type==='belt'};
  // Transação: nenhuma alteração de mapa até todas as verificações passarem.
  for(const t of tunnels){const result=buildTunnel(t.a,t.b);if(!result.ok)throw Error(result.reason);}
  for(const job of jobs){
   const result=build('belt',job.x,job.z,job.dir);
   if(!result.ok)throw Error('Construção inconsistente no LAB: '+result.reason);
  }
- return {ok:true,built:jobs.length+tunnels.length*2,beltCount:jobs.length,tunnels,occupied,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||lastMachine?.type==='belt'};
+ return {ok:true,built:jobs.length+tunnels.length*2,beltCount:jobs.length,tunnels,occupied,reused,directions,connectedSource:source>=0||firstMachine?.type==='belt',connectedTarget:target>=0||!!companyTarget||lastMachine?.type==='belt'};
 }
 
 // Movimento transacional: a estrutura original permanece até a confirmação.
@@ -2171,7 +2238,32 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   if(attempt>=3)throw Error('Não foi possível gerar um terreno acessível para a TIMBER.');
   return createFabrik3DCore({...options,timberGenerationAttempt:attempt+1});
  }
+ const vertice=publicRoads?.vertice;
+ const robotics=vertice&&publicRoads.sites.find(s=>s.id===VERTICE_ID);
+ const verticeIndex=vertice?idx(vertice.door.x,vertice.door.z):-1;
+ if(robotics){
+  if(robotics.company===undefined)robotics.company=newCompany();
+  else if(!validCompany(robotics.company,VERTICE_PRODUCTS))throw Error('Encomenda inválida da VÉRTICE');
+ }
+ const infin=publicRoads?.infin;
+ const powerSite=infin&&publicRoads.sites.find(s=>s.id===INFIN_ID);
+ const infinIndex=infin?idx(infin.door.x,infin.door.z):-1;
+ if(powerSite){
+  if(powerSite.company===undefined)powerSite.company=newCompany();
+  if(powerSite.transit===undefined)powerSite.transit=[];
+  const {company:c,transit}=powerSite;
+  if(!validCompany(c,INFIN_PRODUCTS)||!Array.isArray(transit)||transit.length>3||
+     new Set(transit).size!==transit.length||transit.some(id=>![1,2,3].includes(id))||
+     (transit.length&&(sandbox||!unlocked(infinIndex)||!c.active||c.active.delivered+transit.length>c.active.quantity)))
+   throw Error('Encomenda inválida da INFIN ENERGY');
+  for(const id of transit){
+   const p=infin.ports[id-1];
+   beltVisualMoves.set(p.index,{from:idx(p.connect.x,p.connect.z),item:c.active.product});
+  }
+ }
  initLumber();
+ verticeTick();
+ infinTick();
  sampleMarketHistory();
 
 
@@ -2192,5 +2284,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {sceneryReserved,publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,lumberOrder,acceptLumberOrder:serial=>decideLumber(serial,true),refuseLumberOrder:serial=>decideLumber(serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {sceneryReserved,publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

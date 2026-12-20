@@ -52,7 +52,7 @@ function spawn(core,target,old,offset,blocks){
 }
 
 // Índice transitório, por máquina. Não varrer todas as malhas da fábrica a cada quadro.
-function inspectionRay(camera,machines,getCore){
+function inspectionRay(camera,machines,getCore,pickSite){
  const byCell=new Map(),seen=new Set(),hits=[],ray=new Raycaster(),uv=new Vector2();
  ray.far=reach;
  function register(i,o){
@@ -96,6 +96,8 @@ function inspectionRay(camera,machines,getCore){
   }
   let closest=null;
   for(const h of hits)if(!closest||h.distance<closest.distance)closest=h;
+  const site=pickSite?.(ray);
+  if(site&&(!closest||site.distance<closest.distance))return site.index;
   if(!closest)return -1;
   let o=closest.object;
   const cells=o.userData.beltInstanceCells;
@@ -106,7 +108,7 @@ function inspectionRay(camera,machines,getCore){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit}){
  let feet=0;
  const blocks=Object.assign((x,z)=>{
   if(blocksFn?.(x,z))return true;
@@ -119,7 +121,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
  },{walkable});
  const el=id=>document.querySelector('#visit'+id);
  const ui=el('UI'),stick=el('Stick'),knob=el('Knob'),run=el('Run'),use=el('Inspect');
- const title=el('Name'),status=el('Status'),aim=inspectionRay(camera,machines,getCore);
+ const title=el('Name'),status=el('Status'),aim=inspectionRay(camera,machines,getCore,pickSite);
  let saved=null,yaw=0,pitch=0,moveX=0,moveZ=0,look=null,stickId=null;
  let sprint=false,phase=0,bob=0,scan=0;
  const velocity={},keys=new Set(),keyNames=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','Escape','KeyE']);
@@ -152,8 +154,10 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
   if(use.lastChild.textContent!==label)use.lastChild.textContent=label;
   use.disabled=!p;
   const show=!!m&&mode==='inspect';
-  ui.classList.toggle('hasTarget',show);
-  const name=show?names[m.type]||m.type:'',state=show?m.status||'':'';
+  const i=p&&mode==='inspect'?c.idx(p.x,p.z):-1;
+  const site=c.publicRoads?.vertice?.lot.has(i)?'VÉRTICE':c.publicRoads?.infin?.lot.has(i)?'INFIN ENERGY':'';
+  const name=site||(show?names[m.type]||m.type:''),state=site?'Encomendas':show?m.status||'':'';
+  ui.classList.toggle('hasTarget',show||!!site);
   if(title.textContent!==name)title.textContent=name;
   if(status.textContent!==state)status.textContent=state;
  }
