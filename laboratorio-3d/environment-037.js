@@ -4,7 +4,7 @@ import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
 import {createEterSign} from './eter-sign-001.js?v=003';
 import {createEterLab} from './eter-lab-001.js?v=001';
-import {createLaunchStation} from './launch-station-001.js?v=001';
+import {createLaunchStation} from './launch-station-001.js?v=002';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
@@ -645,7 +645,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z)||launchStation.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
+ return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),floorAt:launchStation.floorAt,walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }
