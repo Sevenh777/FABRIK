@@ -6,8 +6,9 @@ const paint={green:0x426f43,light:0x608653,shadow:0x294b32,gold:0xc89735,goldEdg
 export const TRACTOR_EYE=Object.freeze([-.09,1.365,-.465]);
 
 /** Shared flat-shaded materials, with static surfaces merged per color and pivot. */
-export function createAgroTractor(scene){
- const root=new T.Group();root.name='agro_tractor';scene.add(root);
+export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false}={}){
+ const palette=accent?{...paint,green:accent,light:new T.Color(accent).multiplyScalar(1.24).getHex(),shadow:new T.Color(accent).multiplyScalar(.65).getHex()}:paint;
+ const root=new T.Group();root.scale.setScalar(scale);root.name='agro_tractor';scene.add(root);
  const groups=new Map(),meshes=[];
  const opaque=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,metalness:.07,flatShading:true});
  const glass=new T.MeshStandardMaterial({color:paint.glass,opacity:.18,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.18,metalness:.05,flatShading:true});
@@ -95,8 +96,37 @@ export function createAgroTractor(scene){
  geom(steering,'dark',new T.TorusGeometry(.138,.017,5,16),0,0,0,Math.PI/2);
  cyl(steering,'steel',0,0,0,.037,.039,.03,8);
  for(let i=0;i<3;i++){const a=i*Math.PI*2/3;beam(steering,'dark',[0,0,0],[Math.sin(a)*.125,0,Math.cos(a)*.125],.022);}
- const wheels=[];
- for(const [front,r,wd,x,z] of [[false,.458,.29,.522,-.572],[true,.29,.22,.463,.607]])for(const s of [-1,1]){
+ const wheels=[],trackCount=30,radius=.217,span=1.42,arc=Math.PI*radius,trackLength=2*(span+arc);
+ const links=tracked?new T.InstancedMesh(new T.BoxGeometry(.31,.058,trackLength/trackCount*.94),
+  new T.MeshStandardMaterial({color:0x343533,roughness:.91}),trackCount*2):null;
+ const linkPose=tracked?new T.Object3D():null;
+ if(links){
+  root.add(links);links.name='Esteiras com sapatas animadas';links.frustumCulled=false;
+  for(const side of [-1,1]){
+   box(root,'dark',side*.505,.212,0,.20,.23,span);
+   for(const z of [-.71,-.38,0,.38,.71]){
+    const r=Math.abs(z)>.65?.199:.137,y=Math.abs(z)>.65?radius:.147;
+    cyl(root,'dark',side*.50,y,z,r,r,.23,11,Math.PI/2);
+    cyl(root,'steel',side*.64,y,z,r*.49,r*.49,.038,9,Math.PI/2);
+   }
+  }
+ }
+ function rollTracks(steer){
+  if(!links)return;
+  for(const [k,side] of [-1,1].entries())for(let j=0;j<trackCount;j++){
+   let d=(j*trackLength/trackCount-tireRoll/scale*(1+side*steer*.12))%trackLength;
+   if(d<0)d+=trackLength;
+   let y,z,a;
+   if(d<span){y=radius*2;z=d-span/2;a=0;}
+   else if((d-=span)<arc){a=d/radius;y=radius+radius*Math.cos(a);z=span/2+radius*Math.sin(a);}
+   else if((d-=arc)<span){y=0;z=span/2-d;a=Math.PI;}
+   else{a=Math.PI+(d-span)/radius;y=radius+radius*Math.cos(a);z=-span/2+radius*Math.sin(a);}
+   linkPose.position.set(side*.505,y+.015,z);linkPose.rotation.set(a,0,0);
+   linkPose.updateMatrix();links.setMatrixAt(k*trackCount+j,linkPose.matrix);
+  }
+  links.instanceMatrix.needsUpdate=true;
+ }
+ if(!tracked)for(const [front,r,wd,x,z] of [[false,.458,.29,.522,-.572],[true,.29,.22,.463,.607]])for(const s of [-1,1]){
   const pivot=new T.Group(),wheel=new T.Group();pivot.position.set(x*s,r,z);pivot.add(wheel);root.add(pivot);
   pivot.name=front?'front_steering':'rear_axle';wheel.name='wheel_roll';wheels.push({pivot,wheel,front,r,s});
   // Chamfered shoulders instead of straight cylinders; repeated chevrons merge into one geometry.
@@ -165,7 +195,7 @@ export function createAgroTractor(scene){
   const solid=[];
   for(const [key,geos] of colors){
    if(key==='glass'){attachBatch(parent,geos,glass);continue;}
-   tint.setHex(paint[key]);
+   tint.setHex(palette[key]);
    for(const g of geos){
     const n=g.attributes.position.count,v=new Float32Array(n*3);
     for(let i=0;i<v.length;i+=3){v[i]=tint.r;v[i+1]=tint.g;v[i+2]=tint.b;}
@@ -186,10 +216,10 @@ export function createAgroTractor(scene){
  }
  function render({x,z,yaw=0,steer=0,travel=0,dt=.016,tool=null,down=false,ground=0,pitch=0,roll=0,cutGround=0}){
   root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,roll,'YXZ');
-  tireRoll+=travel;
+  tireRoll+=travel;rollTracks(steer);
   for(const w of wheels){w.pivot.rotation.y=w.front?steer*(1+w.s*steer*.18):0;w.wheel.rotation.x=tireRoll/w.r;}
   steering.rotation.y=-steer*3.7;
-  plow.visible=tool==='plow';seeder.visible=tool==='seed';
+  plow.scale.x=seeder.scale.x=toolSpan;plow.visible=tool==='plow';seeder.visible=tool==='seed';
   for(const g of [plow,seeder])g.rotation.x+=(Number(!down)*.43-g.rotation.x)*Math.min(1,dt*9);
   if(!loaderMounted&&!loaderStand)return;
   loaderDump=Math.max(0,loaderDump-dt);

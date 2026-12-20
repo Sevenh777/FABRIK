@@ -252,3 +252,20 @@ Depois do trator pequeno, a colheitadeira pode ser comprada na Loja de Veículos
 ### LAB 0.1.46 · Milho e canola na Campanha
 
 A compra do trator pequeno libera **Meu objetivo → Escolher cultura**. O mesmo campo aceita milho e canola antes da semeadura. O milho vai à moenda e vira fubá (R$ 13/un.); a canola vai à prensa ao lado da moenda e vira óleo (R$ 11/un.). A operação manual processa até seis grãos por vez e cada produto é entregue separadamente no balcão da Loja de Veículos. É possível colher a pé ou com a colheitadeira, sem trocar sementes durante a safra ou com grãos no tanque. Trigo, encomenda inicial, saves antigos e Laboratório livre permanecem compatíveis.
+
+### LAB 0.1.47 · Loja de veículos e implementos largos
+
+Após comprar o trator pequeno, o **Catálogo de veículos** do balcão permite adquirir os veículos da Campanha. A loja informa preço e saldo, valida a entrega antes do débito e indica a posição no mapa. Não há veículo gratuito em partida nova.
+
+| Veículo | Preço | Função |
+| --- | ---: | --- |
+| Trator pequeno | R$ 320 | Arado, semeadeira e carreta do início |
+| Colheitadeira | R$ 560 | Colhe grãos e descarrega na doca |
+| Trator médio | R$ 620 | Arado e semeadeira de até 3 fileiras |
+| Caminhão | R$ 780 | Transporte de até 32 farinhas da moenda para o balcão |
+| Trator grande | R$ 900 | Implementos do pátio e pá para terraplanagem |
+| Trator de esteiras inspirado na Valtra | R$ 1.250 | Tração reforçada, esteiras animadas, arado e semeadeira de até 5 fileiras |
+| Avião agrícola | R$ 1.500 | Decola da pista e aplica adubo |
+| Ford Ranger Raptor | R$ 4.800 | Picape premium 4×4 e GPS da fazenda |
+
+No médio e no de esteiras, pare e levante o implemento antes de trocar entre arado e semeadeira. São variantes com faixa de trabalho maior, não compras separadas de implementos. Compra, posição e equipamento selecionado persistem. O Laboratório livre mantém suas regras e seu desbloqueio original da Raptor.

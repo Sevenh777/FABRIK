@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCampaign,handJob,campaignSites,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE} from '../campaign-001.js';
+import {createCampaign,handJob,campaignSites,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,CAMP_FLEET} from '../campaign-001.js';
 import {createAgriculture} from '../agriculture-001.js';
 
 test('manual harvest puts wheat in bags, never the combine tank; flour and money are conserved',()=>{
@@ -44,7 +44,7 @@ test('optional first order unlocks after a sale, preserves surplus and pays the 
  assert.equal(g.deliverOrder(),0);assert.equal(g.state().flour,11);
  const reload=createCampaign({...g.state(),flour:14});
  assert.equal(reload.deliverOrder(),144);
- assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false,goods:{cornmeal:0,oil:0}});
+ assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false,goods:{cornmeal:0,oil:0},fleet:{}});
  assert.equal(createCampaign(reload.state()).deliverOrder(),0);
  assert.equal(reload.sell(),16);assert(reload.buy(()=>true));
  assert(!createCampaign({tractor:true,sold:24}).acceptOrder());
@@ -92,4 +92,24 @@ test('mill and press preserve inputs, sell individually and keep wheat contracts
  assert.equal(resume.sellProduct('oil'),77);assert.equal(resume.sellProduct('oil'),0);
  assert.equal(resume.sellProduct('cornmeal'),104);assert.equal(resume.state().flour,6);
  assert.equal(resume.state().sold,24);assert.equal(resume.sell(),48);
+});
+
+test('vehicle catalogue charges once only after first tractor and successful delivery',()=>{
+ const result=createCampaign({cash:20000,tractor:true});
+ const old=createCampaign({cash:20000});
+ assert(!old.buyVehicle('raptor',()=>true));
+ assert(CAMP_FLEET.raptor.price>3*CAMP_FLEET.plane.price);
+ let cash=20000;
+ for(const [id,spec] of Object.entries(CAMP_FLEET)){
+  assert(!result.buyVehicle(id,()=>false));assert.equal(result.state().cash,cash);
+  assert(result.buyVehicle(id,()=>true));cash-=spec.price;
+  assert(!result.buyVehicle(id,()=>true));assert.equal(result.state().cash,cash);
+  assert(createCampaign(result.state()).owns(id));
+ }
+ assert(!result.buyVehicle('__proto__',()=>true));
+});
+test('campaign truck loads real flour and credits delivery once through the shared haul',()=>{
+ const g=createCampaign({cash:100,flour:24,tractor:true});
+ assert(g.loadFlour(20));assert(!g.loadFlour(6));assert.equal(g.state().flour,4);
+ assert.equal(g.receiveTruckFlour(20),160);assert.equal(g.state().cash,260);
 });

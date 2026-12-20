@@ -1,6 +1,14 @@
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
 export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=560, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
+export const CAMP_FLEET=Object.freeze({
+ medium:{name:'Trator médio',price:620,help:'Arado e semeadeira de 3 fileiras.',width:1.15,power:3.8,scale:1.03,paint:0xb56534},
+ truck:{name:'Caminhão',price:780,help:'Leva até 32 unidades de farinha da moenda à loja.'},
+ tractor:{name:'Trator grande',price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
+ tracked:{name:'Trator de esteiras · Valtra',price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0x9b3432},
+ plane:{name:'Avião agrícola',price:1500,help:'Decola da pista da fazenda e aplica adubo.'},
+ raptor:{name:'Ford Ranger Raptor',price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
+});
 export const CAMP_CHAINS=Object.freeze({
  wheat:{crop:'Trigo',item:'flour',name:'Farinha de trigo',price:FLOUR_UNIT_PRICE,seconds:1.05},
  corn:{crop:'Milho',item:'cornmeal',name:'Fubá',price:13,seconds:1.25},
@@ -12,10 +20,11 @@ const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 export function createCampaign(old){
  let cash=count(old?.cash,1e12),flour=count(old?.flour,1e9),sold=count(old?.sold,1e9),owned=old?.tractor===true;
  let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
+ const fleet=Object.fromEntries(Object.keys(CAMP_FLEET).filter(id=>owned&&old?.fleet?.[id]===true).map(id=>[id,true]));
  let combine=owned&&old?.combine===true;
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil}}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},fleet:{...fleet}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -44,6 +53,20 @@ export function createCampaign(old){
    return proceeds;
   },
   sell(){return this.sellProduct('flour');},
+  owns:id=>fleet[id]===true,
+  buyVehicle(id,park){
+   if(!Object.hasOwn(CAMP_FLEET,id)||!owned||fleet[id]||cash<CAMP_FLEET[id].price||!park())return false;
+   cash-=CAMP_FLEET[id].price;fleet[id]=true;return true;
+  },
+  flourStock:()=>flour,
+  loadFlour(n){
+   if(!Number.isSafeInteger(n)||n<=0||n>flour)return false;
+   flour-=n;return true;
+  },
+  receiveTruckFlour(n){
+   if(!Number.isSafeInteger(n)||n<=0||cash+n*FLOUR_UNIT_PRICE>1e12||sold+n>1e9)return 0;
+   sold+=n;cash+=n*FLOUR_UNIT_PRICE;return n*FLOUR_UNIT_PRICE;
+  },
   buyCombine(park){
    if(!owned||combine||cash<FIRST_COMBINE_PRICE||!park())return false;
    cash-=FIRST_COMBINE_PRICE;combine=true;return true;

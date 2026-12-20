@@ -25,7 +25,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,campaignCatalog};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -331,6 +331,58 @@ try{
  assert.equal(JSON.parse(storage.get(campaignStorage)).campaign.cash,working.campaign.cash+576);
  assert.equal(storage.get(active),labState);
  console.log('Campanha: milho → fubá e canola → óleo testados do plantio até a venda.');
+ // Store purchases use temporary money in a throwaway fixture; all six models must appear and be mountable.
+ const cashSave=JSON.parse(storage.get(campaignStorage));cashSave.campaign.cash=12000;cashSave.campaign.flour=7;
+ storage.set(campaignStorage,JSON.stringify(cashSave));location.search='?modo=campanha&fisica=classica';
+ const fleet=await import(options.href+'?campaign-fleet');
+ els.get('walk').onclick();
+ const catalogShop=fleet.campSites.shop;
+ fleet.locateWalker(catalogShop.x+1,catalogShop.z);els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
+ const card=(label)=>els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
+ for(const [id,label] of [['medium','Trator médio · R$ 620'],['truck','Caminhão · R$ 780'],['tractor','Trator grande · R$ 900'],['tracked','Trator de esteiras · Valtra · R$ 1.250'],['plane','Avião agrícola · R$ 1.500'],['raptor','Ford Ranger Raptor · R$ 4.800']]){
+  const b=card(label);assert(b&&!b.disabled,label);
+  b.onclick();assert(fleet.campaign.owns(id),label+': '+els.get('panelBody').children[0]?.textContent);
+  assert(fleet.campVehiclePose(id));
+ }
+ assert.equal(fleet.campaign.state().cash,2150);
+ const track=fleet.campAux.tracked;
+ assert.equal(track.visual.root.getObjectByName('Esteiras com sapatas animadas').count,60);
+ assert(track.spec.width>fleet.campAux.medium.spec.width);
+ els.get('close').onclick();
+ function parkBeside(game,id){const q=game.campVehiclePose(id);if(game.mode==='map')els.get('walk').onclick();game.locateWalker(q.x+1.36,q.z);}
+ for(const id of ['medium','tracked','tractor','plane','raptor','truck']){
+  parkBeside(fleet,id);await fleet.campStart(id);assert.equal(fleet.mode,id,els.get('operationInfo').textContent);
+  if(id==='tracked'){
+   const field=fleet.farm.list()[0],parked={...track.pose};
+   Object.assign(track.pose,{x:field.x+.49,z:field.z+2.4,yaw:Math.PI/2,speed:0});
+   els.get('implement').onclick();
+   for(let k=0;k<43;k++)fleet.moveAux(1/60,new Set(['up']));
+   const worked=fleet.farm.get(field.id);
+   assert(worked.cover.split('').filter(v=>v==='1').length>=5,'arado largo precisa preparar várias células reais');
+   els.get('implement').onclick();
+   Object.assign(track.pose,parked);
+   els.get('auxTool').onclick();assert.equal(track.tool,'seed');
+   els.get('implement').onclick();assert(track.down);
+   els.get('auxTool').onclick();assert.equal(track.tool,'seed');
+   els.get('implement').onclick();
+  }
+  if(id==='truck'){
+   assert(!els.get('truckLoad').disabled);els.get('truckLoad').onclick();
+   assert.equal(fleet.haul.cargo,7);assert.equal(fleet.campaign.state().flour,0);
+   const spot={x:catalogShop.x+1.3,z:catalogShop.z,yaw:0,speed:0,steer:0};
+   fleet.haul.updatePose(spot);fleet.gameFrames(18);
+   fleet.haul.updatePose(spot);els.get('truckDrop').onclick();assert.equal(fleet.haul.cargo,0);
+   assert.equal(fleet.campaign.state().cash,2206);
+  }
+  els.get('exit').onclick();assert.equal(fleet.mode,'walk',id+': '+els.get('operationInfo').textContent);
+ }
+ const again=await import(options.href+'?campaign-fleet-reopen');
+ for(const id of ['medium','tracked','tractor','plane','raptor','truck']){
+  assert(again.campaign.owns(id));assert(again.campVehiclePose(id),id);
+ }
+ assert.equal(again.campAux.tracked.tool,'seed');assert.equal(again.campaign.state().cash,2206);
+ assert.equal(storage.get(active),labState);
+ console.log('Frota da Campanha: seis compras e embarques, esteiras e implementos, entrega real e retomada validados.');
  console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');
  console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, encomenda, compra, direção e saves independentes validados.');
  console.log('Mapa real: interface, engate, analógico da lança e da concha, corte, queda, aterro e reabertura validados.',cut,fill,base.earth.stand);

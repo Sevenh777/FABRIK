@@ -112,7 +112,7 @@ test('multimídia cabe na câmera padrão da cabine em tela vertical de celular'
 test('escolher Circuito executa a ação do menu e torna a rota visível imediatamente',()=>{
  const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8'),ui=src.slice(src.indexOf('function raptorGoal('),src.indexOf('function bindRaptorHold('));
  const slot={hidden:true},painted=[],worldRoutes=[],linesShown=[],items=[],ctx={
-  raptorNav:null,raptorReplan:0,raptorDrive:{state:{x:32,z:33,mode:'2H',speed:0}},
+  isCampaign:false,campSites:null,raptorNav:null,raptorReplan:0,raptorDrive:{state:{x:32,z:33,mode:'2H',speed:0}},
   raptorCircuit:{entry:{x:51,z:80}},raptorTrail:{},raptorGpsHUD:slot,
   raptorGpsText:{},raptorGpsCanvas:{width:512,height:320,getContext:()=>({})},raptorMesh:{drawGPS:x=>painted.push(x)},
   raptorRouteVisual:{show:(r,p)=>worldRoutes.push({r,p})},raptorNotice:0,
