@@ -29,7 +29,7 @@ test('plataforma corta apenas na passada à frente, coleta uma vez e preserva o 
  assert.equal(a.unload(1).quantity,cap);assert.equal(a.get(1).stock,cap);
 });
 test('direção, colisão e presença na grade não confundem giro com deslocamento',()=>{
- const d=createCombineDrive({x:8,z:8,yaw:0},(x,z)=>x<13&&z<13,()=>({changed:0}),{centerX:8,centerZ:8,external:true});
+ const d=createCombineDrive({x:8,z:8,yaw:0},(x,z)=>x<13&&z<13,()=>({changed:0}),{centerX:8,centerZ:8,width:2,depth:2,external:true});
  assert(d.docked);for(let i=0;i<30;i++)d.update(.04,0,1);
  assert.equal(d.x,8);assert.equal(d.z,8);assert(d.steer>.5);
  for(let i=0;i<160;i++)d.update(.04,1,0);assert(!d.docked);assert(d.z<13);

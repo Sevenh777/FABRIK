@@ -1,5 +1,5 @@
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
-import {atFarmDock} from './agriculture-drive-001.js?v=002';
+import {withinUnloadReach} from './combine-unload-001.js?v=001';
 
 export const COMBINE_HEADER=Object.freeze({offset:1.38,halfWidth:1.06});
 
@@ -21,7 +21,7 @@ function createFieldVehicleDrive(pose,canDrive,cut,dock,footprint,tuning){
  }
  return {get x(){return controller.pose.x;},get z(){return controller.pose.z;},get yaw(){return controller.pose.yaw;},
   get speed(){return controller.pose.speed;},get steer(){return controller.pose.steer;},get down(){return down;},
-  get docked(){return atFarmDock(dock,controller.pose.x,controller.pose.z);},
+  get docked(){return withinUnloadReach(dock,controller.pose.x,controller.pose.z);},
   toggle(){down=!down;return down;},
   update(dt,throttle=0,turn=0){
    changed=0;full=false;const travel=controller.update(dt,throttle,turn);

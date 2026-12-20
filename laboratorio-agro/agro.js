@@ -4,8 +4,9 @@ import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environm
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=007';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=007';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
-import {createAgroCombine} from './combine-model-001.js?v=001';
-import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=003';
+import {createAgroCombine} from './combine-model-001.js?v=002';
+import {unloadAvailability} from './combine-unload-001.js?v=001';
+import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=004';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch} from './wheel-input-001.js?v=001';
@@ -300,25 +301,30 @@ function syncDrive(p,travel=0){
  if(g.tool==='plow')status='Arado: '+(p.area-c.raw)+'/'+p.area;
  else if(g.tool==='seed')status='Semeado: '+c.seeded+'/'+p.area;
  else status='Tanque: '+p.tank+'/'+cap+' · Estoque: '+p.stock+'/'+p.area*2+' · Trigo em pé: '+c.seeded;
- if(g.unloading>0)status+=' · Descarregando '+g.amount;
- else if(g.tool==='harvest'&&p.tank&&!g.d.docked){
-  const dx=g.dock.centerX-g.d.x,dz=g.dock.centerZ-g.d.z,heading=driverRightAngle(g.d.yaw,Math.atan2(dx,dz));
-  const arrows=['↑','↗','→','↘','↓','↙','←','↖'],index=(Math.round(heading/(Math.PI/4))+8)%8;
-  status+=' · Grade '+arrows[index]+' '+Math.max(1,Math.round(Math.hypot(dx,dz)))+' células';
- }
- else if(g.tool==='harvest'&&p.tank&&p.stock>=p.area*2)status+=' · Estoque cheio: volte e ensaque';
- else if(!g.d.down)status+=g.tool==='harvest'?' · Plataforma levantada':' · Implemento levantado';
- else if(g.tool==='harvest'&&farm.stage(p)!=='ripe')status+=' · Sem trigo maduro nesta faixa';
+ let canUnload=false;
+ if(g.tool==='harvest'){
+  const result=unloadAvailability(p,g.d,g.dock,g.unloading);
+  canUnload=result.ok;
+  if(result.reason==='busy')status+=' · Descarregando '+g.amount;
+  else if(result.reason==='far'){
+   const dx=g.dock.centerX-g.d.x,dz=g.dock.centerZ-g.d.z,heading=driverRightAngle(g.d.yaw,Math.atan2(dx,dz));
+   const arrows=['↑','↗','→','↘','↓','↙','←','↖'],index=(Math.round(heading/(Math.PI/4))+8)%8;
+   status+=' · Grade '+arrows[index]+' '+Math.max(1,Math.ceil(result.gap))+' células';
+  }else if(result.reason==='empty'&&!g.d.down)status+=' · Plataforma levantada';
+  else if(result.reason==='empty'&&farm.stage(p)!=='ripe')status+=' · Sem trigo maduro nesta faixa';
+  else status+=' · '+result.label;
+  unload.title=result.label;
+  g.visual.setDockReady(result.ok);
+ }else if(!g.d.down)status+=' · Implemento levantado';
  uiText(el('operationInfo'),status);
- unload.hidden=g.tool!=='harvest';
- unload.disabled=!g.d.docked||Math.abs(g.d.speed??0)>.12||!p.tank||p.stock>=p.area*2||g.unloading>0;
+ unload.hidden=g.tool!=='harvest';unload.disabled=!canUnload;
 }
 function toggle(){
  if(!drive||drive.unloading>0)return;
  const down=drive.d.toggle(),noun=isCombine()?'plataforma':'implemento';implement.setAttribute('aria-pressed',String(down));uiText(implement,(down?'Levantar ':'Baixar ')+noun);syncDrive(farm.get(drive.id));
 }
 function emptyTank(){
- if(!drive||!drive.d.docked||Math.abs(drive.d.speed??0)>.12||drive.unloading>0||drive.tool!=='harvest')return;
+ if(!drive||drive.tool!=='harvest'||!unloadAvailability(farm.get(drive.id),drive.d,drive.dock,drive.unloading).ok)return;
  const r=farm.unload(drive.id);if(!r.ok)return;
  drive.unloading=.85;drive.amount=r.quantity;keys.clear();drivingTouch.reset();refresh();save();syncDrive(r.plot);
 }

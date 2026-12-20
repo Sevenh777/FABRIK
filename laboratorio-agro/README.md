@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.6
+# FABRIK Agro · Laboratório 0.1.7
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -44,3 +44,7 @@ O trator não usa a malha de colisão dos enfeites, árvores, jazidas ou prédio
 ### Analógico a pé
 
 Em **Caminhar**, arraste o analógico da esquerda para se mover, inclusive na diagonal. Quanto mais afastado do centro, mais rápido você anda. Arraste a visão com o outro dedo; **Inspecionar** continua no lado direito. Ao soltar o analógico, a caminhada para. WASD e setas do teclado permanecem ativos; nenhum controle dos veículos foi substituído nesta versão.
+
+### Descarga na borda
+
+Não é preciso estacionar o corpo da colheitadeira em cima da grade. Pare com a grade ao alcance do tubo: o contorno verde confirma que a descarga está disponível. O painel aponta a grade, informa quando é preciso parar e distingue tanque vazio de estoque cheio. Uma descarga parcial não perde o trigo que não coube.
