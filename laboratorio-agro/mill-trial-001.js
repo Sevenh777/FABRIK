@@ -60,17 +60,22 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
    if(s.flour<=Number.MAX_SAFE_INTEGER-C.flourPerBatch)s.flour+=C.flourPerBatch;
    s.grindAt=null;return true;
   },
+  flourStock:()=>s.flour,
+  loadFlour(quantity){
+   if(!n(quantity)||quantity<=0||quantity>s.flour)return false;
+   s.flour-=quantity;return true;
+  },
+  receiveTruckFlour(quantity){
+   if(!n(quantity)||quantity<=0)return 0;
+   const value=quantity*C.flourPrice;
+   if(!n(value)||s.cash>Number.MAX_SAFE_INTEGER-value)return 0;
+   s.cash+=value;return value;
+  },
   sell(kind){
-   if(kind!=='wheat'&&kind!=='flour')return result(false,'Produto não aceito neste teste.');
-   const quantity=kind==='wheat'?C.wheatPerBatch:C.flourPerBatch;
-   const price=quantity*(kind==='wheat'?C.wheatPrice:C.flourPrice);
+   if(kind!=='wheat')return result(false,'A farinha deve chegar no caminhão.');
+   const quantity=C.wheatPerBatch,price=quantity*C.wheatPrice;
    if(s.cash>Number.MAX_SAFE_INTEGER-price)return result(false,'Saldo no limite.');
-   if(kind==='wheat'){
-    if(wheat()<quantity||!takeWheat(quantity))return result(false,'Ensaque trigo antes de vender.');
-   }else{
-    if(s.flour<quantity)return result(false,'Moa mais trigo primeiro.');
-    s.flour-=quantity;
-   }
+   if(wheat()<quantity||!takeWheat(quantity))return result(false,'Ensaque trigo antes de vender.');
    s.cash+=price;return result(true,'Venda concluída: +R$ '+price+'.');
   }
  };

@@ -47,7 +47,8 @@ test('moenda pronta e vendas comparam grão, farinha e processamento sem perder 
  assert(trial.sell('wheat').ok);assert.equal(trial.state().cash,148);assert(!trial.sell('wheat').ok);
  advance(MILL_TRIAL.grindTicks-1);assert(!trial.update());assert(!trial.sell('flour').ok);
  const r=reload();advance(1);assert(r.update());assert(!r.update());assert.equal(r.state().flour,8);
- assert(r.sell('flour').ok);assert.equal(r.state().cash,228);assert(r.state().flour===0&&!r.sell('flour').ok);
+ assert(!r.sell('flour').ok);assert.equal(r.state().cash,148);assert(r.loadFlour(8));
+ assert.equal(r.receiveTruckFlour(8),80);assert.equal(r.state().cash,228);assert(r.state().flour===0&&!r.loadFlour(8));
 });
 test('consumir trigo ensacado reduz apenas o trigo; o saldo de outras culturas fica intacto',()=>{
  const w=createAgroWorld(map),f=createAgriculture(w),p=f.add(map.starter).plot;

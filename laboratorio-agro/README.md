@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.15
+# FABRIK Agro · Laboratório 0.1.16
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -79,6 +79,12 @@ Abra **Empresas → Como conseguir a primeira moenda**. O guia mostra os valores
 
 1. Localize a **FERRUM** e toque na marca ao lado da estrada. Os 6 minérios dão 3 chapas de aço imediatamente.
 2. Na **Loja agrícola**, instalada provisoriamente no ponto da madeireira, compre a moenda pronta por R$ 600 ou encomende por R$ 240 + 3 chapas. A encomenda fica pronta em 10 s de jogo e precisa ser retirada.
-3. Toque em um campo e escolha **Instalar moenda neste campo**. A moenda ocupa uma célula livre perto do talhão. Ensaque trigo na doca e moa lotes de 8 unidades durante 6 s. Volte à loja para comparar: 8 trigos rendem R$ 48 e 8 farinhas rendem R$ 80.
+3. Toque em um campo e escolha **Instalar moenda neste campo**. A moenda ocupa uma célula livre perto do talhão. Ensaque trigo na doca e moa lotes de 8 unidades durante 6 s. A loja paga R$ 48 por 8 trigos. A farinha vale R$ 10 por unidade e só é vendida quando chega de caminhão.
 
 A venda é no mesmo balcão da loja, sem expedição. O saldo de teste, as cargas, a encomenda e o processamento ficam no save do Agro. Não há fábrica industrial, receitas industriais reais, minério condicionado à extração ou sistema de contratos neste protótipo. Nada é automaticamente comprado ao abrir o jogo.
+
+### Primeira entrega de farinha
+
+Depois de fazer farinha, toque em **Levar farinha no caminhão** na moenda ou **Caminhão** no menu. O caminhão de teste aparece perto da moenda na primeira vez e mantém a posição nas próximas. Encoste, pare e toque em **Carregar farinha**. A caçamba leva até 32 unidades. Siga o minimapa até a loja da madeireira, pare perto do balcão e toque em **Entregar farinha**. O pagamento só entra nesse momento. A loja continua aceitando trigo ensacado pelo balcão, mas o botão de vender farinha sem viagem foi removido.
+
+Depois da primeira entrega manual, **Salvar e repetir rota** usa o caminho que foi dirigido. O mesmo caminhão volta à moenda, espera surgir farinha, carrega e entrega novamente. Não transporta nada com o jogo fechado. **Pausar rota** devolve os controles; para retomar, pare perto do trajeto. Uma obstrução pode interromper o percurso sem perder carga ou atravessar o obstáculo. Posição, carga, saldo e trajeto ficam no save. A primeira versão testa um caminhão, uma moenda, uma loja e um produto, sem diesel, filas de doca ou frete industrial. A condução automática usa manobras simplificadas.

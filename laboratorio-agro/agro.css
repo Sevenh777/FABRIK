@@ -130,3 +130,8 @@ dialog p{line-height:1.5;margin:8px 0}
 .trial-inventory>div{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:7px 9px;border:1px solid #617961;border-radius:6px;background:#1b3025}
 .trial-inventory dt{min-width:0;color:#e7eddb}
 .trial-inventory dd{margin:0;flex:0 0 auto;max-width:40%;text-align:right;color:#f6e2a6;font-weight:700;font-variant-numeric:tabular-nums}
+#operate[data-mode=truck] #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 8px)}
+#truckMap{position:absolute;left:max(10px,env(safe-area-inset-left));top:82px;width:144px;height:106px;border-radius:9px;background:#162d25dd;border:1px solid #7a9075;pointer-events:none}
+#truckLoad:not(:disabled),#truckDrop:not(:disabled){background:#42623b;border-color:#b0cf80}
+#truckRoute{background:#394b36;border-color:#99ae71}
+@media(orientation:landscape){#truckMap{width:126px;height:93px;top:73px}}
