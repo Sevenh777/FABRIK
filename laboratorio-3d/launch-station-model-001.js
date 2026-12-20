@@ -30,7 +30,7 @@ const cc=h=>col.set(h).clone();
 
 // ---------------------------------------------------------------------------------------------
 // Pintura por vértice: ferrugem irregular, tinta descascada, manchas de umidade, musgo.
-const TMP=new T.Color();
+const TMP=new T.Color(),white=new T.Color(0xffffff);
 function paintSteel(p,ny,c,dark){
  const big=noise(p.x*.16+11,p.y*.1,p.z*.16),mid=noise(p.x*.9,p.y*.5+3,p.z*.9),fine=noise(p.x*3.1,p.y*3.1,p.z*3.1+9);
  const streak=noise((p.x+p.z)*2.3,p.y*.09,7);
@@ -77,7 +77,7 @@ function paint(kind,p,ny,c){
 function makeBuilder(audit){
  const buckets=new Map(),records=[],leaves=[],blades=[],decals=[];
  let part='pad';const cur=new T.Matrix4(),stack=[],M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new V(),S1=new V(1,1,1);
- const bucket=(mat)=>{const k=part+'|'+mat;let b=buckets.get(k);if(!b){b={part,mat,pos:[],col:[]};buckets.set(k,b);}return b;};
+ const bucket=(mat)=>{const k=part+'|'+mat;let b=buckets.get(k);if(!b){b={part,mat,pos:[],col:[],uv:[]};buckets.set(k,b);}return b;};
  const q=[new V(),new V(),new V()],n=new V(),a=new V(),tint=new T.Color(),c=new T.Color();
  function add(mat,geo,color,kind){
   const g=geo.index?geo.toNonIndexed():geo;if(g!==geo)geo.dispose();
@@ -87,7 +87,18 @@ function makeBuilder(audit){
    for(let j=0;j<3;j++)q[j].fromBufferAttribute(p,i+j);
    n.subVectors(q[1],q[0]).cross(a.subVectors(q[2],q[0])).normalize();
    const f=1+(hash(Math.round((q[0].x+q[1].x+q[2].x)*8),Math.round((q[0].y+q[1].y+q[2].y)*8),Math.round((q[0].z+q[1].z+q[2].z)*8))-.5)*.1;
-   for(const w of q){c.copy(tint);if(kind)paint(kind,w,n.y,c);c.multiplyScalar(f);b.pos.push(w.x,w.y,w.z);b.col.push(c.r,c.g,c.b);}
+   const textured=mat==='metal'||mat==='concrete';
+   const horizontal=Math.abs(n.y)>=Math.max(Math.abs(n.x),Math.abs(n.z));
+   const alongZ=Math.abs(n.x)>Math.abs(n.z),period=mat==='metal'?2.8:6.4;
+   for(const w of q){
+    c.copy(tint);if(kind)paint(kind,w,n.y,c);
+    if(textured){
+     // Projeção por face em metros: mantém a escala do grão até em vigas longas.
+     b.uv.push((horizontal||!alongZ?w.x:w.z)/period,(horizontal?w.z:w.y)/period);
+     if(kind?.startsWith('steel')||kind?.startsWith('concrete'))c.lerp(white,kind.endsWith('Dark')?.44:.65);
+    }
+    c.multiplyScalar(f);b.pos.push(w.x,w.y,w.z);b.col.push(c.r,c.g,c.b);
+   }
   }
   g.dispose();
  }
@@ -712,6 +723,7 @@ function toGeometry(b){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(b.pos,3));
  g.setAttribute('color',new T.Float32BufferAttribute(b.col,3));
+ if(b.uv.length)g.setAttribute('uv',new T.Float32BufferAttribute(b.uv,2));
  g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox();return g;
 }
 function earthGeometry(env,colorFn,near){
@@ -818,14 +830,69 @@ function pedestrianFloor(source,ground){
  };
 }
 
+// Mosaico periódico em coordenadas da estação. RGB guarda a cor da superfície.
+// No segundo mapa, R é relevo, G é rugosidade e B é metal exposto.
+function weatheredSurface(steel){
+ const size=256,albedo=new Uint8Array(size*size*4),surface=new Uint8Array(albedo.length);
+ const wrap=(i,n)=>(i%n+n)%n;
+ function field(u,v,nx,nz,seed){
+  const x=u*nx,z=v*nz,i=Math.floor(x),j=Math.floor(z),a=smooth(x-i),b=smooth(z-j);
+  const at=(dx,dz)=>hash(wrap(i+dx,nx),wrap(j+dz,nz),seed);
+  return lerp(lerp(at(0,0),at(1,0),a),lerp(at(0,1),at(1,1),a),b);
+ }
+ function fracture(u,v){
+  const x=u*4,z=v*4,ix=Math.floor(x),iz=Math.floor(z);
+  let first=Infinity,second=Infinity;
+  for(let j=iz-1;j<=iz+1;j++)for(let i=ix-1;i<=ix+1;i++){
+   const a=wrap(i,4),b=wrap(j,4);
+   const d=(i+.12+.76*hash(a,b,31)-x)**2+(j+.12+.76*hash(a,b,32)-z)**2;
+   if(d<first){second=first;first=d;}else if(d<second)second=d;
+  }
+  return 1-smooth((Math.sqrt(second)-Math.sqrt(first))/.035);
+ }
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=x/size,v=y/size,i=(y*size+x)*4;
+  const patch=field(u,v,4,5,3),flakes=field(u,v,27,29,5),runoff=field(u,v,31,3,7);
+  const grain=hash(x,y,11),fine=(grain-.5)*20;
+  let r,g,b,height,roughness,metal=0;
+  if(steel){
+   const oxide=smooth((patch*.53+flakes*.25+runoff*.22+grain*.06-.40)*5);
+   const ochre=smooth((flakes*.45+runoff*.3+grain*.25-.35)*2.1);
+   r=lerp(117,lerp(88,188,ochre),oxide)+fine;
+   g=lerp(119,lerp(48,99,ochre),oxide)+fine;
+   b=lerp(111,lerp(35,55,ochre),oxide)+fine;
+   height=.43+.20*oxide+.22*flakes+.1*grain;
+   roughness=lerp(.53,.98,oxide);metal=lerp(.7,.035,oxide);
+  }else{
+   const crack=fracture(u+.027*(flakes-.5),v+.022*(runoff-.5))*smooth((patch-.24)*3);
+   const pores=grain>.95?22:0,stain=42*(1-patch)+19*(1-runoff);
+   r=201-stain-pores-68*crack+fine;g=r-6-3*patch;b=g-10;
+   height=.54+.18*flakes+.13*grain-.38*crack-pores/150;roughness=.86+.13*flakes;
+  }
+  albedo.set([r,g,b,255],i);
+  surface.set([255*clamp(height),255*roughness,255*metal,255],i);
+ }
+ function tile(data,color){
+  const t=new T.DataTexture(data,size,size);
+  if(color)t.colorSpace=T.SRGBColorSpace;
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;
+  t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;
+  return t;
+ }
+ const map=tile(albedo,true),packed=tile(surface,false);
+ return new T.MeshStandardMaterial({vertexColors:true,flatShading:true,map,bumpMap:packed,
+  bumpScale:steel?.015:.026,roughness:1,roughnessMap:packed,
+  metalness:steel?1:0,metalnessMap:steel?packed:null});
+}
+
 export function createLaunchStationModel(options={}){
  const {ground=()=>0,color,windMaterial,audit=false}=options;
  const env=earthFunctions(ground);
  const groundColor=color??((x,z,y,out)=>{out[0]=.25;out[1]=.37;out[2]=.2;});
  const group=new T.Group();group.name='launch_station_model';
  const mats={
-  concrete:new T.MeshStandardMaterial({vertexColors:true,roughness:.97,metalness:0,flatShading:true}),
-  metal:new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:.22,flatShading:true}),
+  concrete:weatheredSurface(false),
+  metal:weatheredSurface(true),
   organic:new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,flatShading:true})
  };
  const groundMat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,flatShading:true});
@@ -903,6 +970,7 @@ export function createLaunchStationModel(options={}){
  function dispose(){
   group.traverse(o=>{if((o.isMesh||o.isInstancedMesh)&&o.geometry!==leafGeo&&o.geometry!==bladeGeo)o.geometry.dispose();});
   for(const g of [...farGeo.values(),...(nearGeo?nearGeo.values():[]),earthFar,earthNear,decalsFar,decalsNear])g?.dispose();
+  for(const mat of [mats.metal,mats.concrete]){mat.map.dispose();mat.bumpMap.dispose();}
   leafGeo.dispose();bladeGeo.dispose();
   for(const m of [...Object.values(mats),groundMat,decalMat,leafMat,bladeBase,bladeMat])m.dispose();
  }
