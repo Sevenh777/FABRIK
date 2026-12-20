@@ -106,3 +106,7 @@ No mapa, **Veículos** reúne o trator pequeno, o trator grande, a colheitadeira
 ### LAB 0.1.21: reservas antigas não travam os veículos
 
 A verificação de solo dos veículos não usa áreas reservadas, grade, jazidas ou volumes de cenário do mapa industrial como bloqueios de movimento. Caminhão, colheitadeira e avião em solo seguem a mesma regra já usada pelos tratores. As verificações de água sem estrada, bordas e obstáculos reais do Agro permanecem, assim como as regras de demarcação, montagem de pista e os limites de trabalho dos campos. O trator pequeno indica o motivo quando algo bloqueia o veículo ou a carretinha. Não há mudança no formato dos saves.
+
+### LAB 0.1.22: trechos de lama e atolamento
+
+Cinco trechos do mapa atual recebem poças, marcas escuras e placas **LAMA**. O caminhão pode atolar se perder embalo no miolo; o peso piora o efeito. O trator pequeno pode atolar com pelo menos 12 unidades de trigo na carretinha. Sem carga pesada, a lama só reduz a tração. Para sair, endireite o volante e segure a ré. O lado seco continua transitável; a rota automática do caminhão reduz a velocidade sobre a lama. Para localizar um trecho, abra **Veículos → Mostrar lama perto da fazenda**. Não há mudanças nas estradas salvas, na carga nem no FABRIK industrial.

@@ -49,7 +49,7 @@ export function haulRoadGuide(w,start,end){
  }
  return [start,end];
 }
-export function createHaul(w,{mill,shop,stock,take,credit,allowAuto=()=>true,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
+export function createHaul(w,{mill,shop,stock,take,credit,allowAuto=()=>true,roadPace=()=>1,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
  let pose=null,cargo=0,delivered=0,trace=null,candidate=null,route=null,auto=false,leg='back',target=0,notice='',rev=0;
  if(saved?.version===1){
   if(validPoint(saved.pose,w)&&Number.isFinite(saved.pose.yaw))pose={...point(saved.pose),yaw:saved.pose.yaw,speed:0,steer:0};
@@ -151,7 +151,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,allowAuto=()=>true,saf
    if(!safe(pose.x,pose.z,yaw))return block('Curva bloqueada. Dirija para liberar a passagem e retome.');
    pose.yaw=yaw;pose.speed=0;pose.steer=clamp(error,-.55,.55);return {travel:0,changed:false};
   }
-  const travel=Math.min(d,4.55*t),x=pose.x+(q.x-pose.x)*travel/d,z=pose.z+(q.z-pose.z)*travel/d;
+  const travel=Math.min(d,4.55*t*clamp(roadPace(pose.x,pose.z),.35,1)),x=pose.x+(q.x-pose.x)*travel/d,z=pose.z+(q.z-pose.z)*travel/d;
   if(!safe(x,z,heading))return block('Rota bloqueada. Afaste o caminhão do obstáculo e retome.');
   Object.assign(pose,{x,z,yaw:heading,speed:travel/t,steer:0});return {travel,changed:false};
  }

@@ -12,7 +12,7 @@ function setup({fields=[],mill=null,pose=null,plane=false}={}){
  const ctx={document:{createElement:element},panel,panelBody:body,button:(title,onclick)=>({...element(),textContent:title,onclick}),
   showPanel:title=>{body.children=[];panel.title=title;},lines:()=>{},farm:{list:()=>fields,stage:p=>p.stage},
   startCompact:fn('compact'),startTractor:fn('tractor'),startDrive:fn('drive'),startHaul:fn('truck'),startPlane:fn('plane'),
-  haul:{pose},millTrial:{state:()=>({mill})},planeMesh:plane,cropName:p=>p.crop,FIELD_LOOKUP:{raw:{label:'Solo neutro'},ripe:{label:'Pronto para colher'}}};
+  mudPatches:[],haul:{pose},millTrial:{state:()=>({mill})},planeMesh:plane,cropName:p=>p.crop,FIELD_LOOKUP:{raw:{label:'Solo neutro'},ripe:{label:'Pronto para colher'}}};
  const code=source.slice(source.indexOf('function vehicleCard('),source.indexOf('function bind(){'));
  runInNewContext(code+'\nshowVehicles();',ctx);
  const cards=()=>body.children[0].children;

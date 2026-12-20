@@ -53,8 +53,8 @@ export function createAgroTruck(scene){
  sacks.instanceMatrix.needsUpdate=true;sacks.computeBoundingSphere();
  let roll=0;
  const eye=new T.Vector3(-.25,1.139,.58);
- return {root,render(p,travel=0,cargo=0){
-  root.position.set(p.x,.027,p.z);root.rotation.y=p.yaw;roll+=travel;
+ return {root,render(p,travel=0,cargo=0,slip=0){
+  root.position.set(p.x,.027,p.z);root.rotation.y=p.yaw;roll+=travel+slip;
   for(const {pivot,wheel,front} of wheels){pivot.rotation.y=front?(p.steer??0):0;wheel.rotation.x=roll/.265;}
   steering.rotation.z=-(p.steer??0)*2.6;
   sacks.count=Math.min(16,Math.ceil(cargo/2));sacks.visible=cargo>0;
