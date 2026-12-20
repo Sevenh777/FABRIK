@@ -56,3 +56,8 @@ dialog p{line-height:1.5;margin:8px 0}
 .field-guide{margin:9px 0 10px;padding:0;list-style:none}
 .field-guide li{display:grid;grid-template-columns:14px 1fr;align-items:center;gap:1px 8px;padding:5px 0;border-bottom:1px solid #6c856c3d}
 .field-guide small{grid-column:2;color:#c4d3bb}
+
+.helper-form{display:grid;gap:8px;margin:12px 0}
+.helper-form label{display:grid;grid-template-columns:minmax(7rem,1fr) minmax(0,1.4fr);gap:8px;align-items:center;font-size:.9rem}
+.helper-form select{min-width:0;padding:8px;background:#223429;color:#f0f4e7;border:1px solid #748d75;border-radius:7px;font:inherit}
+.helper-state{padding:7px 10px;border-left:3px solid #a6bf83;background:#213429}

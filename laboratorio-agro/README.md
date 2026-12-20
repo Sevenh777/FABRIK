@@ -1,10 +1,10 @@
-# FABRIK Agro · Laboratório 0.1.7
+# FABRIK Agro · Laboratório 0.1.8
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
 ## Jogar
 
-Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use as setas na tela ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use as setas para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
+Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use o volante e a barra no toque ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use o analógico para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
 
 ## Fronteira com o FABRIK 3D
 
@@ -33,7 +33,7 @@ Trator livre, trator trabalhando no talhão e colheitadeira usam a mesma convers
 
 ### Volante e barra de aceleração no toque
 
-Gire pelo aro ou deslize no miolo do volante à esquerda. A barra à direita é progressiva: acima do meio, frente; abaixo, ré. Use os dois dedos simultaneamente. Ao soltar o volante ele centraliza; ao soltar a barra ela volta ao neutro e o veículo freia. Caminhada continua com setas e o teclado continua disponível para dirigir.
+Gire pelo aro ou deslize no miolo do volante à esquerda. A barra à direita é progressiva: acima do meio, frente; abaixo, ré. Use os dois dedos simultaneamente. Ao soltar o volante ele centraliza; ao soltar a barra ela volta ao neutro e o veículo freia. A caminhada usa um analógico separado e o teclado continua disponível para dirigir.
 
 ### Estados visuais da lavoura
 
@@ -48,3 +48,11 @@ Em **Caminhar**, arraste o analógico da esquerda para se mover, inclusive na di
 ### Descarga na borda
 
 Não é preciso estacionar o corpo da colheitadeira em cima da grade. Pare com a grade ao alcance do tubo: o contorno verde confirma que a descarga está disponível. O painel aponta a grade, informa quando é preciso parar e distingue tanque vazio de estoque cheio. Uma descarga parcial não perde o trigo que não coube.
+
+### Ajudantes por campo
+
+Abra **Meu campo**, toque no talhão e entre em **Automação do campo**. Escolha a cultura, o trator que ara e semeia e a colheitadeira que colhe e entrega. O laboratório cadastra o trigo e uma máquina de cada tipo; cada máquina pode servir a apenas um campo ativo por vez. Não há contratação, custos ou consumo de sementes nesta etapa.
+
+Inspirado nas [faixas e cabeceiras dos ajudantes de Farming Simulator 25](https://www.farming-simulator.com/newsArticle.php?news_id=573), o Agro combina passadas alternadas e um ciclo persistente: solo → arado → semeadura → maturação no mesmo relógio da cultura → colheita → doca → novo arado. Reutiliza o corte, os limites do tanque e a grade da partida manual. O estoque de borda não é vendido nem ensacado automaticamente. Encha o tanque, descarregue em lotes e mantenha a carga restante se o estoque estiver cheio. Use **Ensacar trigo** para retomar. Não há processamento com o jogo fechado.
+
+O plano e as posições são salvos; passadas são retomadas das células já processadas, sem voltar fases nem duplicar cargas. Assumir uma máquina manualmente pausa a automação. Trajetos impossíveis aparecem como bloqueados e não atravessam a restrição para concluir o trabalho. As manobras dos ajudantes ainda são simplificadas, não reproduzem toda a física da pilotagem manual.
