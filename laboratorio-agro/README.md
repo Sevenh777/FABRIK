@@ -132,3 +132,11 @@ Forros internos curvos fecham a vista através dos quatro para-lamas sem tampar 
 O arado de três aivecas e a semeadeira de quatro linhas são modelos Three.js independentes, com chassi, engate, apoios e discos/rodas que acompanham o trabalho. Os dois tratores têm peças próprias, nos pátios próximos ao campo inicial. Abra **Veículos → Pátio do trator pequeno/grande** para localizar. Dê ré, alinhe a traseira, pare e toque em **Engatar**. Para trabalhar, baixe o implemento e avance pelo campo. Levante antes de desengatar. A carretinha do trator pequeno usa o mesmo engate e precisa ser desengatada para montar outra peça. Equipamentos estacionados e engates persistem no save; ao reabrir, trabalham só depois de baixados novamente.
 
 O ajudante do trator grande vai ao pátio antes de arar ou semear, alinha, dá ré, para e engata. Quando muda de tarefa, guarda a peça antiga e busca a outra, sem trocar por teleporte. A rota pausa no acesso se um objeto bloquear a manobra. A colheitadeira e a carga da carretinha não mudaram.
+
+### LAB 0.1.27: GPS na multimídia, 4×4 simples e circuito off-road
+
+**Destino** escolhe a pista de pedras, travessia rasa do rio ou circuito. Na primeira pessoa, a tela 3D da multimídia mostra o mapa com linha azul, carro, rio e destino. A rota é calculada pelo mapa do jogo, contorna água funda e recalcula se o jogador se afasta. Não dirige sozinha. **4x4** liga ou desliga sem percorrer quatro modos. Saves com modos antigos 4A ou 4L abrem com 4x4 ligado.
+
+**Faróis** acende a luz dianteira; lanternas de ré e freio respondem aos comandos. **Freio** e **Freio de mão** funcionam ao segurar. No jogo, frear e acelerar em 4x2 prende a picape e faz as rodas traseiras patinarem. O freio de mão trava a traseira; em movimento, combina a orientação do veículo com a inércia lateral para permitir a derrapagem. No teclado: B freia, Espaço aplica o freio de mão, H liga os faróis, T troca a tração e G abre os destinos.
+
+O **Circuito off-road** tem acesso separado da estrada, rampa de terra e ondulações com a mesma altura para o terreno visual e as rodas. O mapa mostra a área por **Veículos → Ver circuito off-road**. Essa área é de teste; nenhuma alteração no FABRIK industrial.

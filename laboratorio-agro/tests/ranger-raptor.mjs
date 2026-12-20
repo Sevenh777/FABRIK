@@ -34,7 +34,7 @@ test('referência de desempenho e modos de tração: força, reduzida, neutro e 
 test('mapa real: rio fora da estrada atravessável em 4H; 2H e água funda barram',()=>{
  assert(course.ford);const {entry,exit}=course.ford;
  const low=createRaptorDrive(ground,entry),high=createRaptorDrive(ground,entry,'4H');
- run(low,180);assert.match(low.state.note,/trecho raso/i);assert(low.state.z<exit.z);
+ run(low,180);assert.match(low.state.note,/travessia rasa/i);assert(low.state.z<exit.z);
  run(high,130);assert(high.state.z>exit.z);assert(high.state.front>=.49);
  const deep={sample:(x,z)=>({height:z>=37?-.3:0,depth:z>=37?1.05:0,rock:0,mud:0,loose:true,blocked:false})};
  const d=createRaptorDrive(deep,{x:35,z:34,yaw:0},'4L');run(d,220);assert(d.state.z<37);assert.match(d.state.note,/funda/);

@@ -1,3 +1,4 @@
+import {circuitAt} from './raptor-circuit-001.js?v=001';
 import {roadMudAt} from './road-mud-001.js?v=002';
 
 // Brazilian Ranger Raptor V6; speed and terrain distances are scaled for the Lab.
@@ -44,7 +45,7 @@ export function raptorCourse(w,spawn,freeExtra=()=>true){
  }
  return {ford,rocks,rockEntry};
 }
-export function raptorTerrain(w,rocks,mud,solid=()=>false){
+export function raptorTerrain(w,rocks,mud,solid=()=>false,circuit=null){
  return {sample(x,z){
   const i=w.idx(Math.round(x),Math.round(z));
   if(i<0||w.agroBlockAt(i)||solid(x,z))return {blocked:true,height:0,depth:0,loose:false,rock:0,mud:0};
@@ -55,8 +56,9 @@ export function raptorTerrain(w,rocks,mud,solid=()=>false){
    const t=distance(r,{x,z})/r.r;
    if(t<1){const uplift=r.h*(.5+.5*Math.cos(Math.PI*t));height+=uplift;rock=Math.max(rock,uplift);}
   }
+  const track=circuitAt(circuit,x,z);height+=track.height;
   height-=mudLevel*.067;
-  return {blocked:false,height,depth,rock,loose:!road||depth>0||mudLevel>.12,mud:mudLevel};
+  return {blocked:false,height,depth,rock,loose:!road||depth>0||mudLevel>.12||track.track,mud:mudLevel,ramp:track.ramp};
  }};
 }
 export function findRaptorStart(ground,spawn,free=()=>true){
@@ -92,7 +94,7 @@ export function restoreRaptor(saved,ground,home){
 }
 export function createRaptorDrive(ground,pose,mode='2H'){
  const s={...clean(pose),speed:0,steer:0,travel:0,mode,front:0,note:'',bodyY:0,pitch:0,roll:0,
-  contacts:[0,0,0,0],wheelHeight:[0,0,0,0],wheelVelocity:[0,0,0,0],gear:1};
+  contacts:[0,0,0,0],wheelHeight:[0,0,0,0],wheelVelocity:[0,0,0,0],wheelRoll:[0,0,0,0],gear:1,braking:false,reversing:false,sliding:false,headlights:false,motionYaw:pose.yaw};
  let throttle=0;
  function suspension(dt,accel=0){
   surface(ground,s.x,s.z,s.yaw,s.contacts);
@@ -114,8 +116,9 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    return {ok:false,reason:'Pare e solte o acelerador para trocar de ou para 4L.'};
   s.mode=next;return {ok:true,reason:''};
  }
- function step(dt,gas,turn){
+ function step(dt,gas,turn,{brake=false,handbrake=false,headlights=false}={}){
   dt=clamp(dt,0,.09);throttle=clamp(gas,-1,1);turn=clamp(turn,-1,1);s.travel=0;s.note='';
+  s.braking=!!(brake||handbrake);s.reversing=throttle<-.04||s.speed<-.14;s.sliding=false;s.headlights=!!headlights;
   while(dt>1e-7){
    const h=Math.min(dt,.022);dt-=h;const now=surface(ground,s.x,s.z,s.yaw),p=raptorProfile(s.mode,now);
    const locked=s.mode==='4H'||s.mode==='4L',bind=locked&&!now.loose&&Math.abs(turn)>.65;
@@ -124,17 +127,39 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    s.steer=towards(s.steer,turn*maxSteer,h*2.6);
    const cap=throttle<0?(s.mode==='4L'?1.45:2.7):p.forward;
    const target=throttle*cap*(bind?.76:1),last=s.speed;
-   s.speed=towards(s.speed,target,h*(Math.abs(target)<Math.abs(s.speed)||target*s.speed<0?7:p.accel));
-   const ds=s.speed*h, yaw=s.yaw+ds*Math.tan(s.steer)/2.585;
-   const x=s.x+Math.sin((s.yaw+yaw)*.5)*ds,z=s.z+Math.cos((s.yaw+yaw)*.5)*ds;
+   const burnout=brake&&s.mode==='2H'&&throttle>.32&&Math.abs(last)<.46;
+   const pullFront=handbrake&&!brake&&p.front>.10&&throttle>.20;
+   const drift=handbrake&&!brake&&Math.abs(last)>.80&&Math.abs(s.steer)>.11;
+   if(brake)s.speed=towards(last,0,h*18);
+   else if(handbrake){
+    if(pullFront&&Math.abs(last)<1.25)s.speed=towards(last,throttle*1.54,h*1.50);
+    else s.speed=towards(last,0,h*(drift?1.25:3.15));
+   }else s.speed=towards(last,target,h*(Math.abs(target)<Math.abs(last)||target*last<0?7:p.accel));
+   if(burnout)s.speed=0;
+   const ds=s.speed*h,lateral=drift?clamp(1.65+Math.abs(s.speed)*.29,1.65,3):1;
+   const yaw=s.yaw+ds*Math.tan(s.steer)*lateral/2.585;
+   const ideal=(s.yaw+yaw)*.5;
+   const skidRate=drift?(now.loose?.85:1.15):7.4;
+   const nextHeading=s.motionYaw+clamp(Math.atan2(Math.sin(ideal-s.motionYaw),Math.cos(ideal-s.motionYaw)),-h*skidRate,h*skidRate);
+   const heading=drift?nextHeading:ideal;
+   const x=s.x+Math.sin(heading)*ds,z=s.z+Math.cos(heading)*ds;
    const q=surface(ground,x,z,yaw),limits=raptorProfile(s.mode,q);
+   let rolling=0;
    if(q.blocked||q.depth>limits.water||q.rock>limits.obstacle){
-    s.note=q.blocked?'Obstáculo sólido ou limite do mapa.':q.depth>RAPTOR.wadeMm/1000?'Água funda demais. Procure um vau.':q.depth>limits.water?'Trecho raso: selecione 4A, 4H ou 4L.':'Obstáculo alto para este modo. Pare e selecione 4L.';
+    s.note=q.blocked?'Obstáculo sólido ou limite do mapa.':q.depth>RAPTOR.wadeMm/1000?'Água funda demais. Procure uma travessia rasa.':q.depth>limits.water?'Travessia rasa: ligue o 4x4.':'Obstáculo alto para este modo.';
     s.speed=0;
    }else{
-    s.x=x;s.z=z;s.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));s.travel+=ds;
-    s.note=q.depth?'Travessia rasa':q.rock>.08?'Suspensão articulando':q.mud>.16?'Lama · tração mantida':
-     bind?'Piso firme: prefira 2H ou 4A.':'';
+    s.x=x;s.z=z;s.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));s.travel+=ds;rolling=ds;
+    s.motionYaw=heading;s.sliding||=drift;
+    s.note=burnout?'Rodas traseiras patinando':drift?'Traseira deslizando':pullFront?'Rodas dianteiras puxando · traseiras travadas':
+     q.depth?'Travessia rasa':q.rock>.08?'Suspensão articulando':q.mud>.16?'Lama · tração mantida':
+     bind?'Piso firme: prefira 4x2.':'';
+   }
+   for(let i=0;i<4;i++){
+    const front=i<2;
+    const lockedWheel=brake||handbrake&&!front;
+    const spin=burnout&&!front?throttle*9.4*h:pullFront&&front?throttle*h*(.41+Math.max(0,1.4-Math.abs(s.speed))):0;
+    s.wheelRoll[i]+=(lockedWheel?0:rolling/TIRE)+spin;
    }
    suspension(h,(s.speed-last)/h);
   }

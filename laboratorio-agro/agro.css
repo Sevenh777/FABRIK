@@ -152,3 +152,9 @@ dialog p{line-height:1.5;margin:8px 0}
 #largeHitch:not(:disabled),#compactHitch:not(:disabled){border-color:#c0d18e;background:#3b5132}
 #largeWork:not(:disabled),#compactWork:not(:disabled){border-color:#d3b97f}
 #yardGuide{font-size:12px}
+#operate[data-mode=raptor] #actions{grid-template-columns:repeat(2,minmax(0,1fr));width:min(52vw,270px);gap:5px}
+#operate[data-mode=raptor] #actions button{min-height:40px;font-size:clamp(11px,2.9vw,14px);padding:6px}
+#operate[data-mode=raptor] #raptorBrake,
+#operate[data-mode=raptor] #raptorHandbrake{border-color:#9c7968;background:#4b372d}
+#operate[data-mode=raptor] #raptorBrake[aria-pressed=true],
+#operate[data-mode=raptor] #raptorHandbrake[aria-pressed=true]{background:#82382c;border-color:#f2c08b}

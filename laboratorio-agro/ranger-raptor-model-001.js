@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=001';
+import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=002';
+
+import {drawRaptorScreen} from './raptor-navigation-001.js?v=001';
 
 const TAU=Math.PI*2;
 export function createRangerRaptor(scene){
@@ -11,6 +13,9 @@ export function createRangerRaptor(scene){
   paint:tone('Cinza grafite',0x272e34,.32,.33),cap:tone('Reflexos do capô',0x353e46,.28,.33),
   edge:tone('Alargadores',0x222830,.13,.8),black:tone('Grade preta',0x0c1115,.10,.70),
   silver:tone('Alumínio',0xaab2b8,.43,.41),letter:tone('FORD',0xa3aeb7,.39,.37),
+  beam:new T.MeshBasicMaterial({name:'beam',color:0x6b7981}),
+  brake:new T.MeshBasicMaterial({name:'brake',color:0x651322}),
+  reverse:new T.MeshBasicMaterial({name:'reverse',color:0x7f8586}),
   glass:tone('Vidros fumê',0x3e505b,.2,.18),rubber:tone('Borracha',0x151719,.01,.99),rim:tone('Aro grafite',0x424b52,.39,.52),
   tread:tone('Banda AT',0x212428,0,.92),trim:tone('Filetes foscos',0x505861,.19,.62),
   led:new T.MeshBasicMaterial({color:0xe5f2fb}),red:new T.MeshBasicMaterial({color:0xac202c}),marker:new T.MeshBasicMaterial({color:0xf0a535}),
@@ -100,10 +105,13 @@ export function createRangerRaptor(scene){
   box(body,'edge',s*.704,1.019,-1.427,.16,.048,1.26);
   box(body,'inner',s*.579,.772,-1.291,.243,.22,.76);
   box(body,'red',s*.743,.848,-2.098,.099,.300,.035);
-  box(body,'led',s*.743,.808,-2.117,.061,.029,.009);
+  box(body,'reverse',s*.743,.784,-2.118,.074,.037,.009);
+  box(body,'brake',s*.743,.906,-2.121,.079,.056,.010);
+  box(body,'brake',s*.743,.855,-2.121,.079,.025,.010);
   box(body,'edge',s*.647,.538,-2.067,.33,.148,.22);
  }
  box(body,'black',0,.47,-2.02,1.35,.118,.25);
+ box(body,'brake',0,1.448,-.643,.23,.032,.012);
  // Sculpted hood: polished facets following the bulged central stamping.
  for(const s of [-1,1]){
   quad(body,'paint',[s*.065,1.129,.65],[s*.465,1.092,.67],[s*.59,1.025,2.10],[s*.07,1.041,2.08]);
@@ -126,10 +134,18 @@ export function createRangerRaptor(scene){
   box(cabinBits,'inner',s*.308,1.215,z-.158,.20,.116,.086);
  }
  box(cabinBits,'inner',0,1.037,.520,1.22,.103,.283,-.07);
- box(cabinBits,'edge',.085,1.075,.440,.322,.151,.049,-.10);
- box(cabinBits,'trim',.085,1.076,.410,.281,.114,.010,-.10);
+ box(cabinBits,'edge',.073,1.084,.445,.395,.244,.064,-.12);
+ const displayCanvas=typeof document==='undefined'?null:document.createElement('canvas');
+ let displayContext=null,displayTexture=null;
+ if(displayCanvas){
+  displayCanvas.width=512;displayCanvas.height=320;displayContext=displayCanvas.getContext('2d');
+  if(displayContext){displayTexture=new T.CanvasTexture(displayCanvas);displayTexture.colorSpace=T.SRGBColorSpace;
+   displayTexture.generateMipmaps=false;displayTexture.minFilter=T.LinearFilter;}
+ }
+ const screen=new T.Mesh(new T.PlaneGeometry(.367,.221),new T.MeshBasicMaterial({map:displayTexture,color:displayTexture?0xffffff:0x192838,side:T.DoubleSide}));
+ screen.name='Multimídia GPS';screen.position.set(.073,1.087,.405);screen.rotation.set(-.12,Math.PI,0,'YXZ');cabinBits.add(screen);
  box(cabinBits,'stitch',0,.997,.394,1.11,.020,.017);
- const steering=new T.Group();steering.position.set(-.306,1.043,.340);steering.rotation.x=-.33;body.add(steering);
+ const steering=new T.Group();steering.position.set(.306,1.043,.340);steering.rotation.x=-.33;body.add(steering);
  add(steering,'inner',new T.TorusGeometry(.119,.017,8,20));
  beam(steering,'trim',[-.1,-.035,0],[.10,-.035,0],.021,.022);box(steering,'inner',0,-.023,0,.081,.062,.048);
  // Angular bumper, the silver skid plate, grille honeycomb and squared C lamps.
@@ -142,7 +158,7 @@ export function createRangerRaptor(scene){
   box(body,'led',s*.789,.863,2.200,.026,.233,.025);
   box(body,'led',s*.703,.971,2.201,.170,.024,.028,0,0,s*.035);
   box(body,'led',s*.708,.751,2.201,.155,.021,.028,0,0,-s*.035);
-  for(const y of [.803,.912]){box(body,'trim',s*.717,y,2.198,.083,.066,.017);box(body,'led',s*.717,y,2.210,.043,.041,.014);}
+  for(const y of [.803,.912]){box(body,'trim',s*.717,y,2.198,.083,.066,.017);box(body,'beam',s*.717,y,2.210,.043,.041,.014);}
   box(body,'black',s*.574,.579,2.196,.215,.087,.026);
   box(body,'trim',s*.664,.592,2.211,.053,.036,.013);
   box(body,'black',s*.446,.432,2.226,.135,.064,.018);
@@ -204,15 +220,28 @@ export function createRangerRaptor(scene){
   const shock=finished(root,'fox',new T.CylinderGeometry(.047,.047,1,8)),rod=finished(root,'silver',new T.CylinderGeometry(.023,.023,1,7));
   wheels.push({x,z,pivot,spin,shock,rod});
  }
- const up=new T.Vector3(0,1,0),a=new T.Vector3(),b=new T.Vector3(),q=new T.Vector3(),eye=new T.Vector3(-.307,1.308,.048);
- let roll=0;
+ const up=new T.Vector3(0,1,0),a=new T.Vector3(),b=new T.Vector3(),q=new T.Vector3(),eye=new T.Vector3(.276,1.319,-.170);
+ let roll=0,lights={};
+ const lowBeam=new T.SpotLight(0xe5efff,0,12,Math.PI*.21,.61,1.8);
+ lowBeam.name='Faróis da Raptor';lowBeam.position.set(0,.826,2.15);lowBeam.target.position.set(0,.12,9.8);
+ lowBeam.castShadow=false;body.add(lowBeam,lowBeam.target);
+ function lamp(key,on){
+  if(lights[key]===on)return;
+  lights[key]=on;
+  if(key==='front'){M.beam.color.setHex(on?0xf4fbff:0x6b7981);lowBeam.intensity=on?15:0;}
+  else if(key==='brake')M.brake.color.setHex(on?0xff3142:0x651322);
+  else M.reverse.color.setHex(on?0xfbfdff:0x7f8586);
+ }
  function connect(m,top,bottom){q.copy(top).sub(bottom);m.position.copy(bottom).addScaledVector(q,.5);m.scale.y=q.length();m.quaternion.setFromUnitVectors(up,q.normalize());}
- return {root,body,wheels,render(s,travel=0){
+ return {root,body,wheels,screen,lowBeam,
+  drawGPS(data){if(displayContext){drawRaptorScreen(displayContext,512,320,data);displayTexture.needsUpdate=true;}},
+  render(s,travel=0){
+  lamp('front',!!s.headlights);lamp('brake',!!s.braking);lamp('reverse',!!s.reversing);
   root.position.set(s.x,0,s.z);root.rotation.y=s.yaw;body.position.y=s.bodyY??0;
   body.rotation.x=-(s.pitch??0);body.rotation.z=s.roll??0;body.updateMatrix();roll+=travel;
   for(let i=0;i<4;i++){
    const w=wheels[i],y=TIRE+(s.wheelHeight?.[i]??0);
-   w.pivot.position.set(w.x,y,w.z);w.pivot.rotation.y=i<2?s.steer??0:0;w.spin.rotation.x=roll/TIRE;
+   w.pivot.position.set(w.x,y,w.z);w.pivot.rotation.y=i<2?s.steer??0:0;w.spin.rotation.x=s.wheelRoll?.[i]??roll/TIRE;
    a.set(w.x*.73,.67,w.z).applyMatrix4(body.matrix);b.set(w.x*.89,y,w.z);connect(w.rod,a,b);
    b.lerp(a,.34);connect(w.shock,a,b);
   }
