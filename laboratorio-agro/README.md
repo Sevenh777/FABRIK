@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.14
+# FABRIK Agro · Laboratório 0.1.15
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -75,7 +75,7 @@ Para o **Pouso assistido**, volte baixo e alinhado ao começo da pista. Você ta
 
 ### Teste da primeira moenda
 
-Abra **Empresas → Como conseguir a primeira moenda**. Cada partida recebe uma vez R$ 700 e 6 minérios de ferro no estoque de teste; não há mineração ou frete obrigatório nesta etapa.
+Abra **Empresas → Como conseguir a primeira moenda**. O guia mostra os valores do seu save e abre o balcão certo com **Ir à FERRUM** ou **Ir à Loja agrícola**. O botão **Inventário** também mostra saldo, minério, chapas, sacos de grãos, farinha e situação da moenda. Cada partida recebe uma vez R$ 700 e 6 minérios de ferro; não há mineração ou frete obrigatório nesta etapa.
 
 1. Localize a **FERRUM** e toque na marca ao lado da estrada. Os 6 minérios dão 3 chapas de aço imediatamente.
 2. Na **Loja agrícola**, instalada provisoriamente no ponto da madeireira, compre a moenda pronta por R$ 600 ou encomende por R$ 240 + 3 chapas. A encomenda fica pronta em 10 s de jogo e precisa ser retirada.

@@ -814,19 +814,66 @@ function locateTrial(kind){
  if(!point)return;
  if(mode!=='map')leave();
  closePanel();setMark(false);viewAt(point.x,point.z,11);trialFocus=point;
- uiText(hint,point.title+': toque na marca no chão ou em Abrir balcão.');
+ uiText(hint,point.title+': toque na marca no chão ou em Abrir balcão.');return true;
 }
 function nearTrialFocus(){
  return !!trialFocus&&mode==='map'&&!marking&&Math.hypot(orbit.target.x-trialFocus.x,orbit.target.z-trialFocus.z)<2.4;
 }
+function openTrialCounter(kind){
+ if(locateTrial(kind))showTrial(kind);
+}
+function inventoryRows(values){
+ const list=document.createElement('dl');list.className='trial-inventory';
+ for(const [name,count] of values){
+  const row=document.createElement('div'),key=document.createElement('dt'),value=document.createElement('dd');
+  key.textContent=name;value.textContent=String(count);row.append(key,value);list.append(row);
+ }
+ panelBody.append(list);
+}
+function trialBag(back=null){
+ const s=millTrial.state(),bags=farm.baggedCrops();
+ showPanel('Inventário');
+ inventoryRows([
+  ['Saldo de teste',trialMoney(s.cash)],['Minério de ferro bruto',s.ore],['Chapas de aço',s.plates],
+  ['Trigo ensacado',bags.wheat??0],['Canola ensacada',bags.canola??0],['Milho ensacado',bags.corn??0],
+  ['Farinha',s.flour],['Moenda',s.kit?'Na bolsa':s.mill?'No campo '+s.mill.id:s.orderAt!==null?'Encomendada':'Não comprada']
+ ]);
+ lines('Os grãos entram aqui depois de usar Ensacar grãos no campo.');
+ const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
+ rows.append(button('Como conseguir a primeira moenda',beginTrial));
+ if(back)rows.append(button('Voltar ao balcão',()=>showTrial(back)));
+}
+function goTrialField(state){
+ if(mode!=='map')leave();
+ if(mode!=='map')return;
+ closePanel();setMark(false);
+ if(state.mill){viewAt(state.mill.x,state.mill.z,9);showTrial('mill');return;}
+ goHome();const home=farm.get(starterId)??farm.list()[0];if(home)inspect(home.id);
+}
 function beginTrial(){
+ const s=millTrial.state(),cfg=MILL_TRIAL;
  showPanel('Primeira moenda');
- lines('Você começa com R$ 700 e 6 minérios de ferro na bolsa de teste. Não precisa minerar nem usar caminhão.',
-  '1. Leve o ferro bruto à FERRUM e receba chapas.',
-  '2. Na Loja agrícola, compre a moenda pronta ou economize levando as chapas.',
-  '3. Instale a moenda no seu campo. Ensaque trigo, faça farinha e venda na Loja agrícola.');
- const boxes=document.createElement('div');boxes.className='rows';panelBody.append(boxes);
- boxes.append(button('Localizar FERRUM',()=>locateTrial('ferrum')),button('Localizar Loja agrícola',()=>locateTrial('shop')));
+ inventoryRows([['Seu saldo',trialMoney(s.cash)],['Minério de ferro bruto',s.ore],['Chapas de aço',s.plates]]);
+ if(s.kit||s.mill){
+  trialCard('Próximo passo: seu campo',s.kit?'Leve a moenda e toque em Instalar moenda.':'Ensaque trigo no campo e faça farinha na moenda.',
+   s.kit?'Levar moenda para o campo':'Usar minha moenda',()=>goTrialField(s),false,true);
+ }else if(s.orderAt!==null){
+  const ready=world.getClock()>=s.orderAt;
+  trialCard('Próximo passo: a loja',ready?'Sua moenda está pronta para retirar.':'Sua encomenda está sendo feita.',
+   'Ir à Loja agrícola',()=>openTrialCounter('shop'),!trialStops.some(p=>p.kind==='shop'),true);
+ }else if(s.ore>=cfg.orePerOrder&&s.plates<cfg.platesPerOrder){
+  trialCard('Troque o minério por chapas','Vá à FERRUM e toque em Entregar 6 minérios. Você vai receber 3 chapas.',
+   'Ir à FERRUM',()=>openTrialCounter('ferrum'),!trialStops.some(p=>p.kind==='ferrum'),true);
+  lines('Quer pular a entrega? A loja também vende a moenda pronta.');
+ }else{
+  trialCard('Próximo passo: a loja',s.plates>=cfg.platesPerOrder?'Suas chapas já estão no inventário. Use-as para encomendar ou compre a moenda pronta.':'Confira o que falta para comprar a moenda.',
+   'Ir à Loja agrícola',()=>openTrialCounter('shop'),!trialStops.some(p=>p.kind==='shop'),true);
+ }
+ const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
+ if(s.kit||s.mill||s.ore>=cfg.orePerOrder&&s.plates<cfg.platesPerOrder&&s.orderAt===null){
+  const shop=button('Ir à Loja agrícola',()=>openTrialCounter('shop'));shop.disabled=!trialStops.some(p=>p.kind==='shop');rows.append(shop);
+ }
+ rows.append(button('Abrir inventário',()=>trialBag()));
 }
 function trialReply(kind,out){
  if(out.ok){millRunning=millTrial.state().grindAt!==null;save();}
@@ -858,15 +905,12 @@ function showTrial(kind,message=''){
  if(kind==='ferrum'){
   lines('Entregue o minério neste balcão. Você recebe as chapas na hora, sem precisar instalar máquinas.');
   trialCard('Trocar ferro por chapas','6 minérios de ferro bruto → 3 chapas de aço','Entregar 6 minérios',()=>trialReply(kind,millTrial.deliver()),state.ore<cfg.orePerOrder,true);
-  panelBody.append(button('Localizar Loja agrícola',()=>locateTrial('shop')));
+  panelBody.append(button('Ir à Loja agrícola',()=>openTrialCounter('shop')));
  }else if(kind==='shop'){
   lines('Balcão provisório na madeireira. Os preços e a carga inicial são só para testar.');
   if(state.kit||state.mill){
    lines(state.kit?'Você tem uma moenda. Leve para o campo e toque em Instalar moenda.':'Sua moenda já está instalada no campo '+state.mill.id+'.');
-   panelBody.append(button(state.kit?'Levar para meu campo':'Localizar minha moenda',()=>{
-    if(mode!=='map')leave();closePanel();setMark(false);
-    if(state.mill){viewAt(state.mill.x,state.mill.z,9);uiText(hint,'Toque na moenda para moer trigo.');}else{goHome();const home=farm.get(starterId)??farm.list()[0];if(home)inspect(home.id);}
-   }));
+   panelBody.append(button(state.kit?'Levar para meu campo':'Usar minha moenda',()=>goTrialField(state)));
   }else if(state.orderAt!==null){
    const ready=state.orderAt<=world.getClock();
    trialCard('Moenda encomendada',ready?'Está pronta para retirar.':'A loja está fazendo sua moenda.','Retirar moenda',()=>trialReply(kind,millTrial.pickup()),!ready,true);
@@ -874,7 +918,7 @@ function showTrial(kind,message=''){
   }else{
    trialCard('Comprar pronta',trialMoney(cfg.retail)+' · Leve agora.','Comprar moenda pronta',()=>trialReply(kind,millTrial.order('retail')),state.cash<cfg.retail);
    trialCard('Encomendar com chapas',trialMoney(cfg.commission)+' + 3 chapas de aço · Retire depois.','Encomendar moenda',()=>trialReply(kind,millTrial.order('commission')),state.cash<cfg.commission||state.plates<cfg.platesPerOrder,true);
-   if(state.plates<cfg.platesPerOrder)panelBody.append(button('Localizar FERRUM para buscar chapas',()=>locateTrial('ferrum')));
+   if(state.plates<cfg.platesPerOrder)panelBody.append(button('Ir à FERRUM buscar chapas',()=>openTrialCounter('ferrum')));
   }
   lines('Venda aqui, sem expedição. Trigo ensacado: '+wheat+' · Farinha: '+state.flour);
   const sales=document.createElement('div');sales.className='rows';
@@ -886,8 +930,9 @@ function showTrial(kind,message=''){
   if(wheat<cfg.wheatPerBatch)lines('Use Ensacar grãos no painel do seu campo para trazer trigo da doca.');
   trialCard('Moer farinha','8 trigo → 8 farinha','Moer 8 de trigo',()=>trialReply(kind,millTrial.startGrind()),wheat<cfg.wheatPerBatch||state.grindAt!==null,true);
   if(state.grindAt!==null)trialClock(state.grindAt);
-  panelBody.append(button('Voltar ao campo',()=>inspect(state.mill.id)),button('Localizar Loja agrícola',()=>locateTrial('shop')));
+  panelBody.append(button('Voltar ao campo',()=>inspect(state.mill.id)),button('Ir à Loja agrícola',()=>openTrialCounter('shop')));
  }
+ panelBody.append(button('Ver inventário',()=>trialBag(kind)));
  syncTrialDialog();
 }
 function displayMill(point){
@@ -969,6 +1014,7 @@ function bind(){
   const pending=routeMark;routeMark=null;setMark(false);refresh(r.plot);save();
   if(pending)routeChooseCrop(pending.d,pending.index,r.plot.id);else inspect(r.plot.id);
  };
+ el('inventory').onclick=()=>trialBag();
  el('trialAccess').onclick=()=>{if(nearTrialFocus())showTrial(trialFocus.kind);};
  el('companies').onclick=()=>{
   setMark(false);inspectId=null;showPanel('Empresas do mapa');

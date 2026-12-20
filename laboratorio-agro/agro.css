@@ -125,3 +125,8 @@ dialog p{line-height:1.5;margin:8px 0}
 .trial-clock{color:#f0d79e}
 .trial-reply{border-left:3px solid #c2dc8e;padding:6px 8px;background:#2e4935}
 #trialAccess{position:fixed;left:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 61px);z-index:3;}
+#inventory{border-color:#b2ab73;color:#fff0cd}
+.trial-inventory{margin:9px 0;display:grid;gap:4px}
+.trial-inventory>div{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:7px 9px;border:1px solid #617961;border-radius:6px;background:#1b3025}
+.trial-inventory dt{min-width:0;color:#e7eddb}
+.trial-inventory dd{margin:0;flex:0 0 auto;max-width:40%;text-align:right;color:#f6e2a6;font-weight:700;font-variant-numeric:tabular-nums}
