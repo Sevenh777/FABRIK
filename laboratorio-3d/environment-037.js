@@ -645,7 +645,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z)||launchStation.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z)||launchStation.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
+ return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z)||launchStation.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }

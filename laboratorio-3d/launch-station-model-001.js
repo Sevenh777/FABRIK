@@ -275,7 +275,7 @@ function structure(detail,env,audit){
  {
   const rz0=PAD.rampZ0,rz1=PAD.rampZ1,hwr=PAD.rampHalf,yEnd=Math.min(-.3,surf(0,rz1+1)+.12);
   const ytop=z=>lerp(0,yEnd,smooth((z-rz0)/(rz1-rz0)));
-  const zz=[rz0,rz0+2.7,rz0+5.4,rz1];
+  const zz=[rz0,rz0+(rz1-rz0)/3,rz0+(rz1-rz0)*2/3,rz1];
   for(let s=0;s<3;s++){
    const za=zz[s]+(s?.05:0),zb=zz[s+1]-.05,set=s===1?-.1:0,ya=ytop(za)+set,yb=ytop(zb)+set,low=Math.min(ya,yb)-1.4;
    hexa('concrete',[[-hwr,low,za],[hwr,low,za],[hwr,low,zb],[-hwr,low,zb],[-hwr,ya,za],[hwr,ya,za],[hwr,yb,zb],[-hwr,yb,zb]],C.conc,'concrete');
@@ -557,7 +557,7 @@ function structure(detail,env,audit){
   if(near)for(const dx of [-2.1,2.1])box('metal',.1,.08,2.5,cx+dx,cy+.0+r*.86,cz,C.rustDark,{kind:'steelDark'});
  }
  // postes de iluminação sem lâmpada: um de pé, um inclinado, um caído
- for(const [x,z,lean,fallen] of [[-14.2,-14,.0,false],[14.2,-14,.17,false],[13.6,12.6,0,true]]){
+ for(const [x,z,lean,fallen] of [[-14.2,-14,.0,false],[14.2,-14,.17,false],[3.0,14.8,0,true]]){
   const hgt=9;
   if(!fallen){
    withM(tr(x,0,z).multiply(eul(0,0,lean)),()=>{
@@ -577,7 +577,7 @@ function structure(detail,env,audit){
  // ================= CERCA PERIMETRAL =================
  setPart('pad');
  {
-  const F=20.4,step=near?2.8:5.6;
+  const F=17.7,step=near?2.8:5.6;
   const side=(ax,az,bx,bz,seed,gate)=>{
    const L=Math.hypot(bx-ax,bz-az),n=Math.round(L/step);
    for(let j=0;j<=n;j++){
@@ -650,10 +650,10 @@ function structure(detail,env,audit){
    blob('organic',x+.55*s,gy+h-.1*s,z+.15*s,.75*s,.65*s,.75*s,C.leaf2,'leaf',0,.2,seed,seed+4);
   };
   // árvores pequenas junto à fundação e ao aterro
-  tree(-17.6,5.5,1.2,1);tree(-16.8,-6.5,1.0,2);tree(16.9,12.2,1.3,3);tree(17.6,-8,1.0,4);tree(-9.5,-18.2,1.1,5);tree(5.5,-18,1.2,6);tree(-19.5,-12,1.3,7);
+  tree(-17.6,5.5,1.2,1);tree(-16.8,-6.5,1.0,2);tree(16.9,12.2,1.3,3);tree(17.6,-8,1.0,4);tree(-9.5,-17.7,1.1,5);tree(5.5,-17.6,1.2,6);tree(-17.7,-12.5,1.3,7);
   tree(12.5,.8,.8,8); // nasceu no entulho do canal
   // arbustos entre destroços e nas bordas
-  for(const [x,z,s] of [[-15.0,7.4,1.0],[-5.0,8.4,.8],[-14.5,13.5,1],[4.2,12.9,.9],[15.2,5.2,.9],[-3.9,-9.4,.8],[8.4,-7.2,.7],[15.3,-13,1],[-17.8,-2,.9],[1.2,15.4,.8],[-7.6,15.1,.9],[14.2,16.2,1.2],[-18.2,14.5,1.1]])shrub(x,z,s,Math.floor(x*7+z*3));
+  for(const [x,z,s] of [[-15.0,7.4,1.0],[-5.0,8.4,.8],[-14.5,13.5,1],[4.2,12.9,.9],[15.2,5.2,.9],[-3.9,-9.4,.8],[8.4,-7.2,.7],[15.3,-13,1],[-17.8,-2,.9],[1.2,15.4,.8],[-7.6,15.1,.9],[14.2,16.2,1.2],[-17.6,14.5,1.1]])shrub(x,z,s,Math.floor(x*7+z*3));
   // musgo sobre o concreto (acompanha a laje)
   for(let i=0;i<(near?30:12);i++){
    const x=(R(i,120)-.5)*33.6,z=(R(i,121)-.5)*33.6;
