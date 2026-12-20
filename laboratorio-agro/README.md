@@ -219,3 +219,9 @@ A aba **Campanha**, no próprio FABRIK Agro, usa o mesmo mapa e tem progresso lo
 - Leve o trigo a pé até a moenda manual. Cada acionamento da manivela transforma até seis unidades de trigo em farinha, sem transferência remota. Entregue na Loja de Veículos da cooperativa, a R$ 8/unidade.
 - O trator pequeno custa R$ 320; duas safras completas rendem R$ 384. Ele só aparece após a compra. Vá até ele para dirigir, engatar e usar os implementos de preparo e semeadura. Neste primeiro capítulo, a colheita continua manual.
 - Fluxo validado no mapa do jogo com DOM e renderização simulados: dois ciclos manuais, venda, compra, entrada e movimento do trator, e reabertura sem alterar o save do Lab livre. Controles e desempenho no Android não foram medidos em aparelho físico.
+
+### LAB 0.1.40 · Primeira safra e encomenda
+
+- Na **Campanha**, o guia abre na primeira partida e acompanha o trabalho real em seis passos: arar, semear, esperar, colher, moer e vender. Na caminhada, mostra a próxima ação, destaca o botão pertinente e aponta no mundo a moenda, loja ou campo. Durante o crescimento, é possível visitar a moenda ou ver um trator de mostruário na loja (sem dirigir).
+- Após a primeira venda no balcão, a cooperativa oferece uma encomenda única e opcional: 12 farinhas por R$ 96, mais R$ 48 de bônus. A venda comum continua disponível. Uma primeira safra inteira (R$ 192) seguida da encomenda (R$ 144) cobre o trator de R$ 320 sem colher a segunda safra inteira.
+- O estado da encomenda é salvo na Campanha. Saves antigos mantêm saldo, inventário, campo e compras; quem já comprou o trator não precisa fazer o tutorial. O Laboratório livre, o tamanho do campo inicial e a economia dos outros modos não mudaram.

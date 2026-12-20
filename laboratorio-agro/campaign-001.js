@@ -1,10 +1,22 @@
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
 export const FIRST_TRACTOR_PRICE=320, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
+export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 export function createCampaign(old){
  let cash=count(old?.cash,1e12),flour=count(old?.flour,1e9),sold=count(old?.sold,1e9),owned=old?.tractor===true;
+ let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned}),
+  state:()=>({cash,flour,sold,tractor:owned,order}),
+  acceptOrder(){
+   if(!sold||owned||order!=='available')return false;
+   order='active';return true;
+  },
+  deliverOrder(){
+   const proceeds=FIRST_ORDER_FLOUR*FLOUR_UNIT_PRICE+FIRST_ORDER_BONUS;
+   if(order!=='active'||flour<FIRST_ORDER_FLOUR||cash+proceeds>1e12||sold+FIRST_ORDER_FLOUR>1e9)return 0;
+   flour-=FIRST_ORDER_FLOUR;sold+=FIRST_ORDER_FLOUR;cash+=proceeds;order='complete';
+   return proceeds;
+  },
   grind(farm){
    const n=Math.min(MILL_BATCH,farm.baggedCrops().wheat??0);
    if(!n||flour+n>1e9||!farm.takeBags('wheat',n))return 0;
@@ -25,6 +37,18 @@ export function handJob(farm,p){
  if(!p)return null;
  if(p.plantedAt!==null)return farm.stage(p)==='ripe'?'harvest':null;
  return p.cover.includes('0')?'plow':'seed';
+}
+// Read the next real action from the save, not from a counter the player can skip.
+export function campaignLesson(farm,p,state){
+ const wheat=farm.baggedCrops().wheat??0,work=handJob(farm,p);
+ if(state.order==='active'&&state.flour>=FIRST_ORDER_FLOUR)return 'deliver';
+ if(!state.tractor&&state.cash>=FIRST_TRACTOR_PRICE)return 'buy';
+ if(!state.tractor&&state.sold&&state.order==='available')return 'offer';
+ if(work==='harvest'&&(!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
+ if(wheat)return 'mill';
+ if(state.flour&&state.order!=='active')return 'sell';
+ if(work)return work;
+ return 'grow';
 }
 // Locate a mill and cooperative desk off the field, on the same walkable patch.
 export function campaignSites(spawn,field,walkable,clear){

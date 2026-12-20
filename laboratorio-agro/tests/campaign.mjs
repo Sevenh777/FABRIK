@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCampaign,handJob,campaignSites,FIRST_TRACTOR_PRICE} from '../campaign-001.js';
+import {createCampaign,handJob,campaignSites,campaignLesson,FIRST_TRACTOR_PRICE} from '../campaign-001.js';
 import {createAgriculture} from '../agriculture-001.js';
 
 test('manual harvest puts wheat in bags, never the combine tank; flour and money are conserved',()=>{
@@ -32,4 +32,34 @@ test('campaign counters choose reachable spots off the field',()=>{
  const out=campaignSites({x:10,z:14},p,x=>x>=4&&x<=30&&x!==18,(x,z)=>!(x>=10&&x<14&&z>=6&&z<12));
  assert(out?.mill.x<18&&out?.shop.x<18);
  assert(Math.hypot(out.shop.x-out.mill.x,out.shop.z-out.mill.z)>7);
+});
+
+test('optional first order unlocks after a sale, preserves surplus and pays the bonus only once',()=>{
+ const original=createCampaign({flour:24});
+ assert(!original.acceptOrder());assert.equal(original.deliverOrder(),0);
+ assert.equal(original.sell(),192);
+ const oldSave={cash:192,sold:24,flour:11};
+ const g=createCampaign(oldSave);assert.equal(g.state().order,'available');
+ assert(g.acceptOrder());assert(!g.acceptOrder());
+ assert.equal(g.deliverOrder(),0);assert.equal(g.state().flour,11);
+ const reload=createCampaign({...g.state(),flour:14});
+ assert.equal(reload.deliverOrder(),144);
+ assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete'});
+ assert.equal(createCampaign(reload.state()).deliverOrder(),0);
+ assert.equal(reload.sell(),16);assert(reload.buy(()=>true));
+ assert(!createCampaign({tractor:true,sold:24}).acceptOrder());
+});
+test('guide advances from actual field work, flour and sale rather than UI clicks',()=>{
+ let time=0;
+ const w={W:10,H:10,idx:(x,z)=>z*10+x,unlocked:()=>true,grid:[],land:[],waterAt:()=>false,getClock:()=>time};
+ const f=createAgriculture(w),g=createCampaign();
+ const {plot:{id}}=f.add({x:2,z:2,width:4,depth:6});
+ const step=()=>campaignLesson(f,f.get(id),g.state());
+ const work=job=>{for(let z=2;z<8;z++)for(let x=2;x<6;x++)f.work(id,job,x,z,0,1,{hand:true});};
+ assert.equal(step(),'plow');work('plow');assert.equal(step(),'seed');
+ work('seed');assert.equal(step(),'grow');time=150;assert.equal(step(),'harvest');
+ work('harvest');assert.equal(step(),'mill');
+ for(let i=0;i<4;i++)g.grind(f);
+ assert.equal(step(),'sell');g.sell();assert.equal(step(),'offer');
+ g.acceptOrder();assert.equal(step(),'plow');
 });
