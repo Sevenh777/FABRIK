@@ -29,9 +29,9 @@ import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
 import {createAgroTruck} from './agro-truck-model-001.js?v=003';
 import {placeRoadMud,createMudTraction,mudStatusText} from './road-mud-001.js?v=002';
-import {RAPTOR,KMH_PER_CELL_RATE,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=004';
+import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=005';
 import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=005';
-import {createRaptorAudio} from './raptor-audio-001.js?v=001';
+import {createRaptorAudio} from './raptor-audio-001.js?v=002';
 import {createRaptorDirt} from './raptor-dirt-001.js?v=001';
 import {createRaptorRouteVisual} from './raptor-route-visual-001.js?v=001';
 import {planRaptorRoute,routeProgress,drawRaptorScreen} from './raptor-navigation-001.js?v=002';
@@ -605,8 +605,10 @@ function applyTractorCamera(dt,instant=false){
  const stunt=isRaptor()&&p.loopAngle!=null;
  const first=tractorCam.first,followYaw=p.yaw+tractorCam.orbit,combine=isCombine();
  const model=isRaptor()?raptorMesh:isTruck()?truckMesh:isCompact()?compactMesh:combine?drive.visual:tractor;
- const portrait=camera.aspect<.93,fov=first?(isRaptor()?(portrait?104:69):(portrait?72:62)):(portrait?53:47);
- if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+ const portrait=camera.aspect<.93,raptorView=isRaptor()?raptorCameraSpeed(stunt?0:p.speed,portrait,first):null;
+ const fov=raptorView?.fov??(first?(portrait?72:62):(portrait?53:47));
+ const lens=isRaptor()&&!instant?camera.fov+(fov-camera.fov)*Math.min(1,dt*7):fov;
+ if(Math.abs(camera.fov-lens)>.01){camera.fov=lens;camera.updateProjectionMatrix();}
  model.setInterior(first);camera.up.copy(worldUp);
  if(first){
   model.eye(eyes);camera.position.copy(eyes);
@@ -615,7 +617,7 @@ function applyTractorCamera(dt,instant=false){
    camera.up.applyQuaternion(model.root.quaternion);}
   camera.lookAt(cameraTarget.copy(eyes).add(front));applyVehicleSight(null,null);
  }else{
-  offset.set(combine?1.12:.85,combine?(portrait?3.1:2.7):isRaptor()?(portrait?3.55:2.72):isTruck()?(portrait?2.92:2.38):(portrait?2.56:2.04),combine?(portrait?-6.05:-4.63):isRaptor()?(portrait?-6.9:-5.66):isTruck()?(portrait?-5.65:-4.24):(portrait?-5.14:-3.52)).applyAxisAngle(worldUp,followYaw);
+  offset.set(combine?1.12:.85,combine?(portrait?3.1:2.7):isRaptor()?(portrait?3.55:2.72):isTruck()?(portrait?2.92:2.38):(portrait?2.56:2.04),combine?(portrait?-6.05:-4.63):isRaptor()?(portrait?-6.9:-5.66)+raptorView.followTightening:isTruck()?(portrait?-5.65:-4.24):(portrait?-5.14:-3.52)).applyAxisAngle(worldUp,followYaw);
   eyes.set(p.x,.31+(isRaptor()?(p.loopY+p.bodyY)*.79:0),p.z).add(offset);
   if(!canWalk(eyes.x,eyes.z))eyes.y+=.8;
   camera.position.lerp(eyes,instant?1:Math.min(1,dt*7));
@@ -1503,7 +1505,7 @@ function setRaptorScreen(){
  if(!raptorDrive)return;
  const s=raptorDrive.state,nav=raptorNav,r=nav?.arrived?[]:remainingRaptorRoute();
  raptorGpsHUD.hidden=!nav;
- const gfx={world,route:r,pose:s,title:nav?.title,target:nav?.point??null,kph:Math.abs(s.speed)*KMH_PER_CELL_RATE,allWheel:s.mode!=='2H',arrived:nav?.arrived};
+ const gfx={world,route:r,pose:s,title:nav?.title,target:nav?.point??null,kph:raptorKmh(s.speed),allWheel:s.mode!=='2H',arrived:nav?.arrived};
  if(nav){
   const ctx=raptorGpsCanvas.getContext('2d');if(ctx)drawRaptorScreen(ctx,raptorGpsCanvas.width,raptorGpsCanvas.height,gfx);
   const distance=Math.round(Math.hypot(nav.point.x-s.x,nav.point.z-s.z));
@@ -1520,7 +1522,7 @@ function syncRaptorCab(){
  raptorHandbrake.setAttribute('aria-pressed',String(raptorPressed('handbrake')));
  if(raptorNotice>0)return;
  const details=s.note||(on?'4x4':'Tração traseira');
- uiText(el('operationInfo'),Math.round(Math.abs(s.speed)*KMH_PER_CELL_RATE)+' km/h · '+s.gear+' · '+details+(raptorNav?.arrived?' · Chegou ao destino':''));
+ uiText(el('operationInfo'),Math.round(raptorKmh(s.speed))+' km/h · '+s.gear+' · '+details+(raptorNav?.arrived?' · Chegou ao destino':''));
 }
 function bindRaptorHold(btn,name){
  btn.addEventListener('pointerdown',e=>{
@@ -1689,10 +1691,10 @@ function loop(now){
  el('trialAccess').hidden=!(nearTrialFocus()&&!panel.open);
  const showTruckYard=raptorYard&&mode==='map'&&!panel.open&&!marking&&Math.hypot(orbit.target.x-raptorYard.x,orbit.target.z-raptorYard.z)<2.4;
  el('raptorYardAccess').hidden=!showTruckYard;
- const dt=Math.min(.055,last?(now-last)*.001:0);last=now;
+ const elapsed=last?(now-last)*.001:0,dt=Math.min(.055,elapsed);last=now;
  const dirs=new Set(keys.values());
  compactTipTime=Math.max(0,compactTipTime-dt);
- if(!panel.open){if(isRaptor())moveRaptor(dt,dirs);else if(isCompact())moveCompact(dt,dirs);else if(planeView)updatePlane(dt);else if(walk)moveWalk(dt,dirs);else if(tractorDrive)moveTractor(dt,dirs);else if(drive)moveDrive(dt,dirs);else if(!isTruck())orbit.update();}
+ if(!panel.open){if(isRaptor())moveRaptor(Math.min(.09,elapsed),dirs);else if(isCompact())moveCompact(dt,dirs);else if(planeView)updatePlane(dt);else if(walk)moveWalk(dt,dirs);else if(tractorDrive)moveTractor(dt,dirs);else if(drive)moveDrive(dt,dirs);else if(!isTruck())orbit.update();}
  if(isTruck()||haul?.active)stepTruck(dt,dirs);
  if((helpers.activeId!==null||helpers.itineraryRunning)&&!drive&&!tractorDrive)stepHelpers(dt);
  timeCarry+=dt;auto+=dt;

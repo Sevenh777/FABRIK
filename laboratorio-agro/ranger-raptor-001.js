@@ -1,11 +1,22 @@
 import {circuitAt,raptorLoopEntry,raptorLoopPoint,RAPTOR_LOOP_RADIUS,RAPTOR_LOOP_ENTRY_SPEED} from './raptor-circuit-001.js?v=003';
 import {roadMudAt} from './road-mud-001.js?v=002';
 
-// Brazilian Ranger Raptor V6; speed and terrain distances are scaled for the Lab.
-export const RAPTOR=Object.freeze({powerCV:397,torqueNm:583,gears:10,zeroTo100:5.8,wadeMm:850,metres:[5.381,2.208,1.922],wheelbaseMetres:3.270,tire:'285/70 R17',gameMaxKmh:220,gameTopSpeed:18,gameZeroTo100:4.8,scale:.79});
+// Infer world scale from the procedural pickup's wheelbase, not from a nominal
+// speed cap: 2.584 world units represent 3.270 metres (each cell is one unit).
+const WHEELBASE_WORLD=2.584,WHEELBASE_METRES=3.270,TOP_SPEED=32;
+export const METRES_PER_CELL=WHEELBASE_METRES/WHEELBASE_WORLD;
+export const KMH_PER_CELL_RATE=3.6*METRES_PER_CELL;
+export const RAPTOR_GEAR_STEP_KMH=14.5;
+export const raptorKmh=speed=>Math.abs(speed)*KMH_PER_CELL_RATE;
+export function raptorCameraSpeed(speed,portrait,first){
+ const t=clamp((Math.abs(speed)-2)/18,0,1),effect=t*t*(3-2*t);
+ return {fov:(first?(portrait?104:69):(portrait?53:47))+effect*(first?(portrait?4:7):8),
+  followTightening:first?0:effect*.75};
+}
+export const RAPTOR=Object.freeze({powerCV:397,torqueNm:583,gears:10,zeroTo100:5.8,wadeMm:850,metres:[5.381,2.208,1.922],wheelbaseMetres:WHEELBASE_METRES,tire:'285/70 R17',gameMaxKmh:Math.round(raptorKmh(TOP_SPEED)),gameTopSpeed:TOP_SPEED,gameZeroTo100:5.8,scale:.79});
 export const RAPTOR_MODES=Object.freeze(['2H','4A','4H','4L']);
 export const RAPTOR_WHEELS=Object.freeze([[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]]);
-export const TIRE=.326, KMH_PER_CELL_RATE=RAPTOR.gameMaxKmh/RAPTOR.gameTopSpeed;
+export const TIRE=.326;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const towards=(a,b,n)=>a+clamp(b-a,-n,n);
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -84,7 +95,7 @@ export function raptorProfile(mode,{depth,rock,mud,loose}){
  const water=mode==='2H'?.39:RAPTOR.wadeMm/1000;
  const forward=low?2.45:depth?(mode==='4H'?2.75:2.40):rock>.11?(mode==='4H'?3.65:3.25):
   mud>.08?RAPTOR.gameTopSpeed*(1-mud*(mode==='2H'?.61:mode==='4H'?.28:.35)):RAPTOR.gameTopSpeed;
- const accel=low?2.8:depth?1.34:mud>.15?mix(.65,1.34,front/.5):100/(KMH_PER_CELL_RATE*RAPTOR.gameZeroTo100);
+ const accel=low?4.65:depth?1.34:mud>.15?mix(.65,1.34,front/.5):100/(KMH_PER_CELL_RATE*RAPTOR.gameZeroTo100);
  return {front,obstacle,water,forward,accel};
 }
 export function restoreRaptor(saved,ground,home){
@@ -170,7 +181,8 @@ export function createRaptorDrive(ground,pose,mode='2H'){
   dt=clamp(dt,0,.09);throttle=clamp(gas,-1,1);turn=clamp(turn,-1,1);s.travel=0;s.note='';
   s.braking=!!(brake||handbrake);s.reversing=throttle<-.04||s.speed<-.14;s.sliding=false;s.headlights=!!headlights;
   while(dt>1e-7){
-   const h=Math.min(dt,.022);dt-=h;s.landing=Math.max(0,s.landing-h*3);
+   // Bound travel per collision sample, even below 30 FPS.
+   const h=Math.min(dt,.022,.29/Math.max(1,Math.abs(s.speed)+.4));dt-=h;s.landing=Math.max(0,s.landing-h*3);
    if(loop){runLoop(h);continue;}
    if(s.airborne){fly(h);continue;}
    const now=surface(ground,s.x,s.z,s.yaw,s.contacts),p=raptorProfile(s.mode,now),oldHeight=support();
@@ -180,10 +192,11 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    }
    const locked=s.mode==='4H'||s.mode==='4L',bind=locked&&!now.loose&&Math.abs(turn)>.65;
    s.front=p.front;
-   const maxSteer=mix(.59,.19,clamp(Math.abs(s.speed)/RAPTOR.gameTopSpeed,0,1))*(bind?.75:1);
+   const maxSteer=mix(.59,handbrake?.19:.092,clamp(Math.abs(s.speed)/22,0,1))*(bind?.75:1);
    s.steer=towards(s.steer,turn*maxSteer,h*2.6);
    const cap=throttle<0?(s.mode==='4L'?1.45:2.7):p.forward;
-   const target=throttle*cap*(bind?.76:1),last=s.speed;
+   const pedal=throttle>0&&p.forward>7?throttle**1.40:throttle;
+   const target=pedal*cap*(bind?.76:1),last=s.speed;
    const burnout=brake&&s.mode==='2H'&&throttle>.32&&Math.abs(last)<.46;
    const pullFront=handbrake&&!brake&&p.front>.10&&throttle>.20;
    const drift=handbrake&&!brake&&Math.abs(last)>.80&&Math.abs(s.steer)>.11;
@@ -233,8 +246,8 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    }
    wasRamp=q.ramp;
   }
-  const kmh=Math.abs(s.speed)*KMH_PER_CELL_RATE;
-  s.gear=s.speed<-.05?'R':Math.abs(throttle)<.02&&kmh<1?'N':Math.min(10,1+Math.floor(kmh/18));
+  const kmh=raptorKmh(s.speed);
+  s.gear=s.speed<-.05?'R':Math.abs(throttle)<.02&&kmh<1?'N':Math.min(10,1+Math.floor(kmh/RAPTOR_GEAR_STEP_KMH));
   return s;
  }
  return {state:s,step,select,snapshot:()=>({version:1,pose:clean(s.airborne||loop?safe:s),mode:s.mode})};

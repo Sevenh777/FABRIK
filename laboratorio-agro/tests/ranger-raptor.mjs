@@ -16,13 +16,13 @@ const m=JSON.parse(readFileSync(new URL('../mapa-fabrik.json',import.meta.url),'
 const w=createAgroWorld(m);w.starterRect=m.starter;
 const course=raptorCourse(w,m.spawn),mud=placeRoadMud(w,m.spawn),ground=raptorTerrain(w,course.rocks,mud);
 function run(d,frames=200,gas=1,turn=0){
- for(let i=0;i<frames;i++){const before={...d.state};const p=d.step(.05,gas,turn);assert(Math.hypot(p.x-before.x,p.z-before.z)<.91,'sem teleporte');}
+ for(let i=0;i<frames;i++){const before={...d.state};const p=d.step(.05,gas,turn);assert(Math.hypot(p.x-before.x,p.z-before.z)<=RAPTOR.gameTopSpeed*.05+.001,'sem teleporte');}
  return d.state;
 }
 test('referência de desempenho e modos de tração: força, reduzida, neutro e direção',()=>{
  assert.equal(RAPTOR.powerCV,397);assert.equal(RAPTOR.torqueNm,583);assert.equal(RAPTOR.wadeMm,850);
  const flat={sample:()=>({height:0,depth:0,rock:0,loose:false,blocked:false,mud:0})};
- const d=createRaptorDrive(flat,{x:30,z:30,yaw:0});run(d,96);
+ const d=createRaptorDrive(flat,{x:30,z:30,yaw:0});run(d,116);
  assert(Math.abs(d.state.speed*KMH_PER_CELL_RATE-100)<1);
  assert(!d.select('4L').ok);assert(d.select('4A').ok);run(d,70,0);assert(d.select('4L').ok);
  assert(raptorProfile('4L',flat.sample()).accel>raptorProfile('4H',flat.sample()).accel);

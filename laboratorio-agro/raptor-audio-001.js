@@ -1,10 +1,11 @@
+import {raptorKmh,RAPTOR_GEAR_STEP_KMH} from './ranger-raptor-001.js?v=005';
 // Procedural six-cylinder sound, with three combustion events per crank turn.
 // No sample fetch, permission prompt, or worklet; smooth parameters at audio rate.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function raptorEngineFrame(speed,gear,gas,braking,airborne){
- const kmh=Math.abs(speed)*220/18,load=clamp(Math.abs(gas),0,1);
- const step=gear==='R'?32:18;
- const part=gear==='R'?clamp(kmh/32,0,1):clamp((kmh-18*(Number(gear)-1||0))/step,0,1);
+ const kmh=raptorKmh(speed),load=clamp(Math.abs(gas),0,1);
+ const step=gear==='R'?16:RAPTOR_GEAR_STEP_KMH;
+ const part=gear==='R'?clamp(kmh/step,0,1):clamp((kmh-step*(Number(gear)-1||0))/step,0,1);
  const wheelspin=(braking&&gas>.35||airborne)?load:0;
  const rpm=clamp((gear==='N'?750:1100+part*2300)+load*870+wheelspin*2400,720,5650);
  return {rpm,load,kmh,wheelspin};

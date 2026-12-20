@@ -6,7 +6,7 @@ import * as T from 'three';
 import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture} from '../agriculture-001.js';
 import {createEnvironment} from '../environment-agro.js';
-import {raptorCourse,raptorTerrain,createRaptorDrive} from '../ranger-raptor-001.js';
+import {RAPTOR,RAPTOR_GEAR_STEP_KMH,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,createRaptorDrive} from '../ranger-raptor-001.js';
 import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {drawRaptorScreen,planRaptorRoute,routeProgress} from '../raptor-navigation-001.js';
 import {createRaptorDirt} from '../raptor-dirt-001.js';
@@ -34,8 +34,8 @@ test('freio de mão faz a traseira deslizar sem pivotar imóvel nem teleportar',
  const d=createRaptorDrive(flat,{x:20,z:20,yaw:0});run(d,105,1,0);
  const rear=d.state.wheelRoll[2];let sawSlide=false,minDot=1,maxYaw=0;
  for(let i=0;i<60;i++){
-  const {x,z}=d.state;const s=d.step(.05,1,.94,{handbrake:true});
-  const dist=Math.hypot(s.x-x,s.z-z);assert(dist<.65);assert.equal(s.wheelRoll[2],rear);
+  const {x,z,speed}=d.state;const s=d.step(.05,1,.94,{handbrake:true});
+  const dist=Math.hypot(s.x-x,s.z-z);assert(dist<=Math.abs(speed)*.05+.001);assert.equal(s.wheelRoll[2],rear);
   if(dist>.02)minDot=Math.min(minDot,((s.x-x)*Math.sin(s.yaw)+(s.z-z)*Math.cos(s.yaw))/dist);
   maxYaw=Math.max(maxYaw,Math.abs(s.yaw));sawSlide||=s.sliding;
  }
@@ -121,7 +121,7 @@ test('escolher Circuito executa a ação do menu e torna a rota visível imediat
   routeProgress,raptorLoopRunup:r=>r?.path?raptorLoopRunup(r):null,world:{},raptorLand:{},planRaptorRoute:(_w,_g,from,to)=>[from,{x:36,z:42},to],drawRaptorScreen:(_c,_w,_h,state)=>painted.push(state),
   setMark:()=>{},closePanel:()=>linesShown.push('fechado'),uiText:(el,t)=>el.textContent=t,
   showPanel:()=>{},lines:()=>{},document:{createElement:()=>({})},panelBody:{append(){}},
-  button:()=>{},vehicleCard:(_l,title,_info,action)=>items.push({title,action}),el:()=>({}),KMH_PER_CELL_RATE:12,save:()=>{}
+  button:()=>{},vehicleCard:(_l,title,_info,action)=>items.push({title,action}),el:()=>({}),raptorKmh,save:()=>{}
  };
  runInNewContext(ui+'\nopenRaptorDestinations();',ctx);
  items.find(x=>x.title==='Circuito off-road').action();
@@ -150,10 +150,31 @@ test('polilinha da rota alcança de verdade o novo circuito a partir do pátio d
  mesh.show(route,c.entry);assert(mesh.guide.geometry.index.count>600);assert(mesh.mark.visible);
 });
 
-test('Raptor acelera para cerca de 100 km/h em 4,8 s e chega a 220 no jogo',()=>{
- const d=createRaptorDrive(flat,{x:20,z:20,yaw:0});run(d,96,1,0);
- assert.equal(Math.round(d.state.speed*(220/18)),100);
- run(d,190,1,0);assert.equal(Math.round(d.state.speed*(220/18)),220);
+test('velocímetro a 60 km/h corresponde à distância percorrida na escala da picape',()=>{
+ const d=createRaptorDrive(flat,{x:20,z:20,yaw:0}),pedal=(60/raptorKmh(RAPTOR.gameTopSpeed))**(1/1.4);
+ const s=run(d,100,pedal,0),start=s.z;run(d,40,pedal,0);
+ const wheelbase=2.584,realWheelbase=3.270;
+ assert.equal(Math.round(raptorKmh(s.speed)),60);
+ assert(Math.abs((s.z-start)*realWheelbase/wheelbase-(60/3.6)*2)<.012);
+ assert(s.z-start>26.3);
+ const t=createRaptorDrive(flat,{x:20,z:20,yaw:0});run(t,116,1,0);
+ assert.equal(Math.round(raptorKmh(t.state.speed)),100);
+ run(t,190,1,0);assert.equal(Math.round(raptorKmh(t.state.speed)),146);
+});
+test('no máximo e com quadros espaçados não atravessa obstáculo de uma célula',()=>{
+ const closed={sample:x=>({...flat.sample(),blocked:x>=155.5&&x<156.5})};
+ const d=createRaptorDrive(closed,{x:5,z:30,yaw:Math.PI/2});
+ let s,max=0;for(let i=0;i<115;i++){s=d.step(.088,1,0);max=Math.max(max,s.speed);}
+ assert(max>31.5);assert(s.x<154&&s.x>152);assert.equal(s.speed,0);assert.match(s.note,/obstáculo/i);
+});
+test('câmera de velocidade responde nas duas vistas sem exagerar o FOV parado',()=>{
+ assert.equal(raptorCameraSpeed(0,true,true).fov,104);
+ assert.equal(raptorCameraSpeed(0,false,false).fov,47);
+ for(const portrait of [true,false])for(const first of [true,false]){
+  const stopped=raptorCameraSpeed(0,portrait,first),moving=raptorCameraSpeed(13.17,portrait,first);
+  assert(moving.fov>stopped.fov&&moving.fov-stopped.fov<8);
+  assert(first?moving.followTightening===0:moving.followTightening>0&&moving.followTightening<.75);
+ }
 });
 
 test('rampa do mapa tira os quatro pneus do chão e depois aterrissa; devagar não salta',()=>{
@@ -205,7 +226,7 @@ test('som do motor acompanha aceleração, rotação, troca de marcha e rodas li
  const {raptorEngineFrame,createRaptorAudio}=await import('../raptor-audio-001.js');
  const idle=raptorEngineFrame(0,'N',0,false,false);
  assert(idle.rpm<850);assert(raptorEngineFrame(0,'N',1,true,false).rpm>3200);
- assert(raptorEngineFrame(18/(220/18),2,1,false,false).rpm<raptorEngineFrame(17.9/(220/18),1,1,false,false).rpm);
+ assert(raptorEngineFrame(RAPTOR_GEAR_STEP_KMH/raptorKmh(1),2,1,false,false).rpm<raptorEngineFrame((RAPTOR_GEAR_STEP_KMH-.1)/raptorKmh(1),1,1,false,false).rpm);
  const params=()=>({value:0,calls:[],setTargetAtTime(...a){this.calls.push(a);}});
  class FakeAudio{
   constructor(){this.state='suspended';this.currentTime=1;this.sampleRate=8000;FakeAudio.instance=this;this.nodes=[];}
