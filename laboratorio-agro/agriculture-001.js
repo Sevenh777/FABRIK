@@ -72,9 +72,10 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
   if(!Array.isArray(parts))return no('Implemento inválido');
   const [before,after]=parts,selected=new Set();
   // The cutter is in front of the combine. The plow and seeder trail the tractor.
-  const offset=cut?.offset??(tool==='harvest'?.62:-.48);
+  const hand=cut?.hand===true;
+  const offset=hand?0:cut?.offset??(tool==='harvest'?.62:-.48);
   const width=cut?.halfWidth;
-  const across=width?[-width,-width*.5,0,width*.5,width]:[-.6,0,.6];
+  const across=hand?[0]:width?[-width,-width*.5,0,width*.5,width]:[-.6,0,.6];
   for(const spread of across){
    const ix=Math.floor(x+dx*offset-dz*spread+.5)-p.x;
    const iz=Math.floor(z+dz*offset+dx*spread+.5)-p.z;
@@ -82,14 +83,15 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
    const j=iz*p.width+ix;
    if(p.cover[j]===before)selected.add(j);
   }
-  let capacity=harvestTankCapacity(p)-p.tank,tank=p.tank,done=0,cover=p.cover;
+  let capacity=hand?MAX_BAGGED-bagged:harvestTankCapacity(p)-p.tank,tank=p.tank,done=0,cover=p.cover;
   for(const j of selected){
    if(tool==='harvest'&&capacity<=0)break;
    cover=cover.slice(0,j)+after+cover.slice(j+1);
-   if(tool==='harvest'){tank++;capacity--;}
+   if(tool==='harvest'){if(!hand)tank++;capacity--;}
    done++;
   }
   if(!done)return {ok:true,plot:p,changed:0,full:tool==='harvest'&&capacity<=0};
+  if(hand&&tool==='harvest'){bags=addCount(bags,p.crop,done);bagged+=done;}
   let plantedAt=p.plantedAt;
   if(tool==='seed'&&!cover.includes('1'))plantedAt=now();
   const reset=tool==='harvest'&&!cover.includes('2');

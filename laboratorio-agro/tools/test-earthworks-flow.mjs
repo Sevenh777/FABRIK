@@ -19,12 +19,17 @@ for(const [,id] of html.matchAll(/id="([^"]+)"/g))els.set(id,element(id));
 doc.body=element('body');doc.documentElement=element('html');doc.defaultView=globalThis;
 Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWidth:390,innerHeight:720,devicePixelRatio:1,addEventListener:noop,requestAnimationFrame:noop,localStorage:{getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k),setItem:(k,v)=>{if(failActiveWrite&&k==='fabrik.agro.lab.save.v1')throw Error('QuotaExceededError');storage.set(k,v);}},
  fetch:async()=>({ok:true,json:async()=>map}),location:{search:'',reload:()=>reloads++},matchMedia:()=>({matches:false,addEventListener:noop})});
-class Renderer{domElement=element('canvas');setSize(){}setPixelRatio(){}}
+class Renderer{domElement=element('canvas');setSize(){}setPixelRatio(){}render(){}}
 globalThis.gameThree={...T,WebGLRenderer:Renderer};
 const transformed=src.replace("import * as T from 'three';","const T=globalThis.gameThree;")
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
-writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest};
+writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
+ tractorDrive,airstrip,raptorYard,haul,mode};
+export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
+export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
+export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
+export function gameFrames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}
 export function placeTractor(p){Object.assign(tractorDrive.pose,p);tractor.render({...gradeTractor(p),dt:1});syncEarthHud();}
 export function frame(n){for(let i=0;i<n;i++){moveTractor(1/60,new Set());earth.tick(1/60,tractor.bucketFrame);refreshEarth(1/60);}}`);
 try{
@@ -86,5 +91,55 @@ try{
  assert.deepEqual(restored.earth.snapshot(),base.earth.snapshot());
  assert.deepEqual(JSON.parse(storage.get(backup)).earth,fresh.earth.snapshot());
  console.log('Nova partida: cancelar, falha de armazenamento, reiniciar, proteger de outra aba e recuperar validados.');
+ const labState=storage.get(active);
+ location.search='?modo=campanha';
+ const camp=await import(options.href+'?campaign');
+ assert.equal(camp.campaign.state().cash,0);
+ assert.equal(camp.campaign.state().tractor,false);
+ assert.equal(camp.compactHaul.pose,null);assert(!camp.tractor.root.visible);
+ assert(!camp.airstrip&&!camp.raptorYard&&!camp.haul.pose);
+ assert(els.get('helpersMenu').hidden&&els.get('earthMenu').hidden);
+ els.get('walk').onclick();
+ const field=camp.farm.list()[0];assert.equal(field.area,24);
+ function together(label){return els.get('panelBody').children.find(n=>n.textContent===label)||menu(label);}
+ function fieldOperation(job){
+  camp.locateWalker(field.x,field.z+field.depth-1);
+  assert(els.get('handTool').textContent.includes(job));
+  els.get('handTool').onclick();
+  for(let j=0;j<field.width;j++){
+   camp.locateWalker(field.x+j,field.z+field.depth-1);
+   camp.walkFrames(100,'up');
+  }
+ }
+ // The same walking control and tool button work each row of both harvests.
+ for(let harvest=1;harvest<=2;harvest++){
+  fieldOperation('Arar');assert.equal(camp.farm.coverage(camp.farm.get(field.id)).tilled,24);
+  fieldOperation('Semear');assert.notEqual(camp.farm.get(field.id).plantedAt,null);
+  for(let i=0;i<150;i++)camp.world.advance();
+  fieldOperation('Colher');assert.equal(camp.farm.baggedCrops().wheat,24);
+  const mill=camp.campSites.mill;
+  camp.locateWalker(mill.x,mill.z+1);els.get('inspectWalk').onclick();
+  for(let k=0;k<4;k++){together('Girar a manivela').onclick();camp.gameFrames(70);}
+  assert.equal(camp.campaign.state().flour,24);assert.equal(camp.farm.baggedCrops().wheat,0);
+  const shop=camp.campSites.shop;
+  camp.locateWalker(shop.x+1,shop.z);els.get('inspectWalk').onclick();
+  together('Vender farinha · R$ 192').onclick();
+  assert.equal(camp.campaign.state().cash,192*harvest);
+  if(harvest===1){assert(together('Faltam R$ 128').disabled);els.get('close').onclick();}
+ }
+ together('Comprar trator · R$ 320').onclick();
+ assert.equal(camp.campaign.state().cash,64);
+ assert(camp.campaign.state().tractor&&camp.compactHaul.pose);
+ const tractorAt=camp.compactHaul.pose;
+ camp.locateWalker(tractorAt.x+1,tractorAt.z);els.get('inspectWalk').onclick();
+ assert.equal(camp.mode,'compact');
+ const beforeDriving={...camp.compactHaul.pose};
+ camp.driveFrames(18);
+ assert(Math.hypot(camp.compactHaul.pose.x-beforeDriving.x,camp.compactHaul.pose.z-beforeDriving.z)>.04);
+ camp.saveForTest();
+ assert.equal(storage.get(active),labState);
+ const resume=await import(options.href+'?campaign-reopen');
+ assert.equal(resume.campaign.state().cash,64);assert(resume.campaign.state().tractor&&resume.compactHaul.pose);
+ console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, compra, direção e saves independentes validados.');
  console.log('Mapa real: interface, engate, analógico da lança e da concha, corte, queda, aterro e reabertura validados.',cut,fill,base.earth.stand);
 }finally{unlinkSync(options);}

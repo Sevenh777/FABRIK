@@ -65,8 +65,9 @@ export function createFarmImplementModels(scene,layout,large=false){
    }
   }
  }
+ let yard=null;
  if(layout){
-  const yard=new T.Group();yard.name='Pátio dos implementos';yard.position.set(layout.x,0,layout.z);scene.add(yard);
+  yard=new T.Group();yard.name='Pátio dos implementos';yard.position.set(layout.x,0,layout.z);scene.add(yard);
   box(yard,7,0,.011,.04,4.75,.020,4.72);
   for(const s of [-1,1]){
    const x=s*1.13;box(yard,2,x-.57,.024,-.48,.044,.011,2.10);box(yard,2,x+.57,.024,-.48,.044,.011,2.10);
@@ -93,5 +94,5 @@ export function createFarmImplementModels(scene,layout,large=false){
    for(const d of def.rollers)d.rotation.x=def.spin;
   }
  }
- return {root,kit,render};
+ return {root,kit,render,yard};
 }

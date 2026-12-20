@@ -210,3 +210,12 @@ Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3
 
 - **Nova partida → Começar do zero** inicia no mesmo mapa do laboratório, sem progresso da partida anterior. O jogo pede confirmação e mantém a última partida como cópia local. **Recuperar partida anterior** troca a partida atual pela cópia, também com confirmação.
 - Se o navegador não puder gravar a cópia e a troca, a partida atual não é substituída. Saves anteriores permanecem compatíveis. A função não toca no save do FABRIK 3D oficial.
+
+### LAB 0.1.39 · Campanha: da enxada ao trator
+
+A aba **Campanha**, no próprio FABRIK Agro, usa o mesmo mapa e tem progresso local independente do Laboratório livre. **Nova partida** reinicia o modo em que o jogador está, com a mesma proteção da versão anterior.
+
+- Comece com R$ 0, sem veículos ou ajudantes, com ferramentas manuais, acesso a sementes e um talhão de trigo de 4 × 6. Em primeira pessoa, ative a ferramenta e percorra as linhas: arar, semear, esperar e colher. Uma célula colhida dá uma unidade de trigo no saco.
+- Leve o trigo a pé até a moenda manual. Cada acionamento da manivela transforma até seis unidades de trigo em farinha, sem transferência remota. Entregue na Loja de Veículos da cooperativa, a R$ 8/unidade.
+- O trator pequeno custa R$ 320; duas safras completas rendem R$ 384. Ele só aparece após a compra. Vá até ele para dirigir, engatar e usar os implementos de preparo e semeadura. Neste primeiro capítulo, a colheita continua manual.
+- Fluxo validado no mapa do jogo com DOM e renderização simulados: dois ciclos manuais, venda, compra, entrada e movimento do trator, e reabertura sem alterar o save do Lab livre. Controles e desempenho no Android não foram medidos em aparelho físico.
