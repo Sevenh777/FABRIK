@@ -171,3 +171,11 @@ O áudio experimental da Raptor e seu botão foram removidos. Física, velocíme
 - O salto usa o ângulo do lábio da rampa e a velocidade que a Raptor traz. A força do pedal altera a aceleração antes do salto; no ar, não há tração. Inclinação, gravidade e suspensão controlam decolagem e aterrissagem. A terra áspera limita a velocidade nas aproximações das rampas, sem reduzir a máxima na estrada.
 - O looping não completa a volta sozinho. A Raptor pode subir e voltar com pouco embalo, ou perder contato e cair se frear ou sair da faixa. Com velocidade suficiente, a inércia pode completar o percurso. O modelo usa gravidade e contato simplificado, não simulação mecânica completa.
 - O áudio continua removido. Não há mudanças no formato do save.
+
+### LAB 0.1.33 · Dinâmica da Raptor
+
+O modelo da picape e a pista continuam no Three.js. A Raptor usa um chassi rígido com massa simulada de 2.480 kg, centro de massa, inércia angular, quatro suspensões por raycast, aderência por superfície, freios separados e colisões contínuas. As rodas só geram tração quando encontram apoio. Não há animação de salto, rotina que vire a Raptor sozinha ou trilho que determine sua posição no looping. A malha de aço renderizada e a malha física têm os mesmos triângulos; a pista tem bordas inclinadas que ajudam a conter o veículo por contato. O botão **Recuperar picape** exige que ela esteja parada.
+
+O motor é um modelo de força longitudinal, não uma simulação de caixa de câmbio, deformação de pneus ou dinâmica de fluidos. As outras máquinas, controles, compras e formato do save não mudaram. Não foi reintroduzido áudio. A condução anterior continua disponível com `?fisica=classica`.
+
+Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3` no `node_modules` do repositório e execute `node --test laboratorio-agro/tests/*.mjs`. Para o pacote do Site, informe a pasta do pacote Rapier como quarto argumento de `tools/package-preview.mjs` (a versão é fixada no HTML); o módulo WebAssembly é empacotado localmente e é carregado só ao entrar na Raptor. A licença Apache 2.0 fica em `licenses/RAPIER.txt`.

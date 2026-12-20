@@ -1,7 +1,29 @@
 import * as T from 'three';
 import {circuitAt,circuitToWorld,raptorLoopPoint} from './raptor-circuit-001.js?v=004';
 
-export function addRaptorCircuit(scene,course){
+export function raptorSteelDeck(course,rigid=false){
+ const lp=[],ix=[],rows=rigid?96:72,cols=rigid?7:2;
+ for(let j=0;j<=rows;j++){
+  const angle=j/rows*2*Math.PI;
+  const width=rigid?1.42+1.28*(.5-.5*Math.cos(angle)):.0+1.35;
+  for(let k=0;k<cols;k++){
+   const t=2*k/(cols-1)-1;
+   const a=raptorLoopPoint(course,angle,t*width);
+   if(rigid){
+    // Soft bowl cross-section along the inverted surface. Raised shoulders
+    // develop real side forces; the vehicle can still leave either edge.
+    const bank=.42*t*t*(.5-.5*Math.cos(angle));
+    a.y+=bank*Math.cos(angle);
+    a.x-=course.dx*bank*Math.sin(angle);a.z-=course.dz*bank*Math.sin(angle);
+   }
+   lp.push(a.x,.025+a.y,a.z);
+   if(j&&k){const i=j*cols+k;ix.push(i-cols-1,i-1,i-cols,i-cols,i-1,i);}
+  }
+ }
+ return {vertices:new Float32Array(lp),index:new Uint32Array(ix)};
+}
+
+export function addRaptorCircuit(scene,course,rigid=false){
  if(!course)return null;
  const root=new T.Group();root.name='Circuito de motocross da Raptor';
  const pos=[],rgb=[],index=[],colors=[],cols=77,rows=97,soil=new T.Color(),rim=new T.Color(0x65593c),stone=new T.Color(0x77736b);
@@ -31,18 +53,18 @@ export function addRaptorCircuit(scene,course){
   const q=circuitToWorld(course,u,v);o.position.set(q.x,.22+circuitAt(course,q.x,q.z).height,q.z);o.updateMatrix();stakes.setMatrixAt(n++,o.matrix);
  }
  // Steel ribbon with a lateral offset, curbs, and two braced supports.
- const lp=[],ix=[];
- for(let j=0;j<=72;j++){
-  const angle=j/72*2*Math.PI;
-  for(const edge of [-1.35,1.35]){const a=raptorLoopPoint(course,angle,edge);lp.push(a.x,.025+a.y,a.z);}
-  if(j){const i=2*j;ix.push(i-2,i,i-1,i-1,i,i+1);}
- }
+ const {vertices:lp,index:ix}=raptorSteelDeck(course,rigid);
  const deck=new T.BufferGeometry();deck.setAttribute('position',new T.Float32BufferAttribute(lp,3));
- deck.setIndex(ix);deck.computeVertexNormals();const loopMesh=new T.Mesh(deck,new T.MeshStandardMaterial({color:0x594d3e,roughness:.87,side:T.DoubleSide}));
+ deck.setIndex(new T.BufferAttribute(ix,1));deck.computeVertexNormals();const loopMesh=new T.Mesh(deck,new T.MeshStandardMaterial({color:0x594d3e,roughness:.87,side:T.DoubleSide}));
  loopMesh.name='Looping de aço';root.add(loopMesh);
  const curbMat=new T.MeshStandardMaterial({color:0xe9a643,roughness:.83});
- for(const edge of [-1.37,1.37]){
-  const p=[];for(let i=0;i<=72;i++){const a=raptorLoopPoint(course,i/72*2*Math.PI,edge);p.push(new T.Vector3(a.x,a.y+.025,a.z));}
+ for(const side of [-1,1]){
+  const p=[];for(let i=0;i<=72;i++){
+   const angle=i/72*2*Math.PI,width=rigid?1.42+1.28*(.5-.5*Math.cos(angle)):1.37;
+   const a=raptorLoopPoint(course,angle,side*width);
+   const b=rigid?.42*(.5-.5*Math.cos(angle)):0;
+   p.push(new T.Vector3(a.x-course.dx*b*Math.sin(angle),a.y+.025+b*Math.cos(angle),a.z-course.dz*b*Math.sin(angle)));
+  }
   root.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),72,.075,5,false),curbMat));
  }
  const arrows=[];

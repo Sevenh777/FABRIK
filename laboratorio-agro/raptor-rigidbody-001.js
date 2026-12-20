@@ -1,0 +1,170 @@
+import R from '@dimforge/rapier3d-compat';
+import {Quaternion,Vector3,Euler} from 'three';
+import {RAPTOR,RAPTOR_WHEELS,raptorKmh,RAPTOR_GEAR_STEP_KMH,METRES_PER_CELL,TIRE} from './ranger-raptor-001.js?v=006';
+
+// World units are cells, time is seconds, mass is in kg. The geometry of the
+// prototype pickup is not an engineering model; mass/inertia are tunable.
+export const RIGID_RAPTOR=Object.freeze({mass:2480,cg:.65,dt:1/120,gravity:9.81/METRES_PER_CELL});
+const H=RIGID_RAPTOR.dt,CG=RIGID_RAPTOR.cg,M=RIGID_RAPTOR.mass,DOWN={x:0,y:-1,z:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const signed=(v,a)=>Math.min(Math.abs(v),a)*Math.sign(v);
+const approach=(a,b,h)=>a+signed(b-a,h);
+const uniform=(x,y,z)=>({x,y,z});
+let init;
+export function initRaptorRigid(){return init??=R.init().catch(e=>{init=null;throw e;});}
+
+// The steel deck uses the exact triangles rendered by Three.js, not a path.
+// Welded internal edges avoid artificial impulses at triangle seams.
+export function createRaptorRigid(land,pose,mode='2H',deck=null){
+ const world=new R.World(uniform(0,-RIGID_RAPTOR.gravity,0));world.timestep=H;
+ world.integrationParameters.numSolverIterations=6;
+ const yawQ=yaw=>({x:0,y:Math.sin(yaw*.5),z:0,w:Math.cos(yaw*.5)});
+ const ch=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(pose.x,land.sample(pose.x,pose.z).height+CG+.08,pose.z)
+  .setRotation(yawQ(pose.yaw)).setCcdEnabled(true).setCanSleep(false).setLinearDamping(.014).setAngularDamping(.34)
+  .setAdditionalMassProperties(M,uniform(0,0,0),uniform(3910,4300,1000),yawQ(0)));
+ const hull=(x,y,z,hx,hy,hz)=>world.createCollider(R.ColliderDesc.cuboid(hx,hy,hz).setTranslation(x,y,z)
+  .setDensity(0).setFriction(.56).setRestitution(.07),ch);
+ hull(0,-.065,0,.72,.22,1.58);
+ hull(0,.035,1.77,.69,.14,.27);hull(0,.03,-1.79,.70,.15,.28);
+ hull(0,.52,.06,.63,.38,.94);
+ const controller=world.createVehicleController(ch);controller.indexUpAxis=1;controller.setIndexForwardAxis=2;
+ for(let i=0;i<4;i++){
+  const [x,z]=RAPTOR_WHEELS[i];
+  controller.addWheel(uniform(x,-.055,z),DOWN,uniform(-1,0,0),.32,TIRE);
+  controller.setWheelSuspensionStiffness(i,38);
+  controller.setWheelSuspensionCompression(i,5.7);controller.setWheelSuspensionRelaxation(i,6.2);
+  controller.setWheelMaxSuspensionForce(i,28500);
+  controller.setWheelMaxSuspensionTravel(i,.24);
+  controller.setWheelSideFrictionStiffness(i,1.16);
+ }
+ const mesh=(vertices,index)=>world.createCollider(R.ColliderDesc.trimesh(vertices,index,R.TriMeshFlags.FIX_INTERNAL_EDGES)
+  .setFriction(.72).setRestitution(.025));
+ const deckCollider=deck?mesh(deck.vertices,deck.index):null;
+ const blockHandles=new Set();
+ const wheelFilter=c=>!blockHandles.has(c.handle);
+ const tiles=new Map(),tilesToDrop=[];
+ const tileSize=12,resolution=25,offset=(resolution-1)/tileSize;
+ let tileX,tileZ;
+ function tile(tx,tz){
+  const baseX=tx*tileSize,baseZ=tz*tileSize,res=resolution,vertices=new Float32Array(res*res*3),ids=[];
+  let v=0;
+  for(let j=0;j<res;j++)for(let i=0;i<res;i++){
+   const x=baseX+i/offset,z=baseZ+j/offset;
+   vertices[v++]=x;vertices[v++]=land.sample(x,z).height;vertices[v++]=z;
+   if(i+1<res&&j+1<res){const k=j*res+i;ids.push(k,k+res,k+1,k+1,k+res,k+res+1);}
+  }
+  const blocks=[];
+  // Existing world obstacles are solid to the hull, not suspension rays.
+  for(let j=0;j<tileSize;j++)for(let i=0;i<tileSize;i++){
+   const x=baseX+i,z=baseZ+j,a=land.sample(x,z);
+   if(a.blocked||a.depth>.85){
+    const o=world.createCollider(R.ColliderDesc.cuboid(.5,.92,.5).setTranslation(x,.90,z).setFriction(.36));
+    blocks.push(o);blockHandles.add(o.handle);
+   }
+  }
+  return {tx,tz,mesh:mesh(vertices,new Uint32Array(ids)),blocks};
+ }
+ function stream(x,z){
+  const tx=Math.floor(x/tileSize),tz=Math.floor(z/tileSize);
+  if(tx===tileX&&tz===tileZ)return;
+  tileX=tx;tileZ=tz;
+  for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++){
+   const key=a+','+b;if(!tiles.has(key))tiles.set(key,tile(a,b));
+  }
+  for(const [k,t] of tiles)if(Math.abs(t.tx-tx)>1||Math.abs(t.tz-tz)>1)tilesToDrop.push([k,t]);
+  for(const [k,t] of tilesToDrop){world.removeCollider(t.mesh,false);for(const b of t.blocks){blockHandles.delete(b.handle);world.removeCollider(b,false);}tiles.delete(k);}
+  tilesToDrop.length=0;
+ }
+ const q=new Quaternion(),p=new Vector3(),f=new Vector3(),localUp=new Vector3(),rel=new Vector3(),angles=new Euler(0,0,0,'YXZ');
+ const wheelBase=Array.from({length:4},()=>({length:.32,rotation:0,contact:false,load:0}));
+ const state={...pose,mode,speed:0,steer:0,headlights:false,gear:'N',travel:0,bodyY:0,loopY:0,loopAngle:null,
+  airborne:false,braking:false,reversing:false,sliding:false,front:0,note:'',wheelRoll:[0,0,0,0],pitch:0,roll:0,
+  rigid:{x:pose.x,y:CG,z:pose.z,q:{...yawQ(pose.yaw)},cg:CG,wheels:wheelBase}};
+ let safe={x:pose.x,z:pose.z,yaw:pose.yaw},acc=0,upside=0,speedInput=0;
+ const tireSpin=[0,0,0,0],axleAngularRate=[0,0,0,0];
+ function read(){
+  const a=ch.translation(),v=ch.linvel(),b=ch.rotation(),rigid=state.rigid;
+  p.set(a.x,a.y,a.z);q.set(b.x,b.y,b.z,b.w);angles.setFromQuaternion(q);
+  f.set(0,0,1).applyQuaternion(q);localUp.set(0,1,0).applyQuaternion(q);
+  state.x=a.x;state.z=a.z;state.bodyY=a.y-CG;state.yaw=Math.hypot(f.x,f.z)>.05?Math.atan2(f.x,f.z):state.yaw;
+  state.pitch=-angles.x;state.roll=angles.z;
+  state.speed=Math.hypot(v.x,v.y,v.z)*(v.x*f.x+v.y*f.y+v.z*f.z<-.04?-1:1);
+  state.reversing=speedInput<-.05||state.speed<-.4;
+  state.gear=state.reversing?'R':Math.abs(state.speed)<.17&&Math.abs(speedInput)<.05?'N':Math.min(RAPTOR.gears,1+Math.floor(raptorKmh(state.speed)/RAPTOR_GEAR_STEP_KMH));
+  rigid.x=a.x;rigid.y=a.y;rigid.z=a.z;rigid.q.x=b.x;rigid.q.y=b.y;rigid.q.z=b.z;rigid.q.w=b.w;
+  let on=0,deckOn=0;
+  for(let i=0;i<4;i++){
+   const w=wheelBase[i];
+   w.contact=controller.wheelIsInContact(i);w.length=controller.wheelSuspensionLength(i)??.32;
+   w.rotation=controller.wheelRotation(i)??0;w.load=controller.wheelSuspensionForce(i)??0;
+   state.wheelRoll[i]=w.rotation+tireSpin[i];
+   if(w.contact){on++;if(deckCollider&&controller.wheelGroundObject(i)?.handle===deckCollider.handle)deckOn++;}
+  }
+  state.airborne=on===0;
+  rigid.tireContacts=on;rigid.deckContacts=deckOn;rigid.up=localUp.y;
+  if(on>=3&&localUp.y>.72&&!deckOn&&Math.abs(v.y)<.9&&!land.sample(a.x,a.z).blocked)safe={x:a.x,z:a.z,yaw:state.yaw};
+  state.note=upside>.36?'Capotou · use Recuperar':deckOn?'Pneus na pista':on===0?'Sem contato com o chão':on<4?'Suspensão articulando':state.sliding?'Traseira deslizando':state.mode==='4H'?'4x4':'Tração traseira';
+ }
+ function simulate(throttle,steer,brake,handbrake){
+  const start=ch.translation(),v=ch.linvel(),rotation=ch.rotation();
+  stream(start.x,start.z);
+  q.set(rotation.x,rotation.y,rotation.z,rotation.w);f.set(0,0,1).applyQuaternion(q);
+  const forward=v.x*f.x+v.y*f.y+v.z*f.z,speed=Math.abs(forward),terrain=land.sample(start.x,start.z);
+  const limit=throttle<0?2.85:terrain.depth>.1?(state.mode==='4H'?3.1:2.4):RAPTOR.gameTopSpeed;
+  const wheelTurn=(.49-.37*clamp(speed/27,0,1))*steer;
+  state.steer=approach(state.steer,wheelTurn,H*1.7);
+  const drive=clamp(1.05-speed/limit,0,1)*M*6.0*(terrain.depth>.12?.73:1)*Math.abs(throttle)**1.16*Math.sign(throttle);
+  const vdrag=.31*Math.hypot(v.x,v.y,v.z);
+  ch.resetForces(false);ch.addForce(uniform(-v.x*vdrag,-v.y*vdrag,-v.z*vdrag),false);
+  state.front=state.mode==='4H'?.5:0;state.sliding=handbrake&&speed>.9;
+  const burnout=state.mode==='2H'&&brake&&!handbrake&&throttle>.36&&speed<.30;
+  for(let i=0;i<4;i++){
+   const front=i<2,contact=controller.wheelContactPoint(i),surface=controller.wheelIsInContact(i)&&contact?land.sample(contact.x,contact.z):terrain;
+   const onSteel=deckCollider&&controller.wheelGroundObject(i)?.handle===deckCollider.handle;
+   const mud=surface.mud??0;
+   const grip=onSteel?1.62:surface.depth>.08?.88:surface.loose?1.24-mud*.55:1.52;
+   const powered=!front||state.mode==='4H', share=state.mode==='4H'?.25:.5;
+   const spinning=burnout&&!front&&controller.wheelIsInContact(i);
+   axleAngularRate[i]=approach(axleAngularRate[i],spinning?throttle*(grip<1.33?37:30):0,H*(spinning?36:62));
+   tireSpin[i]+=axleAngularRate[i]*H;
+   controller.setWheelSteering(i,front?state.steer:0);
+   controller.setWheelFrictionSlip(i,handbrake&&!front?grip*.30:grip);
+   controller.setWheelEngineForce(i,powered&&!brake&&(!handbrake||front)?drive*share:0);
+   const idle=Math.abs(throttle)<.05;
+   const hold=idle?(speed<.17?58:3.8+speed*.11):0;
+   controller.setWheelBrake(i,brake?M*H*3.15:handbrake&&!front?M*H*2.1:hold);
+  }
+  controller.updateVehicle(H,R.QueryFilterFlags.EXCLUDE_DYNAMIC,undefined,wheelFilter);
+  world.step();
+  const end=ch.translation();
+  state.travel+=Math.hypot(end.x-start.x,end.z-start.z)*Math.sign(forward);
+  rel.set(0,1,0).applyQuaternion(q);
+  const angular=ch.angvel();
+  if(rel.y<.15&&Math.hypot(v.x,v.y,v.z)<.8&&Math.hypot(angular.x,angular.y,angular.z)<1.2)upside+=H;else upside=0;
+ }
+ stream(pose.x,pose.z);
+ // Seed the query pipeline before spawning wheel forces, then settle the springs.
+ world.step();for(let i=0;i<30;i++)simulate(0,0,false,false);
+ state.travel=0;read();
+ return {state,body:ch,
+  step(dt,throttle,steer,{brake=false,handbrake=false,headlights=false}={}){
+   state.travel=0;state.braking=brake||handbrake;state.headlights=headlights;speedInput=throttle;
+   acc+=clamp(dt,0,.10);
+   while(acc>=H-1e-9){simulate(throttle,steer,brake,handbrake);acc-=H;}
+   read();return state;
+  },
+  select(next){if(next!=='2H'&&next!=='4H')return {ok:false,reason:'Selecione 4x2 ou 4x4.'};state.mode=next;return {ok:true,reason:''};},
+  stalled:()=>upside>.36,
+  recover(){
+   const v=ch.linvel();
+   if(Math.hypot(v.x,v.y,v.z)>1.15)return false;
+   const {x,z,yaw}=safe;
+   ch.setTranslation(uniform(x,land.sample(x,z).height+CG+.12,z),true);ch.setRotation(yawQ(yaw),true);
+   ch.setLinvel(uniform(0,0,0),true);ch.setAngvel(uniform(0,0,0),true);
+   acc=0;upside=0;for(let i=0;i<28;i++)simulate(0,0,false,false);
+   state.travel=0;read();return true;
+  },
+  snapshot:()=>({version:1,pose:{...safe},mode:state.mode}),
+  dispose:()=>world.free()
+ };
+}

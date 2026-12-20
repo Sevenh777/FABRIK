@@ -239,12 +239,19 @@ export function createRangerRaptor(scene){
   drawGPS(data){if(displayContext){drawRaptorScreen(displayContext,512,320,data);displayTexture.needsUpdate=true;}},
   render(s,travel=0){
   lamp('front',!!s.headlights);lamp('brake',!!s.braking);lamp('reverse',!!s.reversing);
-  const falling=!!s.airRotation;
-  root.position.set(s.x,falling?s.bodyY:s.loopY??0,s.z);
-  root.rotation.set(-(s.loopAngle??s.airRotation??0),s.yaw,0,'YXZ');body.position.y=falling?0:s.bodyY??0;
-  body.rotation.x=-(s.pitch??0);body.rotation.z=s.roll??0;body.updateMatrix();roll+=travel;
+  const falling=!!s.airRotation,rigid=s.rigid;
+  if(rigid){
+   root.position.set(rigid.x,rigid.y,rigid.z);
+   root.quaternion.set(rigid.q.x,rigid.q.y,rigid.q.z,rigid.q.w);
+   body.position.y=-rigid.cg;body.rotation.x=0;body.rotation.z=0;
+  }else{
+   root.position.set(s.x,falling?s.bodyY:s.loopY??0,s.z);
+   root.rotation.set(-(s.loopAngle??s.airRotation??0),s.yaw,0,'YXZ');body.position.y=falling?0:s.bodyY??0;
+   body.rotation.x=-(s.pitch??0);body.rotation.z=s.roll??0;
+  }
+  body.updateMatrix();roll+=travel;
   for(let i=0;i<4;i++){
-   const w=wheels[i],y=TIRE+(falling?0:s.wheelHeight?.[i]??0);
+   const w=wheels[i],y=rigid?-.055-rigid.wheels[i].length:TIRE+(falling?0:s.wheelHeight?.[i]??0);
    w.pivot.position.set(w.x,y,w.z);w.pivot.rotation.y=i<2?s.steer??0:0;w.spin.rotation.x=s.wheelRoll?.[i]??roll/TIRE;
    a.set(w.x*.73,.67,w.z).applyMatrix4(body.matrix);b.set(w.x*.89,y,w.z);connect(w.rod,a,b);
    b.lerp(a,.34);connect(w.shock,a,b);
