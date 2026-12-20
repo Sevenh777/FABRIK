@@ -1,11 +1,12 @@
 // Deterministic public road layout. Roads and scenery never write to the industrial grid.
+import {INFIN_ID,INFIN_NAME,findInfin} from './infin-site-001.js?v=001';
 import {VERTICE_ID,VERTICE_NAME,findVertice} from './vertice-site-001.js?v=001';
 import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=002';
 import {findTimber,previousTimberParking,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=004';
 import {planNewTimber} from './timber-development-001.js?v=001';
 export const companySites={
  0:['Reconstrutora Atlas','átlas'],1:['Polo Eletrônico','eletrônica'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
- [TIMBER_REGION]:[TIMBER_NAME,'madeira'],5:['Horizonte Energia','energia'],6:['Posto Aurora','aurora'],
+ [TIMBER_REGION]:[TIMBER_NAME,'madeira'],[INFIN_ID]:[INFIN_NAME,'energia'],6:['Posto Aurora','aurora'],
  7:['Petroquímica','petróleo'],[VERTICE_ID]:[VERTICE_NAME,'robótica']
 };
 const SIDE=192,N=SIDE**2;
@@ -17,7 +18,7 @@ function heap(){
   const first=a[0],last=a.pop();if(a.length){let j=0;while(j*2+1<a.length){let k=j*2+1;if(k+1<a.length&&a[k+1][1]<a[k][1])k++;if(a[k][1]>=last[1])break;a[j]=a[k];j=k;}a[j]=last;}return first;
  },get size(){return a.length;}};
 }
-export function createVillageRoads(world,saved=null,protectedAreas=[],verticePose){
+export function createVillageRoads(world,saved=null,protectedAreas=[],verticePose,infinPose){
  const {idx,coords,grid,land,waterAt,regions,fleet}=world;
  const all=new Uint8Array(N),blocked=new Uint8Array(N),buildings=new Uint8Array(N),clear=new Uint8Array(N);
  const pad=(mask,x,z,r)=>{for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const j=idx(x+dx,z+dz);if(j>=0)mask[j]=1;}};
@@ -95,7 +96,7 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
  }
  const mask=new Uint8Array(N);
  for(const i of spine){const {x,z}=coords(i);pad(mask,x,z,1);}
- for(const p of sites)if(p.build&&p.id!==FERRUM_ID&&p.id!==TIMBER_REGION&&p.id!==VERTICE_ID){
+ for(const p of sites)if(p.build&&p.id!==FERRUM_ID&&p.id!==TIMBER_REGION&&p.id!==VERTICE_ID&&p.id!==INFIN_ID){
   for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const j=idx(p.x+dx,p.z+4+dz);if(j>=0)buildings[j]=1;}
   pad(clear,p.x,p.z+4,3);
  }
@@ -117,8 +118,19 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
   robotics.vertice={x,z,turn};
   for(const i of vertice.lot)clear[i]=1;
  }
+ const energy=sites.find(p=>p.id===INFIN_ID);
+ const infin=findInfin(world,plan,energy,infinPose);
+ if(infin){
+  const {x,z,turn}=infin;
+  energy.infin={x,z,turn};
+  for(const i of infin.lot){
+   const cell=coords(i);
+   pad(clear,cell.x,cell.z,1);
+  }
+ }
  const timber=findTimber(world,plan),parking=previousTimberParking(world,plan,timber);
  function allows(i){return mask[i]===1||!!timber&&(timber.lot.has(i)||timber.approachSet.has(i))||!!parking?.has(i);}
  function closest(x,z){let at=-1,d=Infinity;for(const i of spine){const q=coords(i),n=(q.x-x)**2+(q.z-z)**2;if(n<d){at=i;d=n;}}return at<0?null:coords(at);}
- return {sites,hub,spine,mask,clear,buildings,protectedAreas,timber,vertice,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
+ const companyPorts=[...(vertice?.ports??[]),...(infin?.ports??[])];
+ return {sites,hub,spine,mask,clear,buildings,protectedAreas,timber,vertice,infin,companyPorts,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
 }

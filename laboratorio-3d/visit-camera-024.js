@@ -154,8 +154,9 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
   if(use.lastChild.textContent!==label)use.lastChild.textContent=label;
   use.disabled=!p;
   const show=!!m&&mode==='inspect';
-  const site=p&&mode==='inspect'&&c.publicRoads?.vertice?.lot.has(c.idx(p.x,p.z));
-  const name=site?'VÉRTICE':show?names[m.type]||m.type:'',state=site?'Encomendas':show?m.status||'':'';
+  const i=p&&mode==='inspect'?c.idx(p.x,p.z):-1;
+  const site=c.publicRoads?.vertice?.lot.has(i)?'VÉRTICE':c.publicRoads?.infin?.lot.has(i)?'INFIN ENERGY':'';
+  const name=site||(show?names[m.type]||m.type:''),state=site?'Encomendas':show?m.status||'':'';
   ui.classList.toggle('hasTarget',show||!!site);
   if(title.textContent!==name)title.textContent=name;
   if(status.textContent!==state)status.textContent=state;
