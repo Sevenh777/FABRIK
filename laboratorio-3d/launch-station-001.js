@@ -2,7 +2,7 @@
 // Cenário inerte: não ocupa o grid, não tem interação, luz nem animação, e não grava nada no salvamento.
 // A estrutura é um módulo independente: place(site) a reposiciona inteira (expansão territorial).
 import * as T from 'three';
-import {createLaunchStationModel} from './launch-station-model-001.js?v=001';
+import {createLaunchStationModel} from './launch-station-model-001.js?v=002';
 import {chooseLaunchStationSite,createTerrainSampler,localToWorld,stationReservation} from './launch-station-site-001.js?v=001';
 import {STATION_ID,SOLID_RECTS,CLEAR_SMALL,CLEAR_TREE,FAR_LIMIT,NEAR} from './launch-station-layout-001.js?v=001';
 
@@ -28,13 +28,13 @@ export function createLaunchStation(parent,{math,windMaterial}={}){
   model=createLaunchStationModel({
    windMaterial,
    // Relevo local relativo à origem do grupo: a mesma malha de terreno do ambiente.
-   ground:(lx,lz)=>{const p=w(lx,lz);return sample(p.x,p.z)-site.y;},
+   ground:(lx,lz)=>{const p=w(lx,lz);return sample(p.x,p.z)-root.position.y;},
    // Cor do aterro: a do solo ao redor, escurecida pela altitude como o terreno.
    color:(lx,lz,ly,out)=>{
     const p=w(lx,lz);
     math.colorAt(p.x,p.z,sites,raw);
     rgb.setRGB(Math.min(1,raw[0]/255),Math.min(1,raw[1]/255),Math.min(1,raw[2]/255),T.SRGBColorSpace);
-    const y=ly+site.y;
+    const y=ly+root.position.y;
     if(y>5)rgb.lerp(shade,smooth((y-5)/10));
     out[0]=rgb.r*.97;out[1]=rgb.g*.97;out[2]=rgb.b*.97;
    }
@@ -43,7 +43,7 @@ export function createLaunchStation(parent,{math,windMaterial}={}){
  }
  function place(next){
   site=next||null;
-  if(site){cos=Math.cos(site.yaw);sin=Math.sin(site.yaw);root.position.set(site.x,site.y,site.z);root.rotation.y=site.yaw;}
+  if(site){cos=Math.cos(site.yaw);sin=Math.sin(site.yaw);root.position.set(site.x,site.y+.24,site.z);root.rotation.y=site.yaw;}
   disposeModel();
   root.visible=!!site;
  }
@@ -83,6 +83,11 @@ export function createLaunchStation(parent,{math,windMaterial}={}){
  }
  return {
   sync,update,blocks,clears,place,reservation,
+  floorAt(x,z,feet){
+   if(!model||Math.abs(x-site.x)>20||Math.abs(z-site.z)>20)return 0;
+   const {u,v}=local(x,z),base=root.position.y;
+   return base+model.floorAt(u,v,feet-base);
+  },
   id:STATION_ID,
   group:root,
   site:()=>site,
