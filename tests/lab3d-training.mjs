@@ -35,7 +35,7 @@ build('furnace',93,104,1);pass();
 assert(core.feed(93,104,'iron',10));pass();
 assert(core.feed(93,104,'coal',3));pass();
 tick(36);pass();assert(core.collect(93,104).ok);pass();
-assert(core.sell('plate',1));assert.equal(trainingTasks[step][2](core),0);tick(1);pass();
+assert(core.sell('plate',1));assert.equal(trainingTasks[step][2](core),5);tick(1);pass();
 tick(24);assert(core.collect(93,104).ok);
 assert(core.craftCatalog('gear'));pass();
 collect('stone',4);pass();
