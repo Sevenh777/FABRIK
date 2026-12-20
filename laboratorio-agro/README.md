@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.0
+# FABRIK Agro · Laboratório 0.1.1
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -16,3 +16,7 @@ Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inic
 ## Testes
 
 Com Three.js 0.160.1 disponível no ambiente de desenvolvimento, execute `node --test laboratorio-agro/tests/*.mjs` desde a raiz. Use `node --experimental-vm-modules laboratorio-agro/tools/package-preview.mjs <dist> <pasta-three-0.160.1>` para montar a prévia com Three.js local.
+
+### Trator
+
+Use **Trator** para condução livre. Acelere/ré com ↑/↓ (W/S) e esterçe com ←/→ (A/D). **Câmera** (C) alterna entre a cabine e uma visão externa; arraste para olhar. **Caçamba** (Espaço na condução livre) levanta o carregador. A caçamba é visual neste protótipo; arado e semeadeira continuam disponíveis ao inspecionar um campo. O trator estacionado volta na posição salva. O modelo usa geometria low poly agrupada e rodas, carregador e volante articulados.

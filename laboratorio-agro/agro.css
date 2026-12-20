@@ -25,3 +25,13 @@ dialog{width:min(430px,calc(100vw - 20px));background:#21372c;color:inherit;bord
 dialog::backdrop{background:#111c1480}h2{margin:0;font-size:19px}.rows{display:grid;gap:7px;margin-top:10px}
 dialog p{line-height:1.5;margin:8px 0}
 @media(max-width:390px){button{padding:7px 8px;font-size:13px}nav{gap:4px}}
+
+#operate[data-mode="tractor"] #pad{left:0;right:0;display:block;pointer-events:none}
+#operate[data-mode="tractor"] #pad button{position:absolute;bottom:0;width:49px;height:46px}
+#operate[data-mode="tractor"] #pad [data-dir=left]{left:12px}
+#operate[data-mode="tractor"] #pad [data-dir=right]{left:66px}
+#operate[data-mode="tractor"] #pad [data-dir=up]{right:66px}
+#operate[data-mode="tractor"] #pad [data-dir=down]{right:12px}
+#operate[data-mode="tractor"] #actions{bottom:calc(67px + env(safe-area-inset-bottom))}
+#operate button[data-dir]{background:#253c31d9}
+#operate button[data-dir]:active{background:#59764c}
