@@ -26,6 +26,7 @@ nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 #unload:not(:disabled){background:#624b25;border-color:#f0ca53}
 dialog{width:min(430px,calc(100vw - 20px));background:#21372c;color:inherit;border:1px solid var(--line);border-radius:14px;padding:14px}
 dialog::backdrop{background:#111c1480}h2{margin:0;font-size:19px}.rows{display:grid;gap:7px;margin-top:10px}
+dialog .reset-confirm{background:#633c2b;border-color:#c78e66}
 dialog p{line-height:1.5;margin:8px 0}
 @media(max-width:390px){button{padding:7px 8px;font-size:13px}nav{gap:4px}}
 

@@ -205,3 +205,8 @@ Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3
 - O limite de 216 grãos passa a ser compartilhado: um grão na concha pode sempre sair, mesmo se já houver 144 grãos soltos. Ao atingir o limite total, o jogo limita novos cortes, mas permite recolher terra solta. Não se apaga terra para abrir espaço.
 - A concha vira mais com a lança levantada, inclusive em subidas, e o limite junto ao chão considera a inclinação do trator e da lança. Recolher a concha continua interrompendo a descarga.
 - O formato do save, as áreas protegidas e o FABRIK 3D oficial não mudaram.
+
+### LAB 0.1.38 · Nova partida
+
+- **Nova partida → Começar do zero** inicia no mesmo mapa do laboratório, sem progresso da partida anterior. O jogo pede confirmação e mantém a última partida como cópia local. **Recuperar partida anterior** troca a partida atual pela cópia, também com confirmação.
+- Se o navegador não puder gravar a cópia e a troca, a partida atual não é substituída. Saves anteriores permanecem compatíveis. A função não toca no save do FABRIK 3D oficial.

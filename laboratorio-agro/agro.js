@@ -70,7 +70,8 @@ const worksButtons=[loaderHitch,scoopButton,guidanceEarth,earthJoystick];
 let earth,granules,scoopTimer=0,meshTimer=0,sceneryTimer=0,sceneryPatch=null,baseAgroBlock=()=>false,raptorTerrainRevision=-1;
 const lip=new T.Vector3();
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
-let saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
+const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
+let activeRun=null,restarting=false,saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
 const pointer=new T.Vector2(),groundPlane=new T.Plane(new T.Vector3(0,1,0),0),ray=new T.Raycaster(),hit=new T.Vector3();
 const walkAim=new T.Vector3(),walkLook=new T.Vector3(),focus=new T.Vector3();
@@ -114,18 +115,89 @@ const compactHitch=el('compactHitch'),compactTip=el('compactTip'),compactWork=el
 const trialMoney=n=>'R$ '+n.toLocaleString('pt-BR');
 const settings={trees:1,grass:.62,reach:.84,water:true,contact:false,detail:1,particles:'off'};
 
+function compatibleProgress(s){
+ return s?.version===1&&s.seed===map.seed&&Number.isSafeInteger(s.clock)&&s.clock>=0&&
+   Number.isInteger(s.starterId)&&s.starterId>=1&&!!s.farm;
+}
 function loadProgress(){
  try{
   const raw=localStorage.getItem(AGRO_SAVE_KEY);if(!raw)return null;
-  const s=JSON.parse(raw);if(s?.version!==1||s.seed!==map.seed||!Number.isSafeInteger(s.clock)||s.clock<0||
-    !Number.isInteger(s.starterId)||s.starterId<1||!s.farm)throw Error('Save inválido');
+  const s=JSON.parse(raw);
+  activeRun=s?.run??null;
+  if(s?.fresh===true&&s.version===1&&s.seed===map.seed&&typeof activeRun==='string')return null;
+  if(!compatibleProgress(s))throw Error('Save inválido');
   return s;
  }catch{saveLocked=true;return null;}
 }
+function snapshotProgress(){
+ const p=tractorDrive?.pose??tractorPose;
+ return JSON.stringify({version:1,run:activeRun,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:raptorDeal?.owned?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,earth:earth?.snapshot(),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null});
+}
+function readActiveRun(raw){return raw?JSON.parse(raw)?.run??null:null;}
 function save(manual=false){
+ if(restarting)return;
  if(saveLocked){if(manual)uiText(hint,'O save antigo está protegido porque não foi possível carregá-lo.');return;}
- try{const p=tractorDrive?.pose??tractorPose;localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:raptorDeal?.owned?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,earth:earth?.snapshot(),loaderPose:tractor?.loaderPose,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
- catch{if(manual)uiText(hint,'O navegador não conseguiu gravar a partida.');}
+ try{
+  if(readActiveRun(localStorage.getItem(AGRO_SAVE_KEY))!==activeRun){
+   if(manual)uiText(hint,'A partida mudou em outra aba. Recarregue antes de salvar.');
+   return;
+  }
+  localStorage.setItem(AGRO_SAVE_KEY,snapshotProgress());
+  if(manual)uiText(hint,'Partida agrícola salva neste navegador.');
+ }catch{if(manual)uiText(hint,'O navegador não conseguiu gravar a partida.');}
+}
+function previousProgress(){
+ try{
+  const s=JSON.parse(localStorage.getItem(AGRO_PREVIOUS_KEY));
+  return compatibleProgress(s)?s:null;
+ }catch{return null;}
+}
+function changeProgress(restore,notice){
+ if(restarting)return;
+ try{
+  const raw=localStorage.getItem(AGRO_SAVE_KEY);
+  if(!saveLocked&&readActiveRun(raw)!==activeRun){
+   uiText(notice,'A partida mudou em outra aba. Recarregue a página e tente novamente.');
+   return;
+  }
+  const target=restore?previousProgress():{version:1,seed:map.seed,fresh:true};
+  if(!target){uiText(notice,'Não foi possível recuperar a partida anterior.');return;}
+  const run=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  // Keep the current game intact until the local backup and restart marker are written.
+  const oldBackup=localStorage.getItem(AGRO_PREVIOUS_KEY),backup=saveLocked?raw:snapshotProgress();
+  if(backup)localStorage.setItem(AGRO_PREVIOUS_KEY,backup);
+  try{localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({...target,run}));}
+  catch(error){
+   if(oldBackup===null)localStorage.removeItem(AGRO_PREVIOUS_KEY);
+   else localStorage.setItem(AGRO_PREVIOUS_KEY,oldBackup);
+   throw error;
+  }
+  restarting=true;
+ }catch{
+  uiText(notice,'O navegador não conseguiu gravar a cópia. A partida não foi trocada. Libere espaço e tente de novo.');
+  return;
+ }
+ location.reload();
+}
+function confirmProgress(restore=false){
+ showPanel(restore?'Recuperar partida anterior?':'Começar do zero?');
+ lines(restore
+  ?'A última partida guardada neste navegador volta a ser a atual. A partida de agora fica guardada no lugar dela.'
+  :'Você volta ao campo e aos veículos de início. A partida atual fica guardada neste navegador como a última partida anterior.');
+ const row=document.createElement('div');row.className='rows';
+ const confirm=button(restore?'Recuperar partida':'Começar do zero',()=>changeProgress(restore,notice));
+ confirm.className='reset-confirm';
+ const cancel=button('Cancelar',closePanel);cancel.setAttribute('autofocus','');
+ const notice=document.createElement('p');notice.setAttribute('role','status');
+ row.append(cancel,confirm);panelBody.append(row,notice);
+}
+function showGameMenu(){
+ showPanel('Partida');
+ lines('Seu progresso é salvo neste navegador.');
+ const row=document.createElement('div');row.className='rows';
+ row.append(button('Começar do zero',()=>confirmProgress()));
+ if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
+ panelBody.append(row);
 }
 function viewAt(x,z,span=13){
  orbit.enabled=true;orbit.target.set(x,0,z);
@@ -1788,7 +1860,7 @@ function bind(){
   if(e.code==='KeyB')raptorHeld.delete('brake');if(e.code==='Space')raptorHeld.delete('handbrake');
  });window.addEventListener('blur',()=>{walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
- el('save').onclick=()=>save(true);el('walk').onclick=startWalk;el('inspectWalk').onclick=inspectAhead;
+ el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=startWalk;el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
  compactHitch.onclick=smallHitch;compactTip.onclick=smallTip;compactWork.onclick=smallWork;compactSwitch.onclick=switchSmall;cartUnload.onclick=unloadCart;
@@ -1842,6 +1914,7 @@ function bind(){
  });
 }
 function loop(now){
+ if(restarting)return;
  el('trialAccess').hidden=!(nearTrialFocus()&&!panel.open);
  const showTruckYard=raptorYard&&mode==='map'&&!panel.open&&!marking&&Math.hypot(orbit.target.x-raptorYard.x,orbit.target.z-raptorYard.z)<2.4;
  el('raptorYardAccess').hidden=!showTruckYard;
