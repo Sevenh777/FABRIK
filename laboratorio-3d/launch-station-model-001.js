@@ -232,7 +232,13 @@ function structure(detail,env,audit){
  bx(-ph,ph,m0,mt,-ph,ph);                                         // massa de concreto sob as placas
  // placas superficiais: o vão entre elas forma as fendas; algumas afundadas, inclinadas ou partidas
  const X=[-17,-12,-6,0,6,12,17],Z=[-17,-12,-6,0,6,12,17];
- const tops=[];
+ // Extrusão das duas bordas da fratura: a abertura revela a massa sob a laje.
+ const slabFragment=(outline,top)=>{
+  const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)));
+  const geo=new T.ExtrudeGeometry(shape,{depth:PAD.tile,bevelEnabled:false,steps:1});
+  geo.rotateX(-PI/2).translate(0,top-PAD.tile,0);
+  B.add('concrete',geo,C.conc,'concrete');
+ };
  for(let i=0;i<X.length-1;i++)for(let j=0;j<Z.length-1;j++){
   const cx=(X[i]+X[i+1])/2,cz=(Z[j]+Z[j+1])/2;
   const g=.06+R(i,j,1)*.1,x0=X[i]+g,x1=X[i+1]-g,z0=Z[j]+g,z1=Z[j+1]-g,w=x1-x0,d=z1-z0;
@@ -243,7 +249,15 @@ function structure(detail,env,audit){
   const place=(px0,px1,dy,rz)=>{
    box('concrete',px1-px0,PAD.tile,d,(px0+px1)/2,-PAD.tile/2+drop+dy,(z0+z1)/2,C.conc,{kind:'concrete',rz});
   };
-  if(split){const sx=lerp(x0+w*.3,x0+w*.7,R(i,j,6)),gap=.14+R(i,j,7)*.18;place(x0,sx-gap/2,0,0);place(sx+gap/2,x1,-.05-R(i,j,8)*.06,R(i,j,9)>.5?.012:0);}
+  if(split){
+   const spine=[0,.28,.47,.72,1].map((t,k)=>[
+    x0+w*(.28+.43*R(i*11+k,j,61)),lerp(z0,z1,t),.025+.052*R(i,j*7+k,62)
+   ]);
+   const left=spine.map(([x,z,gap])=>[x-gap,z]);
+   const right=spine.map(([x,z,gap])=>[x+gap,z]);
+   slabFragment([[x0,z0],...left,[x0,z1]],drop);
+   slabFragment([[x1,z0],[x1,z1],...right.reverse()],drop-.035);
+  }
   else place(x0,x1,0,tilt);
  }
  // mesa de lançamento: corpo de concreto com abertura central de exaustão e túnel para o canal (+X)
@@ -321,6 +335,17 @@ function structure(detail,env,audit){
     continue;
    }
    beam('metal',A,Bp,.38,C.rust,'steel');
+   // Chapas de emenda na face externa da coluna, alinhadas à inclinação da torre.
+   if(p<4||p%2===0){
+    const y=y0+.65,h=hw(y),x=sx*h,z=sz*(h+.195);
+    box('metal',.58,.84,.09,x,y,z,0x777d81);
+    if(near){
+     for(const dx of [-.17,.17])for(const dy of [-.28,.28]){
+      cyl('metal',.07,.065,x+dx,y+dy,z+sz*.069,0xc7b99f,null,{rx:PI/2,sides:6});
+     }
+     if(p===0||p===2)box('metal',.46,.12,.012,x,y,z+sz*.049,0xe9a449);
+    }
+   }
   }
   // anéis horizontais
   const ringAt=(y,skip)=>{const h=hw(y);
@@ -853,20 +878,20 @@ function weatheredSurface(steel){
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const u=x/size,v=y/size,i=(y*size+x)*4;
   const patch=field(u,v,4,5,3),flakes=field(u,v,27,29,5),runoff=field(u,v,31,3,7);
-  const grain=hash(x,y,11),fine=(grain-.5)*20;
+  const grain=hash(x,y,11),fine=(grain-.5)*8;
   let r,g,b,height,roughness,metal=0;
   if(steel){
-   const oxide=smooth((patch*.53+flakes*.25+runoff*.22+grain*.06-.40)*5);
+   const oxide=smooth((patch*.71+flakes*.12+runoff*.17+grain*.025-.47)*5);
    const ochre=smooth((flakes*.45+runoff*.3+grain*.25-.35)*2.1);
-   r=lerp(117,lerp(88,188,ochre),oxide)+fine;
-   g=lerp(119,lerp(48,99,ochre),oxide)+fine;
-   b=lerp(111,lerp(35,55,ochre),oxide)+fine;
+   r=lerp(104,lerp(96,184,ochre),oxide)+fine;
+   g=lerp(113,lerp(56,104,ochre),oxide)+fine;
+   b=lerp(125,lerp(38,57,ochre),oxide)+fine;
    height=.43+.20*oxide+.22*flakes+.1*grain;
    roughness=lerp(.53,.98,oxide);metal=lerp(.7,.035,oxide);
   }else{
    const crack=fracture(u+.027*(flakes-.5),v+.022*(runoff-.5))*smooth((patch-.24)*3);
-   const pores=grain>.95?22:0,stain=42*(1-patch)+19*(1-runoff);
-   r=201-stain-pores-68*crack+fine;g=r-6-3*patch;b=g-10;
+   const pores=grain>.97?12:0,stain=42*(1-patch)+19*(1-runoff);
+   r=201-stain-pores-24*crack+fine;g=r-6-3*patch;b=g-10;
    height=.54+.18*flakes+.13*grain-.38*crack-pores/150;roughness=.86+.13*flakes;
   }
   albedo.set([r,g,b,255],i);
@@ -881,7 +906,7 @@ function weatheredSurface(steel){
  }
  const map=tile(albedo,true),packed=tile(surface,false);
  return new T.MeshStandardMaterial({vertexColors:true,flatShading:true,map,bumpMap:packed,
-  bumpScale:steel?.015:.026,roughness:1,roughnessMap:packed,
+  bumpScale:steel?.009:.014,roughness:1,roughnessMap:packed,
   metalness:steel?1:0,metalnessMap:steel?packed:null});
 }
 
