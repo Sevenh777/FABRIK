@@ -3,27 +3,41 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createFabrik3DCore} from '../laboratorio-3d/fabrik-regiao-043.js';
 import {environmentMath as math} from '../laboratorio-3d/environment-037.js';
-import {chooseEterLabSite} from '../laboratorio-3d/eter-lab-site-001.js';
-import {chooseLaunchStationSite,createTerrainSampler,localToWorld} from '../laboratorio-3d/launch-station-site-001.js';
+import {chooseLaunchStationSite,preferredLaunchStationSite,stationReservation,createTerrainSampler,localToWorld} from '../laboratorio-3d/launch-station-site-001.js';
 import {createLaunchStationModel} from '../laboratorio-3d/launch-station-model-001.js';
 import {createLaunchStation} from '../laboratorio-3d/launch-station-001.js';
-import {STATION_ID,STATION_PARTS,STATION_FOOTPRINT,TOWER_HEIGHT,PLINTH,TOWER} from '../laboratorio-3d/launch-station-layout-001.js';
+import {STATION_ID,STATION_PARTS,STATION_FOOTPRINT,STATION_RESERVE,TOWER_HEIGHT,PLINTH,TOWER} from '../laboratorio-3d/launch-station-layout-001.js';
 
 assert.equal(STATION_ID,'megaproject.launch-station');
 
-// Local: determinístico, fora do grid jogável e longe dos outros cenários distantes.
-const core=createFabrik3DCore({empty:true,size:192});
-const gridBefore=JSON.stringify([...core.grid]),landBefore=JSON.stringify([...core.land]);
-const site=chooseLaunchStationSite(core,math);
-assert.ok(site,'local encontrado');
+// Local: DENTRO da área jogável, em terra firme, livre de jazidas, água e construções, em qualquer mapa novo.
+const idxFor=W=>(x,z)=>x<0||z<0||x>=W||z>=W?-1:z*W+x;
+const mk=()=>{
+ const pref=preferredLaunchStationSite(192,192,64);
+ return createFabrik3DCore({empty:true,size:192,sceneryReserved:stationReservation(pref,idxFor(192))});
+};
+let core=null,site=null;
+for(let n=0;n<12;n++){
+ const c=mk(),s=chooseLaunchStationSite(c,math);
+ assert.ok(s,'estação sempre encontrada em mapa novo (tentativa '+n+')');
+ assert.equal(s.x,96);assert.equal(s.z,158);
+ const cells=stationReservation(s,c.idx);
+ assert.equal(cells.size,(2*STATION_RESERVE+1)**2);
+ for(const i of cells){assert.equal(c.land[i],null,'sem jazida');assert.ok(!c.grid[i],'sem construção');assert.ok(!c.waterAt(i),'sem água');}
+ if(n===0){core=c;site=s;}
+}
 assert.deepEqual(chooseLaunchStationSite(core,math),site,'escolha determinística');
 for(const lx of [STATION_FOOTPRINT.x0,0,STATION_FOOTPRINT.x1])for(const lz of [STATION_FOOTPRINT.z0,0,STATION_FOOTPRINT.z1]){
  const p=localToWorld(site,lx,lz);
- assert.ok(math.outside(p.x,p.z,core.W,core.H)>=1,'pegada fora do grid');
+ assert.ok(math.outside(p.x,p.z,core.W,core.H)===0,'pegada dentro do grid jogável');
 }
-const eter=chooseEterLabSite(core,math);
-assert.ok(Math.hypot(site.x-eter.x,site.z-eter.z)>60,'longe do laboratório do Éter');
-
+const gridBefore=JSON.stringify([...core.grid]),landBefore=JSON.stringify([...core.land]);
+// O jogador não constrói sobre a estação (reserva do core), mas constrói normalmente ao lado.
+{
+ const w=localToWorld(site,0,0);
+ const inside=core.plan?core.plan('conveyor',Math.round(w.x),Math.round(w.z),0):null;
+ if(inside)assert.equal(inside.ok,false,'construção sobre a estação recusada');
+}
 // Modelo: orçamento, geometria finita, partes estruturais independentes, nada abaixo da massa de concreto.
 const sample=createTerrainSampler(core.W,core.H,math.elevation);
 const ground=(lx,lz)=>{const p=localToWorld(site,lx,lz);return sample(p.x,p.z)-site.y;};
@@ -46,7 +60,14 @@ for(const id of STATION_PARTS){
 // Escala: torre muito mais alta que as máquinas (≈3 m) e com inclinação perceptível para -X.
 const box=new T.Box3().setFromObject(model.group);
 assert.ok(box.max.y>TOWER_HEIGHT&&box.max.y<TOWER_HEIGHT+16,'altura da torre: '+box.max.y);
-assert.ok(box.min.x>-34&&box.max.x<34&&box.min.z>-34&&box.max.z<34,'caixa da estação');
+// Tudo no nível do chão fica dentro da área reservada (a ponta inclinada da torre pode avançar no ar).
+for(const id of STATION_PARTS){
+ if(['tower_frame','tower_platforms','antenna'].includes(id))continue;
+ const b=new T.Box3().setFromObject(model.partGroups.get(id));
+ assert.ok(b.min.x>-19.6&&b.max.x<19.6&&b.min.z>-19.6&&b.max.z<19.6,'parte '+id+' dentro da reserva: '+JSON.stringify([b.min,b.max]));
+}
+const tb=new T.Box3().setFromObject(model.partGroups.get('tower_frame'));
+assert.ok(tb.min.x>-22&&tb.max.x<0,'torre inclina para -X dentro de poucos metros da reserva');
 const frame=new T.Box3().setFromObject(model.partGroups.get('tower_frame'));
 const topCenter=(frame.min.x+frame.max.x)/2;
 assert.ok(topCenter<TOWER.x-.4,'a treliça se desloca para -X (inclinada)');
@@ -66,8 +87,8 @@ assert.ok(Math.abs(st.group.position.x-site.x)<1e-9&&Math.abs(st.group.rotation.
 assert.ok(st.model(),'modelo construído');
 const wp=(lx,lz)=>localToWorld(site,lx,lz);
 assert.ok(st.blocks(wp(0,0).x,wp(0,0).z),'laje bloqueia');
-assert.ok(!st.blocks(wp(0,40).x,wp(0,40).z),'fora da pegada livre');
-assert.ok(st.clears(wp(0,10).x,wp(0,10).z,false)&&!st.clears(wp(0,50).x,wp(0,50).z,true),'limpeza só na pegada');
+assert.ok(st.blocks(wp(0,0).x,wp(0,0).z)&&!st.blocks(wp(0,14).x,wp(0,14).z),'só os volumes sólidos bloqueiam; a laje é transitável');
+assert.ok(st.clears(wp(0,10).x,wp(0,10).z,false)&&!st.clears(wp(0,40).x,wp(0,40).z,true),'limpeza só na pegada');
 st.place({...site,x:site.x+10});assert.ok(Math.abs(st.group.position.x-site.x-10)<1e-9,'reposicionamento integral');
 st.place(site);
 // LOD por distância.

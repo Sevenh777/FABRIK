@@ -3,8 +3,8 @@
 // A estrutura é um módulo independente: place(site) a reposiciona inteira (expansão territorial).
 import * as T from 'three';
 import {createLaunchStationModel} from './launch-station-model-001.js?v=001';
-import {chooseLaunchStationSite,createTerrainSampler,localToWorld} from './launch-station-site-001.js?v=001';
-import {STATION_ID,SOLID_RECT,CLEAR_SMALL,CLEAR_TREE,WALK,FAR_LIMIT,NEAR} from './launch-station-layout-001.js?v=001';
+import {chooseLaunchStationSite,createTerrainSampler,localToWorld,stationReservation} from './launch-station-site-001.js?v=001';
+import {STATION_ID,SOLID_RECTS,CLEAR_SMALL,CLEAR_TREE,FAR_LIMIT,NEAR} from './launch-station-layout-001.js?v=001';
 
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 
@@ -67,18 +67,14 @@ export function createLaunchStation(parent,{math,windMaterial}={}){
   if(wantFine!==model.isFine()||detail!==lastDetail){model.setDetail(wantFine,detail);lastDetail=detail;}
  }
  const local=(x,z)=>{const dx=x-site.x,dz=z-site.z;return {u:cos*dx-sin*dz,v:sin*dx+cos*dz};};
- // Volume sólido da laje e da torre para câmera e veículos (a folga do raio vem do chamador).
+ // Volumes sólidos para câmera e veículos (a folga do raio vem do chamador). A laje é transitável.
  function blocks(x,z){
   if(!site)return false;
   const {u,v}=local(x,z);
-  return u>SOLID_RECT.x0&&u<SOLID_RECT.x1&&v>SOLID_RECT.z0&&v<SOLID_RECT.z1;
+  return SOLID_RECTS.some(r=>u>r.x0&&u<r.x1&&v>r.z0&&v<r.z1);
  }
- // Corredor livre fora do grid, da borda do mapa até o pé da rampa (modo operacional), só se o terreno for baixo.
- function walkable(x,z){
-  if(!site||!site.walk)return false;
-  const {u,v}=local(x,z);
-  return Math.abs(u)<=WALK.x&&v>=WALK.z0&&v<=site.gap+2&&!blocks(x,z);
- }
+ // Células do grid reservadas (o jogo impede construir nelas, como na área da TIMBER).
+ function reservation(idx){return stationReservation(site,idx);}
  // Vegetação ambiente: limpa a pegada (a vegetação própria da estação a substitui).
  function clears(x,z,tree){
   if(!site)return false;
@@ -86,7 +82,7 @@ export function createLaunchStation(parent,{math,windMaterial}={}){
   return u>r.x0&&u<r.x1&&v>r.z0&&v<r.z1;
  }
  return {
-  sync,update,blocks,walkable,clears,place,
+  sync,update,blocks,clears,place,reservation,
   id:STATION_ID,
   group:root,
   site:()=>site,

@@ -654,6 +654,8 @@ function newSmartWarehouse(dir,flip,source){
 export function createFabrik3DCore(options={}){
 const sandbox=options.sandbox===true;
 const W=options.size===192?192:options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
+// Células reservadas a cenários decorativos (Estação de Lançamento): a geração de mapa as evita e o jogador não constrói nelas. Nunca vão ao save.
+const sceneryReserved=options.sceneryReserved instanceof Set?options.sceneryReserved:new Set();
 // The grid remains the source of truth. Record root membership only when
 // writing slots; idle or blocked machines stay in the simulation.
 const machineRoots=new Set();
@@ -695,7 +697,7 @@ function generateRegion(r){
    let cells;
    const starter=r.k==='all'&&(!regional||r.id===4)&&['coal','iron','wood','oil'].includes(k)&&regionSize===64;
    const lo=starter?20:3,hi=starter?44:regionSize-3;
-   for(let t=0;t<500&&!cells;t++){const x=r.x+lo+Math.floor(Math.random()*(hi-lo)),z=r.z+lo+Math.floor(Math.random()*(hi-lo)),a=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>idx(x+dx,z+dz));if(a.every(i=>i>=0&&land[i]===null&&!grid[i]))cells=a;}
+   for(let t=0;t<500&&!cells;t++){const x=r.x+lo+Math.floor(Math.random()*(hi-lo)),z=r.z+lo+Math.floor(Math.random()*(hi-lo)),a=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>idx(x+dx,z+dz));if(a.every(i=>i>=0&&land[i]===null&&!grid[i]&&!sceneryReserved.has(i)))cells=a;}
    if(!cells)throw Error('Geração de recursos');
    const id=deposits.length,reserve=r.k===k?27000:13500;deposits.push({k,n:reserve,max:reserve,cells});for(const i of cells)land[i]=id;
   }
@@ -709,7 +711,7 @@ function placeShip(r){
  const tx=r.x+Math.floor(regionSize/2)+9,tz=r.z+Math.floor(regionSize/2)+9;
  let candidates=0;
  for(let z=r.z+1;z<=r.z+regionSize-3;z++)for(let x=r.x+1;x<=r.x+regionSize-4;x++){
-  const cells=shipCells(x,z);if(cells.some(i=>i<0||grid[i]||land[i]!==null))continue;
+  const cells=shipCells(x,z);if(cells.some(i=>i<0||grid[i]||land[i]!==null||sceneryReserved.has(i)))continue;
   if(regional){
    // Reservoir sampling: every valid footprint has equal probability.
    if(Math.random()<1/++candidates)best=cells;
@@ -734,6 +736,7 @@ function generateHydrology(){
    const j=idx(p.x+dx,p.z+dz);if(j>=0)reserved[j]=1;
   }
  }
+ for(const i of sceneryReserved)reserved[i]=1;
  const blocked=i=>i<0||i>=W*H||reserved[i]!==0;
  const hash=(x,z,k)=>{let n=Math.imul(x+12345,374761393)^Math.imul(z+6789,668265263)^k;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;};
  function river(vertical,key){
@@ -1606,6 +1609,7 @@ const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize um
  if(['split','merge'].includes(type))cells.push(side(origin,dir,flip));
  if(cells.some(i=>i<0||grid[i]&&!(ignore instanceof Set?ignore.has(anchor(i)):anchor(i)===ignore)))return {ok:false,reason:'Terreno ocupado ou fora do mapa'};
  if(cells.some(timberReserved))return {ok:false,reason:'Área reservada da TIMBER'};
+ if(cells.some(i=>sceneryReserved.has(i)))return {ok:false,reason:'Área reservada da Estação de Lançamento'};
  if(cells.some(i=>!unlocked(i)))return {ok:false,reason:'Região bloqueada'};
  if(cells.some(fleet.collision.occupied))return {ok:false,reason:'Veículo ocupando a área'};
  if(cells.some(i=>waterAt(i)))return {ok:false,reason:'Terreno alagado. Construa em terra firme.'};
@@ -2188,5 +2192,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,lumberOrder,acceptLumberOrder:serial=>decideLumber(serial,true),refuseLumberOrder:serial=>decideLumber(serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {sceneryReserved,publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,lumberOrder,acceptLumberOrder:serial=>decideLumber(serial,true),refuseLumberOrder:serial=>decideLumber(serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

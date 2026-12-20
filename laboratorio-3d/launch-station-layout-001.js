@@ -23,7 +23,7 @@ export const STATION_PARTS=[
  'vegetation'       // trepadeiras, musgo, arbustos, árvores, capim
 ];
 
-export const PAD={half:17,tile:.5,massBottom:-6,rampHalf:3,rampZ0:17,rampZ1:25,ringWidth:7};
+export const PAD={half:17,tile:.5,massBottom:-6,rampHalf:3,rampZ0:17,rampZ1:18.4,ringWidth:1};
 // Mesa de lançamento elevada (o terreno ao redor cobriria qualquer cavidade): bloco com abertura central
 // de exaustão (PIT) e túnel para o canal. Piso da abertura = topo da laje.
 export const MOUNT={half:6.6,top:3.4,tunnel:2.1};
@@ -35,15 +35,22 @@ export const PLINTH={x:-11.5,z:.8,half:4.6,halfZ:5.0,top:1.1,bottom:-1.5,tilt:.0
 export const TOWER={x:-11.5,z:0,panels:9,panel:5.5,hw0:2.9,hw1:2.2,bendPanel:6,bend:.06,twist:.018,lean:.09,leanX:-.02};
 export const TOWER_HEIGHT=TOWER.panels*TOWER.panel;
 
-// Pegada total (m, local): laje + aterro + rampa + cerca.
-export const STATION_FOOTPRINT={x0:-28,x1:28,z0:-28,z1:29};
-// Volume sólido para câmera e veículos (laje, torre e rampa). A folga do raio vem do chamador.
-export const SOLID_RECT={x0:-20,x1:20,z0:-20,z1:26};
+// Reserva no grid: quadrado de lado 2*STATION_RESERVE+1 células centrado na origem. O jogador não constrói aqui
+// (mesmo padrão da área reservada da TIMBER); nada é gravado no save.
+export const STATION_RESERVE=18;
+export const STATION_FOOTPRINT={x0:-18,x1:18,z0:-18,z1:18};
+// Volumes sólidos (m, local) para câmera e veículos: a laje em si é transitável, a torre, a mesa e as construções não.
+export const SOLID_RECTS=[
+ {x0:-7.4,x1:7.4,z0:-7.4,z1:7.4},        // mesa de lançamento
+ {x0:-17.2,x1:-6.2,z0:-5.2,z1:6.8},      // fundação e base da torre
+ {x0:6.2,x1:17.2,z0:-3.0,z1:3.0},        // canal de exaustão
+ {x0:6.2,x1:15.2,z0:7.2,z1:13.8},        // casa de controle
+ {x0:-13.4,x1:-5.6,z0:8.7,z1:12.3},      // tanque
+ {x0:-2.2,x1:2.2,z0:-12.6,z1:-7.2}       // degraus da mesa
+];
 // Limpeza da vegetação ambiente (a vegetação própria da estação a substitui).
-export const CLEAR_SMALL={x0:-30,x1:30,z0:-30,z1:32};
-export const CLEAR_TREE={x0:-33,x1:33,z0:-33,z1:35};
-// Corredor de acesso a pé, saindo do grid até o pé da rampa (modo operacional).
-export const WALK={x:6,z0:28};
+export const CLEAR_SMALL={x0:-19.5,x1:19.5,z0:-19.5,z1:19.5};
+export const CLEAR_TREE={x0:-21,x1:21,z0:-21,z1:21};
 // Distâncias (m) de culling e de troca de nível de detalhe; a torre é alta e deve ser vista de longe.
 export const FAR_LIMIT=320;
 export const NEAR=[34,52,70];

@@ -1,83 +1,96 @@
-// Escolha do local da Estação de Lançamento Abandonada.
-// Só lê o relevo e a geometria do mapa; nada aqui toca o grid, os depósitos ou o salvamento.
-// Sistema local: ver launch-station-layout-001.js (origem no centro da laje, +Z voltado ao mapa).
-import {createTerrainSampler,localToWorld,chooseEterLabSite} from './eter-lab-site-001.js?v=001';
+// Escolha do local da Estação de Lançamento Abandonada, DENTRO da área jogável.
+// Lê só o relevo, a água, as jazidas e (para saves antigos) as construções existentes; nunca altera o grid.
+// A reserva de células (stationReservation) impede construir sobre a estação, como a área da TIMBER.
+// Sistema local: ver launch-station-layout-001.js (origem no centro da laje, +Z voltado ao centro do mapa).
+import {createTerrainSampler,localToWorld} from './eter-lab-site-001.js?v=001';
+import {STATION_RESERVE} from './launch-station-layout-001.js?v=001';
+import {forestSite} from './forest-relic-001.js?v=002';
 import {chooseEtherOfficeSite} from './ether-office-site-001.js';
-import {STATION_FOOTPRINT as FP,WALK} from './launch-station-layout-001.js?v=001';
+import {legacyEterSignSite} from './eter-sign-001.js?v=003';
 
 export {localToWorld,createTerrainSampler};
 
-const MIN_OUTSIDE=1;                 // células entre a borda do grid jogável e a pegada
-const EDGE_MARGIN=24,EDGE_STEP=4;
-const DISTANCES=[28,31,34,37,40,44,48,52,56,60,66];
-const KEEP_APART=38;                 // folga (m) em relação aos outros cenários distantes
-const SAMPLES=[-22,-18,-14,-10,-6,-2,2,6,10,14,18,22];
-const EDGES=[{name:'N',yaw:0},{name:'E',yaw:-Math.PI/2},{name:'S',yaw:Math.PI},{name:'W',yaw:Math.PI/2}];
-const EYE_CORRIDOR_MAX=.6;           // terreno do corredor precisa ser baixo para a altura fixa dos olhos
+const MARGIN=STATION_RESERVE+3;      // folga até a borda do mapa
+const STEP=1;
+const SAMPLES=[-20,-12,-4,4,12,20];
 
-// Cenários distantes com os quais a estação não pode se sobrepor.
+// Outros cenários decorativos já posicionados no mapa (só as posições).
 function neighbours(core,math){
  const out=[];
- try{const a=chooseEterLabSite(core,math);if(a)out.push({x:a.x,z:a.z,r:14});}catch{}
- try{const b=chooseEtherOfficeSite(core,math);if(b)out.push({x:b.x,z:b.z,r:12});}catch{}
+ for(const [fn,r] of [[()=>forestSite(core),8],[()=>chooseEtherOfficeSite(core,math),9],[()=>legacyEterSignSite(core),4]]){
+  try{const p=fn();if(p)out.push({x:p.x,z:p.z,r});}catch{}
+ }
  return out;
 }
 
-function candidate(sample,math,W,H,edge,along,d,apart){
- const site={x:0,z:0,yaw:edge.yaw};
- switch(edge.name){
-  case 'N':site.x=along;site.z=-.5-d;break;
-  case 'S':site.x=along;site.z=H-.5+d;break;
-  case 'W':site.x=-.5-d;site.z=along;break;
-  default:site.x=W-.5+d;site.z=along;
+// Yaw cardinal que aponta o +Z local (rampa) para o centro da região inicial.
+function facing(x,z,cx,cz){
+ const dx=cx-x,dz=cz-z;
+ if(Math.abs(dz)>=Math.abs(dx))return dz>=0?0:Math.PI;
+ return dx>=0?Math.PI/2:-Math.PI/2;
+}
+const startCenter=core=>{
+ const r=core.regions?.find(q=>q.id===4)??null,s=core.regionSize||core.W;
+ return r?{x:r.x+(s-1)/2,z:r.z+(s-1)/2,r}:{x:(core.W-1)/2,z:(core.H-1)/2,r:null};
+};
+
+function candidate(core,math,sample,x,z,apart,center,forceYaw){
+ const site={x,z,yaw:forceYaw!==undefined?forceYaw:facing(x,z,center.x,center.z)};
+ const R=STATION_RESERVE;
+ // Toda a pegada reservada: dentro do mapa, em terra firme, sem jazida e sem construção.
+ for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++){
+  const i=core.idx(x+dx,z+dz);
+  if(i<0||core.waterAt?.(i)||core.land[i]!=null||core.grid[i])return null;
  }
- for(const lx of [FP.x0,0,FP.x1])for(const lz of [FP.z0,0,FP.z1]){
-  const p=localToWorld(site,lx,lz);
-  if(math.outside(p.x,p.z,W,H)<MIN_OUTSIDE)return null;
- }
- for(const a of apart)if(Math.hypot(site.x-a.x,site.z-a.z)<a.r+KEEP_APART)return null;
- // Relevo sob a laje e o aterro. Fora do grid o terreno sobe em morros: a laje é "escavada" na encosta
- // (terreno acima dela cobre só a parte traseira) e aterrada na frente. A altura da laje é escolhida
- // perto do relevo da zona da torre e do fosso, que precisam ficar totalmente descobertos.
- const hs=[],core=[];
- for(const lx of SAMPLES)for(const lz of SAMPLES){
-  const p=localToWorld(site,lx,lz),h=sample(p.x,p.z);hs.push([lx,lz,h]);
-  if(Math.abs(lx)<=14&&lz>=-12&&lz<=14)core.push(h);
- }
- const cs=core.slice().sort((a,b)=>a-b),y=cs[Math.min(cs.length-1,Math.floor(cs.length*.96))];
- const all=hs.map(h=>h[2]).sort((a,b)=>a-b);
- if(all[all.length-1]-all[0]>24)return null;
- let cost=0;
- for(const [lx,lz,g] of hs){
-  const inner=Math.abs(lx)<=18&&lz>=-16&&lz<=18;
-  if(g>y)cost+=(g-y)*(inner?9:2);         // terreno acima da laje enterra estrutura
-  else cost+=Math.min(y-g,4)*.8+Math.max(0,y-g-4)*3; // aterro raso é barato; talude alto, não
- }
- // Perto da borda do mapa e baixa no relevo: a estação precisa ser vista do grid, não escondida nas montanhas.
- cost+=(d-28)*1.2+Math.max(0,y)*2.5;
- // Corredor a pé do pé da rampa até o grid.
- let bad=0;
- for(let v=WALK.z0;v<=d;v+=3)for(const u of [-WALK.x,0,WALK.x]){const p=localToWorld(site,u,v);if(sample(p.x,p.z)>=EYE_CORRIDOR_MAX)bad++;}
- cost+=bad*3;
- return {site,cost,y,gap:d,walk:bad===0};
+  for(const a of apart)if(Math.max(Math.abs(x-a.x),Math.abs(z-a.z))<R+a.r+1)return null;
+ const hs=[];
+ for(const lx of SAMPLES)for(const lz of SAMPLES){const p=localToWorld(site,lx,lz);hs.push(sample(p.x,p.z));}
+ const sorted=hs.slice().sort((a,b)=>a-b),y=sorted[sorted.length-1];
+ const relief=sorted[sorted.length-1]-sorted[0];
+ let cost=relief*4;
+ for(const g of hs)cost+=g>y?(g-y)*6:(y-g)*1.2;
+ // Perto da região inicial, mas sem ocupar o espaço de construção inicial.
+ const inStart=center.r&&x>=center.r.x&&x<center.r.x+(core.regionSize||core.W)&&z>=center.r.z&&z<center.r.z+(core.regionSize||core.W);
+ cost+=Math.hypot(x-center.x,z-center.z)*.35+(inStart?60:0);
+ return {x,z,yaw:site.yaw,y,cost,relief};
+}
+
+// Local fixo preferido (só depende do tamanho do mapa): região Sul, logo abaixo da região inicial, voltada para ela.
+// A geração do mapa reserva essas células antes de sortear jazidas, nave e rios, então o local está sempre livre
+// em jogos novos. Saves antigos que já ocupem o local usam a busca abaixo.
+export function preferredLaunchStationSite(W,H,regionSize=64){
+ if(W!==192||H!==192||regionSize!==64)return null;
+ return {x:96,z:158,yaw:Math.PI};
 }
 
 // Todos os candidatos viáveis, do melhor ao pior (determinístico).
 export function rankLaunchStationSites(core,math){
- if(!core||!math?.elevation||!math?.outside)return [];
- const W=core.W,H=core.H,sample=createTerrainSampler(W,H,math.elevation),apart=neighbours(core,math),out=[];
- for(const edge of EDGES){
-  const length=edge.name==='N'||edge.name==='S'?W:H;
-  for(let along=EDGE_MARGIN;along<=length-EDGE_MARGIN;along+=EDGE_STEP)for(const d of DISTANCES){
-   const r=candidate(sample,math,W,H,edge,along,d,apart);
-   if(r)out.push({x:r.site.x,z:r.site.z,yaw:r.site.yaw,y:r.y,gap:r.gap,walk:r.walk,cost:r.cost,edge:edge.name});
-  }
+ if(!core||!math?.elevation||!core.idx||!core.land||!core.grid)return [];
+ const W=core.W,H=core.H,sample=createTerrainSampler(W,H,math.elevation),apart=neighbours(core,math),center=startCenter(core),out=[];
+ for(let z=MARGIN;z<=H-1-MARGIN;z+=STEP)for(let x=MARGIN;x<=W-1-MARGIN;x+=STEP){
+  const r=candidate(core,math,sample,x,z,apart,center);
+  if(r)out.push(r);
  }
- return out.sort((a,b)=>a.cost-b.cost);
+ return out.sort((a,b)=>a.cost-b.cost||a.z-b.z||a.x-b.x);
 }
 
-// Devolve null se nada servir (a estação é então omitida, sem afetar o jogo).
+// Preferido, se estiver livre; senão o melhor candidato livre. Null: a estação é omitida, sem afetar o jogo.
 export function chooseLaunchStationSite(core,math){
+ if(!core||!math?.elevation||!core.idx||!core.land||!core.grid)return null;
+ const sample=createTerrainSampler(core.W,core.H,math.elevation),pref=preferredLaunchStationSite(core.W,core.H,core.regionSize);
+ if(pref){
+  const r=candidate(core,math,sample,pref.x,pref.z,[],startCenter(core),pref.yaw);
+  if(r)return {x:r.x,z:r.z,yaw:r.yaw,y:r.y,cost:r.cost};
+ }
  const best=rankLaunchStationSites(core,math)[0];
- return best?{x:best.x,z:best.z,yaw:best.yaw,y:best.y,gap:best.gap,walk:best.walk,cost:best.cost}:null;
+ return best?{x:best.x,z:best.z,yaw:best.yaw,y:best.y,cost:best.cost}:null;
+}
+
+// Células do grid cobertas pela estação (quadrado de lado 2R+1, eixos alinhados porque o yaw é cardinal).
+export function stationReservation(site,idx){
+ const set=new Set();
+ if(!site)return set;
+ const R=STATION_RESERVE,x0=Math.round(site.x),z0=Math.round(site.z);
+ for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++){const i=idx(x0+dx,z0+dz);if(i>=0)set.add(i);}
+ return set;
 }
