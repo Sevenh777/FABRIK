@@ -660,7 +660,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <button id="hudSettings">Interface</button><button id="graphicsSettings">Qualidade gráfica</button><button id="controlGuideButton">Controle</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button>
 <button id="saveGame">Salvar partida</button><button id="exportSave">Exportar save</button><button id="importSave">Importar save</button><input type="file" id="importSaveFile" accept="application/json,.json" hidden><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="fleetMenu">Veículos</button><button id="testBike" hidden>Testar motocicleta</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
 </div></div></div>
-<nav id="commerceRail" aria-label="Comércio"><button id="sideShop" title="Loja" aria-label="Loja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg><span id="cartBadge" hidden></span></button><button id="sideInventory" title="Inventário" aria-label="Inventário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 5 9-5m-9 5v10"/></svg></button><button id="sideRegions" title="Regiões" aria-label="Regiões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button></nav><div id="bar"></div>
+<nav id="commerceRail" aria-label="Comércio"><button id="sideShop" hidden title="Loja" aria-label="Loja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg><span id="cartBadge" hidden></span></button><button id="sideInventory" title="Inventário" aria-label="Inventário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 5 9-5m-9 5v10"/></svg></button><button id="sideRegions" title="Regiões" aria-label="Regiões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button></nav><div id="bar"></div>
 <div id="structureActions" hidden aria-label="Ações da estrutura"><button id="structureConfig" title="Configurar" aria-label="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-3 3 2 2-2 2 3 3 3 1 1 3h4l1-3 3-1 3-3-2-2 2-2-3-3-3-1-1-3z"/></svg></button><button id="structureMove" title="Mover" aria-label="Mover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button><button id="structureRotate" title="Girar" aria-label="Girar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 0 0-14-2L3 9m0-6v6h6M4 16a8 8 0 0 0 14 2l3-3m0 6v-6h-6"/></svg></button><button id="structureRemove" title="Remover" aria-label="Remover" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>
 <div id="placementDock" hidden aria-label="Prévia da construção">
 <span id="placementInfo">Posicione uma estrutura</span>
@@ -706,7 +706,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
   <div id="bikeKeys">WASD ou setas · Espaço freia · C câmera · G gasolina · F descer</div>
  </div>
  <div id="visitMessage" role="status" hidden></div><div id="visitHint">Arraste para olhar · Toque na máquina</div>
-</div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário e loja</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><dialog id="fabrikDialog" aria-labelledby="fabrikDialogTitle" aria-describedby="fabrikDialogMessage"><header class="panelHeader"><h3 id="fabrikDialogTitle"></h3><button type="button" id="fabrikDialogClose" aria-label="Fechar">×</button></header><div id="fabrikDialogBody"><p id="fabrikDialogMessage"></p><textarea id="fabrikDialogCopy" aria-label="Texto do relatório" readonly hidden></textarea><div id="fabrikDialogActions"><button type="button" id="fabrikDialogCancel">Cancelar</button><button type="button" id="fabrikDialogAccept" class="primary">Confirmar</button></div></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
+</div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><dialog id="fabrikDialog" aria-labelledby="fabrikDialogTitle" aria-describedby="fabrikDialogMessage"><header class="panelHeader"><h3 id="fabrikDialogTitle"></h3><button type="button" id="fabrikDialogClose" aria-label="Fechar">×</button></header><div id="fabrikDialogBody"><p id="fabrikDialogMessage"></p><textarea id="fabrikDialogCopy" aria-label="Texto do relatório" readonly hidden></textarea><div id="fabrikDialogActions"><button type="button" id="fabrikDialogCancel">Cancelar</button><button type="button" id="fabrikDialogAccept" class="primary">Confirmar</button></div></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
 <script>
 (function(){
  const root=document.documentElement,boot=document.querySelector('#labBoot'),message=document.querySelector('#labBootMessage'),retry=document.querySelector('#labBootRetry');
@@ -757,7 +757,7 @@ import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=002';
 import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=062';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
-import {trainingTasks,trainingTarget} from './training-002.js?v=003';
+import {trainingTasks,trainingTarget} from './training-002.js?v=004';
 import {WORKSHOP_SIZE,WORKSHOP_CENTER,workshopCells,workshopCatalog,workshopInputs,workshopOutput,dr01} from './workshop-data-003.js?v=058';
 import {DOCK} from './drone-dock-state-001.js?v=001';
 import {createDroneFlight} from './drone-flight-001.js?v=062';
@@ -3183,11 +3183,13 @@ function panelStart(screen,title){syncGraphicControls=null;inspectedPowerType=nu
 function uiStat(label,value){const e=element('div');e.append(element('span','ui-caption',label),element('strong','',value));return e}
 function uiSelect(options,label){const s=element('select');s.setAttribute('aria-label',label);for(const [id,name] of options){const o=element('option','',name);o.value=id;s.append(o)}return s}
 let shopTab='buy',shopQuery='',shopCategory='all';
+// The normal save is the campaign. Opt direct purchases in only for test/sandbox sessions.
+const canUseUniversalShop=()=>core.sandbox===true;
 const shoppingCart=new Map();
 const cartCount=()=>[...shoppingCart.values()].reduce((a,n)=>a+n,0);
 const cartTotal=()=>[...shoppingCart].reduce((a,[k,n])=>a+core.buyPrice(k,n),0);
 function cartBadge(){const b=document.querySelector('#cartBadge');b.textContent=cartCount();b.hidden=!cartCount()}
-function showShop(tab='buy'){shopTab=tab==='machines'?'buy':tab;shopQuery='';shopCategory=tab==='machines'?'machines':'all';openShop()}
+function showShop(tab='buy'){if(tab!=='inventory'&&!canUseUniversalShop())return;shopTab=tab==='machines'?'buy':tab;shopQuery='';shopCategory=tab==='machines'?'machines':'all';openShop()}
 let marketRefresh=null,shopPriceRefresh=null,marketSelected='iron';
 const percentBR=n=>(n>0?'+':'')+n.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
 function marketDelta(el,n){el.textContent=percentBR(n);el.style.color=n>0?'#91d4a8':n<0?'#e69b89':'var(--ui-muted)';}
@@ -3248,6 +3250,7 @@ function openRegions(id=4){
 }
 document.querySelector('#sideRegions').onclick=()=>openRegions();
 function openShop(){
+ if(shopTab!=='inventory'&&!canUseUniversalShop())return;
  renderHUD();cartBadge();const inventory=shopTab==='inventory',selling=shopTab==='sell',cart=shopTab==='cart';
  panelStart(inventory?'inventory':'shop',inventory?'Inventário':'Loja');
  const hero=element('div','storeHero'),heading=element('div'),wallet=element('div');
@@ -3259,7 +3262,7 @@ function openShop(){
  if(!cart){const filters=element('div','shopFilters');search=element('input');search.type='search';search.placeholder='Buscar produto';search.value=shopQuery;category=uiSelect([['all','Todas as categorias'],...itemCategories,...(!selling?[['machines','Máquinas']]:[]),['other','Outros']],'Categoria');category.value=shopCategory;filters.append(search,category);body.append(filters)}
  body.append(list,feedback);
  const footer=element('div','storeFooter');
- function refreshFooter(){if(inventory||selling)return;footer.replaceChildren();const info=element('div');info.append(element('small','',cartCount()+' unidades no carrinho'),element('strong','',money(cartTotal())));const action=button(cart?'Finalizar compra':'Ver carrinho',()=>{if(!cart){showShop('cart');return}if(!shoppingCart.size)return;const total=cartTotal();if(!core.sandbox&&total>core.getCash()){feedback.textContent='Saldo insuficiente';return}for(const [k,n] of shoppingCart){if(!core.buy(k,n)){feedback.textContent='Compra interrompida. Confira o saldo.';refreshFooter();return}shoppingCart.delete(k)}cartBadge();renderHUD();saveGame();showShop('buy');notice('Compra concluída. Produtos no inventário.')});action.disabled=!cartCount()||(cart&&!core.sandbox&&cartTotal()>core.getCash());footer.append(info,action);cartBadge();const t=body.querySelector('.storeTabs button:nth-child(3)');if(t)t.textContent='Carrinho ('+cartCount()+')'}
+ function refreshFooter(){if(inventory||selling)return;footer.replaceChildren();const info=element('div');info.append(element('small','',cartCount()+' unidades no carrinho'),element('strong','',money(cartTotal())));const action=button(cart?'Finalizar compra':'Ver carrinho',()=>{if(!canUseUniversalShop())return;if(!cart){showShop('cart');return}if(!shoppingCart.size)return;const total=cartTotal();if(!core.sandbox&&total>core.getCash()){feedback.textContent='Saldo insuficiente';return}for(const [k,n] of shoppingCart){if(!core.buy(k,n)){feedback.textContent='Compra interrompida. Confira o saldo.';refreshFooter();return}shoppingCart.delete(k)}cartBadge();renderHUD();saveGame();showShop('buy');notice('Compra concluída. Produtos no inventário.')});action.disabled=!cartCount()||(cart&&!core.sandbox&&cartTotal()>core.getCash());footer.append(info,action);cartBadge();const t=body.querySelector('.storeTabs button:nth-child(3)');if(t)t.textContent='Carrinho ('+cartCount()+')'}
  if(!inventory&&!selling){body.append(footer);refreshFooter()}
  const livePrices=[];function render(){livePrices.length=0;list.replaceChildren();const q=uiNorm(shopQuery);const keys=cart?[...shoppingCart.keys()]:[...Object.keys(core.I),...(!selling?core.TYPES:[])];
  for(const k of keys){const machine=!core.I[k],count=(machine?core.kit[k]:core.inv[k])||0;
@@ -3271,11 +3274,12 @@ function openShop(){
  const clamp=n=>Math.max(1,Math.min(selling?count:9999,Math.floor(Number(n)||1)));
  const set=n=>{qty.value=clamp(n);if(cart){shoppingCart.set(k,Number(qty.value));refreshFooter()}updatePrice();};
  row.append(button('−',()=>set(Number(qty.value)-1)),qty,button('+',()=>set(Number(qty.value)+1)));qty.onchange=()=>set(qty.value);card.append(row);function updatePrice(){const m=core.marketInfo(k);if(!m)return;const n=clamp(qty.value);price.textContent=money(selling?m.sell:m.buy)+' / un.';basePrice.textContent='Base: '+money(selling?m.base:m.buyBase);marketDelta(change,selling?m.sellDelta:m.buyDelta);totalLabel.textContent=(selling?'Estimativa: ':'Total: ')+money(selling?m.sell*n:core.buyPrice(k,n));}livePrices.push(updatePrice);updatePrice();
- const action=button(cart?'Remover':selling?'Vender':'＋ Adicionar',()=>{const n=clamp(qty.value);if(cart){shoppingCart.delete(k);render();refreshFooter();return}if(selling){if(core.sell(k,n)){renderHUD();saveGame();render();feedback.textContent='Venda enviada para liquidação.'}else feedback.textContent='Estoque insuficiente.';return}shoppingCart.set(k,Math.min(9999,(shoppingCart.get(k)||0)+n));refreshFooter();feedback.textContent=uiName(k)+' adicionado ao carrinho.'});action.className=cart?'':selling?'buyAction':'storeAddAction';
+ const action=button(cart?'Remover':selling?'Vender':'＋ Adicionar',()=>{if(!canUseUniversalShop())return;const n=clamp(qty.value);if(cart){shoppingCart.delete(k);render();refreshFooter();return}if(selling){if(core.sell(k,n)){renderHUD();saveGame();render();feedback.textContent='Venda enviada para liquidação.'}else feedback.textContent='Estoque insuficiente.';return}shoppingCart.set(k,Math.min(9999,(shoppingCart.get(k)||0)+n));refreshFooter();feedback.textContent=uiName(k)+' adicionado ao carrinho.'});action.className=cart?'':selling?'buyAction':'storeAddAction';
  if(cart||selling){card.append(action);}
  else{
   const actions=element('div','storeBuyActions');
   const direct=button('Comprar',()=>{
+   if(!canUseUniversalShop())return;
    const n=clamp(qty.value);qty.value=n;
    const total=core.buyPrice(k,n);
    if(!core.sandbox&&total>core.getCash()){feedback.textContent='Saldo insuficiente para comprar '+n+' × '+uiName(k)+'.';notice('Saldo insuficiente',true);return;}
@@ -3295,7 +3299,17 @@ function openShop(){
  if(search){search.oninput=()=>{shopQuery=search.value;render()};category.onchange=()=>{shopCategory=category.value;render()}}
  render();shopPriceRefresh=()=>{if(!list.isConnected)return false;for(const update of livePrices)update();if(!inventory&&!selling)refreshFooter();walletValue.textContent=core.sandbox?'TESTE':money(core.getCash());return true;};if(!dlg.open)dlg.showModal()
 }
-document.querySelector('#sideShop').onclick=()=>showShop('buy');
+const sideShop=document.querySelector('#sideShop');
+sideShop.onclick=()=>showShop('buy');
+function syncUniversalShop(){
+ const allowed=canUseUniversalShop();
+ sideShop.hidden=!allowed;
+ if(!allowed){
+  shoppingCart.clear();cartBadge();
+  if(dlg.open&&dlg.dataset.screen==='shop')dlg.close();
+ }
+}
+syncUniversalShop();
 document.querySelector('#sideInventory').onclick=()=>showShop('inventory');
 
 const structureDock=document.querySelector('#structureActions');
@@ -3505,7 +3519,7 @@ function appendWorkshopPanel(m){
    header.refreshStock();
   });
   order.append(...(model.product?[uiItemIcon(model.product)]:[]),element('small','ui-caption',category.name),element('strong','',model.name),info,progress,start);
-  panel.append(order,element('span','ui-caption',model.product?'Use a saída automática na frente ou retire do estoque. Não cria um veículo.':'Estoque / necessário · gasolina na loja'));
+  panel.append(order,element('span','ui-caption',model.product?'Use a saída automática na frente ou retire do estoque. Não cria um veículo.':(canUseUniversalShop()?'Estoque / necessário · gasolina na loja':'Estoque / necessário · abastecimento com gasolina do inventário')));
   orders.push({model,info,progress,start});
   for(const [k,need] of Object.entries(model.inputs)){
    const row=element('div','workshopPart'),info=element('div'),counts=element('small');
@@ -3730,7 +3744,6 @@ function showTraining(yard=false){
  if(yard||last)orderPanel();
  if(!yard&&task&&!last){
   if(task[4])body.append(trainingAction('Localizar no mapa',()=>locateTraining(task[4]),true));
-  if(step===11)body.append(trainingAction('Loja · Vender ferro',()=>{shopTab='sell';shopCategory='all';shopQuery=uiName('plate');openShop();},true));
   if([6,12,14,16,18].includes(step))body.append(trainingAction(step===12?'Fabricar engrenagem':'Abrir construção',()=>{
    buildMode=step===12?'products':'structures';buildCategory=step===6?'production':step===14?'extract':'logistics';openBuildCatalog();
   }));
@@ -3818,10 +3831,12 @@ function guideProductionStages(core,key){
 function openIndustrialGuide(initial=''){
  panelStart('guide','Guia industrial');
  const filters=element('div','shopFilters'),search=element('input'),kind=uiSelect([['all','Todos'],['items','Produtos'],['machines','Máquinas']],'Tipo');search.type='search';search.placeholder='Buscar produto ou máquina';search.value=typeof initial==='string'?uiName(initial):'';search.setAttribute('aria-label','Buscar no guia');filters.append(search,kind);body.append(filters);
- const cartBar=element('div','guideCartBar'),go=button('',()=>showShop('cart')),feedback=element('small','guideCartFeedback');cartBar.append(go,feedback);body.append(cartBar);
+ const hasShop=canUseUniversalShop();
+ const go=hasShop?button('',()=>showShop('cart')):null,feedback=hasShop?element('small','guideCartFeedback'):null;
+ if(hasShop){const cartBar=element('div','guideCartBar');cartBar.append(go,feedback);body.append(cartBar);}
  const results=element('div','ui-catalog');body.append(results);
- function updateCart(){cartBadge();go.textContent='Ir para loja · Carrinho ('+cartCount()+')';}
- function addMachines(types){for(const t of types)if(core.TYPES.includes(t)&&core.C[t])shoppingCart.set(t,Math.min(9999,(shoppingCart.get(t)||0)+1));updateCart();feedback.textContent=types.length===1?uiName(types[0])+' adicionada.':types.length+' máquinas adicionadas.';}
+ function updateCart(){if(!go||!canUseUniversalShop())return;cartBadge();go.textContent='Ir para loja · Carrinho ('+cartCount()+')';}
+ function addMachines(types){if(!feedback||!canUseUniversalShop())return;for(const t of types)if(core.TYPES.includes(t)&&core.C[t])shoppingCart.set(t,Math.min(9999,(shoppingCart.get(t)||0)+1));updateCart();feedback.textContent=types.length===1?uiName(types[0])+' adicionada.':types.length+' máquinas adicionadas.';}
  function render(){resetGuideThumbs();observeGuideThumbs();results.replaceChildren();const q=uiNorm(search.value);
   for(const k of new Set([...Object.keys(core.I),...core.TYPES])){
    if(kind.value==='items'&&!core.I[k]||kind.value==='machines'&&core.I[k])continue;if(!uiNorm(uiName(k)).includes(q)&&!uiNorm(k).includes(q))continue;
@@ -3835,23 +3850,23 @@ function openIndustrialGuide(initial=''){
     const result=element('span','recipeResult');result.append(element('span','recipeArrow','→'),guideThumb(key),element('span','',out+' × '+uiName(key)));row.append(result);box.append(row);
     if(machine==='reactor')box.append(element('small','ui-caption','4 s · Nafta por tubulação da refinaria · Saída por esteira'));
     if(core.componentTimes[key])box.append(element('small','ui-caption',core.componentTimes[key]+' s · Montadora convencional'));
-    if(machine){const actions=element('div','guideMachineCart'),node=button('',()=>jump(machine));node.className='guideMachineNode';node.append(guideThumb(machine),element('span','',uiName(machine)));actions.append(node,button('+ Carrinho',()=>addMachines([machine])));box.append(actions);if(machine==='saw')box.append(element('small','ui-caption','Requer combustível'));}
+    if(machine){const actions=element('div','guideMachineCart'),node=button('',()=>jump(machine));node.className='guideMachineNode';node.append(guideThumb(machine),element('span','',uiName(machine)));actions.append(node);if(hasShop)actions.append(button('+ Carrinho',()=>addMachines([machine])));box.append(actions);if(machine==='saw')box.append(element('small','ui-caption','Requer combustível'));}
     content.append(box);
    }
    if(k===dr01.product){
     const chain=[...new Map(Object.keys(dr01.inputs).flatMap(a=>guideProductionStages(core,a)).map(stage=>[stage.key,stage])).values()];
     for(const stage of chain)flow(stage.key,stage.inputs,stage.out,stage.machine);
     flow(k,dr01.inputs,1,'workshop');
-    content.append(element('p','tradeNote','60 s na Oficina Mecânica. Retire o DR-01 do estoque e instale na Estação de Operação de Drones. Para o Módulo de Câmera: Pedra → Areia no Britador → Vidro na Fornalha. O vidro também pode ser comprado.'));
+    content.append(element('p','tradeNote','60 s na Oficina Mecânica. Retire o DR-01 do estoque e instale na Estação de Operação de Drones. Para o Módulo de Câmera: Pedra → Areia no Britador → Vidro na Fornalha.'+(hasShop?' O vidro também pode ser comprado.':'')));
    }else if(core.R[k]){
     const stages=guideProductionStages(core,k);for(const st of stages)flow(st.key,st.inputs,st.out,st.machine);
     const machines=stages.map(st=>st.machine).filter(Boolean);
-    if(machines.length){const add=button('Adicionar máquinas da cadeia · '+machines.length,()=>addMachines(machines));add.classList.add('guideChainAdd');content.append(add,button('Ir para loja',()=>showShop('cart')));}
+    if(hasShop&&machines.length){const add=button('Adicionar máquinas da cadeia · '+machines.length,()=>addMachines(machines));add.classList.add('guideChainAdd');content.append(add,button('Ir para loja',()=>showShop('cart')));}
    }else if(core.C[k]){
     if(k===DOCK.type)content.append(element('p','tradeNote','2 × 2 · Ligue à rede elétrica e instale um DR-01 do inventário. Retirar o drone ou desmontar a estação devolve o item. Voo e recarga ainda indisponíveis.'));
-    if(k==='workshop')content.append(element('p','tradeNote',footprintDimensions(k)+' · Montagem de veículos. Iluminação: '+core.ELECTRIC_POWER.workshop+' por ciclo. Duas entradas traseiras para componentes. Forneça energia, entregue as peças e inicie a montagem. Retire o veículo na saída frontal e abasteça com gasolina da loja.'));
+    if(k==='workshop')content.append(element('p','tradeNote',footprintDimensions(k)+' · Montagem de veículos. Iluminação: '+core.ELECTRIC_POWER.workshop+' por ciclo. Duas entradas traseiras para componentes. Forneça energia, entregue as peças e inicie a montagem. Retire o veículo na saída frontal.'+(hasShop?' Abasteça com gasolina da loja.':' Para abastecer, é preciso ter gasolina no inventário.')));
     if(k==='smartwarehouse')content.append(element('p','tradeNote','4 × 4 · 5.000 itens · 4 unidades de energia por ciclo. Ligue as esteiras às entradas E1–E3. Na engrenagem, escolha o produto de cada saída S1–S3 e ative a chave. Sem energia, o estoque fica preservado e as transferências param.'));
-    flow(k,core.C[k],1,null,true);if(core.TYPES.includes(k))content.append(button('+ Carrinho',()=>addMachines([k])));
+    flow(k,core.C[k],1,null,true);if(hasShop&&core.TYPES.includes(k))content.append(button('+ Carrinho',()=>addMachines([k])));
    }
    else content.append(element('p','tradeNote','Recurso sem receita de fabricação cadastrada.'));
    card.append(content);results.append(card);if(q&&uiNorm(uiName(k))===q)card.open=true;
@@ -4075,6 +4090,7 @@ const testButton=document.querySelector('#testMode'),testTime=document.querySele
 document.querySelector('#testBike').onclick=()=>ride.test();
 testTime.onclick=()=>{shadowDirty=true;testTime.textContent='Horário: '+dayNight.next(core);};
 function refreshTestMode(){
+ syncUniversalShop();
  resetCollection();
  testButton.textContent=core.sandbox?'Sair do Modo Teste':'Modo Teste: desligado';
  testButton.setAttribute('aria-pressed',String(core.sandbox));
@@ -4762,7 +4778,7 @@ function openFleet(){
   body.append(card);
  }
  if(core.sandbox)body.append(button('Testar motocicleta',()=>{dlg.close();ride.test();}));
- body.append(element('p','tradeNote','Aproxime-se no modo operacional e toque em Montar. Gasolina na Loja › Automotivo. O tanque leva 8 L.'),
+ body.append(element('p','tradeNote','Aproxime-se no modo operacional e toque em Montar. '+(canUseUniversalShop()?'Gasolina na Loja › Automotivo.':'O abastecimento usa gasolina do inventário.')+' O tanque leva 8 L.'),
   element('p','tradeNote','F monta e desce · G abastece · C troca câmera · WASD dirige · Espaço freia. Controle padrão · A monta, B desce, X abastece, Y troca câmera, RT acelera e LT freia.'));
  dlg.showModal();
 }
@@ -4869,7 +4885,7 @@ visitCamera=createVisitCamera({camera,orbit,canvas,getCore:()=>core,machines:mac
 });
 ride=createVehicleInteraction({scene,camera,orbit,getCore:()=>core,visit:visitCamera,get:byId,
  blocked:()=>dlg.open||fabrikDialog.open||!playing,canInteract:()=>selected==='inspect',
- save:saveGame,notice,resetTools:()=>{setTool('inspect',false);harvest?.reset();aimTile.visible=false;}
+ save:saveGame,notice:(message,error)=>notice(!canUseUniversalShop()&&message==='Compre gasolina em Loja › Automotivo.'?'Sem gasolina no inventário. A Campanha ainda não oferece uma fonte de reposição.':message,error),resetTools:()=>{setTool('inspect',false);harvest?.reset();aimTile.visible=false;}
 });
 document.querySelector('#visitModeButton').onclick=()=>visitCamera.start();
 function flightSurfaceY(x,z){

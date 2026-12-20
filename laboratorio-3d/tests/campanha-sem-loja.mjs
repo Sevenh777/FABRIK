@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createFabrik3DCore} from '../fabrik-regiao-043.js';
+import {createVillageRoads} from '../village-roads-001.js';
+import {trainingTasks} from '../training-002.js';
+
+const options={empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
+const ticks=(core,n)=>{for(let i=0;i<n;i++)core.tick();};
+const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+function seeded(seed,fn){
+ const random=Math.random;
+ try{
+  Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+  return fn();
+ }finally{Math.random=random;}
+}
+function collect(core,k,n){
+ const d=core.deposits.find(d=>d.k===k&&d.cells.some(i=>core.unlocked(i)&&!core.grid[i]));
+ const p=core.coords(d.cells.find(i=>core.unlocked(i)&&!core.grid[i]));
+ for(let i=0;i<n;i++)assert(core.collect(p.x,p.z).ok,k);
+}
+function put(core,k,x,z,d=0){
+ const r=core.build(k,x,z,d);
+ assert(r.ok,JSON.stringify({k,x,z,d,r}));
+ return core.grid[r.index];
+}
+const ready=(core,step)=>trainingTasks[step][2](core,true,true)>=(trainingTasks[step][3]||1);
+function brew(c,x,z,recipe,input,n){
+ assert(c.setRecipe(x,z,recipe));
+ assert(c.feed(x,z,input,n));
+ assert(c.feed(x,z,'coal',Math.ceil(n/4)));
+ ticks(c,220);
+ assert(c.collect(x,z).ok);
+}
+
+test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender pelo menu',()=>seeded(2403,()=>{
+ const c=createFabrik3DCore(options);
+ assert.equal(c.getCash(),0);
+ assert.equal(c.sandbox,false);
+ assert(Object.values(c.inv).every(n=>n===0));
+ collect(c,'wood',20); collect(c,'stone',20); collect(c,'coal',140); collect(c,'iron',20);
+ for(let i=0;i<=5;i++)assert(ready(c,i),trainingTasks[i][0]);
+ const d=c.deposits.find(d=>d.k==='iron'&&c.unlocked(d.cells[0]));
+ const m=d.cells.map(c.coords).flatMap(({x,z})=>[[x,z],[x-1,z],[x,z-1],[x-1,z-1]]).find(([x,z])=>
+  c.plan('mine',x,z,0,false,-2).ok&&[x+2,x+3,x+4].every(t=>c.plan('belt',t,z,0,false,-2).ok));
+ assert(m);
+ const [mx,mz]=m,fx=mx+4,fz=mz;
+ put(c,'furnace',fx,fz);
+ assert(ready(c,6));
+ assert(c.feed(fx,fz,'iron',8)); assert(ready(c,7));
+ assert(c.feed(fx,fz,'coal',3)); assert(ready(c,8));
+ ticks(c,250); assert(ready(c,9)); assert(c.collect(fx,fz).ok);
+ assert(ready(c,10)&&ready(c,11));
+ assert(c.craftCatalog('gear')); assert(ready(c,12)&&ready(c,13));
+ put(c,'mine',mx,mz); assert(ready(c,14));
+ assert(c.feed(mx,mz,'coal',15)); assert(ready(c,15));
+ brew(c,fx,fz,'plate','iron',6);
+ const r=c.buildBeltPath([0,1,2,3,4].map(i=>({x:mx+i,z:mz})),0);
+ assert(r.ok,JSON.stringify(r));assert.equal(r.built,2);
+ c.feed(fx,fz,'coal',12);ticks(c,250);
+ assert(ready(c,16)&&ready(c,17));
+ assert(c.collect(fx,fz).ok);
+
+ // A furnace, two belts and a real port on the initial Expedition.
+ const s=c.grid.findIndex((m,i)=>m?.type==='shiplarge'&&c.regionAt(i).id===4),p=c.coords(s);
+ const sale=[p,{x:p.x+2,z:p.z},{x:p.x,z:p.z+1},{x:p.x+2,z:p.z+1}].flatMap(q=>
+  dirs.map(([dx,dz],dir)=>({q,dx,dz,dir,x:q.x-3*dx,z:q.z-3*dz}))).find(({q,dx,dz,dir,x,z})=>
+  c.canConnectInput(c.idx(q.x,q.z),dir)&&[0,1,2].every(i=>c.plan('belt',x+i*dx,z+i*dz,dir,false,-2).ok));
+ assert(sale);
+ const {x,z,dx,dz,dir}=sale;
+ put(c,'furnace',x,z,dir);
+ assert(c.buildBeltPath([0,1,2,3].map(i=>({x:x+i*dx,z:z+i*dz})),dir).ok);
+ const price=c.regionPrice(3);
+ let lots=0;
+ for(;c.getCash()<price&&lots<80;lots++){
+  if(c.inv.iron<20)collect(c,'iron',20-c.inv.iron);
+  c.feed(x,z,'iron',20);c.feed(x,z,'coal',20);ticks(c,240);
+ }
+ assert(ready(c,18));
+ assert(c.getCash()>=price,'Expedição deve financiar a região sem a loja');
+ assert(c.unlockRegion(3).ok);
+ assert.equal(c.lumberOrder().locked,false);
+ const order=c.lumberOrder();assert(c.acceptLumberOrder(order.serial));
+ assert(c.lumberOrder().accepted);
+ const port=c.publicRoads.timber.ports[0],px=port.connect.x,pz=port.connect.z;
+ const stock=put(c,'storage',px,pz+2,3);
+ assert(c.buildBeltPath([{x:px,z:pz+2},{x:px,z:pz+1},{x:px,z:pz},port.cell],3).ok);
+ assert(c.setStorageExport(px,pz+2,true));
+ const goodBefore=c.getCash();
+ if(order.product==='plank'||order.product==='crate'){
+  for(let i=0;i<order.quantity&&c.inv[order.product]<order.quantity;i++){
+   if(order.product==='crate'){collect(c,'wood',2);assert(c.craftCatalog('plank'));assert(c.craftCatalog('plank'));assert(c.craftCatalog('crate'));}
+   else {collect(c,'wood',1);assert(c.craftCatalog('plank'));}
+  }
+ }else assert.fail('Produto inesperado no primeiro contrato desta semente: '+order.product);
+ assert.equal(c.transferStorage(px,pz+2,order.product,order.quantity),order.quantity);
+ ticks(c,4*order.quantity+10);
+ assert.equal(stock.stock[order.product]||0,0);
+ assert(ready(c,19));assert(c.getCash()>=goodBefore+order.reward);
+ assert(c.lumberOrder().rep>0);
+ assert.equal(Object.keys(c.tutorialStatus().sales.manual).length,0);
+ assert.equal(c.inv.gasoline,0);
+}));
+
+test('energia inicial por produção própria, sem kits nem compras',()=>seeded(55,()=>{
+ const c=createFabrik3DCore(options);
+ for(const [k,n] of Object.entries({stone:20,coal:32,iron:20,copper:14,limestone:4,wood:4}))collect(c,k,n);
+ const root=c.grid.findIndex((_,i)=>c.regionAt(i).id===4&&[0,1].every(d=>{
+  const p=c.coords(i+d);
+  return c.plan('furnace',p.x,p.z,0,false,-2).ok;
+ }));
+ const {x,z}=c.coords(root);
+ put(c,'furnace',x,z);
+ for(const n of [6,6,2])brew(c,x,z,'cuplate','copper',n);
+ brew(c,x,z,'plate','iron',8);
+ for(let i=0;i<6;i++)assert(c.craftCatalog('wire'));
+ for(let i=0;i<4;i++){assert(c.craftCatalog('crushed'));assert(c.craftCatalog('crushed'));assert(c.craftCatalog('pig'));assert(c.craftCatalog('steel'));}
+ assert.deepEqual([c.inv.cuplate,c.inv.wire,c.inv.steel],[8,12,4]);
+ const solar=put(c,'solar',x+1,z);
+ for(let i=0;i<1800&&solar.status!=='Gerando energia';i++)ticks(c,1);
+ assert.equal(solar.status,'Gerando energia');
+ assert.equal(c.getCash(),0);
+ assert.equal(c.inv.gasoline,0);
+}));
+
+test('índices e vendas antigas do treinamento; gasolina sem produtor ou estoque inicial',()=>{
+ const c=seeded(832,()=>createFabrik3DCore(options));
+ assert.equal(trainingTasks.length,20);
+ assert.equal(ready(c,11),false);
+ assert.equal(c.inv.gasoline,0);
+ assert(!c.R.gasoline&&!c.deposits.some(d=>d.k==='gasoline'));
+ assert(!c.lumberOrder().buys.includes('gasoline'));
+ const saved=c.exportState();
+ saved.tutorialSales.manual.plate=1;saved.inv.gasoline=5;saved.kit.belt=4;saved.cash=145;
+ const a=createFabrik3DCore({...options,state:saved});
+ assert(ready(a,11));assert.equal(a.inv.gasoline,5);assert.equal(a.kit.belt,4);assert.equal(a.getCash(),145);
+});
