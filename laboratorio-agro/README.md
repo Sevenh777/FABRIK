@@ -248,3 +248,7 @@ Campanha e Laboratório livre não têm botão, painel ou atalho de clima. O jog
 ### LAB 0.1.45 · Colheitadeira na Campanha
 
 Depois do trator pequeno, a colheitadeira pode ser comprada na Loja de Veículos por R$ 560. É entregue perto do primeiro campo e permanece onde o jogador estacionar. Aproxime-se a pé para entrar, baixe a plataforma e dirija sobre o trigo maduro. Pare ao alcance da doca, descarregue e recolha o trigo a pé para levar à moenda. A colheita manual continua disponível. Compra, posição, tanque, estoque de doca e trigo no saco são persistentes, sem mexer no Laboratório livre.
+
+### LAB 0.1.46 · Milho e canola na Campanha
+
+A compra do trator pequeno libera **Meu objetivo → Escolher cultura**. O mesmo campo aceita milho e canola antes da semeadura. O milho vai à moenda e vira fubá (R$ 13/un.); a canola vai à prensa ao lado da moenda e vira óleo (R$ 11/un.). A operação manual processa até seis grãos por vez e cada produto é entregue separadamente no balcão da Loja de Veículos. É possível colher a pé ou com a colheitadeira, sem trocar sementes durante a safra ou com grãos no tanque. Trigo, encomenda inicial, saves antigos e Laboratório livre permanecem compatíveis.

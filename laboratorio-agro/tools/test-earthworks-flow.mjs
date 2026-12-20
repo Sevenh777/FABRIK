@@ -289,6 +289,48 @@ try{
  assert.equal(oldCamp.campaign.state().cash,16);
  assert.deepEqual(oldCamp.farm.snapshot(),harvestSave.farm.snapshot());
  assert.equal(storage.get(active),labState);
+ // Two full new crop chains through the real campaign controls, with a clean seedbed fixture.
+ const working=JSON.parse(storage.get(campaignStorage)),bed=working.farm.plots[0];
+ Object.assign(bed,{cover:'0'.repeat(bed.width*bed.depth),plantedAt:null,tank:0,stock:0,stockCrops:{},crop:'wheat',treated:null,fertilized:0});
+ working.farm.bagged=0;working.farm.baggedCrops={};
+ storage.set(campaignStorage,JSON.stringify(working));
+ const diverse=await import(options.href+'?crop-chains');
+ els.get('walk').onclick();
+ const pf=diverse.farm.list()[0];
+ function useHand(job){
+  diverse.locateWalker(pf.x,pf.z+pf.depth-1);
+  assert(els.get('handTool').textContent.includes(job),els.get('handTool').textContent);
+  els.get('handTool').onclick();
+  for(let j=0;j<pf.width;j++){
+   diverse.locateWalker(pf.x+j,pf.z+pf.depth-1);
+   diverse.walkFrames(100,'up');
+  }
+ }
+ const atMill=()=>{const m=diverse.campSites.mill;diverse.locateWalker(m.x,m.z+1);els.get('inspectWalk').onclick();};
+ const atShop=()=>{const m=diverse.campSites.shop;diverse.locateWalker(m.x+1,m.z);els.get('inspectWalk').onclick();};
+ for(const [crop,choice,harvest,process,item,value] of [
+  ['corn','Milho → Fubá · R$ 13/un.','Colher milho','Moer milho → Fubá','cornmeal',312],
+  ['canola','Canola → Óleo de canola · R$ 11/un.','Colher canola','Prensar canola → Óleo','oil',264]
+ ]){
+  diverse.locateWalker(pf.x,pf.z);
+  els.get('inspectWalk').onclick();together('Escolher cultura').onclick();together(choice).onclick();els.get('close').onclick();
+  assert.equal(diverse.farm.get(pf.id).crop,crop);
+  useHand('Arar');useHand('Semear');
+  for(let k=0;k<230;k++)diverse.world.advance();
+  useHand(harvest);
+  assert.equal(diverse.farm.baggedCrops()[crop],24);
+  atMill();
+  for(let k=0;k<4;k++){together(process).onclick();diverse.gameFrames(105);}
+  assert.equal(diverse.campaign.state().goods[item],24);
+  assert.equal(diverse.farm.baggedCrops()[crop]??0,0);
+  atShop();const before=diverse.campaign.state().cash;
+  together('Vender '+(item==='oil'?'óleo de canola':'fubá')+' · R$ '+value).onclick();
+  assert.equal(diverse.campaign.state().cash,before+value);assert.equal(diverse.campaign.state().goods[item],0);
+  els.get('close').onclick();
+ }
+ assert.equal(JSON.parse(storage.get(campaignStorage)).campaign.cash,working.campaign.cash+576);
+ assert.equal(storage.get(active),labState);
+ console.log('Campanha: milho → fubá e canola → óleo testados do plantio até a venda.');
  console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');
  console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, encomenda, compra, direção e saves independentes validados.');
  console.log('Mapa real: interface, engate, analógico da lança e da concha, corte, queda, aterro e reabertura validados.',cut,fill,base.earth.stand);

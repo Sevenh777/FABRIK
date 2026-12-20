@@ -44,7 +44,7 @@ test('optional first order unlocks after a sale, preserves surplus and pays the 
  assert.equal(g.deliverOrder(),0);assert.equal(g.state().flour,11);
  const reload=createCampaign({...g.state(),flour:14});
  assert.equal(reload.deliverOrder(),144);
- assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false});
+ assert.deepEqual(reload.state(),{cash:336,flour:2,sold:36,tractor:false,order:'complete',combine:false,goods:{cornmeal:0,oil:0}});
  assert.equal(createCampaign(reload.state()).deliverOrder(),0);
  assert.equal(reload.sell(),16);assert(reload.buy(()=>true));
  assert(!createCampaign({tractor:true,sold:24}).acceptOrder());
@@ -73,4 +73,23 @@ test('combine is only sold after the tractor, with enough money and a safe deliv
  assert(createCampaign(g.state()).state().combine);
  assert(!createCampaign({cash,tractor:false,combine:true}).state().combine);
  assert(!createCampaign({cash:1,tractor:true}).buyCombine(()=>true));
+});
+
+test('mill and press preserve inputs, sell individually and keep wheat contracts independent',()=>{
+ const bags={wheat:7,corn:8,canola:7};
+ const farm={baggedCrops:()=>bags,takeBags(key,n){
+  if(!(n>0)||n>bags[key])return false;
+  bags[key]-=n;return true;
+ }};
+ const locked=createCampaign({cash:500});
+ assert.equal(locked.process(farm,'corn'),0);assert.equal(locked.process(farm,'canola'),0);assert.equal(bags.canola,7);
+ const g=createCampaign({cash:16,sold:24,tractor:true});
+ assert.equal(g.process(farm,'corn'),6);assert.equal(g.process(farm,'corn'),2);assert.equal(g.process(farm,'corn'),0);
+ assert.equal(g.process(farm,'canola'),6);assert.equal(g.process(farm,'canola'),1);
+ assert.equal(g.grind(farm),6);assert.equal(g.deliverOrder(),0);
+ assert.equal(g.state().flour,6);assert.deepEqual(g.state().goods,{cornmeal:8,oil:7});
+ const resume=createCampaign(g.state());
+ assert.equal(resume.sellProduct('oil'),77);assert.equal(resume.sellProduct('oil'),0);
+ assert.equal(resume.sellProduct('cornmeal'),104);assert.equal(resume.state().flour,6);
+ assert.equal(resume.state().sold,24);assert.equal(resume.sell(),48);
 });

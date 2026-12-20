@@ -1,13 +1,21 @@
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
 export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=560, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
+export const CAMP_CHAINS=Object.freeze({
+ wheat:{crop:'Trigo',item:'flour',name:'Farinha de trigo',price:FLOUR_UNIT_PRICE,seconds:1.05},
+ corn:{crop:'Milho',item:'cornmeal',name:'Fubá',price:13,seconds:1.25},
+ canola:{crop:'Canola',item:'oil',name:'Óleo de canola',price:11,seconds:1.55},
+});
+export const campProcessable=(bags,state)=>Object.keys(CAMP_CHAINS).some(k=>(k==='wheat'||state.tractor)&&(bags[k]??0)>0);
+export const campGoods=state=>state.flour+(state.goods?.cornmeal??0)+(state.goods?.oil??0);
 const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
 export function createCampaign(old){
  let cash=count(old?.cash,1e12),flour=count(old?.flour,1e9),sold=count(old?.sold,1e9),owned=old?.tractor===true;
+ let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
  let combine=owned&&old?.combine===true;
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -18,16 +26,24 @@ export function createCampaign(old){
    flour-=FIRST_ORDER_FLOUR;sold+=FIRST_ORDER_FLOUR;cash+=proceeds;order='complete';
    return proceeds;
   },
-  grind(farm){
-   const n=Math.min(MILL_BATCH,farm.baggedCrops().wheat??0);
-   if(!n||flour+n>1e9||!farm.takeBags('wheat',n))return 0;
-   flour+=n;return n;
+  process(farm,crop){
+   if(!Object.hasOwn(CAMP_CHAINS,crop)||(crop!=='wheat'&&!owned))return 0;
+   const n=Math.min(MILL_BATCH,farm.baggedCrops()[crop]??0),stock={wheat:flour,corn:cornmeal,canola:oil}[crop];
+   if(!n||stock+n>1e9||!farm.takeBags(crop,n))return 0;
+   if(crop==='wheat')flour+=n;else if(crop==='corn')cornmeal+=n;else oil+=n;
+   return n;
   },
-  sell(){
-   if(!flour||cash+FLOUR_UNIT_PRICE*flour>1e12||sold+flour>1e9)return 0;
-   const proceeds=flour*FLOUR_UNIT_PRICE;
-   sold+=flour;flour=0;cash+=proceeds;return proceeds;
+  grind(farm){return this.process(farm,'wheat');},
+  sellProduct(item){
+   const recipe=Object.values(CAMP_CHAINS).find(r=>r.item===item);
+   if(!recipe)return 0;
+   const n={flour,cornmeal,oil}[item],proceeds=n*recipe.price;
+   if(!n||cash+proceeds>1e12||item==='flour'&&sold+n>1e9)return 0;
+   if(item==='flour'){sold+=n;flour=0;}else if(item==='cornmeal')cornmeal=0;else oil=0;
+   cash+=proceeds;
+   return proceeds;
   },
+  sell(){return this.sellProduct('flour');},
   buyCombine(park){
    if(!owned||combine||cash<FIRST_COMBINE_PRICE||!park())return false;
    cash-=FIRST_COMBINE_PRICE;combine=true;return true;
@@ -45,7 +61,7 @@ export function handJob(farm,p){
 }
 // Read the next real action from the save, not from a counter the player can skip.
 export function campaignLesson(farm,p,state){
- const wheat=farm.baggedCrops().wheat??0,work=handJob(farm,p);
+ const bags=farm.baggedCrops(),wheat=bags.wheat??0,work=handJob(farm,p);
  if(state.order==='active'&&state.flour>=FIRST_ORDER_FLOUR)return 'deliver';
  if(!state.tractor&&state.cash>=FIRST_TRACTOR_PRICE)return 'buy';
  if(!state.tractor&&state.sold&&state.order==='available')return 'offer';
@@ -53,8 +69,8 @@ export function campaignLesson(farm,p,state){
  if(state.combine&&p.stock)return 'collect';
  if(state.combine&&p.tank)return 'driveCombine';
  if(work==='harvest'&&(!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
- if(wheat)return 'mill';
- if(state.flour&&state.order!=='active')return 'sell';
+ if(campProcessable(bags,state))return 'mill';
+ if(campGoods(state)-(state.order==='active'?state.flour:0))return 'sell';
  if(work)return work==='harvest'&&state.combine?'driveCombine':work;
  return 'grow';
 }
