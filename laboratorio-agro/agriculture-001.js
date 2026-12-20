@@ -1,14 +1,9 @@
 // Agricultural plots are independent of the industrial grid and save schema.
+import {wheatStage,nextWheatChange,WHEAT_MATURE_TICKS} from './crop-stages-001.js?v=001';
+export {wheatStage,WHEAT_MATURE_TICKS};
 export const AGRICULTURE_ENABLED=true;
-export const WHEAT_MATURE_TICKS=150; // 60 seconds of game simulation
-export const WHEAT_SPROUT_TICKS=50;
 const MAX_BAGGED=Number.MAX_SAFE_INTEGER;
 export const harvestTankCapacity=plot=>Math.min(plot.area,Math.max(24,Math.ceil(plot.area/3)));
-export function wheatStage(plot,clock){
- if(plot.plantedAt===null)return plot.cover.includes('2')?'planting':plot.cover.includes('0')?'raw':'prepared';
- const age=clock-plot.plantedAt;
- return age>=WHEAT_MATURE_TICKS?'ripe':age>=WHEAT_SPROUT_TICKS?'green':'sown';
-}
 export const plotRect=(a,b)=>({x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),
  width:Math.abs(a.x-b.x)+1,depth:Math.abs(a.z-b.z)+1});
 const no=reason=>({ok:false,reason});
@@ -17,12 +12,8 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
  const growing=new Map();
  let nextId=1,bagged=0,nextUpdate=Infinity;
  const now=()=>world.getClock?.()??0;
- function deadline(p,t){
-  const phase=wheatStage(p,t);
-  return phase==='sown'?p.plantedAt+WHEAT_SPROUT_TICKS:phase==='green'?p.plantedAt+WHEAT_MATURE_TICKS:Infinity;
- }
  function plan(p,t){
-  const due=deadline(p,t);
+  const due=nextWheatChange(p,t);
   if(Number.isFinite(due)){growing.set(p.id,due);nextUpdate=Math.min(nextUpdate,due);}
   else growing.delete(p.id);
  }

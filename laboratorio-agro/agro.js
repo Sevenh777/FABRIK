@@ -1,17 +1,19 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=002';
-import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=006';
-import {createAgricultureVisual} from './agriculture-visual-001.js?v=005';
+import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=007';
+import {createAgricultureVisual} from './agriculture-visual-001.js?v=007';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {createAgroCombine} from './combine-model-001.js?v=001';
 import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=003';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch} from './wheel-input-001.js?v=001';
+import {FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES} from './crop-stages-001.js?v=001';
+import {canTractorOccupy} from './tractor-collision-001.js?v=001';
 import {createAgroTractor} from './tractor-model-001.js?v=001';
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
-import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=001';
+import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=002';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
@@ -81,30 +83,55 @@ function refresh(p=null){
  visual.sync(farm.list(),world.getClock());if(p)env.refreshAgriculture(p);
 }
 function showPanel(title){
+ delete panel.dataset.field;delete panel.dataset.phase;
  uiText(el('panelTitle'),title);panelBody.replaceChildren();if(!panel.open)panel.showModal();
 }
 function lines(...strings){
  for(const text of strings){const p=document.createElement('p');p.textContent=text;panelBody.append(p);}
 }
 function closePanel(){inspectId=null;panel.close();}
+function soilDot(color){
+ const dot=document.createElement('span');dot.className='field-dot';dot.setAttribute('aria-hidden','true');dot.style.setProperty('--field-color',color);return dot;
+}
+function fieldLegend(id){
+ showPanel('Estados do campo');
+ const list=document.createElement('ol');list.className='field-guide';
+ for(const info of [SOIL_PHASES.raw,SOIL_PHASES.prepared,...WHEAT_PHASES]){
+  const row=document.createElement('li'),title=document.createElement('strong'),detail=document.createElement('small');
+  title.textContent=info.label;detail.textContent=info.detail;row.append(soilDot(info.color),title,detail);list.append(row);
+ }
+ panelBody.append(list,button('Voltar ao campo',()=>inspect(id)));
+}
 function inspect(id){
  const p=farm.get(id);if(!p)return;
  inspectId=id;
- const phase=farm.stage(p),c=farm.coverage(p),seconds=farm.secondsLeft(p);
- const head={raw:'Células por arar: '+c.raw,prepared:'Solo preparado',planting:'Células semeadas: '+c.seeded+'/'+p.area,sown:'Trigo semeado',green:'Trigo crescendo',ripe:'Trigo maduro: '+c.seeded+' células'};
+ const phase=farm.stage(p),c=farm.coverage(p),seconds=farm.secondsLeft(p),info=FIELD_LOOKUP[phase];
  showPanel('Campo '+p.id+' · '+p.width+' × '+p.depth);
- lines(head[phase]+(seconds?' · '+seconds+' s de jogo':''),'Tanque: '+p.tank+'/'+harvestTankCapacity(p)+' · Estoque da borda: '+p.stock+'/'+p.area*2,
-  'Trigo ensacado: '+farm.bagged());
+ panel.dataset.field=String(id);panel.dataset.phase=phase;
+ const badge=document.createElement('div'),label=document.createElement('strong'),time=document.createElement('span');
+ badge.className='field-state';label.textContent=info.label;time.className='field-time';time.textContent=seconds?seconds+' s até colher':'';
+ badge.append(soilDot(info.color),label,time);panelBody.append(badge);
+ if(phase==='raw'&&c.tilled)lines('Arado: '+c.tilled+'/'+p.area+' células');
+ if(phase==='planting')lines('Semeado: '+c.seeded+'/'+p.area+' células');
+ lines('Tanque: '+p.tank+'/'+harvestTankCapacity(p)+' · Estoque da borda: '+p.stock+'/'+p.area*2,'Trigo ensacado: '+farm.bagged());
  const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
  if(phase==='raw'&&!p.tank)rows.append(button('Trator · Arar',()=>startDrive(id,'plow')));
  if(phase==='prepared'||phase==='planting')rows.append(button('Trator · Semear',()=>startDrive(id,'seed')));
  rows.append(button(phase==='ripe'||p.tank?'Colheitadeira':'Colheitadeira · Treinar direção',()=>startDrive(id,'harvest')));
- if(seconds)rows.append(button('Atualizar progresso',()=>inspect(id)));
+ rows.append(button('Legenda dos estágios',()=>fieldLegend(id)));
  if(p.stock)rows.append(button('Ensacar trigo',()=>{farm.collect(id);refresh();save();inspect(id);}));
  if(!p.stock&&!p.tank&&id!==starterId)rows.append(button('Remover demarcação',()=>{
   showPanel('Remover este campo?');lines(p.cover.includes('2')?'O trigo que está no campo será perdido.':'O terreno volta ao estado original.');
   panelBody.append(button('Remover',()=>{const removed=farm.remove(id);if(removed){closePanel();refresh(removed);save();}}),button('Cancelar',()=>inspect(id)));
  }));
+}
+function syncFieldStatus(){
+ const id=Number(panel.dataset.field);if(!panel.open||!id)return;
+ const p=farm.get(id);if(!p)return;
+ const phase=farm.stage(p);
+ if(phase!==panel.dataset.phase){inspect(id);return;}
+ const node=panelBody.querySelector('.field-time'),seconds=farm.secondsLeft(p);
+ if(node)uiText(node,seconds?seconds+' s até colher':'');
 }
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
@@ -157,14 +184,7 @@ function inspectAhead(){
  uiText(el('operationInfo'),'Chegue perto de um campo e olhe para ele.');
 }
 function canTractor(x,z,yaw){
- // Test the body and wheel tracks against the existing map. Roads can cross
- // water at the FABRIK crossings; rivers, deposits and buildings cannot.
- const s=Math.sin(yaw),c=Math.cos(yaw);
- for(const [rx,rz] of [[0,0],[-.54,.58],[.54,.58],[-.56,-.53],[.56,-.53],[0,1.33]]){
-  const a=x+rx*c+rz*s,b=z-rx*s+rz*c,i=world.idx(Math.round(a),Math.round(b));
-  if(i<0||world.grid[i]||world.publicRoads.buildings[i]||(!world.publicRoads.mask[i]&&(world.waterAt(i)||world.land[i]!=null))||env.blocksCamera(a,b))return false;
- }
- return true;
+ return canTractorOccupy(world,x,z,yaw,world.agroBlockAt);
 }
 function tractorState(){
  if(isCombine())return drive.d;
@@ -380,7 +400,7 @@ function loop(now){
  if(!panel.open){if(walk)moveWalk(dt,dir);else if(tractorDrive)moveTractor(dt,new Set(dirs));else if(drive)moveDrive(dt,dirs);else orbit.update();}
  timeCarry+=dt;auto+=dt;
  if(timeCarry>=.4){
-  timeCarry-=.4;world.advance();if(farm.updateClock())refresh();
+  timeCarry-=.4;world.advance();if(farm.updateClock())refresh();syncFieldStatus();
  }
  if(auto>=8){auto=0;save();}
  updateVegetationWind(now*.001,true,1);

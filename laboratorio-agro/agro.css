@@ -46,3 +46,10 @@ dialog p{line-height:1.5;margin:8px 0}
 #drivePedal.held em{transition:none}
 #operate:is([data-mode="tractor"],[data-mode="combine"],[data-mode="drive"]) #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 8px)}
 @media (orientation:landscape){#operate{--wheel-size:clamp(104px,31dvh,147px);--pedal-height:clamp(108px,34dvh,155px)}}
+
+.field-state{display:flex;align-items:center;gap:9px;background:#19291f;padding:9px 11px;border:1px solid #5c755e;border-radius:8px;margin:9px 0}
+.field-dot{width:14px;height:14px;display:inline-block;flex:none;border:1px solid #e2e9cf80;border-radius:4px;background:var(--field-color);box-shadow:0 0 0 2px #111d1555}
+.field-time{margin-left:auto;font-size:12px;color:#d6e3c9;white-space:nowrap}
+.field-guide{margin:9px 0 10px;padding:0;list-style:none}
+.field-guide li{display:grid;grid-template-columns:14px 1fr;align-items:center;gap:1px 8px;padding:5px 0;border-bottom:1px solid #6c856c3d}
+.field-guide small{grid-column:2;color:#c4d3bb}

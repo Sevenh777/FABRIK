@@ -19,9 +19,10 @@ export function createAgroWorld(map,initialClock=0){
  for(const q of map.protected)for(let z=Math.ceil(q.z-q.r);z<=Math.floor(q.z+q.r);z++)
   for(let x=Math.ceil(q.x-q.r);x<=Math.floor(q.x+q.r);x++)if(idx(x,z)>=0)protectedCells.add(idx(x,z));
  let clock=initialClock;
+ const agroSolids=new Set();
  const world={W,H,grid,land,water,deposits,regions,regionSize:64,idx,coords,waterAt:i=>water[i]||0,unlocked:i=>i>=0&&i<W*H,
   regionAt:i=>i<0||i>=W*H?null:regions[Math.floor(i/W/64)*3+Math.floor(i%W/64)],
-  protectedCells,getClock:()=>clock,advance:()=>{clock++;}};
+  protectedCells,agroSolids,agroBlockAt:i=>agroSolids.has(i),getClock:()=>clock,advance:()=>{clock++;}};
  world.publicRoads=createVillageRoads(world,map.roads,map.protected);
  return world;
 }

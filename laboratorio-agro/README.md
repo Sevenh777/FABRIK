@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.4
+# FABRIK Agro · Laboratório 0.1.5
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -34,3 +34,9 @@ Trator livre, trator trabalhando no talhão e colheitadeira usam a mesma convers
 ### Volante e barra de aceleração no toque
 
 Gire pelo aro ou deslize no miolo do volante à esquerda. A barra à direita é progressiva: acima do meio, frente; abaixo, ré. Use os dois dedos simultaneamente. Ao soltar o volante ele centraliza; ao soltar a barra ela volta ao neutro e o veículo freia. Caminhada continua com setas e o teclado continua disponível para dirigir.
+
+### Estados visuais da lavoura
+
+Solo neutro claro, arado escuro com sulcos largos e semeado com linhas finas e marcas de grão. A textura responde imediatamente à passada do implemento, inclusive num campo parcialmente trabalhado. Depois de concluir a semeadura, o relógio salvo do campo avança por broto (8 s), crescimento médio (20 s), crescimento total (32 s), amadurecimento (44 s) e pronto para colher (60 s). A colheita só é liberada no último estágio. O painel do campo mostra o nome da etapa, o tempo restante e uma legenda. Não há nova mecânica de fertilizante ou estações.
+
+O trator não usa a malha de colisão dos enfeites, árvores, jazidas ou prédios antigos importados do mapa. Só os futuros objetos sólidos do Agro usam o cadastro `agroSolids`. Limites do território e rios sem passagem continuam sendo restrições do terreno, não colisões de cenário. Caminhada e colheitadeira não mudaram.
