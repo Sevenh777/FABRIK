@@ -112,7 +112,7 @@ function leave(reopen=false){
  const id=drive?.id;
  if(tractorDrive){const {x,z,yaw}=tractorDrive.pose;tractorPose={x,z,yaw};tractorDrive=null;save();}
  if(drive){const dock=drive.dock;drive.visual?.dispose();drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();}
- tractorCam=null;tractor.setInterior(false);tractor.root.visible=true;tractor.render(tractorPose);
+ tractorCam=null;camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=true;tractor.render(tractorPose);
  walk=null;lookDrag=null;mode='map';controls.clear();keys.clear();
  el('hud').hidden=false;hint.hidden=false;op.hidden=true;orbit.enabled=true;
  if(previousView){camera.position.copy(previousView.pos);orbit.target.copy(previousView.target);orbit.update();}
@@ -168,14 +168,15 @@ function applyTractorCamera(dt,instant=false){
  if(!tractorCam)return;
  const p=tractorState(),yaw=p.yaw+tractorCam.look;
  const first=tractorCam.first,followYaw=p.yaw+tractorCam.orbit;
+ const portrait=camera.aspect<.93,fov=first?(portrait?72:62):(portrait?53:47);
+ if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
  tractor.setInterior(first);
  if(first){
   tractor.eye(eyes);camera.position.copy(eyes);
   front.set(Math.sin(yaw)*Math.cos(tractorCam.pitch),Math.sin(tractorCam.pitch),Math.cos(yaw)*Math.cos(tractorCam.pitch));
   camera.lookAt(cameraTarget.copy(eyes).add(front));
  }else{
-  const portrait=camera.aspect<.93;
-  offset.set(.85,portrait?2.45:2.04,portrait?-4.58:-3.52).applyAxisAngle(worldUp,followYaw);
+  offset.set(.85,portrait?2.56:2.04,portrait?-5.14:-3.52).applyAxisAngle(worldUp,followYaw);
   eyes.set(p.x,.31,p.z).add(offset);
   if(!canWalk(eyes.x,eyes.z))eyes.y+=.8;
   camera.position.lerp(eyes,instant?1:Math.min(1,dt*7));
