@@ -51,7 +51,7 @@ export function haulRoadGuide(w,start,end){
  }
  return [start,end];
 }
-export function createHaul(w,{mill,shop,stock,take,credit,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
+export function createHaul(w,{mill,shop,stock,take,credit,allowAuto=()=>true,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
  let pose=null,cargo=0,delivered=0,trace=null,candidate=null,route=null,auto=false,leg='back',target=0,notice='',rev=0;
  if(saved?.version===1){
   if(validPoint(saved.pose,w)&&Number.isFinite(saved.pose.yaw))pose={...point(saved.pose),yaw:saved.pose.yaw,speed:0,steer:0};
@@ -96,7 +96,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,safe=(x,z,yaw)=>canHau
   const q=shop();if(!at(q))return say(false,'Encoste no balcão da Loja agrícola.');
   if(!still(pose))return say(false,'Pare o caminhão para descarregar.');
   if(!cargo)return say(false,'O caminhão está vazio.');
-  const n=cargo,payout=credit(n);
+  const n=cargo,payout=credit(n,!auto);
   if(!Number.isSafeInteger(payout)||payout<=0)return say(false,'Não foi possível concluir a venda.');
   cargo=0;delivered++;
   if(!auto&&trace&&trace.length>=3&&gap(trace[0],mill()??pose)<=HAUL_REACH&&gap(trace.at(-1),pose)<=2.2){
@@ -118,6 +118,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,safe=(x,z,yaw)=>canHau
  }
  const atEndpoint=(p,q)=>gap(p,q)<=HAUL_REACH+.08;
  function enable(){
+  if(!allowAuto())return say(false,'Conclua o primeiro pedido dirigindo antes de ligar a rota.');
   if(!pose||!still(pose))return say(false,'Pare o caminhão antes de ligar a rota.');
   const tape=candidate??route;
   if(!endpointsOk(tape))return say(false,'Faça uma entrega manual da moenda até a loja primeiro.');
@@ -130,6 +131,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,safe=(x,z,yaw)=>canHau
  function block(message){auto=false;stop();notice=message;rev++;return {travel:0,changed:true};}
  function step(dt){
   if(!auto||!pose||!Number.isFinite(dt)||dt<=0)return {travel:0,changed:false};
+  if(!allowAuto())return block('Rota pausada para o primeiro pedido.');
   if(!endpointsOk(route))return block('A moenda mudou de lugar. Faça uma nova entrega manual.');
   if(leg==='wait'){
    stop();
