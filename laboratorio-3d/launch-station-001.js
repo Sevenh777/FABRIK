@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {createLaunchStationModel} from './launch-station-model-001.js?v=003';
 import {chooseLaunchStationSite,createTerrainSampler,localToWorld,stationReservation} from './launch-station-site-001.js?v=001';
-import {STATION_ID,SOLID_RECTS,CLEAR_SMALL,CLEAR_TREE,FAR_LIMIT,NEAR} from './launch-station-layout-001.js?v=001';
+import {STATION_ID,PAD,SOLID_RECTS,CLEAR_SMALL,CLEAR_TREE,FAR_LIMIT,NEAR} from './launch-station-layout-001.js?v=001';
 
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 
@@ -83,6 +83,15 @@ export function createLaunchStation(parent,{math,windMaterial}={}){
  }
  return {
   sync,update,blocks,clears,place,reservation,
+  viewFloor(x,z,feet){
+   if(!model)return null;
+   // Yaw cardinal: a área quadrada mantém os mesmos limites nos eixos do mundo.
+   const extent=Math.max(Math.abs(x-site.x),Math.abs(z-site.z));
+   if(extent>PAD.rampZ1)return null;
+   // As fissuras e os pequenos recalques da laje não deslocam a cabeça do jogador.
+   if(extent<=PAD.half&&Math.abs(feet-root.position.y)<=.12)return root.position.y;
+   return feet;
+  },
   floorAt(x,z,feet){
    if(!model||Math.abs(x-site.x)>20||Math.abs(z-site.z)>20)return 0;
    const {u,v}=local(x,z),base=root.position.y;
