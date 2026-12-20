@@ -26,6 +26,7 @@ const isFieldTractor=()=>!!drive&&drive.tool!=='harvest';
 const isTractor=()=>mode==='tractor'||isFieldTractor();
 const isCombine=()=>mode==='combine';
 const hasVehicleView=()=>isTractor()||isCombine();
+const woodGroups=[];
 const settings={trees:1,grass:.62,reach:.84,water:true,contact:false,detail:1,particles:'off'};
 
 function loadProgress(){
@@ -111,7 +112,7 @@ function leave(reopen=false){
  const id=drive?.id;
  if(tractorDrive){const {x,z,yaw}=tractorDrive.pose;tractorPose={x,z,yaw};tractorDrive=null;save();}
  if(drive){const dock=drive.dock;drive.visual?.dispose();drive=null;visual.setDriving(null);if(dock?.external)env.refreshAgriculture(dock);refresh();save();}
- tractorCam=null;env.setVehicleSight(null,null);camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=true;tractor.render(tractorPose);
+ tractorCam=null;applyVehicleSight(null,null);camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=true;tractor.render(tractorPose);
  walk=null;lookDrag=null;mode='map';controls.clear();keys.clear();
  el('hud').hidden=false;hint.hidden=false;op.hidden=true;orbit.enabled=true;
  if(previousView){camera.position.copy(previousView.pos);orbit.target.copy(previousView.target);orbit.update();}
@@ -164,6 +165,18 @@ function tractorState(){
  if(isCombine())return drive.d;
  return tractorDrive?.pose??(isFieldTractor()?{x:drive.d.x,z:drive.d.z,yaw:drive.yaw,steer:drive.steer,tool:drive.tool,down:drive.d.down}:tractorPose);
 }
+function applyVehicleSight(eye,target){
+ env.setVehicleSight(eye,target);
+ for(const {branch,cells} of woodGroups){
+  if(!eye){branch.visible=true;continue;}
+  const dx=target.x-eye.x,dz=target.z-eye.z,dy=target.y-eye.y,n=dx*dx+dz*dz;
+  branch.visible=!cells.some(c=>{
+   const x=c.x-eye.x,z=c.z-eye.z;
+   const t=n<.001?0:Math.min(1,Math.max(0,(x*dx+z*dz)/n));
+   return eye.y+dy*t<5.35&&(x-t*dx)**2+(z-t*dz)**2<1.42**2;
+  });
+ }
+}
 function applyTractorCamera(dt,instant=false){
  if(!tractorCam)return;
  const p=tractorState(),yaw=p.yaw+tractorCam.look;
@@ -175,14 +188,14 @@ function applyTractorCamera(dt,instant=false){
  if(first){
   model.eye(eyes);camera.position.copy(eyes);
   front.set(Math.sin(yaw)*Math.cos(tractorCam.pitch),Math.sin(tractorCam.pitch),Math.cos(yaw)*Math.cos(tractorCam.pitch));
-  camera.lookAt(cameraTarget.copy(eyes).add(front));env.setVehicleSight(null,null);
+  camera.lookAt(cameraTarget.copy(eyes).add(front));applyVehicleSight(null,null);
  }else{
   offset.set(combine?1.12:.85,combine?(portrait?3.1:2.7):(portrait?2.56:2.04),combine?(portrait?-6.05:-4.63):(portrait?-5.14:-3.52)).applyAxisAngle(worldUp,followYaw);
   eyes.set(p.x,.31,p.z).add(offset);
   if(!canWalk(eyes.x,eyes.z))eyes.y+=.8;
   camera.position.lerp(eyes,instant?1:Math.min(1,dt*7));
   cameraTarget.set(p.x+Math.sin(p.yaw)*.28,.68,p.z+Math.cos(p.yaw)*.28);camera.lookAt(cameraTarget);
-  env.setVehicleSight(combine?camera.position:null,combine?cameraTarget:null);
+  applyVehicleSight(combine?camera.position:null,combine?cameraTarget:null);
  }
 }
 function beginTractorView(){
@@ -409,7 +422,10 @@ async function boot(){
  }
  tractor.render(tractorPose);
  const natural=new T.Group();natural.name='jazidas cenográficas';scene.add(natural);
- for(const d of world.deposits)if(d.k==='wood')makeWoodDeposit(world,d,natural);
+ for(const d of world.deposits)if(d.k==='wood'){
+  const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
+  woodGroups.push({branch,cells:d.cells.map(world.coords)});
+ }
  goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':defaultHint);
  document.body.dataset.ready='true';requestAnimationFrame(loop);
