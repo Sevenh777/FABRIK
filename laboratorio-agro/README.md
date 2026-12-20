@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.9
+# FABRIK Agro · Laboratório 0.1.10
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -51,8 +51,16 @@ Não é preciso estacionar o corpo da colheitadeira em cima da grade. Pare com a
 
 ### Ajudantes por campo
 
-Abra **Ajudantes** no menu ou pelo painel do campo. **Começar safra automática** já usa trigo, o trator para arar e semear e a colheitadeira para colher e entregar. Os detalhes de cultivo e máquinas ficam em uma seção opcional. A lista de etapas destaca a atividade em curso e mostra o tempo de maturação. Use **Acompanhar no mapa** para ver os veículos ou **Pausar ajudantes** para parar. O laboratório cadastra o trigo e uma máquina de cada tipo; cada máquina pode servir a apenas um campo ativo por vez. Não há contratação, custos ou consumo de sementes nesta etapa.
+Abra **Ajudantes** no menu ou pelo painel do campo. **Começar safra automática** já usa trigo, o trator para arar e semear e a colheitadeira para colher e entregar. Os detalhes de cultivo e máquinas ficam em uma seção opcional. A lista de etapas destaca a atividade em curso e mostra o tempo de maturação. Use **Acompanhar no mapa** para ver os veículos ou **Pausar ajudantes** para parar. O laboratório cadastra trigo, canola, milho e uma máquina de cada tipo; cada máquina executa um campo por vez. Há um modo avulso e um roteiro que compartilham as mesmas máquinas. Não há contratação, custos ou consumo de sementes nesta etapa.
 
 Inspirado nas [faixas e cabeceiras dos ajudantes de Farming Simulator 25](https://www.farming-simulator.com/newsArticle.php?news_id=573), o Agro combina passadas alternadas e um ciclo persistente: solo → arado → semeadura → maturação no mesmo relógio da cultura → colheita → doca → novo arado. Reutiliza o corte, os limites do tanque e a grade da partida manual. O tanque mantém sua capacidade e exige viagens para descarregar. Neste teste a doca não tem limite de jogo, e o trigo fica lá até que você decida ensacar. O save atual abre normalmente os saves anteriores; para voltar a uma versão que ainda limita a doca, ensaque o excedente na 0.1.9 primeiro. Não há processamento com o jogo fechado.
 
 O plano e as posições são salvos; passadas são retomadas das células já processadas, sem voltar fases nem duplicar cargas. Assumir uma máquina manualmente pausa a automação. Trajetos impossíveis aparecem como bloqueados e não atravessam a restrição para concluir o trabalho. As manobras dos ajudantes ainda são simplificadas, não reproduzem toda a física da pilotagem manual.
+
+### Roteiro de campos
+
+Demarque ao menos dois campos e abra **Ajudantes → Roteiro de campos**. Adicione, remova ou suba paradas. Cada parada define a cultura (trigo, canola ou milho) e a tarefa: **Arar, semear e colher**, **Cultivar e aguardar a colheita** ou **Somente arar**. O botão **Repetir roteiro ao terminar** é opcional. Iniciar um roteiro pausa a automação avulsa; assumir um veículo manualmente pausa o roteiro.
+
+Exemplo: campo 1 para trigo e campo 2 para canola. O trator ara e semeia o primeiro e, por padrão, parte para o segundo. A colheitadeira segue sua própria posição na fila: aguarda maturação, colhe, faz as viagens à doca e só então parte para a próxima parada. Em “aguardar a colheita”, o trator estaciona e espera a entrega final antes de seguir. Os veículos se deslocam pelas coordenadas do mapa e verificam terreno e obstáculos; não saltam entre talhões. Um acesso impossível é sinalizado em vez de atravessar o obstáculo. As manobras continuam simplificadas neste laboratório.
+
+Cada cultura tem um visual e tempo experimental de maturação: trigo 60 s, canola 72 s, milho 90 s de jogo. As docas não têm limite de jogo e mantêm os grãos separados por cultura, inclusive ao ensacar. O save continua local: partidas antigas inicializam cultura e estoques legados como trigo; os saves novos preservam fila, posições, culturas e progresso. Ao reabrir, as rotas são recalculadas e o trabalho é retomado sem apagar as passadas concluídas. Não progride com o jogo fechado. O formato novo é lido na 0.1.10 em diante; mantenha uma cópia do save antigo se pretender voltar de versão.

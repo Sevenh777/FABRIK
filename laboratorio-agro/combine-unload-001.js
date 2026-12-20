@@ -1,6 +1,6 @@
 // The chute can reach the grate from its shoulder. The vehicle center need
 // not fit directly over it, which is often impossible next to scenery.
-import {MAX_FIELD_STOCK} from './agriculture-001.js?v=008';
+import {MAX_FIELD_STOCK} from './agriculture-001.js?v=009';
 
 const MAX_APRON_GAP=1.35;
 export const UNLOAD_SPEED=.12;

@@ -1,5 +1,5 @@
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
-import {withinUnloadReach} from './combine-unload-001.js?v=002';
+import {withinUnloadReach} from './combine-unload-001.js?v=003';
 
 export const COMBINE_HEADER=Object.freeze({offset:1.38,halfWidth:1.06});
 

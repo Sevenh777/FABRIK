@@ -80,3 +80,13 @@ dialog p{line-height:1.5;margin:8px 0}
 .helper-options{margin:9px 0;border-top:1px solid #5c755e;border-bottom:1px solid #5c755e;padding:5px 2px}
 .helper-options summary{cursor:pointer;min-height:34px;padding:6px 0;font-weight:600}
 .helper-bag{margin:2px 0 3px}
+
+#panel[data-itinerary]{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.itinerary-stops{display:grid;gap:7px;margin:10px 0;padding:0;list-style:none}
+.itinerary-stops li{background:#192f25;border:1px solid #5c755e;border-radius:8px;padding:8px}
+.itinerary-form{display:grid;grid-template-columns:minmax(66px,.7fr) minmax(0,1.5fr);gap:4px 7px;align-items:center}
+.itinerary-form select{font:inherit;min-height:38px;min-width:0;color:inherit;background:#2c4438;border:1px solid #7b9178;border-radius:6px}
+.itinerary-repeat{display:flex;align-items:center;min-height:42px;gap:7px}
+.itinerary-small{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.itinerary-small button{font-size:.85rem}
+.itinerary-status{border-left:3px solid #bbd681;padding:0 8px}

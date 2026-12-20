@@ -17,13 +17,20 @@ export const WHEAT_MATURE_TICKS=WHEAT_PHASES.at(-1).tick;
 export function wheatStage(plot,clock){
  if(plot.plantedAt===null)return plot.cover.includes('2')?'planting':plot.cover.includes('0')?'raw':'prepared';
  const age=clock-plot.plantedAt;
- for(let i=WHEAT_PHASES.length-1;i>0;i--)if(age>=WHEAT_PHASES[i].tick)return WHEAT_PHASES[i].id;
+ for(let i=WHEAT_PHASES.length-1;i>0;i--)if(age>=cropTick(WHEAT_PHASES[i],plot))return WHEAT_PHASES[i].id;
  return 'sown';
 }
 export function nextWheatChange(p,t){
  if(p.plantedAt===null)return Infinity;
  for(const stage of WHEAT_PHASES){
-  const due=p.plantedAt+stage.tick;if(due>t)return due;
+  const due=p.plantedAt+cropTick(stage,p);if(due>t)return due;
  }
  return Infinity;
 }
+
+export const CROPS=Object.freeze({wheat:'Trigo',canola:'Canola',corn:'Milho'});
+const CROP_TICKS=Object.freeze({wheat:150,canola:180,corn:225});
+export const cropTicks=p=>CROP_TICKS[p.crop]??WHEAT_MATURE_TICKS;
+export const cropName=p=>CROPS[p.crop]??CROPS.wheat;
+const cropTick=(stage,p)=>Math.ceil(stage.tick*cropTicks(p)/WHEAT_MATURE_TICKS);
+export const stockText=counts=>Object.entries(CROPS).filter(([id])=>counts?.[id]).map(([id,name])=>name+': '+counts[id]).join(' · ');

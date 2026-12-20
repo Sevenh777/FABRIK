@@ -134,16 +134,17 @@ export function createAgroCombine(scene,dock=null){
  beam(arm,'gold',[0,0,0],[0,.095,-1.04],.123);
  box(arm,'grey',0,.063,-.71,.138,.14,.045,.085);
  box(arm,'black',0,.031,-1.047,.147,.117,.143);
- let pad=null,signal=null;
- if(dock){
-  pad=new T.Group();pad.position.set(dock.centerX,.039,dock.centerZ);scene.add(pad);
-  const w=dock.width-.12,d=dock.depth-.12;
-  box(pad,'grey',0,0,0,w,.035,d);
-  for(const s of [-1,1]){box(pad,'gold',s*w*.49,.022,0,.069,.014,d);box(pad,'gold',0,.022,s*d*.49,w,.014,.069);}
-  for(let i=-4;i<=4;i++)box(pad,'black',0,.024,i*d*.084,w*.79,.011,d*.031);
-  signal=new T.Mesh(new T.RingGeometry(.42,.48,22).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xa1f07d}));
-  signal.position.y=.048;signal.scale.set(w,1,d);signal.visible=false;pad.add(signal);
+ const pad=new T.Group();scene.add(pad);
+ const signal=new T.Mesh(new T.RingGeometry(.42,.48,22).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xa1f07d}));
+ box(pad,'grey',0,0,0,1,.035,1);
+ for(const i of [-1,1]){box(pad,'gold',i*.49,.022,0,.037,.014,1);box(pad,'gold',0,.022,i*.49,1,.014,.037);}
+ for(let i=-4;i<=4;i++)box(pad,'black',0,.024,i*.084,.79,.011,.031);
+ signal.position.y=.048;pad.add(signal);
+ function setDock(next){
+  dock=next;pad.visible=!!dock;signal.visible=false;
+  if(dock){pad.position.set(dock.centerX,.039,dock.centerZ);pad.scale.set(dock.width-.12,1,dock.depth-.12);}
  }
+ setDock(dock);
  const flow=new T.Mesh(new T.CylinderGeometry(.018,.051,1,7),wheat);flow.visible=false;scene.add(flow);meshes.push(flow);
  for(const [p,sets] of batches)sets.forEach((a,i)=>{
   if(!a.length)return;const m=new T.Mesh(mergeGeometries(a),i?glass:shared);a.forEach(g=>g.dispose());m.renderOrder=i?3:0;p.add(m);meshes.push(m);
@@ -171,7 +172,7 @@ export function createAgroCombine(scene,dock=null){
    flow.scale.y=line.length();flow.quaternion.setFromUnitVectors(axis,line.normalize());flow.position.copy(end).lerp(origin,.5);
   }
  }
- return {root,render,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on?.08:.17;},
+ return {root,render,setDock,setDockReady:ok=>{if(signal)signal.visible=ok;},eye:out=>root.localToWorld(out.copy(eye)),setInterior:on=>{glass.opacity=on?.08:.17;},
   stats:{batches:meshes.length,triangles:meshes.reduce((sum,m)=>sum+(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)},
   dispose(){root.removeFromParent();flow.removeFromParent();pad?.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [shared,glass,wheat])m.dispose();if(signal){signal.geometry.dispose();signal.material.dispose();}}};
 }

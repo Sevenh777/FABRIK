@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {wheatStage} from './crop-stages-001.js?v=001';
+import {wheatStage} from './crop-stages-001.js?v=002';
 
 // Periodic textures are shared by all plots; soil states are grouped into
 // two instance batches, not a mesh/material per cell.
@@ -44,11 +44,13 @@ export function createAgricultureVisual(scene){
   if(!terrain.has(kind))terrain.set(kind,new T.MeshStandardMaterial({map:makeSoil(kind),roughness:1,metalness:0}));
   return terrain.get(kind);
  }
- function plantForm(type,phase){
-  const key=phase;if(forms.has(key))return forms.get(key);
+ function plantForm(type,phase,species){
+  const key=species+phase;if(forms.has(key))return forms.get(key);
   const {leaf,ear}=CROP_STYLE[phase];
   const g=new T.BufferGeometry(),points=[],rgb=[];
   leafColor.setHex(leaf);earColor.setHex(ear);
+  if(species==='canola'&&type==='ear')earColor.setHex(phase==='full'?0xf4cd43:phase==='ripening'?0xe7cf64:0xbba344);
+  if(species==='corn'&&type==='ear')earColor.setHex(phase==='full'?0x8fb74c:0xe3ae3b);
   function append(tri,c){points.push(...tri.flat());for(let i=0;i<3;i++)rgb.push(c.r,c.g,c.b);}
   for(const angle of [0,Math.PI*.5]){
    const a=Math.cos(angle),b=Math.sin(angle),v=(x,y)=>[x*a,y,x*b];
@@ -56,7 +58,14 @@ export function createAgricultureVisual(scene){
    append([v(-.01,.045),v(.109,.255),v(.012,.139)],leafColor);
    append([v(.012,.121),v(-.107,.328),v(-.01,.211)],earColor);
    if(type==='leaf')append([v(-.012,.17),v(.055,.435),v(.011,.276)],leafColor);
-   else {
+   else if(species==='canola'){
+    append([v(-.091,.52),v(.081,.51),v(.00,.659)],earColor);
+    append([v(-.077,.58),v(.08,.59),v(.011,.49)],earColor);
+   }else if(species==='corn'){
+    append([v(-.03,.06),v(-.21,.49),v(.02,.28)],leafColor);
+    append([v(-.008,.22),v(.2,.48),v(.025,.32)],leafColor);
+    append([v(.022,.25),v(.092,.33),v(.022,.49)],earColor);
+   }else {
     append([v(-.057,.365),v(.059,.375),v(.029,.625)],earColor);
     append([v(-.057,.365),v(.029,.625),v(-.044,.552)],earColor);
    }
@@ -90,8 +99,9 @@ export function createAgricultureVisual(scene){
   overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.sown=sown;
  }
  function crop(view,phase,changed){
-  if(!changed&&phase===view.phase)return;
-  view.phase=phase;
+  const species=view.p.crop??'wheat';
+  if(!changed&&phase===view.phase&&species===view.species)return;
+  view.phase=phase;view.species=species;
   const style=CROP_STYLE[phase],p=view.p;
   if(!style||!view.sown.length){if(view.crop){view.crop.visible=false;view.crop.count=0;}return;}
   plantMaterial??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -101,13 +111,13 @@ export function createAgricultureVisual(scene){
   const ids=view.sown.filter(i=>(i+Math.floor(i/p.width))%stride===0);
   if(!ids.length)ids.push(view.sown[0]);
   let m=view.crop;
-  const count=ids.length*places.length,g=plantForm(style.form,phase);
+  const count=ids.length*places.length,g=plantForm(style.form,phase,species);
   if(!m||m.instanceMatrix.count<count){
    if(m)discard(m);
    m=new T.InstancedMesh(g,plantMaterial,Math.min(1536,2**Math.ceil(Math.log2(count))));
    m.name='agro-wheat';m.receiveShadow=true;view.mesh.add(m);view.crop=m;
   }
-  m.geometry=g;m.visible=true;m.count=count;
+  m.name='agro-'+species;m.geometry=g;m.visible=true;m.count=count;
   let k=0;
   for(const i of ids)for(let band=0;band<places.length;band++){
    const [shift,row]=places[band];
@@ -115,7 +125,7 @@ export function createAgricultureVisual(scene){
    const mix=phase==='ripening'?.75+(j+.5)*.43:.93+(j+.5)*.16;
    dummy.position.set(i%p.width-(p.width-1)/2+(p.axis==='x'?row+j*.16:shift),.011,Math.floor(i/p.width)-(p.depth-1)/2+(p.axis==='x'?shift:row+j*.16));
    dummy.rotation.set(0,j*5,0);
-   dummy.scale.set(style.spread*(1+j*.34),style.height*(1+j*.22),style.spread*(1+j*.34));
+   dummy.scale.set(style.spread*(1+j*.34),style.height*(species==='corn'?1.72:species==='canola'?.83:1)*(1+j*.22),style.spread*(1+j*.34));
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
    m.setColorAt(k++,leafColor.setRGB(mix,phase==='ripening'?(j<0?mix*1.27:mix*.88):mix,phase==='ripening'?(j<0?mix*.78:mix*.61):mix));
   }
