@@ -37,13 +37,13 @@ export function planRaptorRoute(world,ground,from,to,allWheel){
  }
  return [];
 }
-export function routeProgress(route,pose){
- let index=0,distance=Infinity;
- for(let i=0;i<route.length;i++){const d=gap(route[i],pose);if(d<distance){index=i;distance=d;}}
+export function routeProgress(route,pose,from=0,to=route.length){
+ let index=Math.min(from,Math.max(0,route.length-1)),distance=Infinity;
+ for(let i=from;i<Math.min(route.length,to);i++){const d=gap(route[i],pose);if(d<distance){index=i;distance=d;}}
  const point=route[Math.min(index+3,route.length-1)]??null;
  return {index,distance,point};
 }
-export function drawRaptorScreen(ctx,width,height,{world,route=[],pose,title='',target=null,kph=0,allWheel=false}){
+export function drawRaptorScreen(ctx,width,height,{world,route=[],pose,title='',target=null,kph=0,allWheel=false,arrived=false}){
  const w=width,h=height,ratio=w/512;
  ctx.fillStyle='#091421';ctx.fillRect(0,0,w,h);
  ctx.fillStyle='#162b3b';ctx.fillRect(0,0,w,59*ratio);
@@ -52,7 +52,7 @@ export function drawRaptorScreen(ctx,width,height,{world,route=[],pose,title='',
  const top=59*ratio, bottom=h-42*ratio;
  ctx.save();ctx.beginPath();ctx.rect(0,top,w,bottom-top);ctx.clip();
  if(pose&&world){
-  const cx=w*.51,cy=(top+bottom)*.5+17*ratio,zoom=(target?9.5:8.5)*ratio;
+  const cx=w*.51,cy=(top+bottom)*.5+17*ratio,zoom=(target?11.0:9.5)*ratio;
   const sn=Math.sin(pose.yaw),cs=Math.cos(pose.yaw);
   const project=(p)=>[cx+((p.z-pose.z)*sn-(p.x-pose.x)*cs)*zoom,cy-((p.x-pose.x)*sn+(p.z-pose.z)*cs)*zoom];
   const a=Math.max(0,Math.floor(pose.x-34)),b=Math.min(world.W-1,Math.ceil(pose.x+34));
@@ -84,7 +84,7 @@ export function drawRaptorScreen(ctx,width,height,{world,route=[],pose,title='',
  ctx.restore();
  ctx.fillStyle='#132538';ctx.fillRect(0,bottom,w,h-bottom);ctx.font='bold '+23*ratio+'px system-ui';
  ctx.fillStyle='#e6f0f4';ctx.fillText(Math.round(kph)+' km/h',19*ratio,h-13*ratio);
- let footer=target?(route.length?'Rota ativa':'Sem rota por aqui'):'Escolha um destino';
+ let footer=arrived?'Você chegou':target?(route.length?'Rota ativa':'Sem rota por aqui'):'Escolha um destino';
  ctx.fillStyle='#87dff2';ctx.fillText(footer,143*ratio,h-13*ratio,233*ratio);
  ctx.fillStyle=allWheel?'#ffbf73':'#d2e4f3';ctx.fillText(allWheel?'4x4':'4x2',423*ratio,h-13*ratio);
 }

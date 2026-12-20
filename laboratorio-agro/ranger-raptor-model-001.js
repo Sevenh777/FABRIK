@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=002';
+import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=003';
 
-import {drawRaptorScreen} from './raptor-navigation-001.js?v=001';
+import {drawRaptorScreen} from './raptor-navigation-001.js?v=002';
 
 const TAU=Math.PI*2;
 export function createRangerRaptor(scene){
@@ -133,8 +133,10 @@ export function createRangerRaptor(scene){
   box(cabinBits,'stitch',s*.308,1.026,z-.091,.040,.251,.009,-.12);
   box(cabinBits,'inner',s*.308,1.215,z-.158,.20,.116,.086);
  }
- box(cabinBits,'inner',0,1.037,.520,1.22,.103,.283,-.07);
- box(cabinBits,'edge',.073,1.084,.445,.395,.244,.064,-.12);
+ box(cabinBits,'inner',0,.997,.526,1.22,.101,.283,-.045);
+ const screenMount=new T.Group();screenMount.position.set(.176,1.174,.507);
+ screenMount.rotation.x=-.10;cabinBits.add(screenMount);
+ box(screenMount,'edge',0,0,.029,.395,.244,.056);
  const displayCanvas=typeof document==='undefined'?null:document.createElement('canvas');
  let displayContext=null,displayTexture=null;
  if(displayCanvas){
@@ -143,7 +145,7 @@ export function createRangerRaptor(scene){
    displayTexture.generateMipmaps=false;displayTexture.minFilter=T.LinearFilter;}
  }
  const screen=new T.Mesh(new T.PlaneGeometry(.367,.221),new T.MeshBasicMaterial({map:displayTexture,color:displayTexture?0xffffff:0x192838,side:T.DoubleSide}));
- screen.name='Multimídia GPS';screen.position.set(.073,1.087,.405);screen.rotation.set(-.12,Math.PI,0,'YXZ');cabinBits.add(screen);
+ screen.name='Multimídia GPS';screen.position.set(0,0,-.004);screen.rotation.y=Math.PI;screenMount.add(screen);
  box(cabinBits,'stitch',0,.997,.394,1.11,.020,.017);
  const steering=new T.Group();steering.position.set(.306,1.043,.340);steering.rotation.x=-.33;body.add(steering);
  add(steering,'inner',new T.TorusGeometry(.119,.017,8,20));
@@ -220,7 +222,7 @@ export function createRangerRaptor(scene){
   const shock=finished(root,'fox',new T.CylinderGeometry(.047,.047,1,8)),rod=finished(root,'silver',new T.CylinderGeometry(.023,.023,1,7));
   wheels.push({x,z,pivot,spin,shock,rod});
  }
- const up=new T.Vector3(0,1,0),a=new T.Vector3(),b=new T.Vector3(),q=new T.Vector3(),eye=new T.Vector3(.276,1.319,-.170);
+ const up=new T.Vector3(0,1,0),a=new T.Vector3(),b=new T.Vector3(),q=new T.Vector3(),eye=new T.Vector3(.276,1.346,.132);
  let roll=0,lights={};
  const lowBeam=new T.SpotLight(0xe5efff,0,12,Math.PI*.21,.61,1.8);
  lowBeam.name='Faróis da Raptor';lowBeam.position.set(0,.826,2.15);lowBeam.target.position.set(0,.12,9.8);

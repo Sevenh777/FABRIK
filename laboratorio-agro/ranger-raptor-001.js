@@ -1,11 +1,11 @@
-import {circuitAt} from './raptor-circuit-001.js?v=001';
+import {circuitAt} from './raptor-circuit-001.js?v=002';
 import {roadMudAt} from './road-mud-001.js?v=002';
 
 // Brazilian Ranger Raptor V6; speed and terrain distances are scaled for the Lab.
-export const RAPTOR=Object.freeze({powerCV:397,torqueNm:583,gears:10,zeroTo100:5.8,wadeMm:850,metres:[5.381,2.208,1.922],wheelbaseMetres:3.270,tire:'285/70 R17',gameMaxKmh:180,scale:.79});
+export const RAPTOR=Object.freeze({powerCV:397,torqueNm:583,gears:10,zeroTo100:5.8,wadeMm:850,metres:[5.381,2.208,1.922],wheelbaseMetres:3.270,tire:'285/70 R17',gameMaxKmh:220,gameTopSpeed:18,gameZeroTo100:4.8,scale:.79});
 export const RAPTOR_MODES=Object.freeze(['2H','4A','4H','4L']);
 export const RAPTOR_WHEELS=Object.freeze([[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]]);
-export const TIRE=.326, KMH_PER_CELL_RATE=180/12.6;
+export const TIRE=.326, KMH_PER_CELL_RATE=RAPTOR.gameMaxKmh/RAPTOR.gameTopSpeed;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const towards=(a,b,n)=>a+clamp(b-a,-n,n);
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -83,8 +83,8 @@ export function raptorProfile(mode,{depth,rock,mud,loose}){
  const obstacle=low?.40:mode==='4H'?.33:mode==='4A'?.24:.18;
  const water=mode==='2H'?.39:RAPTOR.wadeMm/1000;
  const forward=low?2.45:depth?(mode==='4H'?2.75:2.40):rock>.11?(mode==='4H'?3.65:3.25):
-  mud>.08?12.6*(1-mud*(mode==='2H'?.61:mode==='4H'?.28:.35)):12.6;
- const accel=low?2.8:depth?1.34:mud>.15?mix(.65,1.34,front/.5):1.215;
+  mud>.08?RAPTOR.gameTopSpeed*(1-mud*(mode==='2H'?.61:mode==='4H'?.28:.35)):RAPTOR.gameTopSpeed;
+ const accel=low?2.8:depth?1.34:mud>.15?mix(.65,1.34,front/.5):100/(KMH_PER_CELL_RATE*RAPTOR.gameZeroTo100);
  return {front,obstacle,water,forward,accel};
 }
 export function restoreRaptor(saved,ground,home){
@@ -123,7 +123,7 @@ export function createRaptorDrive(ground,pose,mode='2H'){
    const h=Math.min(dt,.022);dt-=h;const now=surface(ground,s.x,s.z,s.yaw),p=raptorProfile(s.mode,now);
    const locked=s.mode==='4H'||s.mode==='4L',bind=locked&&!now.loose&&Math.abs(turn)>.65;
    s.front=p.front;
-   const maxSteer=mix(.59,.19,clamp(Math.abs(s.speed)/12.6,0,1))*(bind?.75:1);
+   const maxSteer=mix(.59,.19,clamp(Math.abs(s.speed)/RAPTOR.gameTopSpeed,0,1))*(bind?.75:1);
    s.steer=towards(s.steer,turn*maxSteer,h*2.6);
    const cap=throttle<0?(s.mode==='4L'?1.45:2.7):p.forward;
    const target=throttle*cap*(bind?.76:1),last=s.speed;

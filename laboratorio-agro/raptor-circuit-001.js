@@ -1,44 +1,90 @@
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const smooth=x=>{const a=clamp(x);return a*a*(3-2*a);};
-export const circuitToWorld=(r,u,v)=>({x:r.x+r.dx*v+r.dz*u,z:r.z+r.dz*v-r.dx*u});
-function local(r,x,z){return [(x-r.x)*r.dz-(z-r.z)*r.dx,(x-r.x)*r.dx+(z-r.z)*r.dz];}
+const layout=[[0,-1],[0,12],[-2,18],[-2,29],[2,37],[9,42],[20,41],[27,34],[29,23],[29,13],[25,6],[19,4],[12,5],[6,8],[0,12]];
+export const COURSE_SIZE=Object.freeze({width:36,depth:47,minimumFromFarm:58});
+export const circuitToWorld=(r,u,v)=>{
+ const s=r.mirror??1,k=r.scale??1;return {x:r.x+(r.dx*v+r.dz*u*s)*k,z:r.z+(r.dz*v-r.dx*u*s)*k};
+};
+function local(r,x,z){const k=r.scale??1;return [((x-r.x)*r.dz-(z-r.z)*r.dx)*(r.mirror??1)/k,((x-r.x)*r.dx+(z-r.z)*r.dz)/k];}
+function segmentDistance(u,v,a,b){
+ const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((u-a[0])*dx+(v-a[1])*dz)/(dx*dx+dz*dz));
+ return Math.hypot(u-a[0]-dx*t,v-a[1]-dz*t);
+}
+function ribbon(u,v){
+ let d=Infinity;
+ for(let i=1;i<layout.length;i++)d=Math.min(d,segmentDistance(u,v,layout[i-1],layout[i]));
+ return d;
+}
+const lateral=(u,center,flat,edge)=>1-smooth((Math.abs(u-center)-flat)/edge);
+const crest=(v,start,peak,end)=>v<=start||v>=end?0:v<peak?smooth((v-start)/(peak-start)):1-smooth((v-peak)/(end-peak));
+function features(u,v){
+ const first=crest(v,4,8.1,11.8)*1.11*lateral(u,0,1.03,1.02);
+ const second=crest(v,20.3,24.7,29)*.82*lateral(u,-2,1.06,1.06);
+ const third=crest(v,13.1,17.9,22.2)*.98*lateral(u,29,.97,1.08);
+ // Sustained side slope: two tires are higher across a full straight.
+ const bank=(v>=22.2&&v<=32.5)?crest(v,22.2,27.5,32.5)*lateral(u,28.05,1.10,1.32):0;
+ const crossSlope=bank*clamp((u-25.9)/4.4)*1.26;
+ const row= v>29&&v<34&&Math.abs(u+2)<2.0 ? lateral(u,-2,.55,1.36)*
+  (.5-.5*Math.cos((v-29)*Math.PI*1.48))*.23*Math.sin((v-29)*Math.PI/5)**2:0;
+ // Two offset rock-like obstacles load one side of the suspension at a time.
+ const rockA=Math.max(0,1-Math.hypot((u-28.35)/.61,(v-13)/.72))*.244;
+ const rockB=Math.max(0,1-Math.hypot((u-29.68)/.66,(v-11.7)/.71))*.32;
+ const jump=first+second+third,cross=crossSlope,ripple=row,rock=rockA+rockB;
+ return {height:jump+cross+ripple+rock,jump,cross,ripple,rock};
+}
+const pad=(()=>{
+ const a=[];for(let v=-1;v<=44;v++)for(let u=-5;u<=32;u++){
+  const f=features(u,v);if(ribbon(u,v)<2.28||f.height>.008)a.push([u,v,f.height]);
+ }return a.sort((a,b)=>b[2]-a[2]);
+})();
 export function findRaptorCircuit(w,spawn,free=()=>true){
- // Find a compact dry loop next to an existing road, not under plots, saves or a runway.
+ // Clearance checks the driven corridors, leaving the islands between them untouched.
  const road=new Set(w.publicRoads.spine),candidates=[];
  for(const i of road){
   const d=w.coords(i),distance=Math.hypot(d.x-spawn.x,d.z-spawn.z);
-  if(distance<10||distance>88||(w.publicRoads.sites??[]).some(p=>Math.hypot(p.x-d.x,p.z-d.z)<12))continue;
+  if(distance<COURSE_SIZE.minimumFromFarm||distance>145||(w.publicRoads.sites??[]).some(p=>Math.hypot(p.x-d.x,p.z-d.z)<10))continue;
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    if(road.has(w.idx(d.x+dx,d.z+dz)))continue;
-   candidates.push({x:d.x+dx*2,z:d.z+dz*2,dx,dz,distance});
+   for(const mirror of [1,-1]){
+    const r={x:d.x+dx*2,z:d.z+dz*2,dx,dz,mirror,distance};
+    const corners=[circuitToWorld(r,-5,-1),circuitToWorld(r,32,44)];
+    if(corners.some(p=>p.x<2||p.z<2||p.x>w.W-3||p.z>w.H-3))continue;
+    const edge=Math.min(...corners.flatMap(p=>[p.x,p.z,w.W-1-p.x,w.H-1-p.z]));
+    candidates.push({...r,edge});
+   }
   }
  }
- candidates.sort((a,b)=>a.distance-b.distance||a.x-b.x||a.z-b.z);
- for(const r of candidates){
-  let safe=true;
-  for(let v=0;v<=17&&safe;v++)for(let u=-3;u<=10;u++){
-   if(v<3&&Math.abs(u)>2)continue; // Only the entrance must touch the road.
-   const q=circuitToWorld(r,u,v),i=w.idx(q.x,q.z);
-   if(i<0||w.waterAt(i)||w.grid[i]||w.land[i]!=null||w.publicRoads.buildings[i]||
-    v>1&&w.publicRoads.mask[i]||w.protectedCells.has(i)||!free(i,q.x,q.z)){safe=false;break;}
+ candidates.sort((a,b)=>(a.edge*.83+a.distance*.27)-(b.edge*.83+b.distance*.27)||a.x-b.x||a.z-b.z);
+ const field=[];
+ for(let z=4;z<w.H-4;z+=2)for(let x=4;x<w.W-4;x+=2){
+  const distance=Math.hypot(x-spawn.x,z-spawn.z);if(distance<58)continue;
+  const nearbyRoad=(w.publicRoads.spine??[]).some(i=>{const q=w.coords(i);return Math.abs(q.x-x)<=14&&Math.abs(q.z-z)<=14;});
+  if(!nearbyRoad)continue;
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])for(const mirror of [1,-1]){
+   const r={x,z,dx,dz,mirror,distance};
+   const corners=[circuitToWorld(r,-5,-1),circuitToWorld(r,32,44)];
+   if(corners.some(p=>p.x<3||p.z<3||p.x>w.W-4||p.z>w.H-4))continue;
+   const edge=Math.min(...corners.flatMap(p=>[p.x,p.z,w.W-1-p.x,w.H-1-p.z]));
+   field.push({...r,edge});
   }
-  if(safe)return {...r,entry:circuitToWorld(r,0,1),path:[[0,-1],[0,13],[1,15],[5,16],[8,14],[8,5],[7,3],[3,3],[0,3]].map(([u,v])=>circuitToWorld(r,u,v))};
+ }
+ field.sort((a,b)=>(a.edge*.86+a.distance*.23)-(b.edge*.86+b.distance*.23)||a.x-b.x||a.z-b.z);
+ for(const scale of [1,.88])for(const base of [...candidates,...field]){
+  const r={...base,scale};
+  let good=true;
+  for(const [u,v,h] of pad){
+   const raw=circuitToWorld(r,u,v),q={x:Math.round(raw.x),z:Math.round(raw.z)},i=w.idx(q.x,q.z);
+   if(i<0||Math.hypot(q.x-spawn.x,q.z-spawn.z)<43||w.waterAt(i)||w.grid[i]||w.land[i]!=null||w.publicRoads.buildings[i]||
+    h>.035&&w.publicRoads.mask[i]||w.protectedCells.has(i)||!free(i,q.x,q.z)){good=false;break;}
+  }
+  if(good)return {...r,entry:circuitToWorld(r,0,1),path:layout.map(([u,v])=>circuitToWorld(r,u,v))};
  }
  return null;
 }
 export function circuitAt(r,x,z){
  if(!r)return {height:0,track:false,ramp:false};
  const [u,v]=local(r,x,z);
- if(u< -2.4||u>10.4||v< -2||v>17.6)return {height:0,track:false,ramp:false};
- const track=r.path.some((b,i)=>{
-  const a=r.path[i-1];if(!a)return false;
-  const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz));
-  return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)<1.53;
- });
- const side=1-smooth((Math.abs(u)-.87)/.79);
- let rise=v<7.4?smooth((v-3.9)/3.5):1-smooth((v-7.4)/3.2);
- const ramp=side*rise*.67;
- const ripple=(v>6.4&&v<11.2&&Math.abs(u-8)<1.1)?
-  .105*(.5-.5*Math.cos((v-6.4)*Math.PI*1.14))*Math.sin((v-6.4)*Math.PI/4.8)**2*(1-smooth((Math.abs(u-8)-.35)/.75)):0;
- return {height:ramp+ripple,track:track||ramp>.008,ramp:ramp>.04};
+ if(u< -5||u>32||v< -2.35||v>45)return {height:0,track:false,ramp:false};
+ const {height,jump,cross,ripple,rock}=features(u,v);
+ return {height,track:ribbon(u,v)<1.84||height>.008,ramp:height>.055,jump,cross,ripple,rock};
 }

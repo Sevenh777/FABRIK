@@ -29,11 +29,13 @@ import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
 import {createAgroTruck} from './agro-truck-model-001.js?v=003';
 import {placeRoadMud,createMudTraction,mudStatusText} from './road-mud-001.js?v=002';
-import {RAPTOR,KMH_PER_CELL_RATE,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=002';
-import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=003';
-import {planRaptorRoute,routeProgress} from './raptor-navigation-001.js?v=001';
-import {findRaptorCircuit,circuitAt,circuitToWorld} from './raptor-circuit-001.js?v=001';
-import {addRaptorCircuit} from './raptor-circuit-visual-001.js?v=001';
+import {RAPTOR,KMH_PER_CELL_RATE,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=003';
+import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=004';
+import {createRaptorDirt} from './raptor-dirt-001.js?v=001';
+import {createRaptorRouteVisual} from './raptor-route-visual-001.js?v=001';
+import {planRaptorRoute,routeProgress,drawRaptorScreen} from './raptor-navigation-001.js?v=002';
+import {findRaptorCircuit,circuitAt,circuitToWorld} from './raptor-circuit-001.js?v=002';
+import {addRaptorCircuit} from './raptor-circuit-visual-001.js?v=002';
 import {RAPTOR_DEAL,createRaptorDeal,raptorDisplaySpot} from './raptor-unlock-001.js?v=001';
 import {addRoadMud} from './road-mud-visual-001.js?v=002';
 
@@ -66,10 +68,11 @@ const walkAim=new T.Vector3(),walkLook=new T.Vector3(),focus=new T.Vector3();
 const tractorCamera=el('tractorCamera'),bucketButton=el('bucket'),eyes=new T.Vector3(),cameraTarget=new T.Vector3(),offset=new T.Vector3(),front=new T.Vector3(),worldUp=new T.Vector3(0,1,0);
 const isFieldTractor=()=>!!drive&&drive.tool!=='harvest';
 const isTruck=()=>mode==='truck',isRaptor=()=>mode==='raptor';
-let raptorDeal,raptorDrive,raptorMesh,raptorLand,raptorYard,raptorTrail,raptorNotice=0,raptorPulse=0,raptorNav=null,raptorCircuit=null,raptorLights=false,raptorReplan=0;
+let raptorDeal,raptorDrive,raptorMesh,raptorLand,raptorYard,raptorTrail,raptorNotice=0,raptorPulse=0,raptorNav=null,raptorCircuit=null,raptorLights=false,raptorReplan=0,raptorRouteVisual,raptorDirt;
 const raptorTraction=el('raptorTraction'),raptorDestination=el('raptorDestination');
 const raptorHeadlights=el('raptorHeadlights'),raptorBrake=el('raptorBrake'),raptorHandbrake=el('raptorHandbrake');
 const raptorHeld=new Set(),raptorPointers=new Map();
+const raptorGpsHUD=el('raptorGpsHUD'),raptorGpsCanvas=el('raptorGpsCanvas'),raptorGpsText=el('raptorGpsText');
 const raptorControls=[raptorTraction,raptorDestination,raptorHeadlights,raptorBrake,raptorHandbrake];
 const raptorPressed=(k)=>raptorHeld.has(k)||raptorPointers.has(k);
 const isCompact=()=>mode==='compact';
@@ -110,7 +113,7 @@ function loadProgress(){
 }
 function save(manual=false){
  if(saveLocked){if(manual)uiText(hint,'O save antigo está protegido porque não foi possível carregá-lo.');return;}
- try{const p=tractorDrive?.pose??tractorPose;localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:raptorDeal?.owned?{...raptorDrive?.snapshot(),headlights:raptorLights}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
+ try{const p=tractorDrive?.pose??tractorPose;localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),flourContract:flourContract?.snapshot(),raptorDeal:raptorDeal?.snapshot(),raptor:raptorDeal?.owned?{...raptorDrive?.snapshot(),headlights:raptorLights,destination:raptorNav?.key??null}:null,haul:haul?.snapshot(),compact:compactHaul?.snapshot(),compactTools:compactRack?.snapshot(compactHaul?.pose),largeTools:largeRack?.snapshot(tractorDrive?.pose??tractorPose),lastManualCombine,combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
  catch{if(manual)uiText(hint,'O navegador não conseguiu gravar a partida.');}
 }
 function viewAt(x,z,span=13){
@@ -497,8 +500,9 @@ function enter(name,title){
 function leave(reopen=false){
  if(isRaptor()){
   if(Math.abs(raptorDrive.state.speed)>.22){raptorSay('Pare a picape antes de sair.');return;}
+  delete document.body.dataset.raptorDriving;
   for(const b of raptorControls)b.hidden=true;
-  raptorHeld.clear();raptorPointers.clear();raptorMesh.setInterior(false);save();
+  raptorHeld.clear();raptorPointers.clear();raptorMesh.setInterior(false);setRaptorScreen();save();
  }
  if(isCompact()){
   if(Math.abs(compactDrive?.pose.speed??0)>.24){smallMessage('Solte o acelerador e pare antes de sair.');return;}
@@ -597,7 +601,7 @@ function applyTractorCamera(dt,instant=false){
  const p=tractorState(),yaw=p.yaw+tractorCam.look;
  const first=tractorCam.first,followYaw=p.yaw+tractorCam.orbit,combine=isCombine();
  const model=isRaptor()?raptorMesh:isTruck()?truckMesh:isCompact()?compactMesh:combine?drive.visual:tractor;
- const portrait=camera.aspect<.93,fov=first?(isRaptor()?(portrait?94:69):(portrait?72:62)):(portrait?53:47);
+ const portrait=camera.aspect<.93,fov=first?(isRaptor()?(portrait?104:69):(portrait?72:62)):(portrait?53:47);
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
  model.setInterior(first);
  if(first){
@@ -1401,7 +1405,7 @@ function showRaptorSheet(){
  const bank=millTrial.state(),r=raptorDeal.snapshot(),deal=RAPTOR_DEAL,first=flourContract.delivered===FLOUR_GOAL;
  lines('V6 3.0 biturbo · '+RAPTOR.powerCV+' cv · '+RAPTOR.torqueNm+' Nm',
   'Automático de '+RAPTOR.gears+' marchas · 4x4 liga/desliga · Suspensão de longo curso',
-  '0 a 100 km/h em '+RAPTOR.zeroTo100.toFixed(1).replace('.',',')+' s (referência Ford). Limite no Agro: '+RAPTOR.gameMaxKmh+' km/h, em escala de jogo.');
+  'No Agro: 0 a 100 km/h em cerca de '+RAPTOR.gameZeroTo100.toFixed(1).replace('.',',')+' s e limite de '+RAPTOR.gameMaxKmh+' km/h (valores de jogo).');
  if(!r.owned){
   inventoryRows([['Primeiro pedido de farinha',first?'Concluído':'Pendente'],['Farinha entregue desde a atualização',r.flour+'/'+deal.flour],
    ['Viagens manuais de '+deal.tripMinimum+' ou mais sacas',r.manualTrips+'/'+deal.manualTrips],['Seu saldo',trialMoney(bank.cash)],['Preço',trialMoney(deal.price)]]);
@@ -1422,9 +1426,9 @@ function startRaptor(){
  if(mode!=='map')return;
  setMark(false);closePanel();storeView();raptorPulse=raptorNotice=raptorReplan=0;
  raptorHeld.clear();raptorPointers.clear();
- enter('raptor','Ford Ranger Raptor');
+ enter('raptor','Ford Ranger Raptor');document.body.dataset.raptorDriving='true';
  for(const b of raptorControls)b.hidden=false;
- raptorMesh.render(raptorDrive.state);beginTractorView();syncRaptorCab();
+ raptorMesh.render(raptorDrive.state);beginTractorView();setRaptorScreen();syncRaptorCab();
 }
 function switchRaptorMode(){
  if(!isRaptor())return;
@@ -1438,40 +1442,64 @@ function toggleRaptorLights(){
  raptorLights=!raptorLights;raptorDrive.state.headlights=raptorLights;
  raptorMesh.render(raptorDrive.state);syncRaptorCab();save();
 }
-function setRaptorDestination(key,title,point){
- raptorNav=point?{key,title,point,route:[],progress:0}:null;
- raptorReplan=0;refreshRaptorRoute();closePanel();setRaptorScreen();
+function raptorGoal(key){
+ const goal={
+  rocks:['Pista de pedras',raptorTrail?.rockEntry],
+  ford:['Travessia rasa do rio',raptorTrail?.ford?.entry],
+  circuit:['Circuito off-road',raptorCircuit?.entry]
+ }[key];
+ return goal?.[1]?{key,title:goal[0],point:goal[1]}:null;
+}
+function setRaptorDestination(key){
+ const selected=raptorGoal(key);
+ raptorNav=selected?{...selected,route:[],progress:0,arrived:false}:null;
+ // Confirm a choice first. Route calculation or WebGL failures must not leave a dead button.
+ closePanel();raptorReplan=0;
+ raptorGpsHUD.hidden=!raptorNav;
+ if(raptorNav)uiText(raptorGpsText,'Calculando: '+raptorNav.title);
+ if(isRaptor())raptorSay(raptorNav?'Destino: '+raptorNav.title:'Destino limpo.');
+ refreshRaptorRoute();setRaptorScreen();syncRaptorCab();save();
 }
 function openRaptorDestinations(){
  if(!isRaptor())return;
  showPanel('Destino da Raptor');
- lines('Escolha uma rota. O mapa aparece na multimídia, na câmera de dentro da cabine. Você continua dirigindo.');
+ lines('Escolha um destino. A linha azul aparece na multimídia da cabine e no mapa da tela.');
  const list=document.createElement('div');list.className='vehicle-list';panelBody.append(list);
- if(raptorTrail.rockEntry)vehicleCard(list,'Pista de pedras','Teste a suspensão com obstáculos baixos e médios.',()=>setRaptorDestination('rocks','Pista de pedras',raptorTrail.rockEntry));
- if(raptorTrail.ford)vehicleCard(list,'Travessia rasa do rio','A rota leva até a margem. Na travessia, use 4x4.',()=>setRaptorDestination('ford','Travessia rasa do rio',raptorTrail.ford.entry));
- if(raptorCircuit)vehicleCard(list,'Circuito off-road','Volta de terra com rampa e ondulações.',()=>setRaptorDestination('circuit','Circuito off-road',raptorCircuit.entry));
- panelBody.append(button('Limpar destino',()=>setRaptorDestination(null,'',null)));
+ if(raptorTrail.rockEntry)vehicleCard(list,'Pista de pedras','Passe sobre obstáculos de um lado de cada vez.',()=>setRaptorDestination('rocks'));
+ if(raptorTrail.ford)vehicleCard(list,'Travessia rasa do rio','Chegue até a margem e use o 4x4.',()=>setRaptorDestination('ford'));
+ if(raptorCircuit)vehicleCard(list,'Circuito off-road','Pista distante com três rampas, costela e barranco de inclinação.',()=>setRaptorDestination('circuit'));
+ panelBody.append(button('Limpar destino',()=>setRaptorDestination(null)));
 }
 function remainingRaptorRoute(){
  if(!raptorNav?.route.length)return [];
- const s=raptorDrive.state,p=routeProgress(raptorNav.route,s);
+ const s=raptorDrive.state,r=raptorNav.route;
+ const p=routeProgress(r,s,Math.max(0,raptorNav.progress-3),raptorNav.progress+16);
  raptorNav.progress=Math.max(raptorNav.progress,p.index);
- return raptorNav.route.slice(Math.max(0,raptorNav.progress-1));
+ return r.slice(Math.max(0,raptorNav.progress-1));
 }
 function refreshRaptorRoute(){
- if(!raptorNav||!raptorDrive)return;
- const s=raptorDrive.state,entry=raptorNav.point;
- const route=planRaptorRoute(world,raptorLand,{x:s.x,z:s.z},entry,s.mode!=='2H');
- if(route.length&&raptorNav.key==='ford'&&s.mode!=='2H'){
-  const {dx,dz,exit}=raptorTrail.ford,length=Math.hypot(exit.x-entry.x,exit.z-entry.z);
-  for(let i=1;i<=Math.floor(length);i++)route.push({x:entry.x+dx*i,z:entry.z+dz*i});
- }else if(route.length&&raptorNav.key==='circuit')route.push(...raptorCircuit.path.slice(1));
- raptorNav.route=route;raptorNav.progress=0;raptorReplan=1.4;
+ const selected=raptorNav;
+ if(!selected||!raptorDrive){raptorRouteVisual?.show([],null);return;}
+ const s=raptorDrive.state,entry=selected.point;
+ selected.arrived=Math.hypot(entry.x-s.x,entry.z-s.z)<2.65;
+ if(selected.arrived){selected.route=[];selected.progress=0;raptorRouteVisual?.show([],entry);return;}
+ // Path to the entrance only; a GPS destination is not an instruction to run the entire lap.
+ try {
+  selected.route=planRaptorRoute(world,raptorLand,{x:s.x,z:s.z},entry,s.mode!=='2H');
+ }catch(e){console.warn('Não foi possível calcular a rota da Raptor.',e);selected.route=[];}
+ selected.progress=0;raptorReplan=1.4;raptorRouteVisual?.show(selected.route,entry);
 }
 function setRaptorScreen(){
  if(!raptorDrive)return;
- const s=raptorDrive.state,r=remainingRaptorRoute(),target=r.at(-1)??raptorNav?.point??null;
- raptorMesh.drawGPS({world,route:r,pose:s,title:raptorNav?.title,target,kph:Math.abs(s.speed)*KMH_PER_CELL_RATE,allWheel:s.mode!=='2H'});
+ const s=raptorDrive.state,nav=raptorNav,r=nav?.arrived?[]:remainingRaptorRoute();
+ raptorGpsHUD.hidden=!nav;
+ const gfx={world,route:r,pose:s,title:nav?.title,target:nav?.point??null,kph:Math.abs(s.speed)*KMH_PER_CELL_RATE,allWheel:s.mode!=='2H',arrived:nav?.arrived};
+ if(nav){
+  const ctx=raptorGpsCanvas.getContext('2d');if(ctx)drawRaptorScreen(ctx,raptorGpsCanvas.width,raptorGpsCanvas.height,gfx);
+  const distance=Math.round(Math.hypot(nav.point.x-s.x,nav.point.z-s.z));
+  uiText(raptorGpsText,nav.arrived?'Chegou: '+nav.title:r.length?nav.title+' · '+distance+' células':'Destino: '+nav.title+' · sem rota livre');
+ }
+ raptorMesh?.drawGPS(gfx);
 }
 function syncRaptorCab(){
  if(!isRaptor())return;
@@ -1481,18 +1509,8 @@ function syncRaptorCab(){
  raptorBrake.setAttribute('aria-pressed',String(raptorPressed('brake')));
  raptorHandbrake.setAttribute('aria-pressed',String(raptorPressed('handbrake')));
  if(raptorNotice>0)return;
- let details=s.note,suffix='';
- if(raptorNav){
-  const route=remainingRaptorRoute(),next=routeProgress(route,s).point;
-  const to=route.at(-1)??raptorNav.point, dist=Math.hypot(to.x-s.x,to.z-s.z);
-  if(next){
-   const a=s.yaw-Math.atan2(next.x-s.x,next.z-s.z);
-   const dir=Math.cos(a)>.64?'à frente':Math.sin(a)>.25?'à direita':Math.sin(a)<-.25?'à esquerda':'atrás';
-   suffix=dist<2?' · Destino alcançado':' · '+raptorNav.title+' '+dir;
-  }else suffix=' · Sem rota disponível';
- }
- if(!details)details=on?'4x4':'Tração traseira';
- uiText(el('operationInfo'),Math.round(Math.abs(s.speed)*KMH_PER_CELL_RATE)+' km/h · '+s.gear+' · '+details+suffix);
+ const details=s.note||(on?'4x4':'Tração traseira');
+ uiText(el('operationInfo'),Math.round(Math.abs(s.speed)*KMH_PER_CELL_RATE)+' km/h · '+s.gear+' · '+details+(raptorNav?.arrived?' · Chegou ao destino':''));
 }
 function bindRaptorHold(btn,name){
  btn.addEventListener('pointerdown',e=>{
@@ -1508,13 +1526,14 @@ function bindRaptorHold(btn,name){
 function moveRaptor(dt,dirs){
  const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
  const s=raptorDrive.step(dt,throttle,turn,{brake:raptorPressed('brake'),handbrake:raptorPressed('handbrake'),headlights:raptorLights});
- raptorMesh.render(s,s.travel);applyTractorCamera(dt);
+ raptorMesh.render(s,s.travel);raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
  raptorReplan-=dt;
  if(raptorNav&&raptorReplan<=0){
-  if(routeProgress(remainingRaptorRoute(),s).distance>5)refreshRaptorRoute();else raptorReplan=1.4;
+  const near=Math.hypot(raptorNav.point.x-s.x,raptorNav.point.z-s.z)<2.65;
+  if(near&&!raptorNav.arrived||!raptorNav.arrived&&routeProgress(remainingRaptorRoute(),s).distance>6)refreshRaptorRoute();else raptorReplan=1.4;
  }
  raptorNotice-=dt;raptorPulse-=dt;if(raptorPulse<=0){
-  raptorPulse=.10;syncRaptorCab();if(tractorCam?.first)setRaptorScreen();
+  raptorPulse=.10;syncRaptorCab();if(raptorNav||tractorCam?.first)setRaptorScreen();
  }
 }
 function vehicleCard(list,name,detail,action=null){
@@ -1550,7 +1569,10 @@ function showVehicles(){
  if(largeYard)panelBody.append(button('Pátio do trator grande',()=>showToolsYard(largeYard)));
  if(raptorYard)vehicleCard(list,'Ford Ranger Raptor',raptorDeal.owned?'Picape da fazenda · GPS e 4x4.':'Em exposição na Loja Agrícola. Veja como desbloquear.',raptorDeal.owned?startRaptor:openRaptorYard);
  if(raptorCircuit)panelBody.append(button('Ver circuito off-road',()=>{
-  closePanel();viewAt(raptorCircuit.entry.x,raptorCircuit.entry.z,18);uiText(hint,'Circuito da Raptor: rampa, ondulações e curvas.');
+  setRaptorDestination('circuit');
+  const center=circuitToWorld(raptorCircuit,12,23);
+  viewAt(center.x,center.z,46);uiText(hint,'Circuito da Raptor · linha azul até a entrada. Rampas, costela e trecho inclinado.');
+
  }));
  if(mudPatches.length)panelBody.append(button('Mostrar lama perto da fazenda',()=>{
   const p=mudPatches[0];closePanel();viewAt(p.x,p.z,8);
@@ -1671,6 +1693,7 @@ function loop(now){
  updateVegetationWind(now*.001,true,1);
  camera.updateMatrixWorld();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
  if(planeView)focus.set(planeState.x,0,planeState.z);else if(walk||tractorCam?.first)focus.copy(camera.position);else if(tractorCam){const p=tractorState();focus.set(p.x,0,p.z);}else focus.copy(orbit.target);
+ raptorDirt?.step(dt);
  env.update(walk||tractorCam?.first?0:camera.position.distanceTo(focus),marking?'farm':'inspect',focus,frustum,camera,{dt,night:0,settings,pixels:innerHeight});
  renderer.render(scene,camera);requestAnimationFrame(loop);
 }
@@ -1739,7 +1762,7 @@ async function boot(){
  raptorLand=raptorTerrain({...world,agroBlockAt:originalSolid},raptorTrail.rocks,mudPatches,(x,z)=>env.blocksCamera(x,z),raptorCircuit);
  if(raptorCircuit){
   addRaptorCircuit(scene,raptorCircuit);
-  const ext=[circuitToWorld(raptorCircuit,-4,-2),circuitToWorld(raptorCircuit,12,19)];
+  const ext=[circuitToWorld(raptorCircuit,-5,-3),circuitToWorld(raptorCircuit,33,46)];
   env.refreshAgriculture({x:Math.min(ext[0].x,ext[1].x),z:Math.min(ext[0].z,ext[1].z),width:Math.abs(ext[1].x-ext[0].x)+2,depth:Math.abs(ext[1].z-ext[0].z)+2});
  }
  addRaptorRocks(scene,raptorTrail.rocks);
@@ -1751,6 +1774,11 @@ async function boot(){
   const loaded=restoreRaptor(raptorDeal.owned&&!saveLocked?saveData?.raptor:null,raptorLand,raptorYard);
   raptorDrive=createRaptorDrive(raptorLand,loaded.pose,loaded.mode==='2H'?'2H':'4H');raptorMesh=createRangerRaptor(scene);
   raptorLights=raptorDeal.owned&&saveData?.raptor?.headlights===true;raptorDrive.state.headlights=raptorLights;raptorMesh.render(raptorDrive.state);
+  raptorDirt=createRaptorDirt(scene,raptorLand);raptorRouteVisual=createRaptorRouteVisual(scene,raptorLand);
+  const oldDestination=raptorDeal.owned&&!saveLocked?raptorGoal(saveData?.raptor?.destination):null;
+  if(oldDestination){
+   raptorNav={...oldDestination,route:[],progress:0,arrived:false};refreshRaptorRoute();
+  }
   setRaptorScreen();
  }
  compactHaul=createCompactHaul(world,saveLocked?null:saveData?.compact);

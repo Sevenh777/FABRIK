@@ -140,3 +140,11 @@ O ajudante do trator grande vai ao pátio antes de arar ou semear, alinha, dá r
 **Faróis** acende a luz dianteira; lanternas de ré e freio respondem aos comandos. **Freio** e **Freio de mão** funcionam ao segurar. No jogo, frear e acelerar em 4x2 prende a picape e faz as rodas traseiras patinarem. O freio de mão trava a traseira; em movimento, combina a orientação do veículo com a inércia lateral para permitir a derrapagem. No teclado: B freia, Espaço aplica o freio de mão, H liga os faróis, T troca a tração e G abre os destinos.
 
 O **Circuito off-road** tem acesso separado da estrada, rampa de terra e ondulações com a mesma altura para o terreno visual e as rodas. O mapa mostra a área por **Veículos → Ver circuito off-road**. Essa área é de teste; nenhuma alteração no FABRIK industrial.
+
+### LAB 0.1.28: pista de motocross distante, GPS visível e terra nas rodas
+
+A pista foi transferida da vizinhança da fazenda para uma faixa de mapa perto da borda. O traçado grande tem três rampas de terra, costelas, pedras alternadas, curvas e um trecho inclinado de lado para exercitar as rodas de forma independente. O terreno visual e a suspensão usam a mesma altura. Circuito e trajeto não substituem fazendas, recursos ou estruturas. Abra **Veículos → Ver circuito off-road** para localizar a pista.
+
+Foi corrigida a posição do olho na cabine: o encosto de cabeça e a moldura cobriam trechos da multimídia antiga. A linha azul agora aparece na própria tela da Raptor, no mini-GPS e no solo quando o destino está ativo. **Destino → Circuito off-road** confirma a escolha antes do cálculo e sinaliza caso não exista rota livre. O GPS vai até a entrada, não completa a volta pelo jogador.
+
+Pneus jogam terra para trás durante a aceleração em terra; o efeito tem quantidade limitada e não aparece dentro do rio. A Raptor passa a chegar a 220 km/h no jogo, com 0–100 em cerca de 4,8 s na simulação. São ajustes de jogabilidade, não especificações reais.

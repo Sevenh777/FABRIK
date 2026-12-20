@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import * as T from 'three';
 import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture} from '../agriculture-001.js';
@@ -8,6 +9,8 @@ import {createEnvironment} from '../environment-agro.js';
 import {raptorCourse,raptorTerrain,createRaptorDrive} from '../ranger-raptor-001.js';
 import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {drawRaptorScreen,planRaptorRoute,routeProgress} from '../raptor-navigation-001.js';
+import {createRaptorDirt} from '../raptor-dirt-001.js';
+import {createRaptorRouteVisual} from '../raptor-route-visual-001.js';
 import {findRaptorCircuit,circuitAt,circuitToWorld} from '../raptor-circuit-001.js';
 import {addRaptorCircuit} from '../raptor-circuit-visual-001.js';
 
@@ -40,7 +43,7 @@ test('freio de mão faz a traseira deslizar sem pivotar imóvel nem teleportar',
 });
 test('faróis, freio e ré têm luzes independentes e tela física na cabine',()=>{
  const s=new T.Scene(),m=createRangerRaptor(s),d=createRaptorDrive(flat,{x:20,z:20,yaw:0});
- assert.equal(m.screen.name,'Multimídia GPS');assert(m.screen.parent.parent===m.body);
+ assert.equal(m.screen.name,'Multimídia GPS');assert(m.screen.parent.parent.parent===m.body);
  const state=run(d,20,-1,0,{headlights:true});
  m.render(state,state.travel);assert(m.lowBeam.intensity>0);
  const mat={};m.root.traverse(x=>{if(x.isMesh)mat[x.material.name]=x.material;});
@@ -69,26 +72,86 @@ test('circuito do mapa real tem rampa renderizada e as rodas sobem junto com o c
  const scene=new T.Scene(),f=createAgriculture(w);f.add(map.starter);
  const env=createEnvironment(scene,new T.Mesh(new T.PlaneGeometry(192,192)),new T.GridHelper(192,192));env.sync(w);
  const c=findRaptorCircuit(w,map.spawn,(i,x,z)=>!f.contains(i)&&!env.agricultureBlocked(i,x,z));
- assert(c);const p=circuitToWorld(c,0,7.4),a=circuitAt(c,p.x,p.z);
- assert(a.ramp&&a.height>.65);assert(w.publicRoads.mask[w.idx(c.x-c.dx,c.z-c.dz)]);
+ assert(c);const p=circuitToWorld(c,0,8.1),a=circuitAt(c,p.x,p.z);
+ assert(a.ramp&&a.height>1.05);
+ assert(c.distance>57&&c.edge<30);assert(c.path.length>=14);
+ const lap=c.path.reduce((d,p,i)=>d+(i?Math.hypot(p.x-c.path[i-1].x,p.z-c.path[i-1].z):0),0);assert(lap>112,lap);
+ assert(c.path.every(p=>Math.hypot(p.x-map.spawn.x,p.z-map.spawn.z)>42));
+ for(const [u,v] of [[-2,24.7],[29,17.9],[29.3,27.5],[-2,31.2]]){
+  const q=circuitToWorld(c,u,v);assert(circuitAt(c,q.x,q.z).height>.10,`${u},${v}`);
+ }
  const loop=addRaptorCircuit(scene,c);assert(loop.children[0].geometry.index.count>100);
  const terrain=raptorTerrain(w,[],[],()=>false,c),start=circuitToWorld(c,0,1);
  const drive=createRaptorDrive(terrain,{...start,yaw:Math.atan2(c.dx,c.dz)},'4H');let body=0,articulation=0;
- for(let j=0;j<220;j++){
-  const s=drive.step(.05,.5,0);body=Math.max(body,s.bodyY);articulation=Math.max(articulation,Math.max(...s.wheelHeight)-Math.min(...s.wheelHeight));
+ for(let j=0;j<140;j++){
+  const s=drive.step(.045,.52,0);body=Math.max(body,s.bodyY);articulation=Math.max(articulation,Math.max(...s.wheelHeight)-Math.min(...s.wheelHeight));
  }
- assert(body>.42);assert(articulation>.16);
+ assert(body>.64);assert(articulation>.23);
+ const bias=c.mirror??1,side=circuitToWorld(c,28.75,27.5);
+ const t=createRaptorDrive(terrain,{...side,yaw:Math.atan2(c.dx,c.dz)},'4H');
+ for(let i=0;i<28;i++)t.step(.05,.18,0);
+ assert(Math.abs(t.state.roll)>.07,JSON.stringify({roll:t.state.roll,bias}));
 });
 
 test('multimídia cabe na câmera padrão da cabine em tela vertical de celular',()=>{
  const s=new T.Scene(),m=createRangerRaptor(s);
  m.render({x:0,z:0,yaw:0,wheelHeight:[0,0,0,0]});
- const c=new T.PerspectiveCamera(94,390/844,.05,650),eye=m.eye(new T.Vector3());
- const yaw=-.18,pitch=-.31;
+ const c=new T.PerspectiveCamera(104,390/844,.05,650),eye=m.eye(new T.Vector3());
+ const yaw=-.225,pitch=-.31;
  c.position.copy(eye);c.lookAt(eye.clone().add(new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))));
  c.updateMatrixWorld();s.updateMatrixWorld(true);
  for(const x of [-.181,.181])for(const y of [-.108,.108]){
   const p=m.screen.localToWorld(new T.Vector3(x,y,0)).project(c);
   assert(Math.abs(p.x)<.97&&Math.abs(p.y)<.94,JSON.stringify(p));
+  const p3=m.screen.localToWorld(new T.Vector3(x,y,0));
+  const ray=new T.Raycaster(eye,p3.clone().sub(eye).normalize(),.02,1.3);
+  assert.equal(ray.intersectObject(m.root,true)[0]?.object,m.screen,'sem banco ou moldura na frente da imagem');
  }
+});
+
+test('escolher Circuito executa a ação do menu e torna a rota visível imediatamente',()=>{
+ const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8'),ui=src.slice(src.indexOf('function raptorGoal('),src.indexOf('function bindRaptorHold('));
+ const slot={hidden:true},painted=[],worldRoutes=[],linesShown=[],items=[],ctx={
+  raptorNav:null,raptorReplan:0,raptorDrive:{state:{x:32,z:33,mode:'2H',speed:0}},
+  raptorCircuit:{entry:{x:51,z:80}},raptorTrail:{},raptorGpsHUD:slot,
+  raptorGpsText:{},raptorGpsCanvas:{width:512,height:320,getContext:()=>({})},raptorMesh:{drawGPS:x=>painted.push(x)},
+  raptorRouteVisual:{show:(r,p)=>worldRoutes.push({r,p})},raptorNotice:0,
+  raptorTraction:{setAttribute(){}},raptorHeadlights:{setAttribute(){}},raptorBrake:{setAttribute(){}},raptorHandbrake:{setAttribute(){}},
+  raptorLights:false,raptorPressed:()=>false,isRaptor:()=>true,raptorSay:x=>linesShown.push(x),
+  routeProgress,world:{},raptorLand:{},planRaptorRoute:(_w,_g,from,to)=>[from,{x:36,z:42},to],drawRaptorScreen:(_c,_w,_h,state)=>painted.push(state),
+  setMark:()=>{},closePanel:()=>linesShown.push('fechado'),uiText:(el,t)=>el.textContent=t,
+  showPanel:()=>{},lines:()=>{},document:{createElement:()=>({})},panelBody:{append(){}},
+  button:()=>{},vehicleCard:(_l,title,_info,action)=>items.push({title,action}),el:()=>({}),KMH_PER_CELL_RATE:12,save:()=>{}
+ };
+ runInNewContext(ui+'\nopenRaptorDestinations();',ctx);
+ items.find(x=>x.title==='Circuito off-road').action();
+ assert(!slot.hidden);assert.equal(ctx.raptorNav.title,'Circuito off-road');assert(painted.length>=2);
+ assert.equal(painted[0].route.length,3);assert.equal(worldRoutes[0].p.z,80);
+ assert.match(ctx.raptorGpsText.textContent,/Circuito off-road/);assert(linesShown.includes('fechado'));
+});
+test('terra sai para trás das rodas com aceleração e o efeito não emite dentro do rio',()=>{
+ const scene=new T.Scene(),dry={sample:()=>({height:0,depth:0,loose:true,mud:0,blocked:false})},dust=createRaptorDirt(scene,dry);
+ const pose={x:20,z:30,yaw:0,speed:5,front:0,wheelRoll:[0,0,0,0]};
+ for(let i=0;i<17;i++){
+  pose.wheelRoll=pose.wheelRoll.map(v=>v+.25);dust.emit(pose,.05,.95);dust.step(.05);
+ }
+ const particles=dust.inspect();assert(particles.length>0);
+ assert(particles.every(q=>q.z<pose.z-1.10&&q.vz<0));
+ for(let i=0;i<24;i++)dust.step(.05);assert.equal(dust.mesh.count,0);
+ const river=createRaptorDirt(scene,{sample:()=>({height:-.2,depth:.55,loose:true,mud:0,blocked:false})});
+ for(let i=0;i<30;i++){river.emit(pose,.05,1);river.step(.05);}
+ assert.equal(river.mesh.count,0);
+});
+test('polilinha da rota alcança de verdade o novo circuito a partir do pátio da loja',()=>{
+ const c=findRaptorCircuit(w,map.spawn),terrain=raptorTerrain(w,[],[],()=>false,c);
+ const route=planRaptorRoute(w,terrain,{x:42,z:68},c.entry,false);
+ assert(route.length>95);assert.deepEqual(route.at(-1),c.entry);
+ const mesh=createRaptorRouteVisual(new T.Scene(),terrain);
+ mesh.show(route,c.entry);assert(mesh.guide.geometry.index.count>600);assert(mesh.mark.visible);
+});
+
+test('Raptor acelera para cerca de 100 km/h em 4,8 s e chega a 220 no jogo',()=>{
+ const d=createRaptorDrive(flat,{x:20,z:20,yaw:0});run(d,96,1,0);
+ assert.equal(Math.round(d.state.speed*(220/18)),100);
+ run(d,190,1,0);assert.equal(Math.round(d.state.speed*(220/18)),220);
 });
