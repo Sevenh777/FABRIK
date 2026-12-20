@@ -55,21 +55,23 @@ export function createMudTraction(patches,kind){
   const depth=hit.strength,t=clamp(dt,0,.10),drive=Math.abs(throttle),speed=Math.abs(p.speed??0);
   const weight=clamp(load/(kind==='compact'?24:32));
   const prone=kind==='truck'||kind==='compact'&&load>=12;
-  if(prone&&!recovering&&throttle>.15&&depth>blend(.72,.57,weight)&&speed<blend(1.10,1.62,weight)){
-   bogTime+=t;if(bogTime>=.24)stuck=true;
+  const deep=depth>=blend(.88,.75,weight);
+  const losingGrip=depth>blend(.72,.57,weight)&&speed<blend(1.10,1.62,weight);
+  if(prone&&!recovering&&throttle>.15&&(deep||losingGrip)){
+   bogTime+=t;if(bogTime>=(deep?.115:.24))stuck=true;
   }else if(!stuck)bogTime=Math.max(0,bogTime-t*2);
   if(stuck&&throttle<-.13){
    reverseTime+=t;
    if(reverseTime>=.70){stuck=false;recovering=true;}
   }else if(stuck)reverseTime=Math.max(0,reverseTime-t);
-  if(stuck&&throttle>=0)return {throttle:0,spin:drive*t*2.3,state:'stuck',depth};
+  if(stuck&&throttle>=0)return {throttle:0,spin:drive*t*2.3,state:'stuck',stop:true,depth};
   const discount=stuck?.66:recovering?.29:kind==='truck'?blend(.51,.63,weight):kind==='compact'?blend(.27,.58,weight):.23;
   return {throttle:throttle*(1-depth*discount),spin:drive*t*depth*(stuck?1.50:.54),
    state:stuck?'reverse':recovering?'freeing':depth>.38?'slip':'',depth};
  }};
 }
 export const mudStatusText={
- slip:'Lama: mantenha o embalo ou vá pela parte seca.',
+ slip:'Rodas patinando na lama.',
  stuck:'Atolado! Endireite o volante e segure a ré.',
  reverse:'Segure a ré para ganhar tração.',
  freeing:'Tração recuperada. Saia da lama.'

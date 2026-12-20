@@ -25,14 +25,14 @@ import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,req
 import {MILL_TRIAL,createMillTrial,chooseTrialStops,findMillSpot} from './mill-trial-001.js?v=002';
 import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=001';
 
-import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=004';
+import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=005';
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
-import {createAgroTruck} from './agro-truck-model-001.js?v=002';
-import {placeRoadMud,roadMudAt,createMudTraction,mudStatusText} from './road-mud-001.js?v=001';
-import {addRoadMud} from './road-mud-visual-001.js?v=001';
+import {createAgroTruck} from './agro-truck-model-001.js?v=003';
+import {placeRoadMud,createMudTraction,mudStatusText} from './road-mud-001.js?v=002';
+import {addRoadMud} from './road-mud-visual-001.js?v=002';
 
 import {createCompactHaul,COMPACT_CUT,CART_LIMIT,trailerAfterMove,trailerReceiveStatus,trailerOccupies} from './compact-tractor-001.js?v=004';
-import {createCompactRig} from './compact-tractor-model-001.js?v=002';
+import {createCompactRig} from './compact-tractor-model-001.js?v=003';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
@@ -1088,7 +1088,7 @@ function installMill(id){
  displayMill(point);save();showTrial('mill',out.reason);
 }
 function mountTruckDrive(){
- truckTraction=createMudTraction(mudPatches,'truck');truckMud=null;
+ truckMud=null;
  truckDrive=createTractorDrive(haul.pose,(x,z,yaw)=>canHaulAt(world,x,z,yaw),
   {forward:6.25,reverse:2.45,wheelbase:1.62,steeringLimit:.62,neutralBrake:17});
  haul.updatePose(truckDrive.pose);
@@ -1125,11 +1125,6 @@ function renderTruckGuide(){
  c.strokeStyle='#d1bb74';c.lineWidth=2;c.beginPath();
  for(const [i,q] of truckGuide.entries()){if(i)c.lineTo(x(q),z(q));else c.moveTo(x(q),z(q));}c.stroke();
  const dot=(q,color)=>{c.fillStyle=color;c.beginPath();c.arc(x(q),z(q),3.7,0,Math.PI*2);c.fill();};
- for(const patch of mudPatches){
-  if(x(patch)<5||x(patch)>139||z(patch)<5||z(patch)>85)continue;
-  c.fillStyle='#bf713e';const px=x(patch),pz=z(patch);
-  c.fillRect(px-2.5,pz-2.5,5,5);
- }
  dot(a,'#b2e082');dot(b,'#ffba65');
  c.save();c.translate(x(p),z(p));c.rotate(-p.yaw);c.fillStyle='#f7f8eb';c.beginPath();c.moveTo(0,6);c.lineTo(-4,-3);c.lineTo(4,-3);c.closePath();c.fill();c.restore();
  c.font='10px system-ui';c.fillStyle='#d7f1be';c.fillText('● Moenda',7,98);
@@ -1176,14 +1171,18 @@ function stepTruck(dt,dirs){
  if(haul.active){
   const result=haul.step(dt);travel=result.travel;
   if(result.changed)save();
-  if(!haul.active&&isTruck()){mountTruckDrive();sayTruck(haul.status);}
+  if(!haul.active){
+   if(isTruck()){mountTruckDrive();sayTruck(haul.status);}
+   else if(mode==='map'&&haul.status)uiText(hint,haul.status);
+  }
  }else if(isTruck()&&truckDrive&&!panel.open){
   const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
   truckMud=truckTraction.step(truckDrive.pose,dt,throttle,haul.cargo);
+  if(truckMud.stop)truckDrive.pose.speed=0;
   travel=truckDrive.update(dt,truckMud.throttle,turn);spin=Math.sign(throttle)*truckMud.spin;
   haul.updatePose(truckDrive.pose);
  }
- truckMesh??=createAgroTruck(scene);truckMesh.render(haul.pose,travel,haul.cargo,spin);
+ truckMesh??=createAgroTruck(scene);truckMesh.render(haul.pose,travel,haul.cargo,spin,!!truckMud?.stop,dt);
  if(!isTruck())return;
  applyTractorCamera(dt);
  truckPulse-=dt;truckNoticeTime-=dt;
@@ -1245,7 +1244,7 @@ function startCompact(id=null){
 }
 function drawCompact(dt,travel=0,spin=0){
  if(!compactMesh||!compactHaul?.pose)return;
- compactMesh.render(compactHaul.pose,compactHaul.trailer,{dt,travel,slip:spin,cargo:compactHaul.cargo,
+ compactMesh.render(compactHaul.pose,compactHaul.trailer,{dt,travel,slip:spin,stuck:!!compactMud?.stop,cargo:compactHaul.cargo,
   tool:compactJob?.tool,down:!!compactJob,tipping:compactTipTime>0});
 }
 function compactTask(p){
@@ -1309,6 +1308,7 @@ function moveCompact(dt,dirs){
  const {throttle,turn}=vehicleAxes(compactTipTime>0?new Set():dirs,compactTipTime>0?null:drivingTouch.state);
  if(Math.abs(throttle)>.05||Math.abs(compactDrive.pose.speed)>.1)compactDriveBlock=null;
  compactMud=compactTraction.step(compactDrive.pose,dt,throttle,compactHaul.attached?compactHaul.cargo:0);
+ if(compactMud.stop)compactDrive.pose.speed=0;
  const travel=compactDrive.update(dt,compactMud.throttle,turn);
  compactHaul.moved(compactDrive.pose);drawCompact(dt,travel,Math.sign(throttle)*compactMud.spin);applyTractorCamera(dt);
  compactPulse-=dt;compactNotice-=dt;
@@ -1473,6 +1473,7 @@ async function boot(){
  }});
  env.configure(settings);env.sync(world);
  mudPatches=placeRoadMud(world,map.spawn);addRoadMud(scene,mudPatches);
+ truckTraction=createMudTraction(mudPatches,'truck');
  farm=createAgriculture(world,{protectedCell:(i,loading)=>{const {x,z}=world.coords(i);return world.protectedCells.has(i)||(!loading&&(onAirstrip(airstrip,x,z)||world.agroBlockAt(i)||env.agricultureBlocked(i,x,z)));}});
  if(saveData)try{farm.load(saveData.farm);starterId=saveData.starterId;}
  catch{saveLocked=true;}
@@ -1485,7 +1486,7 @@ async function boot(){
  syncOrderButton();
  trialStops=chooseTrialStops(world,world.publicRoads.sites);
  haul=createHaul(world,{mill:()=>millTrial.state().mill,shop:()=>trialStops.find(p=>p.kind==='shop'),
-  roadPace:(x,z)=>1-.53*(roadMudAt(mudPatches,x,z)?.strength??0),
+  traction:truckTraction,
   stock:millTrial.flourStock,take:millTrial.loadFlour,allowAuto:()=>!flourContract.active,credit:(amount,manual)=>{
    const value=millTrial.receiveTruckFlour(amount);
    if(value>0){flourContract.record(amount,manual);syncOrderButton();}

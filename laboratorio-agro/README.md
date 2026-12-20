@@ -110,3 +110,7 @@ A verificação de solo dos veículos não usa áreas reservadas, grade, jazidas
 ### LAB 0.1.22: trechos de lama e atolamento
 
 Cinco trechos do mapa atual recebem poças, marcas escuras e placas **LAMA**. O caminhão pode atolar se perder embalo no miolo; o peso piora o efeito. O trator pequeno pode atolar com pelo menos 12 unidades de trigo na carretinha. Sem carga pesada, a lama só reduz a tração. Para sair, endireite o volante e segure a ré. O lado seco continua transitável; a rota automática do caminhão reduz a velocidade sobre a lama. Para localizar um trecho, abra **Veículos → Mostrar lama perto da fazenda**. Não há mudanças nas estradas salvas, na carga nem no FABRIK industrial.
+
+### LAB 0.1.23: atola de verdade, sem placas
+
+As poças e os sulcos continuam visíveis, sem placas, postes ou marcadores no minimapa. O caminhão e o trator pequeno com carga pesada podem parar completamente no miolo mesmo se entrarem acelerando. As rodas continuam patinando, mas o veículo não avança, e o chassi afunda um pouco. A ré recupera a tração. Se um caminhão atolar na rota automática, a rota pausa e preserva a carga para o jogador tirar o veículo da lama. A faixa seca continua transitável.

@@ -71,11 +71,12 @@ export function createCompactRig(scene){
  for(const [p,by] of draws)for(const [k,gs] of by){
   const g=mergeGeometries(gs);gs.forEach(v=>v.dispose());if(g)p.add(new T.Mesh(g,mats[k]));
  }
- let spin=0,cartSpin=0,tip=0,toolY=0,previous=null;
+ let spin=0,cartSpin=0,tip=0,toolY=0,sink=0,previous=null;
  const eye=new T.Vector3(0,1.255,-.20);
  return {root,cart,bed,eye:out=>root.localToWorld(out.copy(eye)),setInterior:()=>{},
-  render(p,t,{travel=0,slip=0,dt=.04,cargo=0,tool=null,down=false,tipping=false}={}){
-   root.position.set(p.x,.026,p.z);root.rotation.y=p.yaw;spin+=travel+slip;
+  render(p,t,{travel=0,slip=0,stuck=false,dt=.04,cargo=0,tool=null,down=false,tipping=false}={}){
+   sink+=((stuck?.064:0)-sink)*Math.min(1,dt*7);
+   root.position.set(p.x,.026-sink,p.z);root.rotation.y=p.yaw;spin+=travel+slip;
    for(const w of wheels){w.pivot.rotation.y=w.front?p.steer??0:0;w.spin.rotation.x=spin/w.r;}
    steer.rotation.z=-(p.steer??0)*2.6;
    plow.visible=tool==='plow';seeder.visible=tool==='seed';
