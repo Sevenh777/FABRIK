@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
-import {trainingTasks} from '../training-002.js';
+import {trainingTasks,timberLesson,trainingTarget} from '../training-002.js';
 
 const options={empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
 const ticks=(core,n)=>{for(let i=0;i<n;i++)core.tick();};
@@ -70,6 +70,7 @@ test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender 
  const {x,z,dx,dz,dir}=sale;
  put(c,'furnace',x,z,dir);
  assert(c.buildBeltPath([0,1,2,3].map(i=>({x:x+i*dx,z:z+i*dz})),dir).ok);
+ assert.equal(timberLesson(c).target,'shiplarge');
  const price=c.regionPrice(3);
  let lots=0;
  for(;c.getCash()<price&&lots<80;lots++){
@@ -78,14 +79,26 @@ test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender 
  }
  assert(ready(c,18));
  assert(c.getCash()>=price,'Expedição deve financiar a região sem a loja');
+ assert.match(timberLesson(c).title,/Libere/);
  assert(c.unlockRegion(3).ok);
+ assert.match(timberLesson(c).title,/Aceite/);
  assert.equal(c.lumberOrder().locked,false);
+ // Se a primeira oferta vencer, a segunda pede caixas. A receita é diferente.
+ const late=createFabrik3DCore({...options,state:c.exportState()});
+ ticks(late,late.lumberOrder().end-late.getClock());
+ assert.match(timberLesson(late).title,/Aguarde/);
+ ticks(late,late.lumberOrder().next-late.getClock());
+ assert.equal(late.lumberOrder().product,'crate');
+ assert(late.acceptLumberOrder());
+ const boxes=late.lumberOrder().quantity;
+ collect(late,'wood',2*boxes);
+ assert.equal(timberLesson(late).build,'plank');
+ for(let i=0;i<2*boxes;i++)assert(late.craftCatalog('plank'));
+ assert.equal(timberLesson(late).build,'crate');
+ for(let i=0;i<boxes;i++)assert(late.craftCatalog('crate'));
+ assert.equal(timberLesson(late).build,'storage');
  const order=c.lumberOrder();assert(c.acceptLumberOrder(order.serial));
  assert(c.lumberOrder().accepted);
- const port=c.publicRoads.timber.ports[0],px=port.connect.x,pz=port.connect.z;
- const stock=put(c,'storage',px,pz+2,3);
- assert(c.buildBeltPath([{x:px,z:pz+2},{x:px,z:pz+1},{x:px,z:pz},port.cell],3).ok);
- assert(c.setStorageExport(px,pz+2,true));
  const goodBefore=c.getCash();
  if(order.product==='plank'||order.product==='crate'){
   for(let i=0;i<order.quantity&&c.inv[order.product]<order.quantity;i++){
@@ -93,7 +106,25 @@ test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender 
    else {collect(c,'wood',1);assert(c.craftCatalog('plank'));}
   }
  }else assert.fail('Produto inesperado no primeiro contrato desta semente: '+order.product);
+ collect(c,'wood',6);
+ assert.equal(timberLesson(c).build,'storage');
+ const {x:px,z:sz}=trainingTarget(c,timberLesson(c).target),pz=sz-2;
+ const port=c.publicRoads.timber.ports.find(p=>p.connect.x===px&&p.connect.z===pz);
+ assert(port);
+ const stock=put(c,'storage',px,sz,3);
+ assert.equal(timberLesson(c).build,'belt');
+ assert(c.buildBeltPath([{x:px,z:sz},{x:px,z:pz+1},{x:px,z:pz},port.cell],3).ok);
+ assert.match(timberLesson(c).title,/Ative/);
+ assert(c.setStorageExport(px,sz,true));
+ assert.match(timberLesson(c).title,/Envie/);
  assert.equal(c.transferStorage(px,pz+2,order.product,order.quantity),order.quantity);
+ ticks(c,8);
+ const resumed=createFabrik3DCore({...options,state:c.exportState()});
+ assert(resumed.lumberOrder().delivered>0);
+ assert.match(timberLesson(resumed).title,/Recebidos/);
+ ticks(resumed,4*order.quantity+10);
+ assert(ready(resumed,19));
+ assert.match(timberLesson(resumed).title,/concluída/);
  ticks(c,4*order.quantity+10);
  assert.equal(stock.stock[order.product]||0,0);
  assert(ready(c,19));assert(c.getCash()>=goodBefore+order.reward);
