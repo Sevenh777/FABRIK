@@ -201,3 +201,7 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 /* Only the next relevant control in the walking tutorial gets the gold outline. */
 #operate button.campaign-next{border-color:#ffe291;outline:2px solid #f4cc72;outline-offset:2px}
 #operate[data-mode=walk] #operationInfo{max-width:40ch}
+
+#arrivalScene{position:fixed;inset:0;z-index:7;pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(transparent 75%,#1720157a)}
+#arrivalCaption{font-size:clamp(17px,5vw,27px);font-weight:700;text-shadow:0 2px 8px #142016;color:#fff7df;padding-block:10px}
+#arrivalSkip{pointer-events:auto;min-height:46px;background:#26392ade;flex-shrink:0}

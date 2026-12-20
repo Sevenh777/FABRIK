@@ -25,7 +25,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -99,8 +99,23 @@ try{
  assert.equal(camp.compactHaul.pose,null);assert(!camp.tractor.root.visible);
  assert(!camp.airstrip&&!camp.raptorYard&&!camp.haul.pose);
  assert(els.get('helpersMenu').hidden&&els.get('earthMenu').hidden);
- assert.equal(els.get('panelTitle').textContent,'Sua primeira safra');
- menu('Ir para o campo').onclick();assert.equal(camp.mode,'walk');
+ assert.equal(camp.campArrival,'cinematic');
+ assert(!els.get('arrivalScene').hidden&&els.get('hud').hidden);
+ assert(camp.campHome,'casa ausente no mapa real');
+ const campaignStorage=active+'.campaign';
+ const freshCamp=storage.get(campaignStorage);
+ const firstCam=camp.camera.position.clone();
+ camp.gameFrames(250);assert(camp.camera.position.distanceTo(firstCam)>.6);
+ camp.gameFrames(370);assert.equal(camp.campArrival,'house');assert.equal(camp.mode,'walk');
+ assert.equal(els.get('operationTitle').textContent,'Entre na casa');
+ assert(els.get('handTool').hidden);
+ camp.walkFrames(77,'up');
+ assert.equal(els.get('inspectWalk').textContent,'Ler mural');
+ els.get('inspectWalk').onclick();
+ assert.equal(els.get('panelTitle').textContent,'Mural da primeira safra');
+ const take=els.get('panelBody').children.find(n=>n.textContent==='Pegar enxada e sementes');
+ take.onclick();assert.equal(camp.campArrival,'farm');
+ assert.equal(JSON.parse(storage.get(campaignStorage)).arrival,'farm');
  assert(camp.campDisplay,'trator de vitrine ausente');
  const field=camp.farm.list()[0];assert.equal(field.area,24);
  function together(label){return els.get('panelBody').children.find(n=>n.textContent===label)||menu(label);}
@@ -161,7 +176,25 @@ try{
  camp.saveForTest();
  assert.equal(storage.get(active),labState);
  const resume=await import(options.href+'?campaign-reopen');
+ assert.equal(resume.campArrival,'farm');assert.deepEqual(resume.campHome,camp.campHome);
  assert.equal(resume.campaign.state().cash,16);assert(resume.campaign.state().tractor&&resume.compactHaul.pose);
+ // Skip restores exactly the same spawn and does not grant the tools.
+ const savedFarm=storage.get(campaignStorage);
+ storage.set(campaignStorage,freshCamp);
+ const skip=await import(options.href+'?campaign-skip');
+ els.get('arrivalSkip').onclick();
+ assert.equal(skip.campArrival,'house');assert.deepEqual(skip.walk,skip.campFilm.walkStart());
+ assert(els.get('arrivalScene').hidden&&els.get('handTool').hidden);
+ const afterSkip=await import(options.href+'?campaign-skip-reopen');
+ assert.equal(afterSkip.campArrival,'house');assert.equal(afterSkip.mode,'walk');
+ const legacy=JSON.parse(savedFarm);delete legacy.arrival;
+ storage.set(campaignStorage,JSON.stringify(legacy));
+ const oldCamp=await import(options.href+'?legacy-campaign');
+ assert.equal(oldCamp.campArrival,null);
+ assert.equal(oldCamp.campaign.state().cash,16);
+ assert.deepEqual(oldCamp.farm.snapshot(),resume.farm.snapshot());
+ assert.equal(storage.get(active),labState);
+ console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');
  console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, encomenda, compra, direção e saves independentes validados.');
  console.log('Mapa real: interface, engate, analógico da lança e da concha, corte, queda, aterro e reabertura validados.',cut,fill,base.earth.stand);
 }finally{unlinkSync(options);}

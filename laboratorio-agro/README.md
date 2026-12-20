@@ -225,3 +225,9 @@ A aba **Campanha**, no próprio FABRIK Agro, usa o mesmo mapa e tem progresso lo
 - Na **Campanha**, o guia abre na primeira partida e acompanha o trabalho real em seis passos: arar, semear, esperar, colher, moer e vender. Na caminhada, mostra a próxima ação, destaca o botão pertinente e aponta no mundo a moenda, loja ou campo. Durante o crescimento, é possível visitar a moenda ou ver um trator de mostruário na loja (sem dirigir).
 - Após a primeira venda no balcão, a cooperativa oferece uma encomenda única e opcional: 12 farinhas por R$ 96, mais R$ 48 de bônus. A venda comum continua disponível. Uma primeira safra inteira (R$ 192) seguida da encomenda (R$ 144) cobre o trator de R$ 320 sem colher a segunda safra inteira.
 - O estado da encomenda é salvo na Campanha. Saves antigos mantêm saldo, inventário, campo e compras; quem já comprou o trator não precisa fazer o tutorial. O Laboratório livre, o tamanho do campo inicial e a economia dos outros modos não mudaram.
+
+### LAB 0.1.41 · Chegada à fazenda e casa inicial
+
+- Nova Campanha abre com uma cena de dez segundos renderizada no próprio mapa. O caminhão velho encosta, o personagem desce e o para-choque, o capô e a calota se soltam em sequência. É possível pular. A carcaça não é um veículo da frota e fica no recuo, fora da estrada.
+- A casa é acessível a pé. Passe pela porta, aproxime-se do mural e pegue a enxada e as sementes para iniciar o tutorial da primeira safra. Quarto e bancada são apenas cenário; dormir, computador e automação ficaram para uma etapa futura.
+- Uma partida iniciada antes da atualização continua de onde parou e não recebe a cena obrigatória. Em partidas novas o estágio da chegada persiste; se reaberta durante a cena ela reinicia, e, concluído ou pulado o filme, ele não volta. O modo livre e os campos não mudaram.
