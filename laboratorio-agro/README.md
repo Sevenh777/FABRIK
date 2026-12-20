@@ -148,3 +148,10 @@ A pista foi transferida da vizinhança da fazenda para uma faixa de mapa perto d
 Foi corrigida a posição do olho na cabine: o encosto de cabeça e a moldura cobriam trechos da multimídia antiga. A linha azul agora aparece na própria tela da Raptor, no mini-GPS e no solo quando o destino está ativo. **Destino → Circuito off-road** confirma a escolha antes do cálculo e sinaliza caso não exista rota livre. O GPS vai até a entrada, não completa a volta pelo jogador.
 
 Pneus jogam terra para trás durante a aceleração em terra; o efeito tem quantidade limitada e não aparece dentro do rio. A Raptor passa a chegar a 220 km/h no jogo, com 0–100 em cerca de 4,8 s na simulação. São ajustes de jogabilidade, não especificações reais.
+
+### LAB 0.1.29 · Saltos e looping da Ranger Raptor
+
+- As rampas podem lançar a Raptor com as quatro rodas livres. Em voo, a picape conserva a trajetória e cai sob gravidade; o pouso comprime a suspensão e reduz parte da velocidade. Devagar, ela acompanha a superfície normalmente.
+- Duas rampas, novas ondulações e pedras no circuito. Use **Destino → Entrada do looping**, siga as setas no chão e acelere em linha reta. A guia segura a picape no looping; os controles comuns voltam na saída paralela.
+- O áudio do motor é sintetizado em tempo real, não é gravação do veículo: inclui carga, RPM, trocas de marcha, turbo e ruído de rodagem. **Som ligado** permite silenciar.
+- Saves mantêm o formato anterior. Se o jogo salvar em pleno salto ou looping, reabre no último ponto apoiado. Não altera o FABRIK oficial.

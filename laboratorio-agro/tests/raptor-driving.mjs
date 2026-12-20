@@ -11,7 +11,7 @@ import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {drawRaptorScreen,planRaptorRoute,routeProgress} from '../raptor-navigation-001.js';
 import {createRaptorDirt} from '../raptor-dirt-001.js';
 import {createRaptorRouteVisual} from '../raptor-route-visual-001.js';
-import {findRaptorCircuit,circuitAt,circuitToWorld} from '../raptor-circuit-001.js';
+import {findRaptorCircuit,circuitAt,circuitToWorld,raptorLoopRunup} from '../raptor-circuit-001.js';
 import {addRaptorCircuit} from '../raptor-circuit-visual-001.js';
 
 const map=JSON.parse(readFileSync(new URL('../mapa-fabrik.json',import.meta.url),'utf8'));
@@ -118,7 +118,7 @@ test('escolher Circuito executa a ação do menu e torna a rota visível imediat
   raptorRouteVisual:{show:(r,p)=>worldRoutes.push({r,p})},raptorNotice:0,
   raptorTraction:{setAttribute(){}},raptorHeadlights:{setAttribute(){}},raptorBrake:{setAttribute(){}},raptorHandbrake:{setAttribute(){}},
   raptorLights:false,raptorPressed:()=>false,isRaptor:()=>true,raptorSay:x=>linesShown.push(x),
-  routeProgress,world:{},raptorLand:{},planRaptorRoute:(_w,_g,from,to)=>[from,{x:36,z:42},to],drawRaptorScreen:(_c,_w,_h,state)=>painted.push(state),
+  routeProgress,raptorLoopRunup:r=>r?.path?raptorLoopRunup(r):null,world:{},raptorLand:{},planRaptorRoute:(_w,_g,from,to)=>[from,{x:36,z:42},to],drawRaptorScreen:(_c,_w,_h,state)=>painted.push(state),
   setMark:()=>{},closePanel:()=>linesShown.push('fechado'),uiText:(el,t)=>el.textContent=t,
   showPanel:()=>{},lines:()=>{},document:{createElement:()=>({})},panelBody:{append(){}},
   button:()=>{},vehicleCard:(_l,title,_info,action)=>items.push({title,action}),el:()=>({}),KMH_PER_CELL_RATE:12,save:()=>{}
@@ -154,4 +154,71 @@ test('Raptor acelera para cerca de 100 km/h em 4,8 s e chega a 220 no jogo',()=>
  const d=createRaptorDrive(flat,{x:20,z:20,yaw:0});run(d,96,1,0);
  assert.equal(Math.round(d.state.speed*(220/18)),100);
  run(d,190,1,0);assert.equal(Math.round(d.state.speed*(220/18)),220);
+});
+
+test('rampa do mapa tira os quatro pneus do chão e depois aterrissa; devagar não salta',()=>{
+ const c=findRaptorCircuit(w,map.spawn),terrain=raptorTerrain(w,[],[],()=>false,c);
+ const first=circuitToWorld(c,0,1),yaw=Math.atan2(c.dx,c.dz);
+ function drive(gas){
+  const d=createRaptorDrive(terrain,{...first,yaw},'4H');let full=0,landed=false,observedAir=false;
+  for(let i=0;i<210;i++){
+   const s=d.step(.022,gas,0);
+   if(s.airborne){
+    observedAir=true;
+    const points=[[-.72,1.292],[.72,1.292],[-.72,-1.292],[.72,-1.292]];
+    if(points.every(([a,b],i)=>s.wheelHeight[i]-terrain.sample(s.x+a*Math.cos(yaw)+b*Math.sin(yaw),s.z-a*Math.sin(yaw)+b*Math.cos(yaw)).height>.16))full+=.022;
+    assert(!Object.hasOwn(d.snapshot().pose,'bodyY'));
+   }
+   if(observedAir&&!s.airborne&&s.landing>0){landed=true;break;}
+  }
+  return {full,landed,observedAir};
+ }
+ const fast=drive(1);assert(fast.full>.12,JSON.stringify(fast));assert(fast.landed);
+ assert(!drive(.18).observedAir);
+});
+
+test('looping acessível no mapa gira fisicamente a Raptor e retorna ao solo na saída',()=>{
+ const c=findRaptorCircuit(w,map.spawn),terrain=raptorTerrain(w,[],[],()=>false,c);
+ const start=raptorLoopRunup(c),finish=circuitToWorld(c,22.15,25),yaw=Math.atan2(c.dx,c.dz);
+ assert(planRaptorRoute(w,terrain,c.entry,start,true).length>10);
+ const d=createRaptorDrive(terrain,{...start,yaw},'4H'),m=createRangerRaptor(new T.Scene());
+ const visual=addRaptorCircuit(new T.Scene(),c);assert(visual.getObjectByName('Looping de aço'));
+ let inverted=false,started=false,completed=false,maximum=0;
+ for(let j=0;j<420;j++){
+  const s=d.step(.029,1,0);m.render(s);
+  if(s.loopAngle!=null){
+   started=true;maximum=Math.max(maximum,s.loopAngle);
+   if(Math.abs(s.loopAngle-Math.PI)<.15){
+    assert(m.root.position.y>7);assert(new T.Vector3(0,1,0).applyQuaternion(m.root.quaternion).y<-.98);
+    assert.notEqual(d.snapshot().pose.x,s.x);
+    inverted=true;
+   }
+  } else if(started){
+   assert(Math.hypot(finish.x-s.x,finish.z-s.z)<.37);
+   assert.equal(m.root.position.y,0);assert(Math.abs(m.root.rotation.x)<.001);completed=true;break;
+  }
+ }
+ assert(inverted&&completed&&maximum>6.16);
+});
+
+test('som do motor acompanha aceleração, rotação, troca de marcha e rodas livres',async ()=>{
+ const {raptorEngineFrame,createRaptorAudio}=await import('../raptor-audio-001.js');
+ const idle=raptorEngineFrame(0,'N',0,false,false);
+ assert(idle.rpm<850);assert(raptorEngineFrame(0,'N',1,true,false).rpm>3200);
+ assert(raptorEngineFrame(18/(220/18),2,1,false,false).rpm<raptorEngineFrame(17.9/(220/18),1,1,false,false).rpm);
+ const params=()=>({value:0,calls:[],setTargetAtTime(...a){this.calls.push(a);}});
+ class FakeAudio{
+  constructor(){this.state='suspended';this.currentTime=1;this.sampleRate=8000;FakeAudio.instance=this;this.nodes=[];}
+  resume(){this.state='running';return Promise.resolve();}
+  suspend(){this.state='suspended';return Promise.resolve();}
+  newNode(){const n={frequency:params(),gain:params(),connect(o){return o;},start(){},setPeriodicWave(){}};this.nodes.push(n);return n;}
+  createGain(){return this.newNode();}createDynamicsCompressor(){return this.newNode();}
+  createOscillator(){return this.newNode();}createBiquadFilter(){return this.newNode();}createBufferSource(){return this.newNode();}
+  createPeriodicWave(_r,i){assert(i[3]>.8);return {};}
+  createBuffer(_c,size){return {getChannelData:()=>new Float32Array(size)};}
+ }
+ const audio=createRaptorAudio(FakeAudio);assert(audio.start());await Promise.resolve();
+ const ctx=FakeAudio.instance;audio.update({speed:12,gear:8,braking:false,landing:0},.8,true);
+ assert(ctx.nodes[0].gain.calls[0][0]>0);assert(ctx.nodes[2].frequency.calls[0][0]>20);
+ audio.stop();assert.equal(ctx.nodes[0].gain.calls.at(-1)[0],0);
 });

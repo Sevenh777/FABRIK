@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {circuitAt,circuitToWorld} from './raptor-circuit-001.js?v=002';
+import {circuitAt,circuitToWorld,raptorLoopPoint} from './raptor-circuit-001.js?v=003';
 
 export function addRaptorCircuit(scene,course){
  if(!course)return null;
@@ -29,6 +29,38 @@ export function addRaptorCircuit(scene,course){
  const o=new T.Object3D();let n=0;
  for(const [u,v] of markers){
   const q=circuitToWorld(course,u,v);o.position.set(q.x,.22+circuitAt(course,q.x,q.z).height,q.z);o.updateMatrix();stakes.setMatrixAt(n++,o.matrix);
+ }
+ // Steel ribbon with a lateral offset, curbs, and two braced supports.
+ const lp=[],ix=[];
+ for(let j=0;j<=72;j++){
+  const angle=j/72*2*Math.PI;
+  for(const edge of [-1.35,1.35]){const a=raptorLoopPoint(course,angle,edge);lp.push(a.x,.025+a.y,a.z);}
+  if(j){const i=2*j;ix.push(i-2,i,i-1,i-1,i,i+1);}
+ }
+ const deck=new T.BufferGeometry();deck.setAttribute('position',new T.Float32BufferAttribute(lp,3));
+ deck.setIndex(ix);deck.computeVertexNormals();const loopMesh=new T.Mesh(deck,new T.MeshStandardMaterial({color:0x594d3e,roughness:.87,side:T.DoubleSide}));
+ loopMesh.name='Looping de aço';root.add(loopMesh);
+ const curbMat=new T.MeshStandardMaterial({color:0xe9a643,roughness:.83});
+ for(const edge of [-1.37,1.37]){
+  const p=[];for(let i=0;i<=72;i++){const a=raptorLoopPoint(course,i/72*2*Math.PI,edge);p.push(new T.Vector3(a.x,a.y+.025,a.z));}
+  root.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),72,.075,5,false),curbMat));
+ }
+ const arrows=[];
+ for(const v of [10,14,18,22]){
+  for(const [u,d] of [[17,v-.4],[19,v-.4],[18,v+.60],[17.5,v-.4],[18,v+.10],[18.5,v-.4]]){
+   const a=circuitToWorld(course,u,d);arrows.push(a.x,.041,a.z);
+  }
+ }
+ const arrowsGeo=new T.BufferGeometry();arrowsGeo.setAttribute('position',new T.Float32BufferAttribute(arrows,3));
+ const ar=[];for(let i=0;i<arrows.length/3;i+=6)ar.push(i,i+3,i+4,i,i+4,i+2,i+2,i+4,i+1,i+1,i+4,i+5);
+ arrowsGeo.setIndex(ar);arrowsGeo.computeVertexNormals();
+ root.add(new T.Mesh(arrowsGeo,new T.MeshBasicMaterial({color:0xead2a1,side:T.DoubleSide})));
+ const standMat=new T.MeshStandardMaterial({color:0x4a4b48,roughness:.87});
+ const beam=(a,b,w)=>{const m=new T.Mesh(new T.BoxGeometry(w,a.distanceTo(b),w),standMat);
+  m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());root.add(m);};
+ for(const e of [-1.64,1.64])for(const angle of [Math.PI*.73,Math.PI*1.27]){
+  const a=raptorLoopPoint(course,angle,e),b=raptorLoopPoint(course,angle,e*1.68);
+  beam(new T.Vector3(a.x,a.y,a.z),new T.Vector3(b.x,0,b.z),.23);
  }
  stakes.instanceMatrix.needsUpdate=true;stakes.computeBoundingSphere();root.add(stakes);scene.add(root);return root;
 }

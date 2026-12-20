@@ -239,7 +239,8 @@ export function createRangerRaptor(scene){
   drawGPS(data){if(displayContext){drawRaptorScreen(displayContext,512,320,data);displayTexture.needsUpdate=true;}},
   render(s,travel=0){
   lamp('front',!!s.headlights);lamp('brake',!!s.braking);lamp('reverse',!!s.reversing);
-  root.position.set(s.x,0,s.z);root.rotation.y=s.yaw;body.position.y=s.bodyY??0;
+  root.position.set(s.x,s.loopY??0,s.z);
+  root.rotation.set(-(s.loopAngle??0),s.yaw,0,'YXZ');body.position.y=s.bodyY??0;
   body.rotation.x=-(s.pitch??0);body.rotation.z=s.roll??0;body.updateMatrix();roll+=travel;
   for(let i=0;i<4;i++){
    const w=wheels[i],y=TIRE+(s.wheelHeight?.[i]??0);

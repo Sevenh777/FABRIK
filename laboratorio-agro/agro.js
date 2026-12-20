@@ -29,13 +29,14 @@ import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
 import {createAgroTruck} from './agro-truck-model-001.js?v=003';
 import {placeRoadMud,createMudTraction,mudStatusText} from './road-mud-001.js?v=002';
-import {RAPTOR,KMH_PER_CELL_RATE,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=003';
-import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=004';
+import {RAPTOR,KMH_PER_CELL_RATE,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=004';
+import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=005';
+import {createRaptorAudio} from './raptor-audio-001.js?v=001';
 import {createRaptorDirt} from './raptor-dirt-001.js?v=001';
 import {createRaptorRouteVisual} from './raptor-route-visual-001.js?v=001';
 import {planRaptorRoute,routeProgress,drawRaptorScreen} from './raptor-navigation-001.js?v=002';
-import {findRaptorCircuit,circuitAt,circuitToWorld} from './raptor-circuit-001.js?v=002';
-import {addRaptorCircuit} from './raptor-circuit-visual-001.js?v=002';
+import {findRaptorCircuit,circuitAt,circuitToWorld,raptorLoopRunup} from './raptor-circuit-001.js?v=003';
+import {addRaptorCircuit} from './raptor-circuit-visual-001.js?v=003';
 import {RAPTOR_DEAL,createRaptorDeal,raptorDisplaySpot} from './raptor-unlock-001.js?v=001';
 import {addRoadMud} from './road-mud-visual-001.js?v=002';
 
@@ -73,7 +74,9 @@ const raptorTraction=el('raptorTraction'),raptorDestination=el('raptorDestinatio
 const raptorHeadlights=el('raptorHeadlights'),raptorBrake=el('raptorBrake'),raptorHandbrake=el('raptorHandbrake');
 const raptorHeld=new Set(),raptorPointers=new Map();
 const raptorGpsHUD=el('raptorGpsHUD'),raptorGpsCanvas=el('raptorGpsCanvas'),raptorGpsText=el('raptorGpsText');
-const raptorControls=[raptorTraction,raptorDestination,raptorHeadlights,raptorBrake,raptorHandbrake];
+const raptorSound=el('raptorSound'),raptorAudio=createRaptorAudio();let raptorMuted=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)raptorAudio.stop();else if(isRaptor()&&!raptorMuted)raptorAudio.start();});
+const raptorControls=[raptorTraction,raptorDestination,raptorHeadlights,raptorBrake,raptorHandbrake,raptorSound];
 const raptorPressed=(k)=>raptorHeld.has(k)||raptorPointers.has(k);
 const isCompact=()=>mode==='compact';
 const isTractor=()=>mode==='tractor'||isFieldTractor();
@@ -499,8 +502,8 @@ function enter(name,title){
 }
 function leave(reopen=false){
  if(isRaptor()){
-  if(Math.abs(raptorDrive.state.speed)>.22){raptorSay('Pare a picape antes de sair.');return;}
-  delete document.body.dataset.raptorDriving;
+  if(raptorDrive.state.airborne||raptorDrive.state.loopAngle!==null||Math.abs(raptorDrive.state.speed)>.22){raptorSay('Pare a picape antes de sair.');return;}
+  delete document.body.dataset.raptorDriving;raptorAudio.stop();camera.up.copy(worldUp);
   for(const b of raptorControls)b.hidden=true;
   raptorHeld.clear();raptorPointers.clear();raptorMesh.setInterior(false);setRaptorScreen();save();
  }
@@ -599,21 +602,24 @@ function applyVehicleSight(eye,target){
 function applyTractorCamera(dt,instant=false){
  if(!tractorCam)return;
  const p=tractorState(),yaw=p.yaw+tractorCam.look;
+ const stunt=isRaptor()&&p.loopAngle!=null;
  const first=tractorCam.first,followYaw=p.yaw+tractorCam.orbit,combine=isCombine();
  const model=isRaptor()?raptorMesh:isTruck()?truckMesh:isCompact()?compactMesh:combine?drive.visual:tractor;
  const portrait=camera.aspect<.93,fov=first?(isRaptor()?(portrait?104:69):(portrait?72:62)):(portrait?53:47);
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
- model.setInterior(first);
+ model.setInterior(first);camera.up.copy(worldUp);
  if(first){
   model.eye(eyes);camera.position.copy(eyes);
   front.set(Math.sin(yaw)*Math.cos(tractorCam.pitch),Math.sin(tractorCam.pitch),Math.cos(yaw)*Math.cos(tractorCam.pitch));
+  if(stunt){front.set(Math.sin(tractorCam.look)*Math.cos(tractorCam.pitch),Math.sin(tractorCam.pitch),Math.cos(tractorCam.look)*Math.cos(tractorCam.pitch)).applyQuaternion(model.root.quaternion);
+   camera.up.applyQuaternion(model.root.quaternion);}
   camera.lookAt(cameraTarget.copy(eyes).add(front));applyVehicleSight(null,null);
  }else{
   offset.set(combine?1.12:.85,combine?(portrait?3.1:2.7):isRaptor()?(portrait?3.55:2.72):isTruck()?(portrait?2.92:2.38):(portrait?2.56:2.04),combine?(portrait?-6.05:-4.63):isRaptor()?(portrait?-6.9:-5.66):isTruck()?(portrait?-5.65:-4.24):(portrait?-5.14:-3.52)).applyAxisAngle(worldUp,followYaw);
-  eyes.set(p.x,.31,p.z).add(offset);
+  eyes.set(p.x,.31+(isRaptor()?(p.loopY+p.bodyY)*.79:0),p.z).add(offset);
   if(!canWalk(eyes.x,eyes.z))eyes.y+=.8;
   camera.position.lerp(eyes,instant?1:Math.min(1,dt*7));
-  cameraTarget.set(p.x+Math.sin(p.yaw)*.28,isRaptor()?.79+p.bodyY:.68,p.z+Math.cos(p.yaw)*.28);camera.lookAt(cameraTarget);
+  cameraTarget.set(p.x+Math.sin(p.yaw)*.28,isRaptor()?.79+p.bodyY+p.loopY:.68,p.z+Math.cos(p.yaw)*.28);camera.lookAt(cameraTarget);
   applyVehicleSight(combine||isTruck()||isCompact()||isRaptor()?camera.position:null,combine||isTruck()||isCompact()||isRaptor()?cameraTarget:null);
  }
 }
@@ -1428,6 +1434,8 @@ function startRaptor(){
  raptorHeld.clear();raptorPointers.clear();
  enter('raptor','Ford Ranger Raptor');document.body.dataset.raptorDriving='true';
  for(const b of raptorControls)b.hidden=false;
+ if(!raptorMuted)raptorAudio.start();
+ uiText(raptorSound,raptorMuted?'Som desligado':'Som ligado');raptorSound.setAttribute('aria-pressed',String(!raptorMuted));
  raptorMesh.render(raptorDrive.state);beginTractorView();setRaptorScreen();syncRaptorCab();
 }
 function switchRaptorMode(){
@@ -1446,7 +1454,8 @@ function raptorGoal(key){
  const goal={
   rocks:['Pista de pedras',raptorTrail?.rockEntry],
   ford:['Travessia rasa do rio',raptorTrail?.ford?.entry],
-  circuit:['Circuito off-road',raptorCircuit?.entry]
+  circuit:['Circuito off-road',raptorCircuit?.entry],
+  loop:['Entrada do looping',raptorLoopRunup(raptorCircuit)]
  }[key];
  return goal?.[1]?{key,title:goal[0],point:goal[1]}:null;
 }
@@ -1467,7 +1476,8 @@ function openRaptorDestinations(){
  const list=document.createElement('div');list.className='vehicle-list';panelBody.append(list);
  if(raptorTrail.rockEntry)vehicleCard(list,'Pista de pedras','Passe sobre obstáculos de um lado de cada vez.',()=>setRaptorDestination('rocks'));
  if(raptorTrail.ford)vehicleCard(list,'Travessia rasa do rio','Chegue até a margem e use o 4x4.',()=>setRaptorDestination('ford'));
- if(raptorCircuit)vehicleCard(list,'Circuito off-road','Pista distante com três rampas, costela e barranco de inclinação.',()=>setRaptorDestination('circuit'));
+ if(raptorCircuit)vehicleCard(list,'Circuito off-road','Saltos, pedras, costelas, inclinação lateral e looping de aço.',()=>setRaptorDestination('circuit'));
+ if(raptorCircuit?.path)vehicleCard(list,'Entrada do looping','Alinhe com as setas pintadas no chão e acelere.',()=>setRaptorDestination('loop'));
  panelBody.append(button('Limpar destino',()=>setRaptorDestination(null)));
 }
 function remainingRaptorRoute(){
@@ -1526,7 +1536,7 @@ function bindRaptorHold(btn,name){
 function moveRaptor(dt,dirs){
  const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
  const s=raptorDrive.step(dt,throttle,turn,{brake:raptorPressed('brake'),handbrake:raptorPressed('handbrake'),headlights:raptorLights});
- raptorMesh.render(s,s.travel);raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
+ raptorMesh.render(s,s.travel);raptorAudio.update(s,throttle,tractorCam?.first);if(!s.airborne&&s.loopAngle==null)raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
  raptorReplan-=dt;
  if(raptorNav&&raptorReplan<=0){
   const near=Math.hypot(raptorNav.point.x-s.x,raptorNav.point.z-s.z)<2.65;
@@ -1652,6 +1662,7 @@ function bind(){
  orderButton.onclick=()=>{setMark(false);showFlourOrder();};
  el('vehicles').onclick=()=>{routeMark=null;setMark(false);showVehicles();};
  raptorTraction.onclick=switchRaptorMode;raptorDestination.onclick=openRaptorDestinations;raptorHeadlights.onclick=toggleRaptorLights;
+ raptorSound.onclick=()=>{raptorMuted=!raptorMuted;if(raptorMuted)raptorAudio.stop();else raptorAudio.start();uiText(raptorSound,raptorMuted?'Som desligado':'Som ligado');raptorSound.setAttribute('aria-pressed',String(!raptorMuted));};
  bindRaptorHold(raptorBrake,'brake');bindRaptorHold(raptorHandbrake,'handbrake');
  el('raptorYardAccess').onclick=showRaptorSheet;
  largeHitch.onclick=applyLargeHitch;largeWork.onclick=applyLargeWork;yardGuide.onclick=()=>showToolsYard(isCompact()?compactYard:largeYard);

@@ -1,6 +1,23 @@
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const smooth=x=>{const a=clamp(x);return a*a*(3-2*a);};
 const layout=[[0,-1],[0,12],[-2,18],[-2,29],[2,37],[9,42],[20,41],[27,34],[29,23],[29,13],[25,6],[19,4],[12,5],[6,8],[0,12]];
+// A pista do looping tem entrada e saída paralelas, sem cruzar a própria faixa.
+const loopU=18,loopV=25,loopShift=4.15,loopRadius=4.25;
+const loopLanes=[[[16,4.35],[18,10],[18,29]],[[22.15,28],[22.15,11],[25,6]]];
+const loopLane=(u,v)=>loopLanes.some(l=>l.slice(1).some((b,i)=>segmentDistance(u,v,l[i],b)<1.85));
+export function raptorLoopEntry(r,x,z,yaw){
+ if(!r)return null;
+ const [u,v]=local(r,x,z);
+ return Math.abs(u-loopU)<.7&&Math.abs(v-loopV)<.38&&Math.cos(yaw-Math.atan2(r.dx,r.dz))>.96
+  ?{course:r,yaw:Math.atan2(r.dx,r.dz)}:null;
+}
+export function raptorLoopPoint(r,angle,edge=0){
+ const t=angle/(Math.PI*2),u=loopU+loopShift*t+edge,v=loopV+loopRadius*Math.sin(angle);
+ return {...circuitToWorld(r,u,v),y:loopRadius*(1-Math.cos(angle))*(r.scale??1),u,v};
+}
+export const raptorLoopRunup=r=>r?circuitToWorld(r,loopU,7):null;
+export const RAPTOR_LOOP_RADIUS=loopRadius;
+export const RAPTOR_LOOP_ENTRY_SPEED=6.5;
 export const COURSE_SIZE=Object.freeze({width:36,depth:47,minimumFromFarm:58});
 export const circuitToWorld=(r,u,v)=>{
  const s=r.mirror??1,k=r.scale??1;return {x:r.x+(r.dx*v+r.dz*u*s)*k,z:r.z+(r.dz*v-r.dx*u*s)*k};
@@ -29,12 +46,16 @@ function features(u,v){
  // Two offset rock-like obstacles load one side of the suspension at a time.
  const rockA=Math.max(0,1-Math.hypot((u-28.35)/.61,(v-13)/.72))*.244;
  const rockB=Math.max(0,1-Math.hypot((u-29.68)/.66,(v-11.7)/.71))*.32;
- const jump=first+second+third,cross=crossSlope,ripple=row,rock=rockA+rockB;
+ const spur=crest(u,8.8,13,16.6)*.69*lateral(v,41.6,.80,1.17);
+ const kicker=crest(v,35,37.7,40)*.93*lateral(u,25.45,.55,1.38);
+ const bumps= v>32&&v<37 ? lateral(u,28.35,.38,1.50)*(.5-.5*Math.cos((v-32)*Math.PI*1.75))*.41*Math.sin((v-32)*Math.PI/5)**2:0;
+ const boulder=Math.max(0,1-Math.hypot((u-5.6)/.78,(v-39.5)/.74))*.27;
+ const jump=first+second+third+spur+kicker,cross=crossSlope,ripple=row+bumps,rock=rockA+rockB+boulder;
  return {height:jump+cross+ripple+rock,jump,cross,ripple,rock};
 }
 const pad=(()=>{
  const a=[];for(let v=-1;v<=44;v++)for(let u=-5;u<=32;u++){
-  const f=features(u,v);if(ribbon(u,v)<2.28||f.height>.008)a.push([u,v,f.height]);
+  const f=features(u,v);if(ribbon(u,v)<2.28||f.height>.008||loopLane(u,v)||u>=16&&u<=24&&v>=19&&v<=31)a.push([u,v,Math.max(f.height,u>=16&&u<=24&&v>=19&&v<=31?.1:0)]);
  }return a.sort((a,b)=>b[2]-a[2]);
 })();
 export function findRaptorCircuit(w,spawn,free=()=>true){
@@ -86,5 +107,5 @@ export function circuitAt(r,x,z){
  const [u,v]=local(r,x,z);
  if(u< -5||u>32||v< -2.35||v>45)return {height:0,track:false,ramp:false};
  const {height,jump,cross,ripple,rock}=features(u,v);
- return {height,track:ribbon(u,v)<1.84||height>.008,ramp:height>.055,jump,cross,ripple,rock};
+ return {height,track:ribbon(u,v)<1.84||height>.008||loopLane(u,v)||u>=16&&u<=24&&v>=19&&v<=31,ramp:height>.055,jump,cross,ripple,rock};
 }

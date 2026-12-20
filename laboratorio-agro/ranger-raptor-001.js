@@ -1,4 +1,4 @@
-import {circuitAt} from './raptor-circuit-001.js?v=002';
+import {circuitAt,raptorLoopEntry,raptorLoopPoint,RAPTOR_LOOP_RADIUS,RAPTOR_LOOP_ENTRY_SPEED} from './raptor-circuit-001.js?v=003';
 import {roadMudAt} from './road-mud-001.js?v=002';
 
 // Brazilian Ranger Raptor V6; speed and terrain distances are scaled for the Lab.
@@ -46,7 +46,7 @@ export function raptorCourse(w,spawn,freeExtra=()=>true){
  return {ford,rocks,rockEntry};
 }
 export function raptorTerrain(w,rocks,mud,solid=()=>false,circuit=null){
- return {sample(x,z){
+ return {loopEntry:(x,z,yaw)=>raptorLoopEntry(circuit,x,z,yaw),sample(x,z){
   const i=w.idx(Math.round(x),Math.round(z));
   if(i<0||w.agroBlockAt(i)||solid(x,z))return {blocked:true,height:0,depth:0,loose:false,rock:0,mud:0};
   const road=!!w.publicRoads.mask[i],water=road?0:w.waterAt(i),depth=water===1?.55:water>=2?1.05:0;
@@ -58,7 +58,7 @@ export function raptorTerrain(w,rocks,mud,solid=()=>false,circuit=null){
   }
   const track=circuitAt(circuit,x,z);height+=track.height;
   height-=mudLevel*.067;
-  return {blocked:false,height,depth,rock,loose:!road||depth>0||mudLevel>.12||track.track,mud:mudLevel,ramp:track.ramp};
+  return {blocked:false,height,depth,rock,loose:!road||depth>0||mudLevel>.12||track.track,mud:mudLevel,ramp:(track.jump??0)>.035};
  }};
 }
 export function findRaptorStart(ground,spawn,free=()=>true){
@@ -69,13 +69,13 @@ export function findRaptorStart(ground,spawn,free=()=>true){
  return null;
 }
 function surface(ground,x,z,yaw,wheels){
- const s=Math.sin(yaw),c=Math.cos(yaw);let depth=0,rock=0,mud=0,loose=false,blocked=false;
+ const s=Math.sin(yaw),c=Math.cos(yaw);let depth=0,rock=0,mud=0,loose=false,blocked=false,ramp=false;
  for(let i=0;i<points.length;i++){
   const [u,v]=points[i],q=ground.sample(x+u*c+v*s,z-u*s+v*c);
-  depth=Math.max(depth,q.depth);rock=Math.max(rock,q.rock);mud=Math.max(mud,q.mud);loose||=q.loose;blocked||=q.blocked;
+  depth=Math.max(depth,q.depth);rock=Math.max(rock,q.rock);mud=Math.max(mud,q.mud);loose||=q.loose;blocked||=q.blocked;ramp||=!!q.ramp;
   if(wheels&&i<4)wheels[i]=q.height;
  }
- return {depth,rock,mud,loose,blocked};
+ return {depth,rock,mud,loose,blocked,ramp};
 }
 export function raptorProfile(mode,{depth,rock,mud,loose}){
  const front=mode==='2H'?0:mode==='4A'?(depth||mud>.13||rock>.08?.44:loose?.23:.12):.50;
@@ -94,15 +94,65 @@ export function restoreRaptor(saved,ground,home){
 }
 export function createRaptorDrive(ground,pose,mode='2H'){
  const s={...clean(pose),speed:0,steer:0,travel:0,mode,front:0,note:'',bodyY:0,pitch:0,roll:0,
-  contacts:[0,0,0,0],wheelHeight:[0,0,0,0],wheelVelocity:[0,0,0,0],wheelRoll:[0,0,0,0],gear:1,braking:false,reversing:false,sliding:false,headlights:false,motionYaw:pose.yaw};
- let throttle=0;
- function suspension(dt,accel=0){
+  contacts:[0,0,0,0],wheelHeight:[0,0,0,0],wheelVelocity:[0,0,0,0],wheelRoll:[0,0,0,0],gear:1,braking:false,reversing:false,sliding:false,headlights:false,motionYaw:pose.yaw,airborne:false,loopAngle:null,loopY:0,landing:0};
+ let throttle=0,vy=0,climb=0,wasRamp=false,loop=null,airTime=0,safe=clean(pose);
+ const springs=(y)=>{s.wheelHeight.fill(y);s.wheelVelocity.fill(0);};
+ const gravity=11.5;
+ function runLoop(h){
+  // Confined stunt track: keep all wheels on the deck, including its inverted half.
+  // Momentum falls uphill and is recovered on the way down, with a safety speed floor.
+  const radius=RAPTOR_LOOP_RADIUS*(loop.course.scale??1);
+  const a=s.loopAngle;
+  s.speed=Math.max(4.1,s.speed-4.1*Math.sin(a)*h+throttle*h*.63);
+  const end=2*Math.PI,next=Math.min(end,a+s.speed*h/radius);
+  const q=raptorLoopPoint(loop.course,next);
+  const tangent=Math.atan2(loop.course.dz*(loop.course.mirror??1)*4.15/(Math.PI*2)+loop.course.dx*RAPTOR_LOOP_RADIUS,
+   -loop.course.dx*(loop.course.mirror??1)*4.15/(Math.PI*2)+loop.course.dz*RAPTOR_LOOP_RADIUS);
+  s.yaw=Math.atan2(loop.course.dx,loop.course.dz);
+  s.x=q.x;s.z=q.z;s.loopY=q.y+.028;s.loopAngle=next;s.note='Looping';s.steer=0;s.pitch=s.roll=s.bodyY=0;
+  const chord=radius-Math.sqrt(radius*radius-RAPTOR_WHEELS[0][1]**2);
+  springs(-chord);s.travel+=(next-a)*radius;
+  for(let i=0;i<4;i++)s.wheelRoll[i]+=(next-a)*radius/TIRE;
+  if(next>=end){
+   loop=null;s.loopAngle=null;s.loopY=0;s.yaw=s.motionYaw=tangent;s.speed=Math.min(s.speed,7.2);
+   surface(ground,s.x,s.z,s.yaw,s.contacts);s.bodyY=s.contacts.reduce((a,b)=>a+b,0)*.25;
+   s.wheelHeight.splice(0,4,...s.contacts);safe=clean(s);wasRamp=false;climb=0;
+  }
+ }
+ function support(){return s.contacts.reduce((a,b)=>a+b,0)*.25;}
+ function floorAtTilt(){
+  const t=Math.tan(s.pitch),r=Math.tan(s.roll);
+  let y=-Infinity;
+  for(let i=0;i<4;i++)y=Math.max(y,s.contacts[i]-RAPTOR_WHEELS[i][1]*t-RAPTOR_WHEELS[i][0]*r);
+  return y;
+ }
+ function fly(h){
+  airTime+=h;
+  const ds=s.speed*h,x=s.x+Math.sin(s.motionYaw)*ds,z=s.z+Math.cos(s.motionYaw)*ds;
+  const q=surface(ground,x,z,s.yaw);
+  if(q.blocked||q.depth>raptorProfile(s.mode,q).water){s.speed=0;}
+  else{s.x=x;s.z=z;s.travel+=ds;}
+  s.pitch=towards(s.pitch,-.16,h*.55);s.roll=towards(s.roll,0,h*.65);
   surface(ground,s.x,s.z,s.yaw,s.contacts);
+  vy-=h*gravity;s.bodyY+=vy*h;
+  const t=Math.tan(s.pitch),r=Math.tan(s.roll);
+  const floor=floorAtTilt()+.045;
+  if(airTime>.06&&s.bodyY<=floor){
+   s.airborne=false;s.landing=clamp(-vy/7,.2,1);s.bodyY=Math.max(floor,support());s.wheelHeight.splice(0,4,...s.contacts);
+   s.wheelVelocity.fill(-Math.min(3.5,-vy*.5));s.speed*=.88;vy=0;climb=0;wasRamp=false;s.note='Aterrissagem';
+   safe=clean(s);
+  }else{
+   s.note='No ar';
+   for(let i=0;i<4;i++)s.wheelHeight[i]=s.bodyY+RAPTOR_WHEELS[i][1]*t+RAPTOR_WHEELS[i][0]*r-.08;
+  }
+ }
+ function suspension(dt,accel=0){
   const b=Math.min(.024,Math.max(.001,dt));let avg=0;
   for(let i=0;i<4;i++){
    const error=s.contacts[i]-s.wheelHeight[i];
    s.wheelVelocity[i]=(s.wheelVelocity[i]+error*b*99)*Math.exp(-b*11.5);
-   s.wheelHeight[i]+=s.wheelVelocity[i]*b;avg+=s.wheelHeight[i]*.25;
+   s.wheelHeight[i]=clamp(s.wheelHeight[i]+s.wheelVelocity[i]*b,s.contacts[i]-.055,s.contacts[i]+.24);
+   avg+=s.wheelHeight[i]*.25;
   }
   const pitch=clamp((s.wheelHeight[0]+s.wheelHeight[1]-s.wheelHeight[2]-s.wheelHeight[3])/5.168+accel*.011,-.23,.23);
   const roll=clamp((s.wheelHeight[1]+s.wheelHeight[3]-s.wheelHeight[0]-s.wheelHeight[2])/2.88-s.steer*s.speed*.018,-.24,.24);
@@ -120,7 +170,14 @@ export function createRaptorDrive(ground,pose,mode='2H'){
   dt=clamp(dt,0,.09);throttle=clamp(gas,-1,1);turn=clamp(turn,-1,1);s.travel=0;s.note='';
   s.braking=!!(brake||handbrake);s.reversing=throttle<-.04||s.speed<-.14;s.sliding=false;s.headlights=!!headlights;
   while(dt>1e-7){
-   const h=Math.min(dt,.022);dt-=h;const now=surface(ground,s.x,s.z,s.yaw),p=raptorProfile(s.mode,now);
+   const h=Math.min(dt,.022);dt-=h;s.landing=Math.max(0,s.landing-h*3);
+   if(loop){runLoop(h);continue;}
+   if(s.airborne){fly(h);continue;}
+   const now=surface(ground,s.x,s.z,s.yaw,s.contacts),p=raptorProfile(s.mode,now),oldHeight=support();
+   const entry=ground.loopEntry?.(s.x,s.z,s.yaw);
+   if(entry&&s.speed>=RAPTOR_LOOP_ENTRY_SPEED&&!brake&&!handbrake){
+    loop=entry;s.loopAngle=0;runLoop(h);continue;
+   }
    const locked=s.mode==='4H'||s.mode==='4L',bind=locked&&!now.loose&&Math.abs(turn)>.65;
    s.front=p.front;
    const maxSteer=mix(.59,.19,clamp(Math.abs(s.speed)/RAPTOR.gameTopSpeed,0,1))*(bind?.75:1);
@@ -161,11 +218,24 @@ export function createRaptorDrive(ground,pose,mode='2H'){
     const spin=burnout&&!front?throttle*9.4*h:pullFront&&front?throttle*h*(.41+Math.max(0,1.4-Math.abs(s.speed))):0;
     s.wheelRoll[i]+=(lockedWheel?0:rolling/TIRE)+spin;
    }
-   suspension(h,(s.speed-last)/h);
+   surface(ground,s.x,s.z,s.yaw,s.contacts);
+   const nextHeight=support(),rise=(nextHeight-oldHeight)/h;
+   if(q.ramp)climb=Math.max(climb-h*.39,rise);else if(!wasRamp)climb=0;
+   if(rolling>0&&s.speed>=3.9&&!q.depth&&(wasRamp||q.ramp)&&climb>.74&&rise<climb*.56){
+    const slope=Math.max(0,climb/s.speed);
+    s.airborne=true;airTime=0;vy=clamp(climb*1.38+s.speed*.40,3.0,7.4);
+    s.pitch=clamp(Math.atan(slope),0,.38);s.bodyY=Math.max(s.bodyY,floorAtTilt()+.095);
+    for(let i=0;i<4;i++)s.wheelHeight[i]=Math.max(s.contacts[i]+.014,s.bodyY+RAPTOR_WHEELS[i][1]*Math.tan(s.pitch)+RAPTOR_WHEELS[i][0]*Math.tan(s.roll)-.08);
+    s.note='No ar';climb=0;
+   }else{
+    suspension(h,(s.speed-last)/h);safe=clean(s);
+    if(entry&&s.speed>0&&s.speed<RAPTOR_LOOP_ENTRY_SPEED)s.note='Looping: pegue embalo.';
+   }
+   wasRamp=q.ramp;
   }
   const kmh=Math.abs(s.speed)*KMH_PER_CELL_RATE;
   s.gear=s.speed<-.05?'R':Math.abs(throttle)<.02&&kmh<1?'N':Math.min(10,1+Math.floor(kmh/18));
   return s;
  }
- return {state:s,step,select,snapshot:()=>({version:1,pose:clean(s),mode:s.mode})};
+ return {state:s,step,select,snapshot:()=>({version:1,pose:clean(s.airborne||loop?safe:s),mode:s.mode})};
 }
