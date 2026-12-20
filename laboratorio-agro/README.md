@@ -161,3 +161,7 @@ Pneus jogam terra para trás durante a aceleração em terra; o efeito tem quant
 - A conversão usa a distância entre eixos: 2,584 células no modelo equivalem a 3,270 m. Antes, 60 km/h no painel moviam a Raptor cerca de 4,9 células/s; agora precisa percorrer cerca de 13,2 células/s para marcar 60. Painel, GPS e áudio compartilham a conversão.
 - A velocidade física máxima subiu de 18 para 32 células/s, equivalente a 146 km/h nessa escala. A antiga marca de 220 km/h não correspondia ao deslocamento. O pedal mantém controle em baixa e a direção é menos sensível em alta.
 - A câmera abre o ângulo suavemente ao acelerar. A versão não modifica a escala do mapa, o formato do save ou os outros veículos.
+
+### LAB 0.1.31 · Agro sem o som da Raptor
+
+O áudio experimental da Raptor e seu botão foram removidos. Física, velocímetro, controles e saves não mudaram.

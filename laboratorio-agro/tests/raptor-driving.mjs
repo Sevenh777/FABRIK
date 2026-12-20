@@ -6,7 +6,7 @@ import * as T from 'three';
 import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture} from '../agriculture-001.js';
 import {createEnvironment} from '../environment-agro.js';
-import {RAPTOR,RAPTOR_GEAR_STEP_KMH,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,createRaptorDrive} from '../ranger-raptor-001.js';
+import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,createRaptorDrive} from '../ranger-raptor-001.js';
 import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {drawRaptorScreen,planRaptorRoute,routeProgress} from '../raptor-navigation-001.js';
 import {createRaptorDirt} from '../raptor-dirt-001.js';
@@ -222,24 +222,9 @@ test('looping acessível no mapa gira fisicamente a Raptor e retorna ao solo na 
  assert(inverted&&completed&&maximum>6.16);
 });
 
-test('som do motor acompanha aceleração, rotação, troca de marcha e rodas livres',async ()=>{
- const {raptorEngineFrame,createRaptorAudio}=await import('../raptor-audio-001.js');
- const idle=raptorEngineFrame(0,'N',0,false,false);
- assert(idle.rpm<850);assert(raptorEngineFrame(0,'N',1,true,false).rpm>3200);
- assert(raptorEngineFrame(RAPTOR_GEAR_STEP_KMH/raptorKmh(1),2,1,false,false).rpm<raptorEngineFrame((RAPTOR_GEAR_STEP_KMH-.1)/raptorKmh(1),1,1,false,false).rpm);
- const params=()=>({value:0,calls:[],setTargetAtTime(...a){this.calls.push(a);}});
- class FakeAudio{
-  constructor(){this.state='suspended';this.currentTime=1;this.sampleRate=8000;FakeAudio.instance=this;this.nodes=[];}
-  resume(){this.state='running';return Promise.resolve();}
-  suspend(){this.state='suspended';return Promise.resolve();}
-  newNode(){const n={frequency:params(),gain:params(),connect(o){return o;},start(){},setPeriodicWave(){}};this.nodes.push(n);return n;}
-  createGain(){return this.newNode();}createDynamicsCompressor(){return this.newNode();}
-  createOscillator(){return this.newNode();}createBiquadFilter(){return this.newNode();}createBufferSource(){return this.newNode();}
-  createPeriodicWave(_r,i){assert(i[3]>.8);return {};}
-  createBuffer(_c,size){return {getChannelData:()=>new Float32Array(size)};}
- }
- const audio=createRaptorAudio(FakeAudio);assert(audio.start());await Promise.resolve();
- const ctx=FakeAudio.instance;audio.update({speed:12,gear:8,braking:false,landing:0},.8,true);
- assert(ctx.nodes[0].gain.calls[0][0]>0);assert(ctx.nodes[2].frequency.calls[0][0]>20);
- audio.stop();assert.equal(ctx.nodes[0].gain.calls.at(-1)[0],0);
+test('a página do Agro não carrega o áudio removido nem exibe o botão de som',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/<audio\b|raptorSound/i);
+ assert.doesNotMatch(src,/raptor-audio|raptorAudio|raptorSound|AudioContext|new Audio\(/);
 });

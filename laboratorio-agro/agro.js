@@ -31,7 +31,6 @@ import {createAgroTruck} from './agro-truck-model-001.js?v=003';
 import {placeRoadMud,createMudTraction,mudStatusText} from './road-mud-001.js?v=002';
 import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=005';
 import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=005';
-import {createRaptorAudio} from './raptor-audio-001.js?v=002';
 import {createRaptorDirt} from './raptor-dirt-001.js?v=001';
 import {createRaptorRouteVisual} from './raptor-route-visual-001.js?v=001';
 import {planRaptorRoute,routeProgress,drawRaptorScreen} from './raptor-navigation-001.js?v=002';
@@ -74,9 +73,7 @@ const raptorTraction=el('raptorTraction'),raptorDestination=el('raptorDestinatio
 const raptorHeadlights=el('raptorHeadlights'),raptorBrake=el('raptorBrake'),raptorHandbrake=el('raptorHandbrake');
 const raptorHeld=new Set(),raptorPointers=new Map();
 const raptorGpsHUD=el('raptorGpsHUD'),raptorGpsCanvas=el('raptorGpsCanvas'),raptorGpsText=el('raptorGpsText');
-const raptorSound=el('raptorSound'),raptorAudio=createRaptorAudio();let raptorMuted=false;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)raptorAudio.stop();else if(isRaptor()&&!raptorMuted)raptorAudio.start();});
-const raptorControls=[raptorTraction,raptorDestination,raptorHeadlights,raptorBrake,raptorHandbrake,raptorSound];
+const raptorControls=[raptorTraction,raptorDestination,raptorHeadlights,raptorBrake,raptorHandbrake];
 const raptorPressed=(k)=>raptorHeld.has(k)||raptorPointers.has(k);
 const isCompact=()=>mode==='compact';
 const isTractor=()=>mode==='tractor'||isFieldTractor();
@@ -503,7 +500,7 @@ function enter(name,title){
 function leave(reopen=false){
  if(isRaptor()){
   if(raptorDrive.state.airborne||raptorDrive.state.loopAngle!==null||Math.abs(raptorDrive.state.speed)>.22){raptorSay('Pare a picape antes de sair.');return;}
-  delete document.body.dataset.raptorDriving;raptorAudio.stop();camera.up.copy(worldUp);
+  delete document.body.dataset.raptorDriving;camera.up.copy(worldUp);
   for(const b of raptorControls)b.hidden=true;
   raptorHeld.clear();raptorPointers.clear();raptorMesh.setInterior(false);setRaptorScreen();save();
  }
@@ -1436,8 +1433,6 @@ function startRaptor(){
  raptorHeld.clear();raptorPointers.clear();
  enter('raptor','Ford Ranger Raptor');document.body.dataset.raptorDriving='true';
  for(const b of raptorControls)b.hidden=false;
- if(!raptorMuted)raptorAudio.start();
- uiText(raptorSound,raptorMuted?'Som desligado':'Som ligado');raptorSound.setAttribute('aria-pressed',String(!raptorMuted));
  raptorMesh.render(raptorDrive.state);beginTractorView();setRaptorScreen();syncRaptorCab();
 }
 function switchRaptorMode(){
@@ -1538,7 +1533,7 @@ function bindRaptorHold(btn,name){
 function moveRaptor(dt,dirs){
  const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
  const s=raptorDrive.step(dt,throttle,turn,{brake:raptorPressed('brake'),handbrake:raptorPressed('handbrake'),headlights:raptorLights});
- raptorMesh.render(s,s.travel);raptorAudio.update(s,throttle,tractorCam?.first);if(!s.airborne&&s.loopAngle==null)raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
+ raptorMesh.render(s,s.travel);if(!s.airborne&&s.loopAngle==null)raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
  raptorReplan-=dt;
  if(raptorNav&&raptorReplan<=0){
   const near=Math.hypot(raptorNav.point.x-s.x,raptorNav.point.z-s.z)<2.65;
@@ -1664,7 +1659,6 @@ function bind(){
  orderButton.onclick=()=>{setMark(false);showFlourOrder();};
  el('vehicles').onclick=()=>{routeMark=null;setMark(false);showVehicles();};
  raptorTraction.onclick=switchRaptorMode;raptorDestination.onclick=openRaptorDestinations;raptorHeadlights.onclick=toggleRaptorLights;
- raptorSound.onclick=()=>{raptorMuted=!raptorMuted;if(raptorMuted)raptorAudio.stop();else raptorAudio.start();uiText(raptorSound,raptorMuted?'Som desligado':'Som ligado');raptorSound.setAttribute('aria-pressed',String(!raptorMuted));};
  bindRaptorHold(raptorBrake,'brake');bindRaptorHold(raptorHandbrake,'handbrake');
  el('raptorYardAccess').onclick=showRaptorSheet;
  largeHitch.onclick=applyLargeHitch;largeWork.onclick=applyLargeWork;yardGuide.onclick=()=>showToolsYard(isCompact()?compactYard:largeYard);
