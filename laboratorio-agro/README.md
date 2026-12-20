@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.13
+# FABRIK Agro · Laboratório 0.1.14
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -8,7 +8,7 @@ Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inic
 
 ## Fronteira com o FABRIK 3D
 
-- Geografia: mapa de 192×192 do FABRIK 3D, exportado com semente reproduzível para estabilizar este primeiro laboratório. Mantém terreno, água, vegetação, estradas, empresas e pontos de referência. As empresas são cenário, sem contratos nem comércio. O mapa não é sorteado a cada partida.
+- Geografia: mapa de 192×192 do FABRIK 3D, exportado com semente reproduzível para estabilizar este primeiro laboratório. Mantém terreno, água, vegetação, estradas, empresas e pontos de referência. A FERRUM e a TIMBER mantêm os prédios existentes e ganham dois balcões para o teste da moenda. As outras empresas continuam como cenário, sem contratos ou comércio. O mapa não é sorteado a cada partida.
 - Runtime: módulos agrícolas e visuais compartilhados sem importar o núcleo de fábrica, economia, receitas, eletricidade, esteiras, moto, drone ou tutorial industrial. `tools/export-map.mjs` usa a geração original apenas fora do jogo, no momento de gerar o mapa.
 - Persistência: `fabrik.agro.lab.save.v1`, vinculada ao mapa e separada de todos os saves FABRIK. Sem importação automática. Seu progresso anterior fica no teste de Agricultura anterior.
 - Hospedagem: `tools/package-preview.mjs` coleta apenas a árvore de dependências necessárias; não publica a página 3D industrial. O código e os arquivos do `main` não são alterados.
@@ -72,3 +72,13 @@ Abra **Avião agrícola → Decolar**. O avião acelera na pista antes de subir.
 O bocal solta **adubo** quando o avião faz uma passagem baixa com as asas niveladas sobre plantas em crescimento. O painel do campo mostra as células adubadas. Ao cobrir metade do campo, a safra amadurece até 15% mais cedo. Repetir sobre as mesmas células não acumula o efeito; a cobertura zera depois da colheita. O tanque de adubo não tem custo nem limite nesta fase. Não há pragas ou pesticidas nesta versão.
 
 Para o **Pouso assistido**, volte baixo e alinhado ao começo da pista. Você também pode descer manualmente em terreno livre. Pare no chão para **Sair do avião**. Se bater ou cair na água, o avião é recuperado automaticamente na pista. Em um pouso fora da pista ou se ficar preso no chão, toque em **Voltar à pista**. A recuperação só reposiciona o avião: não reinicia a partida, não desfaz adubo e não apaga o trabalho das outras máquinas. A pista usa área livre sem apagar campos, estradas ou jazidas. Posição, adubação e preferência de analógicos ficam no save local. O voo é arcade e roda apenas com o jogo aberto. O avião tem 15 lotes de malha e 1.540 triângulos no modelo, fora as marcações da pista e as partículas.
+
+### Teste da primeira moenda
+
+Abra **Empresas → Como conseguir a primeira moenda**. Cada partida recebe uma vez R$ 700 e 6 minérios de ferro no estoque de teste; não há mineração ou frete obrigatório nesta etapa.
+
+1. Localize a **FERRUM** e toque na marca ao lado da estrada. Os 6 minérios dão 3 chapas de aço imediatamente.
+2. Na **Loja agrícola**, instalada provisoriamente no ponto da madeireira, compre a moenda pronta por R$ 600 ou encomende por R$ 240 + 3 chapas. A encomenda fica pronta em 10 s de jogo e precisa ser retirada.
+3. Toque em um campo e escolha **Instalar moenda neste campo**. A moenda ocupa uma célula livre perto do talhão. Ensaque trigo na doca e moa lotes de 8 unidades durante 6 s. Volte à loja para comparar: 8 trigos rendem R$ 48 e 8 farinhas rendem R$ 80.
+
+A venda é no mesmo balcão da loja, sem expedição. O saldo de teste, as cargas, a encomenda e o processamento ficam no save do Agro. Não há fábrica industrial, receitas industriais reais, minério condicionado à extração ou sistema de contratos neste protótipo. Nada é automaticamente comprado ao abrir o jogo.

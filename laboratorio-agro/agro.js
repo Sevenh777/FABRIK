@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=002';
-import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=010';
+import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=011';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=009';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {createAgroCombine} from './combine-model-001.js?v=003';
-import {unloadAvailability} from './combine-unload-001.js?v=004';
-import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=007';
+import {unloadAvailability} from './combine-unload-001.js?v=005';
+import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=008';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch} from './wheel-input-001.js?v=001';
@@ -17,10 +17,13 @@ import {createAgroTractor} from './tractor-model-001.js?v=001';
 import {createTractorDrive} from './tractor-drive-001.js?v=003';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY} from './agro-world.js?v=002';
 
-import {createFarmHelpers,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=004';
+import {createFarmHelpers,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=005';
 
 import {createAgroPlane} from './agro-plane-model-001.js?v=001';
 import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,canRecoverPlane,recoverPlane,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=002';
+
+import {MILL_TRIAL,createMillTrial,chooseTrialStops,findMillSpot} from './mill-trial-001.js?v=001';
+import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=001';
 
 const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panelBody=el('panelBody');
 const op=el('operate'),implement=el('implement'),unload=el('unload');
@@ -48,6 +51,8 @@ const isTractor=()=>mode==='tractor'||isFieldTractor();
 const isCombine=()=>mode==='combine';
 const hasVehicleView=()=>isTractor()||isCombine();
 const woodGroups=[];
+let millTrial,trialStops=[],trialFocus=null,millView=null,millRunning=false;
+const trialMoney=n=>'R$ '+n.toLocaleString('pt-BR');
 const settings={trees:1,grass:.62,reach:.84,water:true,contact:false,detail:1,particles:'off'};
 
 function loadProgress(){
@@ -60,7 +65,7 @@ function loadProgress(){
 }
 function save(manual=false){
  if(saveLocked){if(manual)uiText(hint,'O save antigo está protegido porque não foi possível carregá-lo.');return;}
- try{const p=tractorDrive?.pose??tractorPose;localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
+ try{const p=tractorDrive?.pose??tractorPose;localStorage.setItem(AGRO_SAVE_KEY,JSON.stringify({version:1,seed:map.seed,clock:world.getClock(),starterId,farm:farm.snapshot(),helpers:helpers?.snapshot(),itinerary:helpers?.itinerary(),millTrial:millTrial?.state(),combinePark,airstrip,airplane:planeState?planeSnapshot(planeState):null,planeInvert,tractorPose:p?{x:p.x,z:p.z,yaw:p.yaw}:null}));if(manual)uiText(hint,'Partida agrícola salva neste navegador.');}
  catch{if(manual)uiText(hint,'O navegador não conseguiu gravar a partida.');}
 }
 function viewAt(x,z,span=13){
@@ -79,13 +84,18 @@ function mapPoint(x,y){
  const ix=Math.round(hit.x),iz=Math.round(hit.z);return world.idx(ix,iz)<0?null:{x:ix,z:iz};
 }
 function setMark(on){
+ if(on)trialFocus=null;
  marking=on;corner=null;draft=null;preview.visible=false;el('draft').hidden=true;
  el('mark').setAttribute('aria-pressed',String(on));
  uiText(hint,on?'Toque em dois cantos para demarcar o terreno.':defaultHint);
 }
 function mapTap(e){
  const p=mapPoint(e.clientX,e.clientY);if(!p)return;
- if(!marking){const found=farm.at(p.x,p.z);if(found)inspect(found.id);return;}
+ if(!marking){
+  const trialPoint=trialPointAt(p.x,p.z,1.14);
+  if(trialPoint){showTrial(trialPoint.kind);return;}
+  const found=farm.at(p.x,p.z);if(found)inspect(found.id);return;
+ }
  if(!corner){corner=p;uiText(hint,routeMark?'Agora toque no canto do outro lado.':'Agora toque no canto oposto.');return;}
  draft=plotRect(corner,p);corner=null;
  const c=farm.check(draft);
@@ -99,7 +109,7 @@ function refresh(p=null){
 }
 function showPanel(title){
  if(walk){walkingTouch.reset();keys.clear();lookDrag=null;}
- delete panel.dataset.field;delete panel.dataset.phase;delete panel.dataset.helpers;delete panel.dataset.itinerary;delete panel.dataset.routeScreen;panelBody.classList.remove('route-page');
+ delete panel.dataset.field;delete panel.dataset.phase;delete panel.dataset.helpers;delete panel.dataset.itinerary;delete panel.dataset.routeScreen;delete panel.dataset.trial;panelBody.classList.remove('route-page');
  uiText(el('panelTitle'),title);panelBody.replaceChildren();if(!panel.open)panel.showModal();
 }
 function lines(...strings){
@@ -139,10 +149,13 @@ function inspect(id){
  crew.className='helper-primary helper-entry';rows.before(crew);
  if(helpers.get(id)){const state=document.createElement('p');state.className='helper-state';crew.after(state);syncHelperStatus(id);}
  rows.append(button('Legenda dos estágios',()=>fieldLegend(id)));
+ const trial=millTrial?.state();
+ if(trial?.kit)rows.prepend(button('Instalar moenda neste campo',()=>installMill(id)));
+ if(trial?.mill?.id===id)rows.prepend(button('Usar a moenda',()=>showTrial('mill')));
  if(p.stock)rows.append(button('Ensacar grãos',()=>{farm.collect(id);refresh();save();inspect(id);}));
  if(!p.stock&&!p.tank&&id!==starterId)rows.append(button('Remover demarcação',()=>{
   showPanel('Remover este campo?');lines(p.cover.includes('2')?'O cultivo que está no campo será perdido.':'O terreno volta ao estado original.');
-  panelBody.append(button('Remover',()=>{const removed=farm.remove(id);if(removed){helpers.remove(id);closePanel();refresh(removed);save();}}),button('Cancelar',()=>inspect(id)));
+  panelBody.append(button('Remover',()=>{const removed=farm.remove(id);if(removed){releaseMillForField(id);helpers.remove(id);closePanel();refresh(removed);save();}}),button('Cancelar',()=>inspect(id)));
  }));
 }
 const helperSteps=[
@@ -414,6 +427,7 @@ function pauseHelpers(){
 }
 function syncFieldStatus(){
  if(!panel.open)return;
+ if(panel.dataset.trial){syncTrialDialog();return;}
  if(panel.dataset.itinerary){syncItinerary();return;}
  const helperId=Number(panel.dataset.helpers);if(helperId){syncHelperStatus(helperId);return;}
  const id=Number(panel.dataset.field);if(!id)return;
@@ -456,7 +470,7 @@ function startWalk(){
 }
 function canWalk(x,z){
  const i=world.idx(Math.round(x),Math.round(z));
- if(i<0||world.grid[i]||world.publicRoads.buildings[i]||env.blocksCamera(x,z))return false;
+ if(i<0||world.grid[i]||world.publicRoads.buildings[i]||world.agroBlockAt(i)||env.blocksCamera(x,z))return false;
  return !world.waterAt(i)||!!world.publicRoads.mask[i];
 }
 function applyWalkCamera(){
@@ -476,7 +490,9 @@ function moveWalk(dt,dirs){
 function inspectAhead(){
  camera.getWorldDirection(walkAim);
  for(const d of [1.7,.7,0,2.7,3.5]){
-  const p=farm.at(Math.round(walk.x+walkAim.x*d),Math.round(walk.z+walkAim.z*d));if(p){inspect(p.id);return;}
+  const x=walk.x+walkAim.x*d,z=walk.z+walkAim.z*d,trialPoint=trialPointAt(x,z,.85);
+  if(trialPoint&&Math.hypot(trialPoint.x-walk.x,trialPoint.z-walk.z)<3.6){showTrial(trialPoint.kind);return;}
+  const p=farm.at(Math.round(x),Math.round(z));if(p){inspect(p.id);return;}
  }
  uiText(el('operationInfo'),'Chegue perto de um campo e olhe para ele.');
 }
@@ -788,6 +804,114 @@ function updatePlane(dt){
   uiText(el('operationInfo'),msg+' · Potência '+Math.round(s.power*100)+'%'+(planeSpraying?(treated?' · Adubando ('+planeCells+' células)':' · Baixe e nivele as asas'):''));
  }
 }
+function trialPointAt(x,z,range){
+ const mill=millTrial?.state().mill;
+ if(mill&&Math.hypot(x-mill.x,z-mill.z)<=range)return {...mill,kind:'mill'};
+ return trialStops.find(p=>Math.hypot(x-p.x,z-p.z)<=range);
+}
+function locateTrial(kind){
+ const point=trialStops.find(p=>p.kind===kind);
+ if(!point)return;
+ if(mode!=='map')leave();
+ closePanel();setMark(false);viewAt(point.x,point.z,11);trialFocus=point;
+ uiText(hint,point.title+': toque na marca no chão ou em Abrir balcão.');
+}
+function nearTrialFocus(){
+ return !!trialFocus&&mode==='map'&&!marking&&Math.hypot(orbit.target.x-trialFocus.x,orbit.target.z-trialFocus.z)<2.4;
+}
+function beginTrial(){
+ showPanel('Primeira moenda');
+ lines('Você começa com R$ 700 e 6 minérios de ferro na bolsa de teste. Não precisa minerar nem usar caminhão.',
+  '1. Leve o ferro bruto à FERRUM e receba chapas.',
+  '2. Na Loja agrícola, compre a moenda pronta ou economize levando as chapas.',
+  '3. Instale a moenda no seu campo. Ensaque trigo, faça farinha e venda na Loja agrícola.');
+ const boxes=document.createElement('div');boxes.className='rows';panelBody.append(boxes);
+ boxes.append(button('Localizar FERRUM',()=>locateTrial('ferrum')),button('Localizar Loja agrícola',()=>locateTrial('shop')));
+}
+function trialReply(kind,out){
+ if(out.ok){millRunning=millTrial.state().grindAt!==null;save();}
+ showTrial(kind,out.reason);
+}
+function trialCard(title,summary,label,action,disabled=false,primary=false){
+ const box=document.createElement('section'),h=document.createElement('strong'),text=document.createElement('p'),b=button(label,action);
+ box.className='trial-card';h.textContent=title;text.textContent=summary;b.disabled=disabled;if(primary)b.className='helper-primary';
+ box.append(h,text,b);panelBody.append(box);return box;
+}
+function trialClock(due){
+ const line=document.createElement('p');line.className='trial-clock';line.dataset.due=String(due);line.setAttribute('role','status');panelBody.append(line);
+}
+function syncTrialDialog(){
+ const line=panelBody.querySelector('.trial-clock');
+ if(!line)return;
+ const remaining=Math.ceil(Math.max(0,Number(line.dataset.due)-world.getClock())*.4);
+ if(remaining===0){showTrial(panel.dataset.trial);return;}
+ uiText(line,'Faltam '+remaining+' s de jogo.');
+}
+function showTrial(kind,message=''){
+ if(millTrial.update()){millRunning=false;save();}
+ const state=millTrial.state(),cfg=MILL_TRIAL,wheat=farm.baggedCrops().wheat??0;
+ if(kind==='mill'&&!state.mill)return;
+ showPanel(kind==='ferrum'?'FERRUM · Entrega de minério':kind==='shop'?'Loja agrícola · Teste':'Moenda · Campo '+state.mill.id);
+ panel.dataset.trial=kind;
+ if(message){const m=document.createElement('p');m.className='trial-reply';m.setAttribute('role','status');m.textContent=message;panelBody.append(m);}
+ lines('Saldo de teste: '+trialMoney(state.cash)+' · Ferro bruto: '+state.ore+' · Chapas: '+state.plates);
+ if(kind==='ferrum'){
+  lines('Entregue o minério neste balcão. Você recebe as chapas na hora, sem precisar instalar máquinas.');
+  trialCard('Trocar ferro por chapas','6 minérios de ferro bruto → 3 chapas de aço','Entregar 6 minérios',()=>trialReply(kind,millTrial.deliver()),state.ore<cfg.orePerOrder,true);
+  panelBody.append(button('Localizar Loja agrícola',()=>locateTrial('shop')));
+ }else if(kind==='shop'){
+  lines('Balcão provisório na madeireira. Os preços e a carga inicial são só para testar.');
+  if(state.kit||state.mill){
+   lines(state.kit?'Você tem uma moenda. Leve para o campo e toque em Instalar moenda.':'Sua moenda já está instalada no campo '+state.mill.id+'.');
+   panelBody.append(button(state.kit?'Levar para meu campo':'Localizar minha moenda',()=>{
+    if(mode!=='map')leave();closePanel();setMark(false);
+    if(state.mill){viewAt(state.mill.x,state.mill.z,9);uiText(hint,'Toque na moenda para moer trigo.');}else{goHome();const home=farm.get(starterId)??farm.list()[0];if(home)inspect(home.id);}
+   }));
+  }else if(state.orderAt!==null){
+   const ready=state.orderAt<=world.getClock();
+   trialCard('Moenda encomendada',ready?'Está pronta para retirar.':'A loja está fazendo sua moenda.','Retirar moenda',()=>trialReply(kind,millTrial.pickup()),!ready,true);
+   if(!ready)trialClock(state.orderAt);
+  }else{
+   trialCard('Comprar pronta',trialMoney(cfg.retail)+' · Leve agora.','Comprar moenda pronta',()=>trialReply(kind,millTrial.order('retail')),state.cash<cfg.retail);
+   trialCard('Encomendar com chapas',trialMoney(cfg.commission)+' + 3 chapas de aço · Retire depois.','Encomendar moenda',()=>trialReply(kind,millTrial.order('commission')),state.cash<cfg.commission||state.plates<cfg.platesPerOrder,true);
+   if(state.plates<cfg.platesPerOrder)panelBody.append(button('Localizar FERRUM para buscar chapas',()=>locateTrial('ferrum')));
+  }
+  lines('Venda aqui, sem expedição. Trigo ensacado: '+wheat+' · Farinha: '+state.flour);
+  const sales=document.createElement('div');sales.className='rows';
+  const raw=button('Vender 8 de trigo · R$ 48',()=>trialReply(kind,millTrial.sell('wheat'))),flour=button('Vender 8 de farinha · R$ 80',()=>trialReply(kind,millTrial.sell('flour')));
+  raw.disabled=wheat<cfg.wheatPerBatch;flour.disabled=state.flour<cfg.flourPerBatch;
+  sales.append(raw,flour);panelBody.append(sales);
+ }else{
+  lines('Trigo ensacado: '+wheat+' · Farinha pronta: '+state.flour);
+  if(wheat<cfg.wheatPerBatch)lines('Use Ensacar grãos no painel do seu campo para trazer trigo da doca.');
+  trialCard('Moer farinha','8 trigo → 8 farinha','Moer 8 de trigo',()=>trialReply(kind,millTrial.startGrind()),wheat<cfg.wheatPerBatch||state.grindAt!==null,true);
+  if(state.grindAt!==null)trialClock(state.grindAt);
+  panelBody.append(button('Voltar ao campo',()=>inspect(state.mill.id)),button('Localizar Loja agrícola',()=>locateTrial('shop')));
+ }
+ syncTrialDialog();
+}
+function displayMill(point){
+ if(millView)millView.dispose();
+ const i=world.idx(point.x,point.z);world.agroSolids.add(i);
+ millView=addTrialMill(scene,point);
+}
+function releaseMillForField(id){
+ const point=millTrial.state().mill;
+ if(point?.id!==id)return;
+ world.agroSolids.delete(world.idx(point.x,point.z));
+ millView?.dispose();millView=null;millTrial.returnKit();
+}
+function installMill(id){
+ const p=farm.get(id);
+ if(!p)return;
+ const free=q=>farm.check({x:q.x,z:q.z,width:1,depth:1}).ok;
+ const point=findMillSpot(p,free),out=millTrial.install(point,free);
+ if(!out.ok){
+  const error=document.createElement('p');error.className='trial-reply';error.setAttribute('role','status');
+  error.textContent=out.reason;panelBody.prepend(error);return;
+ }
+ displayMill(point);save();showTrial('mill',out.reason);
+}
 function bind(){
  const canvas=renderer.domElement,taps=new Map();
  canvas.addEventListener('pointerdown',e=>{
@@ -845,11 +969,17 @@ function bind(){
   const pending=routeMark;routeMark=null;setMark(false);refresh(r.plot);save();
   if(pending)routeChooseCrop(pending.d,pending.index,r.plot.id);else inspect(r.plot.id);
  };
+ el('trialAccess').onclick=()=>{if(nearTrialFocus())showTrial(trialFocus.kind);};
  el('companies').onclick=()=>{
   setMark(false);inspectId=null;showPanel('Empresas do mapa');
-  lines('Pontos de referência do FABRIK, ligados pelas estradas. Comércio agrícola ainda não faz parte deste laboratório.');
+  lines('Dois balcões participam do teste da moenda. As outras empresas são só referências no mapa.');
   const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
-  for(const p of [...world.publicRoads.sites].sort((a,b)=>a.id-b.id))rows.append(button(companySites[p.id][0],()=>{closePanel();viewAt(p.x,p.z,12);uiText(hint,companySites[p.id][0]+' · referência no mapa');}));
+  const guide=button('Como conseguir a primeira moenda',beginTrial);guide.className='helper-primary';rows.append(guide);
+  for(const p of trialStops)rows.append(button('Localizar '+p.title,()=>locateTrial(p.kind)));
+  for(const p of [...world.publicRoads.sites].sort((a,b)=>a.id-b.id)){
+   if(trialStops.some(t=>t.id===p.id))continue;
+   rows.append(button(companySites[p.id][0],()=>{closePanel();viewAt(p.x,p.z,12);uiText(hint,companySites[p.id][0]+' · referência no mapa');}));
+  }
  };
  window.addEventListener('resize',()=>{
   walkingTouch.reset();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
@@ -857,15 +987,17 @@ function bind(){
  });
 }
 function loop(now){
+ el('trialAccess').hidden=!(nearTrialFocus()&&!panel.open);
  const dt=Math.min(.055,last?(now-last)*.001:0);last=now;
  const dirs=new Set(keys.values());
  if(!panel.open){if(planeView)updatePlane(dt);else if(walk)moveWalk(dt,dirs);else if(tractorDrive)moveTractor(dt,dirs);else if(drive)moveDrive(dt,dirs);else orbit.update();}
  if((helpers.activeId!==null||helpers.itineraryRunning)&&!drive&&!tractorDrive)stepHelpers(dt);
  timeCarry+=dt;auto+=dt;
  if(timeCarry>=.4){
-  timeCarry-=.4;world.advance();if(farm.updateClock()||helperDirty||planeChanged){refresh();helperDirty=false;planeChanged=0;}syncFieldStatus();
+  timeCarry-=.4;world.advance();if(millTrial.update()){millRunning=false;save();}if(farm.updateClock()||helperDirty||planeChanged){refresh();helperDirty=false;planeChanged=0;}syncFieldStatus();
  }
  if(auto>=8){auto=0;save();}
+ if(millRunning)millView?.spin(dt);
  updateVegetationWind(now*.001,true,1);
  camera.updateMatrixWorld();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
  if(planeView)focus.set(planeState.x,0,planeState.z);else if(walk||tractorCam?.first)focus.copy(camera.position);else if(tractorCam){const p=tractorState();focus.set(p.x,0,p.z);}else focus.copy(orbit.target);
@@ -894,14 +1026,23 @@ async function boot(){
   return x>=d.x&&x<d.x+d.width&&z>=d.z&&z<d.z+d.depth;
  }});
  env.configure(settings);env.sync(world);
- farm=createAgriculture(world,{protectedCell:(i,loading)=>{const {x,z}=world.coords(i);return world.protectedCells.has(i)||(!loading&&(onAirstrip(airstrip,x,z)||env.agricultureBlocked(i,x,z)));}});
+ farm=createAgriculture(world,{protectedCell:(i,loading)=>{const {x,z}=world.coords(i);return world.protectedCells.has(i)||(!loading&&(onAirstrip(airstrip,x,z)||world.agroBlockAt(i)||env.agricultureBlocked(i,x,z)));}});
  if(saveData)try{farm.load(saveData.farm);starterId=saveData.starterId;}
  catch{saveLocked=true;}
  if(!starterId){
   const made=farm.add(map.starter);if(!made.ok)throw Error('Área inicial indisponível: '+made.reason);
   starterId=made.plot.id;env.refreshAgriculture(made.plot);
  }
- const runwayFree=(i,x,z)=>!farm.contains(i);
+ millTrial=createMillTrial({clock:()=>world.getClock(),wheat:()=>farm.baggedCrops().wheat??0,takeWheat:n=>farm.takeBags('wheat',n)},saveLocked?null:saveData?.millTrial);
+ trialStops=chooseTrialStops(world,world.publicRoads.sites);
+ for(const stop of trialStops)addTrialMarker(scene,stop);
+ const ownedMill=millTrial.state().mill;
+ if(ownedMill){
+  if(farm.get(ownedMill.id)&&farm.check({x:ownedMill.x,z:ownedMill.z,width:1,depth:1},true).ok)displayMill(ownedMill);
+  else millTrial.returnKit();
+ }
+ millRunning=millTrial.state().grindAt!==null;
+ const runwayFree=i=>!farm.contains(i)&&!world.agroBlockAt(i);
  if(!saveLocked&&airstripAvailable(world,saveData?.airstrip,runwayFree))airstrip=saveData.airstrip;
  else airstrip=findAirstrip(world,map.spawn,runwayFree);
  if(airstrip){

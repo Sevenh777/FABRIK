@@ -1,7 +1,7 @@
 // Field jobs run on the same world clock, implement footprints and silo as manual play.
-import {harvestTankCapacity,MAX_FIELD_STOCK} from './agriculture-001.js?v=010';
-import {COMBINE_HEADER,TRACTOR_IMPLEMENT} from './combine-drive-001.js?v=007';
-import {unloadAvailability,withinUnloadReach} from './combine-unload-001.js?v=004';
+import {harvestTankCapacity,MAX_FIELD_STOCK} from './agriculture-001.js?v=011';
+import {COMBINE_HEADER,TRACTOR_IMPLEMENT} from './combine-drive-001.js?v=008';
+import {unloadAvailability,withinUnloadReach} from './combine-unload-001.js?v=005';
 import {CROPS} from './crop-stages-001.js?v=003';
 export {CROPS};
 export const MACHINES=Object.freeze({tractor:'Trator do Agro',combine:'Colheitadeira do Agro'});

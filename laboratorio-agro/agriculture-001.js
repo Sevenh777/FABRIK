@@ -135,6 +135,10 @@ export function createAgriculture(world,{protectedCell=()=>false}={}){
    if(!quantity)return no('Estoque cheio. Ensaque o trigo para liberar espaço.');
    return {ok:true,quantity,plot:replace(p,{tank:p.tank-quantity,stock:p.stock+quantity,stockCrops:addCount(p.stockCrops,p.crop,quantity)})};
   },
+  takeBags(crop,quantity){
+   if(!Object.hasOwn(CROPS,crop)||!Number.isSafeInteger(quantity)||quantity<=0||(bags[crop]??0)<quantity)return false;
+   bags=addCount(bags,crop,-quantity);bagged-=quantity;return true;
+  },
   collect(id){
    const p=plots.get(id);if(!p?.stock)return no('Estoque da borda vazio');
    if(p.stock>MAX_BAGGED-bagged)return no('Limite de trigo ensacado atingido');

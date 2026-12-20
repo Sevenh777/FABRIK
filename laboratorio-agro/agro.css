@@ -118,3 +118,10 @@ dialog p{line-height:1.5;margin:8px 0}
 #planeAltitude,.plane-swapped #planeDirection{right:max(11px,env(safe-area-inset-right));left:auto}
 @media (orientation:landscape){#operate[data-mode=plane]{--flight-stick:clamp(93px,31dvh,123px)}#planeTools{right:calc(var(--flight-stick) + 20px);bottom:12px}}
 #planeAssist.plane-recover{background:#684b26;border-color:#ebcd8a;color:#fff0d1}
+#panel[data-trial]{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.trial-card{margin:9px 0;padding:8px 10px;border:1px solid #66826a;border-radius:9px;background:#1a3025}
+.trial-card p{margin:4px 0 7px;line-height:1.28;color:#e3ecd7}
+.trial-card button{width:100%}
+.trial-clock{color:#f0d79e}
+.trial-reply{border-left:3px solid #c2dc8e;padding:6px 8px;background:#2e4935}
+#trialAccess{position:fixed;left:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 61px);z-index:3;}
