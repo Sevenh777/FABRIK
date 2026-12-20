@@ -106,7 +106,7 @@ function inspectionRay(camera,machines,getCore){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks:blocksFn,walkable,floorAt=()=>0,blocked,tool,apply,highlight,hold,onEnter,onExit}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit}){
  let feet=0;
  const blocks=Object.assign((x,z)=>{
   if(blocksFn?.(x,z))return true;
@@ -215,10 +215,13 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,bl
   }
   const distance=Math.hypot(p.x-px,p.z-pz);
   phase=(phase+distance*(running?4.1:5.1))%(Math.PI*2);
-  const strength=reduced.matches?0:Math.min(1,distance/Math.max(.001,dt*speed))*(running?.034:.019);
+  const visualFloor=viewFloor?.(p.x,p.z,feet);
+  const strength=reduced.matches||visualFloor!=null?0:Math.min(1,distance/Math.max(.001,dt*speed))*(running?.034:.019);
   bob+=(strength-bob)*Math.min(1,dt*15);
   if(bob<.0001)bob=0;
-  p.y=feet+VISIT_EYE_Y+Math.sin(phase)*bob;
+  const eyeTarget=(visualFloor??feet)+VISIT_EYE_Y+Math.sin(phase)*bob;
+  if(visualFloor==null)p.y=eyeTarget;
+  else p.y+=(eyeTarget-p.y)*-Math.expm1(-14*dt);
   scan-=dt;
   if(scan<=0||lastTool!==tool()){lastTool=tool();target(point());scan=.105;}
  }
