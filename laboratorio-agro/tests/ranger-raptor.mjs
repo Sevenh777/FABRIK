@@ -83,3 +83,19 @@ test('pátio perto da loja sem campo nem cenário; geometria inclui grade FORD, 
  assert(mesh.wheels[0].pivot.position.y>mesh.wheels[1].pivot.position.y+.20);
  assert.deepEqual(RAPTOR_WHEELS.map(p=>p[1]>0),[true,true,false,false]);
 });
+
+test('não enxerga através da caixa de roda, dos dois lados e com a suspensão em movimento',()=>{
+ const scene=new T.Scene(),r=createRangerRaptor(scene);
+ const pose={x:0,z:0,yaw:0,wheelHeight:[0,0,0,0],bodyY:0,steer:0};
+ r.render(pose);scene.updateMatrixWorld(true);
+ for(const direction of [-1,1])for(const [z,y] of [[1.02,.83],[1.13,.89],[1.20,.89],[-1.19,.89],[-1.29,.89]]){
+  const ray=new T.Raycaster(new T.Vector3(direction*2,y,z),new T.Vector3(-direction,0,0),.01,2.05);
+  const hit=ray.intersectObject(r.root,true)[0];
+  assert(hit,`caixa de roda aberta: lado ${direction}, z=${z}, y=${y}`);
+  assert.match(hit.object.material.name,/Forro interno|Alargadores|Interior/);
+ }
+ pose.wheelHeight[0]=.24;pose.steer=.51;r.render(pose,.3);scene.updateMatrixWorld(true);
+ assert(Math.abs(r.wheels[0].pivot.position.y-r.wheels[1].pivot.position.y-.24)<.01);
+ assert(r.wheels[0].pivot.rotation.y>.5);
+ const chassis=new T.Box3().setFromObject(r.body);assert(chassis.max.y>1.5);
+});

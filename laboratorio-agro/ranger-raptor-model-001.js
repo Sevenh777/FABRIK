@@ -14,6 +14,7 @@ export function createRangerRaptor(scene){
   glass:tone('Vidros fumê',0x3e505b,.2,.18),rubber:tone('Borracha',0x151719,.01,.99),rim:tone('Aro grafite',0x424b52,.39,.52),
   tread:tone('Banda AT',0x212428,0,.92),trim:tone('Filetes foscos',0x505861,.19,.62),
   led:new T.MeshBasicMaterial({color:0xe5f2fb}),red:new T.MeshBasicMaterial({color:0xac202c}),marker:new T.MeshBasicMaterial({color:0xf0a535}),
+  liner:tone('Forro interno da caixa de roda',0x14181b,0,.97),
   fox:tone('Amortecedor FOX',0xad5940,.31,.43),inner:tone('Interior',0x222427,.06,.9),stitch:tone('Costura laranja',0xcb683d,0,.82)
  };
  M.glass.transparent=true;M.glass.opacity=.72;M.glass.depthWrite=false;
@@ -43,6 +44,20 @@ export function createRangerRaptor(scene){
  }
  // Four-door silhouette: the cutouts are real, not wheels hidden inside a box.
  const rear=-1.292,front=1.292;
+ M.liner.side=T.DoubleSide;
+ // The outside arch is open for tire travel but must not reveal the other
+ // side of the truck. Recess the inner bulkhead behind the tire at full lock,
+ // then bridge its curved top to the lip to form a real wheel tub.
+ for(const z of [rear,front])for(const sign of [-1,1]){
+  const inner=.365,outer=.746,frontAxle=z>0;
+  const cut=arch(z,frontAxle?.552:.533,.456);
+  const crown=arch(z,frontAxle?.58:.56,.474);
+  poly(body,'liner',[[z-.655,.395],[z+.655,.395],[z+.655,1.049],[z-.655,1.049]],sign>0?inner-.018:-inner,.018);
+  for(let i=0;i<cut.length-1;i++){
+   const [za,ya]=cut[i],[zb,yb]=cut[i+1],[ic,iy]=crown[i+1],[id,iz]=crown[i];
+   quad(body,'liner',[sign*outer,ya,za],[sign*outer,yb,zb],[sign*inner,iy,ic],[sign*inner,iz,id]);
+  }
+ }
  const side=[[-2.10,.53],...arch(rear,.49,.47),...arch(front,.52,.47),[2.10,.54],[2.13,.95],[1.93,1.02],[.63,1.05],[-.63,1.04],[-2.04,1.00],[-2.12,.89]];
  for(const s of [-1,1]){
   poly(body,'paint',side,s>0?.61:-.76,.15);
@@ -61,6 +76,7 @@ export function createRangerRaptor(scene){
   // Fender vent and cab side glass with an actual split pillar.
   poly(body,'edge',[[.71,.90],[.94,1.02],[.89,.86],[.73,.82]],s>0?.758:-.777,.019);
   for(let k=0;k<3;k++)box(body,'trim',s*.780,.884+k*.03,.775+k*.035,.019,.010,.084,0,0,.15);
+  box(body,'edge',s*.641,1.066,-.008,.055,.058,1.46);
   const frontWin=[[-.14,1.082],[.69,1.081],[.35,1.434],[-.13,1.468]];
   const rearWin=[[-.69,1.082],[-.2,1.082],[-.203,1.468],[-.575,1.467],[-.66,1.386]];
   poly(body,'glass',frontWin,s>0?.635:-.650,.015);poly(body,'glass',rearWin,s>0?.635:-.650,.015);
