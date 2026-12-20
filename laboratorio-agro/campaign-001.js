@@ -2,6 +2,7 @@
 export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=560, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
+ bike:{name:'Moto de trilha Serra 250',price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
  medium:{name:'Trator médio',price:620,help:'Arado e semeadeira de 3 fileiras.',width:1.15,power:3.8,scale:1.03,paint:0xb56534},
  truck:{name:'Caminhão',price:780,help:'Leva até 32 unidades de farinha da moenda à loja.'},
  tractor:{name:'Trator grande',price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},

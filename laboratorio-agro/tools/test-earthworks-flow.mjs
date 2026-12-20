@@ -42,6 +42,18 @@ try{
  const base=await import(options.href+'?initial');
  assert(doc.body.dataset.ready);assert(base.earth.stand,'vaga não encontrada no mapa real');
  assert(!base.tractor.root.getObjectByName('Pá carregadeira removível'));
+ assert(base.campAux.bike,'moto ausente no modo livre');
+ els.get('vehicles').onclick();
+ const bikeCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Moto de trilha Serra 250');
+ assert(bikeCard&&!bikeCard.disabled);bikeCard.onclick();assert.equal(base.mode,'bike');
+ const initialBike={...base.campAux.bike.pose};
+ const steering=base.campAux.bike.visual.bars;
+ for(let k=0;k<12;k++)base.moveAux(1/60,new Set(['up','right']));
+ assert(Math.hypot(base.campAux.bike.pose.x-initialBike.x,base.campAux.bike.pose.z-initialBike.z)>.02);
+ assert(steering.rotation.y<0);
+ els.get('tractorCamera').onclick();assert(!base.campAux.bike.visual.root.getObjectByName('Piloto da moto').visible);
+ for(let k=0;k<24;k++)base.moveAux(1/60,new Set());
+ els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
  els.get('earthMenu').onclick();
  assert.equal(els.get('panelTitle').textContent,'Terraplanagem livre');
  assert(!els.get('panelBody').children.some(b=>b.textContent.includes('Demarcar área')));
@@ -382,6 +394,18 @@ try{
  }
  assert.equal(again.campAux.tracked.tool,'seed');assert.equal(again.campaign.state().cash,2206);
  assert.equal(storage.get(active),labState);
+ assert(!again.campaign.owns('bike')&&!again.campVehiclePose('bike'));
+ els.get('walk').onclick();again.locateWalker(again.campSites.shop.x+1,again.campSites.shop.z);
+ els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
+ const offer=card('Moto de trilha Serra 250 · R$ 420');
+ assert(offer&&!offer.disabled);offer.onclick();assert(again.campaign.owns('bike'));
+ assert.equal(again.campaign.state().cash,1786);
+ els.get('close').onclick();parkBeside(again,'bike');again.campStart('bike');assert.equal(again.mode,'bike');
+ els.get('exit').onclick();assert.equal(again.mode,'walk');
+ const bikeResume=await import(options.href+'?campaign-bike-reopen');
+ assert(bikeResume.campaign.owns('bike')&&bikeResume.campVehiclePose('bike'));
+ assert.equal(bikeResume.campaign.state().cash,1786);
+ console.log('Moto: teste no modo livre, compra, embarque, câmera e reabertura na Campanha validados.');
  console.log('Frota da Campanha: seis compras e embarques, esteiras e implementos, entrega real e retomada validados.');
  console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');
  console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, encomenda, compra, direção e saves independentes validados.');

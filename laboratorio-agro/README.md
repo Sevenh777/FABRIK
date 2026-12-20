@@ -269,3 +269,7 @@ Após comprar o trator pequeno, o **Catálogo de veículos** do balcão permite 
 | Ford Ranger Raptor | R$ 4.800 | Picape premium 4×4 e GPS da fazenda |
 
 No médio e no de esteiras, pare e levante o implemento antes de trocar entre arado e semeadeira. São variantes com faixa de trabalho maior, não compras separadas de implementos. Compra, posição e equipamento selecionado persistem. O Laboratório livre mantém suas regras e seu desbloqueio original da Raptor.
+
+### LAB 0.1.48 · Serra 250, moto de trilha
+
+Moto própria do Agro, inspirada na silhueta de trilha da Sanchez: para-lama alto, banco estreito e rodas raiadas. As rodas giram, o garfo segue o guidão e a moto inclina na curva. Usa os mesmos controles mobile e câmeras em primeira/terceira pessoa; **Sair do veículo** devolve ao modo a pé. Está em **Veículos** no Laboratório livre. Na Campanha, custa R$ 420 no catálogo após o trator pequeno. A posição é salva em cada modo; não muda a motocicleta do FABRIK 3D.
