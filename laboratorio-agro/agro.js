@@ -27,7 +27,7 @@ const uiText=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const button=(text,click)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=click;return b;};
 const defaultHint='Quer cultivar sem dirigir? Abra Ajudantes. Toque no campo para ver mais opções.';
 let scene,camera,renderer,orbit,env,visual,world,farm,map,starterId,preview,helpers,helperCombine=null,helperDock=null,helperDirty=false;
-let combinePark=null;
+let combinePark=null,routeDraft=null,routeMark=null;
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
 let saveLocked=false,timeCarry=0,auto=0,last=0,lookDrag=null;
 const keys=new Map(),frustum=new T.Frustum(),vp=new T.Matrix4();
@@ -77,7 +77,7 @@ function setMark(on){
 function mapTap(e){
  const p=mapPoint(e.clientX,e.clientY);if(!p)return;
  if(!marking){const found=farm.at(p.x,p.z);if(found)inspect(found.id);return;}
- if(!corner){corner=p;uiText(hint,'Agora toque no canto oposto.');return;}
+ if(!corner){corner=p;uiText(hint,routeMark?'Agora toque no canto do outro lado.':'Agora toque no canto oposto.');return;}
  draft=plotRect(corner,p);corner=null;
  const c=farm.check(draft);
  preview.visible=true;preview.position.set(draft.x+(draft.width-1)/2,.065,draft.z+(draft.depth-1)/2);
@@ -90,7 +90,7 @@ function refresh(p=null){
 }
 function showPanel(title){
  if(walk){walkingTouch.reset();keys.clear();lookDrag=null;}
- delete panel.dataset.field;delete panel.dataset.phase;delete panel.dataset.helpers;delete panel.dataset.itinerary;delete panel.dataset.itineraryWasRunning;
+ delete panel.dataset.field;delete panel.dataset.phase;delete panel.dataset.helpers;delete panel.dataset.itinerary;delete panel.dataset.routeScreen;panelBody.classList.remove('route-page');
  uiText(el('panelTitle'),title);panelBody.replaceChildren();if(!panel.open)panel.showModal();
 }
 function lines(...strings){
@@ -211,7 +211,7 @@ function configureHelpers(id){
   action.append(watch,button('Pausar ajudantes',()=>{helpers.enable(id,false);clearHelperCombine();save();configureHelpers(id);}));
  }else if(routeActive){
   const occupied=document.createElement('p');occupied.textContent='As máquinas estão seguindo o roteiro de campos.';
-  action.append(occupied,button('Ver roteiro em trabalho',()=>configureItinerary(id)));
+  action.append(occupied,button('Ver o trabalho',()=>configureItinerary(id)));
  }else if(busy){
   const occupied=document.createElement('p');occupied.textContent='As máquinas estão no campo '+helpers.activeId+'. Pause aquele campo para usá-las aqui.';
   action.append(occupied,button('Ver campo em trabalho',()=>configureHelpers(helpers.activeId)));
@@ -231,90 +231,174 @@ function configureHelpers(id){
  const stock=document.createElement('small');stock.className='helper-stock';
  const bag=button('Ensacar grãos da doca',()=>{const result=farm.collect(id);if(result.ok){refresh();save();syncHelperStatus(id);}});
  bag.className='helper-bag';
- action.append(button('Roteiro de campos',()=>configureItinerary(id)));
+ action.append(button('Trabalhar em vários campos',()=>configureItinerary(id)));
  panelBody.append(steps,stock,bag,equip,button('Voltar ao campo',()=>inspect(id)));
  syncHelperStatus(id);
 }
 
-function configureItinerary(origin,draft=null,repeatChoice=null,warning=''){
- const plan=helpers.itinerary(),plots=farm.list(),running=!!plan?.enabled;
- if(!draft){
-  draft=plan?.stops.map(s=>({...s}))??[{id:origin,crop:farm.get(origin)?.crop??'wheat',sow:true,hold:false}];
-  const extra=plots.find(p=>!draft.some(s=>s.id===p.id));
-  if(draft.length===1&&extra)draft.push({id:extra.id,crop:extra.crop,sow:true,hold:false});
+const simpleWork={plow:'Preparando a terra',seed:'Plantando',grow:'Esperando a planta crescer',
+ harvest:'Colhendo',deliver:'Levando os grãos para a doca',unloading:'Deixando os grãos na doca',
+ transit:'Indo para o próximo campo',waiting:'Esperando a vez',parkTractor:'Saindo da frente',parkCombine:'Saindo da frente',
+ paused:'Pausou',done:'Terminou',blocked:'Não conseguiu passar',full:'Precisa esvaziar a doca'};
+const seedIcons={wheat:'🌾',canola:'🌼',corn:'🌽'};
+const flatButton=(title,fn,main=false)=>{
+ const b=button(title,fn);b.className=main?'helper-primary route-btn':'route-btn';return b;
+};
+function routeSection(title){
+ showPanel(title);
+ panel.dataset.routeScreen='yes';
+ panelBody.classList.add('route-page');
+ panel.scrollTop=0;
+}
+function routeNote(text){
+ const p=document.createElement('p');p.className='route-note';p.textContent=text;panelBody.append(p);
+}
+function routeButtons(...items){
+ const div=document.createElement('div');div.className='route-actions';div.append(...items);panelBody.append(div);return div;
+}
+function routeMore(label){
+ const d=document.createElement('details'),s=document.createElement('summary');s.textContent=label;d.append(s);panelBody.append(d);return d;
+}
+function rememberRoute(origin){
+ const plan=helpers.itinerary();
+ if(!routeDraft)routeDraft={origin,stops:plan?.stops.map(s=>({...s}))??[],repeat:plan?.repeat??false};
+ routeDraft.stops=routeDraft.stops.filter(s=>farm.get(s.id));
+ return routeDraft;
+}
+function viewWorkField(id){
+ const p=farm.get(id);if(!p)return;
+ if(mode!=='map')leave();
+ closePanel();viewAt(p.x+(p.width-1)/2,p.z+(p.depth-1)/2,Math.max(13,Math.max(p.width,p.depth)*1.4));
+}
+function configureItinerary(origin){
+ if(helpers.itineraryRunning){routeLive(origin);return;}
+ const d=rememberRoute(origin);
+ if(d.stops.length)routeReview(d);
+ else routeChooseField(d,0);
+}
+function routeLive(origin){
+ routeSection('As máquinas estão trabalhando');
+ panel.dataset.itinerary=String(origin);
+ const live=document.createElement('div');live.className='route-workers';
+ for(const [kind,label,icon] of [['tractor','Trator','🚜'],['combine','Colheitadeira','🌾']]){
+  const row=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('p');
+  title.textContent=icon+' '+label;detail.dataset.worker=kind;row.append(title,detail);live.append(row);
  }
- const repeat=repeatChoice??plan?.repeat??false;
- showPanel('Roteiro de campos');panel.dataset.itinerary=String(origin);panel.dataset.itineraryWasRunning=String(running);
- lines('O trator e a colheitadeira seguem esta ordem separadamente. Elas dirigem até cada campo. A colheitadeira espera a cultura amadurecer e descarrega antes de seguir.');
- const live=document.createElement('div');live.className='itinerary-status';
- for(const kind of ['tractor','combine']){
-  const line=document.createElement('p');line.dataset.worker=kind;live.append(line);
- }
- if(plan)panelBody.append(live);
- if(warning){const text=document.createElement('p');text.role='alert';text.textContent=warning;panelBody.append(text);}
- const list=document.createElement('ol');list.className='itinerary-stops';panelBody.append(list);
- const re=(message='')=>configureItinerary(origin,draft,toggle.checked,message);
- function select(target,label,values,selected,change){
-  const name=document.createElement('label'),s=document.createElement('select');
-  s.id='order-choice-'+list.children.length+'-'+target.children.length;
-  name.htmlFor=s.id;name.textContent=label;
-  for(const [value,caption] of values){const o=document.createElement('option');o.value=value;o.textContent=caption;s.append(o);}
-  s.value=String(selected);s.disabled=running;s.onchange=()=>change(s.value);
-  target.append(name,s);return s;
- }
- for(const [i,order] of draft.entries()){
-  const li=document.createElement('li'),form=document.createElement('div');form.className='itinerary-form';list.append(li);li.append(form);
-  select(form,'Parada '+(i+1),plots.filter(p=>p.id===order.id||!draft.some(s=>s.id===p.id)).map(p=>[p.id,'Campo '+p.id]),order.id,value=>{
-   order.id=Number(value);order.crop=farm.get(order.id).crop;re();
-  });
-  select(form,'Cultivo',Object.entries(CROPS),order.crop,value=>{order.crop=value;}).disabled=running||!order.sow;
-  select(form,'Tarefa', [['full','Arar, semear e colher'],['hold','Cultivar e aguardar a colheita'],['plow','Somente arar']],order.sow?(order.hold?'hold':'full'):'plow',value=>{order.sow=value!=='plow';order.hold=value==='hold';re();});
-  if(!running){
-   const buttons=document.createElement('div');buttons.className='itinerary-small';
-   const up=button('Subir parada '+(i+1),()=>{[draft[i-1],draft[i]]=[draft[i],draft[i-1]];re();});
-   up.disabled=i===0;buttons.append(up);
-   if(draft.length>1)buttons.append(button('Remover parada '+(i+1),()=>{draft.splice(i,1);re();}));
-   li.append(buttons);
-  }
- }
- const label=document.createElement('label'),toggle=document.createElement('input');
- toggle.type='checkbox';toggle.checked=repeat;toggle.disabled=running;
- label.className='itinerary-repeat';label.append(toggle,' Repetir roteiro ao terminar');panelBody.append(label);
- const commands=document.createElement('div');commands.className='helper-actions';panelBody.append(commands);
- if(running){
-  const watch=button('Acompanhar máquinas',()=>{
-   const s=helpers.itineraryStatus('tractor'),p=farm.get(s?.id??origin)??farm.get(origin);
-   if(!p)return;
-   if(mode!=='map')leave();closePanel();viewAt(p.x+(p.width-1)/2,p.z+(p.depth-1)/2,15);
-  });
-  watch.className='helper-primary';
-  commands.append(watch,button('Pausar roteiro',()=>{helpers.enableSequence(false);save();configureItinerary(origin);}));
- }else{
-  const available=plots.find(p=>!draft.some(s=>s.id===p.id));
-  if(available&&draft.length<12)commands.append(button('Adicionar campo',()=>{draft.push({id:available.id,crop:available.crop,sow:true,hold:false});re();}));
-  if(plots.length<2)lines('Demarque mais um campo para criar um roteiro.');
-  if(helpers.activeId!==null)lines('Iniciar o roteiro pausa o trabalho avulso do campo '+helpers.activeId+'.');
-  const launch=button(plan?'Executar roteiro':'Iniciar roteiro',()=>{
-   const same=plan&&plan.repeat===toggle.checked&&JSON.stringify(plan.stops)===JSON.stringify(draft);
-   if(!same&&!helpers.setSequence(draft,toggle.checked)){re('Use campos diferentes. Para trocar a cultura de um campo com plantação, colha o que já está crescendo primeiro.');return;}
-   if(helpers.enableSequence(true)){save();configureItinerary(origin);}
-  });
-  launch.className='helper-primary';launch.disabled=draft.length<2;commands.append(launch);
- }
- panelBody.append(button('Voltar aos ajudantes',()=>configureHelpers(origin)));
+ panelBody.append(live);
+ routeButtons(flatButton('Ver no mapa',()=>{
+  const t=helpers.itineraryStatus('tractor'),c=helpers.itineraryStatus('combine');
+  viewWorkField(t?.id??c?.id??origin);
+ },true),flatButton('Pausar',()=>{helpers.enableSequence(false);save();routeDraft=null;routeReview(rememberRoute(origin),'Trabalho pausado. Você pode continuar de onde parou.');}));
  syncItinerary();
 }
+function routeChooseField(d,index){
+ const editing=index<d.stops.length;
+ const open=farm.list().filter(p=>!d.stops.some((s,i)=>i!==index&&s.id===p.id));
+ routeSection(index===0&&!editing?'Qual campo vai primeiro?':'Qual campo vem depois?');
+ routeNote('Toque no campo onde as máquinas vão trabalhar.');
+ const choices=document.createElement('div');choices.className='route-choices';
+ for(const p of open){
+  const pick=flatButton('Campo '+p.id,()=>routeChooseCrop(d,index,p.id));
+  const size=document.createElement('small');size.textContent=p.width+' × '+p.depth;size.setAttribute('aria-hidden','true');pick.append(size);
+  choices.append(pick);
+ }
+ panelBody.append(choices);
+ if(!open.length){
+  routeNote('Você já colocou todos os campos na fila. Crie outro para continuar.');
+  routeButtons(flatButton('Criar outro campo',()=>routeCreateField(d,index),true));
+ }
+ routeButtons(flatButton('Voltar',()=>d.stops.length?routeReview(d):configureHelpers(d.origin)));
+}
+function routeCreateField(d,index){
+ if(mode!=='map')leave();
+ closePanel();setMark(true);routeMark={d,index};
+ uiText(hint,'Toque em um canto do novo campo e depois no canto do outro lado.');
+}
+function routeChooseCrop(d,index,id){
+ const p=farm.get(id);if(!p){routeChooseField(d,index);return;}
+ const prior=d.stops[index],same=prior?.id===id,existing=p.plantedAt!==null||p.tank>0||p.cover.includes('2');
+ routeSection('O que plantar no campo '+id+'?');
+ routeNote(existing?'Já tem '+cropName(p).toLowerCase()+' aqui. Colha essa planta antes de trocar.':'Toque na semente que você quer plantar.');
+ const choices=document.createElement('div');choices.className='route-choices';
+ const pick=(crop,mode=null)=>{
+  d.stops[index]={id,crop,sow:mode!=='plow',hold:mode==='hold'?true:mode==='plow'?false:same&&prior.hold};
+  routeReview(d);
+ };
+ for(const [crop,name] of Object.entries(CROPS)){
+  const b=flatButton(name,()=>pick(crop));
+  const icon=document.createElement('span');icon.textContent=seedIcons[crop];icon.setAttribute('aria-hidden','true');b.prepend(icon);
+  b.disabled=existing&&p.crop!==crop;
+  if(same&&prior?.sow&&prior.crop===crop)b.classList.add('route-selected');
+  choices.append(b);
+ }
+ panelBody.append(choices);
+ const extra=routeMore('Outras tarefas');
+ const extras=document.createElement('div');extras.className='route-actions';
+ extras.append(flatButton('Só preparar a terra',()=>pick(p.crop,'plow')));
+ if(same&&prior.sow)extras.append(flatButton(prior.hold?'Ir ao próximo depois de plantar':'Esperar a colheita antes de ir',()=>{
+  d.stops[index]={...prior,hold:!prior.hold};routeReview(d);
+ }));
+ extra.append(extras);
+ if(same){
+  const edit=routeMore('Mudar a ordem ou tirar da fila'),actions=document.createElement('div');actions.className='route-actions';
+  const move=(offset)=>{[d.stops[index],d.stops[index+offset]]=[d.stops[index+offset],d.stops[index]];routeReview(d);};
+  if(index>0)actions.append(flatButton('Colocar antes',()=>move(-1)));
+  if(index<d.stops.length-1)actions.append(flatButton('Colocar depois',()=>move(1)));
+  actions.append(flatButton('Tirar este campo da fila',()=>{
+   d.stops.splice(index,1);if(d.stops.length)routeReview(d);else routeChooseField(d,0);
+  }));
+  edit.append(actions);
+ }
+ routeButtons(flatButton('Voltar',()=>d.stops.length?routeReview(d):routeChooseField(d,index)));
+}
+function routeReview(d,message=''){
+ if(!d.stops.length){routeChooseField(d,0);return;}
+ const old=helpers.itinerary(),enough=d.stops.length>=2;
+ const available=farm.list().some(p=>!d.stops.some(s=>s.id===p.id));
+ const same=old&&old.repeat===d.repeat&&JSON.stringify(old.stops)===JSON.stringify(d.stops);
+ const resuming=same&&(old.repeat||old.tractor<old.stops.length||old.combine<old.stops.length);
+ routeSection('Por onde as máquinas vão?');
+ if(message){const notice=document.createElement('p');notice.className='route-notice';notice.setAttribute('role','status');notice.textContent=message;panelBody.append(notice);}
+ else routeNote(enough?'Elas vão trabalhar nestes campos, nessa ordem.':'Escolha mais um campo para montar a fila.');
+ const list=document.createElement('ol');list.className='route-order';panelBody.append(list);
+ for(const [i,stop] of d.stops.entries()){
+  const li=document.createElement('li'),label=document.createElement('div'),title=document.createElement('strong'),details=document.createElement('small');
+  title.textContent='Campo '+stop.id;
+  details.textContent=stop.sow?CROPS[stop.crop]+(stop.hold?' · Esperar a colheita':''):'Só preparar a terra';
+  label.append(title,details);
+  const edit=flatButton('Mudar',()=>routeChooseCrop(d,i,stop.id));edit.setAttribute('aria-label','Mudar o que fazer no campo '+stop.id);
+  li.append(label,edit);list.append(li);
+ }
+ const add=flatButton(available?'Escolher outro campo':'Criar outro campo',()=>{
+  if(available)routeChooseField(d,d.stops.length);else routeCreateField(d,d.stops.length);
+ },!enough);
+ const primary=flatButton(resuming?'Continuar trabalho':'Começar trabalho',()=>{
+  const plan=helpers.itinerary();
+  const unchanged=plan&&plan.repeat===d.repeat&&JSON.stringify(plan.stops)===JSON.stringify(d.stops);
+  if(!unchanged&&!helpers.setSequence(d.stops,d.repeat)){routeReview(d,'Algum campo já tem outra planta crescendo. Toque em Mudar e escolha a planta que já está lá.');return;}
+  if(helpers.enableSequence(true)){routeDraft=null;save();routeLive(d.origin);}
+ },true);
+ if(enough)routeButtons(primary);
+ if(d.stops.length<12)routeButtons(add);
+ if(helpers.activeId!==null&&enough)routeNote('Começar a fila pausa o trabalho que já está rodando em outro campo.');
+ if(enough){
+  const opts=routeMore('Mais opções'),label=document.createElement('label'),repeat=document.createElement('input');
+  repeat.type='checkbox';repeat.checked=d.repeat;repeat.onchange=()=>{d.repeat=repeat.checked;};
+  label.className='route-repeat';label.append(repeat,' Recomeçar a fila quando terminar');opts.append(label);
+ }
+ routeButtons(flatButton('Voltar aos ajudantes',()=>configureHelpers(d.origin)));
+}
 function syncItinerary(){
- if(panel.dataset.itineraryWasRunning==='true'&&!helpers.itineraryRunning){configureItinerary(Number(panel.dataset.itinerary));return;}
+ const origin=Number(panel.dataset.itinerary);
+ if(!origin)return;
+ if(!helpers.itineraryRunning){routeDraft=null;routeReview(rememberRoute(origin),'Pronto! Os grãos ficaram nas docas dos campos.');return;}
  for(const line of panelBody.querySelectorAll('[data-worker]')){
-  const key=line.dataset.worker,status=helpers.itineraryStatus(key);
-  if(!status)continue;
-  const who=key==='tractor'?'Trator':'Colheitadeira';
-  uiText(line,who+' · '+(status.id?'Campo '+status.id+' · ':'')+HELPER_LABELS[status.kind]);
+  const st=helpers.itineraryStatus(line.dataset.worker);
+  if(st)uiText(line,(st.id?'Campo '+st.id+' · ':'')+(simpleWork[st.kind]??'Esperando a vez'));
  }
 }
 function pauseHelpers(){
- if(helpers.itinerary()?.enabled){helpers.enableSequence(false);clearHelperCombine();save();return;}
+ if(helpers.itineraryRunning){helpers.enableSequence(false);routeDraft=null;clearHelperCombine();save();return;}
  const id=helpers.activeId;if(id===null)return;
  helpers.enable(id,false);clearHelperCombine();save();
 }
@@ -616,15 +700,16 @@ function bind(){
  el('helpersMenu').onclick=()=>{
   const p=farm.get(helpers.activeId??starterId)??farm.list()[0];
   if(!p){uiText(hint,'Demarque um campo antes de chamar ajudantes.');return;}
-  setMark(false);if(helpers.itineraryRunning)configureItinerary(p.id);else configureHelpers(p.id);
+  routeMark=null;setMark(false);if(helpers.itineraryRunning)configureItinerary(p.id);else configureHelpers(p.id);
  };
- el('homePlot').onclick=()=>{setMark(false);goHome();};el('mark').onclick=()=>setMark(!marking);
+ el('homePlot').onclick=()=>{routeMark=null;setMark(false);goHome();};el('mark').onclick=()=>{routeMark=null;setMark(!marking);};
  el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
  el('exit').onclick=()=>leave(mode==='drive'||mode==='combine');implement.onclick=toggle;unload.onclick=emptyTank;
- el('cancel').onclick=()=>setMark(false);
+ el('cancel').onclick=()=>{const pending=routeMark;routeMark=null;setMark(false);if(pending)routeReview(pending.d);};
  el('confirm').onclick=()=>{
   const r=farm.add(draft);if(!r.ok)return;
-  setMark(false);refresh(r.plot);save();inspect(r.plot.id);
+  const pending=routeMark;routeMark=null;setMark(false);refresh(r.plot);save();
+  if(pending)routeChooseCrop(pending.d,pending.index,r.plot.id);else inspect(r.plot.id);
  };
  el('companies').onclick=()=>{
   setMark(false);inspectId=null;showPanel('Empresas do mapa');

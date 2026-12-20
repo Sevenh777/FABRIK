@@ -81,12 +81,26 @@ dialog p{line-height:1.5;margin:8px 0}
 .helper-options summary{cursor:pointer;min-height:34px;padding:6px 0;font-weight:600}
 .helper-bag{margin:2px 0 3px}
 
-#panel[data-itinerary]{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
-.itinerary-stops{display:grid;gap:7px;margin:10px 0;padding:0;list-style:none}
-.itinerary-stops li{background:#192f25;border:1px solid #5c755e;border-radius:8px;padding:8px}
-.itinerary-form{display:grid;grid-template-columns:minmax(66px,.7fr) minmax(0,1.5fr);gap:4px 7px;align-items:center}
-.itinerary-form select{font:inherit;min-height:38px;min-width:0;color:inherit;background:#2c4438;border:1px solid #7b9178;border-radius:6px}
-.itinerary-repeat{display:flex;align-items:center;min-height:42px;gap:7px}
-.itinerary-small{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.itinerary-small button{font-size:.85rem}
-.itinerary-status{border-left:3px solid #bbd681;padding:0 8px}
+
+#panel[data-route-screen]{max-height:calc(100dvh - 24px);overscroll-behavior:contain;padding:14px}
+#panel[data-route-screen] h2{font-size:clamp(17px,5.5vw,22px);line-height:1.14}
+#panel[data-route-screen] #close{flex:0 0 auto;min-width:42px}
+.route-page{font-size:15px}
+.route-page .route-note,.route-page .route-notice{line-height:1.35;margin:10px 0;color:#e8efdc}
+.route-page .route-notice{border-left:3px solid #cae79c;padding:4px 8px;background:#324938}
+.route-actions,.route-choices{display:grid;gap:7px;margin:9px 0}
+.route-btn{min-height:46px;line-height:1.2}
+.route-choices .route-btn{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 12px;text-align:left;font-size:17px}
+.route-choices small{margin-left:auto;font-size:13px;font-weight:500;color:#e5ebda}
+.route-choices .route-btn span{font-size:22px}
+.route-selected{border:2px solid #c7e99d}
+.route-order{display:grid;gap:6px;margin:10px 0;padding:0;list-style:none;counter-reset:field}
+.route-order li{counter-increment:field;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:7px;background:#192f25;border:1px solid #68856c;border-radius:9px}
+.route-order li::before{content:counter(field);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#cce39c;color:#203827;font-weight:700}
+.route-order .route-btn{padding:4px 8px;min-height:43px}
+.route-page details{margin:9px 0;padding:3px 4px;border-block:1px solid #5f7c64}
+.route-page summary{cursor:pointer;min-height:42px;padding:10px 2px}
+.route-repeat{display:flex;align-items:center;min-height:44px;gap:8px}
+.route-workers{display:grid;gap:7px;margin:12px 0}
+.route-workers>div{border:1px solid #78987c;border-radius:9px;padding:9px 11px;background:#192f25}
+.route-workers p{margin:3px 0 0;color:#dce9cb;line-height:1.25}

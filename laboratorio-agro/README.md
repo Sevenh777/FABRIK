@@ -1,4 +1,4 @@
-# FABRIK Agro · Laboratório 0.1.10
+# FABRIK Agro · Laboratório 0.1.11
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -59,7 +59,7 @@ O plano e as posições são salvos; passadas são retomadas das células já pr
 
 ### Roteiro de campos
 
-Demarque ao menos dois campos e abra **Ajudantes → Roteiro de campos**. Adicione, remova ou suba paradas. Cada parada define a cultura (trigo, canola ou milho) e a tarefa: **Arar, semear e colher**, **Cultivar e aguardar a colheita** ou **Somente arar**. O botão **Repetir roteiro ao terminar** é opcional. Iniciar um roteiro pausa a automação avulsa; assumir um veículo manualmente pausa o roteiro.
+Abra **Ajudantes → Trabalhar em vários campos**. Escolha o primeiro campo, toque na semente e faça o mesmo com o segundo. Se só existir um campo, **Criar outro campo** leva você ao mapa e traz de volta a escolha da semente. Confira a ordem e toque em **Começar trabalho**. Cada campo tem **Mudar** para escolher outra semente ou abrir as opções de tarefa e ordem. Em **Mais opções** é possível repetir a fila. Iniciar um roteiro pausa a automação avulsa; assumir um veículo manualmente pausa o roteiro.
 
 Exemplo: campo 1 para trigo e campo 2 para canola. O trator ara e semeia o primeiro e, por padrão, parte para o segundo. A colheitadeira segue sua própria posição na fila: aguarda maturação, colhe, faz as viagens à doca e só então parte para a próxima parada. Em “aguardar a colheita”, o trator estaciona e espera a entrega final antes de seguir. Os veículos se deslocam pelas coordenadas do mapa e verificam terreno e obstáculos; não saltam entre talhões. Um acesso impossível é sinalizado em vez de atravessar o obstáculo. As manobras continuam simplificadas neste laboratório.
 
