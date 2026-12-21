@@ -64,7 +64,7 @@ try{
   const old={...v.arm};
   hold(left,91,110,0);hold(right,92,0,115);
   base.gameFrames(39);
-  assert(v.arm.swing>old.swing+.2&&v.arm.boom<old.boom-.2,'dois toques precisam mover giro e lança ao mesmo tempo');
+  assert(v.arm.swing<old.swing-.2&&v.arm.boom<old.boom-.2,'dois toques precisam mover giro e lança ao mesmo tempo');
   release(left,91);release(right,92);
   const held=base.earth.excavator.length;assert(held>0);
   hold(right,93,115,0);base.gameFrames(50);release(right,93);

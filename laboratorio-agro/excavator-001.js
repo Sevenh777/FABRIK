@@ -32,7 +32,7 @@ export function excavatorGround(p,height){
   roll:clamp(Math.atan2((b+d-a-c)*.5,1.62),-.22,.22)};
 }
 export function moveArm(arm,dt,input){
- return excavatorArm({swing:norm(arm.swing+(input.swing??0)*dt*.97),boom:arm.boom-(input.boom??0)*dt*.75,
+ return excavatorArm({swing:norm(arm.swing-(input.swing??0)*dt*.97),boom:arm.boom-(input.boom??0)*dt*.75,
   stick:arm.stick-(input.stick??0)*dt*.79,tilt:arm.tilt+(input.bucket??0)*dt*1.46});
 }
 export function createExcavatorDrive(pose,clear){

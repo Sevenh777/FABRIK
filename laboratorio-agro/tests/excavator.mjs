@@ -43,7 +43,7 @@ test('dentes renderizados e ponto de corte coincidem em qualquer orientação te
 });
 test('comandos simultâneos e giro diferencial no lugar, respeitando obstáculos e saída lateral',()=>{
  const a=moveArm(DIG,.5,{swing:1,stick:1,boom:1,bucket:-1});
- assert(a.swing>0&&a.stick<DIG.stick&&a.boom<DIG.boom&&a.tilt<DIG.tilt);
+ assert(a.swing<0&&a.stick<DIG.stick&&a.boom<DIG.boom&&a.tilt<DIG.tilt);
  const p={x:10,z:10,yaw:0};
  const d=createExcavatorDrive(p,q=>excavatorFits(q,(_x,z)=>z<12.1));
  for(let i=0;i<40;i++)d.update(.02,0,1);
