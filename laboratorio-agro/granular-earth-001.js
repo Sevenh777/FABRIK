@@ -15,7 +15,7 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 
 // Independent terrain, bucket payload and loose soil. Each rendered grain is
 // a simulated parcel with conserved volume, not an untracked particle effect.
-export function createGranularEarth(world,raw,protectedCell=()=>false){
+export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false){
  const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],loose=[];
  let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;
  const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
@@ -76,10 +76,13 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
  }
  function allowed(x,z){
   if(!Number.isInteger(x)||!Number.isInteger(z)||x<1||x>=world.W-1||z<1||z>=world.H-1)return false;
-  // Keep the one-cell slope skirt off things resting on the original grade.
+  if(world.waterAt(world.idx(x,z)))return false;
+  const editableBank=riverBank(x,z);
+  // The trial may cut the dry bank to the shared edge, but not the original riverbed.
+  // All other one-cell skirts continue to protect their surroundings.
   for(let j=z-1;j<=z+1;j++)for(let i=x-1;i<=x+1;i++){
    const index=world.idx(i,j);
-   if(index<0||world.waterAt(index)||world.publicRoads?.mask[index]||world.publicRoads?.buildings[index]||
+   if(index<0||(!editableBank&&world.waterAt(index))||world.publicRoads?.mask[index]||world.publicRoads?.buildings[index]||
      world.protectedCells?.has(index)||world.grid?.[index]||world.land?.[index]!=null||protectedCell(index,i,j))return false;
   }
   return true;

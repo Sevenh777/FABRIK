@@ -1,3 +1,4 @@
+import {riverLevel} from './river-trial-001.js?v=001';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
 import {createVillageScenery} from '../laboratorio-3d/village-scenery-001.js?v=010';
 import * as T from 'three';
@@ -149,7 +150,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
- const level=(x,z)=>-.13-.09*(x+z)/(current.W+current.H);
+ const level=(x,z)=>riverLevel(current,x,z);
  const relic=createForestRelic(root);
  const etherRuins=createEtherOfficeRuins(root,environmentMath,windMaterial);
  const eterSign=createEterSign(root);
@@ -672,6 +673,25 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
     const g=ch.land.geometry;
     ch.earthColors??=g.attributes.color.array.slice();
     deformEarthMesh(g,plot,height,ch.earthColors,(x,z)=>hash(x,z,451));
+   }
+  },updateRiverBanks(plot,height){
+   if(!current||!plot)return;
+   for(const ch of chunks){
+    if(!ch.water||ch.X-.5>plot.x+plot.width-.5||ch.X+31.5<plot.x-.5||
+       ch.Z-.5>plot.z+plot.depth-.5||ch.Z+31.5<plot.z-.5)continue;
+    for(const mesh of ch.group.children){
+     if(mesh.name!=='river_bank')continue;
+     const g=mesh.geometry,p=g.attributes.position,base=mesh.userData.originalBankY??=
+      Float32Array.from({length:p.count},(_,i)=>p.getY(i));
+     let changed=false;
+     for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i);
+      if(x<plot.x-.5||x>plot.x+plot.width-.5||z<plot.z-.5||z>plot.z+plot.depth-.5)continue;
+      const y=base[i]+height(x,z);
+      if(Math.abs(p.getY(i)-y)>1e-5){p.setY(i,y);changed=true;}
+     }
+     if(changed){p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
+    }
    }
   },refreshAgriculture(plot){
    if(!current)return;

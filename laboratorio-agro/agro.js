@@ -1,3 +1,5 @@
+import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=001';
+import {createRiverTrialVisual} from './river-trial-visual-001.js?v=001';
 import {EXCAVATOR,DIG,PARK,excavatorArm,moveArm,excavatorTip,excavatorGround,excavatorFits,createExcavatorDrive} from './excavator-001.js?v=003';
 import {createBatExcavator} from './excavator-model-001.js?v=003';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=001';
@@ -10,9 +12,9 @@ import {createWeather} from './weather-agro-001.js?v=002';
 import {createWeatherView} from './weather-view-agro-001.js?v=002';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=003';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=004';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
-import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=005';
+import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=006';
 import {makeGranularView} from './granular-visual-001.js?v=002';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=013';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=009';
@@ -95,7 +97,7 @@ const loaderHitch=el('loaderHitch'),scoopButton=el('scoop'),guidanceEarth=el('gu
 const excLeft=bindWalkStick(el('excLeft'),el('excLeftKnob')),excRight=bindWalkStick(el('excRight'),el('excRightKnob')),excCenter=new T.Vector3(),excMotion={x:0,y:0,z:0};
 const earthJoystick=el('earthJoystick'),loaderTouch=bindWalkStick(el('loaderStick'),el('loaderKnob')),loaderKeys=new Set();
 const worksButtons=[loaderHitch,scoopButton,guidanceEarth,earthJoystick];
-let earth,granules,scoopTimer=0,meshTimer=0,sceneryTimer=0,sceneryPatch=null,baseAgroBlock=()=>false,raptorTerrainRevision=-1;
+let earth,granules,riverTrial,riverTrialVisual,scoopTimer=0,meshTimer=0,sceneryTimer=0,sceneryPatch=null,baseAgroBlock=()=>false,raptorTerrainRevision=-1;
 const lip=new T.Vector3();
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
 const AGRO_SAVE_KEY=isCampaign?LAB_SAVE_KEY+'.campaign':LAB_SAVE_KEY;
@@ -965,12 +967,45 @@ function worksBlocked(i,x,z){
  if([compactHaul?.pose,compactHaul?.trailer,haul?.pose,raptorDrive?.state,planeState?.ground?planeState:null,combinePark,lastManualCombine].some(q=>q&&Math.hypot(x-q.x,z-q.z)<2))return 'Retire os veículos de perto da área.';
  return null;
 }
+function riverTrialBlocked(i,x,z,placed=true){
+ return i<0||!!(world.publicRoads.mask[i]||world.publicRoads.buildings[i]||world.protectedCells.has(i)||
+  world.grid[i]||world.land[i]!=null||world.agroBlockAt(i)||env.agricultureBlocked(i,x,z)||
+  circuitAt(raptorCircuit,x,z).track||onAirstrip(airstrip,x,z)||raptorTrail?.rocks.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.7)||
+  placed&&(farm?.contains(i)||[compactYard,largeYard,raptorYard,earth?.stand].some(p=>p&&Math.hypot(x-p.x,z-p.z)<3.3)));
+}
+function installRiverTrial(){
+ const site=chooseRiverTrial(world,map.spawn,(i,x,z)=>riverTrialBlocked(i,x,z,false),
+  p=>excavatorFits(p,(x,z)=>{
+   const a=Math.round(x),b=Math.round(z),i=world.idx(a,b);
+   return !world.waterAt(i)&&!riverTrialBlocked(i,a,b,false);
+  }));
+ if(!site)return;
+ riverTrial=createRiverTrial(world,site,earth.height,riverTrialBlocked);
+ riverTrialVisual=createRiverTrialVisual(scene,world,earth.height);
+}
+function prepRiverTest(enterBat=false){
+ const q=riverTrial?.site;if(!q)return;
+ if(enterBat){
+  const v=campAux.excavator;
+  if(!v||!excavatorClear(q.pose)||earth.excavator.length){
+   showEarthMenu();lines('A vaga da margem precisa estar livre e a concha vazia. Você também pode dirigir até lá.');return;
+  }
+  v.pose={...q.pose};v.arm=excavatorArm(PARK);v.controller=null;drawAux(v,0,0);startAux('excavator');return;
+ }
+ closePanel();setMark(false);viewAt(q.x,q.z,13);uiText(hint,'Teste do rio · escave a margem seca até a água entrar no canal.');
+}
+function refreshRiver(dt,force=false){
+ if(!riverTrial)return;
+ if(riverTrial.tick(dt,force))riverTrialVisual.update(riverTrial.active(),riverTrial.seams());
+ riverTrialVisual.tick(last*.001);
+}
 function refreshEarth(dt=0,force=false){
  meshTimer-=dt;sceneryTimer-=dt;
  if(meshTimer<=0||force){
   const r=earth.dirty();
   if(r){
    env.updateEarthworks(r,earth.height);
+   if(overlapsRiverTrial(riverTrial?.site,r)){env.updateRiverBanks(r,earth.height);riverTrial.mark(r);}
    if(!sceneryPatch)sceneryPatch={...r};
    else{
     const x=Math.min(r.x,sceneryPatch.x),z=Math.min(r.z,sceneryPatch.z);
@@ -983,12 +1018,17 @@ function refreshEarth(dt=0,force=false){
   env.refreshAgriculture({x:sceneryPatch.x-1,z:sceneryPatch.z-1,width:sceneryPatch.width+2,depth:sceneryPatch.depth+2});
   sceneryPatch=null;sceneryTimer=.5;
  }
+ refreshRiver(dt,force);
 }
 function showEarthMenu(){
  showPanel('Terraplanagem livre');
  lines('Não precisa demarcar. Engate a pá no trator grande e trabalhe onde houver solo livre no mapa.',
  'Analógico da pá: ↑ sobe a lança, ↓ baixa, ← recolhe a concha e → despeja. Na terra, encoste o gume no chão e avance devagar. Recolha a concha para interromper a descarga.',
  'Estradas, rios, jazidas, plantações e construções ficam protegidos. A terra que cai sobre um piso protegido fica solta e pode ser recolhida.');
+ if(riverTrial){
+  lines('Teste do rio: escave a margem seca até abrir uma passagem abaixo da linha d’água. O canal só enche se estiver ligado ao rio. Aterre a entrada para interromper o fluxo.');
+  panelBody.append(button('Mostrar trecho do rio',()=>prepRiverTest()),button('Testar na margem com a BAT',()=>prepRiverTest(true)));
+ }
  if(earth.stand)panelBody.append(button('Mostrar o pátio da pá',()=>{
   const q=earth.stand;closePanel();setMark(false);viewAt(q.x,q.z,9);uiText(hint,'Pátio da pá · siga a seta de frente e pare na vaga amarela.');
  }));else lines('Sem vaga livre para a pá nesta partida.');
@@ -1448,7 +1488,7 @@ function startWalk(spawnPose=null){
 function canWalk(x,z){
  const i=world.idx(Math.round(x),Math.round(z));
  if(i<0||world.grid[i]||world.publicRoads.buildings[i]||(campHome?world.agroSolids.has(i):baseAgroBlock(i))||env.blocksCamera(x,z)||campHome&&houseBlocks(campHome,x,z))return false;
- return !world.waterAt(i)||!!world.publicRoads.mask[i];
+ return (!world.waterAt(i)&&(riverTrial?.depth(x,z)??0)<.38)||!!world.publicRoads.mask[i];
 }
 function applyWalkCamera(){
  const {x,z,yaw,pitch}=walk,y=.92+(earth?.height(x,z)??0);
@@ -1498,7 +1538,8 @@ function canTractor(x,z,yaw){
  return canTractorOccupy(world,x,z,yaw,tractorObstacles);
 }
 function tractorObstacles(i){
- return baseAgroBlock(i);
+ if(baseAgroBlock(i))return true;
+ if(!riverTrial||i<0)return false;const {x,z}=world.coords(i);return riverTrial.depth(x,z)>.43;
 }
 function gradeTractor(p){
  if(!earth||!p)return p;
@@ -2721,9 +2762,9 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=isCoop?coopWork:toggleHand;
- el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0159';};
+ el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0160';};
  el('coopInvite').onclick=coopInvite;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0159':'./?modo=campanha&v=0159';};
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0160':'./?modo=campanha&v=0160';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2820,7 +2861,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0159';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0160';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -2924,7 +2965,7 @@ async function boot(){
  const response=await fetch('./mapa-fabrik.json?v=001');if(!response.ok)throw Error('Mapa indisponível.');
  map=await response.json();const saveData=loadProgress();world=createAgroWorld(map,saveData?.clock??0);
  if(isCoop)world.getClock=()=>coopClock;
- earth=createGranularEarth(world,saveLocked?null:saveData?.earth,worksBlocked);
+ earth=createGranularEarth(world,saveLocked?null:saveData?.earth,worksBlocked,(x,z)=>inRiverTrial(riverTrial?.site,x,z));
  scene=new T.Scene();granules=makeGranularView(scene,MAX_GRAINS);scene.background=new T.Color(0xa5bfcc);scene.fog=new T.FogExp2(0xa5bfcc,.0065);
  camera=new T.PerspectiveCamera(47,innerWidth/innerHeight,.05,650);
  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -3008,7 +3049,8 @@ async function boot(){
  const land=raptorTerrain({...world,agroBlockAt:originalSolid},raptorTrail.rocks,mudPatches,(x,z)=>env.blocksCamera(x,z),raptorCircuit);
  raptorLand={...land,sample(x,z){
   const s=land.sample(x,z);
-  return earth.hasGround(x,z)?{...s,height:s.height+earth.height(x,z),loose:true}:s;
+  const depth=riverTrial?.depth(x,z)??0;
+  return earth.hasGround(x,z)?{...s,height:s.height+earth.height(x,z),depth:Math.max(s.depth,depth),loose:true}:s;
  }};
  if(raptorCircuit){
   circuitVisual=addRaptorCircuit(scene,raptorCircuit,useRigidRaptor);
@@ -3074,6 +3116,7 @@ async function boot(){
   env.refreshAgriculture({x:q.x-2,z:q.z-3,width:5,depth:8});
  }
  tractor.setLoader(!isCampaign&&earth.mounted,isCampaign?null:earth.stand);tractor.configureLoader(saveLocked?null:saveData?.loaderPose);
+ if(!isCampaign&&!isCoop)installRiverTrial();
  refreshEarth(0,true);
  compactTools=createFarmImplementModels(scene,compactYard);compactTools.render(compactRack,compactHaul.pose);
  if(isCampaign)campToolsVisible(campaign.state().tractor);

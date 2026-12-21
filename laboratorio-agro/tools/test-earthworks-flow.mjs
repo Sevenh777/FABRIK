@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -80,6 +80,37 @@ try{
   assert.deepEqual(save.fleetPos.excavator.arm,v.arm);
   console.log('BAT no mapa real: embarque, câmeras, dois toques simultâneos, corte, giro, descarga, direção e save passaram.');
  }
+ {
+  const r=base.riverTrial;
+  assert(r,'o mapa precisa ter um trecho de rio experimental');
+  assert(base.earth.allowed(r.site.x,r.site.z),'margem experimental deve liberar escavação');
+  els.get('earthMenu').onclick();
+  const start=els.get('panelBody').children.find(b=>b.textContent==='Testar na margem com a BAT');
+  assert(start);await start.onclick();assert.equal(base.mode,'excavator');
+  els.get('implement').onclick();els.get('auxTool').onclick();base.gameFrames(120);
+  const at=r.site,soil=base.earth.height(at.x,at.z);
+  assert(!r.active().size);
+  for(let i=0;i<7&&r.active().size===0;i++){
+   els.get('excScoop').onclick();base.gameFrames(12);
+   els.get('auxTool').onclick();base.gameFrames(25);
+  }
+  assert(base.earth.height(at.x,at.z)<soil,els.get('operationInfo').textContent);
+  assert(r.depth(at.x,at.z)>0,'a água precisa entrar na margem editada');
+  assert(base.riverTrialVisual.mesh.visible&&base.riverTrialVisual.mesh.geometry.attributes.position.count>0);
+  const stick=(id,p,x,y,n)=>{
+   const el=els.get(id),e={pointerId:p,clientX:195+x,clientY:360+y,button:0,preventDefault:noop};
+   el.listeners.pointerdown[0](e);base.gameFrames(n);el.listeners.pointerup[0](e);
+  };
+  stick('excRight',101,0,115,55);stick('excLeft',102,110,0,95);
+  stick('excRight',103,115,0,52);base.gameFrames(210);
+  assert.equal(base.earth.excavator.length,0);
+  assert(r.depth(at.x,at.z)>0);
+  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
+  const saved=JSON.parse(storage.get('fabrik.agro.lab.save.v1'));
+  assert(!saved.riverTrial&&saved.earth.vertices.length>0,'somente o solo precisa ser persistido');
+  console.log('Desvio no mapa real: acesso da BAT na margem, corte manual e entrada de água validados.',at.x,at.z);
+ }
+
 
  {
   const v=base.campAux.grader;
@@ -176,6 +207,7 @@ try{
  assert(Math.hypot(base.walk.x-fill.x,base.walk.z-(fill.z-1.6))<2.5);
  const reopened=await import(options.href+'?reopen');
  assert.deepEqual(reopened.earth.snapshot(),base.earth.snapshot());
+ assert(reopened.riverTrial.depth(base.riverTrial.site.x,base.riverTrial.site.z)>0,'o canal deve voltar cheio ao reabrir');
  assert(reopened.campAux.tracked&&reopened.campAux.medium);
  assert(reopened.tractor.root.getObjectByName('Pá carregadeira removível'));
  const active='fabrik.agro.lab.save.v1',backup=active+'.previous',old=storage.get(active);
