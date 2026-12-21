@@ -5,7 +5,7 @@ export function makeGranularView(scene,capacity=216){
  const colors=[0x81532c,0x59381f,0x92613b,0x6d4427,0xaa7646];
  for(let i=0;i<capacity;i++)mesh.setColorAt(i,c.setHex(colors[i%colors.length]));
  mesh.name='Terra granular';mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);
- return {update(held,loose,bucket){
+ return {update(held,loose,bucket,excavator=[],digBucket=null){
   let n=0;
   function draw(g,matrix){
    p.set(g.x,g.y,g.z);if(matrix)p.applyMatrix4(matrix);
@@ -14,6 +14,7 @@ export function makeGranularView(scene,capacity=216){
    mesh.setMatrixAt(n++,o.matrix);
   }
   if(bucket){bucket.updateWorldMatrix(true,false);for(const g of held)draw(g,bucket.matrixWorld);}
+  if(digBucket){digBucket.updateWorldMatrix(true,false);for(const g of excavator)draw(g,digBucket.matrixWorld);}
   for(const g of loose)draw(g,null);
   mesh.count=n;if(n)mesh.instanceMatrix.needsUpdate=true;
  },dispose(){mesh.dispose();geom.dispose();material.dispose();mesh.removeFromParent();}};

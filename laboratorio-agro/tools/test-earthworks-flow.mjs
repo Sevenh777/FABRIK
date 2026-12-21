@@ -46,6 +46,42 @@ try{
  assert(!base.tractor.root.getObjectByName('Pá carregadeira removível'));
  assert(base.campAux.bike,'moto ausente no modo livre');
  {
+  const v=base.campAux.excavator;
+  assert(v,'escavadeira deve aparecer no modo livre');
+  els.get('vehicles').onclick();
+  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Escavadeira BAT');
+  assert(card&&!card.disabled);await card.onclick();assert.equal(base.mode,'excavator');
+  els.get('tractorCamera').onclick();assert.equal(els.get('tractorCamera').textContent,'Câmera: 1ª pessoa');els.get('tractorCamera').onclick();
+  els.get('implement').onclick();assert(v.working);assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
+  els.get('auxTool').onclick();base.gameFrames(110);
+  const before=base.earth.snapshot();
+  els.get('excScoop').onclick();
+  assert(base.earth.excavator.length>0&&base.earth.held.length===0,els.get('operationInfo').textContent);
+  assert.notDeepEqual(base.earth.snapshot().vertices,before.vertices);
+  const left=els.get('excLeft'),right=els.get('excRight');
+  const hold=(el,p,x,y)=>el.listeners.pointerdown[0]({pointerId:p,clientX:195+x,clientY:360+y,button:0,preventDefault:noop});
+  const release=(el,p)=>el.listeners.pointerup[0]({pointerId:p});
+  const old={...v.arm};
+  hold(left,91,110,0);hold(right,92,0,115);
+  base.gameFrames(39);
+  assert(v.arm.swing>old.swing+.2&&v.arm.boom<old.boom-.2,'dois toques precisam mover giro e lança ao mesmo tempo');
+  release(left,91);release(right,92);
+  const held=base.earth.excavator.length;assert(held>0);
+  hold(right,93,115,0);base.gameFrames(50);release(right,93);
+  base.gameFrames(155);
+  assert.equal(base.earth.excavator.length,0);
+  assert.equal(base.earth.snapshot().vertices.reduce((q,p)=>q+p[1],0)/4+base.earth.loose.length,0);
+  els.get('implement').onclick();assert(els.get('excControls').hidden&&!els.get('driveTouch').hidden);
+  base.gameFrames(150);const yaw=v.pose.yaw;
+  for(let n=0;n<14;n++)base.moveAux(1/60,new Set(['right']));
+  assert.notEqual(v.pose.yaw,yaw);
+  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
+  const save=JSON.parse(storage.get('fabrik.agro.lab.save.v1'));
+  assert.deepEqual(save.fleetPos.excavator.arm,v.arm);
+  console.log('BAT no mapa real: embarque, câmeras, dois toques simultâneos, corte, giro, descarga, direção e save passaram.');
+ }
+
+ {
   const v=base.campAux.grader;
   assert(v&&base.graderClear(v.pose),'motoniveladora precisa nascer numa vaga livre');
   const initial={...v.pose};
