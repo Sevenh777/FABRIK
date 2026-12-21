@@ -94,8 +94,8 @@ export const lessons=[
  ],'Se a oferta vencer, espere a próxima e confira o novo produto. Para caixas, reserve quatro tábuas por unidade.','plank crate saw storage belt'),
  chapter('Empresas e reputação','Planeje os próximos contratos.',[
  'Explore as regiões e identifique as empresas físicas. A TIMBER trabalha com madeira. A Ferrum.inc é a referência de metalurgia.',
- 'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. Confira o desbloqueio e o produto antes de construir.',
- 'Em cada painel, localize as entradas. VÉRTICE e INFIN recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa.'
+ 'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. A NEXUS encomenda plástico e borracha sintética. Confira o desbloqueio e o produto antes de construir.',
+ 'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa.'
  ],'Use as entradas indicadas pela empresa. A fachada inteira não recebe itens.','motor coil battery'),
  chapter('Operação, veículos e drone','Explore o mundo em primeira pessoa e opere seus veículos.',[
  'Na engrenagem do topo, escolha Modo operacional. Mova-se com o analógico ou WASD, arraste para olhar e use Interagir perto das estruturas.',
