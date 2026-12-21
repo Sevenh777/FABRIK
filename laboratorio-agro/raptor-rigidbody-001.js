@@ -13,6 +13,50 @@ const uniform=(x,y,z)=>({x,y,z});
 let init;
 export function initRaptorRigid(){return init??=R.init().catch(e=>{init=null;throw e;});}
 
+// Shared collision tiles: terrain triangles, optional steel deck and hull-only obstacles.
+export function createVehicleGround(world,land,deck=null,waterLimit=.85){
+ const mesh=(vertices,index)=>world.createCollider(R.ColliderDesc.trimesh(vertices,index,R.TriMeshFlags.FIX_INTERNAL_EDGES)
+  .setFriction(.72).setRestitution(.025));
+ const deckCollider=deck?mesh(deck.vertices,deck.index):null;
+ const blockHandles=new Set();
+ const wheelFilter=c=>!blockHandles.has(c.handle);
+ const tiles=new Map(),tilesToDrop=[];
+ const tileSize=12,resolution=25,offset=(resolution-1)/tileSize;
+ let tileX,tileZ;
+ function tile(tx,tz){
+  const baseX=tx*tileSize,baseZ=tz*tileSize,res=resolution,vertices=new Float32Array(res*res*3),ids=[];
+  let v=0;
+  for(let j=0;j<res;j++)for(let i=0;i<res;i++){
+   const x=baseX+i/offset,z=baseZ+j/offset;
+   vertices[v++]=x;vertices[v++]=land.sample(x,z).height;vertices[v++]=z;
+   if(i+1<res&&j+1<res){const k=j*res+i;ids.push(k,k+res,k+1,k+1,k+res,k+res+1);}
+  }
+  const blocks=[];
+  // Existing world obstacles are solid to the hull, not suspension rays.
+  for(let j=0;j<tileSize;j++)for(let i=0;i<tileSize;i++){
+   const x=baseX+i,z=baseZ+j,a=land.sample(x,z);
+   if(a.blocked||a.depth>waterLimit){
+    const o=world.createCollider(R.ColliderDesc.cuboid(.5,.92,.5).setTranslation(x,.90,z).setFriction(.36));
+    blocks.push(o);blockHandles.add(o.handle);
+   }
+  }
+  return {tx,tz,mesh:mesh(vertices,new Uint32Array(ids)),blocks};
+ }
+ function stream(x,z,refresh=false){
+  const tx=Math.floor(x/tileSize),tz=Math.floor(z/tileSize);
+  if(tx===tileX&&tz===tileZ&&!refresh)return;
+  if(refresh){for(const t of tiles.values()){world.removeCollider(t.mesh,false);for(const b of t.blocks){blockHandles.delete(b.handle);world.removeCollider(b,false);}}tiles.clear();}
+  tileX=tx;tileZ=tz;
+  for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++){
+   const key=a+','+b;if(!tiles.has(key))tiles.set(key,tile(a,b));
+  }
+  for(const [k,t] of tiles)if(Math.abs(t.tx-tx)>1||Math.abs(t.tz-tz)>1)tilesToDrop.push([k,t]);
+  for(const [k,t] of tilesToDrop){world.removeCollider(t.mesh,false);for(const b of t.blocks){blockHandles.delete(b.handle);world.removeCollider(b,false);}tiles.delete(k);}
+  tilesToDrop.length=0;
+ }
+ return {deckCollider,wheelFilter,stream};
+}
+
 // The steel deck uses the exact triangles rendered by Three.js, not a path.
 // Welded internal edges avoid artificial impulses at triangle seams.
 export function createRaptorRigid(land,pose,mode='2H',deck=null){
@@ -37,44 +81,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
   controller.setWheelMaxSuspensionTravel(i,.24);
   controller.setWheelSideFrictionStiffness(i,1.16);
  }
- const mesh=(vertices,index)=>world.createCollider(R.ColliderDesc.trimesh(vertices,index,R.TriMeshFlags.FIX_INTERNAL_EDGES)
-  .setFriction(.72).setRestitution(.025));
- const deckCollider=deck?mesh(deck.vertices,deck.index):null;
- const blockHandles=new Set();
- const wheelFilter=c=>!blockHandles.has(c.handle);
- const tiles=new Map(),tilesToDrop=[];
- const tileSize=12,resolution=25,offset=(resolution-1)/tileSize;
- let tileX,tileZ;
- function tile(tx,tz){
-  const baseX=tx*tileSize,baseZ=tz*tileSize,res=resolution,vertices=new Float32Array(res*res*3),ids=[];
-  let v=0;
-  for(let j=0;j<res;j++)for(let i=0;i<res;i++){
-   const x=baseX+i/offset,z=baseZ+j/offset;
-   vertices[v++]=x;vertices[v++]=land.sample(x,z).height;vertices[v++]=z;
-   if(i+1<res&&j+1<res){const k=j*res+i;ids.push(k,k+res,k+1,k+1,k+res,k+res+1);}
-  }
-  const blocks=[];
-  // Existing world obstacles are solid to the hull, not suspension rays.
-  for(let j=0;j<tileSize;j++)for(let i=0;i<tileSize;i++){
-   const x=baseX+i,z=baseZ+j,a=land.sample(x,z);
-   if(a.blocked||a.depth>.85){
-    const o=world.createCollider(R.ColliderDesc.cuboid(.5,.92,.5).setTranslation(x,.90,z).setFriction(.36));
-    blocks.push(o);blockHandles.add(o.handle);
-   }
-  }
-  return {tx,tz,mesh:mesh(vertices,new Uint32Array(ids)),blocks};
- }
- function stream(x,z){
-  const tx=Math.floor(x/tileSize),tz=Math.floor(z/tileSize);
-  if(tx===tileX&&tz===tileZ)return;
-  tileX=tx;tileZ=tz;
-  for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++){
-   const key=a+','+b;if(!tiles.has(key))tiles.set(key,tile(a,b));
-  }
-  for(const [k,t] of tiles)if(Math.abs(t.tx-tx)>1||Math.abs(t.tz-tz)>1)tilesToDrop.push([k,t]);
-  for(const [k,t] of tilesToDrop){world.removeCollider(t.mesh,false);for(const b of t.blocks){blockHandles.delete(b.handle);world.removeCollider(b,false);}tiles.delete(k);}
-  tilesToDrop.length=0;
- }
+ const {deckCollider,wheelFilter,stream}=createVehicleGround(world,land,deck);
  const q=new Quaternion(),p=new Vector3(),f=new Vector3(),localUp=new Vector3(),rel=new Vector3(),angles=new Euler(0,0,0,'YXZ');
  const wheelBase=Array.from({length:4},()=>({length:.32,rotation:0,contact:false,load:0}));
  const state={...pose,mode,speed:0,steer:0,headlights:false,gear:'N',travel:0,bodyY:0,loopY:0,loopAngle:null,

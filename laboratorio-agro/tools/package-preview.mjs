@@ -29,7 +29,7 @@ function copy(rel){
   else throw Error('Unexpected browser import '+specPath);
  }
 }
-for(const filename of ['index.html','agro.css','mapa-fabrik.json','agro.js','agro.webmanifest','agro-icon.svg','raptor-rigidbody-001.js'])copy('laboratorio-agro/'+filename);
+for(const filename of ['index.html','agro.css','mapa-fabrik.json','agro.js','agro.webmanifest','agro-icon.svg','raptor-rigidbody-001.js','trail-bike-rigid-001.js'])copy('laboratorio-agro/'+filename);
 const page=path.join(out,'laboratorio-agro/index.html');
 const html=fs.readFileSync(page,'utf8');
 fs.writeFileSync(page,html.replace('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js','../vendor/three-0.160.1/build/three.module.min.js')

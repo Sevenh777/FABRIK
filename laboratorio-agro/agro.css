@@ -208,17 +208,17 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 
 /* Larger tractors have three work/camera controls. Keep their hit areas
    separate from the live steering wheel and pedal, not merely behind them. */
-#operate:is([data-mode="medium"],[data-mode="tracked"]) #actions{
+#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"]) #actions{
  left:max(12px,env(safe-area-inset-left));
  right:max(12px,env(safe-area-inset-right));
  bottom:calc(max(12px,env(safe-area-inset-bottom)) + max(var(--pedal-height),var(--wheel-size)) + 10px);
  display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;
 }
-#operate:is([data-mode="medium"],[data-mode="tracked"]) #actions button{
+#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"]) #actions button{
  min-height:44px;font-size:clamp(12px,3.3vw,14px);padding:6px 9px;
 }
 @media (orientation:landscape) and (min-width:560px){
- #operate:is([data-mode="medium"],[data-mode="tracked"]) #actions{
+ #operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"]) #actions{
   left:auto;
   right:calc(max(12px,env(safe-area-inset-right)) + 72px + 12px);
   bottom:max(12px,env(safe-area-inset-bottom));

@@ -136,13 +136,13 @@ export function createTrailBike(scene){
   panel(plates,1,[[-.291,.738],[-.444,.803],[-.632,.780],[-.686,.751],[-.681,.727],[-.538,.639],[-.473,.604],[-.343,.597],[-.368,.660]],yz(.131),nx);
   for(const [y,z] of [[.73,-.33],[.783,-.55],[.62,-.46],[.768,.173],[.58,.153]])cyl(plates,4,side*(z<-.3?.136:.168),y,z,.009,.009,.010,6,Math.PI/2);
  }
- const fork=named(bars,'Bengalas com protetores brancos');
+ const fork=named(bars,'Bengalas com protetores brancos'),sliders=named(bars,'Curso das bengalas');
  for(const side of [-1,1]){
   const x=side*.104;
   bar(fork,4,[x,.035,-.028],[x,-.518,.281],.023);
   bar(fork,3,[x,-.012,.001],[x,-.264,.141],.037);
-  bar(fork,1,[x,-.291,.163],[x,-.527,.298],.035);
-  bar(fork,0,[x+side*.032,-.351,.196],[x+side*.032,-.442,.248],.006);
+  bar(sliders,1,[x,-.291,.163],[x,-.527,.298],.035);
+  bar(sliders,0,[x+side*.032,-.351,.196],[x+side*.032,-.442,.248],.006);
   bar(bars,4,[0,.069,-.022],[x*1.62,.117,-.019],.015);
   bar(bars,4,[x*1.62,.117,-.019],[x*2.55,.183,-.028],.014);
   box(bars,2,x*2.54,.183,-.026,.105,.035,.043,0,x*.67);
@@ -188,7 +188,15 @@ export function createTrailBike(scene){
    root.position.set(p.x,.020+(p.ground??0),p.z);
    root.rotation.set(p.pitch??0,p.yaw,(p.roll??0)*.35+(occupied?lean:.055),'YXZ');
    bars.rotation.y=p.steer??0;spin+=travel;
-   rear.rotation.x=spin/.286;front.rotation.x=spin/.306;
+   if(p.bikePhysics){
+    root.position.y=p.bodyY;root.quaternion.copy(p.q);
+    const [f,r]=p.wheelOffset;
+    front.position.set(0,-.535+f,.29-f*.37);sliders.position.set(0,f,-f*.37);rear.position.y=.285+r;
+    front.rotation.x=p.wheelRoll[0];rear.rotation.x=p.wheelRoll[1];
+   }else{
+    front.position.set(0,-.535,.29);rear.position.y=.285;sliders.position.set(0,0,0);
+    rear.rotation.x=spin/.286;front.rotation.x=spin/.306;
+   }
   }
  };
 }

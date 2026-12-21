@@ -46,14 +46,14 @@ try{
  assert(base.campAux.bike,'moto ausente no modo livre');
  els.get('vehicles').onclick();
  const bikeCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Moto de trilha Serra 250');
- assert(bikeCard&&!bikeCard.disabled);bikeCard.onclick();assert.equal(base.mode,'bike');
+ assert(bikeCard&&!bikeCard.disabled);await bikeCard.onclick();assert.equal(base.mode,'bike');assert(base.campAux.bike.pose.bikePhysics);
  const initialBike={...base.campAux.bike.pose};
  const steering=base.campAux.bike.visual.bars;
  for(let k=0;k<12;k++)base.moveAux(1/60,new Set(['up','right']));
  assert(Math.hypot(base.campAux.bike.pose.x-initialBike.x,base.campAux.bike.pose.z-initialBike.z)>.02);
  assert(steering.rotation.y<0);
  els.get('tractorCamera').onclick();assert(!base.campAux.bike.visual.root.getObjectByName('Piloto da moto').visible);
- for(let k=0;k<24;k++)base.moveAux(1/60,new Set());
+ for(let k=0;k<64;k++)base.moveAux(1/60,new Set());
  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
  assert(base.campAux.medium&&base.campAux.tracked,'os dois tratores devem estar disponíveis em save livre novo');
  for(const [id,label] of [['medium','Trator médio'],['tracked','Trator de esteiras']]){
@@ -414,7 +414,7 @@ try{
  const offer=card('Moto de trilha Serra 250 · R$ 420');
  assert(offer&&!offer.disabled);offer.onclick();assert(again.campaign.owns('bike'));
  assert.equal(again.campaign.state().cash,1786);
- els.get('close').onclick();parkBeside(again,'bike');again.campStart('bike');assert.equal(again.mode,'bike');
+ els.get('close').onclick();parkBeside(again,'bike');await again.campStart('bike');assert.equal(again.mode,'bike');assert(again.campAux.bike.pose.bikePhysics);
  els.get('exit').onclick();assert.equal(again.mode,'walk');
  const bikeResume=await import(options.href+'?campaign-bike-reopen');
  assert(bikeResume.campaign.owns('bike')&&bikeResume.campVehiclePose('bike'));
