@@ -1,3 +1,4 @@
+import {createEterStory} from './eter-story-001.js?v=001';
 import {AURORA_ID,AURORA_NAME} from './aurora-site-001.js?v=001';
 import {ATLAS_ID,ATLAS_NAME,ATLAS_PRODUCTS} from './atlas-site-001.js?v=001';
 import {NEXUS_ID,NEXUS_NAME,NEXUS_PRODUCTS} from './nexus-site-001.js?v=001';
@@ -659,6 +660,12 @@ function newSmartWarehouse(dir,flip,source){
 export function createFabrik3DCore(options={}){
 const sandbox=options.sandbox===true;
 const W=options.size===192?192:options.size===64?64:32,H=W,OFFSET_X=0,OFFSET_Z=0,grid=Array(W*H).fill(null),deposits=[],land=Array(W*H).fill(null);
+const eterStory=createEterStory({enabled:!sandbox&&W===192,state:options.state?.eterStory});
+const eterStatus=()=>eterStory.status();
+const readEterRecord=id=>eterStory.read(id);
+function consultAuroraRecord(){
+ return !!station&&regions[AURORA_ID].owned&&eterStory.record('record','aurora');
+}
 // Células reservadas a cenários decorativos (Estação de Lançamento): a geração de mapa as evita e o jogador não constrói nelas. Nunca vão ao save.
 const sceneryReserved=options.sceneryReserved instanceof Set?options.sceneryReserved:new Set();
 // The grid remains the source of truth. Record root membership only when
@@ -946,6 +953,7 @@ function receiveFirstTimber(i,k,dry){
  if(!dry&&++timberIntro.delivered===INTRO_TIMBER_COUNT){
   cash+=INTRO_TIMBER_PAY;
   const c=grid[lumberIndex].company;c.rep=Math.min(100,c.rep+INTRO_TIMBER_REP);
+  eterStory.record('contract','timber');
  }
  return true;
 }
@@ -959,6 +967,18 @@ function companyOrder(m,index,buys){
   buys,accepted:!!c.active,product:a?.product,quantity:a?.quantity,reward:a?.reward,
   delivered:c.active?.delivered||0,gain:a?Math.min(100-c.rep,companyGain(a)):0,
   end:c.offer?.end??null,next:c.next,locked:!unlocked(index)};
+}
+// Explicit chapter request: small lot, normal payment, no deadline after acceptance.
+// An existing accepted order is never replaced and can itself recover the record.
+function acceptEterOrder(){
+ const s=eterStory.status(),c=s.current;
+ if(!s.enabled||s.ready||c?.kind!=='contract')return false;
+ const m={timber:grid[lumberIndex],vertice:robotics,nexus:petro,infin:powerSite,atlas:builder}[c.id];
+ if(!m?.company||!regions[c.region].owned||m.company.active)return false;
+ const a=m.company,product=c.orderProduct,quantity=20;
+ a.last=product;a.serial++;a.offer=null;
+ a.active={product,quantity,reward:companyPay(product,quantity),delivered:0};
+ m.status='Aguardando entrega';return true;
 }
 function decideCompany(m,index,serial,accept){
  if(sandbox||!m||!unlocked(index))return false;
@@ -981,6 +1001,7 @@ function companyReceive(m,k){
  const row=salesByProduct[k]??={quantity:0,revenue:0,manual:0,auto:0};
  row.quantity+=a.quantity;row.auto+=a.quantity;row.revenue+=a.reward;
  c.completed++;c.rep=Math.min(100,c.rep+companyGain(a));
+ eterStory.record('contract',m===grid[lumberIndex]?'timber':m===robotics?'vertice':m===powerSite?'infin':m===petro?'nexus':m===builder?'atlas':null);
  scheduleCompany(c);m.status='Encomenda concluída';
 }
 function inputPort(raw,travel,k=null,fromArm=false){
@@ -1066,7 +1087,12 @@ function accept(i,k,travel,fromArm=false,dry=false){
   return true;
  }
  if(m.type==='lumberyard'){if(!dry)companyReceive(m,k);return true;}
- if(m.type==='shiplarge'){if(receiveFirstTimber(i,k,dry))return true;if(m.salesPaused||!I[k])return false;if(!dry)market.enqueue(k,1,'auto',i);return true;}
+ if(m.type==='shiplarge'){
+  if(receiveFirstTimber(i,k,dry))return true;
+  if(m.salesPaused||!I[k])return false;
+  if(!dry){market.enqueue(k,1,'auto',i);if(regionAt(i).id===2)eterStory.record('shipment','ferrum',k);}
+  return true;
+ }
  if(hasStorage(m)){if(sum(m.stock)>=capacity(m))return false;if(!dry)m.stock[k]=(m.stock[k]||0)+1;return true;}
  if(m.type==='merge'){if(m.item)return false;if(!dry){m.item=k;m.turn=raw===i?1:0;}return true;}
  if(m.type==='split'||m.type==='belt'||m.type==='tunnel'){if(m.item)return false;if(!dry)m.item=k;return true;}
@@ -2119,7 +2145,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const cloneSave=o=>JSON.parse(JSON.stringify(o));
  let publicRoads=null,roadSave=null,deferredVehicles=null;
  function exportState(){
-  return cloneSave({schema:1,W,H,vehicles:fleet.snapshot(),...(nextDockId>1?{nextDockId}:{}),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
+  return cloneSave({schema:1,W,H,eterStory:eterStory.snapshot(),vehicles:fleet.snapshot(),...(nextDockId>1?{nextDockId}:{}),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
    tutorialIronProduced,tutorialIronDelivered,...(timberIntro?{timberIntro}:{}),tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(publicRoads?{villageRoads:publicRoads.snapshot()}: {})});
  }
  function restoreState(raw){
@@ -2372,5 +2398,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
