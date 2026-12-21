@@ -281,3 +281,7 @@ Moto própria do Agro, inspirada na silhueta de trilha da Sanchez: para-lama alt
 ### LAB 0.1.50 · Acelerador livre
 
 Nos tratores médio e de esteiras, os comandos de câmera e implemento ficam ao lado do pedal em paisagem e acima dos controles em retrato. O pedal continua no canto inferior direito e funciona como antes. O HUD foi medido no navegador em quatro tamanhos nos dois modos, sem sobreposição depois da correção.
+
+### LAB 0.1.51 · Serra 250 remodelada
+
+Carenagem refeita a partir da imagem de referência, com abas vermelhas, placas brancas, grafismos amarelos, banco longo, para-lama dianteiro curvo e protetores brancos nas bengalas. Farol, cubos, discos, corrente, motor, escape e balança receberam modelagem própria. Continua low poly: 8.080 triângulos na árvore completa, incluindo piloto e braços. Não mudou pilotagem, câmeras, salvamento, preço ou disponibilidade.
