@@ -1,3 +1,4 @@
+import {ATLAS_ID,ATLAS_NAME,ATLAS_PRODUCTS} from './atlas-site-001.js?v=001';
 import {NEXUS_ID,NEXUS_NAME,NEXUS_PRODUCTS} from './nexus-site-001.js?v=001';
 import {INFIN_ID,INFIN_PRODUCTS} from './infin-site-001.js?v=001';
 import {VERTICE_ID,VERTICE_PRODUCTS} from './vertice-site-001.js?v=001';
@@ -692,7 +693,7 @@ const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbo
 }});
 function regionPrice(id){const r=regions[id];return r?Math.round(r.price*Math.pow(1.5,Math.max(0,regions.filter(q=>q.owned).length-1))/100)*100:0;}
 function regionAdjacent(id){const r=regions[id];return !!r&&regions.some(q=>q.owned&&Math.abs(q.x-r.x)+Math.abs(q.z-r.z)===regionSize);}
-function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();if(r.id===VERTICE_ID)verticeTick();if(r.id===INFIN_ID)infinTick();if(r.id===NEXUS_ID)nexusTick();return {ok:true,price:sandbox?0:price};}
+function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();if(r.id===VERTICE_ID)verticeTick();if(r.id===INFIN_ID)infinTick();if(r.id===NEXUS_ID)nexusTick();if(r.id===ATLAS_ID)atlasTick();return {ok:true,price:sandbox?0:price};}
 function generateRegion(r){
  for(const k of resourceKeys){
   const count=r.k===k?7:1;
@@ -882,6 +883,12 @@ function lumberTick(){
 function verticeTick(){
  if(!sandbox&&robotics&&unlocked(verticeIndex)&&clock>=robotics.company.next)companyTick(robotics,verticeIndex,VERTICE_PRODUCTS);
 }
+function atlasTick(){
+ if(!sandbox&&builder&&unlocked(atlasIndex)&&clock>=builder.company.next)companyTick(builder,atlasIndex,ATLAS_PRODUCTS);
+}
+function atlasOrder(){
+ return !builder||sandbox?null:companyOrder(builder,atlasIndex,ATLAS_PRODUCTS);
+}
 function nexusTick(){
  if(!sandbox&&petro&&unlocked(nexusIndex)&&clock>=petro.company.next)companyTick(petro,nexusIndex,NEXUS_PRODUCTS);
 }
@@ -911,7 +918,7 @@ function companyTick(m,index,products){
   c.last=product;c.serial++;
   c.offer={product,quantity,reward:companyPay(product,quantity),end:open?offerEnd():null};
  }
- m.status=c.offer?'Encomenda disponível':(m===robotics||m===powerSite||m===petro)?'Aguardando encomenda':'Compra permanente';
+ m.status=c.offer?'Encomenda disponível':(m===robotics||m===powerSite||m===petro||m===builder)?'Aguardando encomenda':'Compra permanente';
 }
 function lumberOrder(){
  if(lumberIndex<0||sandbox)return null;
@@ -935,7 +942,7 @@ function decideCompany(m,index,serial,accept){
  if(accept){
   c.active={product:a.product,quantity:a.quantity,reward:a.reward,delivered:0};
   c.offer=null;m.status='Aguardando entrega';
- }else{scheduleCompany(c);m.status=(m===robotics||m===powerSite||m===petro)?'Aguardando encomenda':'Compra permanente';}
+ }else{scheduleCompany(c);m.status=(m===robotics||m===powerSite||m===petro||m===builder)?'Aguardando encomenda':'Compra permanente';}
  return true;
 }
 function companyReceive(m,k){
@@ -952,9 +959,9 @@ function companyReceive(m,k){
  scheduleCompany(c);m.status='Encomenda concluída';
 }
 function inputPort(raw,travel,k=null,fromArm=false){
- const dock=infin?.inputs.get(raw)??nexus?.inputs.get(raw);
+ const dock=infin?.inputs.get(raw)??nexus?.inputs.get(raw)??atlas?.inputs.get(raw);
  if(dock){
-  const site=nexus?.inputs.has(raw)?petro:powerSite;
+  const site=atlas?.inputs.has(raw)?builder:nexus?.inputs.has(raw)?petro:powerSite;
   if(travel!==dock.dir||fromArm||!unlocked(raw))return false;
   if(k===null)return true;
   const a=site.company.active;
@@ -1015,9 +1022,9 @@ function canConnectInput(raw,d,item=null){return raw>=0&&inputPort(raw,d,item);}
 function accept(i,k,travel,fromArm=false,dry=false){
  const raw=i;i=anchor(i);const m=grid[i];
  if(!inputPort(raw,travel,k,fromArm))return false;
- const dock=infin?.inputs.get(raw)??nexus?.inputs.get(raw);
+ const dock=infin?.inputs.get(raw)??nexus?.inputs.get(raw)??atlas?.inputs.get(raw);
  if(dock){
-  const site=nexus?.inputs.has(raw)?petro:powerSite;
+  const site=atlas?.inputs.has(raw)?builder:nexus?.inputs.has(raw)?petro:powerSite;
   const from=near(raw,(travel+2)%4);
   if(grid[from]?.type!=='belt'||grid[from].dir!==travel)return false;
   if(!dry){
@@ -1372,7 +1379,7 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
   beltVisualMoves = new Map();
   // A carga percorre o último trecho durante um tick. Reserva a quantidade
   // ao sair da esteira e credita apenas na chegada ao centro da doca.
-  for(const site of [powerSite,petro])if(site?.transit.length){
+  for(const site of [powerSite,petro,builder])if(site?.transit.length){
     const {product}=site.company.active;
     for(let j=0;j<site.transit.length;j++)companyReceive(site,product);
     site.transit.length=0;
@@ -1627,6 +1634,7 @@ function buildPipePath(points,previewOnly=false){
   if(vertice?.lot.has(i))return {ok:false,reason:"Área reservada da VÉRTICE"};
   if(infin?.lot.has(i))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
   if(nexus?.lot.has(i))return {ok:false,reason:"Área reservada da PETROQUÍMICA NEXUS"};
+  if(atlas?.lot.has(i))return {ok:false,reason:"Área reservada da "+ATLAS_NAME};
   if(timberReserved(i))return {ok:false,reason:'Área reservada da TIMBER'};
   if(fleet.collision.occupied(i))return {ok:false,reason:'Veículo ocupando a área'};
   if(waterAt(i))return {ok:false,reason:'Tubulação precisa estar em terra firme'};
@@ -1638,7 +1646,7 @@ function buildPipePath(points,previewOnly=false){
  if(!previewOnly)for(const p of jobs){const q=build('pipe',p.x,p.z);if(!q.ok)throw Error(q.reason);}
  return {ok:true,built:jobs.length,reused};
 }
-function tick(){clock++;lumberTick();verticeTick();infinTick();nexusTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales)sales[o.product]=(sales[o.product]||0)+o.quantity;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();const energy=electricTick(active);productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);energy.finish();transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
+function tick(){clock++;lumberTick();verticeTick();infinTick();nexusTick();atlasTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales)sales[o.product]=(sales[o.product]||0)+o.quantity;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();const energy=electricTick(active);productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);energy.finish();transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
 function sampleMarketHistory(){
  const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice];}
  if(marketHistory.at(-1)?.clock===clock)marketHistory.pop();
@@ -1678,6 +1686,7 @@ const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize um
  if(vertice&&cells.some(i=>vertice.lot.has(i)))return {ok:false,reason:"Área reservada da VÉRTICE"};
  if(infin&&cells.some(i=>infin.lot.has(i)))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
  if(nexus&&cells.some(i=>nexus.lot.has(i)))return {ok:false,reason:"Área reservada da PETROQUÍMICA NEXUS"};
+ if(atlas&&cells.some(i=>atlas.lot.has(i)))return {ok:false,reason:"Área reservada da "+ATLAS_NAME};
  if(cells.some(timberReserved))return {ok:false,reason:'Área reservada da TIMBER'};
  if(cells.some(i=>sceneryReserved.has(i)))return {ok:false,reason:'Área reservada da Estação de Lançamento'};
  if(cells.some(i=>!unlocked(i)))return {ok:false,reason:'Região bloqueada'};
@@ -1728,6 +1737,7 @@ function planTunnel(a,b,type='tunnel'){
  if(vertice?.lot.has(i)||vertice?.lot.has(j))return {ok:false,reason:"Área reservada da VÉRTICE"};
  if(infin?.lot.has(i)||infin?.lot.has(j))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
  if(nexus?.lot.has(i)||nexus?.lot.has(j))return {ok:false,reason:"Área reservada da PETROQUÍMICA NEXUS"};
+ if(atlas?.lot.has(i)||atlas?.lot.has(j))return {ok:false,reason:"Área reservada da "+ATLAS_NAME};
  if(timberReserved(i)||timberReserved(j))return {ok:false,reason:'Área reservada da TIMBER'};
  if(fleet.collision.occupied(i)||fleet.collision.occupied(j))return {ok:false,reason:'Veículo ocupando a área'};
  if(waterAt(i)||waterAt(j))return {ok:false,reason:'Terminais precisam estar em terra firme'};
@@ -1811,10 +1821,11 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
  }
  const powerTarget=indices.length>1&&infin?.inputs.has(lastRoot);
  const petroTarget=indices.length>1&&nexus?.inputs.has(lastRoot);
- const companyTarget=powerTarget||petroTarget||indices.length>1&&vertice?.inputs.has(lastRoot);
+ const atlasTarget=indices.length>1&&atlas?.inputs.has(lastRoot);
+ const companyTarget=atlasTarget||powerTarget||petroTarget||indices.length>1&&vertice?.inputs.has(lastRoot);
  if(companyTarget){
   targetStart=indices.length-1;
-  if(!canConnectInput(lastRoot,dirs(cells[targetStart-1],cells[targetStart])))return {ok:false,reason:'Ligue a esteira pela frente da '+(powerTarget?'INFIN ENERGY':petroTarget?NEXUS_NAME:'VÉRTICE')};
+  if(!canConnectInput(lastRoot,dirs(cells[targetStart-1],cells[targetStart])))return {ok:false,reason:'Ligue a esteira pela frente da '+(powerTarget?'INFIN ENERGY':petroTarget?NEXUS_NAME:atlasTarget?ATLAS_NAME:'VÉRTICE')};
  }
  if(target>=0){
   while(targetStart>0&&anchor(indices[targetStart-1])===target)targetStart--;
@@ -2261,6 +2272,9 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const infin=publicRoads?.infin;
  const powerSite=infin&&publicRoads.sites.find(s=>s.id===INFIN_ID);
  const infinIndex=infin?idx(infin.door.x,infin.door.z):-1;
+ const atlas=publicRoads?.atlas;
+ const builder=atlas&&publicRoads.sites.find(s=>s.id===ATLAS_ID);
+ const atlasIndex=atlas?idx(atlas.door.x,atlas.door.z):-1;
  const nexus=publicRoads?.nexus;
  const petro=nexus&&publicRoads.sites.find(s=>s.id===NEXUS_ID);
  const nexusIndex=nexus?idx(nexus.door.x,nexus.door.z):-1;
@@ -2279,11 +2293,13 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   }
  }
  restoreDocks(powerSite,infin,infinIndex,INFIN_PRODUCTS,'INFIN ENERGY');
+ restoreDocks(builder,atlas,atlasIndex,ATLAS_PRODUCTS,ATLAS_NAME);
  restoreDocks(petro,nexus,nexusIndex,NEXUS_PRODUCTS,NEXUS_NAME);
  initLumber();
  verticeTick();
  infinTick();
  nexusTick();
+ atlasTick();
  sampleMarketHistory();
 
 
@@ -2304,5 +2320,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {sceneryReserved,publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {sceneryReserved,publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }
