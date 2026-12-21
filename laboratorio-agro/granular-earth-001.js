@@ -106,6 +106,28 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
   if(gained)addHeld(gained);
   return gained;
  }
+ // A shallow, distance-triggered blade pass works on the exact same soil
+ // vertices as the loader. Every cut is paired with a fill in the same update.
+ function grade(targets,windrow=[],spill=false){
+  const free=targets.filter(p=>allowed(p.x,p.z)&&finite(p.target));
+  if(!free.length)return 0;
+  const route=spill?windrow.filter(p=>allowed(p.x,p.z)&&!free.some(q=>q.x===p.x&&q.z===p.z)):[];
+  let moved=0;
+  for(let unit=0;unit<5;unit++){
+   let high=null,low=null,cut=.007,fill=.007;
+   for(const p of free){
+    const gap=height(p.x,p.z)-p.target;
+    if(gap>cut){high=p;cut=gap;}
+    if(-gap>fill){low=p;fill=-gap;}
+   }
+   if(!high)break;
+   const dest=low??route.reduce((best,p)=>!best||height(p.x,p.z)<height(best.x,best.z)?p:best,null);
+   if(!dest||!change(high.x,high.z,-1,true))break;
+   if(!change(dest.x,dest.z,1,true)){change(high.x,high.z,1,true);break;}
+   moved++;
+  }
+  return moved;
+ }
  function holdPhysics(dt,bucket,motion){
   bucket.updateWorldMatrix(true,false);bucket.getWorldQuaternion(q);qInv.copy(q).invert();
   localG.set(0,-G,0).applyQuaternion(qInv);
@@ -157,7 +179,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
   }
  }
  return {
-  height,hasGround,cut,held,loose,allowed,
+  height,hasGround,cut,grade,held,loose,allowed,
   get amount(){return held.length;},get mounted(){return mounted;},get stand(){return stand;},get revision(){return revision;},
   setStand(s){if(!stand)stand=s;},
   hitch(p){

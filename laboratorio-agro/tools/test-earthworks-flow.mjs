@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -45,6 +45,41 @@ try{
  assert(doc.body.dataset.ready);assert(base.earth.stand,'vaga não encontrada no mapa real');
  assert(!base.tractor.root.getObjectByName('Pá carregadeira removível'));
  assert(base.campAux.bike,'moto ausente no modo livre');
+ {
+  const v=base.campAux.grader;
+  assert(v&&base.graderClear(v.pose),'motoniveladora precisa nascer numa vaga livre');
+  const initial={...v.pose};
+  els.get('vehicles').onclick();
+  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Motoniveladora 670 P');
+  assert(card&&!card.disabled);await card.onclick();assert.equal(base.mode,'grader');
+  els.get('tractorCamera').onclick();assert.equal(els.get('tractorCamera').textContent,'Câmera: 1ª pessoa');
+  els.get('auxTool').onclick();assert.equal(els.get('auxTool').textContent,'Lâmina: direita');
+  els.get('implement').onclick();assert(v.down);
+  assert(base.earth.hitch(base.earth.stand).ok);
+  const s=Math.sin(initial.yaw),c=Math.cos(initial.yaw);
+  const place=(x,z)=>[Math.round(initial.x+x*c+z*s),Math.round(initial.z-x*s+z*c)];
+  const [px,pz]=place(0,1);
+  assert(base.earth.allowed(px,pz),'zona de partida da lâmina precisa ser editável');
+  // Mold a shallow track-sized bump ahead of the blade using the actual loader.
+  const frame=new T.Object3D();frame.position.set(px,1,pz-.6);frame.rotation.x=.9;
+  const [cx,cz]=base.earth.allowed(96,85)?[96,85]:place(-3,-2);
+  assert(base.earth.cut(cx,cz,65)>20);for(let k=0;k<200;k++)base.earth.tick(1/60,frame);
+  assert.equal(base.earth.amount,0);
+  const earthBefore=base.earth.snapshot();
+  els.get('tractorCamera').onclick();
+  for(let k=0;k<130;k++)base.moveAux(1/60,new Set(['up']));
+  for(let k=0;k<70;k++)base.moveAux(1/60,new Set());
+  assert(Math.hypot(v.pose.x-initial.x,v.pose.z-initial.z)>.4);
+  const after=base.earth.snapshot();
+  assert.notDeepEqual(after.vertices,earthBefore.vertices,'a lâmina precisa redistribuir terra enquanto anda');
+  assert.equal(after.vertices.reduce((n,p)=>n+p[1],0),earthBefore.vertices.reduce((n,p)=>n+p[1],0));
+  assert(base.earth.hitch(base.earth.stand).ok);
+  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
+  const store=JSON.parse(storage.get('fabrik.agro.lab.save.v1'));
+  assert.equal(store.fleetPos.grader.x,v.pose.x);assert.deepEqual(store.earth.vertices,after.vertices);
+  console.log('Motoniveladora no mapa real: acesso, duas câmeras, marcha, lâmina, conservação e gravação validados.');
+ }
+
  els.get('vehicles').onclick();
  const bikeCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Moto de trilha Serra 250');
  assert(bikeCard&&!bikeCard.disabled);await bikeCard.onclick();assert.equal(base.mode,'bike');assert(base.campAux.bike.pose.bikePhysics);
