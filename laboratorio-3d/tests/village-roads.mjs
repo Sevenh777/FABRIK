@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
-import {createVillageRoads} from '../village-roads-001.js';
+import {createVillageRoads,companySites} from '../village-roads-001.js';
 import {forestSite} from '../forest-relic-001.js';
 import {chooseEtherOfficeSite} from '../ether-office-site-001.js';
 import {chooseEterLabSite} from '../eter-lab-site-001.js';
@@ -14,7 +14,7 @@ const roadPlanner=(w,s)=>createVillageRoads(w,s,[[forestSite(w),10],[chooseEther
 const make=(extra={})=>createFabrik3DCore({empty:true,size:192,...extra});
 function connected(c){
  const {sites,spine,hub,mask,buildings}=c.publicRoads;
- assert.equal(sites.length,8);
+ assert.equal(sites.length,7);
  assert(!sites.some(s=>s.id===4));
  const visited=new Set(),network=new Set(spine),q=[c.idx(hub.x,hub.z)];
  while(q.length){const i=q.pop();if(visited.has(i)||!network.has(i))continue;visited.add(i);const {x,z}=c.coords(i);q.push(c.idx(x+1,z),c.idx(x-1,z),c.idx(x,z+1),c.idx(x,z-1));}
@@ -24,7 +24,7 @@ function connected(c){
  }
  return spine;
 }
-test('oito polos conectados; planejamento não sobrescreve jazidas ou progresso',()=>{
+test('sete polos conectados; planejamento não sobrescreve jazidas ou progresso',()=>{
  for(let k=0;k<12;k++){
   const plain=seed(k,()=>make()),trial=seed(k,()=>make({roadPlanner}));
   connected(trial);const state=trial.exportState();delete state.villageRoads;
@@ -118,4 +118,19 @@ test('save oficial no envelope v1 preserva progresso e reexporta o traçado est�
  assert.deepEqual(make({state:exported,roadPlanner}).exportState(),exported);
  assert(!parseSaveFile(pack({...fixture,core:{...exported,villageRoads:{...villageRoads,spine:[villageRoads.spine[0],villageRoads.spine[0]]}}}),opts).ok);
  assert(!parseSaveFile(pack({...fixture,core:{...exported,villageRoads:{...villageRoads,spine:villageRoads.spine.slice(0,1)}}}),opts).ok);
+});
+
+
+test('save legado remove apenas a sede eletrônica e preserva a estrada e a indústria',()=>{
+ let state;
+ // Reproduz a geração antiga com a sede 1 ainda cadastrada.
+ companySites[1]=['Polo Eletrônico','eletrônica'];
+ try{state=seed(27,()=>make({roadPlanner})).exportState();}
+ finally{delete companySites[1];}
+ assert(state.villageRoads.sites.some(p=>p.id===1));
+ const after=make({state,roadPlanner}).exportState();
+ const expected=structuredClone(state);
+ expected.villageRoads.sites=expected.villageRoads.sites.filter(p=>p.id!==1);
+ assert.deepEqual(after,expected);
+ assert.deepEqual(make({state:after,roadPlanner}).exportState(),after);
 });

@@ -1,7 +1,7 @@
 import {ATLAS_ID,blocksAtlas,atlasFloor} from './atlas-site-001.js?v=001';
 import {createAtlas} from './atlas-inc-001.js?v=001';
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=011';
+import {companySites} from './village-roads-001.js?v=012';
 import {NEXUS_ID,blocksNexus,nexusFloor} from './nexus-site-001.js?v=001';
 import {createNexus} from './nexus-inc-001.js?v=001';
 import {INFIN_ID,blocksInfin,infinFloor} from './infin-site-001.js?v=001';

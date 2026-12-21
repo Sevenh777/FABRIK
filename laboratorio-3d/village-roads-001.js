@@ -7,7 +7,7 @@ import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=002';
 import {findTimber,previousTimberParking,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=004';
 import {planNewTimber} from './timber-development-001.js?v=001';
 export const companySites={
- [ATLAS_ID]:[ATLAS_NAME,'átlas'],1:['Polo Eletrônico','eletrônica'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
+ [ATLAS_ID]:[ATLAS_NAME,'átlas'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
  [TIMBER_REGION]:[TIMBER_NAME,'madeira'],[INFIN_ID]:[INFIN_NAME,'energia'],6:['Posto Aurora','aurora'],
  [NEXUS_ID]:[NEXUS_NAME,'petróleo'],[VERTICE_ID]:[VERTICE_NAME,'robótica']
 };
@@ -56,13 +56,13 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
   const seen=new Set();
   for(const q of saved.sites){
    const r=regions[q?.id];
-   if(!validPoint(q)||!Object.hasOwn(companySites,q.id)||seen.has(q.id)||typeof q.build!=='boolean')throw Error('Sede inválida.');
+   if(!validPoint(q)||!(Object.hasOwn(companySites,q.id)||q.id===1)||seen.has(q.id)||typeof q.build!=='boolean')throw Error('Sede inválida.');
    if(q.standalone){
     if(!q.build||!(q.id===NEXUS_ID&&q.nexus||q.id===ATLAS_ID&&q.atlas))throw Error('Sede independente inválida.');
    }else if(!reached.has(idx(q.x,q.z))||q.x<r.x+5||q.x>r.x+58||q.z<r.z+5||q.z>r.z+55)throw Error('Acesso inválido.');
    seen.add(q.id);
   }
-  hub=saved.hub;sites=saved.sites;spine=saved.spine;
+  hub=saved.hub;sites=saved.sites.filter(p=>p.id!==1);spine=saved.spine;
  }else{
   hub=pick(regions[4],{x:86,z:96},false);
   const yard=grid.findIndex(m=>m?.type==='lumberyard'),possible=[];
