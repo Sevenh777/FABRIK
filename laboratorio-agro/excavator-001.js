@@ -10,7 +10,7 @@ export function excavatorArm(raw,defaults=PARK){
 }
 export function excavatorTip(p,arm,ground=0){
  const {swing,boom,stick,tilt}=arm,d=boom+stick;
- const tz=BASE.z+BOOM*Math.cos(boom)+STICK*Math.cos(d)+.43*Math.cos(tilt)-.43*Math.sin(tilt);
+ const tz=BASE.z+BOOM*Math.cos(boom)+STICK*Math.cos(d)-.43*Math.cos(tilt)+.43*Math.sin(tilt);
  const ty=BASE.y-BOOM*Math.sin(boom)-STICK*Math.sin(d)-.43*Math.cos(tilt)-.43*Math.sin(tilt);
  const rx=p.pitch??0,rz=p.roll??0,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw);
  const bx=BASE.x*Math.cos(swing)+tz*Math.sin(swing),bz=tz*Math.cos(swing)-BASE.x*Math.sin(swing);

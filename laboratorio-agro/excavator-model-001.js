@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BASE,BOOM,STICK,PARK} from './excavator-001.js?v=002';
+import {BASE,BOOM,STICK,PARK} from './excavator-001.js?v=003';
 const colors={yellow:0xedab24,bright:0xf7c74f,shadow:0xaa7521,dark:0x202326,track:0x333638,
  steel:0x636867,chrome:0xb8c2c8,glass:0x476776,cream:0xf3e7c9,white:0xffffff,red:0xbc3227};
 const M=Object.fromEntries(Object.entries(colors).map(([k,color])=>[k,new T.MeshStandardMaterial({color,
@@ -106,7 +106,10 @@ export function createBatExcavator(scene){
  const root=new T.Group(),upper=new T.Group(),boom=new T.Group(),stick=new T.Group(),hinge=new T.Group(),bucket=new T.Group(),glass=new T.Group();
  root.name='Escavadeira BAT';root.rotation.order='YXZ';scene.add(root);root.add(upper);upper.add(boom,glass);
  boom.position.set(BASE.x,BASE.y,BASE.z);boom.add(stick);stick.position.z=BOOM;stick.add(hinge);hinge.position.z=STICK;
- hinge.add(bucket);bucket.position.set(0,-.43,0);bucketShell(bucket);
+ hinge.add(bucket);bucket.position.set(0,-.43,0);
+ // Local +Z is the mouth for both the steel shell and granular solver.
+ // An excavator curls toward the undercarriage, unlike a loader.
+ bucket.rotation.y=Math.PI;bucketShell(bucket);
  const left=makeTrack(root,-.84),right=makeTrack(root,.84);
  const u=build(root),body=build(upper),j1=build(boom),j2=build(stick),gl=build(glass);
  u.block('dark',0,.34,0,1.67,.35,1.35);u.put(cyl,'steel',0,.666,0,1.31,.158,1.31);u.finish();
@@ -152,7 +155,7 @@ export function createBatExcavator(scene){
  }
  function render(p,arm=PARK,travel={left:0,right:0}){
   root.position.set(p.x,p.ground??0,p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');
-  upper.rotation.y=arm.swing;boom.rotation.x=arm.boom;stick.rotation.x=arm.stick;hinge.rotation.x=arm.tilt-arm.boom-arm.stick;
+  upper.rotation.y=arm.swing;boom.rotation.x=arm.boom;stick.rotation.x=arm.stick;hinge.rotation.x=-arm.tilt-arm.boom-arm.stick;
   root.updateMatrixWorld(true);
   arms[0](s.set(.424,1.02,.37),remote(upper,boom,.215,.212,.707,e),.133);
   arms[1](s.set(-.219,.206,.44),remote(boom,stick,-.17,.123,.27,e),.101);

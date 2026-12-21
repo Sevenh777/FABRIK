@@ -1,5 +1,5 @@
-import {EXCAVATOR,DIG,PARK,excavatorArm,moveArm,excavatorTip,excavatorGround,excavatorFits,createExcavatorDrive} from './excavator-001.js?v=002';
-import {createBatExcavator} from './excavator-model-001.js?v=002';
+import {EXCAVATOR,DIG,PARK,excavatorArm,moveArm,excavatorTip,excavatorGround,excavatorFits,createExcavatorDrive} from './excavator-001.js?v=003';
+import {createBatExcavator} from './excavator-model-001.js?v=003';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=001';
 import {createMotorGrader} from './grader-model-001.js?v=001';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
@@ -671,7 +671,7 @@ function scooping(v,manual=false){
  if(v?.id!=='excavator'||!v.working)return 0;
  const g=excavatorGround(v.pose,earth.height),p=excavatorTip({...v.pose,...g},v.arm,g.ground);
  const near=p.y-earth.height(p.x,p.z),notice=t=>{v.notice=t;v.noticeTime=1.65;syncExc();};
- if(v.arm.tilt>.16||near>.21||near<-.27||Math.hypot(p.x-v.pose.x,p.z-v.pose.z)<1.75){
+ if(v.arm.tilt>.16||near>.21||near<-.27||Math.hypot(p.x-v.pose.x,p.z-v.pose.z)<1.68){
   if(manual)notice('Aproxime os dentes do solo e recolha a concha.');return 0;
  }
  const n=earth.cut(p.x,p.z,manual?14:7,true);
@@ -2721,9 +2721,9 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=isCoop?coopWork:toggleHand;
- el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0158';};
+ el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0159';};
  el('coopInvite').onclick=coopInvite;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0158':'./?modo=campanha&v=0158';};
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0159':'./?modo=campanha&v=0159';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2820,7 +2820,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0158';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0159';}));
 }
 function coopTarget(){
  if(!walk)return null;

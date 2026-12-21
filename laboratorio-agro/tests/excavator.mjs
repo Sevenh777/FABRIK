@@ -51,3 +51,18 @@ test('comandos simultâneos e giro diferencial no lugar, respeitando obstáculos
  assert(d.travel.left>0&&d.travel.right<0);
  assert(findVehicleExit('excavator',d.pose,()=>true));
 });
+test('a boca e os dentes da concha da BAT apontam para a máquina, fecham puxando para dentro e despejam pelo lado certo',()=>{
+ const m=createBatExcavator(new T.Scene()),p={x:10,z:10,yaw:.38};
+ const arm={...DIG,swing:-1.1},frame=new T.Vector3(),lip=new T.Vector3(),axis=new T.Vector3();
+ const heading=p.yaw+arm.swing;
+ m.render(p,arm);m.bucketFrame.localToWorld(frame.set(0,0,0));m.bucketLip(lip);
+ const bearing=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
+ assert(lip.clone().sub(frame).dot(bearing)<-.42,'dentes devem encarar a escavadeira');
+ const before=lip.clone();
+ m.render(p,{...arm,tilt:-.58});m.bucketLip(lip);
+ assert(lip.clone().sub(before).dot(bearing)<-.1,'ao fechar, puxa os dentes para dentro');
+ assert(lip.y>before.y,'ao fechar, a concha guarda a carga');
+ m.render(p,{...arm,tilt:.8});
+ m.bucketFrame.getWorldDirection(axis);
+ assert(axis.dot(bearing)<-.62&&axis.y<-.69,'abrir inclina a boca para despejar por gravidade');
+});
