@@ -30,7 +30,8 @@ export function guidePhase(core,link,path){
  if(link.error)return {text:link.error};
  const owner=p=>core.inspectAt(p.x,p.z)?.index;
  const sale=core.inspectAt(link.target.x,link.target.z)?.type==='shiplarge';
- if(!path.length)return {point:link.source,label:'1 · Saída',text:sale?'Toque em 1 na fornalha.':'Toque em 1 na mineradora.'};
+ const storage=core.inspectAt(link.source.x,link.source.z)?.type==='storage';
+ if(!path.length)return {point:link.source,label:'1 · Saída',text:storage?'Toque em 1 na saída do depósito.':sale?'Toque em 1 na fornalha.':'Toque em 1 na mineradora.'};
  if(owner(path[0])!==owner(link.source))return {text:'Começou fora da saída. Toque em ↶ para desfazer.'};
  if(path.length===1)return {point:link.target,label:'2 · Entrada',text:sale?'Toque em 2 na Expedição.':'Toque em 2 na fornalha.'};
  if(owner(path.at(-1))!==owner(link.target))return {text:'Complete a linha até a entrada.',point:link.target,label:'2 · Entrada'};
