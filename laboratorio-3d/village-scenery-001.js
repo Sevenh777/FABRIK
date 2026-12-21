@@ -3,7 +3,7 @@ import {ATLAS_ID,blocksAtlas,atlasFloor} from './atlas-site-001.js?v=001';
 import {createAurora} from './aurora-inc-001.js?v=001';
 import {createAtlas} from './atlas-inc-001.js?v=001';
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=013';
+import {companySites} from './village-roads-001.js?v=014';
 import {NEXUS_ID,blocksNexus,nexusFloor} from './nexus-site-001.js?v=001';
 import {createNexus} from './nexus-inc-001.js?v=001';
 import {INFIN_ID,blocksInfin,infinFloor} from './infin-site-001.js?v=001';
@@ -15,7 +15,7 @@ import {createTimber} from './timber-inc-001.js?v=005';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {createFerrum} from './ferrum-inc-001.js?v=002';
 const accents={1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d};
-import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=002';
+import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=003';
 export function createVillageScenery(scene){
  const root=new T.Group();root.name='village_roads';scene.add(root);
  const grain=new T.DataTexture(roadGrain(),64,64,T.RGBAFormat);

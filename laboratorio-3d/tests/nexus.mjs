@@ -5,6 +5,7 @@ import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads,companySites} from '../village-roads-001.js';
 import {nexusPose,blocksNexus,nexusFloor,floor,halls,vessels,NEXUS_PRODUCTS} from '../nexus-site-001.js';
 import {point} from '../vertice-site-001.js';
+import {buildRoadSurface} from '../road-surface-001.js';
 import {createNexus} from '../nexus-inc-001.js';
 import {planBeltRoute} from '../belt-route-001.js';
 import {buildSaveFile,parseSaveFile,serializeSaveFile} from '../save-transfer-001.js';
@@ -15,6 +16,24 @@ function make(state,override,seed=27){
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
   return createFabrik3DCore({empty:true,size:192,state,roadPlanner:(w,s)=>createVillageRoads(w,s,[],undefined,undefined,override)});
  }finally{Math.random=old;}
+}
+
+function checkAccess(c){
+ const {nexus:p,spine,nexusRoad:path,mask,clear,allows}=c.publicRoads;
+ const {door,sin,cos}=p;
+ assert(path.length,'NEXUS desconectada');
+ assert.equal(path[0],c.idx(door.x+sin,door.z+cos));
+ assert(spine.includes(path.at(-1)),'ramal isolado da estrada');
+ assert.equal(new Set(path).size,path.length);
+ let prev=door;
+ for(const i of path){
+  const {x,z}=c.coords(i);
+  assert.equal(Math.abs(x-prev.x)+Math.abs(z-prev.z),1,'descontinuidade no acesso');
+  assert(mask[i]&&allows(i)&&clear[i]);
+  assert(!c.grid[i]&&c.land[i]==null&&!p.lot.has(i)&&!c.sceneryReserved.has(i));
+  assert(!c.fleet.collision.blocked(x,z,.2));
+  prev={x,z};
+ }
 }
 const site=s=>s.villageRoads.sites.find(p=>p.id===7);
 function legacy(){
@@ -157,7 +176,7 @@ test('Realocar a sede com contrato em curso troca os destinos sem trocar a empre
     next={x,z,turn};break search;
    }
   }
-  assert(next);const m=make(s,next);
+  assert(next);const m=make(s,next);checkAccess(m);
   assert.equal(m.nexusOrder().delivered,1);assert.equal(m.nexusOrder().serial,o.serial);
   assert(!m.canConnectInput(p.index,p.dir));
   for(const {connect,cell,index,dir} of m.publicRoads.nexus.ports){
@@ -181,9 +200,28 @@ test('Campanha com estação de lançamento e save antigo sem sede 7 mantêm as 
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
   const first=campaign(),old=first.exportState();
   assert(first.publicRoads.nexus);assert(site(old).standalone);
+  checkAccess(first);
+  const {nexusRoad:path,nexus:{door,sin,cos,yaw}}=first.publicRoads;
+  const x=door.x+sin,z=door.z+cos;
+  assert(first.fleet.collision.fits({type:'trail',x,z,yaw}));
+  const touches=buildRoadSurface(first).some(({points})=>{
+   for(let j=0;j<points.length;j+=3){
+    if(Math.hypot(points[j]-door.x-.5*sin,points[j+2]-door.z-.5*cos)<.25)return true;
+   }
+   return false;
+  });
+  assert(touches,'o cascalho termina antes da laje');
+  // Um veículo parado na via pública deve continuar válido mesmo em região fechada.
+  const parked=structuredClone(old);
+  parked.vehicles.push({id:1,type:'trail',x,z,yaw,fuel:6,distance:2});
+  const resumed=campaign(parked);
+  assert.deepEqual(resumed.publicRoads.nexusRoad,path);
+  assert.deepEqual(resumed.fleet.snapshot(),parked.vehicles);
   old.villageRoads.sites=old.villageRoads.sites.filter(s=>s.id!==7);
   old.regions[7]=true;old.kit.belt=12;
   const c=campaign(old),pose=c.publicRoads.nexus;
+  checkAccess(c);
+  assert.deepEqual(c.publicRoads.nexusRoad,path);
   assert.deepEqual(c.publicRoads.spine,old.villageRoads.spine);
   assert.equal(c.publicRoads.sites.filter(s=>s.id===7).length,1);
   for(const i of pose.lot)assert(!reserved.has(i));
@@ -196,5 +234,14 @@ test('Campanha com estação de lançamento e save antigo sem sede 7 mantêm as 
   const restored=campaign(c.exportState());
   restored.tick();assert.equal(restored.nexusOrder().delivered,3);
   assert.deepEqual(restored.publicRoads.nexus.ports,pose.ports);
+  assert.deepEqual(restored.publicRoads.nexusRoad,path);
+  // Contornar a fábrica de um save anterior sem tocar na malha salva.
+  const obstacle=path.slice(3,-3).find(i=>restored.regionAt(i)?.id===7&&!restored.waterAt(i));
+  assert(obstacle!==undefined);
+  const b=restored.coords(obstacle);assert(restored.build('belt',b.x,b.z,0).ok);
+  const built=restored.exportState(),detour=campaign(built);
+  checkAccess(detour);
+  assert(!detour.publicRoads.mask[obstacle]);
+  assert.deepEqual(detour.exportState(),built);
  }finally{Math.random=random;}
 });
