@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {TRACK_LINK_COUNT} from '../tracked-tractor-model-001.js';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 const dir=new URL('../',import.meta.url);
@@ -55,7 +56,7 @@ try{
  for(let k=0;k<24;k++)base.moveAux(1/60,new Set());
  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
  assert(base.campAux.medium&&base.campAux.tracked,'os dois tratores devem estar disponíveis em save livre novo');
- for(const [id,label] of [['medium','Trator médio'],['tracked','Trator de esteiras · Valtra']]){
+ for(const [id,label] of [['medium','Trator médio'],['tracked','Trator de esteiras']]){
   els.get('vehicles').onclick();
   const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
   assert(card&&!card.disabled,label);card.onclick();assert.equal(base.mode,id);
@@ -364,14 +365,14 @@ try{
  const catalogShop=fleet.campSites.shop;
  fleet.locateWalker(catalogShop.x+1,catalogShop.z);els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
  const card=(label)=>els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
- for(const [id,label] of [['medium','Trator médio · R$ 620'],['truck','Caminhão · R$ 780'],['tractor','Trator grande · R$ 900'],['tracked','Trator de esteiras · Valtra · R$ 1.250'],['plane','Avião agrícola · R$ 1.500'],['raptor','Ford Ranger Raptor · R$ 4.800']]){
+ for(const [id,label] of [['medium','Trator médio · R$ 620'],['truck','Caminhão · R$ 780'],['tractor','Trator grande · R$ 900'],['tracked','Trator de esteiras · R$ 1.250'],['plane','Avião agrícola · R$ 1.500'],['raptor','Ford Ranger Raptor · R$ 4.800']]){
   const b=card(label);assert(b&&!b.disabled,label);
   b.onclick();assert(fleet.campaign.owns(id),label+': '+els.get('panelBody').children[0]?.textContent);
   assert(fleet.campVehiclePose(id));
  }
  assert.equal(fleet.campaign.state().cash,2150);
  const track=fleet.campAux.tracked;
- assert.equal(track.visual.root.getObjectByName('Esteiras com sapatas animadas').count,60);
+ assert.equal(track.visual.root.getObjectByName('Esteiras com sapatas animadas').count,2*TRACK_LINK_COUNT);
  assert(track.spec.width>fleet.campAux.medium.spec.width);
  els.get('close').onclick();
  function parkBeside(game,id){const q=game.campVehiclePose(id);if(game.mode==='map')els.get('walk').onclick();game.locateWalker(q.x+1.36,q.z);}

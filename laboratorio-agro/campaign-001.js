@@ -6,7 +6,7 @@ export const CAMP_FLEET=Object.freeze({
  medium:{name:'Trator médio',price:620,help:'Arado e semeadeira de 3 fileiras.',width:1.15,power:3.8,scale:1.03,paint:0xb56534},
  truck:{name:'Caminhão',price:780,help:'Leva até 32 unidades de farinha da moenda à loja.'},
  tractor:{name:'Trator grande',price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
- tracked:{name:'Trator de esteiras · Valtra',price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0x9b3432},
+ tracked:{name:'Trator de esteiras',price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
  plane:{name:'Avião agrícola',price:1500,help:'Decola da pista da fazenda e aplica adubo.'},
  raptor:{name:'Ford Ranger Raptor',price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
 });
