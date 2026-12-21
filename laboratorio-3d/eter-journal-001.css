@@ -1,0 +1,29 @@
+/* Scoped to the diary. Documents do not inherit the repeated industrial card frames. */
+#economy[data-screen="eter"] #economyBody{gap:18px!important;padding:18px!important;min-width:0}
+#economy[data-screen="eter"] #economyBody .eterTabs{display:flex;gap:6px;min-width:0}
+#economy[data-screen="eter"] #economyBody .eterTabs button{flex:1;min-width:0;min-height:44px;padding:8px 4px;border-image:none;background:#14212a;box-shadow:none;border:1px solid #48545c;border-radius:6px;font-size:12px;color:#c6d0d5}
+#economy[data-screen="eter"] #economyBody .eterTabs button[aria-pressed="true"]{background:#443723;border-color:#e8b86b;color:#ffe4ae}
+#economy[data-screen="eter"] #economyBody .eterTabs button:disabled{opacity:.45}
+#economy[data-screen="eter"] #economyBody .eterDocument{padding:24px 20px;background:linear-gradient(145deg,#26343b,#152129);border:1px solid #5a645f;border-top:3px solid #e8b86b;border-radius:4px;min-width:0;overflow-wrap:anywhere}
+#economy[data-screen="eter"] #economyBody .eterEyebrow{display:block;color:#e8b86b;font-size:11px;letter-spacing:.1em;line-height:1.5}
+#economy[data-screen="eter"] #economyBody .eterSource{margin-top:8px;font-weight:800;font-size:13px;letter-spacing:.08em;color:#d2dcdf}
+#economy[data-screen="eter"] #economyBody .eterDocument h2{margin:10px 0 22px;font-size:clamp(21px,5.7vw,28px);line-height:1.2;color:#fff3d7;letter-spacing:-.025em}
+#economy[data-screen="eter"] #economyBody .eterDocument p{margin:0 0 18px;font-size:16px;line-height:1.75;color:#e0e7e9}
+#economy[data-screen="eter"] #economyBody .eterDocument p.eterLead{color:#fff1d1;font-size:17px}
+#economy[data-screen="eter"] #economyBody .eterDocument p:last-child{margin-bottom:0}
+#economy[data-screen="eter"] #economyBody button.eterPrimary{min-height:48px;background:#e7bd76;border:1px solid #f4d497;border-image:none;color:#1c252b;font-size:14px;box-shadow:none;border-radius:7px}
+#economy[data-screen="eter"] #economyBody .eterObjective{display:grid;gap:12px;min-width:0}
+#economy[data-screen="eter"] #economyBody .eterObjective h2,#economy[data-screen="eter"] #economyBody .eterSectionTitle{font-size:21px;color:#f5d395;line-height:1.25;margin:0}
+#economy[data-screen="eter"] #economyBody .eterObjective p{margin:0;font-size:15px;line-height:1.6;color:#e0e7e9}
+#economy[data-screen="eter"] #economyBody .eterProgress{color:#c2ced3;font-size:12px}
+#economy[data-screen="eter"] #economyBody .eterObjective progress{width:100%;height:7px}
+#economy[data-screen="eter"] #economyBody .eterHelp{border-top:1px solid #41525c;padding-top:12px;color:#c2ced3;font-size:14px}
+#economy[data-screen="eter"] #economyBody .eterHelp summary{cursor:pointer;padding:8px 0;min-height:28px}
+#economy[data-screen="eter"] #economyBody .eterHelp[open]>:not(summary){margin-top:12px}
+#economy[data-screen="eter"] #economyBody .eterHelp button{width:100%}
+#economy[data-screen="eter"] #economyBody button.eterArchiveEntry{display:grid;gap:8px;text-align:left;padding:16px;border:1px solid #4c5d65;border-left:3px solid #b39261;border-image:none;background:#1b2931;box-shadow:none;border-radius:5px}
+#economy[data-screen="eter"] #economyBody .eterArchiveEntry strong{color:#f1e4ca;font-size:16px;line-height:1.4}
+#economy[data-screen="eter"] #economyBody .eterReadLabel{color:#c6d4d8;font-size:12px}
+#economy[data-screen="eter"] #economyBody .eterEmpty{color:#c2ced3;font-size:15px;line-height:1.6}
+#economy[data-screen="eter"] #economyBody button:focus-visible,#economy[data-screen="eter"] #economyBody summary:focus-visible{outline:2px solid #ffe0a0;outline-offset:3px}
+@media(max-width:380px){#economy[data-screen="eter"] #economyBody{padding:12px!important;gap:14px!important}#economy[data-screen="eter"] #economyBody .eterDocument{padding:20px 16px}}
