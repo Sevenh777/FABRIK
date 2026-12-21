@@ -87,3 +87,35 @@ test('concha cheia esvazia mesmo após acumular 144 grãos sobre piso protegido,
  const g=restored.loose[0];assert.equal(restored.cut(g.x,g.z,1),1);
  assert.equal(balance(restored),0);
 });
+test('corta e aterra com várias viagens acima dos antigos limites; conserva a terra e restaura o relevo',()=>{
+ const w=make(),s=ready(w);
+ const frame=new Object3D();frame.rotation.x=.8;
+ for(let i=0;i<5;i++){
+  assert.equal(s.cut(9,9,CAPACITY),CAPACITY);
+  frame.position.set(60,s.height(60,61)+1.4,60);
+  ticks(s,frame,240);
+  assert.equal(s.amount,0);
+  assert.equal(s.loose.length,0);
+ }
+ assert(s.height(9,9)<-2.4);
+ assert(s.height(8,9)-s.height(9,9)>.41);
+ assert.equal(s.height(7,9),0);
+ assert(s.height(60,61)>.66);
+ assert.equal(balance(s),0);
+ const snapshot=JSON.parse(JSON.stringify(s.snapshot()));
+ assert.deepEqual(createGranularEarth(w,snapshot).snapshot(),snapshot);
+});
+test('terra caindo além da antiga faixa de altura não some ao reabrir',()=>{
+ const w=make(),s=ready(w);
+ for(const y of [-15,15]){
+  assert.equal(s.cut(9,9,6),6);
+  const frame=new Object3D();frame.rotation.x=.8;frame.position.set(60,y,60);
+  const snap=s.snapshot();
+  // Loose parcels can be above a tall mound or below the original grade in a deep cut.
+  const sample={...snap,held:[],loose:snap.held.map((_,i)=>[60,y,61+i*.01,0,-1,0,0])};
+  const reopened=createGranularEarth(w,JSON.parse(JSON.stringify(sample)));
+  assert.deepEqual(reopened.snapshot(),sample);
+  assert.equal(balance(reopened),0);
+  ticks(s,frame,240);
+ }
+});

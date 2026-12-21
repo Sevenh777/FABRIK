@@ -2,7 +2,7 @@ import {Vector3,Quaternion} from 'three';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
 export const CAPACITY=72, MAX_GRAINS=216, SOIL_UNIT=.082/12;
-const DEPTH=96, SLOPE=60, STEP=1/90, G=7.75, R=.039;
+const STEP=1/90, G=7.75, R=.039;
 const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
 const finite=Number.isFinite;
 const grain=(x,y,z,vx=0,vy=0,vz=0,rest=false)=>({x,y,z,vx,vy,vz,rest});
@@ -34,7 +34,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
   if(Array.isArray(raw.vertices))for(const pair of raw.vertices.slice(0,width*depth)){
    if(!Array.isArray(pair))continue;
    const [k,h]=pair;
-   if(Number.isInteger(k)&&k>width&&k<(depth-1)*width&&k%width>0&&k%width<width-1&&Number.isInteger(h)&&h&&Math.abs(h)<=DEPTH){
+   if(Number.isInteger(k)&&k>width&&k<(depth-1)*width&&k%width>0&&k%width<width-1&&Number.isSafeInteger(h)&&h){
     vertices.set(k,h);changed(k%width,Math.floor(k/width));
    }
   }
@@ -46,7 +46,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
    serial=held.length;
   }
   if(Array.isArray(raw.loose))for(const g of raw.loose.slice(0,MAX_GRAINS-held.length).map(restoredGrain)){
-   if(g&&Math.abs(g.y)<10&&Math.abs(g.vx)<15&&Math.abs(g.vy)<30&&Math.abs(g.vz)<15&&world.idx(iv(g.x),iv(g.z))>=0)loose.push(g);
+   if(g&&Math.abs(g.vx)<15&&Math.abs(g.vy)<30&&Math.abs(g.vz)<15&&world.idx(iv(g.x),iv(g.z))>=0)loose.push(g);
   }
  }else if(raw?.version===1){
   const old=createEarthworks(world,raw),state=old.snapshot();
@@ -85,7 +85,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false){
   const k=[key(x,z),key(x+1,z),key(x,z+1),key(x+1,z+1)];
   for(const i of k){
    const h=(vertices.get(i)??0)+d;
-   if(Math.abs(h)>DEPTH||[i-1,i+1,i-width,i+width].some(j=>!k.includes(j)&&Math.abs(h-(vertices.get(j)??0))>SLOPE))return false;
+   if(!Number.isSafeInteger(h))return false;
   }
   for(const i of k){const h=(vertices.get(i)??0)+d;if(h)vertices.set(i,h);else vertices.delete(i);}
   revision++;changed(x,z);changed(x+1,z+1);return true;

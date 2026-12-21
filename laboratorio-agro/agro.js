@@ -8,7 +8,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=003';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
-import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=002';
+import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=003';
 import {makeGranularView} from './granular-visual-001.js?v=001';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=013';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=009';
@@ -1482,7 +1482,7 @@ function workEarth(manual=false){
   return 0;
  }
  const count=earth.cut(lip.x,lip.z,manual?10:5);
- if(manual){largeSay(count?'Terra recolhida. Levante e recolha a concha para carregar.':'Concha cheia ou solo protegido/no limite.');if(count)save();}
+ if(manual){largeSay(count?'Terra recolhida. Levante e recolha a concha para carregar.':'Não deu para recolher: confira a concha, o solo protegido ou a terra solta no chão.');if(count)save();}
  return count;
 }
 function earthHint(){
@@ -2562,9 +2562,9 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=isCoop?coopWork:toggleHand;
- el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0154';};
+ el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0155';};
  el('coopInvite').onclick=coopInvite;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0154':'./?modo=campanha&v=0154';};
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0155':'./?modo=campanha&v=0155';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2661,7 +2661,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0154';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0155';}));
 }
 function coopTarget(){
  if(!walk)return null;
