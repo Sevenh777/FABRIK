@@ -1,7 +1,9 @@
+import {AURORA_ID,blocksAurora,auroraFloor} from './aurora-site-001.js?v=001';
 import {ATLAS_ID,blocksAtlas,atlasFloor} from './atlas-site-001.js?v=001';
+import {createAurora} from './aurora-inc-001.js?v=001';
 import {createAtlas} from './atlas-inc-001.js?v=001';
 import * as T from 'three';
-import {companySites} from './village-roads-001.js?v=011';
+import {companySites} from './village-roads-001.js?v=013';
 import {NEXUS_ID,blocksNexus,nexusFloor} from './nexus-site-001.js?v=001';
 import {createNexus} from './nexus-inc-001.js?v=001';
 import {INFIN_ID,blocksInfin,infinFloor} from './infin-site-001.js?v=001';
@@ -12,7 +14,7 @@ import {TIMBER_REGION} from './timber-site-001.js?v=004';
 import {createTimber} from './timber-inc-001.js?v=005';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {createFerrum} from './ferrum-inc-001.js?v=002';
-const accents={1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d,6:0x5a9da1};
+const accents={1:0x47a491,2:0x995447,3:0xa57c4e,5:0xe8b84d};
 import {buildRoadSurface,roadGrain} from './road-surface-001.js?v=002';
 export function createVillageScenery(scene){
  const root=new T.Group();root.name='village_roads';scene.add(root);
@@ -21,7 +23,7 @@ export function createVillageScenery(scene){
  grain.generateMipmaps=true;grain.needsUpdate=true;
  const ground=new T.MeshStandardMaterial({map:grain,vertexColors:true,roughness:.97,polygonOffset:true,polygonOffsetFactor:-1});
  const cube=new T.BoxGeometry(),parts=new T.MeshStandardMaterial({roughness:.86});
- let current=null,ferrum=null,activeFit=null,timber=null,vertice=null,infin=null,nexus=null,atlas=null;
+ let current=null,ferrum=null,activeFit=null,timber=null,vertice=null,infin=null,nexus=null,atlas=null,aurora=null;
  function syncFerrum(core){
   const plan=core.publicRoads,site=plan?.sites.find(p=>p.id===FERRUM_ID);
   const fit=site&&(selectFerrumFit(core,site,plan)||selectFerrumSign(core,site,plan));
@@ -47,6 +49,8 @@ export function createVillageScenery(scene){
   if(current===core)return;
   timber?.dispose();timber=null;
   infin?.dispose();
+  aurora?.dispose();
+  aurora=core.publicRoads?.aurora?createAurora(scene,core.publicRoads.aurora):null;
   atlas?.dispose();
   atlas=core.publicRoads?.atlas?createAtlas(scene,core.publicRoads.atlas,core.publicRoads.sites.find(p=>p.id===ATLAS_ID)):null;
   nexus?.dispose();
@@ -69,30 +73,20 @@ export function createVillageScenery(scene){
    const m=new T.Mesh(g,ground);m.userData.terrain=true;m.receiveShadow=true;root.add(m);
   }
   for(const p of plan.sites){
-   if(p.id===ATLAS_ID||p.id===NEXUS_ID||p.id===INFIN_ID||p.id===VERTICE_ID||p.id===FERRUM_ID||p.id===TIMBER_REGION)continue;
+   if(p.id===AURORA_ID||p.id===ATLAS_ID||p.id===NEXUS_ID||p.id===INFIN_ID||p.id===VERTICE_ID||p.id===FERRUM_ID||p.id===TIMBER_REGION)continue;
    const {id,x,z}=p,accent=accents[id],spec=[];
    const part=(u,v,y,w,d,h,hex,angle=0)=>spec.push([x+u,z+v,y,w,d,h,hex,angle]);
    if(p.build){
     part(0,4,.09,4.8,4.7,.18,0x55534a);
-    if(id===6){
-     // Timber hamlet/resupply post: two separate sheds and a loading yard.
-     part(-1.12,4.6,.9,2.12,2.5,1.63,id===3?0x65513c:0x475d55);
-     part(-1.12,4.6,1.84,2.32,2.7,.19,accent);
-     part(-1.12,3.33,.82,1,.08,1.2,0x2f3933);
-     part(1.12,5,.78,1.9,1.84,1.37,id===3?0x6d573e:0x6d7e73);
-     part(1.12,5,1.53,2.12,2.1,.16,0x3a4240);
-     for(const x of [.57,1.08,1.59])part(x,2.85,.32,.43,.9,.39,id===3?0x936946:0x807549);
-    }else{
-     part(0,4,1.05,4.4,4,2,0x56564a);
-     part(0,4,2.14,4.7,4.2,.22,accent);
-     part(.2,4,2.34,4.5,2.6,.29,0x3b4240);
-     part(0,1.96,.94,1.8,.13,1.7,0x292f32);
-     part(-1.55,1.92,1.38,.72,.11,.52,0x8ea69c);
-     part(1.55,1.92,1.38,.72,.11,.52,0x8ea69c);
-     part(0,1.8,1.94,2.6,.48,.13,accent);
-     part(-1.55,5.5,2.64,.6,.7,.7,0x5c6054);
-     part(-1.8,2.09,.32,.55,.55,.55,0x956d49);
-    }
+    part(0,4,1.05,4.4,4,2,0x56564a);
+    part(0,4,2.14,4.7,4.2,.22,accent);
+    part(.2,4,2.34,4.5,2.6,.29,0x3b4240);
+    part(0,1.96,.94,1.8,.13,1.7,0x292f32);
+    part(-1.55,1.92,1.38,.72,.11,.52,0x8ea69c);
+    part(1.55,1.92,1.38,.72,.11,.52,0x8ea69c);
+    part(0,1.8,1.94,2.6,.48,.13,accent);
+    part(-1.55,5.5,2.64,.6,.7,.7,0x5c6054);
+    part(-1.8,2.09,.32,.55,.55,.55,0x956d49);
    }else{
     // The actual sawmill is retained; its roadside sign marks the approach.
     part(0,-1.8,1,.12,.12,2,0x625745);
@@ -108,7 +102,7 @@ export function createVillageScenery(scene){
  return {sync,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
   pickCompany(ray){
    let closest=null;
-   for(const [model,pose] of [[vertice,current.publicRoads?.vertice],[infin,current.publicRoads?.infin],[nexus,current.publicRoads?.nexus],[atlas,current.publicRoads?.atlas]]){
+   for(const [model,pose] of [[vertice,current.publicRoads?.vertice],[infin,current.publicRoads?.infin],[nexus,current.publicRoads?.nexus],[atlas,current.publicRoads?.atlas],[aurora,current.publicRoads?.aurora]]){
     if(!model?.root.visible)continue;
     model.root.updateWorldMatrix(true,true);
     const hit=ray.intersectObject(model.root,true).find(h=>h.object.visible&&h.object.name!=='fundacao');
@@ -116,11 +110,12 @@ export function createVillageScenery(scene){
    }
    return closest;
   },
-  floorAt:(x,z)=>(atlas?atlasFloor(current.publicRoads.atlas,x,z):null)??(nexus?nexusFloor(current.publicRoads.nexus,x,z):null)??(infin?infinFloor(current.publicRoads.infin,x,z):null)??(vertice?verticeFloor(current.publicRoads.vertice,x,z):null),
+  floorAt:(x,z)=>(aurora?auroraFloor(current.publicRoads.aurora,x,z):null)??(atlas?atlasFloor(current.publicRoads.atlas,x,z):null)??(nexus?nexusFloor(current.publicRoads.nexus,x,z):null)??(infin?infinFloor(current.publicRoads.infin,x,z):null)??(vertice?verticeFloor(current.publicRoads.vertice,x,z):null),
   blocks:(x,z,r,vehicle=false)=>ferrum?.blocks(x,z,r)||timber?.blocks(x,z,r)||
+   !!aurora&&blocksAurora(current.publicRoads.aurora,x,z,r)||
    !!atlas&&blocksAtlas(current.publicRoads.atlas,x,z,r)||
    !!nexus&&blocksNexus(current.publicRoads.nexus,x,z,r)||
    !!infin&&blocksInfin(current.publicRoads.infin,x,z,r,vehicle)||
    !!vertice&&blocksVertice(current.publicRoads.vertice,x,z,r,vehicle),
-  update:(camera,frustum,frame)=>{if(frame){atlas?.update(camera,frustum,frame);nexus?.update(camera,frustum,frame);infin?.update(camera,frustum,frame);vertice?.update(camera,frustum,frame);ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
+  update:(camera,frustum,frame)=>{if(frame){aurora?.update(camera,frustum,frame);atlas?.update(camera,frustum,frame);nexus?.update(camera,frustum,frame);infin?.update(camera,frustum,frame);vertice?.update(camera,frustum,frame);ferrum?.update(camera,frustum,frame);timber?.update(camera,frustum,frame);}}};
 }

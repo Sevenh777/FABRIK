@@ -1,3 +1,4 @@
+import {AURORA_ID,AURORA_NAME} from './aurora-site-001.js?v=001';
 import {ATLAS_ID,ATLAS_NAME,ATLAS_PRODUCTS} from './atlas-site-001.js?v=001';
 import {NEXUS_ID,NEXUS_NAME,NEXUS_PRODUCTS} from './nexus-site-001.js?v=001';
 import {INFIN_ID,INFIN_PRODUCTS} from './infin-site-001.js?v=001';
@@ -1635,6 +1636,7 @@ function buildPipePath(points,previewOnly=false){
   if(infin?.lot.has(i))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
   if(nexus?.lot.has(i))return {ok:false,reason:"Área reservada da PETROQUÍMICA NEXUS"};
   if(atlas?.lot.has(i))return {ok:false,reason:"Área reservada da "+ATLAS_NAME};
+  if(aurora?.lot.has(i))return {ok:false,reason:"Área reservada do "+AURORA_NAME};
   if(timberReserved(i))return {ok:false,reason:'Área reservada da TIMBER'};
   if(fleet.collision.occupied(i))return {ok:false,reason:'Veículo ocupando a área'};
   if(waterAt(i))return {ok:false,reason:'Tubulação precisa estar em terra firme'};
@@ -1687,6 +1689,7 @@ const woodBlocked=()=>({ok:false,reason:'Jazida de madeira protegida: utilize um
  if(infin&&cells.some(i=>infin.lot.has(i)))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
  if(nexus&&cells.some(i=>nexus.lot.has(i)))return {ok:false,reason:"Área reservada da PETROQUÍMICA NEXUS"};
  if(atlas&&cells.some(i=>atlas.lot.has(i)))return {ok:false,reason:"Área reservada da "+ATLAS_NAME};
+ if(aurora&&cells.some(i=>aurora.lot.has(i)))return {ok:false,reason:"Área reservada do "+AURORA_NAME};
  if(cells.some(timberReserved))return {ok:false,reason:'Área reservada da TIMBER'};
  if(cells.some(i=>sceneryReserved.has(i)))return {ok:false,reason:'Área reservada da Estação de Lançamento'};
  if(cells.some(i=>!unlocked(i)))return {ok:false,reason:'Região bloqueada'};
@@ -1738,6 +1741,7 @@ function planTunnel(a,b,type='tunnel'){
  if(infin?.lot.has(i)||infin?.lot.has(j))return {ok:false,reason:"Área reservada da INFIN ENERGY"};
  if(nexus?.lot.has(i)||nexus?.lot.has(j))return {ok:false,reason:"Área reservada da PETROQUÍMICA NEXUS"};
  if(atlas?.lot.has(i)||atlas?.lot.has(j))return {ok:false,reason:"Área reservada da "+ATLAS_NAME};
+ if(aurora?.lot.has(i)||aurora?.lot.has(j))return {ok:false,reason:"Área reservada do "+AURORA_NAME};
  if(timberReserved(i)||timberReserved(j))return {ok:false,reason:'Área reservada da TIMBER'};
  if(fleet.collision.occupied(i)||fleet.collision.occupied(j))return {ok:false,reason:'Veículo ocupando a área'};
  if(waterAt(i)||waterAt(j))return {ok:false,reason:'Terminais precisam estar em terra firme'};
@@ -2272,6 +2276,26 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const infin=publicRoads?.infin;
  const powerSite=infin&&publicRoads.sites.find(s=>s.id===INFIN_ID);
  const infinIndex=infin?idx(infin.door.x,infin.door.z):-1;
+ const aurora=publicRoads?.aurora;
+ const station=aurora&&publicRoads.sites.find(p=>p.id===AURORA_ID);
+ // Gasolina é item de 1 L. Diesel só circula por reservatórios de fluido.
+ function auroraTransfer(k,deposit){
+  if(!station||!regions[AURORA_ID].owned||typeof deposit!=='boolean'||!['gasoline','diesel'].includes(k))return false;
+  const store=station.auroraFuel;
+  let other=inv;
+  if(k==='diesel'){
+   const i=idx(aurora.inlet.x,aurora.inlet.z),m=grid[i];
+   if(m?.type!=='tank'||Object.entries(m.fluids).some(([key,n])=>key!==k&&n>0))return false;
+   const network=fluidNetworks().byNode.get(i);
+   if(!network||[...fluidKinds(network)].some(key=>key!==k))return false;
+   other=m.fluids;
+  }
+  const from=deposit?other:store,to=deposit?store:other;
+  if(!(from[k]>=1)||(to!==inv&&(to[k]||0)>=TANK_CAPACITY))return false;
+  from[k]--;to[k]=(to[k]||0)+1;
+  if(k==='diesel')fluidInfo.clear();
+  return true;
+ }
  const atlas=publicRoads?.atlas;
  const builder=atlas&&publicRoads.sites.find(s=>s.id===ATLAS_ID);
  const atlasIndex=atlas?idx(atlas.door.x,atlas.door.z):-1;
@@ -2320,5 +2344,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {sceneryReserved,publicRoads,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

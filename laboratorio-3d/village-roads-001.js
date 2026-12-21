@@ -1,3 +1,4 @@
+import {AURORA_ID,AURORA_NAME,findAurora} from './aurora-site-001.js?v=001';
 import {ATLAS_ID,ATLAS_NAME,findAtlas} from './atlas-site-001.js?v=001';
 // Deterministic public road layout. Roads and scenery never write to the industrial grid.
 import {NEXUS_ID,NEXUS_NAME,findNexus} from './nexus-site-001.js?v=001';
@@ -7,8 +8,8 @@ import {FERRUM_ID,FERRUM_NAME} from './ferrum-site-001.js?v=002';
 import {findTimber,previousTimberParking,TIMBER_REGION,TIMBER_NAME} from './timber-site-001.js?v=004';
 import {planNewTimber} from './timber-development-001.js?v=001';
 export const companySites={
- [ATLAS_ID]:[ATLAS_NAME,'átlas'],1:['Polo Eletrônico','eletrônica'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
- [TIMBER_REGION]:[TIMBER_NAME,'madeira'],[INFIN_ID]:[INFIN_NAME,'energia'],6:['Posto Aurora','aurora'],
+ [ATLAS_ID]:[ATLAS_NAME,'átlas'],[FERRUM_ID]:[FERRUM_NAME,'siderurgia'],
+ [TIMBER_REGION]:[TIMBER_NAME,'madeira'],[INFIN_ID]:[INFIN_NAME,'energia'],[AURORA_ID]:[AURORA_NAME,'aurora'],
  [NEXUS_ID]:[NEXUS_NAME,'petróleo'],[VERTICE_ID]:[VERTICE_NAME,'robótica']
 };
 const SIDE=192,N=SIDE**2;
@@ -20,7 +21,7 @@ function heap(){
   const first=a[0],last=a.pop();if(a.length){let j=0;while(j*2+1<a.length){let k=j*2+1;if(k+1<a.length&&a[k+1][1]<a[k][1])k++;if(a[k][1]>=last[1])break;a[j]=a[k];j=k;}a[j]=last;}return first;
  },get size(){return a.length;}};
 }
-export function createVillageRoads(world,saved=null,protectedAreas=[],verticePose,infinPose,nexusPose,atlasPose){
+export function createVillageRoads(world,saved=null,protectedAreas=[],verticePose,infinPose,nexusPose,atlasPose,auroraPose){
  const {idx,coords,grid,land,waterAt,regions,fleet}=world;
  const all=new Uint8Array(N),blocked=new Uint8Array(N),buildings=new Uint8Array(N),clear=new Uint8Array(N);
  const pad=(mask,x,z,r)=>{for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const j=idx(x+dx,z+dz);if(j>=0)mask[j]=1;}};
@@ -56,18 +57,19 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
   const seen=new Set();
   for(const q of saved.sites){
    const r=regions[q?.id];
-   if(!validPoint(q)||!Object.hasOwn(companySites,q.id)||seen.has(q.id)||typeof q.build!=='boolean')throw Error('Sede inválida.');
+   if(!validPoint(q)||!(Object.hasOwn(companySites,q.id)||q.id===1)||seen.has(q.id)||typeof q.build!=='boolean')throw Error('Sede inválida.');
    if(q.standalone){
-    if(!q.build||!(q.id===NEXUS_ID&&q.nexus||q.id===ATLAS_ID&&q.atlas))throw Error('Sede independente inválida.');
+    if(!q.build||!(q.id===NEXUS_ID&&q.nexus||q.id===ATLAS_ID&&q.atlas||q.id===AURORA_ID&&q.aurora))throw Error('Sede independente inválida.');
    }else if(!reached.has(idx(q.x,q.z))||q.x<r.x+5||q.x>r.x+58||q.z<r.z+5||q.z>r.z+55)throw Error('Acesso inválido.');
    seen.add(q.id);
   }
-  hub=saved.hub;sites=saved.sites;spine=saved.spine;
+  hub=saved.hub;sites=saved.sites.filter(p=>p.id!==1);spine=saved.spine;
  }else{
   hub=pick(regions[4],{x:86,z:96},false);
   const yard=grid.findIndex(m=>m?.type==='lumberyard'),possible=[];
   for(const r of regions){
-   if(!Object.hasOwn(companySites,r.id)||r.id===TIMBER_REGION&&world.placeTimber)continue;
+   // O ramal da região 1 conserva o traçado original perto da Ferrum, sem criar uma sede.
+   if((r.id!==1&&!Object.hasOwn(companySites,r.id))||r.id===TIMBER_REGION&&world.placeTimber)continue;
    const near=starts(r),y=yard<0?null:coords(yard);
    const p=pick(r,r.id===3&&y?{x:y.x+8,z:y.z+2}:near,true);if(p)possible.push(p);
   }
@@ -77,7 +79,7 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
   }
   // Planned location moves no structure. If no connector fits, omit that scenery rather than carve the save.
   sites=[];spine=[];
-  if(!hub)return createVillageRoads(world,{version:1,hub:{x:95,z:95},sites,spine},protectedAreas,verticePose,infinPose,nexusPose,atlasPose);
+  if(!hub)return createVillageRoads(world,{version:1,hub:{x:95,z:95},sites,spine},protectedAreas,verticePose,infinPose,nexusPose,atlasPose,auroraPose);
   const center=idx(hub.x,hub.z);all[center]=1;spine.push(center);
   const todo=possible.sort((a,b)=>((a.x-hub.x)**2+(a.z-hub.z)**2)-((b.x-hub.x)**2+(b.z-hub.z)**2)||a.id-b.id);
   const wet=new Float32Array(N);
@@ -97,12 +99,12 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
    }
    if(reached<0)continue;
    for(let i=prev[reached];i>=0;i=prev[i]){if(!all[i])spine.push(i);all[i]=1;}
-   sites.push(p);
+   if(Object.hasOwn(companySites,p.id))sites.push(p);
   }
  }
  const mask=new Uint8Array(N);
  for(const i of spine){const {x,z}=coords(i);pad(mask,x,z,1);}
- for(const p of sites)if(p.build&&p.id!==FERRUM_ID&&p.id!==TIMBER_REGION&&p.id!==VERTICE_ID&&p.id!==INFIN_ID&&p.id!==NEXUS_ID&&p.id!==ATLAS_ID){
+ for(const p of sites)if(p.build&&p.id!==FERRUM_ID&&p.id!==TIMBER_REGION&&p.id!==VERTICE_ID&&p.id!==INFIN_ID&&p.id!==NEXUS_ID&&p.id!==ATLAS_ID&&p.id!==AURORA_ID){
   for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const j=idx(p.x+dx,p.z+4+dz);if(j>=0)buildings[j]=1;}
   pad(clear,p.x,p.z+4,3);
  }
@@ -170,9 +172,23 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
    pad(clear,cell.x,cell.z,1);
   }
  }
+ const oldStation=sites.find(s=>s.id===AURORA_ID);
+ const station=oldStation??{id:AURORA_ID,build:true,standalone:true,...starts(regions[AURORA_ID])};
+ const aurora=findAurora(world,plan,station,auroraPose);
+ if(aurora){
+  const {x,z,turn,gate,gap}=aurora;
+  station.aurora={x,z,turn,gate,gap};
+  if(station.standalone){
+   Object.assign(station,aurora.door);
+   if(!oldStation)sites.push(station);
+  }
+  for(const i of aurora.lot){
+   const p=coords(i);pad(clear,p.x,p.z,1);
+  }
+ }
  const timber=findTimber(world,plan),parking=previousTimberParking(world,plan,timber);
- function allows(i){return mask[i]===1||!!timber&&(timber.lot.has(i)||timber.approachSet.has(i))||!!parking?.has(i);}
+ function allows(i){return mask[i]===1||!!aurora?.lot.has(i)||!!timber&&(timber.lot.has(i)||timber.approachSet.has(i))||!!parking?.has(i);}
  function closest(x,z){let at=-1,d=Infinity;for(const i of spine){const q=coords(i),n=(q.x-x)**2+(q.z-z)**2;if(n<d){at=i;d=n;}}return at<0?null:coords(at);}
  const companyPorts=[...(vertice?.ports??[]),...(infin?.ports??[]),...(nexus?.ports??[]),...(atlas?.ports??[])];
- return {sites,hub,spine,mask,clear,buildings,protectedAreas,timber,vertice,infin,nexus,atlas,companyPorts,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
+ return {sites,hub,spine,mask,clear,buildings,protectedAreas,timber,vertice,infin,nexus,atlas,aurora,companyPorts,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
 }
