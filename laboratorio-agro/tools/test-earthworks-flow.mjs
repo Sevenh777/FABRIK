@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {coopHarness} from './coop-harness.mjs';
 import {TRACK_LINK_COUNT} from '../tracked-tractor-model-001.js';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
@@ -26,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,campaignCatalog};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -423,5 +424,28 @@ try{
  console.log('Frota da Campanha: seis compras e embarques, esteiras e implementos, entrega real e retomada validados.');
  console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');
  console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, encomenda, compra, direção e saves independentes validados.');
+ const copies=new Map(storage),h=coopHarness();
+ try{
+  location.href='https://coop.example/laboratorio-agro/?modo=coop';location.search='?modo=coop';location.hash='';
+  globalThis.history={replaceState(_state,_title,hash){location.hash=hash;location.href=location.href.split('#')[0]+hash;}};
+  globalThis.fetch=async (path,options)=>path.startsWith('../coop-api/')?h.response('host',path.split('/').at(-1),JSON.parse(options.body)):{ok:true,json:async()=>map};
+  const cooperative=await import(options.href+'?cooperative-ui');
+  assert(els.get('coopLobby').open);
+  els.get('coopCreate').onclick();
+  for(let n=0;n<50&&cooperative.mode!=='walk';n++)await new Promise(resolve=>setTimeout(resolve,10));
+  assert.equal(cooperative.mode,'walk',els.get('coopLobbyStatus').textContent);
+  assert.equal(cooperative.coopState.slot,1);
+  const room=location.hash.slice(1);
+  assert.equal((await h.invoke('guest','join',{code:room,pose:{x:100,z:95,yaw:0}})).slot,2);
+  await cooperative.coopSend('sync');assert.equal(cooperative.coopState.peer.x,100);
+  els.get('close').onclick();
+  cooperative.locateWalker(99,95);
+  cooperative.coopWork();
+  for(let n=0;n<50&&cooperative.coopState.revision!==1;n++)await new Promise(resolve=>setTimeout(resolve,10));
+  assert.equal(cooperative.farm.list()[0].cover[0],'1');
+  assert.equal((await h.invoke('guest','sync',{code:room})).farm.plots[0].cover[0],'1');
+  cooperative.saveForTest();assert.deepEqual(storage,copies);
+  console.log('Cooperativo: botão Criar sala, ingresso de duas contas, ferramenta no mapa e isolamento dos saves verificados.');
+ }finally{h.sqlite.close();}
  console.log('Mapa real: interface, engate, analógico da lança e da concha, corte, queda, aterro e reabertura validados.',cut,fill,base.earth.stand);
 }finally{unlinkSync(options);}

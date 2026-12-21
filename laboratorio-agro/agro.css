@@ -225,3 +225,14 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
   display:grid;justify-items:stretch;grid-template-columns:1fr;
  }
 }
+
+.coop-dialog{width:min(92vw,30rem);max-height:85dvh;overflow:auto;color:#eef1dd;background:#233428;border:1px solid #647c57;border-radius:14px;padding:1.2rem}
+.coop-dialog::backdrop{background:#101914bb}
+.coop-dialog h2{margin:0 0 .65rem;font-size:1.2rem}
+.coop-dialog p,.coop-dialog label,.coop-dialog a{font-size:1rem;line-height:1.45}
+.coop-dialog label{display:block;margin-top:1rem}
+.coop-dialog input{width:100%;min-height:44px;box-sizing:border-box;margin:.35rem 0 .5rem;padding:0 .65rem;color:white;background:#14251c;border:1px solid #70816a;font:inherit}
+.coop-dialog button{min-height:44px}
+.coop-dialog a{color:#dfefb8}
+body[data-coop] #operate #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--wheel-size) + 12px)}
+body[data-coop] #operate #actions button{min-height:44px}

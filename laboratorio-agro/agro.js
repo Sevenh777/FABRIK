@@ -1,3 +1,4 @@
+import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=003';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=001';
 import {findVehicleExit,vehicleCovers} from './vehicle-exit-001.js?v=003';
@@ -61,7 +62,10 @@ import {addCampaignCounter,makeHandTools,addCampaignPress} from './campaign-visu
 
 let weather,weatherView,exitNotice='',exitNoticeUntil=0;
 let campArrival=null,campHome=null,campFilm=null,campTime=0;
-const isCampaign=new URLSearchParams(location.search).get('modo')==='campanha';
+const gameMode=new URLSearchParams(location.search).get('modo');
+const isCampaign=gameMode==='campanha',isCoop=gameMode==='coop';
+let coopClock=0,coopRoom=null,coopState=null,coopPeer=null,coopBusy=false,coopNext=0,coopNote='',coopNoteUntil=0,coopToolMotion=0;
+
 const campAux={};let aux=null,bikeLoading=false;
 const bikeRecover=()=>el('bikeRecover');
 const campOwned=id=>!isCampaign||campaign?.owns(id)===true;
@@ -141,6 +145,7 @@ function compatibleProgress(s){
    Number.isInteger(s.starterId)&&s.starterId>=1&&!!s.farm;
 }
 function loadProgress(){
+ if(isCoop)return null;
  try{
   const raw=localStorage.getItem(AGRO_SAVE_KEY);if(!raw)return null;
   const s=JSON.parse(raw);
@@ -156,7 +161,7 @@ function snapshotProgress(){
 }
 function readActiveRun(raw){return raw?JSON.parse(raw)?.run??null:null;}
 function save(manual=false){
- if(restarting)return;
+ if(restarting||isCoop)return;
  if(saveLocked){if(manual)uiText(hint,'O save antigo está protegido porque não foi possível carregá-lo.');return;}
  try{
   if(readActiveRun(localStorage.getItem(AGRO_SAVE_KEY))!==activeRun){
@@ -1250,6 +1255,7 @@ function leave(reopen=false,parkOnFoot=false){
  if(reopen&&id)inspect(id);
 }
 function exitOperation(){
+ if(isCoop){coopConfirmExit();return;}
  if(walk){leave();return;}
  if(mode==='map')return;
  const pose=aux?.controller?.pose??(mode==='plane'?planeState:isCompact()?compactDrive?.pose:
@@ -2526,6 +2532,7 @@ function bind(){
  canvas.addEventListener('pointercancel',e=>{taps.delete(e.pointerId);if(lookDrag?.id===e.pointerId)lookDrag=null;});
  window.addEventListener('keydown',e=>{
   if(mode==='map'||panel.open)return;
+  if(isCoop&&walk&&!e.repeat&&(e.code==='Space'||e.code==='KeyE')){e.preventDefault();coopWork();return;}
   if(aux&&!e.repeat&&e.code==='KeyE'){e.preventDefault();swapAuxTool();return;}
   if(isCampaign&&walk&&!e.repeat&&e.code==='Space'){e.preventDefault();toggleHand();return;}
   if(tractorDrive&&earth.mounted&&['KeyI','KeyJ','KeyK','KeyL'].includes(e.code)){e.preventDefault();loaderKeys.add(e.code);return;}
@@ -2554,8 +2561,10 @@ function bind(){
  });window.addEventListener('blur',()=>{walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
- el('handTool').onclick=toggleHand;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0153':'./?modo=campanha&v=0153';};
+ el('handTool').onclick=isCoop?coopWork:toggleHand;
+ el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0154';};
+ el('coopInvite').onclick=coopInvite;
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0154':'./?modo=campanha&v=0154';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2614,6 +2623,82 @@ function bind(){
   if(tractorCam)applyTractorCamera(.016,true);if(planeView){resetFlightTouch();applyPlaneCamera(.016,true);}
  });
 }
+
+function coopAccept(state){
+ coopClock=state.clock;
+ if(coopState?.revision!==state.revision){
+  const next=createAgriculture(world);next.load(state.farm);
+  farm=next;starterId=next.list()[0].id;
+ }
+ const phase=farm.stage(farm.get(starterId));
+ if(coopState?.revision!==state.revision||coopState.phase!==phase)refresh();
+ coopState={...state,phase};
+ coopPeer.set(state.peer);
+ if(state.note){coopNote=state.note;coopNoteUntil=last+1700;}
+}
+function coopEnter(code,state){
+ coopRoom=code;coopAccept(state);
+ const p=farm.get(starterId),x=p.x+(state.slot===1?1:p.width-2),z=p.z+p.depth;
+ const start=canWalk(x,z)?{x,z}:map.spawn;
+ startWalk({...start,yaw:0,pitch:-.29});
+ uiText(el('operationTitle'),'Cooperativo · Jogador '+state.slot);
+ el('inspectWalk').hidden=true;el('coopInvite').hidden=false;el('handTool').hidden=false;
+ uiText(el('exit'),'Sair da sala');coopNext=0;if(state.slot===1)coopInvite();
+}
+function coopInvite(){
+ if(!coopRoom)return;
+ showPanel('Convide o segundo jogador');
+ lines('Envie o link a quem já tem acesso ao FABRIK Agro. A sala tem duas vagas e dura 24 horas.');
+ const invite=new URL(location.href);invite.hash=coopRoom;
+ const input=document.createElement('input');
+ input.type='text';input.readOnly=true;input.value=invite.href;input.setAttribute('aria-label','Link da sala');
+ input.style.cssText='width:100%;min-height:44px;font-size:16px';
+ panelBody.append(input,button('Copiar link',async()=>{
+  try{await navigator.clipboard.writeText(invite.href);lines('Link copiado.');}
+  catch{input.focus();input.select();}
+ }),button('Voltar ao campo',closePanel));
+}
+function coopConfirmExit(){
+ showPanel('Sair da sala?');
+ lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0154';}));
+}
+function coopTarget(){
+ if(!walk)return null;
+ const x=Math.round(walk.x),z=Math.round(walk.z);
+ const paths=[{x:Math.round(walk.x+Math.sin(walk.yaw)*.75),z:Math.round(walk.z-Math.cos(walk.yaw)*.75)},{x,z}];
+ const p=farm.get(starterId),job=handJob(farm,p),before={plow:'0',seed:'1',harvest:'2'}[job];
+ const candidates=paths.filter(q=>farm.at(q.x,q.z)?.id===starterId&&Math.hypot(q.x-walk.x,q.z-walk.z)<=1.35);
+ return candidates.find(q=>p.cover[(q.z-p.z)*p.width+q.x-p.x]===before)??candidates[0]??null;
+}
+async function coopSend(op,payload={}){
+ if(coopBusy||!coopRoom||!walk)return;
+ coopBusy=true;
+ try{coopAccept(await coopRequest(op,{code:coopRoom,pose:walk,...payload}));}
+ catch(e){coopNote=e.status===404?'A sala expirou. Saia e crie outra.':e.status===403?e.message:'Sem conexão. Reconectando…';coopNoteUntil=last+1600;}
+ finally{coopBusy=false;coopNext=last+260;}
+}
+function coopWork(){
+ const q=coopTarget();
+ if(!q){coopNote='Vá até o campo de trigo para usar a ferramenta.';coopNoteUntil=last+1800;return;}
+ if(!coopBusy){coopToolMotion=.24;coopSend('work',q);}
+}
+function coopTick(now,dt){
+ if(!coopRoom||!walk)return;
+ if(!document.hidden&&now>=coopNext&&!coopBusy)coopSend('sync');
+ coopPeer.step(dt);
+ const p=farm.get(starterId),job=handJob(farm,p),c=farm.coverage(p),q=coopTarget();
+ const label={plow:'Arar',seed:'Semear trigo',harvest:'Colher trigo'}[job];
+ preview.visible=!!q&&!!label&&!panel.open;
+ if(q)preview.position.set(q.x,.026,q.z);
+ const tool=el('handTool');tool.disabled=!q||!label;
+ uiText(tool,label??'Aguardando trigo');
+ coopToolMotion=Math.max(0,coopToolMotion-dt);handTools.use(job,Math.sin(coopToolMotion/.24*Math.PI));
+ const phase=job==='plow'?(p.area-c.raw)+'/'+p.area+' arados':job==='seed'?c.seeded+'/'+p.area+' semeados':
+  job==='harvest'?c.seeded+' quadrados para colher':'Pronto em '+farm.secondsLeft(p)+' s';
+ uiText(el('operationInfo'),(coopState.peer?'Dupla conectada':'Aguardando parceiro')+' · '+(now<coopNoteUntil?coopNote:phase+' · Estoque da dupla: '+farm.bagged()));
+}
+
 function drawFrame(now,dt){
  if(campArrival!=='cinematic'){
   const sky=weather.tick(dt,quietWeather);
@@ -2633,6 +2718,10 @@ function drawFrame(now,dt){
 function loop(now){
  if(restarting)return;
  const elapsed=last?(now-last)*.001:0,dt=Math.min(.055,elapsed);last=now;
+ if(isCoop){
+  if(walk&&!panel.open)moveWalk(dt,new Set(keys.values()));
+  coopTick(now,dt);drawFrame(now,dt);return;
+ }
  // While the film is on screen, only update the scene and renderer; no farm ticks or control polling.
  if(campArrival==='cinematic'){
   if(!document.hidden)updateArrival(Math.max(0,Math.min(.11,elapsed)));
@@ -2674,6 +2763,7 @@ function loop(now){
 async function boot(){
  const response=await fetch('./mapa-fabrik.json?v=001');if(!response.ok)throw Error('Mapa indisponível.');
  map=await response.json();const saveData=loadProgress();world=createAgroWorld(map,saveData?.clock??0);
+ if(isCoop)world.getClock=()=>coopClock;
  earth=createGranularEarth(world,saveLocked?null:saveData?.earth,worksBlocked);
  scene=new T.Scene();granules=makeGranularView(scene,MAX_GRAINS);scene.background=new T.Color(0xa5bfcc);scene.fog=new T.FogExp2(0xa5bfcc,.0065);
  camera=new T.PerspectiveCamera(47,innerWidth/innerHeight,.05,650);
@@ -2708,6 +2798,14 @@ async function boot(){
  if(!starterId){
   const made=farm.add(isCampaign?{...map.starter,width:4,depth:6}:map.starter);if(!made.ok)throw Error('Área inicial indisponível: '+made.reason);
   starterId=made.plot.id;env.refreshAgriculture(made.plot);
+ }
+ if(isCoop){
+  visual=createAgricultureVisual(scene);refresh(farm.get(starterId));
+  document.body.dataset.coop='true';coopPeer=createCoopPeer(scene);
+  scene.add(camera);handTools=makeHandTools(camera);
+  goHome();bind();el('hud').hidden=true;hint.hidden=true;
+  openCoopLobby({joined:coopEnter});document.body.dataset.ready='true';
+  requestAnimationFrame(loop);return;
  }
  if(isCampaign)campaign=createCampaign(saveLocked?null:saveData?.campaign);
  millTrial=createMillTrial({clock:()=>world.getClock(),wheat:()=>farm.baggedCrops().wheat??0,takeWheat:n=>farm.takeBags('wheat',n)},saveLocked?null:saveData?.millTrial);
