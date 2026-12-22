@@ -35,10 +35,11 @@ const CROP_STYLE={
  ripening:{height:1.04,spread:1,leaf:0x929343,ear:0xc0a450,form:'ear'},
  ripe:{height:1.03,spread:1,leaf:0xb99248,ear:0xf1c672,form:'ear'}
 };
-export function createAgricultureVisual(scene){
+export function createAgricultureVisual(scene,{height=()=>0}={}){
  const root=new T.Group(),views=new Map(),terrain=new Map(),forms=new Map();
  root.name='agricultura';scene.add(root);
  let driving=null,tile=null,plantMaterial=null,binGeometry=null,binMaterial=null,fillMaterial=null;
+ const normal=new T.Vector3(),up=new T.Vector3(0,1,0),yawQuat=new T.Quaternion();
  const dummy=new T.Object3D(),leafColor=new T.Color(),earColor=new T.Color();
  function material(kind){
   if(!terrain.has(kind))terrain.set(kind,new T.MeshStandardMaterial({map:makeSoil(kind),roughness:1,metalness:0}));
@@ -87,16 +88,21 @@ export function createAgricultureVisual(scene){
   }
   const p=view.p;m.count=ids.length;m.visible=true;
   for(let k=0;k<ids.length;k++){
-   const i=ids[k];dummy.position.set(i%p.width-(p.width-1)/2,.006,Math.floor(i/p.width)-(p.depth-1)/2);
-   dummy.rotation.set(0,p.axis==='x'?Math.PI/2:0,0);dummy.scale.set(.999,1,.999);
+   const i=ids[k],x=i%p.width,z=Math.floor(i/p.width);dummy.position.set(x-(p.width-1)/2,p.free?height(p.x+x,p.z+z)+.018:.006,z-(p.depth-1)/2);
+   if(p.free){
+    const wx=p.x+x,wz=p.z+z;
+    normal.set(height(wx-.5,wz)-height(wx+.5,wz),1,height(wx,wz-.5)-height(wx,wz+.5)).normalize();
+    dummy.quaternion.setFromUnitVectors(up,normal).multiply(yawQuat.setFromAxisAngle(up,p.axis==='x'?Math.PI/2:0));
+   }else dummy.rotation.set(0,p.axis==='x'?Math.PI/2:0,0);
+   dummy.scale.set(.999,1,.999);
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
   }
   m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();
  }
  function updateSoil(view){
-  const tilled=[],sown=[];
-  for(let i=0;i<view.p.area;i++){const c=view.p.cover[i];if(c==='1')tilled.push(i);else if(c==='2')sown.push(i);}
-  overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.sown=sown;
+  const tilled=[],sown=[],raw=[];
+  for(let i=0;i<view.p.cover.length;i++){const c=view.p.cover[i];if(c==='1')tilled.push(i);else if(c==='2')sown.push(i);else if(c==='0'&&view.p.free)raw.push(i);}
+  if(view.p.free)overlay(view,'raw',raw);overlay(view,'tilled',tilled);overlay(view,'sown',sown);view.sown=sown;
  }
  function crop(view,phase,changed){
   const species=view.p.crop??'wheat';
@@ -110,6 +116,7 @@ export function createAgricultureVisual(scene){
   const stride=Math.max(1,Math.ceil(p.area*places.length/1260));
   const ids=view.sown.filter(i=>(i+Math.floor(i/p.width))%stride===0);
   if(!ids.length)ids.push(view.sown[0]);
+  ids.splice(Math.floor(1536/places.length));
   let m=view.crop;
   const count=ids.length*places.length,g=plantForm(style.form,phase,species);
   if(!m||m.instanceMatrix.count<count){
@@ -123,7 +130,7 @@ export function createAgricultureVisual(scene){
    const [shift,row]=places[band];
    const j=((Math.imul(i+1,73856093)^Math.imul(band+3,19349663))>>>0)%997/997-.5;
    const mix=phase==='ripening'?.75+(j+.5)*.43:.93+(j+.5)*.16;
-   dummy.position.set(i%p.width-(p.width-1)/2+(p.axis==='x'?row+j*.16:shift),.011,Math.floor(i/p.width)-(p.depth-1)/2+(p.axis==='x'?shift:row+j*.16));
+   dummy.position.set(i%p.width-(p.width-1)/2+(p.axis==='x'?row+j*.16:shift),p.free?height(p.x+i%p.width,p.z+Math.floor(i/p.width))+.02:.011,Math.floor(i/p.width)-(p.depth-1)/2+(p.axis==='x'?shift:row+j*.16));
    dummy.rotation.set(0,j*5,0);
    dummy.scale.set(style.spread*(1+j*.34),style.height*(species==='corn'?1.72:species==='canola'?.83:1)*(1+j*.22),style.spread*(1+j*.34));
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
@@ -133,17 +140,22 @@ export function createAgricultureVisual(scene){
   m.userData.phase=phase;
  }
  function stock(view){
-  if(view.bin){view.bin.children[1].visible=view.p.stock>0;view.bin.visible=driving!==view.p.id;return;}
+  if(view.bin){view.bin.children[1].visible=view.p.stock>0;view.bin.visible=driving!==view.p.id&&(!view.p.free||view.p.stock>0);return;}
   binGeometry??=new T.BoxGeometry(1,1,1);
   binMaterial??=new T.MeshStandardMaterial({color:0x72583b,roughness:1});
   fillMaterial??=new T.MeshStandardMaterial({color:0xd5a554,roughness:1});
   const bin=new T.Group(),crate=new T.Mesh(binGeometry,binMaterial),grain=new T.Mesh(binGeometry,fillMaterial);
   crate.scale.set(.54,.31,.46);crate.position.y=.155;
   grain.scale.set(.45,.067,.37);grain.position.y=.328;grain.visible=view.p.stock>0;
-  bin.position.set((view.p.width-1)/2,0,(view.p.depth-1)/2);
-  bin.add(crate,grain);view.mesh.add(bin);view.bin=bin;bin.visible=driving!==view.p.id;
+  const p=view.p,last=p.free?Math.max(p.cover.lastIndexOf('0'),p.cover.lastIndexOf('1'),p.cover.lastIndexOf('2')):p.area-1;
+  bin.position.set(last%p.width-(p.width-1)/2,p.free?height(p.x+last%p.width,p.z+Math.floor(last/p.width)):0,Math.floor(last/p.width)-(p.depth-1)/2);
+  bin.add(crate,grain);view.mesh.add(bin);view.bin=bin;bin.visible=driving!==view.p.id&&(!view.p.free||view.p.stock>0);
  }
  function add(p){
+  if(p.free){
+   const mesh=new T.Group();mesh.name='agro-soil-free';mesh.position.set(p.x+(p.width-1)/2,0,p.z+(p.depth-1)/2);
+   root.add(mesh);views.set(p.id,{p,mesh,phase:null,crop:null,bin:null,layers:{},sown:[]});return;
+  }
   const inset=.035,w=p.width-inset*2,d=p.depth-inset*2;
   const g=new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),uv=g.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/4,uv.getY(i)*d/4);
@@ -153,9 +165,9 @@ export function createAgricultureVisual(scene){
  function remove(id){
   const view=views.get(id);if(!view)return;
   discard(view.crop);for(const m of Object.values(view.layers))discard(m);
-  view.mesh.removeFromParent();view.mesh.geometry.dispose();views.delete(id);
+  view.mesh.removeFromParent();view.mesh.geometry?.dispose();views.delete(id);
  }
- return {root,setDriving(id){driving=id;for(const v of views.values())if(v.bin)v.bin.visible=v.p.id!==driving;},sync(plots,clock=0){
+ return {root,setDriving(id){driving=id;for(const v of views.values())if(v.bin)v.bin.visible=v.p.id!==driving&&(!v.p.free||v.p.stock>0);},sync(plots,clock=0){
   const next=new Map(plots.map(p=>[p.id,p]));
   for(const [id,{p}] of views){
    const n=next.get(id);

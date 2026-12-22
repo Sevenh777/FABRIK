@@ -38,8 +38,8 @@ export function createMapIrrigation(world,water,height,raw){
   if(a?.start===p.plantedAt)return a;
   const row=saved.get(key(p));saved.delete(key(p));
   const ok=row&&row[1]===p.plantedAt&&Number.isInteger(row[2])&&row[2]>=0&&row[2]<=MAX&&
-   [row[3],row[4]].every(s=>typeof s==='string'&&s.length===p.area&&/^[0-9a-z]+$/.test(s)&&[...s].every(c=>parseInt(c,36)<=row[2]));
-  a={start:p.plantedAt,samples:ok?row[2]:0,wet:ok?decode(row[3]):new Uint8Array(p.area),flood:ok?decode(row[4]):new Uint8Array(p.area)};
+   [row[3],row[4]].every(s=>typeof s==='string'&&s.length===p.cover.length&&/^[0-9a-z]+$/.test(s)&&[...s].every(c=>parseInt(c,36)<=row[2]));
+  a={start:p.plantedAt,samples:ok?row[2]:0,wet:ok?decode(row[3]):new Uint8Array(p.cover.length),flood:ok?decode(row[4]):new Uint8Array(p.cover.length)};
   plots.set(key(p),a);return a;
  }
  return {condition,
@@ -52,7 +52,7 @@ export function createMapIrrigation(world,water,height,raw){
     if(!water.active().size&&!plots.has(p.id)&&!saved.has(p.id))continue;
     const a=track(p);
     a.samples=Math.min(MAX,Math.max(a.samples+1,Math.floor((clock-p.plantedAt)/PULSE)));
-    for(let j=0;j<p.area;j++){
+    for(let j=0;j<p.cover.length;j++){
      if(p.cover[j]!=='2')continue;
      const c=condition(p.x+j%p.width,p.z+Math.floor(j/p.width));
      if(c===1)a.wet[j]=Math.min(MAX,a.wet[j]+1);
@@ -69,7 +69,8 @@ export function createMapIrrigation(world,water,height,raw){
    return 4;
   },
   summary(p){
-   let wet=0,flood=0;for(let j=0;j<p.area;j++){
+   let wet=0,flood=0;for(let j=0;j<p.cover.length;j++){
+    if(p.cover[j]==='.')continue;
     const c=condition(p.x+j%p.width,p.z+Math.floor(j/p.width));
     if(c===1)wet++;else if(c===2)flood++;
    }

@@ -29,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -634,6 +634,51 @@ try{
   assert(start.x>original+1.5);assert(!sand.sandboxTrees.blocks(t.x,t.z+1,.18,sand.env.treePresent));
   const plot=sand.farm.add({x:t.i,z:t.j,width:1,depth:1});
   assert(plot.ok,'origem liberada para cultivo: '+plot.reason);
+  // Actual sandbox hand-tool controls and walking form an L, not a rectangle.
+  let clear=null;
+  const w=sand.world;
+  for(let z=20;z<170&&!clear;z++)for(let x=20;x<170&&!clear;x++){
+   const corners=[[x,z],[x,z-1],[x,z-2],[x+1,z-2],[x+2,z-2]];
+   if(corners.every(([a,b])=>sand.canWalk(a,b)&&sand.farm.check({x:a,z:b,width:1,depth:1}).ok))clear={x,z,yaw:0,pitch:-.17};
+  }
+  assert(clear);
+  sand.startWalk(clear);assert(!els.get('handChoose').hidden);
+  els.get('handTool').onclick();
+  sand.walkFrames(38,'up');sand.walkFrames(38,'right');
+  const p=sand.farm.at(clear.x,clear.z);
+  assert(p?.free&&p.area===5,'a enxada deve marcar apenas as cinco células percorridas');
+  assert(!sand.farm.at(clear.x+1,clear.z-1),'buraco do L deve continuar livre');
+  els.get('handChoose').onclick();
+  els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Sementes').onclick();
+  els.get('handTool').onclick();
+  sand.walkFrames(38,'left');sand.walkFrames(38,'down');
+  assert(sand.farm.get(p.id).plantedAt!==null,'semear com ferramenta manual');
+  for(let i=0;i<160;i++)w.advance();sand.farm.updateClock();
+  els.get('handChoose').onclick();
+  els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Foice').onclick();
+  els.get('handTool').onclick();sand.walkFrames(38,'up');sand.walkFrames(38,'right');
+  assert.equal(sand.farm.baggedCrops().wheat,5);
+  assert.equal(sand.farm.get(p.id).plantedAt,null);
+  els.get('exit').onclick();assert.equal(sand.mode,'map');
+  const freeId=p.id,freeCover=sand.farm.get(p.id).cover;
+  const crawler=sand.campAux.tracked;
+  assert(crawler);
+  let lane=null;
+  for(let z=40;z<150&&!lane;z++)for(let x=40;x<150&&!lane;x++){
+   if(Math.hypot(x-clear.x,z-clear.z)<10)continue;
+   let safe=true;
+   for(let a=-3;a<=3&&safe;a++)for(let b=-3;b<=9&&safe;b++)
+    if(!sand.canWalk(x+a,z+b)||!sand.farm.check({x:x+a,z:z+b,width:1,depth:1}).ok)safe=false;
+   if(safe)lane={x,z,yaw:0};
+  }
+  assert(lane,'faixa livre para trator de esteiras');
+  const countBefore=sand.farm.list().reduce((n,f)=>n+f.area,0);
+  Object.assign(crawler.pose,lane);crawler.tool='plow';
+  await sand.startAux('tracked');els.get('implement').onclick();
+  for(let i=0;i<110;i++)sand.moveAux(1/60,new Set(['up']));
+  assert(sand.farm.list().reduce((n,f)=>n+f.area,0)>countBefore+5,'arado cria células sem demarcação com trator real');
+  for(let i=0;i<30;i++)sand.moveAux(1/60,new Set());
+  els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
   const grader=sand.campAux.grader;
   assert(grader,'motoniveladora no Sandbox');
   const path=[];
@@ -659,9 +704,9 @@ try{
   assert(colorChanged,'a cor deve ser atualizada na malha real do terreno');
   sand.saveForTest();
   const back=await import(options.href+'?sandbox-trees-reopen');
-  assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);
+  assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
   for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
-  console.log('Sandbox: árvore derrubada, tronco deslocado, estrada construída pela motoniveladora, cor, save e isolamento validados.');
+  console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre arada/semeada/colhida manualmente, estrada, save e isolamento validados.');
  }
  const copies=new Map(storage),h=coopHarness();
  try{

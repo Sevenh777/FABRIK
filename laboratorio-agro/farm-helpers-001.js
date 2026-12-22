@@ -111,7 +111,7 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
  };
  const cancelRoute=()=>{if(runner?.motion){runner.motion.speed=0;runner.motion.down=false;runner.motion.steer=0;runner.motion.travel=0;}runner=null;};
  function configure(id,{crop,tractor,combine}){
-  if(!farm.get(id)||!Object.hasOwn(CROPS,crop)||tractor!=='tractor'||combine!=='combine')return false;
+  if(!farm.get(id)||farm.get(id).free||!Object.hasOwn(CROPS,crop)||tractor!=='tractor'||combine!=='combine')return false;
   const existing=plans.get(id);if(existing?.enabled)return false;
   plans.set(id,{id,crop,tractor,combine,enabled:false,cycles:existing?.cycles??0});return true;
  }
@@ -129,7 +129,7 @@ export function createFarmHelpers(farm,{getDock,getPose,setPose,canDrive,parkCan
   if(sequence?.enabled||!Array.isArray(stops)||stops.length<2||stops.length>12)return false;
   const ids=new Set();
   for(const s of stops){
-   const p=farm.get(s?.id);if(!p||ids.has(s.id)||!Object.hasOwn(CROPS,s.crop))return false;
+   const p=farm.get(s?.id);if(!p||p.free||ids.has(s.id)||!Object.hasOwn(CROPS,s.crop))return false;
    if(s.sow!==false&&p.crop!==s.crop&&(p.plantedAt!==null||p.tank||p.cover.includes('2')))return false;
    ids.add(s.id);
   }

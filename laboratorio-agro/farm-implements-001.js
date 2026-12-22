@@ -102,11 +102,12 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   }
   return null;
  }
- function work(farm,p){
+ function work(farm,p,free=false){
   const kind=attached;
   if(!kind||!lowered||p.speed<=.035)return {changed:0};
   const pin=pinFor(p),d=IMPLEMENTS[kind],targets=new Set();
   const width=halfWidth||d.width;
+  if(free&&farm.manualWork)return farm.manualWork(kind,pin.x,pin.z,Math.sin(pin.yaw),Math.cos(pin.yaw),{offset:d.cut,halfWidth:width});
   for(const u of [-width,0,width]){
    const cell=toolPoint(pin,u,d.cut),plot=farm.at(Math.round(cell.x),Math.round(cell.z));
    if(plot)targets.add(plot.id);
