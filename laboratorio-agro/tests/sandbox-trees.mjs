@@ -26,3 +26,31 @@ test('gancho de movimento não modifica controles legados; bloqueia avanço ante
  const stopped=createTractorDrive({x:0,z:0,yaw:0},()=>true,{beforeMove:()=>false});
  base.update(.1,1,0);stopped.update(.1,1,0);assert(base.pose.z>0);assert.equal(stopped.pose.z,0);
 });
+
+test('empurrar tronco desloca colisão, não apaga identidade; save legado e posição nova',()=>{
+ const p=tree(20,20),s=createSandboxTrees(world,[[p.id,0]]);
+ s.register(p);
+ assert(s.blocks(20,21));
+ for(let i=0;i<12;i++){
+  const x=19.6+i*.2;
+  const r=s.pushLogs({x,z:21,y:.12},{x:x+.2,z:21,y:.12});
+  assert.equal(r.moved,1);assert.equal(r.blocked,false);
+ }
+ const q=s.fallen.get(p.id);
+ assert(q.x>22);assert(!s.blocks(20,21));assert(s.blocks(q.x,21));
+ const re=createSandboxTrees(world,s.snapshot());re.register(p);
+ assert(re.isFallen(p.id));assert.equal(re.fallen.get(p.id).x,q.x);
+ assert(!re.blocks(20,21));assert(re.blocks(q.x,21));
+ assert([...re.query(q.x,21,1)].some(t=>t.id===p.id));
+ // Raising the implement cannot drag the trunk through the air.
+ assert.equal(re.pushLogs({x:q.x-.2,z:21,y:3},{x:q.x+.2,z:21,y:3}).moved,0);
+});
+test('tronco não atravessa solo reservado ou árvores em pé',()=>{
+ const p=tree(40,40),s=createSandboxTrees(world,[[p.id,0]]);
+ s.register(p);
+ const r=s.pushLogs({x:39.6,z:41,y:.1},{x:39.8,z:41,y:.1},{free:(x,z)=>x<40.03});
+ assert(r.blocked);assert.equal(s.fallen.get(p.id).x,40);
+ const obstacle=tree(41,41);s.register(obstacle);
+ let stopped=false;for(let j=0;j<10;j++){const q=s.fallen.get(p.id);const r=s.pushLogs({x:q.x-.25,z:41,y:.1},{x:q.x-.05,z:41,y:.1});if(r.blocked){stopped=true;break;}}
+ assert(stopped);assert(s.fallen.get(p.id).x<40.8);
+});

@@ -12,9 +12,9 @@ import {findVehicleExit,vehicleCovers} from './vehicle-exit-001.js?v=005';
 import {createWeather} from './weather-agro-001.js?v=002';
 import {createWeatherView} from './weather-view-agro-001.js?v=002';
 import * as T from 'three';
-import {createSandboxTrees} from './sandbox-trees-001.js?v=001';
+import {createSandboxTrees} from './sandbox-trees-001.js?v=002';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=005';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=006';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=006';
 import {makeGranularView} from './granular-visual-001.js?v=002';
@@ -234,7 +234,7 @@ function showGameMenu(){
  const row=document.createElement('div');row.className='rows';
  row.append(button('Começar do zero',()=>confirmProgress()));
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
- if(!isCampaign&&!isCoop)row.append(button(isSandbox?'Voltar ao laboratório livre':'Abrir Sandbox · Agricultura e Obras',()=>{save();location.href=isSandbox?'./?v=0163':'./?modo=sandbox&v=0163';}));
+ if(!isCampaign&&!isCoop)row.append(button(isSandbox?'Voltar ao laboratório livre':'Abrir Sandbox · Agricultura e Obras',()=>{save();location.href=isSandbox?'./?v=0164':'./?modo=sandbox&v=0164';}));
  panelBody.append(row);
 }
 const handLabel=(task,p)=>task==='plow'?'Arar com enxada':task==='seed'?'Semear à mão':'Colher '+cropName(p).toLowerCase();
@@ -717,7 +717,10 @@ function driveExc(v,dt,dirs){
   if(newGap>=-.16||newGap>=oldGap){
    const impact=v.working&&sandboxTrees?sandboxTrees.hit(old.x,old.z,tip.x,tip.z,{radius:.45,force:2.5,minY:Math.min(old.y,tip.y)-.20,maxY:Math.max(old.y,tip.y)+.20,enabled:env.treePresent}):null;
    for(const p of impact?.felled??[])env.refreshAgriculture({x:p.i,z:p.j,width:1,depth:1});
-   if(!impact?.blocked)v.arm=next;
+   const logs=v.working&&sandboxTrees&&!impact?.blocked?moveFallenLogs(old,tip):null;
+   if(logs?.blocked){v.notice='Tronco preso. Empurre pelo outro lado.';v.noticeTime=1.4;}
+   else if(logs?.moved){v.notice='Tronco deslocado · leve para fora da área.';v.noticeTime=1.4;}
+   if(!impact?.blocked&&!logs?.blocked)v.arm=next;
   }
   else if(v.goal){
    if(v.working)v.goal=null;
@@ -1050,15 +1053,15 @@ function showEarthMenu(){
  isWaterMap?'Margens podem ser escavadas em todo o mapa. Leitos originais, estradas, jazidas, plantações e construções ficam protegidos.':
  'Estradas, rios, jazidas, plantações e construções ficam protegidos. A terra que cai sobre um piso protegido fica solta e pode ser recolhida.');
  if(isWaterMap){
-  if(isSandbox)lines('Floresta física: avance com o trator grande contra árvores finas, ou empurre com a concha da BAT. Troncos permanecem no chão.');
+  if(isSandbox)lines('Floresta física: avance com o trator grande contra árvores finas, ou empurre com a concha da BAT. Com a pá ou concha abaixada, empurre os troncos para fora do terreno. Eles ficam onde você deixar, inclusive ao reabrir.');
   lines('Abra um canal abaixo da água e ligado ao rio para encher. Para regar, leve o canal até duas células do campo, sem um barranco alto no meio.',
    'Um solo úmido por parte da safra rende até 25% a mais. Ficar alagado por parte da safra pode cortar até metade da colheita. Aterre a entrada do canal para interromper a água. Esta partida tem save próprio.');
-  if(!isSandbox)panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0163';}));
-  panelBody.append(button('Voltar ao laboratório livre',()=>{save();location.href='./?v=0163';}));
+  if(!isSandbox)panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0164';}));
+  panelBody.append(button('Voltar ao laboratório livre',()=>{save();location.href='./?v=0164';}));
  }else if(riverTrial){
   lines('Teste do rio: escave a margem seca até abrir uma passagem abaixo da linha d’água. O canal só enche se estiver ligado ao rio. Aterre a entrada para interromper o fluxo.');
-  panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0163';}));
-  panelBody.append(button('Abrir Rios e irrigação · mapa inteiro',()=>{save();location.href='./?modo=rios&v=0163';}));
+  panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0164';}));
+  panelBody.append(button('Abrir Rios e irrigação · mapa inteiro',()=>{save();location.href='./?modo=rios&v=0164';}));
   panelBody.append(button('Mostrar trecho do rio',()=>prepRiverTest()),button('Testar na margem com a BAT',()=>prepRiverTest(true)));
  }
  if(earth.stand)panelBody.append(button('Mostrar o pátio da pá',()=>{
@@ -1573,6 +1576,14 @@ function inspectAhead(){
  }
  uiText(el('operationInfo'),'Chegue perto de um campo e olhe para ele.');
 }
+function moveFallenLogs(a,b){
+ if(!sandboxTrees)return {blocked:false,moved:0};
+ const free=(x,z)=>{
+  const i=world.idx(Math.round(x),Math.round(z));
+  return i>=0&&!world.waterAt(i)&&world.land[i]==null&&!world.grid[i]&&!world.publicRoads.buildings[i]&&!farm?.contains(i)&&!baseAgroBlock(i)&&!env.agricultureBlocked(i,x,z)&&!(riverTrial?.depth(x,z)>.15);
+ };
+ return sandboxTrees.pushLogs(a,b,{enabled:env.treePresent,free});
+}
 function pushTrees(from,to,speed,strength=1){
  if(!sandboxTrees)return true;
  const sin=Math.sin(from.yaw),cos=Math.cos(from.yaw),ns=Math.sin(to.yaw),nc=Math.cos(to.yaw);
@@ -1751,22 +1762,39 @@ function startTractor(request){
  pauseHelpers();
  setMark(false);closePanel();storeView();
  tractorDrive=createTractorDrive(tractorPose,(x,z,yaw)=>canTractor(x,z,yaw)&&!largeRack.movementBlock({x,z,yaw}),
-  {beforeMove:pushTrees,afterMove(p,travel){if(travel>.0001){const r=largeRack.work(farm,p);compactDirty||=!!r.changed;if(r.reason&&largeNotice<=0)largeSay(r.reason);}}});
+  {beforeMove:pushWithLoader,afterMove(p,travel){if(travel>.0001){const r=largeRack.work(farm,p);compactDirty||=!!r.changed;if(r.reason&&largeNotice<=0)largeSay(r.reason);}}});
  enter('tractor','Trator grande');tractor.root.visible=true;largeHitch.hidden=false;yardGuide.hidden=!largeYard;
  tractor.render(gradeTractor(tractorDrive.pose));beginTractorView();syncLargeHud();syncEarthHud();
  if((request==='plow'||request==='seed')&&largeRack.attached!==request)largeSay('Para este serviço, engate '+(request==='plow'?'o arado.':'a semeadeira.')+' '+toolYardNote(largeYard,tractorDrive.pose));
+}
+let loaderSweep=null;
+function pushWithLoader(from,to,speed){
+ if(!pushTrees(from,to,speed))return false;
+ if(!sandboxTrees||!earth.mounted||!loaderSweep)return true;
+ const {u,v,y}=loaderSweep;
+ const edge=p=>({x:p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),z:p.z-u*Math.sin(p.yaw)+v*Math.cos(p.yaw),y:y+earth.height(p.x,p.z)});
+ const logs=moveFallenLogs(edge(from),edge(to));
+ if(logs.blocked)largeSay('Tronco preso. Contorne e empurre pelo outro lado.');
+ else if(logs.moved)largeSay('Tronco deslocado · continue empurrando para liberar a terra.');
+ return !logs.blocked;
 }
 function moveTractor(dt,dirs){
  if(aux){moveAux(dt,dirs);return;}
  const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state),pose=tractorDrive.pose;
  const grip=bigTraction.step(pose,dt,throttle),s=loaderTouch.state;
- let digging=false;
+ let digging=false;loaderSweep=null;
  if(earth.mounted){
   const lift=s.held?s.forward:Number(loaderKeys.has('KeyI'))-Number(loaderKeys.has('KeyK'));
   const tip=s.held?s.x:Number(loaderKeys.has('KeyL'))-Number(loaderKeys.has('KeyJ'));
   const p=gradeTractor(pose);
   tractor.controlLoader(lift,tip,dt,p.ground,p.cutGround,p.pitch);
-  tractor.bucketLip(lip);digging=lip.y-earth.height(lip.x,lip.z)<.20&&tractor.loaderPose.tilt<.20;
+  if(sandboxTrees)tractor.render({...p,travel:0,dt:0});
+  tractor.bucketLip(lip);
+  if(sandboxTrees){
+   const dx=lip.x-pose.x,dz=lip.z-pose.z,c=Math.cos(pose.yaw),sn=Math.sin(pose.yaw);
+   loaderSweep={u:dx*c-dz*sn,v:dx*sn+dz*c,y:lip.y-earth.height(pose.x,pose.z)};
+  }
+  digging=lip.y-earth.height(lip.x,lip.z)<.20&&tractor.loaderPose.tilt<.20;
  }
  const travel=tractorDrive.update(dt,digging?Math.min(.42,grip.throttle):grip.throttle,turn),p=tractorDrive.pose;
  tractor.render({...gradeTractor(p),travel:travel+Math.sign(throttle)*grip.spin,dt});
@@ -1776,7 +1804,7 @@ function moveTractor(dt,dirs){
  }
  largeNotice-=dt;
  largeTools.render(largeRack,p,dt,travel);
- if(earth.mounted)syncLargeHud(mudStatusText[grip.state],digging?'Pá no solo · avance devagar para recolher':'Analógico da pá · ↑ levantar · → despejar');
+ if(earth.mounted)syncLargeHud(mudStatusText[grip.state],digging?(isSandbox?'Pá baixa · empurre troncos ou recolha terra':'Pá no solo · avance devagar para recolher'):'Analógico da pá · ↑ levantar · → despejar');
  else syncLargeHud(mudStatusText[grip.state]);
  syncEarthHud();applyTractorCamera(dt);
 }
@@ -2815,9 +2843,9 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=isCoop?coopWork:toggleHand;
- el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0163';};
+ el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0164';};
  el('coopInvite').onclick=coopInvite;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0163':'./?modo=campanha&v=0163';};
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0164':'./?modo=campanha&v=0164';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2914,7 +2942,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0163';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0164';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -3288,7 +3316,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.63 · SANDBOX':'LAB 0.1.63 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.64 · SANDBOX':'LAB 0.1.64 · RIOS E IRRIGAÇÃO');
  goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Árvores derrubáveis, rios e terraplanagem. Abra Veículos.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

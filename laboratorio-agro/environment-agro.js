@@ -644,15 +644,13 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   const moving=sandboxTrees.active.size>0;sandboxTrees.tick(dt??0);
   fallClock+=dt??0;
   const x=Math.round(focus.x/2),z=Math.round(focus.z/2);
-  if(!moving&&fallCount===sandboxTrees.fallen.size&&x===fallX&&z===fallZ&&fallDensity===treesDensity&&fallClock<.5)return;
-  fallClock=0;fallCount=sandboxTrees.fallen.size;fallX=x;fallZ=z;fallDensity=treesDensity;
+  if(!moving&&fallCount===sandboxTrees.revision&&x===fallX&&z===fallZ&&fallDensity===treesDensity&&fallClock<.5)return;
+  fallClock=0;fallCount=sandboxTrees.revision;fallX=x;fallZ=z;fallDensity=treesDensity;
   // Query local map cells, not the entire forest or past destruction history.
   const lists=[[],[]],radius=36;
-  for(let j=Math.max(0,Math.floor(focus.z-radius));j<=Math.min(current.H-1,Math.ceil(focus.z+radius));j++)
-   for(let i=Math.max(0,Math.floor(focus.x-radius));i<=Math.min(current.W-1,Math.ceil(focus.x+radius));i++){
-    const q=sandboxTrees.fallen.get(current.idx(i,j));
-    if(q&&treesDensity>0&&treePresent(q)&&(q.x-focus.x)**2+(q.z-focus.z)**2<radius*radius)lists[q.type].push(q);
-   }
+  for(const q of sandboxTrees.query(focus.x,focus.z,radius)){
+   if(treesDensity>0&&(q.x-focus.x)**2+(q.z-focus.z)**2<radius*radius)lists[q.type].push(q);
+  }
   for(let k=0;k<2;k++){
    let mesh=fallenPools[k],n=lists[k].length;
    if(!mesh||mesh.instanceMatrix.count<n){

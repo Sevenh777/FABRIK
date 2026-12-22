@@ -2,26 +2,33 @@
 // Only struck trees acquire dynamic state. Resting trunks remain spatially indexed.
 export function createSandboxTrees(world,saved=[],height=()=>0){
  const standing=new Map(),fallen=new Map(),nearby=new Map(),active=new Set();
+ let revision=0;
  const key=(x,z)=>world.idx(Math.round(x),Math.round(z));
  const pointSegment=(x,z,ax,az,bx,bz)=>{
   const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
   return Math.hypot(x-ax-t*dx,z-az-t*dz);
  };
- const validSaved=new Map(Array.isArray(saved)?saved.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isFinite(r[1])).map(([id,yaw])=>[id,yaw]):[]);
+ const validSaved=new Map(Array.isArray(saved)?saved.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isFinite(r[1])).map(([id,yaw,x,z])=>[id,{yaw,x,z}]):[]);
+ function unindex(q){
+  for(const i of q.cells??[]){const set=nearby.get(i);set?.delete(q);if(!set?.size)nearby.delete(i);}
+  q.cells=[];
+ }
  function index(q){
+  q.cells=[];
   const l=q.length,ex=q.x+Math.sin(q.yaw)*l,ez=q.z+Math.cos(q.yaw)*l;
   for(let z=Math.floor(Math.min(q.z,ez)-1);z<=Math.ceil(Math.max(q.z,ez)+1);z++)
    for(let x=Math.floor(Math.min(q.x,ex)-1);x<=Math.ceil(Math.max(q.x,ex)+1);x++){
-    const i=key(x,z);if(i<0)continue;let list=nearby.get(i);if(!list)nearby.set(i,list=[]);list.push(q);
+    const i=key(x,z);if(i<0)continue;let list=nearby.get(i);if(!list)nearby.set(i,list=new Set());list.add(q);q.cells.push(i);
    }
  }
- function topple(p,yaw,settled=false){
+ function topple(p,yaw,settled=false,at=null){
   if(fallen.has(p.id))return false;
-  const q={...p,yaw,age:settled?2:0,length:p.sy*2.05};fallen.set(p.id,q);index(q);if(!settled)active.add(q);return true;
+  const q={...p,yaw,age:settled?2:0,length:p.sy*2.05};if(at&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&key(at.x,at.z)>=0){q.x=at.x;q.z=at.z;}
+  fallen.set(p.id,q);index(q);revision++;if(!settled)active.add(q);return true;
  }
  function register(p){
   standing.set(p.id,p);
-  if(validSaved.has(p.id))topple(p,validSaved.get(p.id),true);
+  const at=validSaved.get(p.id);if(at)topple(p,at.yaw,true,at);
  }
  function hit(ax,az,bx,bz,{radius=.25,force=0,minY=0,maxY=2.6,enabled=()=>true}={}){
   const travel=Math.hypot(bx-ax,bz-az);if(travel<.0001)return {blocked:false,felled:[]};
@@ -43,12 +50,66 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
    if(p&&!fallen.has(p.id)&&enabled(p)&&Math.hypot(p.x-x,p.z-z)<p.r+r)return true;
   }
   if(logs)for(const q of nearby.get(key(x,z))??[]){
-   if(!enabled(q))continue;
    const l=q.length*Math.sin(Math.min(1,q.age/1.15)**2*Math.PI/2);
    if(pointSegment(x,z,q.x,q.z,q.x+Math.sin(q.yaw)*l,q.z+Math.cos(q.yaw)*l)<q.r+r)return true;
   }
   return false;
  }
+ // The index follows the actual trunk location, not the original tree cell.
+ function query(x,z,r){
+  const set=new Set();
+  for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++)
+   for(const q of nearby.get(key(i,j))??[])set.add(q);
+  return set;
+ }
+ function logDistance(q,x,z){
+  return pointSegment(x,z,q.x,q.z,q.x+Math.sin(q.yaw)*q.length,q.z+Math.cos(q.yaw)*q.length);
+ }
+ function canPlace(q,x,z,enabled,free){
+  const n=Math.max(1,Math.ceil(q.length/.22)),dx=Math.sin(q.yaw)*q.length/n,dz=Math.cos(q.yaw)*q.length/n;
+  for(let j=0;j<=n;j++){
+   const a=x+j*dx,b=z+j*dz;
+   if(key(a,b)<0||!free(a,b))return false;
+   for(let iz=-1;iz<=1;iz++)for(let ix=-1;ix<=1;ix++){
+    const p=standing.get(key(a+ix,b+iz));
+    if(p&&!fallen.has(p.id)&&enabled(p)){
+     const next=Math.hypot(p.x-a,p.z-b),before=Math.hypot(p.x-(q.x+j*dx),p.z-(q.z+j*dz));
+     // A trunk can land against a standing tree; permit separating, never increasing overlap.
+     if(next<p.r+q.r+.06&&next<=before+.0001)return false;
+    }
+   }
+   for(const o of nearby.get(key(a,b))??[])if(o!==q){
+    const next=logDistance(o,a,b),before=logDistance(o,q.x+j*dx,q.z+j*dz);
+    if(next<q.r+o.r+.06&&next<=before+.0001)return false;
+   }
+  }
+  return true;
+ }
+ // A low bucket pushes a settled log by contact, with no teleport or deletion.
+ // Collision and graphics use the updated continuous position. Approximate
+ // sliding model (no rigid-body pile solver or lifting attachment).
+ function pushLogs(a,b,{radius=.45,enabled=()=>true,free=()=>true}={}){
+  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+  if(d<.0001)return {blocked:false,moved:0};
+  const candidates=query((a.x+b.x)/2,(a.z+b.z)/2,radius+d+1);
+  let blocked=false,moved=0;
+  for(const q of candidates){
+   if(q.age<1.15)continue;
+   const da=logDistance(q,a.x,a.z),db=logDistance(q,b.x,b.z);
+   if(db>radius+q.r||db>da+.0001)continue;
+   if(Math.min(a.y,b.y)>height(b.x,b.z)+q.r*2+.38||Math.max(a.y,b.y)<height(b.x,b.z)-.2)continue;
+   // Travel is bounded by the tool's sweep. Short substeps check every move.
+   const distance=Math.min(d,.25),n=Math.max(1,Math.ceil(distance/.075));
+   const vx=dx/d*distance/n,vz=dz/d*distance/n;
+   let x=q.x,z=q.z;
+   for(let i=0;i<n;i++){
+    if(!canPlace(q,x+vx,z+vz,enabled,free)){blocked=true;break;}
+    x+=vx;z+=vz;
+   }
+   if(x!==q.x||z!==q.z){unindex(q);q.x=x;q.z=z;index(q);revision++;moved++;}
+  }
+  return {blocked,moved};
+ }
  function tick(dt){for(const q of active){q.age=Math.min(2,q.age+dt);if(q.age>=2)active.delete(q);}}
- return {register,hit,blocks,tick,fallen,active,standing,snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw]),isFallen:id=>fallen.has(id)};
+ return {register,hit,blocks,pushLogs,query,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
 }
