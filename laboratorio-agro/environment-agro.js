@@ -146,7 +146,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null,sandboxBed=null}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -225,6 +225,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   // Sample twice per axis and clip the triangles at the water contour.
   // Sector meshes share the exact same scalar field, avoiding seams.
   const step=.5,threshold=.605,value=waterField=shorelineField(core);
+  if(sandboxBed)return; // The same terrain mesh now forms the riverbed.
   const sectors=new Map(),shallow=new T.Color(0x83b8a6),deep=new T.Color(0x28647d),color=new T.Color(),bankSand=new T.Color(0xb3a07b);
   const processed=new Set();
   function addTriangle(a,verts){
@@ -449,13 +450,13 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   const w=core.W,h=core.H;
   const nx=X<0||X>=w?8:32,nz=Z<0||Z>=h?8:32;
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
-   const x=X+i*32/nx-.5,z=Z+j*32/nz-.5,y=elevation(x,z,w,h);
+   const x=X+i*32/nx-.5,z=Z+j*32/nz-.5,y=elevation(x,z,w,h)+(sandboxBed?sandboxBed(x,z):0);
    pos.push(x,y,z);colorAt(x,z,sites,c);
    rgb.setRGB(clamp(c[0]/255),clamp(c[1]/255),clamp(c[2]/255),T.SRGBColorSpace);
    if(y>5)rgb.lerp(shade.setHex(0x77796c),smooth((y-5)/10));
    else if(nearWater(core,x,z,1))rgb.lerp(shade.setHex(0xab9468),.48);
    colors.push(rgb.r,rgb.g,rgb.b);
-   if(i===nx||j===nz||core.waterAt(core.idx(x+.5,z+.5)))continue;
+   if(i===nx||j===nz||(!sandboxBed&&core.waterAt(core.idx(x+.5,z+.5))))continue;
    const a=j*(nx+1)+i,b=a+1,l=a+nx+1;idx.push(a,l,b,b,l,l+1);
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
@@ -479,7 +480,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
    if(wet||bank&&u<.39){
     if(wet&&u>(waterField(x,z)>.8?.066:.31))continue;
     type=4;tint=v<.5?0x868675:0x736e60;sx*=.14+.21*v;sy*=.1+.22*v;sz*=.21;
-    if(wet)y=waterField(x,z)<.59?-.07:level(x,z)-.06;
+    if(wet&&!sandboxBed)y=waterField(x,z)<.59?-.07:level(x,z)-.06;
    }else if(!bank&&u<(.06+.24*edge+.42*smooth((patch-.37)/.48))*(id<0?.47:1)){
     type=v<.4?0:1;tint=v>.81?0xcae6a0:v<.22?0xabd3bd:v>.56?0xffedb7:0xffffff;
     sx*=1+.34*edge;sy*=1+.54*edge;

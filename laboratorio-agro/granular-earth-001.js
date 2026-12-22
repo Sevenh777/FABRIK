@@ -15,7 +15,7 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 
 // Independent terrain, bucket payload and loose soil. Each rendered grain is
 // a simulated parcel with conserved volume, not an untracked particle effect.
-export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false){
+export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false}={}){
  const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],loose=[];
  let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;
  const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
@@ -65,10 +65,11 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   addHeld(state.amount*12);
  }
  function height(x,z){
-  if(!vertices.size||x<-.5||z<-.5||x>=world.W-.5||z>=world.H-.5)return 0;
+  const base=baseHeight(x,z);
+  if(!vertices.size||x<-.5||z<-.5||x>=world.W-.5||z>=world.H-.5)return base;
   const u=x+.5,t=z+.5,i=Math.floor(u),j=Math.floor(t),a=u-i,b=t-j;
   const h00=at(i,j),h10=at(i+1,j),h01=at(i,j+1),h11=at(i+1,j+1);
-  return SOIL_UNIT*(a+b<=1?(1-a-b)*h00+a*h10+b*h01:(a+b-1)*h11+(1-b)*h10+(1-a)*h01);
+  return base+SOIL_UNIT*(a+b<=1?(1-a-b)*h00+a*h10+b*h01:(a+b-1)*h11+(1-b)*h10+(1-a)*h01);
  }
  function hasGround(x,z){
   const a=iv(x),b=iv(z);
@@ -76,7 +77,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  }
  function allowed(x,z){
   if(!Number.isInteger(x)||!Number.isInteger(z)||x<1||x>=world.W-1||z<1||z>=world.H-1)return false;
-  if(world.waterAt(world.idx(x,z)))return false;
+  if(!editableBed&&world.waterAt(world.idx(x,z)))return false;
   const editableBank=riverBank(x,z);
   // The trial may cut the dry bank to the shared edge, but not the original riverbed.
   // All other one-cell skirts continue to protect their surroundings.
@@ -188,6 +189,12 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  }
  return {
   height,hasGround,cut,grade,held,excavator,loose,allowed,
+  pressure(a,b){
+   if(a.x===b.x&&a.z===b.z||!allowed(a.x,a.z)||!allowed(b.x,b.z)||height(b.x,b.z)-height(a.x,a.z)>.14)return false;
+   if(!change(a.x,a.z,-1,true))return false;
+   if(!change(b.x,b.z,1,true)){change(a.x,a.z,1,true);return false;}
+   return true;
+  },
   get amount(){return held.length;},get mounted(){return mounted;},get stand(){return stand;},get revision(){return revision;},
   setStand(s){if(!stand)stand=s;},
   hitch(p){

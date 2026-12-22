@@ -42,7 +42,7 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    if(cells[i])return no('Já existe um terreno agrícola nessa área');
    if(!world.unlocked(i))return no('A região precisa estar desbloqueada');
    if(world.grid[i])return no('Há uma estrutura na área');
-   if(world.waterAt(i))return no('A demarcação cruza um rio ou lago');
+   if(world.waterAt(i)&&!(loading&&freeform))return no('A demarcação cruza um rio ou lago');
    if(world.land[i]!=null)return no('A demarcação cruza uma jazida');
    if(road?.mask[i])return no('A demarcação cruza uma estrada');
    if(road?.buildings[i]||road?.timber?.clear.has(i)||protectedCell(i,loading))return no('Área reservada do mapa');

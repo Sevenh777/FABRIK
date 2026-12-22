@@ -607,6 +607,18 @@ try{
   location.search='?modo=sandbox';
   const sand=await import(options.href+'?sandbox-trees');
   assert(sand.sandboxTrees&&sand.riverTrial.mapWide);
+  assert(sand.riverTrial.editableBed);
+  const riverCells=[...sand.riverTrial.active().values()].filter(p=>sand.world.water[p.id]&&sand.earth.allowed(p.x,p.z));
+  const riverCell=riverCells.find(p=>p.x>20&&p.z>20&&p.x<170&&p.z<170);
+  assert(riverCell,'leito do rio editável no mapa real');
+  const bedHeight=sand.earth.height(riverCell.x,riverCell.z),depth=sand.riverTrial.depth(riverCell.x,riverCell.z);
+  assert(bedHeight<0&&depth>0);
+  assert.equal(sand.earth.cut(riverCell.x,riverCell.z,36,true),36);
+  sand.gameFrames(20);
+  assert(sand.earth.height(riverCell.x,riverCell.z)<bedHeight-.20);
+  assert(sand.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);
+  sand.earth.excavator.length=0;
+
   const t=[...sand.sandboxTrees.standing.values()].find(p=>{
    if(!sand.env.treePresent(p)||p.r>=.14)return false;
    for(let z=0;z<=Math.ceil(p.sy*2.05);z++)for(let x=0;x<=3;x++){
@@ -704,7 +716,7 @@ try{
   assert(colorChanged,'a cor deve ser atualizada na malha real do terreno');
   sand.saveForTest();
   const back=await import(options.href+'?sandbox-trees-reopen');
-  assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
+  assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
   for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
   console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre arada/semeada/colhida manualmente, estrada, save e isolamento validados.');
  }

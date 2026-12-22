@@ -60,7 +60,7 @@ export function drawRaptorScreen(ctx,width,height,{world,route=[],pose,title='',
   if(world.water){
    ctx.fillStyle='#1d455a';ctx.save();
    ctx.translate(cx,cy);ctx.rotate(Math.PI+pose.yaw);ctx.scale(zoom,zoom);ctx.translate(-pose.x,-pose.z);
-   for(let z=c;z<=d;z++)for(let x=a;x<=b;x++){const i=world.idx(x,z);if(world.water[i])ctx.fillRect(x-.5,z-.5,1.02,1.02);}
+   for(let z=c;z<=d;z++)for(let x=a;x<=b;x++){const i=world.idx(x,z);if(world.waterAt(i))ctx.fillRect(x-.5,z-.5,1.02,1.02);}
    ctx.restore();
   }
   for(const i of world.publicRoads.spine){
