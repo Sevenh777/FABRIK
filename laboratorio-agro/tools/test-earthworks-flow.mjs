@@ -29,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,demolition,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -607,6 +607,9 @@ try{
   location.search='?modo=sandbox';
   const sand=await import(options.href+'?sandbox-trees');
   assert(sand.sandboxTrees&&sand.riverTrial.mapWide);
+  assert(sand.demolition.objects.size>=10,'todos os complexos e marcos devem ser registrados');
+  for(const site of sand.world.publicRoads.sites)assert(sand.demolition.objects.has('empresa:'+site.id),'empresa sem demolição '+site.id);
+
   assert(sand.riverTrial.editableBed);
   const riverCells=[...sand.riverTrial.active().values()].filter(p=>sand.world.water[p.id]&&sand.earth.allowed(p.x,p.z));
   const riverCell=riverCells.find(p=>p.x>20&&p.z>20&&p.x<170&&p.z<170);
@@ -691,6 +694,18 @@ try{
   assert(sand.farm.list().reduce((n,f)=>n+f.area,0)>countBefore+5,'arado cria células sem demarcação com trator real');
   for(let i=0;i<30;i++)sand.moveAux(1/60,new Set());
   els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
+  // Actual tracked-tractor driving, in the real map, into an existing building.
+  const target=sand.demolition.objects.get('empresa:0'),site=sand.world.publicRoads.sites.find(q=>q.id===0);
+  assert(target&&!target.destroyed);
+  const face={x:site.x,z:site.z+0.2,yaw:0};
+  Object.assign(crawler.pose,face);
+  await sand.startAux('tracked');
+  for(let i=0;i<240&&!target.destroyed;i++)sand.moveAux(1/60,new Set(['up']));
+  assert(target.destroyed,'o trator de esteiras deve demolir a Atlas conduzindo: '+target.damage+' '+JSON.stringify(crawler.pose));
+  sand.gameFrames(180);assert(target.debris.length&&target.nodes.every(n=>!n.parent));
+  assert(!sand.world.publicRoads.buildings[sand.world.idx(site.x,site.z+4)]);
+  assert(!sand.demolition.blocks(site.x,site.z+4,.1,{rubble:false}),'não pode sobrar colisão invisível');
+  els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
   const grader=sand.campAux.grader;
   assert(grader,'motoniveladora no Sandbox');
   const path=[];
@@ -716,9 +731,9 @@ try{
   assert(colorChanged,'a cor deve ser atualizada na malha real do terreno');
   sand.saveForTest();
   const back=await import(options.href+'?sandbox-trees-reopen');
-  assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
+  assert(back.demolition.isDestroyed('empresa:0'));assert(back.demolition.objects.get('empresa:0').debris.length===target.debris.length);assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
   for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
-  console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre arada/semeada/colhida manualmente, estrada, save e isolamento validados.');
+  console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre, estrada, demolição Atlas pelo trator de esteiras, entulho e save validados.');
  }
  const copies=new Map(storage),h=coopHarness();
  try{

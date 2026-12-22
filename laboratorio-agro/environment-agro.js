@@ -146,7 +146,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null,sandboxBed=null}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null,sandboxBed=null,demolition=null}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -168,11 +168,47 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  }
  function cleared(core,p,tree){return (tree&&sandboxTrees?.isFallen(p.id))||naturallyCleared(core,p,tree);}
  function treePresent(p){return !naturallyCleared(current,p,true);}
+ function registerStructures(core){
+  if(!demolition)return;
+  const villages=scene.getObjectByName('village_roads'),generic=villages?.children.filter(m=>m.isInstancedMesh&&!m.userData.terrain)??[];
+  const labels=villages?.children.filter(m=>m.isSprite)??[];
+  const regular=core.publicRoads.sites.filter(p=>p.id!==2&&p.id!==3);
+  for(const site of core.publicRoads.sites){
+   const k=regular.indexOf(site),model=site.id===2?scene.getObjectByName('ferrum_inc'):site.id===3?scene.getObjectByName('timber'):generic[k];
+   if(!model)continue;
+   const nodes=[model,...(site.id===2?[scene.getObjectByName('ferrum_apron')]:site.id===3?[]:[labels[k]])].filter(Boolean);
+   demolition.register({id:'empresa:'+site.id,nodes,onDestroy(o){
+    const plan=core.publicRoads;
+    if(site.id===3){
+     for(let i=0;i<core.grid.length;i++)if(core.grid[i]?.type==='lumberyard'||core.grid[i]?.type==='part')core.grid[i]=null;
+     plan.timber=null;
+    }
+    if(k>=0&&site.build)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
+     const i=core.idx(site.x+dx,site.z+4+dz);if(i>=0){plan.buildings[i]=0;if(!plan.mask[i])plan.clear[i]=0;}
+    }
+   }});
+  }
+  for(const name of ['forest_relic','ether_project_office_ruins','eter_sign','eter_lab_entrance']){
+   const model=root.getObjectByName(name);
+   if(!model||!model.visible)continue;
+   demolition.register({id:name,nodes:[model],onDestroy(){
+    // Release only the reservation associated with this landmark, not an
+    // unrelated resource/company/road collision mask.
+    const areas=core.publicRoads.protectedAreas??[];
+    const area=areas.find(q=>Math.hypot(q.x-model.position.x,q.z-model.position.z)<2.2);
+    if(area)for(let z=Math.ceil(area.z-area.r);z<=Math.floor(area.z+area.r);z++)for(let x=Math.ceil(area.x-area.r);x<=Math.floor(area.x+area.r);x++){
+     if(!areas.some(q=>q!==area&&Math.abs(x-q.x)<=q.r&&Math.abs(z-q.z)<=q.r))core.protectedCells.delete(core.idx(x,z));
+    }
+   }});
+  }
+ }
  function blocksVehicle(x,z,r){
-  if(village.blocks(x,z,r))return true;
-  if(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r))return true;
-  if(eterSign.blocks(x,z)||eterSign.blocks(x-r,z)||eterSign.blocks(x+r,z)||eterSign.blocks(x,z-r)||eterSign.blocks(x,z+r))return true;
-  if(eterLab.blocks(x,z)||eterLab.blocks(x-r,z)||eterLab.blocks(x+r,z)||eterLab.blocks(x,z-r)||eterLab.blocks(x,z+r))return true;
+  if(demolition?.blocks(x,z,r))return true;
+
+  if(!demolition&&village.blocks(x,z,r))return true;
+  if(!demolition&&(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r)))return true;
+  if(!demolition&&(eterSign.blocks(x,z)||eterSign.blocks(x-r,z)||eterSign.blocks(x+r,z)||eterSign.blocks(x,z-r)||eterSign.blocks(x,z+r)))return true;
+  if(!demolition&&(eterLab.blocks(x,z)||eterLab.blocks(x-r,z)||eterLab.blocks(x+r,z)||eterLab.blocks(x,z-r)||eterLab.blocks(x,z+r)))return true;
   for(let j=Math.round(z)-1;j<=Math.round(z)+1;j++)for(let i=Math.round(x)-1;i<=Math.round(x)+1;i++){
    const p=obstacles.get(current.idx(i,j));
    if(p&&(x-p.x)**2+(z-p.z)**2<(p.r+r)**2&&!cleared(current,p,p.tree))return true;
@@ -617,6 +653,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   eterSign.sync(core);
   eterLab.sync(core);
   village.sync(core);
+  if(current!==core)registerStructures(core);
   core.fleet?.collision.setScenery(blocksVehicle);
   dirty=true;
   const changed=current!==core;
@@ -728,7 +765,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   pools[5].geometry=distance>82?skyline:distant;
  }
  return {sync,update,configure,setVehicleSight,treePresent,agricultureBlocked(i,x,z){
-   return village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||etherRuins.clears(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
+   return demolition?demolition.blocks(x,z,.71):village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||etherRuins.clears(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
   },updateEarthworks(plot,height){
    if(!current||!plot)return;
    for(const ch of chunks){
@@ -762,7 +799,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   },paintSandboxRoads,refreshAgriculture(plot){
    if(!current)return;
    for(const ch of chunks)if(ch.batches.length&&ch.X<plot.x+plot.width&&ch.X+32>plot.x&&ch.Z<plot.z+plot.depth&&ch.Z+32>plot.z){ch.dirty=true;dirty=true;}
-  },blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
+  },blocksCamera:(x,z)=>demolition?demolition.blocks(x,z,.17):village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
  };
 }
