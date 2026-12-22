@@ -110,6 +110,14 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   }
   return {blocked,moved};
  }
+ // Move one selected, settled log through the same collision/index path as the bucket.
+ function towLog(id,dx,dz,{enabled=()=>true,free=()=>true}={}){
+  const q=fallen.get(id);
+  if(!q||q.age<1.15||!Number.isFinite(dx)||!Number.isFinite(dz)||Math.hypot(dx,dz)>.35)return false;
+  const x=q.x+dx,z=q.z+dz;
+  if(!canPlace(q,x,z,enabled,free))return false;
+  unindex(q);q.x=x;q.z=z;index(q);revision++;return true;
+ }
  function tick(dt){for(const q of active){q.age=Math.min(2,q.age+dt);if(q.age>=2)active.delete(q);}}
- return {register,hit,blocks,pushLogs,query,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
+ return {register,hit,blocks,pushLogs,towLog,query,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
 }

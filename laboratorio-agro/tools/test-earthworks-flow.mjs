@@ -29,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -45,7 +45,7 @@ export function frame(n){for(let i=0;i<n;i++){moveTractor(1/60,new Set());earth.
 try{
  const base=await import(options.href+'?initial');
  assert(doc.body.dataset.ready);assert(base.earth.stand,'vaga não encontrada no mapa real');
- assert(!els.get('quickMenu').hidden&&!doc.body.dataset.menuOpen);
+ assert(!els.get('quickMenu').hidden&&!doc.body.dataset.menuOpen);assert(els.get('towCable').hidden||!base.towing.cable);
  els.get('quickMenu').onclick();assert.equal(doc.body.dataset.menuOpen,'true');
  els.get('quickMenu').onclick();assert(!doc.body.dataset.menuOpen);
 
@@ -653,6 +653,18 @@ try{
   for(let n=0;n<40;n++)sand.moveAux(1/60,new Set());
   els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
   await sand.startAux('bike');assert.equal(sand.mode,'map','máquina quebrada não pode ser operada');
+  // Tow the damaged bike using the real driving and menu handlers.
+  Object.assign(crawlerForImpact.pose,place(16));sand.drawAux(crawlerForImpact,0,0);
+  await sand.startAux('tracked');assert.equal(sand.mode,'tracked');assert(!els.get('towCable').hidden);
+  els.get('towCable').onclick();
+  const tow=els.get('panelBody').children.find(b=>b.textContent?.startsWith(bike.spec.name+' ·'));
+  assert(tow,'moto rebocável atrás do trator');tow.onclick();assert(sand.towing.cable);
+  const bikeOrigin={...bike.pose};
+  for(let n=0;n<60;n++)sand.moveAux(1/60,new Set(['up']));
+  assert(Math.hypot(bike.pose.x-bikeOrigin.x,bike.pose.z-bikeOrigin.z)>.4,'cabo deve puxar a moto');
+  for(let n=0;n<40;n++)sand.moveAux(1/60,new Set());
+  els.get('towCable').onclick();assert(!sand.towing.cable);const bikeTowed={...bike.pose};
+  els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
   const pine=[...sand.sandboxTrees.standing.values()].find(p=>p.resource);
   assert(pine&&sand.env.treePresent(pine),'pinheiro de jazida integrado à floresta física');
   assert(sand.sandboxTrees.hit(pine.x,pine.z-1,pine.x,pine.z,{force:5,enabled:sand.env.treePresent}).felled.includes(pine));
@@ -779,7 +791,7 @@ try{
   sand.saveForTest();
   const back=await import(options.href+'?sandbox-trees-reopen');
   assert(back.runwayRemoved&&!back.planeMesh.runway.visible);
-  assert(back.fleetDamage.broken('bike'));assert(back.campAux.bike.visual.root.scale.y<.5);
+  assert(back.fleetDamage.broken('bike'));assert(back.campAux.bike.visual.root.scale.y<.5);assert(Math.hypot(back.campAux.bike.pose.x-bikeTowed.x,back.campAux.bike.pose.z-bikeTowed.z)<.01,'moto rebocada permanece no novo local');
   back.repairFleet();const repair=els.get('panelBody').children.find(b=>b.textContent?.startsWith('Reparar '+back.campAux.bike.spec.name));
   assert(repair);repair.onclick();assert(!back.fleetDamage.broken('bike'));assert(back.campAux.bike.visual.root.scale.y>.5);
   assert.equal(back.world.publicRoads.mask[roadCell],0);

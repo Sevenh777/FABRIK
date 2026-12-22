@@ -158,6 +158,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,allowAuto=()=>true,tra
   Object.assign(pose,{x,z,yaw:heading,speed:travel/t,steer:0});return {travel,changed:false};
  }
  return {ensure,snapshot,load,unload,updatePose,enable,pause,step,
+  tow(p){if(!auto&&validPoint(p,w)){pose=p;stop();trace=null;notice="Rebocado";return true;}return false;},
   get pose(){return pose;},get cargo(){return cargo;},get delivered(){return delivered;},get pendingRoute(){return !!candidate;},
   get savedRoute(){return !!route;},get active(){return auto;},get revision(){return rev;},get canLoad(){return at(mill())&&still(pose)&&cargo<HAUL_LIMIT&&stock()>0;},
   get canUnload(){return at(shop())&&still(pose)&&cargo>0;},get status(){return routeStatus();},get atMill(){return at(mill());},get atShop(){return at(shop());}

@@ -331,3 +331,10 @@ Estradas antigas passam a ser superfície do terreno e podem ser escavadas, ater
 - O solo da pista de pouso não é mais uma reserva intocável: cortar/aterrar ou cultivar remove sua superfície e marcações, sem reconstruí-la ao reabrir. A aeronave acompanha a altura real do solo; após destruir a pista, o voo é manual e a recuperação procura solo firme.
 - Impactos do trator de esteiras, trator grande e médio podem avariar e inutilizar os veículos estacionados e implementos presentes. Avarias persistem no save do Sandbox. O casco amassado continua sendo um obstáculo visível; o menu Veículos permite reparo gratuito, sem apagar cargas ou alterações territoriais. Não é uma simulação de fratura individual de todas as peças.
 - O modo Campanha, os demais saves e o FABRIK 3D não recebem essas mecânicas.
+
+### LAB 0.1.74 — Cabo de reboque no Sandbox
+
+- Entre no trator de esteiras, médio ou grande (sem implementos acoplados no grande). Aproxime a traseira de uma carga, levante o implemento e pare. Menu → Engatar cabo → escolha uma carga na lista de até 6 células.
+- O cabo tem folga; só puxa com tração, nunca empurra. O veículo rebocado gira gradualmente enquanto anda, mantém a carga e as avarias; os troncos usam o mesmo índice físico da floresta. Obstáculos impedem o movimento e o cabo fica vermelho. Menu → Soltar cabo.
+- Alvos iniciais: moto, tratores livres, caminhão parado (sem rota ativa), motoniveladora, escavadeira, troncos caídos. Não arrasta conjuntos articulados, máquinas em operação automática, aeronaves nem colheitadeiras. O cabo é solto ao sair do trator/reabrir; as posições são gravadas no save existente. Apenas Sandbox; não há mudanças na Campanha, modo livre, coop ou FABRIK 3D.
+- Modelo simplificado de tração e contato, sem solver de cordas com colisão em todos os pontos ou quebra do cabo. Não é uma simulação industrial completa de resgate.
