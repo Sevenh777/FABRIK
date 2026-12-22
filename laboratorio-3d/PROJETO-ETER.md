@@ -28,7 +28,16 @@ O diário oferece encomendas de 20 unidades: tábuas, bobinas, plástico, fios e
 
 O save mantém o schema 1 e adiciona `eterStory: {version:1, chapter, progress, read}`. Saves sem esse campo iniciam a investigação na TIMBER, conservando fábricas, saldos, reputação e contratos. Conclusões históricas não recuperam automaticamente documentos; um contrato em andamento pode recuperá-los quando terminar. O modo Teste não avança nem confirma capítulos. IDs dos capítulos independem da posição e orientação das empresas.
 
-Essa entrega implementa o arco documental das empresas. Não adiciona interiores, portas físicas desbloqueáveis, cinemáticas, escolha de final nem abertura de cofre. As pistas visuais existentes permanecem no mundo; o diário convida à exploração sem publicar a senha ou inventar uma ordem para os dígitos.
+Essa entrega implementa o arco documental das empresas. Não adiciona interiores, portas físicas desbloqueáveis, cinemáticas nem escolha de final. A abertura do cofre veio no LAB 0.3.82 (seção abaixo). As pistas visuais existentes permanecem no mundo; o diário convida à exploração sem publicar a senha ou inventar uma ordem para os dígitos.
+
+## Cofre do programador (LAB 0.3.82)
+
+- Fica nas ruínas do escritório (região da Madeira) e só abre no Modo operacional: mire no cofre e toque em Abrir. No mapa, o toque apenas avisa.
+- Disco de 0 a 9: arraste em volta dele ou use − / +, e toque em Marcar em cada número. Combinação errada zera o mecanismo.
+- A senha usa os números já existentes no mundo (laboratório, ATLAS e INFIN). A ordem está em `ether-safe-001.js`; a interface não a revela.
+- O diário fica na prateleira. Coletado, aparece em Inventário › Item especial e abre como livro 3D (`diary-book-001.js`), com os textos do roteiro.
+- Save: campo opcional `etherSafe`, gravado só depois que o cofre é aberto. Saves antigos não mudam.
+- Teste: `node --test laboratorio-3d/tests/ether-safe.mjs`.
 
 ## Validação
 
