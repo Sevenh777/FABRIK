@@ -29,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,env,pushTrees,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -566,6 +566,24 @@ try{
   assert.equal(storage.get('fabrik.agro.lab.save.v1'),oldFree);
   assert.equal(storage.get('fabrik.agro.lab.save.v1.campaign'),oldCamp);
   console.log('Mapa todo: duas margens distantes, nova água visível, reabertura e chaves de save isoladas.',ends.map(({x,z})=>[x,z]));
+ }
+ {
+  const copies=new Map(storage);
+  location.search='?modo=sandbox';
+  const sand=await import(options.href+'?sandbox-trees');
+  assert(sand.sandboxTrees&&sand.riverTrial.mapWide);
+  const t=[...sand.sandboxTrees.standing.values()].find(p=>sand.env.treePresent(p)&&p.r<.14);
+  assert(t,'árvore real desobstruída');
+  const a={x:t.x,z:t.z-1.65,yaw:0},b={x:t.x,z:t.z-1.12,yaw:0};
+  assert.equal(sand.pushTrees(a,b,.2),false);
+  assert.equal(sand.sandboxTrees.fallen.size,0);
+  assert(sand.pushTrees(a,b,4.8));
+  assert(sand.sandboxTrees.isFallen(t.id));
+  sand.viewAt(t.x,t.z,9);sand.gameFrames(130);sand.saveForTest();
+  const back=await import(options.href+'?sandbox-trees-reopen');
+  assert(back.sandboxTrees.isFallen(t.id));assert(back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));
+  for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
+  console.log('Sandbox: árvore real derrubada com trator, queda completa, tronco persistente e outros saves intactos.');
  }
  const copies=new Map(storage),h=coopHarness();
  try{

@@ -146,7 +146,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -158,7 +158,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
  // Logical obstacles use the same deterministic samples and clearance as
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
- function cleared(core,p,tree){
+ function naturallyCleared(core,p,tree){
   if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
@@ -166,6 +166,8 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
   }
   return false;
  }
+ function cleared(core,p,tree){return (tree&&sandboxTrees?.isFallen(p.id))||naturallyCleared(core,p,tree);}
+ function treePresent(p){return !naturallyCleared(current,p,true);}
  function blocksVehicle(x,z,r){
   if(village.blocks(x,z,r))return true;
   if(relic.blocks(x,z)||relic.blocks(x-r,z)||relic.blocks(x+r,z)||relic.blocks(x,z-r)||relic.blocks(x,z+r))return true;
@@ -490,6 +492,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
    shade.setHex(tint).multiplyScalar(.68+hash(i,j,408)*.54);
    if(id>=0&&(type<2||type===4&&sx>.24))obstacles.set(id,{id,i,j,x,z,tree:type<2,r:type<2?.095*sx:.45*sx});
    groups[type].push({id,i,j,m:dummy.matrix.clone(),color:shade.clone()});
+   if(id>=0&&type<2&&sandboxTrees)sandboxTrees.register({id,i,j,x,z,r:.095*sx,sx,sy,sz,type,tint:shade.getHex()});
   }
   groups.forEach((items,k)=>{
    if(!items.length)return;
@@ -503,7 +506,11 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
    let n=0;
    for(const p of items){
     if(cleared(core,p,k<2))continue;
-    mesh.setMatrixAt(n,p.m);mesh.setColorAt(n++,p.color);
+    if(sandboxTrees&&k<2&&p.id>=0){
+     dummy.matrix.copy(p.m);dummy.matrix.elements[13]+=treeHeight(p.m.elements[12],p.m.elements[14]);
+     mesh.setMatrixAt(n,dummy.matrix);
+    }else mesh.setMatrixAt(n,p.m);
+    mesh.setColorAt(n++,p.color);
    }
    mesh.count=n;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
    mesh.boundingSphere=chunk.sphere;
@@ -630,6 +637,42 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
   }
  }
  // Stream cached sectors into the scene. Reuse buffers across pans and rotations.
+ const fallenPools=[];let fallClock=0,fallCount=-1,fallX=Infinity,fallZ=Infinity,fallDensity=-1;
+ const fallMaterial=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
+ function updateFallen(focus,dt){
+  if(!sandboxTrees)return;
+  const moving=sandboxTrees.active.size>0;sandboxTrees.tick(dt??0);
+  fallClock+=dt??0;
+  const x=Math.round(focus.x/2),z=Math.round(focus.z/2);
+  if(!moving&&fallCount===sandboxTrees.fallen.size&&x===fallX&&z===fallZ&&fallDensity===treesDensity&&fallClock<.5)return;
+  fallClock=0;fallCount=sandboxTrees.fallen.size;fallX=x;fallZ=z;fallDensity=treesDensity;
+  // Query local map cells, not the entire forest or past destruction history.
+  const lists=[[],[]],radius=36;
+  for(let j=Math.max(0,Math.floor(focus.z-radius));j<=Math.min(current.H-1,Math.ceil(focus.z+radius));j++)
+   for(let i=Math.max(0,Math.floor(focus.x-radius));i<=Math.min(current.W-1,Math.ceil(focus.x+radius));i++){
+    const q=sandboxTrees.fallen.get(current.idx(i,j));
+    if(q&&treesDensity>0&&treePresent(q)&&(q.x-focus.x)**2+(q.z-focus.z)**2<radius*radius)lists[q.type].push(q);
+   }
+  for(let k=0;k<2;k++){
+   let mesh=fallenPools[k],n=lists[k].length;
+   if(!mesh||mesh.instanceMatrix.count<n){
+    if(mesh){mesh.removeFromParent();mesh.dispose();}
+    mesh=new T.InstancedMesh(models[k+6],fallMaterial,Math.max(16,2**Math.ceil(Math.log2(Math.max(1,n)))));
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;root.add(mesh);fallenPools[k]=mesh;
+   }
+   mesh.count=n;mesh.visible=n>0;
+   for(let i=0;i<n;i++){
+    const q=lists[k][i],a=Math.min(1,q.age/1.15)**2*Math.PI/2;
+    const dx=Math.sin(q.yaw),dz=Math.cos(q.yaw),y=treeHeight(q.x,q.z);
+    const end=treeHeight(q.x+dx*q.length,q.z+dz*q.length);
+    const slope=Math.atan2(end-y,q.length);
+    dummy.position.set(q.x,y+Math.sin(a)*(.18*q.sx),q.z);
+    dummy.rotation.set(Math.min(Math.PI/2+.3,a-slope*Math.sin(a)),q.yaw,0,'YXZ');
+    dummy.scale.set(q.sx,q.sy,q.sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,shade.setHex(q.tint));
+   }
+   mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+  }
+ }
  function update(distance,tool,focus,frustum,camera,villageFrame){
   waterTime.value=windTime.value;grid.visible=tool!=='inspect'&&tool!=='hand'&&distance<140;grid.material.opacity=.34;
   if(!focus||!frustum)return;
@@ -660,9 +703,10 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false}
    fx=x;fz=z;closeRange=close;midRange=mid;farRange=far;dirty=true;
   }
   if(dirty)upload();
+  updateFallen(focus,villageFrame?.dt);
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,setVehicleSight,agricultureBlocked(i,x,z){
+ return {sync,update,configure,setVehicleSight,treePresent,agricultureBlocked(i,x,z){
    return village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||etherRuins.clears(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
   },updateEarthworks(plot,height){
    if(!current||!plot)return;
