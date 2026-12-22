@@ -115,15 +115,65 @@ export function stepExcavatorArm(from,raw){
  }
  return {arm:a,stop};
 }
-export function excavatorTip(p,arm,ground=0){
+export function excavatorTip(p,arm,ground=0,lateral=0,depth=.43,localY=0){
  const {swing,boom,stick,tilt}=arm,d=boom+stick;
- const tz=BASE.z+BOOM*Math.cos(boom)+STICK*Math.cos(d)-.43*Math.cos(tilt)+.43*Math.sin(tilt);
- const ty=BASE.y-BOOM*Math.sin(boom)-STICK*Math.sin(d)-.43*Math.cos(tilt)-.43*Math.sin(tilt);
+ const tz=BASE.z+BOOM*Math.cos(boom)+STICK*Math.cos(d)-depth*Math.cos(tilt)+(BUCKET_DROP-localY)*Math.sin(tilt);
+ const ty=BASE.y-BOOM*Math.sin(boom)-STICK*Math.sin(d)-(BUCKET_DROP-localY)*Math.cos(tilt)-depth*Math.sin(tilt);
  const rx=p.pitch??0,rz=p.roll??0,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw);
- const bx=BASE.x*Math.cos(swing)+tz*Math.sin(swing),bz=tz*Math.cos(swing)-BASE.x*Math.sin(swing);
+ const bx=(BASE.x-lateral)*Math.cos(swing)+tz*Math.sin(swing),bz=tz*Math.cos(swing)-(BASE.x-lateral)*Math.sin(swing);
  const x=bx*Math.cos(rz)-ty*Math.sin(rz),ry=ty*Math.cos(rz)+bx*Math.sin(rz);
  const y=ry*Math.cos(rx)-bz*Math.sin(rx),z=ry*Math.sin(rx)+bz*Math.cos(rx);
  return {x:p.x+x*cy+z*sy,z:p.z-x*sy+z*cy,y:ground+y};
+}
+// Actual five teeth on the procedural model, not just the .43 m cutting
+// edge reference. The bucket's physical tip extends to local z=.526.
+export function excavatorTeeth(p,arm,ground=p.ground??0){
+ return [-.382,-.191,0,.191,.382].map(x=>excavatorTip(p,arm,ground,x,.526,.001));
+}
+export function excavatorContactGap(points,height){
+ let gap=Infinity;
+ for(const q of points)gap=Math.min(gap,q.y-height(q.x,q.z));
+ return gap;
+}
+function underTracks(p,x,z){
+ const dx=x-p.x,dz=z-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+ return Math.abs(dx*c-dz*s)<EXCAVATOR.width+.04&&Math.abs(dx*s+dz*c)<EXCAVATOR.nose+.04;
+}
+export function excavatorDig(earth,p,from,to,{manual=false,pressure=false,limit=manual?16:9}={}){
+ // Opening to dump and holding the joysticks stationary must not create soil.
+ if(!manual&&!pressure)return {gained:0,contact:false,reason:'idle'};
+ if(to.tilt>.42&&to.tilt>=from.tilt-.005)return {gained:0,contact:false,reason:'open'};
+ if(earth.excavator.length>=72)return {gained:0,contact:true,reason:'full'};
+ const a=excavatorTeeth(p,from),b=excavatorTeeth(p,to),cells=new Map();
+ for(let i=0;i<a.length;i++){
+  const start=a[i],end=b[i];
+  // Include the swept midpoint: a tooth can straddle a cell border between frames.
+  for(const t of [0,.5,1]){
+   const q={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t,z:start.z+(end.z-start.z)*t};
+   const gap=q.y-earth.height(q.x,q.z);
+   if(gap>.20||gap<-.38||underTracks(p,q.x,q.z))continue;
+   const x=Math.round(q.x),z=Math.round(q.z),key=x+':'+z,old=cells.get(key);
+   if(!old||gap<old.gap)cells.set(key,{...q,xCell:x,zCell:z,gap});
+  }
+ }
+ if(!cells.size)return {gained:0,contact:false,reason:'air'};
+ const candidates=[...cells.values()].sort((a,b)=>a.gap-b.gap);
+ let gained=0,free=false;
+ // Distribute the conserved soil parcels over the actual bucket width.
+ for(const q of candidates){
+  if(gained>=limit)break;
+  free||=earth.allowed(q.xCell,q.zCell);
+  const share=Math.max(1,Math.ceil((limit-gained)/(candidates.length)));
+  gained+=earth.cut(q.x,q.z,Math.min(limit-gained,share),true);
+ }
+ if(gained<limit)for(const q of candidates){
+  if(gained>=limit)break;
+  // Stop taking another parcel from a cell once the soil has moved out
+  // of contact. This prevents shaving a deep hole with a stationary bucket.
+  if(q.y-earth.height(q.x,q.z)>.20)continue;
+  gained+=earth.cut(q.x,q.z,limit-gained,true);
+ }
+ return {gained,contact:true,reason:gained?'cut':free?'capacity':'protected'};
 }
 export function excavatorFits(p,clear){
  const sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);

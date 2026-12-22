@@ -1,7 +1,7 @@
 import {createMapIrrigation} from './irrigation-map-001.js?v=001';
 import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
 import {createRiverTrialVisual,createRiverMapVisual} from './river-trial-visual-001.js?v=002';
-import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from './excavator-001.js?v=005';
+import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorTeeth,excavatorContactGap,excavatorDig,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from './excavator-001.js?v=006';
 import {createBatExcavator} from './excavator-model-001.js?v=004';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=002';
 import {createMotorGrader} from './grader-model-001.js?v=001';
@@ -237,7 +237,7 @@ function showGameMenu(){
  const row=document.createElement('div');row.className='rows';
  row.append(button('Começar do zero',()=>confirmProgress()));
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
- if(!isCampaign&&!isCoop)row.append(button(isSandbox?'Voltar ao laboratório livre':'Abrir Sandbox · Agricultura e Obras',()=>{save();location.href=isSandbox?'./?v=0166':'./?modo=sandbox&v=0166';}));
+ if(!isCampaign&&!isCoop)row.append(button(isSandbox?'Voltar ao laboratório livre':'Abrir Sandbox · Agricultura e Obras',()=>{save();location.href=isSandbox?'./?v=0167':'./?modo=sandbox&v=0167';}));
  panelBody.append(row);
 }
 const handLabel=(task,p)=>task==='plow'?'Arar com enxada':task==='seed'?'Semear à mão':'Colher '+cropName(p).toLowerCase();
@@ -688,7 +688,7 @@ function syncExc(){
  implement.setAttribute('aria-pressed',String(working));uiText(el('auxTool'),'Posicionar concha');
  const load=Math.round(earth.excavator.length/EARTH_CAPACITY*100);
  uiText(el('operationInfo'),(working?'Concha '+load+'% · ':'')+(v.noticeTime>0?v.notice:
-  working?'Feche para recolher; incline para despejar.':'Pare e toque em Operar braço.'));
+  working?'Encoste os dentes e recolha o braço ou a concha; incline para despejar.':'Pare e toque em Operar braço.'));
 }
 function toggleExc(){
  const v=aux;if(v?.id!=='excavator')return;
@@ -698,16 +698,16 @@ function toggleExc(){
  drivingTouch.reset();excLeft.reset();excRight.reset();keys.clear();loaderKeys.clear();syncExc();
 }
 function prepExc(){if(aux?.id==='excavator'&&aux.working)aux.goal={...DIG,swing:aux.arm.swing};}
+function digNotice(v,out){
+ const msg={cut:'Terra recolhida · continue o movimento ou levante para transportar.',full:'Concha cheia · levante e despeje a terra.',protected:'Solo protegido · tente um ponto livre ao lado.',capacity:'Sem espaço para mais terra solta · despeje a carga.',open:'Recolha a concha para escavar, em vez de despejar.',air:'Encoste os dentes no solo e recolha a concha ou o braço.'};
+ v.notice=msg[out.reason]??'';v.noticeTime=1.1;syncExc();
+}
 function scooping(v,manual=false){
  if(v?.id!=='excavator'||!v.working)return 0;
- const g=excavatorGround(v.pose,earth.height),p=excavatorTip({...v.pose,...g},v.arm,g.ground);
- const near=p.y-earth.height(p.x,p.z),notice=t=>{v.notice=t;v.noticeTime=1.65;syncExc();};
- if(v.arm.tilt>.16||near>.21||near<-.27||Math.hypot(p.x-v.pose.x,p.z-v.pose.z)<1.68){
-  if(manual)notice('Aproxime os dentes do solo e recolha a concha.');return 0;
- }
- const n=earth.cut(p.x,p.z,manual?14:7,true);
- if(manual){notice(n?'Terra recolhida. Levante o braço para transportar.':'Concha cheia ou solo protegido.');if(n)save();}
- return n;
+ const g=excavatorGround(v.pose,earth.height),p={...v.pose,...g};
+ const out=excavatorDig(earth,p,v.arm,v.arm,{manual,pressure:!manual});
+ if(manual){digNotice(v,out);if(out.gained)save();}
+ return out.gained;
 }
 function driveExc(v,dt,dirs){
  v.noticeTime=Math.max(0,v.noticeTime-dt);v.timer=Math.max(0,v.timer-dt);
@@ -735,7 +735,18 @@ function driveExc(v,dt,dirs){
   }
   const g=excavatorGround(v.pose,earth.height),p={...v.pose,...g},old=excavatorTip(p,v.arm,g.ground),tip=excavatorTip(p,next,g.ground);
   // Don't push the bucket through ground, even over sharp player-made banks.
-  const oldGap=old.y-earth.height(old.x,old.z),newGap=tip.y-earth.height(tip.x,tip.z);
+  const oldTeeth=excavatorTeeth(p,v.arm),newTeeth=excavatorTeeth(p,next);
+  const oldGap=excavatorContactGap(oldTeeth,earth.height);
+  // Closing the bucket, retracting the stick or pressing the boom into
+  // the soil creates a cutting attempt; opening/dumping alone never does.
+  const pressure=cmd.bucket<-.10||cmd.stick<-.10||cmd.boom<-.10;
+  if(v.working&&!v.goal&&pressure&&v.timer<=0){
+   v.timer=.085;
+   const out=excavatorDig(earth,p,v.arm,next,{pressure:true});
+   // Keep the existing self-contact warning visible rather than covering it.
+   if(out.gained||out.contact&&v.noticeTime<=0)digNotice(v,out);
+  }
+  const newGap=excavatorContactGap(newTeeth,earth.height);
   if(newGap>=-.16||newGap>=oldGap){
    const impact=v.working&&sandboxTrees?sandboxTrees.hit(old.x,old.z,tip.x,tip.z,{radius:.45,force:2.5,minY:Math.min(old.y,tip.y)-.20,maxY:Math.max(old.y,tip.y)+.20,enabled:env.treePresent}):null;
    for(const p of impact?.felled??[])env.refreshAgriculture({x:p.i,z:p.j,width:1,depth:1});
@@ -748,7 +759,6 @@ function driveExc(v,dt,dirs){
    if(v.working)v.goal=null;
    else v.arm=stepExcavatorArm(v.arm,{...v.arm,boom:v.arm.boom-dt*.78,tilt:Math.min(v.arm.tilt, .10)}).arm;
   }
-  if(v.working&&cmd.bucket<-.12&&v.timer<=0){v.timer=.095;scooping(v);}
  }else{
   const {throttle,turn}=excavatorTrackCommands(vehicleAxes(dirs,drivingTouch.state),excPrefs);
   v.controller.update(dt,throttle,turn);v.pose=v.controller.pose;
@@ -1095,12 +1105,12 @@ function showEarthMenu(){
   if(isSandbox)lines('Floresta física: avance com o trator grande contra árvores finas, ou empurre com a concha da BAT. Com a pá ou concha abaixada, empurre os troncos para fora do terreno. Eles ficam onde você deixar, inclusive ao reabrir.');
   lines('Abra um canal abaixo da água e ligado ao rio para encher. Para regar, leve o canal até duas células do campo, sem um barranco alto no meio.',
    'Um solo úmido por parte da safra rende até 25% a mais. Ficar alagado por parte da safra pode cortar até metade da colheita. Aterre a entrada do canal para interromper a água. Esta partida tem save próprio.');
-  if(!isSandbox)panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0166';}));
-  panelBody.append(button('Voltar ao laboratório livre',()=>{save();location.href='./?v=0166';}));
+  if(!isSandbox)panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0167';}));
+  panelBody.append(button('Voltar ao laboratório livre',()=>{save();location.href='./?v=0167';}));
  }else if(riverTrial){
   lines('Teste do rio: escave a margem seca até abrir uma passagem abaixo da linha d’água. O canal só enche se estiver ligado ao rio. Aterre a entrada para interromper o fluxo.');
-  panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0166';}));
-  panelBody.append(button('Abrir Rios e irrigação · mapa inteiro',()=>{save();location.href='./?modo=rios&v=0166';}));
+  panelBody.append(button('Abrir Sandbox · Agricultura e Obras',()=>{save();location.href='./?modo=sandbox&v=0167';}));
+  panelBody.append(button('Abrir Rios e irrigação · mapa inteiro',()=>{save();location.href='./?modo=rios&v=0167';}));
   panelBody.append(button('Mostrar trecho do rio',()=>prepRiverTest()),button('Testar na margem com a BAT',()=>prepRiverTest(true)));
  }
  if(earth.stand)panelBody.append(button('Mostrar o pátio da pá',()=>{
@@ -2883,9 +2893,9 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=isCoop?coopWork:toggleHand;
- el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0166';};
+ el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0167';};
  el('coopInvite').onclick=coopInvite;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0166':'./?modo=campanha&v=0166';};
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0167':'./?modo=campanha&v=0167';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2982,7 +2992,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0166';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0167';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -3358,7 +3368,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.66 · SANDBOX':'LAB 0.1.66 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.67 · SANDBOX':'LAB 0.1.67 · RIOS E IRRIGAÇÃO');
  goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Árvores derrubáveis, rios e terraplanagem. Abra Veículos.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

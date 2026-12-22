@@ -305,3 +305,6 @@ No Sandbox, a lâmina reta abaixada abre uma faixa de solo trabalhado ao avança
 
 ### LAB 0.1.66 — Controles da BAT
 Menu Controles BAT no cabeçalho da escavadeira: inverter individualmente giro, braço, lança, concha, direção ou marcha das esteiras, ou inverter os dois analógicos juntos/restaurar padrão ISO. Preferência local do navegador independente do save e aplicável a teclado e toque. A física, os batentes articulares, a escavação e o padrão original permanecem intactos quando nenhuma inversão foi selecionada.
+
+### LAB 0.1.67 — Corte por contato da concha BAT
+O ponto de escavação acompanha os cinco dentes reais do modelo e seu percurso entre poses. A coleta automática ocorre ao fechar a concha, recolher o braço ou baixar a lança contra o solo; não exige apertar Recolher terra. O botão manual também usa a largura real de contato. A concha pode cortar células diferentes ao cruzar fronteiras, resiste ao solo quando cheia e não corta no ar, ao despejar ou sob a própria esteira. Conservação de volume, descarga por gravidade, áreas protegidas e batentes mecânicos foram mantidos. A interface indica quando a concha está cheia ou tocando solo protegido.

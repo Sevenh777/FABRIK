@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createGranularEarth,CAPACITY} from '../granular-earth-001.js';
-import {DIG,PARK,excavatorTip,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from '../excavator-001.js';
+import {DIG,PARK,excavatorTip,excavatorTeeth,excavatorContactGap,excavatorDig,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from '../excavator-001.js';
 import {createBatExcavator} from '../excavator-model-001.js';
 import {vehicleAxes} from '../vehicle-controls-001.js';
 import {findVehicleExit} from '../vehicle-exit-001.js';
@@ -121,4 +121,42 @@ test('direção da cabine e da marcha em coordenadas do operador, eixos invertí
  const inv=excavatorTrackCommands(inc,{tracks:true});assert.equal(inv.turn,-inc.turn);assert.equal(inv.throttle,inc.throttle);
  assert.equal(excavatorTrackCommands(inc,{travel:true}).throttle,-inc.throttle);
  assert.deepEqual(excavatorArmCommands(neutral,neutral,dirs,keys,prefs),{swing:0,stick:0,boom:0,bucket:0});
+});
+
+
+test('cinco dentes acompanham a geometria em inclinações e giros arbitrários',()=>{
+ const model=createBatExcavator(new T.Scene());
+ for(let n=0;n<20;n++){
+  const p={x:15,z:12,ground:.23,yaw:n*.3,pitch:.18*Math.sin(n),roll:.13*Math.cos(n)};
+  const arm={...DIG,swing:n*.15,tilt:.1*Math.sin(n),boom:-.6,stick:1.5};model.render(p,arm);
+  const teeth=excavatorTeeth(p,arm);
+  for(let i=0;i<5;i++){
+   const point=model.bucketFrame.localToWorld(new T.Vector3((i-2)*.191,.001,.526));
+   assert(point.distanceTo(new T.Vector3(teeth[i].x,teeth[i].y,teeth[i].z))<1e-8);
+  }
+ }
+});
+test('corte automático por contato real e manual preserva volume, sem cortar no ar ou ao despejar',()=>{
+ const e=createGranularEarth(world,null);
+ const p={x:16,z:16,yaw:0,ground:0};
+ const from={...DIG,boom:-.43,stick:1.88,tilt:-.04},to={...from,tilt:-.14};
+ const gap=excavatorContactGap(excavatorTeeth(p,to),e.height);
+ assert(gap<.20&&gap>-.38, String(gap));
+ assert.equal(excavatorDig(e,p,from,to,{pressure:false}).gained,0);
+ assert.equal(excavatorDig(e,{...p,ground:4},from,to,{pressure:true}).gained,0);
+ assert.equal(excavatorDig(e,p,{...from,tilt:.65},{...from,tilt:.9},{pressure:true}).gained,0);
+ const r=excavatorDig(e,p,from,to,{pressure:true});
+ assert(r.gained>0&&r.contact);assert.equal(e.excavator.length,r.gained);assert.equal(total(e),0);
+ const protectedEarth=createGranularEarth(world,null,()=>true);
+ const blocked=excavatorDig(protectedEarth,p,from,to,{pressure:true});
+ assert.equal(blocked.gained,0);assert.equal(blocked.reason,'protected');assert.equal(total(protectedEarth),0);
+});
+test('contato de um dente lateral com margem irregular é suficiente, sem escavar célula central distante',()=>{
+ const p={x:15.45,z:16,yaw:0,ground:0},arm={...DIG,boom:-.42,stick:1.8};
+ const teeth=excavatorTeeth(p,arm);
+ const a=teeth[0],b=teeth[4],high=Math.round(a.x),cuts=[];
+ assert.notEqual(high,Math.round(b.x));
+ const e={excavator:[],height:(x,z)=>Math.round(x)===high?a.y-.03:a.y-1,allowed:()=>true,cut:(x,z,n)=>{cuts.push([Math.round(x),Math.round(z),n]);return n;}};
+ const r=excavatorDig(e,p,arm,arm,{manual:true});
+ assert(r.gained>0);assert(cuts.every(([x])=>x===high));
 });

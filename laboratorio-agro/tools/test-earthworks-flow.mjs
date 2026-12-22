@@ -78,8 +78,12 @@ try{
   storage.delete('fabrik.agro.excavator.controls.v1');
   els.get('auxTool').onclick();base.gameFrames(110);
   const before=base.earth.snapshot();
+  const digStick=els.get('excRight');
+  digStick.listeners.pointerdown[0]({pointerId:190,clientX:195,clientY:240,button:0,preventDefault:noop});
+  base.gameFrames(14);
+  digStick.listeners.pointerup[0]({pointerId:190});
+  assert(base.earth.excavator.length>0&&base.earth.held.length===0,'automático sem botão manual: '+els.get('operationInfo').textContent);
   els.get('excScoop').onclick();
-  assert(base.earth.excavator.length>0&&base.earth.held.length===0,els.get('operationInfo').textContent);
   assert.notDeepEqual(base.earth.snapshot().vertices,before.vertices);
   const left=els.get('excLeft'),right=els.get('excRight');
   const hold=(el,p,x,y)=>el.listeners.pointerdown[0]({pointerId:p,clientX:195+x,clientY:360+y,button:0,preventDefault:noop});
