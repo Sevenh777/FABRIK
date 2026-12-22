@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BASE,BOOM,STICK,PARK} from './excavator-001.js?v=003';
+import {BASE,BOOM,STICK,PARK,BUCKET_DROP,BUCKET_SHELL,BUCKET_TEETH,BOOM_PROFILE,STICK_PROFILE} from './excavator-001.js?v=004';
 const colors={yellow:0xedab24,bright:0xf7c74f,shadow:0xaa7521,dark:0x202326,track:0x333638,
  steel:0x636867,chrome:0xb8c2c8,glass:0x476776,cream:0xf3e7c9,white:0xffffff,red:0xbc3227};
 const M=Object.fromEntries(Object.entries(colors).map(([k,color])=>[k,new T.MeshStandardMaterial({color,
@@ -94,19 +94,18 @@ function hydraulic(group){
 }
 function bucketShell(shape){
  const b=build(shape);
- const shell=[[-.15,.46],[-.20,.38],[-.19,.22],[-.14,.07],[-.05,-.027],[.25,-.028],[.438,-.022],[.438,.022],[.24,.033],[-.03,.044],[-.10,.118],[-.126,.255],[-.128,.417]];
- b.profile('yellow',shell,1.01);
+ b.profile('yellow',BUCKET_SHELL,1.01);
  for(const s of [-1,1])b.profile('bright',[[-.16,.41],[-.18,.27],[-.127,.075],[-.04,-.015],[.414,-.016],[.31,.075],[.06,.28],[-.026,.44]],.057,s*.514);
  b.block('dark',0,.379,-.104,.98,.077,.096);
  b.block('steel',0,.021,.398,1.08,.053,.082);
- for(let i=-2;i<=2;i++)b.profile('steel',[[.39,.034],[.475,.041],[.526,.001],[.49,-.029],[.394,-.011]],.112,i*.191);
+ for(let i=-2;i<=2;i++)b.profile('steel',BUCKET_TEETH,.112,i*.191);
  b.roll('chrome',0,.43,0,.106,.48);b.finish();
 }
 export function createBatExcavator(scene){
  const root=new T.Group(),upper=new T.Group(),boom=new T.Group(),stick=new T.Group(),hinge=new T.Group(),bucket=new T.Group(),glass=new T.Group();
  root.name='Escavadeira BAT';root.rotation.order='YXZ';scene.add(root);root.add(upper);upper.add(boom,glass);
  boom.position.set(BASE.x,BASE.y,BASE.z);boom.add(stick);stick.position.z=BOOM;stick.add(hinge);hinge.position.z=STICK;
- hinge.add(bucket);bucket.position.set(0,-.43,0);
+ hinge.add(bucket);bucket.position.set(0,-BUCKET_DROP,0);
  // Local +Z is the mouth for both the steel shell and granular solver.
  // An excavator curls toward the undercarriage, unlike a loader.
  bucket.rotation.y=Math.PI;bucketShell(bucket);
@@ -142,11 +141,11 @@ export function createBatExcavator(scene){
  body.link('dark',[.575,1.63,-1.02],[.575,1.85,-1.083],.095);
  body.link('steel',[.49,1.63,-.55],[.49,1.75,-.55],.058);
  body.roll('dark',BASE.x,BASE.y,BASE.z,.255,.43);body.finish();gl.finish();
- j1.profile('yellow',[[-.155,-.148],[-.16,.108],[.307,.268],[.592,.289],[1.657,.138],[1.888,.112],[1.97,.054],[1.94,-.095],[1.844,-.144],[.91,-.047],[.54,-.038],[.22,-.17]],.365);
+ j1.profile('yellow',BOOM_PROFILE,.365);
  j1.hose('dark',[[.191,.151,.10],[.201,.229,.56],[.208,.16,1.22],[.211,.13,1.73],[.20,-.012,1.88]]);
  for(const side of [-1,1])label(j1,side*.193,.092,1.142,side,.034);
  j1.roll('steel',0,0,0,.195,.415);j1.roll('steel',0,0,BOOM,.205,.431);j1.finish();
- j2.profile('yellow',[[-.127,-.11],[-.155,.089],[.11,.173],[.28,.147],[1.287,.083],[1.487,.139],[1.566,.035],[1.519,-.11],[1.361,-.101],[.297,-.102]],.263);
+ j2.profile('yellow',STICK_PROFILE,.263);
  j2.hose('dark',[[.148,-.041,-.04],[.196,-.20,.067],[.156,-.145,.28],[.148,-.091,.69],[.148,-.109,1.29]],.022);
  j2.roll('chrome',0,0,0,.163,.322);j2.roll('chrome',0,0,STICK,.184,.342);j2.finish();
  const arms=[hydraulic(upper),hydraulic(boom),hydraulic(stick)],s=new T.Vector3(),e=new T.Vector3(),local=new T.Vector3(),eye=new T.Vector3(cabX,1.675,.36);

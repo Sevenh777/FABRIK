@@ -1,7 +1,7 @@
 import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=001';
 import {createRiverTrialVisual} from './river-trial-visual-001.js?v=001';
-import {EXCAVATOR,DIG,PARK,excavatorArm,moveArm,excavatorTip,excavatorGround,excavatorFits,createExcavatorDrive} from './excavator-001.js?v=003';
-import {createBatExcavator} from './excavator-model-001.js?v=003';
+import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorGround,excavatorFits,createExcavatorDrive} from './excavator-001.js?v=004';
+import {createBatExcavator} from './excavator-model-001.js?v=004';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=001';
 import {createMotorGrader} from './grader-model-001.js?v=001';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
@@ -696,15 +696,24 @@ function driveExc(v,dt,dirs){
     const speed=id==='tilt'?1.5:.94;next[id]+=Math.sign(d)*Math.min(Math.abs(d),dt*speed);remainder+=Math.abs(d);
    }
    if(remainder<.015){next=v.goal;v.goal=null;}
-   next=excavatorArm({...next,swing:Math.atan2(Math.sin(next.swing),Math.cos(next.swing))});
-  }else next=moveArm(v.arm,dt,cmd);
+   const adjusted=stepExcavatorArm(v.arm,{...next,swing:Math.atan2(Math.sin(next.swing),Math.cos(next.swing))});
+   next=adjusted.arm;
+   if(adjusted.stop){
+    v.goal=null;
+    if(v.working){v.notice='Limite do braço. Abra a concha ou estenda o braço para continuar.';v.noticeTime=1.3;}
+   }
+  }else{
+   const adjusted=driveArm(v.arm,dt,cmd);
+   next=adjusted.arm;
+   if(adjusted.stop&&v.working){v.notice='Limite do braço. Abra a concha ou estenda o braço para continuar.';v.noticeTime=1.3;}
+  }
   const g=excavatorGround(v.pose,earth.height),p={...v.pose,...g},old=excavatorTip(p,v.arm,g.ground),tip=excavatorTip(p,next,g.ground);
   // Don't push the bucket through ground, even over sharp player-made banks.
   const oldGap=old.y-earth.height(old.x,old.z),newGap=tip.y-earth.height(tip.x,tip.z);
   if(newGap>=-.16||newGap>=oldGap){v.arm=next;}
   else if(v.goal){
    if(v.working)v.goal=null;
-   else v.arm=excavatorArm({...v.arm,boom:v.arm.boom-dt*.78,tilt:Math.min(v.arm.tilt, .10)});
+   else v.arm=stepExcavatorArm(v.arm,{...v.arm,boom:v.arm.boom-dt*.78,tilt:Math.min(v.arm.tilt, .10)}).arm;
   }
   if(v.working&&cmd.bucket<-.12&&v.timer<=0){v.timer=.095;scooping(v);}
  }else{
@@ -2762,9 +2771,9 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=isCoop?coopWork:toggleHand;
- el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0160';};
+ el('coopMode').onclick=()=>{save();location.href='./?modo=coop&v=0161';};
  el('coopInvite').onclick=coopInvite;
- el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0160':'./?modo=campanha&v=0160';};
+ el('campaignMode').onclick=()=>{if(!saveLocked)save();location.href=isCampaign?'./?v=0161':'./?modo=campanha&v=0161';};
  el('save').onclick=()=>save(true);el('gameMenu').onclick=()=>{routeMark=null;setMark(false);showGameMenu();};el('walk').onclick=()=>startWalk();el('inspectWalk').onclick=inspectAhead;
  planeCamera.onclick=togglePlaneView;planeAssist.onclick=assistPlane;planeSpray.onclick=togglePlaneSpray;
  planeSwap.onclick=()=>{planeInvert=!planeInvert;resetFlightTouch();flightFace();save();};
@@ -2861,7 +2870,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0160';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao laboratório',()=>{location.href='./?v=0161';}));
 }
 function coopTarget(){
  if(!walk)return null;

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {coopHarness} from './coop-harness.mjs';
+import {excavatorArmContact} from '../excavator-001.js';
 import {TRACK_LINK_COUNT} from '../tracked-tractor-model-001.js';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
@@ -71,6 +72,17 @@ try{
   base.gameFrames(155);
   assert.equal(base.earth.excavator.length,0);
   assert.equal(base.earth.snapshot().vertices.reduce((q,p)=>q+p[1],0)/4+base.earth.loose.length,0);
+  const workPose=v.arm;
+  v.arm={swing:0,boom:-1.38,stick:.36,tilt:1.02};
+  const startTilt=v.arm.tilt;
+  hold(right,96,-115,0);
+  for(let f=0;f<100;f++){base.gameFrames(1);assert(!excavatorArmContact(v.arm));}
+  release(right,96);
+  const limited=v.arm.tilt;
+  assert(limited<startTilt&&limited>-1.47&&/Limite do braço/.test(els.get('operationInfo').textContent));
+  hold(right,97,115,0);base.gameFrames(16);release(right,97);
+  assert(v.arm.tilt>limited+.1);
+  v.arm=workPose;
   els.get('implement').onclick();assert(els.get('excControls').hidden&&!els.get('driveTouch').hidden);
   base.gameFrames(150);const yaw=v.pose.yaw;
   for(let n=0;n<14;n++)base.moveAux(1/60,new Set(['right']));

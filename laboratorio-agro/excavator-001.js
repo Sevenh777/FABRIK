@@ -1,12 +1,119 @@
 export const EXCAVATOR={name:'Escavadeira BAT',width:1.17,nose:1.59,tail:1.57};
 export const BOOM=1.85,STICK=1.47,BASE=Object.freeze({x:.19,y:1.13,z:.45});
+export const BUCKET_DROP=.43;
+export const BUCKET_SHELL=[[-.15,.46],[-.20,.38],[-.19,.22],[-.14,.07],[-.05,-.027],[.25,-.028],[.438,-.022],[.438,.022],[.24,.033],[-.03,.044],[-.10,.118],[-.126,.255],[-.128,.417]];
+export const BUCKET_TEETH=[[.39,.034],[.475,.041],[.526,.001],[.49,-.029],[.394,-.011]];
+export const BOOM_PROFILE=[[-.155,-.148],[-.16,.108],[.307,.268],[.592,.289],[1.657,.138],[1.888,.112],[1.97,.054],[1.94,-.095],[1.844,-.144],[.91,-.047],[.54,-.038],[.22,-.17]];
+export const STICK_PROFILE=[[-.127,-.11],[-.155,.089],[.11,.173],[.28,.147],[1.287,.083],[1.487,.139],[1.566,.035],[1.519,-.11],[1.361,-.101],[.297,-.102]];
 export const DIG=Object.freeze({swing:0,boom:-.45,stick:1.88,tilt:-.04});
 export const PARK=Object.freeze({swing:0,boom:-.87,stick:2.12,tilt:-.56});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
-export function excavatorArm(raw,defaults=PARK){
+function clampArm(raw,defaults=PARK){
  const f=(k,a,b)=>Number.isFinite(raw?.[k])?clamp(raw[k],a,b):defaults[k];
  return {swing:f('swing',-Math.PI,Math.PI),boom:f('boom',-1.38,.48),stick:f('stick',.36,2.53),tilt:f('tilt',-1.48,1.02)};
+}
+// Profiles are shared with the mesh. In the hinge plane both solids overlap in X.
+function clipEnd(poly,end){
+ const result=[];
+ let a=poly.at(-1);
+ for(const b of poly){
+  if((a[0]<=end)!==(b[0]<=end))result.push([end,a[1]+(b[1]-a[1])*(end-a[0])/(b[0]-a[0])]);
+  if(b[0]<=end)result.push(b);
+  a=b;
+ }
+ return result;
+}
+const armFace=clipEnd(STICK_PROFILE,STICK-.16); // The pin and mounting ears share the hinge by design.
+const lip=[[.357,-.0055],[.439,-.0055],[.439,.0475],[.357,.0475]];
+const shapes=[BUCKET_SHELL,BUCKET_TEETH,lip];
+const cross=(ax,ay,bx,by)=>ax*by-ay*bx;
+function inside(z,y,poly){
+ let hit=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [a,b]=poly[j],[c,d]=poly[i];
+  if((b>y)!==(d>y)&&z<a+(c-a)*(y-b)/(d-b))hit=!hit;
+ }
+ return hit;
+}
+// Fixed-size scratch buffers: no temporary meshes or per-contact allocations.
+const polyZ=new Float64Array(BUCKET_SHELL.length),polyY=new Float64Array(BUCKET_SHELL.length);
+function overlaps(mesh,against,c,s,z0,y0){
+ let lo=Infinity,hi=-Infinity;
+ for(let i=0;i<mesh.length;i++){
+  const [z,y]=mesh[i];
+  polyZ[i]=z0-c*z+s*(y-BUCKET_DROP);polyY[i]=y0+s*z+c*(y-BUCKET_DROP);
+  lo=Math.min(lo,polyZ[i]);hi=Math.max(hi,polyZ[i]);
+ }
+ let insideBucket=false;
+ for(let i=0,j=mesh.length-1;i<mesh.length;j=i++){
+  const az=polyZ[j],ay=polyY[j],bz=polyZ[i],by=polyY[i];
+  if(inside(bz,by,against))return true;
+  const dz=bz-az,dy=by-ay;
+  for(let u=0,v=against.length-1;u<against.length;v=u++){
+   const [cx,cy]=against[v],[dx,ey]=against[u];
+   if(Math.max(cx,dx)<lo||Math.min(cx,dx)>hi)continue;
+   const ez=dx-cx,eh=ey-cy,det=cross(dz,dy,ez,eh);
+   if(Math.abs(det)<1e-10)continue;
+   const t=cross(cx-az,cy-ay,ez,eh)/det,f=cross(cx-az,cy-ay,dz,dy)/det;
+   if(t>=0&&t<=1&&f>=0&&f<=1)return true;
+  }
+  const [z,y]=against[0];
+  if((ay>y)!==(by>y)&&z<az+dz*(y-ay)/dy)insideBucket=!insideBucket;
+ }
+ return insideBucket;
+}
+export function excavatorArmContact(arm){
+ const d=arm.boom+arm.stick+arm.tilt,c=Math.cos(d),s=-Math.sin(d);
+ const o=arm.boom+arm.tilt,cb=Math.cos(o),sb=-Math.sin(o);
+ const z=BOOM+STICK*Math.cos(arm.stick),y=-STICK*Math.sin(arm.stick);
+ for(const p of shapes)
+  if(overlaps(p,armFace,c,s,STICK,0)||overlaps(p,BOOM_PROFILE,cb,sb,z,y))return true;
+ return false;
+}
+export function excavatorArm(raw,defaults=PARK){
+ const a=clampArm(raw,defaults);
+ if(!excavatorArmContact(a))return a;
+ // A save from before the stops can hold an intersecting pose. Keep the
+ // arm position where possible and ease the bucket to the nearest free side.
+ const tilt=a.tilt;
+ for(let i=1;i<=63;i++)for(const dir of [1,-1]){
+  a.tilt=clamp(tilt+dir*i*.04,-1.48,1.02);
+  if(!excavatorArmContact(a))return a;
+ }
+ return {...PARK,swing:a.swing};
+}
+const joints=['boom','stick','tilt'];
+export function stepExcavatorArm(from,raw){
+ const target=clampArm(raw),a={...from,swing:target.swing};
+ const db=target.boom-from.boom,ds=target.stick-from.stick,dt=target.tilt-from.tilt;
+ const n=Math.ceil(Math.max(Math.abs(db),Math.abs(ds),Math.abs(dt))/.045);
+ let stop=false;
+ for(let i=1;i<=n;i++){
+  const b=from.boom+db*i/n,s=from.stick+ds*i/n,t=from.tilt+dt*i/n;
+  const oldB=a.boom,oldS=a.stick,oldT=a.tilt;
+  a.boom=b;a.stick=s;a.tilt=t;
+  if(!excavatorArmContact(a))continue;
+  stop=true;
+  a.boom=oldB;a.stick=oldS;a.tilt=oldT;
+  // A contacted axis shouldn't freeze two joysticks or the turret. Let
+  // the operator back away or continue with the axes that are still free.
+  for(const id of joints){
+   const old=a[id],end=id==='boom'?b:id==='stick'?s:t;
+   a[id]=end;
+   if(excavatorArmContact(a)){
+    let lo=0,hi=1;
+    for(let j=0;j<7;j++){
+     const m=(lo+hi)*.5;a[id]=old+(end-old)*m;
+     if(excavatorArmContact(a))hi=m;else lo=m;
+    }
+    a[id]=old+(end-old)*lo;
+   }
+  }
+  // Stop at the first contact; never jump across it on a slow frame.
+  break;
+ }
+ return {arm:a,stop};
 }
 export function excavatorTip(p,arm,ground=0){
  const {swing,boom,stick,tilt}=arm,d=boom+stick;
@@ -31,10 +138,11 @@ export function excavatorGround(p,height){
  return {ground:(a+b+c+d)*.25,pitch:clamp(-Math.atan2((a+b-c-d)*.5,2.2),-.22,.22),
   roll:clamp(Math.atan2((b+d-a-c)*.5,1.62),-.22,.22)};
 }
-export function moveArm(arm,dt,input){
- return excavatorArm({swing:norm(arm.swing-(input.swing??0)*dt*.97),boom:arm.boom-(input.boom??0)*dt*.75,
+export function driveArm(arm,dt,input){
+ return stepExcavatorArm(arm,{swing:norm(arm.swing-(input.swing??0)*dt*.97),boom:arm.boom-(input.boom??0)*dt*.75,
   stick:arm.stick-(input.stick??0)*dt*.79,tilt:arm.tilt+(input.bucket??0)*dt*1.46});
 }
+export function moveArm(arm,dt,input){return driveArm(arm,dt,input).arm;}
 export function createExcavatorDrive(pose,clear){
  const p={...pose,speed:0,steer:0},travel={left:0,right:0};
  return {pose:p,travel,update(dt,power,steer){

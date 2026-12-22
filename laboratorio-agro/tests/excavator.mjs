@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createGranularEarth,CAPACITY} from '../granular-earth-001.js';
-import {DIG,excavatorTip,moveArm,excavatorFits,createExcavatorDrive} from '../excavator-001.js';
+import {DIG,PARK,excavatorTip,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive} from '../excavator-001.js';
 import {createBatExcavator} from '../excavator-model-001.js';
 import {findVehicleExit} from '../vehicle-exit-001.js';
 const W=36,H=36,idx=(x,z)=>x>=0&&z>=0&&x<W&&z<H?z*W+x:-1;
@@ -65,4 +65,35 @@ test('a boca e os dentes da concha da BAT apontam para a máquina, fecham puxand
  m.render(p,{...arm,tilt:.8});
  m.bucketFrame.getWorldDirection(axis);
  assert(axis.dot(bearing)<-.62&&axis.y<-.69,'abrir inclina a boca para despejar por gravidade');
+});
+
+test('batente da concha barra a sobreposição real e permite abrir e girar para sair',()=>{
+ const clipped={swing:0,boom:-1.38,stick:.36,tilt:-1.48};
+ assert(excavatorArmContact(clipped),'pose que antes atravessava o braço');
+ const loaded=excavatorArm({...clipped,swing:1.2});
+ assert.equal(loaded.swing,1.2);assert.equal(loaded.boom,clipped.boom);
+ assert(!excavatorArmContact(loaded));assert.deepEqual(excavatorArm(loaded),loaded);
+ const initial={...clipped,tilt:1.02};
+ assert(!excavatorArmContact(initial));
+ let a=initial,stopped=false;
+ for(let i=0;i<150;i++){
+  const frame=driveArm(a,1/60,{bucket:-1,swing:.1});
+  a=frame.arm;stopped||=frame.stop;
+  assert(!excavatorArmContact(a));
+ }
+ assert(stopped&&a.tilt>clipped.tilt+.1&&a.swing<-.15);
+ const back=driveArm(a,.05,{bucket:1});
+ assert(back.arm.tilt>a.tilt&&!back.stop);
+ const largeStep=stepExcavatorArm(initial,clipped);
+ assert(largeStep.stop&&!excavatorArmContact(largeStep.arm));
+});
+test('comandos combinados preservam o batente e as poses de escavação e transporte',()=>{
+ assert(!excavatorArmContact(DIG));assert(!excavatorArmContact(PARK));
+ let a=PARK;
+ for(let i=0;i<4000;i++){
+  const f=driveArm(a,i%13===0?.055:1/60,{bucket:Math.sin(i*.021),boom:Math.cos(i*.015),stick:Math.sin(i*.032),swing:Math.cos(i*.11)});
+  a=f.arm;assert(!excavatorArmContact(a));
+ }
+ const dump={...DIG,boom:-1.02,stick:1.7,tilt:.85};
+ assert(!excavatorArmContact(dump));
 });
