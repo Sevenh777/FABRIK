@@ -1,7 +1,7 @@
 import {createVillageScenery} from './village-scenery-001.js?v=017';
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
-import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
+import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=003';
 import {createEterSign} from './eter-sign-001.js?v=003';
 import {createEterLab} from './eter-lab-001.js?v=001';
 import {createLaunchStation} from './launch-station-001.js?v=005';
@@ -645,7 +645,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),pickCompany:village.pickCompany,
+ return {safe:etherRuins.safe,sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),pickCompany:village.pickCompany,
   floorAt:(x,z,feet)=>village.floorAt(x,z)??launchStation.floorAt(x,z,feet),
   viewFloor:(x,z,feet)=>village.floorAt(x,z)??launchStation.viewFloor(x,z,feet),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}

@@ -108,7 +108,7 @@ function inspectionRay(camera,machines,getCore,pickSite){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit,special}){
  let feet=0;
  const blocks=Object.assign((x,z)=>{
   if(blocksFn?.(x,z))return true;
@@ -147,8 +147,21 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
   return x>=0&&z>=0&&x<c.W&&z<c.H?{x,z}:null;
  }
  const actions={inspect:'Inspecionar',hand:'Coletar',select:'Marcar',groupMove:'Posicionar',groupCopy:'Posicionar',move:'Posicionar',belt:'Traçar',pipe:'Traçar'};
+ // Objetos de cenário interativos (ex.: cofre) têm prioridade sobre a célula atrás deles.
+ function extra(u=0,v=0){
+  if(!special||tool()!=='inspect')return null;
+  camera.updateMatrixWorld();ground.setFromCamera(uv.set(u,v),camera);
+  return special(ground);
+ }
  function target(p){
-  const mode=tool(),c=getCore(),m=p&&mode==='inspect'&&c.inspectAt(p.x,p.z);
+  const mode=tool(),c=getCore(),m=p&&mode==='inspect'&&c.inspectAt(p.x,p.z),found=extra();
+  if(found){
+   highlight(null);ui.classList.add('hasTarget');use.disabled=false;
+   if(use.lastChild.textContent!==found.label)use.lastChild.textContent=found.label;
+   if(title.textContent!==found.name)title.textContent=found.name;
+   if(status.textContent!==found.status)status.textContent=found.status;
+   return;
+  }
   highlight(mode==='inspect'?null:p);
   const label=actions[mode]||'Posicionar';
   if(use.lastChild.textContent!==label)use.lastChild.textContent=label;
@@ -163,6 +176,8 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  }
  function interact(u=0,v=0){
   if(!saved||blocked())return;
+  const found=extra(u,v);
+  if(found){reset();found.act();return;}
   const p=point(u,v);target(p);
   apply(p);
   if(blocked())reset();

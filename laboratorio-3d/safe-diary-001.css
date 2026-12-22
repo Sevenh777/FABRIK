@@ -1,0 +1,29 @@
+/* Cofre e diário do programador. */
+body.safeMode #visitUI,body.safeMode #hint,body.safeMode #collectFeedback,body.safeMode #restoreHud{display:none!important}
+#safeUI{position:fixed;inset:0;z-index:60;touch-action:none;user-select:none;-webkit-user-select:none;color:#f1ead8;font-family:system-ui,sans-serif;cursor:grab}
+#safeUI[hidden],#safeUI [hidden]{display:none!important}
+#safeUI button,#diaryDialog button{min-height:48px;min-width:48px;margin:0;padding:8px 14px;border:1px solid #6b7c84;border-radius:8px;border-image:none;background:#1d2b32;box-shadow:0 3px 0 #0007;color:#f1ead8;font:700 15px system-ui,sans-serif}
+#safeUI button:disabled,#diaryDialog button:disabled{opacity:.4}
+#safeUI header{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#safeUI header strong{padding:12px 14px;border-radius:8px;background:#111c22e0;color:#ffdc99;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+#safeUI .safePanel{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:420px;margin:auto;display:grid;justify-items:center;gap:10px;padding:14px;border:1px solid #5d6d74;border-radius:12px;background:#111c22eb;cursor:default}
+#safeUI p{margin:0;text-align:center;font-size:14px;line-height:1.45;color:#cdd8dc}
+#safeUI .safeSlots{display:flex;gap:10px}
+#safeUI .safeSlots span{width:44px;height:50px;display:grid;place-items:center;border:1px solid #596a72;border-radius:7px;background:#060b0e;font:700 26px ui-monospace,monospace;color:#64747b}
+#safeUI .safeSlots span.set{color:#ffc552;border-color:#c9983f}
+#safeUI .safeControls{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;width:100%}
+#safeUI .safeControls button[data-turn]{font-size:26px}
+#safeUI button[data-mark],#safeUI button[data-collect],#safeUI button[data-read]{background:#e7bd76;border-color:#f4d497;color:#1c252b;width:100%}
+#safeUI button[data-clear]{min-height:40px;font-size:13px}
+@media(orientation:landscape) and (max-height:520px){#safeUI .safePanel{left:auto;margin:0;width:260px;gap:7px;padding:10px}}
+#diaryDialog{box-sizing:border-box;width:100vw;width:100dvw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 42%,#3a2d22,#0e0b09 78%);color:#f1ead8;font-family:system-ui,sans-serif;overflow:hidden}
+#diaryDialog[open]{display:flex;flex-direction:column}
+#diaryDialog header,#diaryDialog nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px}
+#diaryDialog header{padding-top:calc(10px + env(safe-area-inset-top))}
+#diaryDialog nav{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#diaryDialog header strong{color:#ffdc99;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+#diaryDialog .diaryStage{flex:1;min-height:0;touch-action:none;cursor:pointer}
+#diaryDialog canvas{display:block;width:100%;height:100%}
+/* O texto já está desenhado na página; este é para leitores de tela. */
+#diaryDialog .diaryText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#diarySpecial{display:grid;gap:8px}
