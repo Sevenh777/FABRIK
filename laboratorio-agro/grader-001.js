@@ -17,7 +17,7 @@ export function graderGround(p,height){
  const ground=(fl+fr+rl+rr)*.25, level=ground-Math.sin(pitch)*BLADE_Z;
  return {ground,pitch,roll,level};
 }
-export function gradePass(earth,p,angleIndex){
+export function gradePass(earth,p,angleIndex,onBlade=null){
  const angle=BLADE_ANGLES[angleIndex]??0,c=Math.cos(angle),s=Math.sin(angle),{level,roll,pitch}=graderGround(p,earth.height);
  const targets=new Map();
  for(let u=-BLADE_WIDTH*.5;u<=BLADE_WIDTH*.5+.001;u+=BLADE_WIDTH/8){
@@ -31,5 +31,8 @@ export function gradePass(earth,p,angleIndex){
  for(const [u,z] of [[side*1.63,.42],[side*1.63,-.42],[side*2,.15]]){
   const [x,b]=at(p,u,z);windrow.push({x:Math.round(x),z:Math.round(b)});
  }
- return earth.grade([...targets.values()],windrow,angleIndex!==1);
+ const blade=[...targets.values()];
+ const moved=earth.grade(blade,windrow,angleIndex!==1);
+ onBlade?.(blade);
+ return moved;
 }

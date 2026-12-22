@@ -146,7 +146,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -639,6 +639,28 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  // Stream cached sectors into the scene. Reuse buffers across pans and rotations.
  const fallenPools=[];let fallClock=0,fallCount=-1,fallX=Infinity,fallZ=Infinity,fallDensity=-1;
  const fallMaterial=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
+ const roadTone=new T.Color(0x9d8061);
+ function recolorRoad(ch,plot){
+  if(!sandboxRoadPaint||!ch.earthColors)return;
+  const g=ch.land.geometry,pos=g.attributes.position,col=g.attributes.color;
+  const base=ch.earthColors;
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),z=pos.getZ(i);
+   if(x<plot.x-1.5||x>plot.x+plot.width+.5||z<plot.z-1.5||z>plot.z+plot.depth+.5)continue;
+   const h=pos.getY(i),off=i*3,f=.82+.18*hash(x,z,451),alpha=sandboxRoadPaint(x,z)*.95;
+   shade.setRGB(h===0?base[off]:.31*f,h===0?base[off+1]:.16*f,h===0?base[off+2]:.072*f);
+   shade.lerp(roadTone,alpha);col.setXYZ(i,shade.r,shade.g,shade.b);
+  }
+  col.needsUpdate=true;
+ }
+ function paintSandboxRoads(plot){
+  if(!sandboxRoadPaint||!current)return;
+  for(const ch of chunks){
+   if(ch.X<0||ch.Z<0||ch.X>=current.W||ch.Z>=current.H||ch.X-.5>plot.x+plot.width+1||ch.X+31.5<plot.x-1||ch.Z-.5>plot.z+plot.depth+1||ch.Z+31.5<plot.z-1)continue;
+   ch.earthColors??=ch.land.geometry.attributes.color.array.slice();
+   recolorRoad(ch,plot);
+  }
+ }
  function updateFallen(focus,dt){
   if(!sandboxTrees)return;
   const moving=sandboxTrees.active.size>0;sandboxTrees.tick(dt??0);
@@ -715,6 +737,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
     const g=ch.land.geometry;
     ch.earthColors??=g.attributes.color.array.slice();
     deformEarthMesh(g,plot,height,ch.earthColors,(x,z)=>hash(x,z,451));
+    recolorRoad(ch,plot);
    }
   },updateRiverBanks(plot,height){
    if(!current||!plot)return;
@@ -735,7 +758,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
      if(changed){p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
     }
    }
-  },refreshAgriculture(plot){
+  },paintSandboxRoads,refreshAgriculture(plot){
    if(!current)return;
    for(const ch of chunks)if(ch.batches.length&&ch.X<plot.x+plot.width&&ch.X+32>plot.x&&ch.Z<plot.z+plot.depth&&ch.Z+32>plot.z){ch.dirty=true;dirty=true;}
   },blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,waterMaterial:waterMat,

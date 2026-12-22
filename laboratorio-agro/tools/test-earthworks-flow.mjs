@@ -29,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -599,11 +599,34 @@ try{
   assert(start.x>original+1.5);assert(!sand.sandboxTrees.blocks(t.x,t.z+1,.18,sand.env.treePresent));
   const plot=sand.farm.add({x:t.i,z:t.j,width:1,depth:1});
   assert(plot.ok,'origem liberada para cultivo: '+plot.reason);
-  sand.gameFrames(2);sand.saveForTest();
+  const grader=sand.campAux.grader;
+  assert(grader,'motoniveladora no Sandbox');
+  const path=[];
+  for(let d=0;d<=18&&!path.length;d++)for(let z=-d;z<=d&&!path.length;z++)for(let x=-d;x<=d&&!path.length;x++){
+   if(Math.max(Math.abs(x),Math.abs(z))!==d)continue;
+   const p={x:grader.pose.x+x,z:grader.pose.z+z,yaw:0};
+   if(!sand.graderClear(p))continue;
+   if([0,1,2,3].every(n=>sand.graderClear({...p,z:p.z+n})&&sand.roadBuildAllowed(Math.round(p.x),Math.round(p.z+n+.64))))path.push(p);
+  }
+  assert(path.length,'faixa livre no mapa real para a motoniveladora');
+  Object.assign(grader.pose,path[0]);
+  await sand.startAux('grader');
+  for(let n=0;n<35;n++)sand.moveAux(1/60,new Set());
+  assert.equal(sand.sandboxRoads.size,0);
+  els.get('implement').onclick();
+  for(let n=0;n<150;n++)sand.moveAux(1/60,new Set(['up']));
+  assert(sand.sandboxRoads.size>=4,'lâmina reta deve compactar as células percorridas');
+  sand.gameFrames(12);
+  const built=sand.sandboxRoads.snapshot();
+  assert(built.some(([,n])=>n>=3));
+  assert(built.every(([i])=>!sand.world.waterAt(i)&&sand.world.land[i]==null));
+  const colorChanged=sand.scene.getObjectByName('decorative_environment').children.some(g=>g.children.some(m=>m.name==='continuous_terrain'&&m.geometry.attributes.color.version>0));
+  assert(colorChanged,'a cor deve ser atualizada na malha real do terreno');
+  sand.saveForTest();
   const back=await import(options.href+'?sandbox-trees-reopen');
-  assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));
+  assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);
   for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
-  console.log('Sandbox: árvore real derrubada com trator, tronco deslocado, posição persistente e outros saves intactos.');
+  console.log('Sandbox: árvore derrubada, tronco deslocado, estrada construída pela motoniveladora, cor, save e isolamento validados.');
  }
  const copies=new Map(storage),h=coopHarness();
  try{
