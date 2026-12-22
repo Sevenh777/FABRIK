@@ -45,6 +45,10 @@ export function frame(n){for(let i=0;i<n;i++){moveTractor(1/60,new Set());earth.
 try{
  const base=await import(options.href+'?initial');
  assert(doc.body.dataset.ready);assert(base.earth.stand,'vaga não encontrada no mapa real');
+ assert(!els.get('quickMenu').hidden&&!doc.body.dataset.menuOpen);
+ els.get('quickMenu').onclick();assert.equal(doc.body.dataset.menuOpen,'true');
+ els.get('quickMenu').onclick();assert(!doc.body.dataset.menuOpen);
+
  assert(!base.tractor.root.getObjectByName('Pá carregadeira removível'));
  assert(base.campAux.bike,'moto ausente no modo livre');
  {
@@ -53,8 +57,14 @@ try{
   els.get('vehicles').onclick();
   const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Escavadeira BAT');
   assert(card&&!card.disabled);await card.onclick();assert.equal(base.mode,'excavator');
+  assert(!doc.body.dataset.menuOpen,'ao entrar, o menu recolhe');
+  els.get('quickMenu').onclick();assert.equal(doc.body.dataset.menuOpen,'true');
+
   els.get('tractorCamera').onclick();assert.equal(els.get('tractorCamera').textContent,'Câmera: 1ª pessoa');els.get('tractorCamera').onclick();
   els.get('implement').onclick();assert(v.working);assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
+  els.get('quickMenu').onclick();assert(!doc.body.dataset.menuOpen&&!els.get('excControls').hidden);
+  els.get('quickMenu').onclick();assert.equal(doc.body.dataset.menuOpen,'true');
+
   assert(!els.get('excSetup').hidden);
   els.get('excSetup').onclick();assert.equal(els.get('panelTitle').textContent,'Controles da escavadeira');
   let opts=els.get('panelBody').children.flatMap(n=>n.children);

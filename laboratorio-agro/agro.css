@@ -248,3 +248,37 @@ body[data-coop] #operate #actions button{min-height:44px}
 @media (orientation:landscape) and (min-width:560px){#operate[data-exc-work] #actions{bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + clamp(92px,27vmin,135px) + 12px)}}
 
 .operation-buttons{display:flex;gap:5px;flex-shrink:0}.operation-buttons #excSetup{max-width:76px;line-height:1.15}
+
+/* Compact gameplay: one menu toggle, while the active driving/working
+   controls stay available. Hidden state belongs to the existing game logic. */
+#quickMenu{position:fixed;z-index:6;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-width:76px;min-height:44px;background:#203b31ed;border:1px solid #8ca27e;border-radius:9px;touch-action:manipulation;box-shadow:0 2px 9px #0c1d1888}
+body[data-ready]:not([data-menu-open]) #hud,
+body:not([data-menu-open]) #operationMenu{display:none!important}
+body[data-ready]:not([data-menu-open]) :is(.exc-pad small,.plane-stick small,#drivePedal small,#drivePedal strong,#drivePedal>span,#raptorBrakePedal strong,#raptorBrakePedal small){visibility:hidden!important}
+body[data-ready]:not([data-menu-open]) #earthJoystick>:is(span,small,output){display:none!important}
+#hud,#operationMenu{top:calc(max(10px,env(safe-area-inset-top)) + 52px);right:max(10px,env(safe-area-inset-right));left:auto;width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - 70px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+#hud{padding:10px}
+#hud nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#hud nav button{min-height:44px;font-size:14px;padding:7px}
+#hud #hint,#hud #draft,#hud #trialAccess,#hud #raptorYardAccess{position:static;inset:auto;width:100%;margin-top:8px}
+#hud #hint{font-size:14px;background:#152b22}
+#hud #draft{flex-wrap:wrap}
+#hud #draft span{flex-basis:100%}
+#hud #draft button{flex:1;min-height:44px}
+#operationMenu{position:absolute;z-index:6;pointer-events:auto;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - 52px - max(156px,30dvh) - env(safe-area-inset-bottom));background:var(--panel);padding:9px;border:1px solid var(--line);border-radius:11px}
+#operate #operationMenu header{position:static;display:block;background:none;border:0;padding:0 0 8px}
+#operationMenu #operationTitle{font-size:15px}
+#operationMenu #operationInfo{font-size:13px;max-width:none}
+#operationMenu .operation-buttons{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+#operationMenu .operation-buttons button{max-width:none;flex:1;min-height:44px}
+#operate #operationMenu :is(#actions,#planeTools){position:static!important;inset:auto!important;width:100%!important;max-width:none;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;margin:0;justify-items:stretch;align-items:stretch}
+#operate #operationMenu #planeTools[hidden]{display:none!important}
+#operate #operationMenu :is(#actions,#planeTools) button{width:100%;max-width:none;min-height:44px;font-size:14px;padding:6px;touch-action:manipulation}
+#operate[data-mode=plane] #operationMenu #actions{display:none!important}
+#operationMenu #truckMap,#operationMenu #raptorGpsHUD{position:static!important;inset:auto!important;width:min(100%,220px);height:auto;margin:7px auto 0}
+#operationMenu #raptorGpsHUD{pointer-events:none}
+@media (orientation:landscape){
+ #operationMenu{width:min(395px,56vw);max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - 52px - max(100px,31dvh) - env(safe-area-inset-bottom))}
+ #hud{width:min(450px,calc(100vw - 20px))}
+ #hud nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
