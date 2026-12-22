@@ -325,3 +325,9 @@ Os oito complexos empresariais e marcos/ruínas presentes no mapa são registrad
 
 ### LAB 0.1.72 — Terreno sem reservas artificiais no Sandbox
 Estradas antigas passam a ser superfície do terreno e podem ser escavadas, aterradas e cultivadas. O trecho alterado perde a classificação de estrada e os trechos de lama modificados deixam de ser obstáculos predefinidos. Jazidas não bloqueiam mais a terraplanagem; as árvores das jazidas de madeira entram na mesma floresta física das árvores ambientais. O corte/aterro de uma célula cultivada elimina a cultura daquela célula, mantendo o estoque e a identidade do campo. Rampas e costelas do circuito off-road e pedras de teste passam a integrar o relevo editável; o looping metálico pode ser demolido nos seus apoios, com entulho e remoção da pista de colisão. O posicionamento do circuito e as modificações permanecem no save. As reservas de Campanha, laboratório livre, rios e cooperativo permanecem inalteradas. O piso da pista de pouso e os veículos/implementos em si ainda não são destrutíveis. Não se trata de uma simulação física integral de todos os materiais. Teste físico Android pendente.
+
+### LAB 0.1.73 — Pista editável e avarias nas máquinas do Sandbox
+
+- O solo da pista de pouso não é mais uma reserva intocável: cortar/aterrar ou cultivar remove sua superfície e marcações, sem reconstruí-la ao reabrir. A aeronave acompanha a altura real do solo; após destruir a pista, o voo é manual e a recuperação procura solo firme.
+- Impactos do trator de esteiras, trator grande e médio podem avariar e inutilizar os veículos estacionados e implementos presentes. Avarias persistem no save do Sandbox. O casco amassado continua sendo um obstáculo visível; o menu Veículos permite reparo gratuito, sem apagar cargas ou alterações territoriais. Não é uma simulação de fratura individual de todas as peças.
+- O modo Campanha, os demais saves e o FABRIK 3D não recebem essas mecânicas.

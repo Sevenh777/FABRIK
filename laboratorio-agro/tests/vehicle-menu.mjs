@@ -9,7 +9,7 @@ function setup({fields=[],mill=null,pose=null,plane=false}={}){
  const events=[];
  const element=()=>({children:[],append(...nodes){this.children.push(...nodes);}});
  const body=element(),panel={dataset:{}},fn=id=>(...args)=>events.push([id,...args]);
- const ctx={isCampaign:false,isSandbox:false,campAux:{},document:{createElement:element},panel,panelBody:body,button:(title,onclick)=>({...element(),textContent:title,onclick}),
+ const ctx={isCampaign:false,isSandbox:false,fleetDamage:null,campAux:{},document:{createElement:element},panel,panelBody:body,button:(title,onclick)=>({...element(),textContent:title,onclick}),
   showPanel:title=>{body.children=[];panel.title=title;},lines:()=>{},farm:{list:()=>fields,stage:p=>p.stage},
   startCompact:fn('compact'),startTractor:fn('tractor'),startDrive:fn('drive'),startHaul:fn('truck'),startPlane:fn('plane'),
   earth:null,mudPatches:[],raptorYard:null,raptorCircuit:null,compactYard:null,largeYard:null,haul:{pose},millTrial:{state:()=>({mill})},planeMesh:plane,cropName:p=>p.crop,FIELD_LOOKUP:{raw:{label:'Solo neutro'},ripe:{label:'Pronto para colher'}}};

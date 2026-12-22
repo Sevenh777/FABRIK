@@ -111,20 +111,21 @@ export function createAgroPlane(scene,r){
  const eye=new T.Vector3(0,1.37,-.56);
  return {root,runway,eye:out=>root.localToWorld(out.copy(eye)),
   interior:on=>{mats.glass.opacity=on?.06:.36;},
-  render(s,dt=0,active=false){
+  render(s,dt=0,active=false,ground=0){
+   const agl=Math.max(0,s.y-ground);
    root.position.set(s.x,.052+s.y,s.z);root.rotation.set(-s.pitch,s.yaw,s.bank,'YXZ');
    spin=(spin+dt*(s.speed*3+s.power*31))%(Math.PI*2);
    if(s.ground)roll+=dt*s.speed/.24;
    prop.rotation.z=spin;for(const w of links)w.rotation.x=roll;
-   shadow.position.set(s.x,.056,s.z);shadow.rotation.y=s.yaw;
-   shadow.scale.set(1.35+s.y*.065,1,1.3+s.y*.045);shadow.material.opacity=.32/(1+s.y*.2);
+   shadow.position.set(s.x,ground+.056,s.z);shadow.rotation.y=s.yaw;
+   shadow.scale.set(1.35+agl*.065,1,1.3+agl*.045);shadow.material.opacity=.32/(1+agl*.2);
    spray.visible=active;
    if(active){
-    age+=dt;spray.position.set(s.x,.063,s.z);spray.rotation.y=s.yaw;
+    age+=dt;spray.position.set(s.x,ground+.063,s.z);spray.rotation.y=s.yaw;
     for(let i=0;i<count;i++){
      const t=((i*.618033+age*1.92)%1),side=i%2===0?-1:1,off=i%7;
      coords[i*3]=side*(.48+off*.31+t*.23);
-     coords[i*3+1]=Math.max(.034,(s.y+.31)*(1-t*.93));
+     coords[i*3+1]=Math.max(.034,(agl+.31)*(1-t*.93));
      coords[i*3+2]=-.30-t*s.speed*.3+Math.sin(i*2.9+age)*.12;
     }
     attr.needsUpdate=true;

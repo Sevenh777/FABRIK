@@ -45,7 +45,7 @@ function clear(w,p){
  if(!valid(p,w))return false;
  return taps.every(([u,v])=>{const q=toolPoint(p,u,v);return canAgroGroundCross(w,w.idx(Math.round(q.x),Math.round(q.z)),q.x,q.z);});
 }
-export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=false,{hitchOffset=HITCH,halfWidth=0,external=()=>false}={}){
+export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=false,{hitchOffset=HITCH,halfWidth=0,external=()=>false,disabled=()=>false}={}){
  const pinFor=p=>tractorPin(p,hitchOffset);
  const tools={};let attached=null,lowered=false;
  for(const id of ids){
@@ -67,6 +67,7 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   if(!p||hasTrailer)return {ok:false,reason:'Desengate a carretinha primeiro.'};
   const pin=pinFor(p);let best=null,d=Infinity;
   for(const id of ids){const q=tools[id];if(q&&gap(pin,q)<d){best=id;d=gap(pin,q);}}
+  if(best&&disabled(best))return {id:best,ok:false,reason:'Implemento destruído. Repare no menu Veículos.'};
   if(!best||d>2.30)return {ok:false,reason:'Dê ré até o engate de um implemento.'};
   if(d>.54)return {id:best,ok:false,reason:'Aproxime a traseira do '+IMPLEMENTS[best].name.toLowerCase()+'.'};
   const parked=tools[best];
@@ -88,6 +89,7 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   attached=state.id;tools[attached]=pinFor(p);lowered=false;return result(true,IMPLEMENTS[attached].name+' no engate.');
  }
  function toggle(p){
+  if(attached&&disabled(attached))return result(false,'Implemento destruído. Repare no menu Veículos.');
   if(!attached)return result(false,'Engate o arado ou a semeadeira primeiro.');
   if(Math.abs(p.speed??0)>STOP)return result(false,'Pare para baixar ou levantar o implemento.');
   lowered=!lowered;return result(true,lowered?'Implemento baixado. Avance pelas faixas.':'Implemento levantado.');
@@ -104,7 +106,7 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
  }
  function work(farm,p,free=false){
   const kind=attached;
-  if(!kind||!lowered||p.speed<=.035)return {changed:0};
+  if(!kind||disabled(kind)||!lowered||p.speed<=.035)return {changed:0};
   const pin=pinFor(p),d=IMPLEMENTS[kind],targets=new Set();
   const width=halfWidth||d.width;
   if(free&&farm.manualWork)return farm.manualWork(kind,pin.x,pin.z,Math.sin(pin.yaw),Math.cos(pin.yaw),{offset:d.cut,halfWidth:width});

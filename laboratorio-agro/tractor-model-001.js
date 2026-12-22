@@ -229,7 +229,7 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   setInterior(value){glass.opacity=value?.08:tracked?.27:.18;},setLoader,
   get bucketRaised(){return raised;},toggleBucket(){if(loaderMounted)raised=!raised;return raised;},
   tipBucket(){loaderDump=.76;},
-  bucketFrame:bucket,
+  bucketFrame:bucket,loaderRoot:frontImplement,
   get loaderPose(){return {arm:armGoal,tilt:tiltGoal};},
   configureLoader(saved){
    manual=true;

@@ -7,7 +7,7 @@ const yawTo=(dx,dz)=>Math.atan2(dx,dz);
 export const PLANE_CEILING=27;
 const RECOVERY_DELAY=1.6;
 export const APPLY_MIN=.82,APPLY_MAX=3.55;
-export const canApplyFertilizer=s=>!!s&&!s.ground&&s.y>=APPLY_MIN&&s.y<=APPLY_MAX&&s.speed>=4.2&&Math.abs(s.bank)<.48;
+export const canApplyFertilizer=(s,height=()=>0)=>!!s&&!s.ground&&s.y-height(s.x,s.z)>=APPLY_MIN&&s.y-height(s.x,s.z)<=APPLY_MAX&&s.speed>=4.2&&Math.abs(s.bank)<.48;
 export const onAirstrip=(r,x,z,pad=0)=>!!r&&x>=r.x-.5+pad&&x<r.x+r.width-.5-pad&&z>=r.z-.5+pad&&z<r.z+r.depth-.5-pad;
 export function findAirstrip(w,anchor,allowed){
  const sizes=[[25,5],[21,5],[19,5]],candidates=[];
@@ -36,25 +36,26 @@ export function airstripAvailable(w,r,allowed){
  return true;
 }
 const axisYaw=(r,dir=1)=>r.axis==='x'?dir*Math.PI*.5:dir===1?0:Math.PI;
-export function initialPlane(r){
- return {x:r.x+2,y:0,z:r.z+2,yaw:axisYaw(r),pitch:0,bank:0,speed:0,power:0,ground:true,assist:null,recovery:0};
+export function initialPlane(r,height=()=>0){
+ return {x:r.x+2,y:height(r.x+2,r.z+2),z:r.z+2,yaw:axisYaw(r),pitch:0,bank:0,speed:0,power:0,ground:true,assist:null,recovery:0};
 }
-export function restorePlane(old,r,w,clearGround){
- const base=initialPlane(r);
+export function restorePlane(old,r,w,clearGround,height=()=>0){
+ const base=initialPlane(r,height);
  if(!old||old.recovering===true||!['x','y','z','yaw','speed','power'].every(k=>Number.isFinite(old[k])))return base;
- if(old.x<2||old.x>w.W-3||old.z<2||old.z>w.H-3||old.y<0||old.y>PLANE_CEILING)return base;
- if(old.y===0&&!clearGround(old.x,old.z))return base;
- return {...base,x:old.x,y:old.y===0?0:old.y,z:old.z,yaw:angle(0,old.yaw),
-  speed:clamp(old.speed,0,10),power:clamp(old.power,0,1),ground:old.y===0};
+ if(old.x<2||old.x>w.W-3||old.z<2||old.z>w.H-3||old.y<height(old.x,old.z)-.1&&old.ground!==true||old.y>PLANE_CEILING+Math.max(0,height(old.x,old.z)))return base;
+ const ground=old.ground??old.y===0;
+ if(ground&&!clearGround(old.x,old.z))return base;
+ return {...base,x:old.x,y:ground?height(old.x,old.z):old.y,z:old.z,yaw:angle(0,old.yaw),
+  speed:clamp(old.speed,0,10),power:clamp(old.power,0,1),ground};
 }
-export const planeSnapshot=s=>({x:s.x,y:s.y,z:s.z,yaw:s.yaw,speed:s.speed,power:s.power,recovering:s.recovery>0});
+export const planeSnapshot=(s,terrain=false)=>({x:s.x,y:s.y,z:s.z,yaw:s.yaw,speed:s.speed,power:s.power,recovering:s.recovery>0,...(terrain?{ground:s.ground}:{})});
 export const canRecoverPlane=(s,r)=>!!s&&!!r&&(s.recovery>0||s.ground&&!onAirstrip(r,s.x,s.z,.45));
-export function recoverPlane(s,r){
+export function recoverPlane(s,r,height=()=>0){
  if(!canRecoverPlane(s,r))return false;
- Object.assign(s,initialPlane(r));return true;
+ Object.assign(s,initialPlane(r,height));return true;
 }
-function crashPlane(s){
- Object.assign(s,{y:0,speed:0,power:0,pitch:0,bank:0,ground:true,assist:null,recovery:RECOVERY_DELAY});
+function crashPlane(s,height){
+ Object.assign(s,{y:height(s.x,s.z),speed:0,power:0,pitch:0,bank:0,ground:true,assist:null,recovery:RECOVERY_DELAY});
  return 'crashed';
 }
 export function requestPlaneTakeoff(s,r){
@@ -65,19 +66,19 @@ export function requestPlaneTakeoff(s,r){
  const dir=available>=10?sign:-sign;
  s.assist={kind:'takeoff',yaw:axisYaw(r,dir)};return true;
 }
-export function requestPlaneLanding(s,r){
- if(s.ground||s.y>7.4)return false;
+export function requestPlaneLanding(s,r,height=()=>0){
+ if(s.ground||s.y-height(s.x,s.z)>7.4)return false;
  const track=r.axis==='x'?s.z-r.z-2:s.x-r.x-2;
  const dir=(r.axis==='x'?Math.sin(s.yaw):Math.cos(s.yaw))>=0?1:-1,yaw=axisYaw(r,dir);
  const a=(r.axis==='x'?s.x-r.x:s.z-r.z),length=r.axis==='x'?r.width:r.depth,along=dir===1?a:length-1-a;
  if(Math.abs(track)>2.0||Math.abs(angle(s.yaw,yaw))>.46||along< -18||along>length-10)return false;
  s.assist={kind:'landing',yaw,dir};return true;
 }
-export function stepAgroPlane(s,dt,axes,w,r,clearGround){
+export function stepAgroPlane(s,dt,axes,w,r,clearGround,height=()=>0){
  if(!Number.isFinite(dt)||dt<=0)return;
  let time=Math.min(.085,dt);
  if(s.recovery>0){
-  if(s.recovery<=time+1e-8){recoverPlane(s,r);return 'recovered';}
+  if(s.recovery<=time+1e-8){recoverPlane(s,r,height);return 'recovered';}
   s.recovery-=time;return;
  }
  const turn=clamp(axes.turn||0,-1,1),trim=clamp(axes.power||0,-1,1),lift=clamp(axes.lift||0,-1,1);
@@ -89,14 +90,14 @@ export function stepAgroPlane(s,dt,axes,w,r,clearGround){
    s.power=Math.abs(bearing)>.27?0:1;
    if(Math.abs(bearing)>.05&&s.speed<.15)s.yaw+=clamp(bearing,-h*1.55,h*1.55);
    steer=clamp(-bearing*2.6,-.8,.8);pitch=s.speed>=5.2?.84:0;
-   if(s.y>=3.2){s.assist=null;s.power=.53;pitch=0;}
+   if(s.y-height(s.x,s.z)>=3.2){s.assist=null;s.power=.53;pitch=0;}
   }else if(s.assist?.kind==='landing'){
    const error=angle(s.yaw,s.assist.yaw);
    const cross=r.axis==='x'?s.z-r.z-2:s.x-r.x-2;
    const towards=r.axis==='x'?cross*s.assist.dir:-cross*s.assist.dir;
    steer=clamp(-error*2.3-towards*.26,-.48,.48);
    s.power=s.ground?0:.20;pitch=-.42;
-   descent=onAirstrip(r,s.x,s.z,.22)?-2.5:(s.y>.75?-2.0:0);
+   descent=onAirstrip(r,s.x,s.z,.22)?-2.5:(s.y-height(s.x,s.z)>.75?-2.0:0);
    if(s.ground&&s.speed<.10){s.assist=null;s.speed=0;s.power=0;}
   }else s.power=clamp(s.power+trim*h*.70,0,1);
   if(!s.ground&&(s.x<4||s.x>w.W-5||s.z<4||s.z>w.H-5)){
@@ -111,21 +112,22 @@ export function stepAgroPlane(s,dt,axes,w,r,clearGround){
   s.bank=approach(s.bank,air?steer*.57:0,h*2.3);
   s.pitch=approach(s.pitch,air?pitch*.32:s.speed>=5.2&&pitch>0?pitch*.19:0,h*1.7);
   const x=clamp(s.x+Math.sin(s.yaw)*s.speed*h,2,w.W-3),z=clamp(s.z+Math.cos(s.yaw)*s.speed*h,2,w.H-3);
-  if(s.ground&&!clearGround(x,z)){
-   if(s.speed>=3.2)return crashPlane(s);
+  if(s.ground&&(!clearGround(x,z)||Math.abs(height(x,z)-height(s.x,s.z))>.18)){
+   if(s.speed>=3.2)return crashPlane(s,height);
    s.speed=0;s.power=0;s.assist=null;s.pitch=0;return;
   }
   s.x=x;s.z=z;
-  if(s.ground&&s.speed>=5.2&&pitch>.18){s.ground=false;s.y=.055;}
+  const floor=height(x,z);if(s.ground)s.y=floor;
+  if(s.ground&&s.speed>=5.2&&pitch>.18){s.ground=false;s.y=floor+.055;}
   if(!s.ground){
    const climb=descent??(pitch>=0?pitch*3.8:pitch*3.3);
    const y=s.y+climb*h;
-   if(y<=0){
+   if(y<=floor){
     const goodGround=clearGround(s.x,s.z);
     const heavyImpact=climb< -2.95&&s.speed>=5.25&&!onAirstrip(r,s.x,s.z,.22);
-    if(!goodGround||heavyImpact)return crashPlane(s);
-    s.y=0;s.ground=true;s.pitch=0;if(!s.assist)s.power=Math.min(s.power,.22);
-   }else s.y=clamp(y,.02,PLANE_CEILING);
+    if(!goodGround||heavyImpact)return crashPlane(s,height);
+    s.y=floor;s.ground=true;s.pitch=0;if(!s.assist)s.power=Math.min(s.power,.22);
+   }else s.y=clamp(y,floor+.02,Math.max(floor+.02,PLANE_CEILING));
   }
  }
 }
