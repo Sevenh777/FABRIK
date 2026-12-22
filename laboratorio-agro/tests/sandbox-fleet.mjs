@@ -5,15 +5,16 @@ import {createSandboxFleet} from '../sandbox-fleet-001.js';
 import {vehicleCovers} from '../vehicle-exit-001.js';
 import {initialPlane,stepAgroPlane,restorePlane,planeSnapshot,canApplyFertilizer} from '../plane-flight-001.js';
 test('only incoming actual contact damages a vehicle; wreck, save, repair preserve model scale',()=>{
- const f=createSandboxFleet(),root=new T.Group();root.scale.setScalar(1.4);
+ const scene=new T.Scene(),f=createSandboxFleet([],scene),root=new T.Group();root.scale.setScalar(1.4);scene.add(root);
+ const mesh=new T.Mesh(new T.BoxGeometry(.5,.6,1.8,3,3,3),new T.MeshStandardMaterial());mesh.position.y=.5;root.add(mesh);const base=mesh.geometry;root.position.set(12,0,12);
  const p={x:12,z:12,yaw:0},target={id:'bike',pose:p,root,contains:(x,z)=>vehicleCovers('bike',p,x,z)};
  f.impact({x:0,z:0},{x:1,z:1},9,[target]);assert(!f.hasDamage('bike'));
  f.impact({x:12,z:12},{x:12,z:12},9,[target]);assert(!f.hasDamage('bike'));
  f.impact({x:12,z:12},{x:12,z:12.2},9,[target]);assert(!f.hasDamage('bike'));
  for(let n=0;n<5;n++)f.impact({x:12,z:10},{x:12,z:11.3},4,[target]);
- assert(f.broken('bike'));f.visual('bike',root);assert.equal(root.scale.y,1.4*.37);
+ assert(f.broken('bike'));f.visual('bike',root);assert.equal(root.scale.y,1.4);assert.notEqual(mesh.geometry,base);assert.notDeepEqual([...mesh.geometry.attributes.position.array],[...base.attributes.position.array]);
  const save=f.snapshot(),g=createSandboxFleet(JSON.parse(JSON.stringify(save)));assert(g.broken('bike'));assert(g.repair('bike'));assert(!g.broken('bike'));
- f.repair('bike');f.visual('bike',root);assert.equal(root.scale.y,1.4);
+ f.repair('bike');f.visual('bike',root);assert.equal(root.scale.y,1.4);assert.equal(mesh.geometry,base);assert(!f.shards.has('bike'));
 });
 test('damage follows a relocated machine and does not block its former position',()=>{
  const f=createSandboxFleet(),p={x:8,z:8,yaw:0},t={id:'tracked',pose:p,contains:(x,z)=>vehicleCovers('tracked',p,x,z)};

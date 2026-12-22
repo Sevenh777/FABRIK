@@ -649,7 +649,7 @@ try{
   await sand.startAux('tracked');assert.equal(sand.mode,'tracked');
   for(let n=0;n<300&&!sand.fleetDamage.broken('bike');n++)sand.moveAux(1/60,new Set(['up']));
   assert(sand.fleetDamage.broken('bike'),'trator conduzido deve avariar a moto estacionada: '+JSON.stringify(crawlerForImpact.pose));
-  assert(bike.visual.root.scale.y<.5);
+  assert.equal(bike.visual.root.scale.y,1);assert(sand.fleetDamage.shards.get('bike')?.length>0,'a moto deve perder fragmentos reais');
   for(let n=0;n<40;n++)sand.moveAux(1/60,new Set());
   els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
   await sand.startAux('bike');assert.equal(sand.mode,'map','máquina quebrada não pode ser operada');
@@ -791,9 +791,9 @@ try{
   sand.saveForTest();
   const back=await import(options.href+'?sandbox-trees-reopen');
   assert(back.runwayRemoved&&!back.planeMesh.runway.visible);
-  assert(back.fleetDamage.broken('bike'));assert(back.campAux.bike.visual.root.scale.y<.5);assert(Math.hypot(back.campAux.bike.pose.x-bikeTowed.x,back.campAux.bike.pose.z-bikeTowed.z)<.01,'moto rebocada permanece no novo local');
+  assert(back.fleetDamage.broken('bike'));assert.equal(back.campAux.bike.visual.root.scale.y,1);assert(back.fleetDamage.shards.get('bike')?.length>0);assert(Math.hypot(back.campAux.bike.pose.x-bikeTowed.x,back.campAux.bike.pose.z-bikeTowed.z)<.01,'moto rebocada permanece no novo local');
   back.repairFleet();const repair=els.get('panelBody').children.find(b=>b.textContent?.startsWith('Reparar '+back.campAux.bike.spec.name));
-  assert(repair);repair.onclick();assert(!back.fleetDamage.broken('bike'));assert(back.campAux.bike.visual.root.scale.y>.5);
+  assert(repair);repair.onclick();assert(!back.fleetDamage.broken('bike'));assert.equal(back.campAux.bike.visual.root.scale.y,1);assert(!back.fleetDamage.shards.has('bike'));
   assert.equal(back.world.publicRoads.mask[roadCell],0);
   assert(back.earth.height(roadPos.x,roadPos.z)<roadH-.14);
   assert(back.sandboxTrees.isFallen(pine.id));
