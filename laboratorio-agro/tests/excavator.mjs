@@ -2,8 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createGranularEarth,CAPACITY} from '../granular-earth-001.js';
-import {DIG,PARK,excavatorTip,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive} from '../excavator-001.js';
+import {DIG,PARK,excavatorTip,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from '../excavator-001.js';
 import {createBatExcavator} from '../excavator-model-001.js';
+import {vehicleAxes} from '../vehicle-controls-001.js';
 import {findVehicleExit} from '../vehicle-exit-001.js';
 const W=36,H=36,idx=(x,z)=>x>=0&&z>=0&&x<W&&z<H?z*W+x:-1;
 const world={W,H,idx,waterAt:i=>i===idx(22,22)};
@@ -96,4 +97,28 @@ test('comandos combinados preservam o batente e as poses de escavação e transp
  }
  const dump={...DIG,boom:-1.02,stick:1.7,tilt:.85};
  assert(!excavatorArmContact(dump));
+});
+
+
+test('direção da cabine e da marcha em coordenadas do operador, eixos invertíveis separadamente',()=>{
+ const neutral={held:false},dirs=new Set(),keys=new Set(),prefs=excavatorControlPrefs(null);
+ const pose={x:10,z:10,yaw:.73};
+ const left={held:true,x:1,forward:0},right={held:true,x:0,forward:0};
+ const a=driveArm(DIG,.08,excavatorArmCommands(left,right,dirs,keys,prefs)).arm;
+ const p0=excavatorTip(pose,DIG),p1=excavatorTip(pose,a);
+ const side=(p1.x-p0.x)*-Math.cos(pose.yaw)+(p1.z-p0.z)*Math.sin(pose.yaw);
+ assert(side>0,'giro à direita do operador');
+ const reverse=excavatorControlPrefs({swing:true});
+ const b=driveArm(DIG,.08,excavatorArmCommands(left,right,dirs,keys,reverse)).arm;
+ assert(b.swing>0&&b.boom===DIG.boom);
+ const axes=excavatorArmCommands({held:true,x:1,forward:.5},{held:true,x:-.8,forward:.9},dirs,keys,prefs);
+ for(const key of ['swing','stick','boom','bucket']){
+  const inv=excavatorArmCommands({held:true,x:1,forward:.5},{held:true,x:-.8,forward:.9},dirs,keys,{[key]:true});
+  for(const q of Object.keys(axes))assert.equal(inv[q],q===key?-axes[q]:axes[q]);
+ }
+ const inc=excavatorTrackCommands(vehicleAxes(new Set(['right','up'])),prefs);
+ const d=createExcavatorDrive(pose,()=>true);d.update(.05,inc.throttle,inc.turn);assert(d.pose.yaw<pose.yaw);
+ const inv=excavatorTrackCommands(inc,{tracks:true});assert.equal(inv.turn,-inc.turn);assert.equal(inv.throttle,inc.throttle);
+ assert.equal(excavatorTrackCommands(inc,{travel:true}).throttle,-inc.throttle);
+ assert.deepEqual(excavatorArmCommands(neutral,neutral,dirs,keys,prefs),{swing:0,stick:0,boom:0,bucket:0});
 });

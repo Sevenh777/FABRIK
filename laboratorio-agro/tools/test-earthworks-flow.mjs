@@ -55,6 +55,27 @@ try{
   assert(card&&!card.disabled);await card.onclick();assert.equal(base.mode,'excavator');
   els.get('tractorCamera').onclick();assert.equal(els.get('tractorCamera').textContent,'Câmera: 1ª pessoa');els.get('tractorCamera').onclick();
   els.get('implement').onclick();assert(v.working);assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
+  assert(!els.get('excSetup').hidden);
+  els.get('excSetup').onclick();assert.equal(els.get('panelTitle').textContent,'Controles da escavadeira');
+  let opts=els.get('panelBody').children.flatMap(n=>n.children);
+  const swing=opts.find(n=>n.textContent.startsWith('Giro da cabine'));
+  assert(swing);swing.onclick();
+  assert(JSON.parse(storage.get('fabrik.agro.excavator.controls.v1')).swing);
+  let prior={...v.arm};
+  els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Voltar à escavadeira').onclick();
+  const stick=els.get('excLeft');
+  stick.listeners.pointerdown[0]({pointerId:181,clientX:305,clientY:360,button:0,preventDefault:noop});
+  base.gameFrames(14);
+  stick.listeners.pointerup[0]({pointerId:181});
+  assert(v.arm.swing>prior.swing+.08,'inversão da cabine deve mudar o sentido na interface real');
+  v.arm=prior;
+  els.get('excSetup').onclick();
+  opts=els.get('panelBody').children.flatMap(n=>n.children);
+  opts.find(n=>n.textContent==='Restaurar padrão ISO').onclick();
+  assert(!JSON.parse(storage.get('fabrik.agro.excavator.controls.v1')).swing);
+  els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Voltar à escavadeira').onclick();
+  // Settings are intentionally stored separately, not in a game save.
+  storage.delete('fabrik.agro.excavator.controls.v1');
   els.get('auxTool').onclick();base.gameFrames(110);
   const before=base.earth.snapshot();
   els.get('excScoop').onclick();

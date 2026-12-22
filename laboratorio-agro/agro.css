@@ -246,3 +246,5 @@ body[data-coop] #operate #actions button{min-height:44px}
 .exc-pad small{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;text-shadow:0 1px 3px #000}
 #operate[data-exc-work] #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--exc-stick,26vmin) + 25px);}
 @media (orientation:landscape) and (min-width:560px){#operate[data-exc-work] #actions{bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + clamp(92px,27vmin,135px) + 12px)}}
+
+.operation-buttons{display:flex;gap:5px;flex-shrink:0}.operation-buttons #excSetup{max-width:76px;line-height:1.15}

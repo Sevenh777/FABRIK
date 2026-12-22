@@ -138,6 +138,25 @@ export function excavatorGround(p,height){
  return {ground:(a+b+c+d)*.25,pitch:clamp(-Math.atan2((a+b-c-d)*.5,2.2),-.22,.22),
   roll:clamp(Math.atan2((b+d-a-c)*.5,1.62),-.22,.22)};
 }
+export const EXCAVATOR_AXES=Object.freeze(['swing','stick','boom','bucket','tracks','travel']);
+export function excavatorControlPrefs(raw){
+ return Object.fromEntries(EXCAVATOR_AXES.map(key=>[key,raw?.[key]===true]));
+}
+const signed=(prefs,key,n)=>prefs?.[key]?-n:n;
+// Screen-space input: right +X, up +forward. Convert only here;
+// the mechanical joint formulas and collision limits remain independent.
+export function excavatorArmCommands(left,right,dirs,loaderKeys,prefs){
+ const k=key=>Number(loaderKeys.has(key));
+ return {
+  swing:signed(prefs,'swing',left.held?left.x:Number(dirs.has('right'))-Number(dirs.has('left'))),
+  stick:signed(prefs,'stick',left.held?left.forward:Number(dirs.has('up'))-Number(dirs.has('down'))),
+  boom:signed(prefs,'boom',right.held?-right.forward:k('KeyK')-k('KeyI')),
+  bucket:signed(prefs,'bucket',right.held?right.x:k('KeyL')-k('KeyJ'))
+ };
+}
+export function excavatorTrackCommands(axes,prefs){
+ return {throttle:signed(prefs,'travel',axes.throttle),turn:signed(prefs,'tracks',axes.turn)};
+}
 export function driveArm(arm,dt,input){
  return stepExcavatorArm(arm,{swing:norm(arm.swing-(input.swing??0)*dt*.97),boom:arm.boom-(input.boom??0)*dt*.75,
   stick:arm.stick-(input.stick??0)*dt*.79,tilt:arm.tilt+(input.bucket??0)*dt*1.46});
