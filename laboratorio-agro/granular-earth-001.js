@@ -15,7 +15,7 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 
 // Independent terrain, bucket payload and loose soil. Each rendered grain is
 // a simulated parcel with conserved volume, not an untracked particle effect.
-export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false}={}){
+export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,onChange=()=>{}}={}){
  const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],loose=[];
  let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;
  const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
@@ -77,6 +77,9 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  }
  function allowed(x,z){
   if(!Number.isInteger(x)||!Number.isInteger(z)||x<1||x>=world.W-1||z<1||z>=world.H-1)return false;
+  // Sandbox uses actual contacts, rather than reservation masks or a
+  // mandatory three-cell exclusion zone around otherwise editable ground.
+  if(sandbox)return !protectedCell(world.idx(x,z),x,z);
   if(!editableBed&&world.waterAt(world.idx(x,z)))return false;
   const editableBank=riverBank(x,z);
   // The trial may cut the dry bank to the shared edge, but not the original riverbed.
@@ -96,7 +99,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    if(!Number.isSafeInteger(h))return false;
   }
   for(const i of k){const h=(vertices.get(i)??0)+d;if(h)vertices.set(i,h);else vertices.delete(i);}
-  revision++;changed(x,z);changed(x+1,z+1);return true;
+  revision++;changed(x,z);changed(x+1,z+1);onChange(x,z,d);return true;
  }
  function cut(x,z,n=5,forExcavator=false){
   const target=forExcavator?excavator:held;

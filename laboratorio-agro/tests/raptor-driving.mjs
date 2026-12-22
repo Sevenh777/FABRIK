@@ -113,7 +113,7 @@ test('escolher Circuito executa a ação do menu e torna a rota visível imediat
  const src=readFileSync(new URL('../agro.js',import.meta.url),'utf8'),ui=src.slice(src.indexOf('function raptorGoal('),src.indexOf('function bindRaptorHold('));
  const slot={hidden:true},painted=[],worldRoutes=[],linesShown=[],items=[],ctx={
   isCampaign:false,campSites:null,raptorNav:null,raptorReplan:0,raptorDrive:{state:{x:32,z:33,mode:'2H',speed:0}},
-  raptorCircuit:{entry:{x:51,z:80}},raptorTrail:{},raptorGpsHUD:slot,
+  raptorCircuit:{entry:{x:51,z:80}},loopCourse:()=>null,raptorTrail:{},raptorGpsHUD:slot,
   raptorGpsText:{},raptorGpsCanvas:{width:512,height:320,getContext:()=>({})},raptorMesh:{drawGPS:x=>painted.push(x)},
   raptorRouteVisual:{show:(r,p)=>worldRoutes.push({r,p})},raptorNotice:0,
   raptorTraction:{setAttribute(){}},raptorHeadlights:{setAttribute(){}},raptorBrake:{setAttribute(){}},raptorHandbrake:{setAttribute(){}},

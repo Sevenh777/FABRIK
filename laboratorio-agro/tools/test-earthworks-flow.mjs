@@ -29,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,demolition,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -622,6 +622,33 @@ try{
   assert(sand.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);
   sand.earth.excavator.length=0;
 
+  // Original road and resource cells are editable in the actual map.
+  const roadCell=[...sand.world.publicRoads.mask.keys()].find(i=>sand.world.publicRoads.mask[i]&&sand.earth.allowed(...Object.values(sand.world.coords(i)))&&!sand.world.waterAt(i));
+  assert(roadCell!==undefined,'estrada original editável');
+  const roadPos=sand.world.coords(roadCell),roadH=sand.earth.height(roadPos.x,roadPos.z);
+  assert.equal(sand.earth.cut(roadPos.x,roadPos.z,24,true),24);
+  assert.equal(sand.world.publicRoads.mask[roadCell],0);
+  assert(sand.earth.height(roadPos.x,roadPos.z)<roadH-.14);
+  sand.earth.excavator.length=0;
+  const mineral=sand.world.land.findIndex((k,i)=>k!=null&&sand.world.deposits[k].k!=='wood'&&sand.earth.allowed(...Object.values(sand.world.coords(i))));
+  assert(mineral>=0,'solo de jazida editável');const orePos=sand.world.coords(mineral);
+  assert.equal(sand.earth.cut(orePos.x,orePos.z,6,true),6);sand.earth.excavator.length=0;
+  const pine=[...sand.sandboxTrees.standing.values()].find(p=>p.resource);
+  assert(pine&&sand.env.treePresent(pine),'pinheiro de jazida integrado à floresta física');
+  assert(sand.sandboxTrees.hit(pine.x,pine.z-1,pine.x,pine.z,{force:5,enabled:sand.env.treePresent}).felled.includes(pine));
+  const course=sand.raptorCircuit;assert(course,"pista existente no mapa real");
+  let ramp=null,loop=null;
+  if(course){
+   for(let z=1;z<sand.world.H-1&&!ramp;z++)for(let x=1;x<sand.world.W-1&&!ramp;x++)
+    if(sand.earth.height(x,z)>.45&&sand.earth.allowed(x,z)&&Math.hypot(x-course.x,z-course.z)<55)ramp={x,z,h:sand.earth.height(x,z)};
+   assert(ramp,'rampa de terra editável');assert.equal(sand.earth.cut(ramp.x,ramp.z,36,true),36);sand.earth.excavator.length=0;
+   loop=sand.demolition.objects.get('circuito:loop');
+   assert(loop,'looping possui apoios físicos demolíveis');
+   const p=loop.parts.find(q=>q.y0<.4&&q.y1>1);assert(p);
+   const a={x:p.x-.8,z:p.z},b={x:p.x,z:p.z};
+   for(let k=0;k<20&&!loop.destroyed;k++)sand.demolition.hit(a,b,4,.4);
+   assert(loop.destroyed&&sand.loopCourse()===null&&loop.nodes.every(n=>!n.parent));
+  }
   const t=[...sand.sandboxTrees.standing.values()].find(p=>{
    if(!sand.env.treePresent(p)||p.r>=.14)return false;
    for(let z=0;z<=Math.ceil(p.sy*2.05);z++)for(let x=0;x<=3;x++){
@@ -635,7 +662,7 @@ try{
   assert(t,'árvore real desobstruída');
   const a={x:t.x,z:t.z-1.65,yaw:0},b={x:t.x,z:t.z-1.12,yaw:0};
   assert.equal(sand.pushTrees(a,b,.2),false);
-  assert.equal(sand.sandboxTrees.fallen.size,0);
+  assert(!sand.sandboxTrees.isFallen(t.id));
   assert(sand.pushTrees(a,b,4.8));
   assert(sand.sandboxTrees.isFallen(t.id));
   sand.viewAt(t.x,t.z,9);sand.gameFrames(130);
@@ -731,6 +758,10 @@ try{
   assert(colorChanged,'a cor deve ser atualizada na malha real do terreno');
   sand.saveForTest();
   const back=await import(options.href+'?sandbox-trees-reopen');
+  assert.equal(back.world.publicRoads.mask[roadCell],0);
+  assert(back.earth.height(roadPos.x,roadPos.z)<roadH-.14);
+  assert(back.sandboxTrees.isFallen(pine.id));
+  if(course){assert.equal(back.raptorCircuit.x,course.x);assert(back.earth.height(ramp.x,ramp.z)<ramp.h-.20);assert(back.demolition.isDestroyed('circuito:loop'));assert.equal(back.loopCourse(),null);}
   assert(back.demolition.isDestroyed('empresa:0'));assert(back.demolition.objects.get('empresa:0').debris.length===target.debris.length);assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
   for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
   console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre, estrada, demolição Atlas pelo trator de esteiras, entulho e save validados.');

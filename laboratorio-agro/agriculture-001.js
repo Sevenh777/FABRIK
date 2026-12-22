@@ -43,9 +43,9 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    if(!world.unlocked(i))return no('A região precisa estar desbloqueada');
    if(world.grid[i])return no('Há uma estrutura na área');
    if(world.waterAt(i)&&!(loading&&freeform))return no('A demarcação cruza um rio ou lago');
-   if(world.land[i]!=null)return no('A demarcação cruza uma jazida');
-   if(road?.mask[i])return no('A demarcação cruza uma estrada');
-   if(road?.buildings[i]||road?.timber?.clear.has(i)||protectedCell(i,loading))return no('Área reservada do mapa');
+   if(!freeform&&world.land[i]!=null)return no('A demarcação cruza uma jazida');
+   if(!freeform&&road?.mask[i])return no('A demarcação cruza uma estrada');
+   if((!freeform&&(road?.buildings[i]||road?.timber?.clear.has(i)))||protectedCell(i,loading))return no('Área reservada do mapa');
    if(!loading&&world.fleet?.collision?.occupied(i))return no('Há um veículo na área');
   }
   return {ok:true};
@@ -169,6 +169,19 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    const c=check(r);if(!c.ok)return c;
    if(!validAxis(axis)||nextId>=0xffffffff)return no('Dados de terreno inválidos');
    return {ok:true,plot:record(r,nextId++,axis)};
+  },
+  // A cut/fill physically destroys the crop at that cell. Storage and the
+  // field's identity survive; a raw cell must be worked again before sowing.
+  disturb(x,z){
+   if(!freeform)return false;
+   const p=plots.get(cells[world.idx(x,z)]);if(!p)return false;
+   const j=(z-p.z)*p.width+x-p.x;
+   if(p.cover[j]==='0'||p.cover[j]==='.')return false;
+   const cover=p.cover.slice(0,j)+'0'+p.cover.slice(j+1);
+   const plantedAt=cover.includes('2')?p.plantedAt:null;
+   const treated=plantedAt===null?null:p.treated?p.treated.slice(0,j)+'0'+p.treated.slice(j+1):null;
+   replace(p,{cover,plantedAt,treated,fertilized:treated?treated.replaceAll('0','').length:0});
+   return true;
   },
   fertilize(points){
    const byPlot=new Map(),t=now();

@@ -159,6 +159,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
  function naturallyCleared(core,p,tree){
+  if(sandboxTrees&&p.resource)return false;
   if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
@@ -501,7 +502,16 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   const chunk={group,land,bounds,batches:[],X,Z};chunks.push(chunk);
   if(outside(X+16,Z+16,w,h)>55)return;
   for(let j=Z;j<Z+32;j++)for(let i=X;i<X+32;i++){
-   const id=core.idx(i,j);if(core.land[id]!=null)continue;
+   const id=core.idx(i,j);if(core.land[id]!=null){
+    if(sandboxTrees&&core.deposits[core.land[id]]?.k==='wood'){
+     const sx=1.14,sy=1.72,sz=1.14,x=i,z=j;
+     dummy.position.set(x,0,z);dummy.rotation.set(0,hash(i,j,152)*6.28,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
+     const color=new T.Color(0x526e51);
+     groups[0].push({id,i,j,resource:true,m:dummy.matrix.clone(),color});
+     sandboxTrees.register({id,i,j,resource:true,x,z,r:.16,sx,sy,sz,type:0,tint:color.getHex()});
+    }
+    continue;
+   }
    const x=i+(hash(i,j,401)-.5)*.68,z=j+(hash(i,j,402)-.5)*.68;
    const edge=1-smooth(Math.min(i,j,w-i,h-j)/23),patch=noise(x*.102,z*.102,403);
    const u=hash(i,j,404),v=hash(i,j,405),s=.65+.75*hash(i,j,406);
@@ -653,7 +663,12 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   eterSign.sync(core);
   eterLab.sync(core);
   village.sync(core);
-  if(current!==core)registerStructures(core);
+  if(current!==core){
+   registerStructures(core);
+   // The Sandbox draws public roads as part of the editable terrain, not
+   // overlapping fixed road meshes that would hang over excavations.
+   if(sandboxTrees)for(const m of scene.getObjectByName('village_roads')?.children??[])if(m.userData.terrain)m.visible=false;
+  }
   core.fleet?.collision.setScenery(blocksVehicle);
   dirty=true;
   const changed=current!==core;
