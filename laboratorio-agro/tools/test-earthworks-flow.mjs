@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {coopHarness} from './coop-harness.mjs';
+import {chooseRiverTrial} from '../river-trial-001.js';
 import {excavatorArmContact} from '../excavator-001.js';
 import {TRACK_LINK_COUNT} from '../tracked-tractor-model-001.js';
 import assert from 'node:assert/strict';
@@ -28,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -539,6 +540,33 @@ try{
  console.log('Frota da Campanha: seis compras e embarques, esteiras e implementos, entrega real e retomada validados.');
  console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');
  console.log('Campanha: zero veículos, duas safras manuais, moenda, venda, encomenda, compra, direção e saves independentes validados.');
+ {
+  const oldFree=storage.get('fabrik.agro.lab.save.v1'),oldCamp=storage.get('fabrik.agro.lab.save.v1.campaign');
+  location.search='?modo=rios';
+  const wide=await import(options.href+'?whole-map-rivers');
+  assert(wide.riverTrial.mapWide&&!wide.riverTrial.site&&wide.irrigation);
+  const {world,earth}=wide,water=wide.riverTrial;
+  const pick=anchor=>chooseRiverTrial(world,anchor,(_i,x,z)=>!earth.allowed(x,z),()=>true);
+  const ends=[pick({x:32,z:30}),pick({x:160,z:160})];
+  assert(ends.every(Boolean)&&Math.hypot(ends[0].x-ends[1].x,ends[0].z-ends[1].z)>100);
+  for(const p of ends){
+   assert(earth.allowed(p.x,p.z));
+   assert.equal(earth.cut(p.x,p.z,56,true),56);
+   earth.excavator.length=0; // Remove the test load, independent of the UI scooping scenario above.
+  }
+  wide.gameFrames(70);
+  assert(ends.every(p=>water.depth(p.x,p.z)>.04),JSON.stringify(ends));
+  assert(wide.riverTrialVisual.size()>=2);
+  wide.saveForTest();
+  assert(storage.has('fabrik.agro.lab.save.v1.rios'));
+  assert.equal(storage.get('fabrik.agro.lab.save.v1'),oldFree);
+  assert.equal(storage.get('fabrik.agro.lab.save.v1.campaign'),oldCamp);
+  const back=await import(options.href+'?whole-map-rivers-reload');
+  assert(ends.every(p=>back.riverTrial.depth(p.x,p.z)>.04));
+  assert.equal(storage.get('fabrik.agro.lab.save.v1'),oldFree);
+  assert.equal(storage.get('fabrik.agro.lab.save.v1.campaign'),oldCamp);
+  console.log('Mapa todo: duas margens distantes, nova água visível, reabertura e chaves de save isoladas.',ends.map(({x,z})=>[x,z]));
+ }
  const copies=new Map(storage),h=coopHarness();
  try{
   location.href='https://coop.example/laboratorio-agro/?modo=coop';location.search='?modo=coop';location.hash='';

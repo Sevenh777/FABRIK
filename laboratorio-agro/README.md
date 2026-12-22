@@ -285,3 +285,11 @@ Nos tratores médio e de esteiras, os comandos de câmera e implemento ficam ao 
 ### LAB 0.1.51 · Serra 250 remodelada
 
 Carenagem refeita a partir da imagem de referência, com abas vermelhas, placas brancas, grafismos amarelos, banco longo, para-lama dianteiro curvo e protetores brancos nas bengalas. Farol, cubos, discos, corrente, motor, escape e balança receberam modelagem própria. Continua low poly: 8.080 triângulos na árvore completa, incluindo piloto e braços. Não mudou pilotagem, câmeras, salvamento, preço ou disponibilidade.
+
+### Rios e irrigação (LAB 0.1.62)
+
+Abra `?modo=rios` ou, no laboratório livre, **Obras → Abrir Rios e irrigação · mapa inteiro**. Este modo grava em chaves próprias (`.rios` e `.rios.previous`). A Campanha e o laboratório livre normal permanecem separados. Em **Obras** é possível voltar ao laboratório normal.
+
+A escavação das margens não precisa de demarcação. Um corte só recebe água se houver caminho contínuo abaixo da linha d'água até um rio original; barragens de terra interrompem a conexão. Leitos originais e áreas protegidas permanecem no mapa. A água do canal é refeita a partir da altura salva, não de um segundo mapa persistente. Esta é uma simulação de canais conectados, sem modelagem de volume hídrico, erosão ou drenagem dos rios originais.
+
+Enquanto cresce, cada célula de cultura pode acumular exposição à umidade de um canal até duas células de distância, ou ao alagamento. Um barranco alto interrompe a umidade. A parcela de safra com exposição suficiente rende até +25% quando úmida ou até −50% se alagada; áreas secas mantêm o rendimento. As frações são acumuladas durante a colheita e a doca continua recebendo unidades inteiras. O painel do campo mostra as células úmidas e alagadas naquele momento.

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {riverLevel} from './river-trial-001.js?v=001';
+import {riverLevel} from './river-trial-001.js?v=002';
 export function createRiverTrialVisual(scene,world,height){
  const flow={value:0},material=new T.MeshStandardMaterial({vertexColors:true,roughness:.23,metalness:.08,
   polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
@@ -49,5 +49,39 @@ export function createRiverTrialVisual(scene,world,height){
   g.setAttribute('flowDir',new T.Float32BufferAttribute(dir,2));g.computeVertexNormals();g.computeBoundingSphere();
   mesh.geometry.dispose();mesh.geometry=g;mesh.visible=pos.length>0;
  }
- return {update,tick(time){flow.value=time;},mesh};
+ return {update,tick(time){flow.value=time;},mesh,dispose(){mesh.removeFromParent();mesh.geometry.dispose();material.dispose();}};
+}
+
+// Resident geometry is partitioned so adding water at one end of the map
+// does not rebuild the other end. Edit invalidation also covers shared edges.
+export function createRiverMapVisual(scene,world,height){
+ const size=16,cols=Math.ceil(world.W/size),sectors=new Map();
+ const key=(x,z)=>Math.floor(z/size)*cols+Math.floor(x/size);
+ let patches=[],time=0;
+ function update(cells,seams){
+  const grouped=new Map();
+  function group(p){
+   const k=key(p.x,p.z);
+   if(!grouped.has(k))grouped.set(k,{cells:new Map(),seams:[]});
+   return grouped.get(k);
+  }
+  for(const p of cells.values())group(p).cells.set(p.id,p);
+  for(const q of seams)group(q).seams.push(q);
+  for(const [k,s] of sectors)if(!grouped.has(k)){s.view.dispose();sectors.delete(k);}
+  for(const [k,s] of grouped){
+   const old=sectors.get(k),x=(k%cols)*size,z=Math.floor(k/cols)*size;
+   const dirty=patches.some(p=>p.x-2<x+size&&p.x+p.width+2>x&&p.z-2<z+size&&p.z+p.depth+2>z);
+   const sig=s.seams.map(q=>q.id+':'+q.u+':'+q.v).join(',');
+   if(old&&!dirty&&old.sig===sig&&old.cells.size===s.cells.size&&[...s.cells].every(([i,p])=>p.dx===old.cells.get(i)?.dx&&p.dz===old.cells.get(i)?.dz))continue;
+   const view=old?.view??createRiverTrialVisual(scene,world,height);
+   view.tick(time);view.update(s.cells,s.seams);sectors.set(k,{view,cells:s.cells,sig});
+  }
+  patches=[];
+ }
+ return {update,mark(r){
+  const a=patches[0];if(!a){patches.push({...r});return;}
+  const x=Math.min(a.x,r.x),z=Math.min(a.z,r.z);
+  patches[0]={x,z,width:Math.max(a.x+a.width,r.x+r.width)-x,depth:Math.max(a.z+a.depth,r.z+r.depth)-z};
+ },tick(t){time=t;for(const s of sectors.values())s.view.tick(t);},
+  size:()=>sectors.size};
 }

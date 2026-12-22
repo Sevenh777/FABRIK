@@ -28,15 +28,14 @@ export function chooseRiverTrial(world,anchor,blocked,parkable,radius=RIVER_RADI
  }
  return best;
 }
-export function solveRiverTrial(world,site,height,blocked=()=>false){
+export function solveRiverTrial(world,site,height,blocked=()=>false,edited=null){
  const queue=[],cells=new Map(),seams=[],candidate=new Set();
- if(!site)return {queue,cells,seams};
+ if(!site&&!edited)return {queue,cells,seams};
  const H=(x,z)=>riverLevel(world,x,z);
  const low=(x,z)=>height(x,z)<H(x,z)-E;
  const crossed=(x,z,u,v)=>low(x+u*.5,z+v*.5);
- for(let z=site.z-site.radius;z<=site.z+site.radius;z++)for(let x=site.x-site.radius;x<=site.x+site.radius;x++){
-  const id=world.idx(x,z);
-  if(id<0||world.waterAt(id)||!low(x,z)||blocked(id,x,z))continue;
+ function consider(id,x,z){
+  if(id<0||world.waterAt(id)||!low(x,z)||blocked(id,x,z))return;
   candidate.add(id);
   let flow=null;
   for(const [u,v] of NEIGHBORS){
@@ -46,6 +45,8 @@ export function solveRiverTrial(world,site,height,blocked=()=>false){
   }
   if(flow){cells.set(id,flow);queue.push(flow);}
  }
+ if(edited)for(const id of edited){const {x,z}=world.coords(id);consider(id,x,z);}
+ else for(let z=site.z-site.radius;z<=site.z+site.radius;z++)for(let x=site.x-site.radius;x<=site.x+site.radius;x++)consider(world.idx(x,z),x,z);
  // Four-connected spill: the shared edge must be below the river level, so
  // the solver cannot cross a ridge or leak through a single diagonal corner.
  for(let i=0;i<queue.length;i++){
@@ -58,34 +59,58 @@ export function solveRiverTrial(world,site,height,blocked=()=>false){
  }
  return {queue,cells,seams};
 }
-export function createRiverTrial(world,site,height,blocked){
- let target={queue:[],cells:new Map(),seams:[]},active=new Map(),pending=false,timer=0,advance=0,changed=false,rest=true;
+export function createRiverTrial(world,site,height,blocked,{mapWide=false}={}){
+ let target={queue:[],cells:new Map(),seams:[]},active=new Map(),pending=false,timer=0,advance=0,front=0,changed=false,rest=true,revision=0;
+ const edited=mapWide?new Set():null;
+ const draining=new Map();
  function recompute(fast){
-  const old=target.cells;target=solveRiverTrial(world,site,height,blocked);
+  const old=target.cells;target=solveRiverTrial(world,site,height,blocked,edited);
   // If the ditch has been dammed, the branch recedes one ring at a time.
   for(const [i,p] of active)if(!target.cells.has(i)&&height(p.x,p.z)>=riverLevel(world,p.x,p.z)-E){
    active.delete(i);changed=true;
   }
   if(fast){active=new Map(target.cells);changed=true;}
   else if(active.size||old.size||target.cells.size)changed=true;
-  advance=0;rest=fast||(!active.size&&!target.cells.size);
+  advance=0;front=0;draining.clear();
+  if(!fast)for(const [id,p] of active)if(!target.cells.has(id)){
+    const ring=draining.get(p.step)??[];ring.push(id);draining.set(p.step,ring);
+  }
+  rest=fast||(!active.size&&!target.cells.size);
  }
  function step(){
-  let last=-1;for(const [id,p] of active)if(!target.cells.has(id))last=Math.max(last,p.step);
-  if(last>=0)for(const [id,p] of active)if(!target.cells.has(id)&&p.step===last){active.delete(id);changed=true;}
-  // Start on the shoreline; later frames advance the visible flood front.
-  for(const p of target.queue){if(p.step>advance)break;if(!active.has(p.id)){active.set(p.id,p);changed=true;}else active.set(p.id,p);}
+  if(draining.size){
+   let last=-1;for(const ring of draining.keys())last=Math.max(last,ring);
+   for(const id of draining.get(last))active.delete(id);
+   draining.delete(last);changed=true;
+  }
+  // Advance a cursor, not the whole flood front on every update.
+  while(front<target.queue.length&&target.queue[front].step<=advance){
+   const p=target.queue[front++],old=active.get(p.id);
+   if(!old||old.dx!==p.dx||old.dz!==p.dz)changed=true;
+   active.set(p.id,p);
+  }
   advance++;
-  if(last<0&&advance>(target.queue.at(-1)?.step??0))rest=true;
+  if(!draining.size&&front===target.queue.length)rest=true;
  }
- return {site,active:()=>active,seams:()=>target.seams.filter(q=>active.has(q.id)),
-  mark(r){if(overlapsRiverTrial(site,r))pending=true;},
+ return {site,mapWide,get revision(){return revision;},active:()=>active,seams:()=>target.seams.filter(q=>active.has(q.id)),
+  mark(r){
+   if(!mapWide){if(overlapsRiverTrial(site,r))pending=true;return;}
+   if(active.size)pending=true; // Refresh the clipped shoreline after nearby terrain edits.
+   const x0=Math.max(0,Math.floor(r.x)-2),z0=Math.max(0,Math.floor(r.z)-2);
+   const x1=Math.min(world.W-1,Math.ceil(r.x+r.width)+1),z1=Math.min(world.H-1,Math.ceil(r.z+r.depth)+1);
+   for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+    const id=world.idx(x,z);
+    if(world.waterAt(id))continue;
+    if(height(x,z)<riverLevel(world,x,z)-E){edited.add(id);pending=true;}
+    else if(edited.delete(id))pending=true;
+   }
+  },
   tick(dt,fast=false){
-   if(!site)return false;
+   if(!site&&!mapWide)return false;
    timer+=dt;
    if(fast){pending=false;timer=0;recompute(true);}
    else if(timer>=RIVER_STEP){timer=0;if(pending){pending=false;recompute(false);}if(!rest)step();}
-   const dirty=changed;changed=false;return dirty;
+   const dirty=changed;changed=false;if(dirty)revision++;return dirty;
   },
   depth(x,z){
    return active.has(world.idx(Math.round(x),Math.round(z)))?Math.max(0,riverLevel(world,x,z)-height(x,z)):0;
