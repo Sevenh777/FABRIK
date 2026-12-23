@@ -854,11 +854,22 @@ try{
    return true;
   });
   assert(tree,'árvore com corredor para atravessar');
+  const utv=g.campAux.utv;Object.assign(utv.pose,{x:tree.x,z:tree.z-4,yaw:0});
+  await g.startAux('utv');assert.equal(g.mode,'utv');
+  for(let i=0;i<450;i++)g.moveAux(.02,new Set(['up']));
+  assert(utv.pose.rigid.wheels.every(w=>w.drive>0),'tração real nas quatro rodas');
+  assert(utv.pose.stuck&&!els.get('bikeRecover').hidden,'recuperação disponível se preso');
+  const stopped=utv.pose.z;
+  els.get('bikeRecover').onclick();
+  assert(utv.pose.z<stopped-1.5&&!utv.pose.stuck,'recuperação segura do UTV');
+  els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();
+  console.log('UTV: quatro rodas motrizes, carroceria elevada, colisão real com árvore em pé e botão de recuperação.');
+
   assert(g.sandboxTrees.hit(tree.x-1,tree.z,tree.x+.02,tree.z,{force:9,enabled:g.env.treePresent}).felled.includes(tree));
   g.sandboxTrees.tick(2);
   const log=g.sandboxTrees.wheelObstacles(tree.x,tree.z,5).find(o=>o.id===tree.id);
   assert(log&&g.raptorLand.sample(tree.x,tree.z).blocked&&!g.utvLand.sample(tree.x+1,tree.z).blocked);
-  const utv=g.campAux.utv;Object.assign(utv.pose,{x:tree.x+1,z:tree.z-4,yaw:0});
+  Object.assign(utv.pose,{x:tree.x+1,z:tree.z-4,yaw:0});
   await g.startAux('utv');assert.equal(g.mode,'utv');
   let contacts=0;
   for(let i=0;i<220;i++){

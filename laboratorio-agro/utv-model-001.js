@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {UTV} from './utv-001.js?v=001';
+import {UTV} from './utv-001.js?v=002';
 export function createUTV(scene){
  const root=new T.Group();root.name='UTV · quatro lugares';scene.add(root);
  const body=new T.Group();root.add(body);
@@ -107,11 +107,11 @@ export function createUTV(scene){
  for(const [m,parts] of batches){const g=mergeGeometries(parts);for(const p of parts)p.dispose();const q=new T.Mesh(g,m);q.castShadow=true;q.receiveShadow=true;body.add(q);}
  const a=new T.Vector3(),b=new T.Vector3(),mid=new T.Vector3();
  function render(p){
-  const phys=p.rigid;root.position.set(p.x,phys?.y??(p.ground??0)+UTV.cg,p.z);
+  const phys=p.rigid;root.position.set(p.x,phys?.y??(p.ground??0)+UTV.rideHeight,p.z);
   if(phys)root.quaternion.copy(phys.q);else root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');
   body.position.y=-UTV.cg;
   for(let i=0;i<4;i++){
-   const w=wheels[i],d=phys?.wheels[i],y=phys?UTV.mount-d.length:UTV.tire-UTV.cg;
+   const w=wheels[i],d=phys?.wheels[i],y=phys?UTV.mount-d.length:UTV.tire-UTV.rideHeight;
    w.pivot.position.set(w.x,y,w.z);w.pivot.rotation.y=i<2?p.steer??0:0;w.spin.rotation.x=p.wheelRoll?.[i]??0;
    const {s,x,z}=w;
    a.set(s*.43,.31,z);b.set(x-s*.09,y+.055,z);mid.copy(a).lerp(b,.48);

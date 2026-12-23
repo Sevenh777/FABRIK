@@ -67,3 +67,31 @@ test('UTV articula somente o lado atingido e atualiza o tronco deslocado pelo ma
   assert(d.state.z>39);
  }finally{d.dispose();}
 });
+
+test('UTV novo tem vão livre físico maior, também estacionado, e tração nas quatro rodas',()=>{
+ const low={...UTV,rest:.29,rideHeight:.67,travel:.25,allTerrainDrive:false};
+ const old=createRaptorRigid({sample},start,'4H',null,low),d=createRaptorRigid({sample},start,'4H',null,UTV);
+ try{
+  step(old,100);step(d,100);
+  const clearance=d.state.rigid.y-.065-.23;
+  assert(clearance>.45&&d.state.rigid.y-old.state.rigid.y>.14,clearance);
+  const model=createUTV(new T.Scene());model.render({...start,ground:0});
+  for(const w of model.wheels)assert(Math.abs(model.root.position.y+w.pivot.position.y-UTV.tire)<1e-6);
+  model.render(d.state);
+  assert(model.root.position.y>.75);
+  step(d,30,.85);
+  assert(d.state.rigid.wheels.every(w=>w.drive>0),'quatro rodas motrizes');
+ }finally{old.dispose();d.dispose();}
+});
+test('árvore em pé resiste ao impacto, quatro rodas recebem força, ré desengata e recuperação é manual',()=>{
+ const land={sample,wheelObstacles:()=>[{a:{x:30,y:-.1,z:35},b:{x:30,y:3,z:35},radius:.16,hullOnly:true}]};
+ for(const recover of [false,true]){
+  const d=createRaptorRigid(land,start,'4H',null,UTV);
+  try{
+   step(d,450,.9);const end=d.state.z;
+   assert(d.state.stuck&&end>32&&end<34.6);assert(d.state.rigid.wheels.every(w=>w.drive>100));
+   if(recover){assert(d.recover());assert(d.state.z<end-1.65&&!d.state.stuck);}
+   else{step(d,120,-.7);assert(d.state.z<end-2&&d.state.speed<0&&!d.state.stuck);assert(d.state.rigid.wheels.every(w=>w.drive<0));}
+  }finally{d.dispose();}
+ }
+});
