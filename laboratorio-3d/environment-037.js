@@ -4,7 +4,7 @@ import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=003';
 import {createEterSign} from './eter-sign-001.js?v=003';
 import {createEterLab} from './eter-lab-001.js?v=001';
-import {createLaunchStation} from './launch-station-001.js?v=005';
+import {createLaunchStation} from './launch-station-001.js?v=006';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;

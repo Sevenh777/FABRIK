@@ -2,7 +2,7 @@
 // Cenário inerte: não ocupa o grid, não tem interação, luz nem animação, e não grava nada no salvamento.
 // A estrutura é um módulo independente: place(site) a reposiciona inteira (expansão territorial).
 import * as T from 'three';
-import {createLaunchStationModel} from './launch-station-model-001.js?v=004';
+import {createLaunchStationModel} from './launch-station-model-001.js?v=005';
 import {chooseLaunchStationSite,createTerrainSampler,localToWorld,stationReservation} from './launch-station-site-001.js?v=001';
 import {STATION_ID,PAD,SOLID_RECTS,CLEAR_SMALL,CLEAR_TREE,FAR_LIMIT,NEAR} from './launch-station-layout-001.js?v=001';
 
