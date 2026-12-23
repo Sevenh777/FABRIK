@@ -146,17 +146,17 @@ dialog p{line-height:1.5;margin:8px 0}
 .vehicle-card small{margin-top:2px;font-size:12px;font-weight:500}
 .vehicle-card:disabled{opacity:1;background:#26392f;color:#bccbb9;border-style:dashed}
 .vehicle-card:disabled small{color:#c4d1bf}
-#operate[data-mode=raptor] #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 8px)}
+#operate:is([data-mode=raptor],[data-mode=utv]) #actions{bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 8px)}
 #raptorTraction{border-color:#dda970;color:#ffe8c6}
 #raptorYardAccess{position:fixed;left:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 104px);z-index:3}
 #panel[data-raptor-sheet]{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
 #largeHitch:not(:disabled),#compactHitch:not(:disabled){border-color:#c0d18e;background:#3b5132}
 #largeWork:not(:disabled),#compactWork:not(:disabled){border-color:#d3b97f}
 #yardGuide{font-size:12px}
-#operate[data-mode=raptor] #actions{grid-template-columns:repeat(2,minmax(0,1fr));width:min(52vw,270px);gap:5px}
-#operate[data-mode=raptor] #actions button{min-height:40px;font-size:clamp(11px,2.9vw,14px);padding:6px}
-#operate[data-mode=raptor] #raptorHandbrake{border-color:#9c7968;background:#4b372d}
-#operate[data-mode=raptor] #raptorHandbrake[aria-pressed=true]{background:#82382c;border-color:#f2c08b}
+#operate:is([data-mode=raptor],[data-mode=utv]) #actions{grid-template-columns:repeat(2,minmax(0,1fr));width:min(52vw,270px);gap:5px}
+#operate:is([data-mode=raptor],[data-mode=utv]) #actions button{min-height:40px;font-size:clamp(11px,2.9vw,14px);padding:6px}
+#operate:is([data-mode=raptor],[data-mode=utv]) #raptorHandbrake{border-color:#9c7968;background:#4b372d}
+#operate:is([data-mode=raptor],[data-mode=utv]) #raptorHandbrake[aria-pressed=true]{background:#82382c;border-color:#f2c08b}
 #raptorGpsHUD{position:fixed;z-index:3;right:12px;bottom:70px;width:clamp(145px,39vw,208px);padding:4px;background:#111f2bef;border:1px solid #5986a0;border-radius:8px;color:#d8efff;pointer-events:none}
 #raptorGpsHUD canvas{display:block;width:100%;aspect-ratio:512/320}
 #raptorGpsHUD small{display:block;font-size:11px;line-height:1.2;padding:4px 2px;color:#d8efff}
@@ -164,16 +164,16 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 
 /* Independent, spring-return pedals on the Raptor. Other vehicles keep the old slider. */
 #drivePedal .raptor-pedal-name{display:none}
-#operate[data-mode=raptor]{--pedal-width:clamp(57px,19vw,76px)}
-#operate[data-mode=raptor] #drivePedal,
+#operate:is([data-mode=raptor],[data-mode=utv]){--pedal-width:clamp(57px,19vw,76px)}
+#operate:is([data-mode=raptor],[data-mode=utv]) #drivePedal,
 #raptorBrakePedal{width:var(--pedal-width);grid-template-rows:17px minmax(0,1fr) 17px;gap:4px}
-#operate[data-mode=raptor] #drivePedal .pedal-arrow,
-#operate[data-mode=raptor] #pedalTrack b,
-#operate[data-mode=raptor] #pedalTrack .reverse{display:none}
-#operate[data-mode=raptor] #drivePedal .raptor-pedal-name{display:block}
-#operate[data-mode=raptor] #pedalTrack .forward{bottom:0}
-#operate[data-mode=raptor] #pedalTrack,#raptorBrakeTrack{height:calc(100% - 12px)}
-#operate[data-mode=raptor] #drivePedal strong,#raptorBrakePedal strong,
+#operate:is([data-mode=raptor],[data-mode=utv]) #drivePedal .pedal-arrow,
+#operate:is([data-mode=raptor],[data-mode=utv]) #pedalTrack b,
+#operate:is([data-mode=raptor],[data-mode=utv]) #pedalTrack .reverse{display:none}
+#operate:is([data-mode=raptor],[data-mode=utv]) #drivePedal .raptor-pedal-name{display:block}
+#operate:is([data-mode=raptor],[data-mode=utv]) #pedalTrack .forward{bottom:0}
+#operate:is([data-mode=raptor],[data-mode=utv]) #pedalTrack,#raptorBrakeTrack{height:calc(100% - 12px)}
+#operate:is([data-mode=raptor],[data-mode=utv]) #drivePedal strong,#raptorBrakePedal strong,
 #raptorBrakePedal small{font-size:11px;white-space:nowrap;pointer-events:none}
 #raptorBrakePedal{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + var(--pedal-width) + 8px);height:var(--pedal-height);display:grid;justify-items:center;align-items:center;padding:5px 3px 6px;box-sizing:border-box;color:#ffe7d8;background:#4b3029ed;border:1px solid #bd8d78;border-radius:12px;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
 #raptorBrakePedal[hidden]{display:none}
@@ -208,17 +208,17 @@ body[data-raptor-driving] #raptorGpsHUD{left:12px;right:auto;top:max(85px,calc(e
 
 /* Larger tractors have three work/camera controls. Keep their hit areas
    separate from the live steering wheel and pedal, not merely behind them. */
-#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="grader"],[data-mode="excavator"]) #actions{
+#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"]) #actions{
  left:max(12px,env(safe-area-inset-left));
  right:max(12px,env(safe-area-inset-right));
  bottom:calc(max(12px,env(safe-area-inset-bottom)) + max(var(--pedal-height),var(--wheel-size)) + 10px);
  display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;
 }
-#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="grader"],[data-mode="excavator"]) #actions button{
+#operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"]) #actions button{
  min-height:44px;font-size:clamp(12px,3.3vw,14px);padding:6px 9px;
 }
 @media (orientation:landscape) and (min-width:560px){
- #operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="grader"],[data-mode="excavator"]) #actions{
+ #operate:is([data-mode="medium"],[data-mode="tracked"],[data-mode="bike"],[data-mode="utv"],[data-mode="grader"],[data-mode="excavator"]) #actions{
   left:auto;
   right:calc(max(12px,env(safe-area-inset-right)) + 72px + 12px);
   bottom:max(12px,env(safe-area-inset-bottom));

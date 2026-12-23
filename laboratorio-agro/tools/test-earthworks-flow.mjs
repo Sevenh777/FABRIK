@@ -51,6 +51,21 @@ try{
 
  assert(!base.tractor.root.getObjectByName('Pá carregadeira removível'));
  assert(base.campAux.bike,'moto ausente no modo livre');
+ assert(base.campAux.utv,'UTV ausente no modo livre');
+ {
+  const v=base.campAux.utv;
+  els.get('vehicles').onclick();
+  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===v.spec.name);
+  assert(card&&!card.disabled);await card.onclick();assert.equal(base.mode,'utv');
+  assert(v.pose.rigid&&v.pose.rigid.wheels.length===4);
+  assert(!els.get('raptorBrakePedal').hidden);
+  els.get('tractorCamera').onclick();assert(base.camera.position.distanceTo(v.visual.eye(new T.Vector3()))<.01);
+  els.get('tractorCamera').onclick();
+  for(let i=0;i<30;i++)base.moveAux(1/60,new Set());
+  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
+  assert(JSON.parse(storage.get('fabrik.agro.lab.save.v1')).fleetPos.utv);
+ }
+
  {
   const v=base.campAux.excavator;
   assert(v,'escavadeira deve aparecer no modo livre');
@@ -571,6 +586,24 @@ try{
  const bikeResume=await import(options.href+'?campaign-bike-reopen');
  assert(bikeResume.campaign.owns('bike')&&bikeResume.campVehiclePose('bike'));
  assert.equal(bikeResume.campaign.state().cash,1786);
+ // Separate disposable campaign fixture with sufficient funds for the new UTV.
+ {
+  const key='fabrik.agro.lab.save.v1.campaign',old=storage.get(key),data=JSON.parse(old);
+  data.campaign.cash=3000;storage.set(key,JSON.stringify(data));
+  const u=await import(options.href+'?campaign-utv-buy');
+  assert(!u.campaign.owns('utv')&&!u.campAux.utv);
+  els.get('walk').onclick();u.locateWalker(u.campSites.shop.x+1,u.campSites.shop.z);
+  els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
+  const buy=card('UTV Trail 4×4 · R$ 2.400');assert(buy&&!buy.disabled);buy.onclick();
+  assert(u.campaign.owns('utv')&&u.campAux.utv);assert.equal(u.campaign.state().cash,600);
+  els.get('close').onclick();parkBeside(u,'utv');await u.campStart('utv');assert.equal(u.mode,'utv');
+  els.get('exit').onclick();assert.equal(u.mode,'walk');u.saveForTest();
+  const reload=await import(options.href+'?campaign-utv-reopen');
+  assert(reload.campaign.owns('utv')&&reload.campAux.utv);assert.equal(reload.campaign.state().cash,600);
+  storage.set(key,old);
+ }
+ console.log('UTV: teste livre, duas câmeras, compra e reabertura na Campanha validados.');
+
  console.log('Moto: teste no modo livre, compra, embarque, câmera e reabertura na Campanha validados.');
  console.log('Frota da Campanha: seis compras e embarques, esteiras e implementos, entrega real e retomada validados.');
  console.log('Abertura: câmera, conclusão natural, pulo, porta, mural, retomada e save legado validados.');

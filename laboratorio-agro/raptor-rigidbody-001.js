@@ -59,31 +59,34 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
 
 // The steel deck uses the exact triangles rendered by Three.js, not a path.
 // Welded internal edges avoid artificial impulses at triangle seams.
-export function createRaptorRigid(land,pose,mode='2H',deck=null){
+export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
+ const CG=profile.cg??RIGID_RAPTOR.cg,M=profile.mass??RIGID_RAPTOR.mass;
+ const wheelPoints=profile.wheels??RAPTOR_WHEELS,tire=profile.tire??TIRE,rest=profile.rest??.32,mount=profile.mount??-.055;
  const world=new R.World(uniform(0,-RIGID_RAPTOR.gravity,0));world.timestep=H;
  world.integrationParameters.numSolverIterations=6;
  const yawQ=yaw=>({x:0,y:Math.sin(yaw*.5),z:0,w:Math.cos(yaw*.5)});
  const ch=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(pose.x,land.sample(pose.x,pose.z).height+CG+.08,pose.z)
   .setRotation(yawQ(pose.yaw)).setCcdEnabled(true).setCanSleep(false).setLinearDamping(.014).setAngularDamping(.34)
-  .setAdditionalMassProperties(M,uniform(0,0,0),uniform(5650,5350,1410),yawQ(0)));
+  .setAdditionalMassProperties(M,uniform(0,0,0),uniform(...(profile.inertia??[5650,5350,1410])),yawQ(0)));
  const hull=(x,y,z,hx,hy,hz)=>world.createCollider(R.ColliderDesc.cuboid(hx,hy,hz).setTranslation(x,y,z)
   .setDensity(0).setFriction(.56).setRestitution(.07),ch);
+ if(profile.hulls){for(const h of profile.hulls)hull(...h);}else{
  hull(0,-.065,0,.72,.22,1.58);
  hull(0,.035,1.77,.69,.14,.27);hull(0,.03,-1.79,.70,.15,.28);
- hull(0,.52,.06,.63,.38,.94);
+ hull(0,.52,.06,.63,.38,.94);}
  const controller=world.createVehicleController(ch);controller.indexUpAxis=1;controller.setIndexForwardAxis=2;
  for(let i=0;i<4;i++){
-  const [x,z]=RAPTOR_WHEELS[i];
-  controller.addWheel(uniform(x,-.055,z),DOWN,uniform(-1,0,0),.32,TIRE);
-  controller.setWheelSuspensionStiffness(i,38);
-  controller.setWheelSuspensionCompression(i,6.25);controller.setWheelSuspensionRelaxation(i,7.1);
-  controller.setWheelMaxSuspensionForce(i,28500);
-  controller.setWheelMaxSuspensionTravel(i,.24);
+  const [x,z]=wheelPoints[i];
+  controller.addWheel(uniform(x,mount,z),DOWN,uniform(-1,0,0),rest,tire);
+  controller.setWheelSuspensionStiffness(i,profile.stiffness??38);
+  controller.setWheelSuspensionCompression(i,profile.compression??6.25);controller.setWheelSuspensionRelaxation(i,profile.relaxation??7.1);
+  controller.setWheelMaxSuspensionForce(i,profile.maxForce??28500);
+  controller.setWheelMaxSuspensionTravel(i,profile.travel??.24);
   controller.setWheelSideFrictionStiffness(i,1.16);
  }
- const {deckCollider,wheelFilter,stream}=createVehicleGround(world,land,deck);
+ const {deckCollider,wheelFilter,stream}=createVehicleGround(world,land,deck,profile.waterLimit??.85);
  const q=new Quaternion(),p=new Vector3(),f=new Vector3(),localUp=new Vector3(),rel=new Vector3(),angles=new Euler(0,0,0,'YXZ');
- const wheelBase=Array.from({length:4},()=>({length:.32,rotation:0,contact:false,load:0}));
+ const wheelBase=Array.from({length:4},()=>({length:rest,rotation:0,contact:false,load:0}));
  const state={...pose,mode,speed:0,steer:0,headlights:false,gear:'N',travel:0,bodyY:0,loopY:0,loopAngle:null,
   airborne:false,braking:false,reversing:false,sliding:false,front:0,note:'',wheelRoll:[0,0,0,0],pitch:0,roll:0,
   rigid:{x:pose.x,y:CG,z:pose.z,q:{...yawQ(pose.yaw)},cg:CG,wheels:wheelBase}};
@@ -102,7 +105,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
   let on=0,deckOn=0;
   for(let i=0;i<4;i++){
    const w=wheelBase[i];
-   w.contact=controller.wheelIsInContact(i);w.length=controller.wheelSuspensionLength(i)??.32;
+   w.contact=controller.wheelIsInContact(i);w.length=controller.wheelSuspensionLength(i)??rest;
    w.rotation=controller.wheelRotation(i)??0;w.load=controller.wheelSuspensionForce(i)??0;
    state.wheelRoll[i]=w.rotation+tireSpin[i];
    if(w.contact){on++;if(deckCollider&&controller.wheelGroundObject(i)?.handle===deckCollider.handle)deckOn++;}
@@ -117,11 +120,11 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
   stream(start.x,start.z);
   q.set(rotation.x,rotation.y,rotation.z,rotation.w);f.set(0,0,1).applyQuaternion(q);
   const forward=v.x*f.x+v.y*f.y+v.z*f.z,speed=Math.abs(forward),terrain=land.sample(start.x,start.z);
-  const limit=throttle<0?2.85:terrain.depth>.1?(state.mode==='4H'?3.1:2.4):RAPTOR.gameTopSpeed;
+  const limit=throttle<0?2.85:terrain.depth>.1?(state.mode==='4H'?3.1:2.4):(profile.topSpeed??RAPTOR.gameTopSpeed);
   const blend=clamp((speed-2.7)/21,0,1);
-  const wheelTurn=(RIGID_RAPTOR.steerLow+(RIGID_RAPTOR.steerHigh-RIGID_RAPTOR.steerLow)*blend)*steer;
+  const wheelTurn=((profile.steerLow??RIGID_RAPTOR.steerLow)+((profile.steerHigh??RIGID_RAPTOR.steerHigh)-(profile.steerLow??RIGID_RAPTOR.steerLow))*blend)*steer;
   state.steer=approach(state.steer,wheelTurn,H*2.3);
-  const drive=clamp(1.05-speed/limit,0,1)*M*5.72*(terrain.depth>.12?.73:1)*Math.abs(throttle)**1.16*Math.sign(throttle);
+  const drive=clamp(1.05-speed/limit,0,1)*M*(profile.acceleration??5.72)*(terrain.depth>.12?.73:1)*Math.abs(throttle)**1.16*Math.sign(throttle);
   const vdrag=.31*Math.hypot(v.x,v.y,v.z);
   ch.resetForces(false);ch.addForce(uniform(-v.x*vdrag,-v.y*vdrag,-v.z*vdrag),false);
   state.front=state.mode==='4H'?.5:0;state.sliding=handbrake&&speed>.9;
@@ -139,12 +142,18 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null){
    controller.setWheelFrictionSlip(i,handbrake&&!front?grip*.30:grip);
    controller.setWheelEngineForce(i,powered&&!brake&&(!handbrake||front)?drive*share:0);
    const idle=Math.abs(throttle)<.05;
-   const hold=idle?(speed<.17?58:3.8+speed*.11):0;
+   const hold=idle?(speed<.17?58*(M/3050):(3.8+speed*.11)*(M/3050)):0;
    controller.setWheelBrake(i,brake?M*H*3.15*clamp(Number(brake),0,1):handbrake&&!front?M*H*2.1:hold);
   }
   controller.updateVehicle(H,R.QueryFilterFlags.EXCLUDE_DYNAMIC,undefined,wheelFilter);
   world.step();
-  const end=ch.translation();
+  let end=ch.translation();
+  if(profile.traffic){
+   const rot=ch.rotation(),heading=Math.atan2(2*(rot.w*rot.y+rot.x*rot.z),1-2*(rot.x*rot.x+rot.y*rot.y));
+   if(!profile.traffic(start.x,start.z,state.yaw)&&profile.traffic(end.x,end.z,heading)&&end.y-CG<land.sample(end.x,end.z).height+.85){
+    ch.setTranslation(start,true);ch.setRotation(rotation,true);ch.setLinvel(uniform(0,Math.min(0,v.y),0),true);ch.setAngvel(uniform(0,0,0),true);end=ch.translation();
+   }
+  }
   state.travel+=Math.hypot(end.x-start.x,end.z-start.z)*Math.sign(forward);
   rel.set(0,1,0).applyQuaternion(q);
   const angular=ch.angvel();
