@@ -1,0 +1,103 @@
+# FABRIK — 02 | Progressão tecnológica
+
+**Versão:** 1.1 · **Data:** 23/12/2026  
+**Estado:** Diretrizes de game design aprovadas; especificação técnica pendente.  
+**Referências:** 00-Direcao-do-FABRIK.md e 01-Sistema-Economico.md.
+
+## 1. Objetivo
+
+Proporcionar uma sensação concreta de evolução: da extração manual de carvão à indústria automatizada, à fabricação de equipamentos, à pesquisa própria e aos megaprojetos. A tecnologia deve ampliar a liberdade do jogador, não impor uma campanha linear. A narrativa do Projeto Éter é opcional e não condiciona a progressão industrial.
+
+## 2. Decisões aprovadas
+
+| Tema | Regra |
+|---|---|
+| Desbloqueio | Dinheiro, reputação e aquisição de projetos técnicos. |
+| Contratos | Não são obrigatórios para a progressão tecnológica. |
+| Fabricação manual | Apenas ferramentas e componentes simples. |
+| Máquinas avançadas | Fabricação em máquina especializada na produção de equipamentos. |
+| Exclusividade | Somente protótipos e tecnologias muito especiais permanecem exclusivos. |
+| Evolução | Maior eficiência, capacidade e novas funcionalidades. |
+| Modernização | Substituição física ou atualização direta, quando tecnicamente compatível. |
+| Tecnologias antigas | Permanecem úteis por serem baratas e simples. |
+| Pesquisa própria | Laboratório industrial próprio. |
+| Projetos técnicos | Desbloqueio permanente e fabricação ilimitada, respeitando insumos e capacidade produtiva. |
+| Liberdade | Caminhos diferentes, respeitando dependências reais. |
+| Especialização | Componentes necessários podem ser adquiridos de outras empresas. |
+| Megaprojetos | Construção em múltiplas etapas industriais. |
+| Final de jogo | Expansão e otimização livres após conquistar as tecnologias disponíveis. |
+
+## 3. Evolução conceitual
+
+Os seguintes estágios são referências de design, não níveis, capítulos ou bloqueios obrigatórios:
+
+- Manual: extração de recursos, ferramentas e componentes simples.
+- Mecânico: máquinas a carvão, transporte e primeiras linhas produtivas.
+- Elétrico: geração, distribuição, motores e máquinas elétricas.
+- Automação: controle, robótica e linhas industriais avançadas.
+- Tecnológico: pesquisa, drones, megaprojetos e satélites.
+
+Tecnologias de diferentes estágios podem coexistir. Não exigir que o jogador conclua um estágio inteiro antes de avançar em outro.
+
+## 4. Aquisição e projetos técnicos
+
+As empresas comercializam equipamentos conforme sua especialidade. O jogador pode adquirir máquinas prontas e, mediante dinheiro e reputação, projetos técnicos para fabricação própria. O projeto adquirido permanece desbloqueado; não há limite de unidades ou royalties por fabricação. Cada unidade continua exigindo os componentes, energia e capacidade de produção pertinentes.
+
+A reputação necessária pode ser obtida por vendas convencionais, em menor proporção que por contratos. Todo requisito de reputação para progressão tecnológica deve ser alcançável sem aceitar contratos.
+
+Somente protótipos e tecnologias muito especiais podem permanecer exclusivamente comerciais. A lista dessas exceções será definida posteriormente. Não tornar a narrativa obrigatória para obter tecnologias essenciais.
+
+## 5. Fabricação e início de partida
+
+A fabricação manual é limitada a ferramentas e componentes simples. Máquinas avançadas exigem uma estrutura especializada. A classificação de máquinas básicas e a forma de obtê-las devem ser especificadas antes da implementação.
+
+Critério de design: o jogador precisa conseguir extrair recursos manualmente, vendê-los e adquirir seus primeiros equipamentos, inclusive após perder todo o dinheiro. Evitar dependências circulares, como exigir uma fabricadora para obter a primeira fabricadora sem alternativa comercial acessível.
+
+## 6. Fabricadora de equipamentos
+
+Estrutura especializada necessária para a fabricação de máquinas avançadas. Deve respeitar projetos técnicos desbloqueados e receitas de componentes. Nome, modelo, entradas e saídas, capacidade, energia, receitas e forma de aquisição inicial permanecem pendentes. A possibilidade de comercializar máquinas produzidas pelo jogador é uma proposta a detalhar no catálogo econômico, não uma regra universal já aprovada.
+
+## 7. Laboratório industrial
+
+O jogador poderá desenvolver tecnologias próprias em laboratório industrial. O laboratório representa capacidade de pesquisa e independência tecnológica. O método de pesquisa, custos, duração, insumos, catálogo pesquisável e relação com projetos vendidos pelas empresas ainda precisam ser definidos. Não presumir uma árvore linear ou pontos de pesquisa obrigatórios. Preservar a exclusividade dos protótipos e tecnologias especiais definidos como exceções.
+
+## 8. Eficiência e modernização
+
+Máquinas avançadas devem oferecer eficiência, capacidade ou funcionalidades superiores. Equipamentos antigos permanecem alternativas econômicas e simples. Permitir substituição e, quando compatível, atualização direta. Regras de custo, conservação de inventário, conexões e estado durante atualizações devem ser especificadas e testadas; não presumir compatibilidade universal.
+
+## 9. Especialização e dependências
+
+O jogador pode concentrar-se em um setor e adquirir componentes de outros. Não exigir domínio de todas as cadeias produtivas. Dependências tecnológicas devem refletir requisitos funcionais e materiais, sem impor uma sequência narrativa. O comércio deve permitir alternativas viáveis à verticalização completa da indústria.
+
+## 10. Megaprojetos e continuidade
+
+Megaprojetos exigem múltiplas etapas industriais, materiais e capacidade produtiva. Satélites e exploração de novas jazidas representam objetivos de longo prazo. A conclusão da narrativa ou do catálogo tecnológico não encerra a partida. A expansão procedural de regiões é uma aspiração sujeita a avaliação técnica, não requisito já implementado.
+
+## 11. Questões pendentes e interfaces
+
+- Auditar o catálogo atual e classificar cada item: manual, comercial, fabricável industrialmente, pesquisável ou exclusivo, admitindo combinações compatíveis.
+- Definir preços, reputação, receitas, tempos, eficiência e critérios de acesso no documento de balanceamento.
+- Especificar fabricadora, laboratório, projetos técnicos e modernização em documentos técnicos próprios.
+- Definir o acesso inicial a equipamentos, transporte de grandes máquinas e integração com o comércio presencial/remoto conforme o sistema econômico.
+- Integrar o tutorial sem transformar estágios conceituais em missões obrigatórias.
+
+## 12. Diretrizes técnicas e critérios de aceitação
+
+Diretrizes propostas para futura implementação: preservar saves e identificadores existentes, manter o FABRIK 2D fora do escopo, evitar duplicação de sistemas e proteger o desempenho mobile. Auditar o código antes de modificar receitas, inventário, comércio ou persistência. Validar migração de saves e não apagar conhecimento já adquirido.
+
+A implementação deverá demonstrar:
+
+- Uma partida nova consegue evoluir sem bloqueios e sem investigar o Projeto Éter.
+- É possível progredir tecnologicamente sem aceitar nenhum contrato.
+- O jogador sem dinheiro consegue recuperar capacidade econômica por extração e venda manual.
+- Máquinas avançadas não podem ser fabricadas manualmente pelo inventário.
+- Projetos adquiridos permanecem desbloqueados após salvar e carregar; fabricação repetida consome insumos corretamente.
+- Equipamentos exclusivos respeitam suas restrições.
+- Máquinas antigas permanecem funcionais; modernização compatível não duplica nem perde itens indevidamente.
+- Especializações distintas conseguem progredir comprando componentes.
+- Pesquisa própria e megaprojetos funcionam conforme suas futuras especificações.
+- A conclusão da história não impede a expansão industrial.
+
+## 13. Estado do documento
+
+As quatorze decisões da seção 2 foram aprovadas pelo diretor do projeto. Os estágios conceituais, nomes de estruturas e critérios técnicos são propostas de organização e validação, não funcionalidades confirmadas. Não houve auditoria do repositório nem implementação nesta etapa. Valores numéricos, classificação individual de máquinas e detalhes de pesquisa permanecem em aberto.
