@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19281e">
-<title>FABRIK Agro · LAB 0.1.76</title>
+<title>FABRIK Agro · LAB 0.1.77</title>
 <link rel="manifest" href="./agro.webmanifest">
 <link rel="icon" href="./agro-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./agro.css?v=040">
@@ -14,7 +14,7 @@
 <div id="view" aria-label="Mapa 3D"></div>
 <button id="quickMenu" aria-expanded="false" aria-controls="hud operationMenu" hidden>Menu</button>
 <header id="hud">
- <div class="mast"><div><strong>FABRIK <b>AGRO</b></strong><small id="labVersion">LAB 0.1.76 · EXPERIMENTAL</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
+ <div class="mast"><div><strong>FABRIK <b>AGRO</b></strong><small id="labVersion">LAB 0.1.77 · EXPERIMENTAL</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
  <nav aria-label="Explorar">
   <button id="coopMode">Cooperativo</button><button id="campaignMode" class="helper-primary">Campanha</button><button id="flourOrder" class="helper-primary">Primeiro pedido</button><button id="homePlot">Meu campo</button><button id="helpersMenu" class="helper-primary">Ajudantes</button><button id="inventory">Inventário</button><button id="mark" aria-pressed="false">Demarcar</button><button id="earthMenu" aria-haspopup="dialog">Obras</button><button id="walk">Caminhar</button><button id="companies">Empresas</button><button id="vehicles" aria-haspopup="dialog">Veículos</button><button id="gameMenu" aria-haspopup="dialog">Nova partida</button>
  </nav>
@@ -65,7 +65,7 @@
   <section id="operationMenu" aria-label="Atalhos da operação">
   <header><div><strong id="operationTitle"></strong><small id="operationInfo"></small></div><div class="operation-buttons"><button id="excSetup" hidden>Controles BAT</button><button id="exit">Voltar</button></div></header>
   <canvas id="truckMap" width="144" height="106" aria-label="Mapa da entrega" hidden></canvas>
-  <div id="actions"><button id="towCable" hidden>Engatar cabo</button><button id="excScoop" hidden>Recolher terra</button><button id="bikeRecover" hidden>Recuperar moto</button><button id="auxTool" hidden>Trocar implemento</button><button id="coopInvite" hidden>Convite</button><button id="handChoose" hidden>Ferramenta: Enxada</button><button id="handTool" aria-pressed="false" hidden>Usar ferramenta</button><button id="largeHitch" hidden>Engate do implemento</button><button id="largeWork" hidden>Baixar implemento</button><button id="yardGuide" hidden>Onde fica o pátio?</button><button id="raptorTraction" aria-pressed="false" hidden>4x4: desligado</button><button id="raptorDestination" aria-haspopup="dialog" hidden>Destino</button><button id="raptorHeadlights" aria-pressed="false" hidden>Faróis desligados</button><button id="raptorRecover" hidden>Recuperar picape</button><button id="raptorHandbrake" aria-pressed="false" hidden>Freio de mão</button><button id="compactSwitch" hidden>Entrar na colheitadeira</button><button id="compactTip" hidden>Despejar na moenda</button><button id="compactHitch" hidden>Desengatar</button><button id="compactWork" hidden>Arar</button><button id="cartUnload" hidden>Descarregar na carretinha</button><button id="truckLoad" hidden>Carregar farinha</button><button id="truckDrop" hidden>Entregar farinha</button><button id="truckRoute" hidden>Salvar e repetir rota</button><button id="tractorCamera" hidden>Câmera: 3ª pessoa</button><button id="loaderHitch" hidden>Engatar pá</button><button id="scoop" hidden>Recolher terra</button><button id="guidanceEarth" hidden>Onde fica a pá?</button><button id="inspectWalk" hidden>Inspecionar</button><button id="unload" aria-describedby="operationInfo" hidden>Descarregar</button><button id="implement" hidden>Baixar implemento</button></div>
+  <div id="actions"><button id="garageAccess" hidden>Garagem</button><button id="towCable" hidden>Engatar cabo</button><button id="excScoop" hidden>Recolher terra</button><button id="bikeRecover" hidden>Recuperar moto</button><button id="auxTool" hidden>Trocar implemento</button><button id="coopInvite" hidden>Convite</button><button id="handChoose" hidden>Ferramenta: Enxada</button><button id="handTool" aria-pressed="false" hidden>Usar ferramenta</button><button id="largeHitch" hidden>Engate do implemento</button><button id="largeWork" hidden>Baixar implemento</button><button id="yardGuide" hidden>Onde fica o pátio?</button><button id="raptorTraction" aria-pressed="false" hidden>4x4: desligado</button><button id="raptorDestination" aria-haspopup="dialog" hidden>Destino</button><button id="raptorHeadlights" aria-pressed="false" hidden>Faróis desligados</button><button id="raptorRecover" hidden>Recuperar picape</button><button id="raptorHandbrake" aria-pressed="false" hidden>Freio de mão</button><button id="compactSwitch" hidden>Entrar na colheitadeira</button><button id="compactTip" hidden>Despejar na moenda</button><button id="compactHitch" hidden>Desengatar</button><button id="compactWork" hidden>Arar</button><button id="cartUnload" hidden>Descarregar na carretinha</button><button id="truckLoad" hidden>Carregar farinha</button><button id="truckDrop" hidden>Entregar farinha</button><button id="truckRoute" hidden>Salvar e repetir rota</button><button id="tractorCamera" hidden>Câmera: 3ª pessoa</button><button id="loaderHitch" hidden>Engatar pá</button><button id="scoop" hidden>Recolher terra</button><button id="guidanceEarth" hidden>Onde fica a pá?</button><button id="inspectWalk" hidden>Inspecionar</button><button id="unload" aria-describedby="operationInfo" hidden>Descarregar</button><button id="implement" hidden>Baixar implemento</button></div>
    <div id="planeTools" hidden>
     <button id="planeCamera">Câmera: 3ª pessoa</button><button id="planeAssist">Decolar</button>
     <button id="planeSpray" aria-pressed="false">Soltar adubo</button><button id="planeSwap" aria-pressed="false">Trocar analógicos</button>
@@ -82,8 +82,8 @@
  <input id="coopCode" type="text" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false">
  <button id="coopJoin">Entrar na sala</button>
  <p id="coopLobbyStatus" role="status">Se você já tem o link do convite, é só abrir pelo link.</p>
- <a href="./?v=0176">Voltar ao laboratório livre</a>
+ <a href="./?v=0177">Voltar ao laboratório livre</a>
 </dialog>
-<script type="module" src="./agro.js?v=077"></script>
+<script type="module" src="./agro.js?v=078"></script>
 </body>
 </html>
