@@ -1,6 +1,6 @@
 # FABRIK — 01. Sistema Econômico
 
-**Versão:** 1.1 | **Data:** 23/12/2026  
+**Versão:** 1.2 | **Data:** 23/12/2026  
 **Natureza:** documento de game design; não autoriza implementação.  
 **Referência:** 00 — Direção do FABRIK.
 
@@ -20,7 +20,7 @@ Restabelecer a motivação industrial por meio do ciclo produzir → vender → 
 | Reputação | Descontos, equipamentos exclusivos e contratos melhores. |
 | Fontes de reputação | Vendas convencionais geram reputação, em menor proporção que contratos. |
 | Estoques | Ilimitados para itens básicos; limitados para avançados. |
-| Recuperação | Extração manual e venda sempre permitem recuperar a capacidade econômica. |
+| Recuperação | Extração manual e venda sempre permitem recuperar a capacidade econômica. O mecanismo para jazidas esgotadas será definido na implementação da economia (decisão pós-auditoria de 23/12/2026); o requisito permanece obrigatório. |
 | Concorrência | Reservada para expansão futura. |
 | Projeto Éter | Contratos relacionados à narrativa possuem remuneração diferenciada, sem obrigatoriedade narrativa. |
 

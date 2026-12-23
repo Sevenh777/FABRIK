@@ -1,6 +1,6 @@
 # FABRIK — 05: Pistas e Enigmas
 
-**Versão:** 1.0 | **Estado:** decisões de design aprovadas; implementação pendente
+**Versão:** 1.1 | **Estado:** decisões de design aprovadas; implementação pendente
 
 ## 1. Objetivo
 Integrar a narrativa opcional do Projeto Éter à exploração, à atividade comercial e à interação com instalações industriais. A investigação não condiciona a progressão industrial convencional nem encerra a partida.
@@ -27,6 +27,8 @@ Integrar a narrativa opcional do Projeto Éter à exploração, à atividade com
 | 16 | Recompensa | Revelação narrativa e tecnologias especiais opcionais. |
 | 17 | Revisão | Cutscene pode ser revista após desbloqueio. |
 | 18 | Continuidade | Mistérios secundários e possibilidades de expansões futuras. |
+
+Decisão pós-auditoria (23/12/2026), que reforça as decisões 1 e 4: converter a investigação existente para ordem livre, sem capítulos obrigatórios e sem indicadores de próximos objetivos. Implementação futura.
 
 ## 3. Descoberta e diário de investigação
 Não utilizar marcadores narrativos especiais no mapa nem destacar automaticamente pistas. Registrar evidências efetivamente descobertas, preservando texto, origem e mídia pertinente. Não interpretar automaticamente as conexões. Dicas somente por solicitação explícita. Proposta de interface: sem porcentagem de investigação ou indicação da próxima pista; dicas em níveis graduais, sem revelar a solução imediatamente.
