@@ -3,6 +3,7 @@
 // estruturais independentes. Não lê mundo, grid nem salvamento. Sem luz, sem animação operacional.
 import * as T from 'three';
 import {STATION_ID,STATION_PARTS,PAD,PIT,MOUNT,STAIRS,CHANNEL,PLINTH,TOWER,TOWER_HEIGHT} from './launch-station-layout-001.js?v=002';
+import {createSignFace,SIGN_SIZE} from './launch-station-sign-001.js?v=001';
 
 const V=T.Vector3,PI=Math.PI;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
@@ -386,6 +387,23 @@ function structure(detail,env,audit){
   const y=PH*(TOWER.bendPanel-1),h=hw(y);B.cur.copy(frameA);
   const A=face(1,-h,y),a=[A[0],A[1],A[2]],len=Math.hypot(2*h);
   beam('metal',a,[a[0]+Math.sin(0)*0,a[1]-len*.55*Math.sin(.55),a[2]-len*.55*Math.cos(.55)*-1*0],.22,C.rust,'steelDark');
+ }
+
+ // ---------- quadro de procedimento (face +X, junto à coluna do lado da rampa) ----------
+ // Aparafusado na viga baixa e preso à coluna por dois braços. Um pouco torto.
+ {
+  const beamY=.9,u=-1.62,h=hw(beamY),x=h+.19,z=-u;
+  const tilt=tr(x,beamY,z).multiply(eul(.045,0,0));
+  B.cur.copy(frameA).multiply(tilt);
+  box('metal',.07,SIGN_SIZE.h+.12,SIGN_SIZE.w+.12,0,0,0,C.rustDark,{kind:'steelDark'});          // chapa de fundo
+  for(const dz of [-.55,.55])box('metal',.16,.34,.14,-.1,0,dz,C.rust,{kind:'steelDark'});         // calços na viga
+  B.signMatrix=frameA.clone().multiply(tilt).multiply(tr(.05,0,0)).multiply(eul(0,PI/2,0));
+  for(const dy of [-SIGN_SIZE.h/2,SIGN_SIZE.h/2])for(const dz of [-SIGN_SIZE.w/2,SIGN_SIZE.w/2]){
+   if(dy<0&&dz<0)continue;                                                                        // um parafuso caiu
+   cyl('metal',.045,.06,.075,dy,dz,0x8a7f6d,null,{rz:PI/2,sides:6});
+  }
+  B.cur.copy(frameA);
+  for(const y of [.42,1.4])beam('metal',[h,y,h],[h+.15,y,z+SIGN_SIZE.w/2-.05],.09,C.rust,'steelDark'); // braços até a coluna
  }
 
  // ================= PLATAFORMAS, GUARDA-CORPOS E ESCADAS =================
@@ -958,6 +976,7 @@ export function createLaunchStationModel(options={}){
   }
  }
  mountMeshes(far);
+ const sign=createSignFace();sign.mesh.matrix.copy(far.signMatrix);partGroups.get('markings').add(sign.mesh);
  const farGeo=new Map([...far.buckets].map(([k,b])=>[k,toGeometry(b)]));
  for(const [k,m]of meshMap){m.geometry.dispose();m.geometry=farGeo.get(k);}
  let nearGeo=null;
@@ -993,7 +1012,8 @@ export function createLaunchStationModel(options={}){
   bladesMesh.count=Math.max(0,Math.round((fine?nearBlades:farBlades).length*(detail<.5?.45:detail<1?.75:1)));
  }
  function dispose(){
-  group.traverse(o=>{if((o.isMesh||o.isInstancedMesh)&&o.geometry!==leafGeo&&o.geometry!==bladeGeo)o.geometry.dispose();});
+  sign.dispose();
+  group.traverse(o=>{if((o.isMesh||o.isInstancedMesh)&&o!==sign.mesh&&o.geometry!==leafGeo&&o.geometry!==bladeGeo)o.geometry.dispose();});
   for(const g of [...farGeo.values(),...(nearGeo?nearGeo.values():[]),earthFar,earthNear,decalsFar,decalsNear])g?.dispose();
   for(const mat of [mats.metal,mats.concrete]){mat.map.dispose();mat.bumpMap.dispose();}
   leafGeo.dispose();bladeGeo.dispose();
