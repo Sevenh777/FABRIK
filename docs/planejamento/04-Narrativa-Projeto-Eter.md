@@ -1,6 +1,6 @@
 # FABRIK — 04. Narrativa do Projeto Éter
 
-Versão 1.1 | 23/12/2026 | Documento interno de design | Contém spoilers
+Versão 1.2 | 23/12/2026 | Documento interno de design | Contém spoilers
 
 ## 1. Cânone aprovado
 
@@ -56,6 +56,8 @@ A antiga "Última página" foi retirada, pois pressupõe que a plataforma poderi
 ## 4. Narrativa e jogabilidade
 
 O Modo História é a experiência industrial principal, com investigação opcional. Não criar uma campanha linear obrigatória nem separar a experiência industrial da narrativa. O jogador pode ignorar todas as pistas, desenvolver tecnologias e expandir sua indústria. Descobrir a verdade não encerra a partida. A mensagem emerge do paralelo entre produtividade, automação e responsabilidade, sem moralização compulsória.
+
+Decisão pós-auditoria (23/12/2026): a investigação será convertida para ordem livre, sem capítulos obrigatórios nem indicadores de próximos objetivos. Implementação futura; o jogo atual ainda não segue esta regra.
 
 ## 5. Empresas e contratos
 

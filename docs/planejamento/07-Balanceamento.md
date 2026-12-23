@@ -1,6 +1,6 @@
 # FABRIK 3D — 07 · Balanceamento
 
-**Versão:** 1.1 — 23/12/2026 — diretrizes aprovadas, calibração pendente
+**Versão:** 1.2 — 23/12/2026 — diretrizes aprovadas, calibração pendente
 
 ## 1. Objetivo
 
@@ -30,7 +30,7 @@ Começar do zero, com ferramentas básicas e extração manual, e evoluir para u
 20. Uma experiência econômica padrão para todos.
 21. Simulação pausada enquanto o jogo estiver fechado.
 22. Diferentes especializações economicamente viáveis.
-23. Recuperação econômica garantida mesmo com o esgotamento das jazidas; a solução técnica depende de auditoria e aprovação.
+23. Recuperação econômica garantida mesmo com o esgotamento das jazidas. O mecanismo será definido na implementação da economia (decisão pós-auditoria de 23/12/2026).
 
 ## 3. Curva de progressão
 

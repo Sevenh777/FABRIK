@@ -1,6 +1,6 @@
 # FABRIK — 02 | Progressão tecnológica
 
-**Versão:** 1.1 · **Data:** 23/12/2026  
+**Versão:** 1.2 · **Data:** 23/12/2026  
 **Estado:** Diretrizes de game design aprovadas; especificação técnica pendente.  
 **Referências:** 00-Direcao-do-FABRIK.md e 01-Sistema-Economico.md.
 
@@ -15,7 +15,7 @@ Proporcionar uma sensação concreta de evolução: da extração manual de carv
 | Desbloqueio | Dinheiro, reputação e aquisição de projetos técnicos. |
 | Contratos | Não são obrigatórios para a progressão tecnológica. |
 | Fabricação manual | Apenas ferramentas e componentes simples. |
-| Máquinas avançadas | Fabricação em máquina especializada na produção de equipamentos. |
+| Máquinas | Compradas ou fabricadas em equipamentos especializados; nunca por fabricação manual (decisão pós-auditoria de 23/12/2026). |
 | Exclusividade | Somente protótipos e tecnologias muito especiais permanecem exclusivos. |
 | Evolução | Maior eficiência, capacidade e novas funcionalidades. |
 | Modernização | Substituição física ou atualização direta, quando tecnicamente compatível. |
@@ -49,7 +49,7 @@ Somente protótipos e tecnologias muito especiais podem permanecer exclusivament
 
 ## 5. Fabricação e início de partida
 
-A fabricação manual é limitada a ferramentas e componentes simples. Máquinas avançadas exigem uma estrutura especializada. A classificação de máquinas básicas e a forma de obtê-las devem ser especificadas antes da implementação.
+A fabricação manual é limitada a ferramentas e componentes simples. Máquinas, inclusive as básicas, são compradas ou fabricadas em equipamentos especializados. A forma de obter as primeiras máquinas deve ser especificada antes da implementação. A restrição é futura: não deve ser aplicada antes de existir comércio que permita obtê-las.
 
 Critério de design: o jogador precisa conseguir extrair recursos manualmente, vendê-los e adquirir seus primeiros equipamentos, inclusive após perder todo o dinheiro. Evitar dependências circulares, como exigir uma fabricadora para obter a primeira fabricadora sem alternativa comercial acessível.
 
@@ -90,7 +90,7 @@ A implementação deverá demonstrar:
 - Uma partida nova consegue evoluir sem bloqueios e sem investigar o Projeto Éter.
 - É possível progredir tecnologicamente sem aceitar nenhum contrato.
 - O jogador sem dinheiro consegue recuperar capacidade econômica por extração e venda manual.
-- Máquinas avançadas não podem ser fabricadas manualmente pelo inventário.
+- Máquinas não podem ser fabricadas manualmente pelo inventário.
 - Projetos adquiridos permanecem desbloqueados após salvar e carregar; fabricação repetida consome insumos corretamente.
 - Equipamentos exclusivos respeitam suas restrições.
 - Máquinas antigas permanecem funcionais; modernização compatível não duplica nem perde itens indevidamente.
