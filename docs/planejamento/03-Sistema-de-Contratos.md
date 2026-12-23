@@ -1,0 +1,63 @@
+# FABRIK — 03 Sistema de Contratos
+
+**Versão:** 1.0 | **Data:** 22/12/2026 | **Estado:** decisões de game design aprovadas; implementação pendente.
+
+## 1. Objetivo
+Contratos são oportunidades comerciais, não permissões para vender nem missões narrativas obrigatórias. Devem incentivar especialização, expansão, automação e planejamento industrial. A venda convencional permanece disponível independentemente de contratos.
+
+## 2. Geração e renovação
+- Sistema híbrido: encomendas procedurais e encomendas especiais predefinidas.
+- Renovação periódica e também após conclusão de encomendas.
+- Produtos solicitados coerentes com a especialidade comercial da empresa.
+- Dificuldade baseada em reputação, capacidade industrial e tecnologias disponíveis.
+- Reconhecer a especialização do jogador e oferecer oportunidades relacionadas à produção habitual, sem impedir diversificação.
+
+## 3. Tipos de contrato
+- Comum: quantidade total definida, sem prazo obrigatório.
+- Urgente: prazo definido, recompensa superior, penalidade financeira e perda de reputação em caso de atraso.
+- Recorrente: fornecimento contínuo por período ou condições acordadas, coexistindo com encomendas de quantidade total definida.
+- Especial: encomenda predefinida, podendo conter pistas do Projeto Éter.
+
+## 4. Aceitação e cancelamento
+Não haverá limite artificial de contratos ativos. O jogador pode cancelar uma encomenda mediante pequena perda de reputação. As condições comerciais devem ser apresentadas antes da aceitação, incluindo prazo, recompensa, critérios de entrega e consequências do descumprimento.
+
+## 5. Entregas e pagamento
+Entregas parciais dependem do tipo de contrato. Quando permitidas, o pagamento é proporcional às quantidades aceitas, acrescido de bônus ao concluir o contrato. Para contratos que exigem lote integral, o pagamento proporcional ocorre sobre o lote efetivamente aceito. Os critérios específicos por tipo ainda precisam de definição.
+
+A entrega começa manualmente e evolui para esteiras e transporte automatizado. Preservar as entradas lógicas das empresas. O jogador configura a prioridade entre atendimento de contratos e venda convencional. Uma unidade entregue não pode ser contabilizada duas vezes.
+
+## 6. Fornecimento contínuo
+Permitir acordos de fornecimento recorrente e encomendas pontuais. Acordos recorrentes devem explicitar produto, quantidade ou taxa, período, pagamento e condições de encerramento. A periodicidade, tolerâncias e bônus de cumprimento permanecem pendentes de balanceamento.
+
+## 7. Reputação e especialização
+A reputação influencia a complexidade e qualidade das ofertas, em conjunto com capacidade industrial e tecnologia disponível. Reconhecer especialização produtiva para oferecer contratos pertinentes. Não exigir que o jogador domine todas as cadeias industriais: componentes podem ser adquiridos comercialmente.
+
+## 8. Projeto Éter
+Encomendas narrativas surgem conforme reputação e capacidade industrial, misturadas aos contratos comerciais comuns, sem sequência narrativa obrigatória nem identificação visual especial. Descrições específicas e recompensas financeiras diferenciadas despertam curiosidade. Não tornar tais contratos necessários à progressão econômica ou tecnológica. Pistas ignoradas devem permanecer recuperáveis por novos contratos ou registros comerciais. O jogador pode ignorar completamente o mistério e continuar jogando.
+
+## 9. Histórico comercial
+Manter histórico completo por empresa, incluindo descrições das encomendas e registros suficientes para recuperar pistas. Proposta técnica: registrar identificador, condições aceitas, entregas, pagamentos, estado e desfecho, preservando os registros em saves. A interface deve permitir consulta sem sobrecarregar o HUD.
+
+## 10. Proteções propostas (a validar)
+- Contabilizar prazos pelo tempo de simulação, não pelo tempo com o jogo fechado.
+- Exibir multas e perda de reputação antes da aceitação.
+- Evitar bloqueios econômicos irreversíveis por multas, mantendo a possibilidade de extração manual e venda.
+- Impedir duplicação de pagamentos, bônus, entregas e penalidades ao recarregar saves.
+- Não alterar retroativamente as condições aceitas por causa de oscilações de mercado, salvo regra explícita de contrato recorrente previamente informada.
+
+## 11. Critérios de aceitação futuros
+- Venda convencional funciona sem contratos ativos.
+- Contratos procedurais e especiais coexistem e são renovados nas condições aprovadas.
+- Ofertas respeitam especialidade da empresa, reputação, capacidade e tecnologias disponíveis.
+- Contratos comuns não expiram; urgentes aplicam as consequências informadas.
+- Entregas parciais respeitam a regra do contrato; pagamento e bônus não são duplicados.
+- Cancelamento aplica a perda de reputação definida; múltiplos contratos coexistem sem limite artificial.
+- Entrega manual e automatizada funcionam, respeitando prioridades configuradas.
+- Fornecimento recorrente e pontual coexistem.
+- Pistas narrativas continuam recuperáveis e não bloqueiam a economia.
+- Histórico e estado comercial sobrevivem ao salvamento e carregamento.
+
+## 12. Pendências e escopo
+Definir fórmulas de recompensa, bônus, multas, reputação, frequência de renovação, duração de urgências, critérios de capacidade industrial, regras de lotes e fornecimento recorrente, prioridades padrão e limites de demanda. Auditar código atual antes de implementar. Preservar saves, arquitetura modular e entradas comerciais existentes; FABRIK 2D fora do escopo. Nenhuma alteração de código ou validação técnica foi realizada nesta etapa.
+
+**Referências de planejamento:** 00-Direcao-do-FABRIK.md; 01-Sistema-Economico.md; 02-Progressao-Tecnologica.md. Valores numéricos de exemplos discutidos não constituem balanceamento aprovado.
