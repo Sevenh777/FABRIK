@@ -27,3 +27,43 @@ test('UTV suspension responds independently on a one-sided bump and follows the 
  const d=createRaptorRigid(land,start,'4H',null,UTV);
  try{const model=createUTV(new T.Scene());let difference=0,roll=0;for(let i=0;i<170;i++){const p=d.step(.02,.5,0);model.render(p);difference=Math.max(difference,Math.abs(p.rigid.wheels[0].length-p.rigid.wheels[1].length));roll=Math.max(roll,Math.abs(p.rigid.q.z));}assert(difference>.04,difference);assert(roll>.01,roll);}finally{d.dispose();}
 });
+
+import {createSandboxTrees} from '../sandbox-trees-001.js';
+const treeWorld={idx:(x,z)=>x<0||z<0||x>=192||z>=192?-1:z*192+x};
+test('UTV realmente sobe um tronco caído: ambos os eixos recebem contato físico, não uma parede invisível',()=>{
+ const tree={id:treeWorld.idx(28,35),i:28,j:35,x:27.7,z:35,r:.15,sx:1.14,sy:2.5,sz:1.14,type:0};
+ const trees=createSandboxTrees(treeWorld,[[tree.id,Math.PI/2]],()=>0);trees.register(tree);
+ assert(trees.blocks(30,35));assert(!trees.blocks(30,35,.22,()=>true,false));
+ const land={sample,wheelObstacles:trees.wheelObstacles,obstacleRevision:()=>trees.revision};
+ const d=createRaptorRigid(land,start,'4H',null,UTV);
+ try{
+  const model=createUTV(new T.Scene()),contacts=new Set();let min=1,maxHeight=0;
+  for(let i=0;i<260;i++){
+   const p=d.step(.02,.4,0);model.render(p);
+   p.rigid.wheels.forEach((w,j)=>{if(w.obstacle){contacts.add(j);min=Math.min(min,w.length);}});
+   maxHeight=Math.max(maxHeight,p.rigid.y);
+  }
+  assert(d.state.z>39,d.state.z);assert.equal(contacts.size,4);assert(min<.16,min);
+  assert(maxHeight>.68,maxHeight);assert(d.state.rigid.up>.95);
+ }finally{d.dispose();}
+});
+test('UTV articula somente o lado atingido e atualiza o tronco deslocado pelo mapa',()=>{
+ const tree={id:treeWorld.idx(30,35),i:30,j:35,x:30.4,z:35,r:.15,sx:1.14,sy:1.2,sz:1.14,type:0};
+ const trees=createSandboxTrees(treeWorld,[[tree.id,Math.PI/2]],()=>0);trees.register(tree);
+ const land={sample,wheelObstacles:trees.wheelObstacles,obstacleRevision:()=>trees.revision};
+ const d=createRaptorRigid(land,start,'4H',null,UTV);
+ try{
+  const contacts=new Set();let diff=0,roll=0;
+  for(let i=0;i<255;i++){
+   const p=d.step(.02,.4,0);p.rigid.wheels.forEach((w,j)=>{if(w.obstacle)contacts.add(j);});
+   diff=Math.max(diff,Math.abs(p.rigid.wheels[0].length-p.rigid.wheels[1].length));roll=Math.max(roll,Math.abs(p.rigid.q.z));
+  }
+  assert(d.state.z>39);assert(contacts.has(1)&&contacts.has(3)&&!contacts.has(0)&&!contacts.has(2),[...contacts]);
+  assert(diff>.08&&roll>.01);
+  // The obstacle moves in the tree index and must not leave its former collider.
+  for(let i=0;i<20;i++)assert(trees.towLog(tree.id,.25,0));
+  d.body.setTranslation({x:30,y:.7,z:30},true);d.body.setRotation({x:0,y:0,z:0,w:1},true);d.body.setLinvel({x:0,y:0,z:0},true);d.body.setAngvel({x:0,y:0,z:0},true);
+  for(let i=0;i<260;i++){const p=d.step(.02,.4,0);assert(!p.rigid.wheels.some(w=>w.obstacle));}
+  assert(d.state.z>39);
+ }finally{d.dispose();}
+});

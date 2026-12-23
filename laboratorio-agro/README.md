@@ -358,3 +358,9 @@ Estradas antigas passam a ser superfície do terreno e podem ser escavadas, ater
 - Menu → Veículos → Garagem: guardar atribui uma vaga física desobstruída ao veículo estacionado (transferência explícita do jogador no laboratório/Sandbox); retirar libera o mesmo veículo na mesma vaga. Na Campanha é preciso conduzir até a garagem e aproximar-se a pé. Veículos ainda não adquiridos/iniciados só aparecem quando disponíveis. Não duplica veículos nem muda propriedade/carga/avaria.
 - Pare antes de guardar, interrompa rota/ajudantes e desengate implementos e reboques. Avião somente no chão; escolha o pátio de aviação. Colheitadeira pode transitar entre campo e garagem. Demolir a garagem libera as máquinas no lugar; elas não desaparecem.
 - Registro opcional no save existente, com reconciliação de poses ao reabrir. Coop não alterado. 212 testes automatizados; teste integrado do mapa guardou e retirou os 12 tipos, preservou carga e reabertura, e operou UTV e colheitadeira. Sem teste físico Android.
+
+### LAB 0.1.78 — Contato físico do UTV com troncos
+
+No Sandbox, o UTV não transforma mais troncos caídos em blocos sólidos de uma célula. A física recebe cilindros orientados que acompanham a posição, inclinação e diâmetro dos troncos; as quatro suspensões consultam essas superfícies e movimentam rodas, braços e amortecedores independentemente. Árvores em pé têm colisores estreitos, somente para a carroceria. O índice local e a revisão do terreno/troncos atualizam os colisores quando necessário. Troncos são apoios fixos enquanto o UTV os ultrapassa; não há simulação de flexão, quebra ou rolamento de troncos pela roda. Os outros veículos mantêm a física anterior.
+
+Validação: passagem frontal sobre tronco pelos dois eixos, passagem unilateral com articulação e rolagem, deslocamento do tronco sem colisão fantasma, e integração da travessia de uma árvore derrubada no mapa real com o controlador do jogo (renderizador de teste). Android físico pendente.

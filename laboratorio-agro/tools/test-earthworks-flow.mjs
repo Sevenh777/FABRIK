@@ -29,7 +29,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {garage,garageSite,garagePose,garageOwned,garageBlockedReason,showGarage,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -841,6 +841,37 @@ try{
   const before=new Map(storage),key='fabrik.agro.lab.save.v1.sandbox';storage.delete(key);location.search='?modo=sandbox';
   let g=await import(options.href+'?garage-fixture');
   assert(g.garageSite&&g.garage,'garage must be built on the actual map');
+  // Real map tree, no fabricated terrain: approach its settled trunk from the
+  // side, using the game entry point and the actual UTV controller.
+  const tree=[...g.sandboxTrees.standing.values()].find(t=>{
+   if(!g.env.treePresent(t)||t.sy<1.1||t.r>.13||t.x<10||t.z<10||t.x>180||t.z>180)return false;
+   const x=t.x+1;
+   for(let dz=-5;dz<=4;dz+=1)for(let dx=-1;dx<=1;dx++){
+    const a=x+dx,b=t.z+dz,q=g.utvLand.sample(Math.round(a),Math.round(b));
+    if(q.blocked||q.depth>.01||g.demolition.blocks(a,b,.3))return false;
+    if(g.sandboxTrees.blocks(a,b,.55,p=>p!==t&&g.env.treePresent(p),false))return false;
+   }
+   return true;
+  });
+  assert(tree,'árvore com corredor para atravessar');
+  assert(g.sandboxTrees.hit(tree.x-1,tree.z,tree.x+.02,tree.z,{force:9,enabled:g.env.treePresent}).felled.includes(tree));
+  g.sandboxTrees.tick(2);
+  const log=g.sandboxTrees.wheelObstacles(tree.x,tree.z,5).find(o=>o.id===tree.id);
+  assert(log&&g.raptorLand.sample(tree.x,tree.z).blocked&&!g.utvLand.sample(tree.x+1,tree.z).blocked);
+  const utv=g.campAux.utv;Object.assign(utv.pose,{x:tree.x+1,z:tree.z-4,yaw:0});
+  await g.startAux('utv');assert.equal(g.mode,'utv');
+  let contacts=0;
+  for(let i=0;i<220;i++){
+   const p=utv.controller.step(.02,.45,0);g.drawAux(utv,.02,0);
+   if(p.rigid.wheels.some(w=>w.obstacle))contacts++;
+   if(p.z>tree.z+3)break;
+  }
+  assert(contacts>0,'roda não reconheceu o tronco real');
+  assert(utv.pose.z>tree.z+2,'UTV não ultrapassou o tronco: '+JSON.stringify(utv.pose));
+  for(let i=0;i<100;i++)utv.controller.step(.02,0,0,{brake:true});
+  els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();
+  console.log('UTV Sandbox: árvore real derrubada, rodas apoiam no tronco e ultrapassam o obstáculo.',contacts);
+
   const save=JSON.parse(storage.get(key));
   save.raptorDeal={version:1,owned:true,flour:192,manualTrips:3};
   save.haul={version:1,pose:{x:102,z:106,yaw:0},cargo:9,delivered:1};

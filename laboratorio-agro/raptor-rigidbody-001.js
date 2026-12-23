@@ -22,7 +22,27 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
  const wheelFilter=c=>!blockHandles.has(c.handle);
  const tiles=new Map(),tilesToDrop=[];
  const tileSize=12,resolution=25,offset=(resolution-1)/tileSize;
- let tileX,tileZ;
+ let tileX,tileZ,obstacleRevision;
+ const obstacleColliders=[],obstacleHandles=new Set();
+ const obstacleAxis=new Vector3(),obstacleUp=new Vector3(0,1,0),obstacleRotation=new Quaternion();
+ function syncObstacles(tx,tz){
+  if(!land.wheelObstacles)return;
+  for(const c of obstacleColliders){blockHandles.delete(c.handle);world.removeCollider(c,false);}
+  obstacleColliders.length=0;obstacleHandles.clear();
+  for(const o of land.wheelObstacles((tx+.5)*tileSize,(tz+.5)*tileSize,2*tileSize)){
+   const a=o.a,b=o.b;
+   obstacleAxis.set(b.x-a.x,b.y-a.y,b.z-a.z);
+   const length=obstacleAxis.length();
+   if(!(length>.001&&o.radius>0))continue;
+   obstacleRotation.setFromUnitVectors(obstacleUp,obstacleAxis.normalize());
+   // Both wheel suspension queries and the rigid chassis resolve the same
+   // round wooden surface. Never add these to the hull-only block set.
+   const collider=world.createCollider(R.ColliderDesc.cylinder(length/2,o.radius)
+    .setTranslation((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)
+    .setRotation(obstacleRotation).setFriction(.78).setRestitution(.025));
+   obstacleColliders.push(collider);if(o.hullOnly)blockHandles.add(collider.handle);else obstacleHandles.add(collider.handle);
+  }
+ }
  function tile(tx,tz){
   const baseX=tx*tileSize,baseZ=tz*tileSize,res=resolution,vertices=new Float32Array(res*res*3),ids=[];
   let v=0;
@@ -44,6 +64,8 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
  }
  function stream(x,z,refresh=false){
   const tx=Math.floor(x/tileSize),tz=Math.floor(z/tileSize);
+  const revision=land.obstacleRevision?.();
+  if(revision!==obstacleRevision){refresh=true;obstacleRevision=revision;}
   if(tx===tileX&&tz===tileZ&&!refresh)return;
   if(refresh){for(const t of tiles.values()){world.removeCollider(t.mesh,false);for(const b of t.blocks){blockHandles.delete(b.handle);world.removeCollider(b,false);}}tiles.clear();}
   tileX=tx;tileZ=tz;
@@ -52,9 +74,9 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
   }
   for(const [k,t] of tiles)if(Math.abs(t.tx-tx)>1||Math.abs(t.tz-tz)>1)tilesToDrop.push([k,t]);
   for(const [k,t] of tilesToDrop){world.removeCollider(t.mesh,false);for(const b of t.blocks){blockHandles.delete(b.handle);world.removeCollider(b,false);}tiles.delete(k);}
-  tilesToDrop.length=0;
+  tilesToDrop.length=0;syncObstacles(tx,tz);
  }
- return {deckCollider,wheelFilter,stream};
+ return {deckCollider,wheelFilter,stream,obstacleHandles};
 }
 
 // The steel deck uses the exact triangles rendered by Three.js, not a path.
@@ -84,7 +106,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
   controller.setWheelMaxSuspensionTravel(i,profile.travel??.24);
   controller.setWheelSideFrictionStiffness(i,1.16);
  }
- const {deckCollider,wheelFilter,stream}=createVehicleGround(world,land,deck,profile.waterLimit??.85);
+ const {deckCollider,wheelFilter,stream,obstacleHandles}=createVehicleGround(world,land,deck,profile.waterLimit??.85);
  const q=new Quaternion(),p=new Vector3(),f=new Vector3(),localUp=new Vector3(),rel=new Vector3(),angles=new Euler(0,0,0,'YXZ');
  const wheelBase=Array.from({length:4},()=>({length:rest,rotation:0,contact:false,load:0}));
  const state={...pose,mode,speed:0,steer:0,headlights:false,gear:'N',travel:0,bodyY:0,loopY:0,loopAngle:null,
@@ -106,6 +128,7 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
   for(let i=0;i<4;i++){
    const w=wheelBase[i];
    w.contact=controller.wheelIsInContact(i);w.length=controller.wheelSuspensionLength(i)??rest;
+   w.obstacle=w.contact&&obstacleHandles.has(controller.wheelGroundObject(i)?.handle);
    w.rotation=controller.wheelRotation(i)??0;w.load=controller.wheelSuspensionForce(i)??0;
    state.wheelRoll[i]=w.rotation+tireSpin[i];
    if(w.contact){on++;if(deckCollider&&controller.wheelGroundObject(i)?.handle===deckCollider.handle)deckOn++;}

@@ -118,6 +118,29 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   if(!canPlace(q,x,z,enabled,free))return false;
   unindex(q);q.x=x;q.z=z;index(q);revision++;return true;
  }
- function tick(dt){for(const q of active){q.age=Math.min(2,q.age+dt);if(q.age>=2)active.delete(q);}}
- return {register,hit,blocks,pushLogs,towLog,query,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
+ // Match the near-tree trunk axis after the fall animation, including the
+ // rendered origin offset and slope. The leafy branches aren't solid walls.
+ function wheelObstacles(x,z,r,enabled=null){
+  const out=[];
+  for(const q of query(x,z,r)){
+   if(q.age<1.15)continue;
+   const dx=Math.sin(q.yaw),dz=Math.cos(q.yaw),y=height(q.x,q.z);
+   const end=height(q.x+dx*q.length,q.z+dz*q.length);
+   const a=Math.min(Math.PI/2+.3,Math.PI/2-Math.atan2(end-y,q.length));
+   const length=1.78*q.sy;
+   const start={x:q.x,y:y+.18*q.sx,z:q.z};
+   out.push({id:q.id,a:start,b:{x:start.x+Math.sin(a)*dx*length,y:start.y+Math.cos(a)*length,z:start.z+Math.sin(a)*dz*length},radius:q.r});
+  }
+  // Standing trunks use their own physical radius, not whole blocked cells.
+  // Keep them hull-only: a vertical trunk is not a driveable surface.
+  if(enabled)for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++){
+   const q=standing.get(key(i,j));
+   if(!q||fallen.has(q.id)||!enabled(q))continue;
+   const y=height(q.x,q.z);
+   out.push({id:q.id,a:{x:q.x,y:y-.1,z:q.z},b:{x:q.x,y:y+1.78*q.sy,z:q.z},radius:q.r,hullOnly:true});
+  }
+  return out;
+ }
+ function tick(dt){for(const q of active){const age=q.age;q.age=Math.min(2,q.age+dt);if(age<1.15&&q.age>=1.15)revision++;if(q.age>=2)active.delete(q);}}
+ return {register,hit,blocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
 }
