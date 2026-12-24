@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 a 02.5B mescladas.
+Atualizado em 24/12/2026. Estado: Fases 01 e 02 concluídas e mescladas; Fase 03.1 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, no merge do PR #59.
-- Versão do jogo: 0.3.90 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Versão do jogo: 0.3.90 na `main`; 0.3.91 proposta na Fase 03.1 (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -23,6 +23,7 @@ Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 a 02.5B mesclada
 | 02.4 — Reputação comercial | Aprovada e mesclada (PR #57) |
 | 02.5A — Regeneração florestal | Aprovada e mesclada (PR #58) |
 | 02.5B — Sucata industrial | Aprovada e mesclada (PR #59) |
+| 03.1 — Restrição da fabricação manual | Aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -34,7 +35,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 ## Decisões pós-auditoria (23/12/2026), não implementadas
 1. Investigação em ordem livre, sem capítulos obrigatórios nem indicadores (documentos 04 e 05).
 2. Recuperação com jazidas esgotadas: requisito obrigatório (01 e 07), atendido pela regeneração da madeira (Fase 02.5A).
-3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02).
+3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02). Restrição implementada na Fase 03.1; a fabricadora continua pendente.
 4. Three.js e jsdom somente como dependências de desenvolvimento e testes (implementada na Fase 01.1).
 
 ## Registro de entregas
@@ -154,13 +155,30 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Saves: campo opcional `scrap`, com a célula e as unidades restantes de cada ponto. Saves antigos recebem os pontos ao abrir, uma única vez. A versão 0.3.89 não abre saves gravados na 0.3.90, porque não conhece o novo item.
 - Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #59).
 
+### Fase 03.1 — Restrição da fabricação manual (24/12/2026)
+- Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `d6fd3d5`; commits no pull request.
+- Versão: 0.3.90 → 0.3.91 (proposta).
+- Arquivos: `company-catalogs-001.js`, `fabrik-regiao-043.js`, `training-equipment-001.js` (novo), `training-002.js`, `escola-industrial-001.js`, `construcao-01.html`, testes e documentação.
+- Lista em `handmade`, em `company-catalogs-001.js`:
+  - Componentes: engrenagem, fio de cobre, tábua e caixa.
+  - Estruturas simples, sem motor nem mecanismo: esteira, passagem subterrânea, depósito, poste, tubulação e tubulação subterrânea.
+- Os outros 41 equipamentos exigem kit comprado. A regra vale para o catálogo, a construção direta com materiais e a cópia de grupos. Os demais produtos saem só das máquinas.
+- Sem mudança: receitas das máquinas, preços, conversão elétrica, máquinas construídas, kits e materiais. Remover uma máquina devolve o kit.
+- Mapa sem a sede de uma empresa: os equipamentos dela continuam podendo ser feitos com materiais.
+- Tutorial: mesmos 20 índices. As etapas 7, 14 e 15 levam à FERRUM.INC para vender e comprar; a 14 passou de "Separe 4 pedras" para "Compre a mineradora". As metas de coleta subiram para 10 pedras, 25 minérios e 20 carvões, o que paga a fornalha (R$ 90) em uma viagem.
+- Testes: 48 de 48 aprovados. Fluxo de compra e telas conferidos no Chromium em tela de celular.
+- Saves: formato sem alteração. Um save da 0.3.90 com 43 máquinas feitas à mão evolui igual nos dois núcleos por 500 ticks, e a 0.3.90 abre saves novos.
+- Aprovação e mesclagem: pendentes.
+
 ## Pendências
+- A classificação de esteiras, depósitos, postes e tubulações como estruturas simples é uma proposta, a confirmar pelo proprietário.
+- A mineradora (R$ 270) exige cerca de 4 vendas de 20 minérios no início; ritmo a calibrar no balanceamento.
+- A conversão elétrica com motor e fio ainda dá acesso a versões elétricas exclusivas sem reputação.
 - O Posto Aurora só vende gasolina. O diesel é fluido sem preço cadastrado; vendê-lo exige definir preço e entrega. O posto não compra nem tem reputação.
 - Areia, água, petróleo e outros recursos fora dos catálogos atuais seguem sem venda manual.
 - Grandes equipamentos também entram direto no inventário. O documento 01 prevê transporte físico, ainda não definido.
-- Em saves sem espaço para a sede de uma empresa, os equipamentos dela dependem da fabricação própria.
+- Em saves sem espaço para a sede de uma empresa, os equipamentos dela continuam sendo feitos com materiais.
 - Descontos, bônus, prazos e requisitos da reputação são valores iniciais, a calibrar no balanceamento.
-- Os exclusivos ainda podem ser fabricados pelo jogador; restringir isso depende da decisão 3 e dos projetos técnicos.
 - O Posto Aurora não tem reputação nem desconto.
 - Preço, quantidade e número de pontos de sucata são valores iniciais, a calibrar.
 - O ritmo da regeneração é um valor inicial, a calibrar. Ele também torna permanente, em ritmo menor, a extração automática de madeira.
@@ -172,5 +190,4 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Prazos, quantidades e reputação das encomendas comuns continuam no núcleo; estavam fora do escopo da Fase 01.3.
 - A recompensa do primeiro pedido de tutorial da TIMBER não é gravada no save (vem de uma constante); mudar essa constante muda o valor de um pedido já aceito.
 - Saves muito antigos (0.3.6, `trainingPlanks`) não guardam preço e recebem a fórmula vigente ao carregar.
-- Restrição de fabricação (decisão 3): o comércio já oferece todas as máquinas, mas a restrição não foi implementada; o teste `campanha-sem-loja.mjs` usa a fabricação atual e precisará ser revisto.
 - Repositório público: documentos de planejamento anteriores e o código já contêm segredos narrativos. Cabe ao proprietário decidir se isso é aceitável.

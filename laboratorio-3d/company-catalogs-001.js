@@ -40,3 +40,11 @@ export const companyCatalogs=Object.freeze({
  // Combustíveis. O diesel é fluido, sem preço cadastrado, e fica fora.
  aurora:Object.freeze({buys:list(),sells:list('gasoline')}),
 });
+
+// Fabricação manual: componentes simples e estruturas passivas, sem motor nem mecanismo.
+// Os demais equipamentos são comprados na empresa que os vende, e os demais produtos saem
+// das máquinas. Equipamento sem vendedor no mapa continua podendo ser feito à mão.
+export const handmade=Object.freeze({
+ items:list('gear','wire','plank','crate'),
+ structures:list('belt','tunnel','storage','pole','pipe','underpipe'),
+});

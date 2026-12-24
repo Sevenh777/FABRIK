@@ -14,7 +14,7 @@ export const lessons=[
  'Toque em uma máquina com Coletar para retirar a produção. Com Interagir, toque duas vezes para abrir o painel e enviar materiais do inventário.'
  ],'Os botões +1 e +10 transferem até essa quantidade. Se faltar uma linha no painel, confira a receita e o inventário.','wood stone iron coal plate'),
  chapter('Construir e corrigir','Coloque uma máquina e aprenda a reposicioná-la.',[
- 'Em Construir, Estruturas abre a ferramenta de colocação. Produtos fabrica um lote por toque se houver materiais. Um cartão informa quanto você tem e quanto precisa.',
+ 'Em Construir, Estruturas abre a ferramenta de colocação. Produtos faz componentes simples à mão, um lote por toque. Máquinas são compradas nas empresas; o cartão informa quem vende. Esteiras, depósitos, postes e tubulações também podem ser feitos com materiais.',
  'Toque numa área livre para ver a prévia. Gire a seta de saída, confira o espaço e confirme em ✓. Vermelho indica um impedimento. Cancelar abandona a prévia.',
  'A ferramenta continua ativa. Para encerrar, escolha Interagir. Um toque na estrutura abre as ações laterais. Use Mover para corrigir a posição ou Girar para mudar a saída.'
  ],'A engrenagem lateral abre a máquina. A lixeira remove a estrutura. Confira a seleção antes de confirmar.','furnace storage',[
@@ -22,16 +22,16 @@ export const lessons=[
  make('storage','Escolha Interagir e toque duas vezes no depósito.',(m,ctx)=>ctx.open===m)]),
  chapter('Seleção e projetos','Trabalhe com várias estruturas sem refazer a fábrica.',[
  'Escolha Selecionar. Arraste sobre uma área ou toque em cada estrutura. Toque outra vez para retirá-la do grupo.',
- 'Mover troca o grupo de lugar. Copiar cria uma prévia de uma nova construção e exige materiais na Campanha. Confirme apenas em terreno livre.',
+ 'Mover troca o grupo de lugar. Copiar cria uma prévia de uma nova construção. Na Campanha, exige os equipamentos comprados e os materiais das estruturas simples. Confirme apenas em terreno livre.',
  'Para esteiras, o botão + separa linhas do mesmo projeto. Use ↶ para desfazer a linha e segure ✓ para consultar o custo. O toque curto confirma o projeto.'
  ],'Pratique a seleção em dois depósitos antes de mover uma linha que está produzindo.','storage belt',[
  built('storage','Construa um depósito.'),
  make('storage','Coloque outro depósito ao lado.',(m,ctx)=>ctx.count>=2,'build'),
  make('storage','Use Selecionar e marque os dois depósitos.',(m,ctx)=>ctx.selected?.filter(j=>ctx.core.grid[j]?.type==='storage'&&!ctx.original.has(ctx.core.grid[j])).length>=2,'select')]),
  chapter('Do minério ao ferro','Faça a primeira fundição sem precisar de eletricidade.',[
- 'Colete cinco pedras para a fornalha. Construa perto do ferro, deixando a jazida livre e duas casas para a esteira.',
+ 'Venda minérios na FERRUM.INC e compre uma fornalha, no Modo operacional. Construa perto do ferro, deixando a jazida livre e duas casas para a esteira.',
  'Use Interagir e toque duas vezes na fornalha. Em Receita, escolha Ferro. Toque em +10 ao lado de Min. ferro. Em Carvão mineral, toque três vezes em +1.',
- 'A fornalha inicia sozinha. Feche o painel, aguarde e recolha com Coletar. Reserve seis ferros. Dois viram uma engrenagem em Construir → Produtos e quatro entram na mineradora.'
+ 'A fornalha inicia sozinha. Feche o painel, aguarde e recolha com Coletar. Reserve seis ferros. Dois viram uma engrenagem em Construir → Produtos. Venda o excedente para comprar a mineradora.'
  ],'Cada carvão mineral alimenta quatro ciclos. Saída cheia pede coleta ou uma esteira.','iron coal plate gear furnace',[
  built('furnace','Construa a fornalha em terreno livre.'),
  make('furnace','Abra a fornalha, escolha Ferro e envie minério e carvão. Aguarde sair Ferro.',m=>m.out?.plate>0)]),
@@ -67,7 +67,7 @@ export const lessons=[
  chapter('Madeira e montagem','Descubra como transformar recursos em componentes.',[
  'Posicione a Extratora sobre uma jazida de madeira. Para fazer tábuas, abasteça a Serraria com madeira e carvão. Uma madeira rende duas tábuas.',
  'Escolha Caixa na Montadora e alimente com quatro tábuas por caixa. Para lotes pequenos, procure Tábua e Caixa em Construir → Produtos.',
- 'Abra o livro e busque o produto final. Toque nos ingredientes para rastrear a cadeia. Se o cartão indicar uma máquina obrigatória, monte essa etapa no mapa.'
+ 'Abra o livro e busque o produto final. Toque nos ingredientes para rastrear a cadeia. Se o cartão indicar uma máquina obrigatória, compre-a na empresa indicada e monte essa etapa no mapa.'
  ],'Cada máquina precisa da receita correta. Confira o produto selecionado antes de ligar as esteiras.','forest saw plank assembler crate',[
  built('saw','Coloque uma serraria.'),make('saw','Use a receita Tábua, adicione madeira e carvão e aguarde.',m=>m.out?.plank>0),make('assembler','Construa a montadora e escolha Caixa em Receita.',m=>m.recipe==='crate')]),
  chapter('Aço, fios e peças','Leia uma cadeia industrial da matéria-prima ao componente.',[

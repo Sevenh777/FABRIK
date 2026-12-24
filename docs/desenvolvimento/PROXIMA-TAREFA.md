@@ -1,19 +1,19 @@
-# Tarefa 02.5B — Sucata industrial
+# Tarefa 03.1 — Restrição da fabricação manual
 
-**Estado: concluída e mesclada (PR #59).** A próxima tarefa ainda não foi definida.
+**Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Oferecer sucata coletável pelo mapa como renda complementar, vendida na FERRUM.INC.
+Limitar a fabricação manual a ferramentas e componentes simples. Equipamentos industriais são comprados nas empresas até existir a fabricadora.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documentos 01 e 07.
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02.
 
 ## Fora do escopo
-Reciclagem industrial, serviços empresariais, empréstimos, balanceamento geral, 2D e Agro.
+Fabricadora, projetos técnicos, pesquisa, laboratório, balanceamento geral, 2D e Agro.
 
 ## Aceitação
-- Pontos próximos às ruínas, sem afetar estruturas, estradas ou pistas.
-- Coleta manual no Modo operacional, inventário e venda presencial na FERRUM.INC.
-- Pontos coletados persistem e não voltam ao recarregar.
-- Renda complementar, abaixo da produção industrial, com preços configuráveis.
-- `npm test` sem falhas e saves preservados.
+- Equipamentos não podem ser feitos no catálogo nem construídos direto com materiais.
+- Todo equipamento restrito tem vendedor acessível, inclusive a partir de saldo zero.
+- Máquinas construídas, kits, receitas industriais e saves preservados.
+- Tutorial sem bloqueios em partidas novas e em andamento.
+- `npm test` sem falhas.

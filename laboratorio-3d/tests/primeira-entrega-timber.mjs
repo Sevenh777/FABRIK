@@ -20,6 +20,7 @@ test('primeira encomenda: 10 tábuas por esteira, terreno bloqueado, save parcia
  const {x,z,dir,path}=introTimberLane(c,o);
  harvest(c,'wood',15);harvest(c,'iron',8);harvest(c,'coal',4);harvest(c,'stone',5);
  for(let j=0;j<5;j++)assert(c.craftCatalog('plank'));
+ c.kit.furnace=1;
  const f=c.grid.findIndex((_,i)=>{const q=c.coords(i);return !path.some(p=>p.x===q.x&&p.z===q.z)&&c.plan('furnace',q.x,q.z).ok;});
  const at=c.coords(f);assert(c.build('furnace',at.x,at.z).ok);assert(c.feed(at.x,at.z,'iron',4));assert(c.feed(at.x,at.z,'coal',2));tick(c,150);assert(c.collect(at.x,at.z).ok);
  assert.equal(introTimberLesson(c).build,'storage');
