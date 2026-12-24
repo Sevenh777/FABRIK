@@ -1,8 +1,9 @@
+import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function createTrailBike(scene){
- const root=new T.Group();root.name='Serra 250 · Moto de trilha';scene.add(root);
+ const root=new T.Group();root.name='SET7 Serra 250 · Moto de trilha';set7Identity(root,'bike');scene.add(root);
  const bars=new T.Group();bars.position.set(0,.84,.31);bars.name='Guidão e suspensão';root.add(bars);
  const rear=new T.Group(),front=new T.Group();rear.position.set(0,.285,-.55);front.position.set(0,-.535,.29);
  rear.name='Roda traseira';front.name='Roda dianteira';root.add(rear);bars.add(front);
@@ -129,13 +130,14 @@ export function createTrailBike(scene){
   panel(plates,0,[[.237,.774],[.142,.852],[-.092,.796],[-.319,.732],[-.166,.680],[-.003,.636],[.085,.535],[.160,.566],[.226,.699]],yz(.161),nx,.028);
   panel(plates,11,[[.207,.774],[.133,.828],[-.080,.780],[-.265,.722],[-.101,.682],[.077,.662],[.146,.619]],yz(.1645),nx);
   panel(plates,6,[[.126,.802],[-.089,.758],[-.217,.719],[-.135,.735],[.135,.812]],yz(.166),nx);
-  letters(side,'SERRA',.170,.701,side>0?.151:-.026,.047,6);
+  // Manufacturer wordmark is applied on the bodywork below.
   letters(side,'250',.169,.675,side>0?.113:.037,.021,6);
   const shape=[[-.261,.741],[-.446,.819],[-.646,.797],[-.706,.756],[-.699,.719],[-.550,.633],[-.473,.586],[-.322,.579],[-.351,.656]];
   panel(plates,0,shape,yz(.126),nx,.025);
   panel(plates,1,[[-.291,.738],[-.444,.803],[-.632,.780],[-.686,.751],[-.681,.727],[-.538,.639],[-.473,.604],[-.343,.597],[-.368,.660]],yz(.131),nx);
   for(const [y,z] of [[.73,-.33],[.783,-.55],[.62,-.46],[.768,.173],[.58,.153]])cyl(plates,4,side*(z<-.3?.136:.168),y,z,.009,.009,.010,6,Math.PI/2);
  }
+ set7Sides(plates,{x:.172,y:.741,z:-.045,width:.185,height:.050});
  const fork=named(bars,'Bengalas com protetores brancos'),sliders=named(bars,'Curso das bengalas');
  for(const side of [-1,1]){
   const x=side*.104;

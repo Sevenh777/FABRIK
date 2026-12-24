@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.91
+# FABRIK Agro Sandbox · LAB 0.1.92
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -443,3 +443,11 @@ Máquinas de terra, tratores, colheitadeira, caminhão e Raptor derrubam árvore
 Menu → Recuperar veículo no Sandbox: procura posições próximas por distância, verifica terreno, limites, árvores, estruturas, outros veículos e implementos; reposiciona no mesmo estado de propriedade/carga, sem demolir obstáculos. Permanece no veículo e reseta os comandos. Se não encontrar posição livre até 36 células, mantém a máquina no lugar. Recuperação não conserta danos.
 
 Validação: 266 testes de Node passaram. Entrada jogável com renderer simulado: os quatro eixos da SET7 respondem sem estabilizadores; ciclo de escavação/descarga com e sem pés, travessia de corte de 0,567 célula, derrubada e percurso de 5,17 células, recuperação sem perder carga ou remover árvore, reabertura e perfil Economia a 30 FPS. Fluxo anterior completo também passou, incluindo UTV preso em árvore e recuperação, manutenção dos arquivos arquivados e carga. Medição física em Android pendente; apoio da SET7 é cinemático com pneus/axles articulados, não simulação integral de forças hidráulicas.
+
+### LAB 0.1.92 — SET7 e vegetação dinâmica
+
+SET7 é a fabricante de toda a frota Agro (13 veículos, mais carretinha). Nomes de exibição no catálogo, garagem e operação unificados; grades e placas recebem a marca da retroescavadeira, sem trocar os IDs, preços, geometria mecânica ou controladores. A placa procedural é batched; tratores/colheitadeira mantêm seus draw calls anteriores.
+
+Escavar com qualquer concha ou lâmina remove a cobertura rasteira nas células efetivamente cortadas e grava a limpeza no save. A pressão normal dos pneus/esteiras não é uma escavação; vegetação remanescente acompanha o nível real do solo. Partidas antigas com cortes profundos têm cobertura flutuante suprimida por diferença em relação à altura de origem. Árvores derrubadas permanecem como obstáculos e cargas rebocáveis por 60 segundos de simulação, depois são removidas do índice físico/visual sem renascer. O tempo restante e as IDs removidas são persistentes; cabo ligado a tronco expirado é solto, sem travar o veículo. Nenhuma árvore em pé é removida por um temporizador.
+
+270 testes Node passaram. Entrada jogável com renderer simulado confirmou remoção da instância real de vegetação após corte, expiração e gravação da árvore, reabertura sem regrowth, compatibilidade de saves, controles SET7 e 30 FPS. Fluxos históricos passaram. Inspeção visual de geometria Three.js exportada conferiu placas e grade, sem teste físico Android. A origem oficial 3D e o 2D permanecem intactos.

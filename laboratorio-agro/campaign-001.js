@@ -1,15 +1,16 @@
+import {SET7_NAMES} from './set7-identity-001.js?v=001';
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
 export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=560, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
- utv:{name:'UTV Trail 4×4',price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
- bike:{name:'Moto de trilha Serra 250',price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
- medium:{name:'Trator médio',price:620,help:'Arado e semeadeira de 3 fileiras.',width:1.15,power:3.8,scale:1.03,paint:0xb56534},
- truck:{name:'Caminhão',price:780,help:'Leva até 32 unidades de farinha da moenda à loja.'},
- tractor:{name:'Trator grande',price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
- tracked:{name:'Trator de esteiras',price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
- plane:{name:'Avião agrícola',price:1500,help:'Decola da pista da fazenda e aplica adubo.'},
- raptor:{name:'Ford Ranger Raptor',price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
+ utv:{name:SET7_NAMES.utv,price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
+ bike:{name:SET7_NAMES.bike,price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
+ medium:{name:SET7_NAMES.medium,price:620,help:'Arado e semeadeira de 3 fileiras.',width:1.15,power:3.8,scale:1.03,paint:0xb56534},
+ truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades de farinha da moenda à loja.'},
+ tractor:{name:SET7_NAMES.tractor,price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
+ tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
+ plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo.'},
+ raptor:{name:SET7_NAMES.raptor,price:4800,help:'Picape premium com tração 4×4, suspensão e faróis.'},
 });
 export const CAMP_CHAINS=Object.freeze({
  wheat:{crop:'Trigo',item:'flour',name:'Farinha de trigo',price:FLOUR_UNIT_PRICE,seconds:1.05},

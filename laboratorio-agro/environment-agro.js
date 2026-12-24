@@ -147,7 +147,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,coverCleared=()=>false,onTreesExpired=()=>{},sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -553,8 +553,10 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   for(const {mesh,items,k} of chunk.batches){
    let n=0;
    for(const p of items){
-    if(cleared(core,p,k<2))continue;
-    if(sandboxTrees&&k<2&&p.id>=0){
+    if(cleared(core,p,k<2)||(sandboxTrees&&(k===2||k===3)&&p.id>=0&&coverCleared(p.m.elements[12],p.m.elements[14])))continue;
+    // Every surviving plant/rock follows the same surface, even on
+    // fractional terrain changes. Cuts also remove the low cover.
+    if(sandboxTrees&&p.id>=0){
      dummy.matrix.copy(p.m);dummy.matrix.elements[13]+=treeHeight(p.m.elements[12],p.m.elements[14]);
      mesh.setMatrixAt(n,dummy.matrix);
     }else mesh.setMatrixAt(n,p.m);
@@ -583,6 +585,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   const m=new T.InstancedMesh(models[k],finishes[k],Math.max(64,2**Math.ceil(Math.log2(n))));
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   if(k!==11){m.setColorAt(0,shade);m.instanceColor.setUsage(T.DynamicDrawUsage);}
+  if([2,3,8,9].includes(k))m.userData.groundCover=true;
   m.frustumCulled=false;m.castShadow=k===6||k===7;m.receiveShadow=k!==11&&k!==5;
   m.count=0;root.add(m);return pools[k]=m;
  }
@@ -724,7 +727,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  }
  function updateFallen(focus,dt){
   if(!sandboxTrees)return;
-  const moving=sandboxTrees.active.size>0;sandboxTrees.tick(dt??0);
+  const moving=sandboxTrees.active.size>0;const expired=sandboxTrees.tick(dt??0);if(expired.length)onTreesExpired(expired);
   fallClock+=dt??0;
   const x=Math.round(focus.x/2),z=Math.round(focus.z/2);
   if(!moving&&fallCount===sandboxTrees.revision&&x===fallX&&z===fallZ&&fallDensity===treesDensity&&fallClock<.5)return;
@@ -787,7 +790,10 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   updateFallen(focus,villageFrame?.dt);
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,setVehicleSight,treePresent,agricultureBlocked(i,x,z){
+ return {sync,update,configure,setVehicleSight,treePresent,groundCoverAt(i){
+  if(!current||i<0)return null;const p=current.coords(i),ch=chunks.find(c=>c.X===32*Math.floor(p.x/32)&&c.Z===32*Math.floor(p.z/32));
+  for(const b of ch?.batches??[])if(b.k===2||b.k===3){const item=b.items.find(t=>t.id===i);if(item)return {x:item.m.elements[12],z:item.m.elements[14],visible:!cleared(current,item,false)&&!(sandboxTrees&&coverCleared(item.m.elements[12],item.m.elements[14]))};}return null;
+ },agricultureBlocked(i,x,z){
    return demolition?demolition.blocks(x,z,.71):village.clears(i)||village.blocks(x,z,.71)||relic.clears(x,z,true)||etherRuins.clears(x,z)||eterSign.clears(x,z,true)||eterLab.clears(x,z);
   },updateEarthworks(plot,height){
    if(!current||!plot)return;

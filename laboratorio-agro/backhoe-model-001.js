@@ -1,3 +1,4 @@
+import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {BACKHOE,BACKHOE_PARK,FRONT,REAR,BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=004';
@@ -32,7 +33,7 @@ function builder(parent){
 }
 // Four-letter industrial stencil, raised only millimetres above the side
 // panel and batched with the existing vehicle geometry (no canvas texture).
-const brandGlyphs=['111 100 111 001 111','111 100 110 100 111','111 010 010 010 010','111 001 010 010 010'];
+const brandGlyphs=SET7_GLYPHS;
 function set7(b,side,x,y,z,unit){
  b.bevel('black',side*x,y,z,.015,unit*6.1,unit*16.2,.003);
  for(let j=0;j<brandGlyphs.length;j++)brandGlyphs[j].split(' ').forEach((row,i)=>{
@@ -70,7 +71,7 @@ function bucket(parent,sx,sy,sz){
  b.finish();return frame;
 }
 export function createBackhoe(scene){
- const root=group(scene);root.name=BACKHOE.name;root.userData.brand=BACKHOE.brand;root.rotation.order='YXZ';
+ const root=group(scene);root.name=BACKHOE.name;root.userData.brand=BACKHOE.brand;root.userData.vehicleName=BACKHOE.name;root.rotation.order='YXZ';
  const body=builder(root),glass=group(root),g=builder(glass);
  body.bevel('black',0,.57,0,1.29,.31,2.34,.06);body.bevel('shade',0,.62,-1.49,1.48,.24,.36,.045);body.bevel('black',0,.48,-1.43,.87,.21,.42,.025);
  body.profile('yellow',[[.20,.74],[1.23,.72],[1.34,.95],[1.18,1.25],[.4,1.38],[.31,1.31]],1.05,0,.045);

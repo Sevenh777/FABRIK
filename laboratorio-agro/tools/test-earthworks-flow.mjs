@@ -73,7 +73,7 @@ try{
   const v=base.campAux.excavator;
   assert(v,'escavadeira deve aparecer no modo livre');
   els.get('vehicles').onclick();
-  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Escavadeira BAT');
+  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Escavadeira SET7');
   assert(card&&!card.disabled);await card.onclick();assert.equal(base.mode,'excavator');
   assert(!doc.body.dataset.menuOpen,'ao entrar, o menu recolhe');
   els.get('quickMenu').onclick();assert.equal(doc.body.dataset.menuOpen,'true');
@@ -159,7 +159,7 @@ try{
   assert(r,'o mapa precisa ter um trecho de rio experimental');
   assert(base.earth.allowed(r.site.x,r.site.z),'margem experimental deve liberar escavação');
   els.get('earthMenu').onclick();
-  const start=els.get('panelBody').children.find(b=>b.textContent==='Testar na margem com a BAT');
+  const start=els.get('panelBody').children.find(b=>b.textContent==='Testar na margem com a SET7');
   assert(start);await start.onclick();assert.equal(base.mode,'excavator');
   els.get('auxTool').onclick();base.gameFrames(120);
   const at=r.site,soil=base.earth.height(at.x,at.z);
@@ -191,7 +191,7 @@ try{
   assert(v&&base.graderClear(v.pose),'motoniveladora precisa nascer numa vaga livre');
   const initial={...v.pose};
   els.get('vehicles').onclick();
-  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Motoniveladora 670 P');
+  const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Motoniveladora SET7 670 P');
   assert(card&&!card.disabled);await card.onclick();assert.equal(base.mode,'grader');
   els.get('tractorCamera').onclick();assert.equal(els.get('tractorCamera').textContent,'Câmera: 1ª pessoa');
   els.get('auxTool').onclick();assert.equal(els.get('auxTool').textContent,'Lâmina: direita');
@@ -222,7 +222,7 @@ try{
  }
 
  els.get('vehicles').onclick();
- const bikeCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Moto de trilha Serra 250');
+ const bikeCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Moto de trilha SET7 Serra 250');
  assert(bikeCard&&!bikeCard.disabled);await bikeCard.onclick();assert.equal(base.mode,'bike');assert(base.campAux.bike.pose.bikePhysics);
  const initialBike={...base.campAux.bike.pose};
  const steering=base.campAux.bike.visual.bars;
@@ -233,7 +233,7 @@ try{
  for(let k=0;k<64;k++)base.moveAux(1/60,new Set());
  els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
  assert(base.campAux.medium&&base.campAux.tracked,'os dois tratores devem estar disponíveis em save livre novo');
- for(const [id,label] of [['medium','Trator médio'],['tracked','Trator de esteiras']]){
+ for(const [id,label] of [['medium','Trator médio SET7'],['tracked','Trator de esteiras SET7']]){
   els.get('vehicles').onclick();
   const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
   assert(card&&!card.disabled,label);card.onclick();assert.equal(base.mode,id);
@@ -449,7 +449,7 @@ try{
  purchase.campaign.cash=576;
  storage.set(campaignStorage,JSON.stringify(purchase));const c=await import(options.href+'?campaign-combine-buy');
  els.get('walk').onclick();c.locateWalker(c.campSites.shop.x+1,c.campSites.shop.z);els.get('inspectWalk').onclick();
- const buyCombine=together('Comprar colheitadeira · R$ 560');
+ const buyCombine=together('Comprar colheitadeira SET7 · R$ 560');
  assert(buyCombine&&!buyCombine.disabled);buyCombine.onclick();buyCombine.onclick();
  assert(c.campaign.state().combine);assert.equal(c.campaign.state().cash,16);assert(c.parkedManual);
  els.get('close').onclick();
@@ -544,7 +544,7 @@ try{
  const catalogShop=fleet.campSites.shop;
  fleet.locateWalker(catalogShop.x+1,catalogShop.z);els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
  const card=(label)=>els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent===label);
- for(const [id,label] of [['medium','Trator médio · R$ 620'],['truck','Caminhão · R$ 780'],['tractor','Trator grande · R$ 900'],['tracked','Trator de esteiras · R$ 1.250'],['plane','Avião agrícola · R$ 1.500'],['raptor','Ford Ranger Raptor · R$ 4.800']]){
+ for(const [id,label] of [['medium','Trator médio SET7 · R$ 620'],['truck','Caminhão SET7 · R$ 780'],['tractor','Trator grande SET7 · R$ 900'],['tracked','Trator de esteiras SET7 · R$ 1.250'],['plane','Avião agrícola SET7 · R$ 1.500'],['raptor','SET7 Raptor · R$ 4.800']]){
   const b=card(label);assert(b&&!b.disabled,label);
   b.onclick();assert(fleet.campaign.owns(id),label+': '+els.get('panelBody').children[0]?.textContent);
   assert(fleet.campVehiclePose(id));
@@ -590,7 +590,7 @@ try{
  assert(!again.campaign.owns('bike')&&!again.campVehiclePose('bike'));
  els.get('walk').onclick();again.locateWalker(again.campSites.shop.x+1,again.campSites.shop.z);
  els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
- const offer=card('Moto de trilha Serra 250 · R$ 420');
+ const offer=card('Moto de trilha SET7 Serra 250 · R$ 420');
  assert(offer&&!offer.disabled);offer.onclick();assert(again.campaign.owns('bike'));
  assert.equal(again.campaign.state().cash,1786);
  els.get('close').onclick();parkBeside(again,'bike');await again.campStart('bike');assert.equal(again.mode,'bike');assert(again.campAux.bike.pose.bikePhysics);
@@ -606,7 +606,7 @@ try{
   assert(!u.campaign.owns('utv')&&!u.campAux.utv);
   els.get('walk').onclick();u.locateWalker(u.campSites.shop.x+1,u.campSites.shop.z);
   els.get('inspectWalk').onclick();together('Catálogo de veículos').onclick();
-  const buy=card('UTV Trail 4×4 · R$ 2.400');assert(buy&&!buy.disabled);buy.onclick();
+  const buy=card('UTV SET7 Trail 4×4 · R$ 2.400');assert(buy&&!buy.disabled);buy.onclick();
   assert(u.campaign.owns('utv')&&u.campAux.utv);assert.equal(u.campaign.state().cash,600);
   els.get('close').onclick();parkBeside(u,'utv');await u.campStart('utv');assert.equal(u.mode,'utv');
   els.get('exit').onclick();assert.equal(u.mode,'walk');u.saveForTest();
@@ -903,7 +903,7 @@ try{
   storage.set(key,JSON.stringify(save));
   g=await import(options.href+'?garage-fleet');
   els.get('vehicles').onclick();
-  const compactCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Trator pequeno');
+  const compactCard=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Trator pequeno SET7');
   assert(compactCard&&!compactCard.disabled);compactCard.onclick();assert.equal(g.mode,'compact');if(g.compactHaul.attached)g.compactHaul.hitch();
   els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();
   const field=g.farm.list()[0];g.startDrive(field.id,'harvest');assert.equal(g.mode,'combine');els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();
@@ -912,7 +912,7 @@ try{
   for(const id of ids){
    assert(g.garageOwned(id),id+' owned');assert.equal(g.garageBlockedReason(id),'',id);
    g.showGarage();const cards=els.get('panelBody').children.flatMap(n=>n.children);
-   const card=cards.find(n=>n.children?.[0]?.textContent?.startsWith('Guardar · ')&&n.onclick&&n.children[0].textContent.includes(({bike:'Serra 250',utv:'UTV Trail',grader:'Motoniveladora',excavator:'Escavadeira BAT',tracked:'Trator de esteiras',medium:'Trator médio',tractor:'Trator grande',compact:'Trator pequeno',combine:'Colheitadeira',truck:'Caminhão',raptor:'Ranger Raptor',plane:'Avião agrícola'})[id]));
+   const card=cards.find(n=>n.children?.[0]?.textContent?.startsWith('Guardar · ')&&n.onclick&&n.children[0].textContent.includes(({bike:'Serra 250',utv:'UTV SET7 Trail',grader:'Motoniveladora',excavator:'Escavadeira SET7',tracked:'Trator de esteiras',medium:'Trator médio',tractor:'Trator grande',compact:'Trator pequeno',combine:'Colheitadeira',truck:'Caminhão',raptor:'SET7 Raptor',plane:'Avião agrícola'})[id]));
    assert(card&&!card.disabled,id+' card');card.onclick();assert(g.garage.stored(id),id+' must be parked: '+els.get('panelBody').children.map(n=>n.textContent).join(' '));
    const p=g.garagePose(id),q=g.garage.slot(id);assert(Math.hypot(p.x-q.x,p.z-q.z)<.01,id+' pose');
   }
@@ -924,7 +924,7 @@ try{
   assert.equal(r.garage.snapshot().length,11);
   for(const id of ids.filter(id=>id!=='utv')){
    const beforePose={...r.garagePose(id)};
-   r.showGarage();const text=({bike:'Serra 250',grader:'Motoniveladora',excavator:'Escavadeira BAT',tracked:'Trator de esteiras',medium:'Trator médio',tractor:'Trator grande',compact:'Trator pequeno',combine:'Colheitadeira',truck:'Caminhão',raptor:'Ranger Raptor',plane:'Avião agrícola'})[id];
+   r.showGarage();const text=({bike:'Serra 250',grader:'Motoniveladora',excavator:'Escavadeira SET7',tracked:'Trator de esteiras',medium:'Trator médio',tractor:'Trator grande',compact:'Trator pequeno',combine:'Colheitadeira',truck:'Caminhão',raptor:'SET7 Raptor',plane:'Avião agrícola'})[id];
    const b=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent?.startsWith('Retirar · ')&&n.children[0].textContent.includes(text));
    assert(b&&!b.disabled,id);b.onclick();assert(!r.garage.stored(id));assert.deepEqual(r.garagePose(id),beforePose);
   }

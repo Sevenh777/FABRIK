@@ -1,14 +1,17 @@
 // Terrain-independent identity: every ambient tree has a stable map cell.
 // Only struck trees acquire dynamic state. Resting trunks remain spatially indexed.
-export function createSandboxTrees(world,saved=[],height=()=>0){
+export const TREE_LIFETIME=60; // active simulation seconds, including the fall
+export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
  const standing=new Map(),fallen=new Map(),nearby=new Map(),active=new Set();
- let revision=0;
+ const expired=new Set(Array.isArray(removed)?removed.filter(id=>Number.isSafeInteger(id)&&id>=0&&id<(world.W??192)*(world.H??192)):[]);
+ const isFallen=id=>fallen.has(id)||expired.has(id);
+ let revision=0,clock=0,nextExpiry=Infinity;
  const key=(x,z)=>world.idx(Math.round(x),Math.round(z));
  const pointSegment=(x,z,ax,az,bx,bz)=>{
   const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
   return Math.hypot(x-ax-t*dx,z-az-t*dz);
  };
- const validSaved=new Map(Array.isArray(saved)?saved.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isFinite(r[1])).map(([id,yaw,x,z])=>[id,{yaw,x,z}]):[]);
+ const validSaved=new Map(Array.isArray(saved)?saved.filter(r=>Array.isArray(r)&&Number.isInteger(r[0])&&Number.isFinite(r[1])).map(([id,yaw,x,z,remaining])=>[id,{yaw,x,z,remaining}]):[]);
  function unindex(q){
   for(const i of q.cells??[]){const set=nearby.get(i);set?.delete(q);if(!set?.size)nearby.delete(i);}
   q.cells=[];
@@ -22,8 +25,10 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
    }
  }
  function topple(p,yaw,settled=false,at=null){
-  if(fallen.has(p.id))return false;
-  const q={...p,yaw,age:settled?2:0,length:p.sy*2.05};if(at&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&key(at.x,at.z)>=0){q.x=at.x;q.z=at.z;}
+  if(isFallen(p.id))return false;
+  const remaining=Number.isFinite(at?.remaining)?Math.max(0,Math.min(TREE_LIFETIME,at.remaining)):TREE_LIFETIME;
+  if(!remaining){expired.add(p.id);return false;}
+  const q={...p,yaw,age:settled?2:0,length:p.sy*2.05,expires:clock+remaining};nextExpiry=Math.min(nextExpiry,q.expires);if(at&&Number.isFinite(at.x)&&Number.isFinite(at.z)&&key(at.x,at.z)>=0){q.x=at.x;q.z=at.z;}
   fallen.set(p.id,q);index(q);revision++;if(!settled)active.add(q);return true;
  }
  function register(p){
@@ -36,7 +41,7 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   for(let z=Math.floor(Math.min(az,bz)-radius-.5);z<=Math.ceil(Math.max(az,bz)+radius+.5);z++)
    for(let x=Math.floor(Math.min(ax,bx)-radius-.5);x<=Math.ceil(Math.max(ax,bx)+radius+.5);x++){
     const p=standing.get(key(x,z));
-    if(!p||fallen.has(p.id)||!enabled(p)||pointSegment(p.x,p.z,ax,az,bx,bz)>radius+p.r)continue;
+    if(!p||isFallen(p.id)||!enabled(p)||pointSegment(p.x,p.z,ax,az,bx,bz)>radius+p.r)continue;
     if(Math.hypot(bx-p.x,bz-p.z)>Math.hypot(ax-p.x,az-p.z)+.0001)continue;
     const h=height(p.x,p.z);if(maxY<h+.1||minY>h+p.sy*1.75)continue;
     if(force<.8+5*p.r){blocked=true;continue;}
@@ -55,7 +60,7 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   const rad=Math.hypot(width,Math.max(nose,tail))+margin+.55,felled=[];
   for(let z=Math.floor(to.z-rad);z<=Math.ceil(to.z+rad);z++)for(let x=Math.floor(to.x-rad);x<=Math.ceil(to.x+rad);x++){
    const p=standing.get(key(x,z));
-   if(!p||fallen.has(p.id)||!enabled(p))continue;
+   if(!p||isFallen(p.id)||!enabled(p))continue;
    const a=p.x-to.x,b=p.z-to.z,u=a*c-b*s,v=a*s+b*c;
    const cu=Math.max(-width,Math.min(width,u)),cv=Math.max(-tail,Math.min(nose,v));
    if(Math.hypot(u-cu,v-cv)>p.r+margin)continue;
@@ -71,7 +76,7 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
  function blocks(x,z,r=.18,enabled=()=>true,logs=true){
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const p=standing.get(key(x+dx,z+dz));
-   if(p&&!fallen.has(p.id)&&enabled(p)&&Math.hypot(p.x-x,p.z-z)<p.r+r)return true;
+   if(p&&!isFallen(p.id)&&enabled(p)&&Math.hypot(p.x-x,p.z-z)<p.r+r)return true;
   }
   if(logs)for(const q of nearby.get(key(x,z))??[]){
    const l=q.length*Math.sin(Math.min(1,q.age/1.15)**2*Math.PI/2);
@@ -104,7 +109,7 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
    if(key(a,b)<0||!free(a,b))return false;
    for(let iz=-1;iz<=1;iz++)for(let ix=-1;ix<=1;ix++){
     const p=standing.get(key(a+ix,b+iz));
-    if(p&&!fallen.has(p.id)&&enabled(p)){
+    if(p&&!isFallen(p.id)&&enabled(p)){
      const next=Math.hypot(p.x-a,p.z-b),before=Math.hypot(p.x-(q.x+j*dx),p.z-(q.z+j*dz));
      // A trunk can land against a standing tree; permit separating, never increasing overlap.
      if(next<p.r+q.r+.06&&next<=before+.0001)return false;
@@ -167,12 +172,24 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   // Keep them hull-only: a vertical trunk is not a driveable surface.
   if(enabled)for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++){
    const q=standing.get(key(i,j));
-   if(!q||fallen.has(q.id)||!enabled(q))continue;
+   if(!q||isFallen(q.id)||!enabled(q))continue;
    const y=height(q.x,q.z);
    out.push({id:q.id,a:{x:q.x,y:y-.1,z:q.z},b:{x:q.x,y:y+1.78*q.sy,z:q.z},radius:q.r,hullOnly:true});
   }
   return out;
  }
- function tick(dt){for(const q of active){const age=q.age;q.age=Math.min(2,q.age+dt);if(age<1.15&&q.age>=1.15)revision++;if(q.age>=2)active.delete(q);}}
- return {register,hit,hitBody,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
+ function tick(dt){
+  if(!Number.isFinite(dt)||dt<=0)return [];
+  clock+=dt;
+  for(const q of active){const age=q.age;q.age=Math.min(2,q.age+dt);if(age<1.15&&q.age>=1.15)revision++;if(q.age>=2)active.delete(q);}
+  if(clock+1e-9<nextExpiry)return [];
+  const gone=[];nextExpiry=Infinity;
+  for(const q of fallen.values()){
+   if(q.expires<=clock+1e-9){
+    unindex(q);active.delete(q);fallen.delete(q.id);expired.add(q.id);gone.push(q.id);revision++;
+   }else nextExpiry=Math.min(nextExpiry,q.expires);
+  }
+  return gone;
+ }
+ return {register,hit,hitBody,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z,Math.round(Math.max(0,q.expires-clock)*1000)/1000]),removedSnapshot:()=>[...expired].sort((a,b)=>a-b),isFallen};
 }

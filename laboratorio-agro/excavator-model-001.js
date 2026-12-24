@@ -1,6 +1,8 @@
+import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
+import {set7Identity} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BASE,BOOM,STICK,PARK,BUCKET_DROP,BUCKET_SHELL,BUCKET_TEETH,BOOM_PROFILE,STICK_PROFILE} from './excavator-001.js?v=011';
+import {BASE,BOOM,STICK,PARK,BUCKET_DROP,BUCKET_SHELL,BUCKET_TEETH,BOOM_PROFILE,STICK_PROFILE} from './excavator-001.js?v=012';
 const colors={yellow:0xedab24,bright:0xf7c74f,shadow:0xaa7521,dark:0x202326,track:0x333638,
  steel:0x636867,chrome:0xb8c2c8,glass:0x476776,cream:0xf3e7c9,white:0xffffff,red:0xbc3227};
 const M=Object.fromEntries(Object.entries(colors).map(([k,color])=>[k,new T.MeshStandardMaterial({color,
@@ -42,11 +44,11 @@ function build(group){
  }
  return {block,roll,put,link,profile,hose,finish};
 }
-const glyphs=['1110 1001 1110 1001 1110','0110 1001 1111 1001 1001','1111 0110 0110 0110 0110'];
+const glyphs=SET7_GLYPHS;
 function label(b,x,y,z,dir,s){
  b.block('dark',x,y,z,.025,s*6.2,s*16);
- for(let j=0;j<3;j++)glyphs[j].split(' ').forEach((row,i)=>[...row].forEach((on,k)=>{
-  if(on==='1')b.block('white',x+dir*.016,y+(2-i)*s,z+dir*(7-5*j-k)*s,.014,s*1.02,s*1.02);
+ for(let j=0;j<4;j++)glyphs[j].split(' ').forEach((row,i)=>[...row].forEach((on,k)=>{
+  if(on==='1')b.block('white',x+dir*.016,y+(2-i)*s,z+dir*(7-4*j-k)*s,.014,s*1.02,s*1.02);
  }));
 }
 const TRACK_LEN=2.22,R=.30,TRACK_LOOP=2*TRACK_LEN+Math.PI*2*R;
@@ -103,7 +105,7 @@ function bucketShell(shape){
 }
 export function createBatExcavator(scene){
  const root=new T.Group(),upper=new T.Group(),boom=new T.Group(),stick=new T.Group(),hinge=new T.Group(),bucket=new T.Group(),glass=new T.Group();
- root.name='Escavadeira BAT';root.rotation.order='YXZ';scene.add(root);root.add(upper);upper.add(boom,glass);
+ root.name='Escavadeira SET7';set7Identity(root,'excavator');root.rotation.order='YXZ';scene.add(root);root.add(upper);upper.add(boom,glass);
  boom.position.set(BASE.x,BASE.y,BASE.z);boom.add(stick);stick.position.z=BOOM;stick.add(hinge);hinge.position.z=STICK;
  hinge.add(bucket);bucket.position.set(0,-BUCKET_DROP,0);
  // Local +Z is the mouth for both the steel shell and granular solver.

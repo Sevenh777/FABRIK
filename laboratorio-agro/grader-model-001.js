@@ -1,5 +1,6 @@
+import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
-import {BLADE_ANGLES,BLADE_WIDTH,BLADE_Z} from './grader-001.js?v=007';
+import {BLADE_ANGLES,BLADE_WIDTH,BLADE_Z} from './grader-001.js?v=008';
 const mats=Object.fromEntries(Object.entries({yellow:0xf4b411,dark:0x222729,steel:0x5d6568,chrome:0xadbac0,tire:0x191a1b,
  tread:0x272827,glass:0x42606b,seat:0x3f4849,silver:0xd6e0e4,amber:0xffa023,red:0xb53a21}).map(([key,color])=>[key,new T.MeshStandardMaterial({
  color,roughness:key==='glass'?.26:.77,metalness:['chrome','steel','silver'].includes(key)?.42:0})]));
@@ -70,11 +71,11 @@ function placard(parent,side,z,y,label,width){
  ctx.fillStyle='#fff';ctx.font='bold 53px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,49);
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
  const mesh=new T.Mesh(new T.PlaneGeometry(width,.146),new T.MeshBasicMaterial({map:tex}));
- mesh.rotation.y=side*Math.PI*.5;mesh.position.set(side*(label==='DEERE'?.185:.566),y,z);parent.add(mesh);
+ mesh.rotation.y=side*Math.PI*.5;mesh.position.set(side*.566,y,z);parent.add(mesh);
 }
 export function createMotorGrader(scene){
  const root=new T.Group(),outline=new T.Group(),cab=new T.Group(),glass=new T.Group(),slide=new T.Group(),turntable=new T.Group(),blade=new T.Group();
- root.name='Motoniveladora 670 P';scene.add(root);root.add(outline,cab,glass,slide);slide.add(turntable);turntable.add(blade);
+ root.name='Motoniveladora SET7 670 P';set7Identity(root,'grader');scene.add(root);root.add(outline,cab,glass,slide);slide.add(turntable);turntable.add(blade);
  root.rotation.order='YXZ';slide.position.z=BLADE_Z;
  const g=bunch(outline),c=bunch(cab),w=bunch(glass);
  for(const side of [-1,1]){
@@ -124,7 +125,7 @@ export function createMotorGrader(scene){
  c.box('amber',.36,2.27,-.8,.102,.085,.102);
  w.box('glass',0,1.65,-.232,.87,.87,.021,-.125);
  w.box('glass',0,1.65,-.865,.865,.87,.021);w.finish();g.finish();c.finish();
- placard(outline,-1,1.31,1.267,'DEERE',.71);placard(outline,1,1.31,1.267,'DEERE',.71);
+ set7Badges(outline,[-1,1].flatMap(s=>[{x:s*.217,y:1.305,z:1.23,width:.67,height:.13,yaw:s*Math.PI/2},{x:s*.604,y:1.10,z:-2.04,width:.35,height:.13,yaw:s*Math.PI/2}]));
  placard(outline,-1,-1.04,1.285,'670 P',.43);placard(outline,1,-1.04,1.285,'670 P',.43);
  const steerWheel=new T.Group();steerWheel.position.set(0,1.475,-.37);steerWheel.rotation.x=-1.04;cab.add(steerWheel);
  const rim=new T.Mesh(ringGeo,mats.dark);rim.scale.setScalar(.35);steerWheel.add(rim);

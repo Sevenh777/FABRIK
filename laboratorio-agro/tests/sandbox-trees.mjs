@@ -77,3 +77,15 @@ test('vegetação decorativa não registrada não colide; árvores não existent
  assert.deepEqual(s.hitBody(p,{...p,z:40.2},{...spec,enabled:()=>false}),[]);
  assert.equal(s.fallen.size,0);
 });
+
+test('fallen trees expire globally, clear every collision and persist without regrowing',()=>{
+ const p=tree(20,20),s=createSandboxTrees(world);s.register(p);
+ assert.equal(s.hit(20,19,20,20,{force:9}).felled.length,1);
+ s.tick(2);assert(s.blocks(20,20));s.tick(40);
+ const saved=s.snapshot(),re=createSandboxTrees(world,saved,()=>0,s.removedSnapshot());re.register(p);
+ assert(re.isFallen(p.id));assert(re.blocks(20,20));assert.equal(re.tick(17).length,0);
+ assert.deepEqual(re.tick(1.01),[p.id]);assert(re.isFallen(p.id));assert(!re.fallen.has(p.id));
+ assert(!re.blocks(20,20));assert(!re.fallingBlocks(20,20));assert.equal(re.query(20,20,4).size,0);assert.equal(re.wheelObstacles(20,20,4,()=>true).length,0);assert(!re.towLog(p.id,.2,0));
+ const reopened=createSandboxTrees(world,re.snapshot(),()=>0,re.removedSnapshot());reopened.register(p);
+ assert(reopened.isFallen(p.id));assert(!reopened.blocks(20,20));assert.equal(reopened.hit(20,19,20,20,{force:99}).felled.length,0);
+});

@@ -1,8 +1,9 @@
+import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {UTV} from './utv-001.js?v=002';
 export function createUTV(scene){
- const root=new T.Group();root.name='UTV · quatro lugares';scene.add(root);
+ const root=new T.Group();root.name='SET7 Trail 4×4';set7Identity(root,'utv');scene.add(root);
  const body=new T.Group();root.add(body);
  const mat=(color,metalness=.1,roughness=.8)=>new T.MeshStandardMaterial({color,metalness,roughness,flatShading:true});
  const blue=mat(0x577c99,.38,.61),light=mat(0x7897ad,.30,.6),dark=mat(0x22282c,.32),black=mat(0x111619),rubber=mat(0x242a2d),orange=mat(0xed9b25,.35),steel=mat(0x7f8e95,.7,.42),seat=mat(0x32373b),white=mat(0xe2edf2,.2),red=mat(0x9e2926);
@@ -48,11 +49,7 @@ export function createUTV(scene){
   const pm=blue.clone();pm.side=T.DoubleSide;body.add(new T.Mesh(panel,pm));
   box(body,orange,s*.57,.86,.53,.035,.09,.25);
   // Small geometric model badge on both side panels, no texture reads.
-  const glyphs={U:[[0,1,0,0],[0,0,1,0],[1,0,1,1]],T:[[0,1,1,1],[.5,1,.5,0]],V:[[0,1,.5,0],[.5,0,1,1]]};
-  for(const [j,k] of [...'UTV'].entries())for(const [a,b,c,d] of glyphs[k]){
-   const z0=-.49+s*(j*.12-.12),w=.082,h=.13;
-   link(body,light,[s*.58,.76+b*h,z0+s*a*w],[s*.58,.76+d*h,z0+s*c*w],.012);
-  }
+  // The SET7 badges are batched on these panels below.
   const head=box(body,white,s*.43,.87,1.51,.17,.065,.045);head.rotation.y=s*.32;
   link(body,white,[s*.23,.96,1.57],[s*.50,.98,1.37],.021);
   link(body,white,[s*.50,.98,1.37],[s*.56,.83,1.45],.022);
@@ -79,6 +76,7 @@ export function createUTV(scene){
  const steering=new T.Group();steering.position.set(-.255,1.04,.49);steering.rotation.x=-.58;body.add(steering);
  const rim=new T.Mesh(new T.TorusGeometry(.115,.017,6,12),black);steering.add(rim);box(steering,metal(),0,0,0,.19,.028,.024);box(steering,dark,0,0,0,.055,.055,.04);
  function metal(){return steel;}
+ set7Sides(body,{x:.575,y:.745,z:-.34,width:.43,height:.13});
  const wheels=[],tireGeo=new T.CylinderGeometry(UTV.tire,UTV.tire,.23,16,1),rimGeo=new T.CylinderGeometry(.20,.20,.242,12);
  tireGeo.rotateZ(Math.PI/2);rimGeo.rotateZ(Math.PI/2);
  const springPts=[];for(let i=0;i<=80;i++){const t=i/80,a=t*Math.PI*14;springPts.push(new T.Vector3(Math.cos(a)*.072,t,Math.sin(a)*.072));}

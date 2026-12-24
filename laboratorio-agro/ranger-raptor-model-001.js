@@ -1,3 +1,5 @@
+import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
+import {set7Identity,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RAPTOR_WHEELS,TIRE} from './ranger-raptor-001.js?v=003';
@@ -7,12 +9,12 @@ import {drawRaptorScreen} from './raptor-navigation-001.js?v=002';
 const TAU=Math.PI*2;
 export function createRangerRaptor(scene){
  const root=new T.Group(),body=new T.Group(),cabinBits=new T.Group(),wheelRoot=new T.Group();
- root.name='Ford Ranger Raptor';body.name='Chassi suspenso';root.add(body,wheelRoot);body.add(cabinBits);scene.add(root);
+ root.name='SET7 Raptor';set7Identity(root,'raptor');body.name='Chassi suspenso';root.add(body,wheelRoot);body.add(cabinBits);scene.add(root);
  const tone=(name,color,metalness=0,roughness=.64)=>{const m=new T.MeshStandardMaterial({color,metalness,roughness});m.name=name;return m;};
  const M={
   paint:tone('Cinza grafite',0x272e34,.32,.33),cap:tone('Reflexos do capô',0x353e46,.28,.33),
   edge:tone('Alargadores',0x222830,.13,.8),black:tone('Grade preta',0x0c1115,.10,.70),
-  silver:tone('Alumínio',0xaab2b8,.43,.41),letter:tone('FORD',0xa3aeb7,.39,.37),
+  silver:tone('Alumínio',0xaab2b8,.43,.41),letter:tone('SET7',0xa3aeb7,.39,.37),
   beam:new T.MeshBasicMaterial({name:'beam',color:0x6b7981}),
   brake:new T.MeshBasicMaterial({name:'brake',color:0x651322}),
   reverse:new T.MeshBasicMaterial({name:'reverse',color:0x7f8586}),
@@ -170,18 +172,13 @@ export function createRangerRaptor(scene){
   add(body,'trim',new T.RingGeometry(.032,.037,6,1),xx,yy,2.144,0,0,Math.PI/6);
  }
  box(body,'edge',0,.857,2.169,1.233,.125,.046);
- function glyph(letter,cx){
-  const map={F:['11111','11000','11110','11000','11000'],O:['01110','11011','11011','11011','01110'],
-   R:['11110','11011','11110','11011','11011'],D:['11110','11011','11011','11011','11110']};
-  const rows=map[letter],w=.047,h=.022;
-  for(let j=0;j<5;j++){
-   let a=-1;
-   for(let i=0;i<=5;i++){
-    if(rows[j][i]==='1'){if(a<0)a=i;}else if(a>=0){box(body,'letter',cx+(a+i-1-4)*w*.5,.899-j*h,2.205,(i-a)*w+.001,h+.001,.021);a=-1;}
-   }
-  }
+ function glyph(rows,cx){
+  const w=.066,h=.022;
+  rows.split(' ').forEach((row,j)=>{let a=-1;for(let i=0;i<=3;i++){
+   if(row[i]==='1'){if(a<0)a=i;}else if(a>=0){box(body,'letter',cx+(a+i-1-2)*w*.5,.899-j*h,2.205,(i-a)*w+.001,h+.001,.021);a=-1;}
+  }});
  }
- for(let i=0;i<4;i++)glyph('FORD'[i],(i-1.5)*.282);
+ SET7_GLYPHS.forEach((rows,i)=>glyph(rows,(i-1.5)*.282));
  function decal(text,width,height,color,bg=null,italic=false){
   let mat;
   if(typeof document==='undefined'){mat=new T.MeshBasicMaterial({color:bg??color,side:T.DoubleSide});mat.userData.label=text;}
@@ -194,9 +191,9 @@ export function createRangerRaptor(scene){
   }
   const mesh=new T.Mesh(new T.PlaneGeometry(width,height),mat);mesh.name=text;body.add(mesh);return mesh;
  }
- decal('RAPTOR',.455,.132,'#20272e','#e8e9e8').position.set(0,.657,2.215);
+ decal('SET7',.455,.132,'#20272e','#e8e9e8').position.set(0,.657,2.215);
  for(const s of [-1,1]){
-  const m=decal('RAPTOR',.515,.120,'#e8e9eb',null,true);m.position.set(s*.764,.929,-1.712);m.rotation.y=s*Math.PI/2;
+  const m=decal('SET7 RAPTOR',.515,.120,'#e8e9eb',null,true);m.position.set(s*.764,.929,-1.712);m.rotation.y=s*Math.PI/2;
   for(const k of [0,1])poly(body,k?'trim':'silver',[[-.94+k*.11,1.00],[-.88+k*.11,1.00],[-.72+k*.11,.635],[-.76+k*.11,.635]],s>0?.762:-.766,.004);
  }
  const wheels=[];

@@ -1,9 +1,10 @@
+import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function createAgroTruck(scene,{old=false}={}){
  const root=new T.Group(),sets=new Map(),wheels=[],materials=[];
- root.name='caminhao-agro';scene.add(root);
+ root.name='caminhao-agro';set7Identity(root,'truck');scene.add(root);
  const colors=[0x496b50,0x24312d,0xa8b1aa,0x778c82,0xe1d3a0,0xb94835,0xe9e4d6,0xb5d0d4,0x765246,0x8a6949];
  if(old){colors[0]=0x6b7660;colors[2]=0x89847a;colors[3]=0x73665a;}
  const mat=(old?colors:colors.slice(0,8)).map((color,i)=>new T.MeshStandardMaterial({color,roughness:.83,transparent:i===7,opacity:i===7?.31:1}));materials.push(...mat);
@@ -69,6 +70,9 @@ export function createAgroTruck(scene,{old=false}={}){
   tmp.rotation.y=(i%3-1)*.045;tmp.updateMatrix();sacks.setMatrixAt(i,tmp.matrix);
  }
  sacks.instanceMatrix.needsUpdate=true;sacks.computeBoundingSphere();
+ if(old){set7Badges(left,[{x:-.041,y:-.13,z:-.37,width:.37,height:.105,yaw:-Math.PI/2}]);set7Badges(root,[{x:.619,y:.92,z:.65,width:.38,height:.11,yaw:Math.PI/2}]);}
+ else set7Sides(root,{x:.619,y:.86,z:.65,width:.39,height:.115});
+ set7Badges(root,[{x:0,y:.60,z:1.346,width:.36,height:.105}]);
  let roll=0,sink=0;
  const eye=new T.Vector3(-.25,1.139,.58);
  return {root,render(p,travel=0,cargo=0,slip=0,stuck=false,dt=.04){

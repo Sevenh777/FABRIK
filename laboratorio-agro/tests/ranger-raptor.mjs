@@ -64,7 +64,7 @@ test('preço, primeiro pedido, volume e viagens manuais são exigidos; compra de
  assert.equal(trial.state().cash,cash-RAPTOR_DEAL.price);
  assert(createRaptorDeal(JSON.parse(JSON.stringify(noHistory.snapshot()))).owned);
 });
-test('pátio perto da loja sem campo nem cenário; geometria inclui grade FORD, placa RAPTOR e quatro rodas',()=>{
+test('pátio perto da loja sem campo nem cenário; geometria inclui grade SET7, placa SET7 e quatro rodas',()=>{
  const s=new T.Scene(),floor=new T.Mesh(new T.PlaneGeometry(192,192)),grid=new T.GridHelper(192,192),env=createEnvironment(s,floor,grid);
  env.sync(w);const f=createAgriculture(w);assert(f.add(m.starter).ok);
  const shop=chooseTrialStops(w,w.publicRoads.sites).find(x=>x.kind==='shop');
@@ -75,8 +75,8 @@ test('pátio perto da loja sem campo nem cenário; geometria inclui grade FORD, 
  mesh.render(parked.state);
  assert.equal(mesh.wheels.length,4);
  const parts=[];mesh.root.traverse(x=>{if(x.isMesh)parts.push(x);});
- assert(parts.some(x=>x.material.name==='FORD'&&x.geometry.attributes.position.count>=100));
- assert(parts.some(x=>x.name==='RAPTOR'&&x.position.z>2.2&&x.material.userData.label==='RAPTOR'));
+ assert(parts.some(x=>x.material.name==='SET7'&&x.geometry.attributes.position.count>=100));
+ assert(parts.some(x=>x.name==='SET7'&&x.position.z>2.2&&x.material.userData.label==='SET7'));
  assert(parts.length<65);
  const a=mesh.eye(new T.Vector3());assert(a.y>1.2);
  parked.state.wheelHeight[0]=.25;mesh.render(parked.state,.08);

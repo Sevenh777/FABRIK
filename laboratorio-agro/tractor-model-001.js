@@ -1,3 +1,4 @@
+import {set7Identity,set7Sides,bakeSet7Badge} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildTrackedBody,createCrawlerTracks,TRACKED_PAINT} from './tracked-tractor-model-001.js?v=001';
@@ -9,7 +10,7 @@ export const TRACTOR_EYE=Object.freeze([-.09,1.365,-.465]);
 /** Shared flat-shaded materials, with static surfaces merged per color and pivot. */
 export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false}={}){
  const palette=tracked?{...paint,...TRACKED_PAINT}:accent?{...paint,green:accent,light:new T.Color(accent).multiplyScalar(1.24).getHex(),shadow:new T.Color(accent).multiplyScalar(.65).getHex()}:paint;
- const root=new T.Group();root.scale.setScalar(scale);root.name='agro_tractor';scene.add(root);
+ const root=new T.Group();root.scale.setScalar(scale);root.name='agro_tractor';set7Identity(root,tracked?'tracked':accent?'medium':'tractor');scene.add(root);
  const groups=new Map(),meshes=[];
  const opaque=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,metalness:.07,flatShading:true});
  const glass=new T.MeshStandardMaterial({color:palette.glass,opacity:tracked?.27:.18,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.18,metalness:.05,flatShading:true});
@@ -200,6 +201,7 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   frontImplement.visible=mounted||!!stand;
   if(!mounted&&stand){frontImplement.position.set(stand.x,.027,stand.z);frontImplement.rotation.y=stand.yaw;}
  }
+ bakeSet7Badge(meshes.find(m=>m.parent===root&&m.material===opaque),set7Sides(root,tracked?{x:.366,y:.923,z:.29,width:.41,height:.10,angle:-.06}:{x:.316,y:.714,z:.57,width:.32,height:.085,angle:-.035}));
  function render({x,z,yaw=0,steer=0,travel=0,dt=.016,tool=null,down=false,ground=0,pitch=0,roll=0,cutGround=0}){
   root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,roll,'YXZ');
   tireRoll+=travel;if(crawler&&travel)crawler.update(travel/scale,steer);

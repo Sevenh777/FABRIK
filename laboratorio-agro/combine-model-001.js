@@ -1,3 +1,4 @@
+import {set7Identity,set7Sides,bakeSet7Badge} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -7,7 +8,7 @@ export const COMBINE_EYE=Object.freeze([-.13,1.911,.22]);
 
 export function createAgroCombine(scene,dock=null){
  const root=new T.Group(),platform=new T.Group(),reel=new T.Group(),steering=new T.Group(),arm=new T.Group();
- root.name='agro_combine';scene.add(root);
+ root.name='agro_combine';set7Identity(root,'combine');scene.add(root);
  const batches=new Map(),meshes=[],shared=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.82,metalness:.065});
  const glass=new T.MeshStandardMaterial({color:C.glass,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide,roughness:.22});
  const wheat=new T.MeshStandardMaterial({color:C.grain,flatShading:true,roughness:.96});
@@ -149,6 +150,7 @@ export function createAgroCombine(scene,dock=null){
  for(const [p,sets] of batches)sets.forEach((a,i)=>{
   if(!a.length)return;const m=new T.Mesh(mergeGeometries(a),i?glass:shared);a.forEach(g=>g.dispose());m.renderOrder=i?3:0;p.add(m);meshes.push(m);
  });
+ bakeSet7Badge(meshes.find(m=>m.parent===root&&m.material===shared),set7Sides(root,{x:.688,y:.947,z:-.37,width:.64,height:.15}));
  function render({x,z,yaw=0,steer=0,travel=0,dt=.016,down=false,working=false,load=0,unloading=false,unloadTo=null,ground=0,pitch=0,roll:gradeRoll=0}){
   root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,gradeRoll,'YXZ');roll+=travel;
   for(const w of wheels){w.pivot.rotation.y=w.rear?-steer*(1+w.side*steer*.16):0;w.wheel.rotation.x=roll/w.r;}

@@ -1,9 +1,10 @@
+import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function createAgroPlane(scene,r){
  const root=new T.Group(),prop=new T.Group(),links=[],groups=new Map();
- root.name='agro-plane';root.rotation.order='YXZ';scene.add(root);root.add(prop);
+ root.name='agro-plane';set7Identity(root,'plane');root.rotation.order='YXZ';scene.add(root);root.add(prop);
  const colors={yellow:0xe4ae32,green:0x355840,black:0x273131,glass:0x8fbfbf,steel:0xa0ada8,white:0xe7e5d3,red:0xc94c32};
  const mats=Object.fromEntries(Object.entries(colors).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='glass'?.35:.83,transparent:k==='glass',opacity:k==='glass'?.36:1})]));
  function keep(p,key,g){
@@ -86,6 +87,8 @@ export function createAgroPlane(scene,r){
   const g=mergeGeometries(gs);gs.forEach(v=>v.dispose());
   if(g){const m=new T.Mesh(g,mats[key]);p.add(m);draw.push(m);}
  }
+ set7Sides(root,{x:.046,y:1.105,z:-2.34,width:.315,height:.105});
+ set7Badges(root,[{x:-1.42,y:.662,z:.08,width:.90,height:.28,pitch:-Math.PI/2},{x:1.42,y:.662,z:.08,width:.90,height:.28,pitch:-Math.PI/2}]);
  const runway=new T.Group();runway.position.set(r.x+(r.width-1)/2,.045,r.z+(r.depth-1)/2);
  runway.rotation.y=r.axis==='x'?Math.PI*.5:0;runway.name='agro-airstrip';scene.add(runway);
  const L=Math.max(r.width,r.depth),W=Math.min(r.width,r.depth);

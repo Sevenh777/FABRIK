@@ -18,9 +18,12 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 
 // Independent terrain, bucket payload and loose soil. Each rendered grain is
 // a simulated parcel with conserved volume, not an untracked particle effect.
-export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,fineTerrain=false,onChange=()=>{}}={}){
+export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,fineTerrain=false,onChange=()=>{},onCoverClear=()=>{}}={}){
  const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],backhoeFront=[],backhoeRear=[],loose=[];
  let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;const dirtyRegions=new Map();
+ const excavated=new Set();
+ if(sandbox&&Array.isArray(raw?.excavatedCells))for(const i of raw.excavatedCells)if(Number.isSafeInteger(i)&&i>=0&&i<world.W*world.H)excavated.add(i);
+ function clearCover(x,z){if(!sandbox)return;const i=world.idx(x,z);if(i<0||excavated.has(i))return;excavated.add(i);onCoverClear(x,z);}
  const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
  const key=(x,z)=>z*width+x, at=(x,z)=>vertices.get(key(x,z))??0;
  const changed=(x,z)=>{
@@ -126,9 +129,10 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   if(moved||spilled||residual)revision++;
   return moved+spilled+residual;
  }
- function changeAt(x,z,d,known=false,vertexAllowed){
-  if(!fine)return change(iv(x),iv(z),d,known);
-  if(!fine.change(x,z,d,allowed,onChange,vertexAllowed))return false;
+ function changeAt(x,z,d,known=false,vertexAllowed,cutCover=false){
+  if(!fine){const ok=change(iv(x),iv(z),d,known);if(ok&&cutCover)clearCover(iv(x),iv(z));return ok;}
+  const notify=cutCover?(a,b,delta)=>{onChange(a,b,delta);clearCover(a,b);}:onChange;
+  if(!fine.change(x,z,d,allowed,notify,vertexAllowed))return false;
   revision++;return true;
  }
  function cut(x,z,n=5,forExcavator=false,vertexAllowed){
@@ -144,7 +148,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   }
   const free=allowed(a,b);
   // Bucket capacity is local; settled soil elsewhere must not prevent digging.
-  if(free)while(gained<n&&gained<room&&changeAt(x,z,-1,true,vertexAllowed))gained++;
+  if(free)while(gained<n&&gained<room&&changeAt(x,z,-1,true,vertexAllowed,true))gained++;
   if(gained){addHeld(gained,target);settleTerrain();}
   return gained;
  }
@@ -168,7 +172,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
     for(const p of free){const d=p.target-height(p.x,p.z);if(d>deficit&&Math.hypot(p.x-high.x,p.z-high.z)>=.45){low=p;deficit=d;}}
    }
    const dest=low??route.filter(p=>!fine||Math.hypot(p.x-high.x,p.z-high.z)>=.45).reduce((best,p)=>!best||height(p.x,p.z)<height(best.x,best.z)?p:best,null);
-   if(!dest||!changeAt(high.x,high.z,-1,true))break;
+   if(!dest||!changeAt(high.x,high.z,-1,true,undefined,true))break;
    if(!changeAt(dest.x,dest.z,1,true)){changeAt(high.x,high.z,1,true);break;}
    moved++;
   }
@@ -227,7 +231,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   }
  }
  return {
-  height,hasGround,cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
+  height,hasGround,vegetationCleared(x,z){return sandbox&&(excavated.has(world.idx(iv(x),iv(z)))||height(x,z)-baseHeight(x,z)<-.055);},cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
   resolution:fine?FINE_RESOLUTION:1,
   pressure(a,b,units=8){
    if(Math.hypot(a.x-b.x,a.z-b.z)<.25||!allowed(iv(a.x),iv(a.z))||!allowed(iv(b.x),iv(b.z)))return false;
@@ -275,7 +279,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    // vertices live at half-cell positions.
    return {x:x0,z:z0,width:Math.max(1,x1-x0),depth:Math.max(1,z1-z0)};
   },
-  snapshot:()=>({version:2,vertices:Array.from(vertices).sort((a,b)=>a[0]-b[0]),...(fine?fine.snapshot():{}),mounted,stand:stand?{...stand}:null,
+  snapshot:()=>({version:2,...(sandbox&&excavated.size?{excavatedCells:[...excavated].sort((a,b)=>a-b)}:{}),vertices:Array.from(vertices).sort((a,b)=>a[0]-b[0]),...(fine?fine.snapshot():{}),mounted,stand:stand?{...stand}:null,
    held:held.map(dumpGrain),...(excavator.length?{excavator:excavator.map(dumpGrain)}:{}),...(backhoeFront.length?{backhoeFront:backhoeFront.map(dumpGrain)}:{}),...(backhoeRear.length?{backhoeRear:backhoeRear.map(dumpGrain)}:{}),loose:loose.map(dumpGrain)})
  };
 }

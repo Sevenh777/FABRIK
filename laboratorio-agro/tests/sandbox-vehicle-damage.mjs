@@ -15,8 +15,9 @@ import {createAgroPlane} from '../agro-plane-model-001.js';
 import {createAgroCombine} from '../combine-model-001.js';
 import {createRangerRaptor} from '../ranger-raptor-model-001.js';
 import {createFarmImplementModels} from '../farm-implement-models-001.js';
+import {SET7_NAMES} from '../set7-identity-001.js';
 const atlas={utv:s=>{const m=createUTV(s);m.render({x:0,z:0,yaw:0,ground:0});return m.root;},
- tractor:s=>createAgroTractor(s).root,medium:s=>createAgroTractor(s,{scale:1.12}).root,tracked:s=>createAgroTractor(s,{tracked:true,scale:1.25}).root,
+ tractor:s=>createAgroTractor(s).root,medium:s=>createAgroTractor(s,{scale:1.12,accent:0xb56534}).root,tracked:s=>createAgroTractor(s,{tracked:true,scale:1.25}).root,
  compact:s=>createCompactRig(s).root,trailer:s=>createCompactRig(s).cart,bike:s=>createTrailBike(s).root,
  backhoe:s=>createBackhoe(s).root,excavator:s=>createBatExcavator(s).root,grader:s=>createMotorGrader(s).root,truck:s=>createAgroTruck(s).root,
  plane:s=>createAgroPlane(s,{x:5,z:5,width:25,depth:5,axis:'z'}).root,combine:s=>createAgroCombine(s,{centerX:5,centerZ:5,width:2,depth:2}).root,
@@ -53,4 +54,8 @@ test('legacy destroyed records use a localized dent; side of impact is persisten
  assert(f.broken('bike'));f.visual('bike',root);const row=f.snapshot()[0];
  assert(row[2][0]>.0);assert(row[2][2]>.0);assert(row[3]?.length>0);
  assert(createSandboxFleet(JSON.parse(JSON.stringify([row]))).broken('bike'));
+});
+
+test('every ground/air vehicle and trailer carries the SET7 brand without changing logical ID',()=>{
+ for(const [id,name] of Object.entries(SET7_NAMES)){const root=atlas[id](new T.Scene());assert.equal(root.userData.brand,'SET7',id);assert.equal(root.userData.vehicleName,name,id);}
 });

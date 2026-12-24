@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_SECONDS} from './campaign-arrival-001.js?v=002';
-import {createAgroTruck} from './agro-truck-model-001.js?v=005';
+import {createAgroTruck} from './agro-truck-model-001.js?v=006';
 
 const colors=[0x7f6046,0xa48c68,0x594334,0xded6ae,0x617163,0x84756c,0x5c6c75,0x3b403c,0x989255,0x736a41];
 export function makeCampaignHome(scene,site){
