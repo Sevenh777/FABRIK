@@ -30,3 +30,27 @@ test('direção progressiva com avanço, ré, curva e colisão sem atravessar a 
  const stopped={...d.pose};let travel=0;for(let i=0;i<20;i++)travel+=d.update(.04,-1,0);
  assert(travel<-.5&&Math.hypot(d.pose.x-stopped.x,d.pose.z-stopped.z)>.5);
 });
+
+test('SET7 pá frontal: 50° de recolhimento, 64° de descarga e cilindros unidos aos pinos',()=>{
+ for(const opts of [{},{accent:0x445566,scale:1.12},{tracked:true,scale:1.24}]){
+  const m=createAgroTractor(new T.Scene(),opts),p={x:10,z:12,yaw:0,dt:1/60};
+  m.setLoader(true,{x:10,z:12,yaw:0});m.configureLoader({arm:-.53,tilt:0});
+  const angle=()=>{const axis=m.bucketFrame.getWorldDirection(new T.Vector3());return Math.atan2(-axis.y,axis.z)*180/Math.PI;};
+  for(let i=0;i<150;i++){m.controlLoader(0,-1,1/60);m.render(p);}
+  assert(angle()<-50&&angle()>-51);
+  for(let i=0;i<150;i++){
+   m.controlLoader(0,1,1/60);m.render(p);
+   const {barrelMesh,rodMesh}=m.loaderHydraulics;
+   const matrix=new T.Matrix4();rodMesh.getMatrixAt(2,matrix);
+   const end=new T.Vector3(0,.5,0).applyMatrix4(matrix);
+   const actual=m.loaderRoot.worldToLocal(m.bucketFrame.localToWorld(new T.Vector3(-.46,.18,-.105)));
+   assert(end.distanceTo(actual)<2e-6,'haste ligada ao pino da concha');
+   barrelMesh.getMatrixAt(2,matrix);
+   const base=new T.Vector3(0,-.5,0).applyMatrix4(matrix);
+   assert(base.distanceTo(m.loaderRoot.worldToLocal(m.loaderJoint.localToWorld(new T.Vector3(-.46,.04,.79))))<2e-6);
+  }
+  assert(angle()>64&&angle()<65);
+  const save=m.loaderPose;m.configureLoader(JSON.parse(JSON.stringify(save)));assert.deepEqual(m.loaderPose,save);
+  m.dispose();
+ }
+});

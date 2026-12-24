@@ -1,9 +1,9 @@
 import {SET7_NAMES} from './set7-identity-001.js?v=001';
 import {recoveryPose} from './vehicle-recovery-001.js?v=001';
 import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
-import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeTerrainPassable,backhoeFits,protectBackhoe} from './backhoe-001.js?v=005';
-import {createBackhoe} from './backhoe-model-001.js?v=007';
-import {makeHeavyGround,HEAVY_GROUND} from './heavy-ground-001.js?v=004';
+import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeTerrainPassable,backhoeFits,protectBackhoe} from './backhoe-001.js?v=006';
+import {createBackhoe} from './backhoe-model-001.js?v=008';
+import {makeHeavyGround,HEAVY_GROUND} from './heavy-ground-001.js?v=005';
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=005';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=002';
@@ -52,7 +52,7 @@ import {bindVehicleTouch,createPedalTransmission} from './wheel-input-001.js?v=0
 import {FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cropName,stockText} from './crop-stages-001.js?v=003';
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=003';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
-import {createAgroTractor} from './tractor-model-001.js?v=009';
+import {createAgroTractor} from './tractor-model-001.js?v=010';
 import {createTractorDrive} from './tractor-drive-001.js?v=004';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY as LAB_SAVE_KEY} from './agro-world.js?v=002';
 
@@ -3834,7 +3834,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0193';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0194';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -4273,7 +4273,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.93 · SANDBOX':'LAB 0.1.93 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.94 · SANDBOX':'LAB 0.1.94 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a SET7 à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

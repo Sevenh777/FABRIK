@@ -60,3 +60,23 @@ test('retro SET7 mantém o engate e as bielas traseiras conectados sem alterar c
   assert(actual.distanceTo(new T.Vector3(0,q.c.y,q.c.z))<1e-8);
  }
 });
+
+test('SET7 ambas conchas: curso útil, batentes e pinos no mesmo eixo',()=>{
+ const m=createBackhoe(new T.Scene()),p={x:0,z:0,yaw:0,ground:0};
+ let a=backhoeState({...BACKHOE_PARK,lift:-.6,boom:-.7,stick:1.50});
+ for(let i=0;i<200;i++)a=backhoeCommand(a,1/60,{boom:0,stick:0,bucket:-1,swing:0},'rear');
+ const from=backhoeCurl(a);
+ for(let i=0;i<230;i++){
+  a=backhoeCommand(a,1/60,{boom:0,stick:0,bucket:1,swing:0},'rear');m.render(p,a);
+  assert(m.safeRear());const q=backhoeBucketLinkage(backhoeCurl(a));
+  assert(Math.abs(Math.hypot(q.b.y-q.c.y,q.b.z-q.c.z)-BACKHOE_LINK.link)<1e-8);
+ }
+ assert((backhoeCurl(a)-from)*180/Math.PI>177);
+ for(let i=0;i<200;i++)a=backhoeCommand(a,1/60,{lift:0,tip:-1},'front');
+ const rollback=a.frontTilt;
+ for(let i=0;i<200;i++){a=backhoeCommand(a,1/60,{lift:0,tip:1},'front');m.render(p,a);
+  const pin=m.frontFrame.localToWorld(new T.Vector3(0,.28/1.03,-.19/1.03));
+  assert(pin.distanceTo(m.frontPivot.getWorldPosition(new T.Vector3()))<1e-8);
+ }
+ assert(rollback<-.87&&a.frontTilt>1.11);assert.deepEqual(backhoeState(JSON.parse(JSON.stringify(a))),a);
+});

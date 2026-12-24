@@ -5,6 +5,10 @@ import {buildTrackedBody,createCrawlerTracks,TRACKED_PAINT} from './tracked-trac
 
 const paint={green:0x426f43,light:0x608653,shadow:0x294b32,gold:0xc89735,goldEdge:0xe0b657,
  steel:0x6a7371,dark:0x252e2d,rubber:0x252928,tread:0x363c3a,inside:0x4f5141,glass:0xabc4c4,lamp:0xffda96,red:0xc45943};
+// Loader limits depend on both arm and bucket; +pitch dumps toward
+// the cutting edge. 50° rollback and 64° dump in chassis coordinates.
+export const LOADER_ROLLBACK=-.88,LOADER_DUMP=1.12;
+export function loaderCurl(arm,tilt){return Math.max(Math.max(-1.32,LOADER_ROLLBACK-arm),Math.min(Math.min(1.72,LOADER_DUMP-arm),tilt));}
 export const TRACTOR_EYE=Object.freeze([-.09,1.365,-.465]);
 
 /** Shared flat-shaded materials, with static surfaces merged per color and pivot. */
@@ -134,20 +138,17 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
  // Twin loader arms and a welded open bucket, with moving hydraulic rods.
  const frontImplement=new T.Group();frontImplement.name='Pá carregadeira removível';scene.add(frontImplement);frontImplement.visible=false;
  const loader=new T.Group();loader.position.set(0,.768,.127);frontImplement.add(loader);
- const cylinders=[];
+ const cylinders=[],bucketCylinders=[];
  for(const s of [-1,1]){
   const x=s*.362;if(!tracked)box(root,'gold',x,.703,.139,.125,.389,.232,-.23);
   beam(loader,'green',[x,0,0],[s*.38,.079,.776],.119,.137);
   beam(loader,'green',[s*.38,.079,.776],[s*.40,-.432,1.203],.121,.126);
   box(loader,'gold',s*.387,.071,.752,.157,.218,.16,.49);
   cyl(loader,'steel',s*.463,.108,.772,.038,.038,.036,8,Math.PI/2);
-  cyl(loader,'gold',s*.411,-.431,1.204,.058,.058,.098,8,Math.PI/2);
+  cyl(loader,'gold',s*.411,-.48,1.245,.058,.058,.12,8,Math.PI/2);
+  beam(loader,'green',[s*.40,-.432,1.203],[s*.411,-.48,1.245],.12,.12);
   const basePin=new T.Vector3(s*.426,.486,.318),tipPin=new T.Vector3(s*.424,.076,.716);
-  const mount=new T.Group();frontImplement.add(mount);
-  const barrel=new T.Group(),rod=new T.Group();mount.add(barrel,rod);
-  cyl(barrel,'dark',0,0,0,.036,.043,1,8);
-  cyl(rod,'steel',0,0,0,.020,.020,1,8);
-  cylinders.push({mount,barrel,rod,basePin,tipPin});
+  cylinders.push({basePin,tipPin});
  }
  beam(loader,'shadow',[-.377,.01,.68],[.377,.01,.68],.107);
  const bucket=new T.Group();bucket.position.set(0,-.48,1.245);loader.add(bucket);
@@ -159,6 +160,13 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   const x=s*.565,B=[-.012,.271,.329],Z=[.386,-.154,-.07];
   prism(bucket,'steel',B.map((y,i)=>[x+.013,y,Z[i]]),B.map((y,i)=>[x-.013,y,Z[i]]));
   box(bucket,'dark',s*.579,.089,.100,.047,.06,.45,.49);
+  // Mounting ears live on the bucket, with the shared hinge on the
+  // loader end. The hydraulic lug turns with the bucket.
+  beam(bucket,'steel',[s*.411,0,0],[s*.46,.18,-.105],.11,.095);
+  beam(bucket,'steel',[s*.46,.18,-.105],[s*.52,.24,-.13],.09,.08);
+  cyl(bucket,'steel',s*.411,0,0,.050,.050,.15,10,Math.PI/2);
+  cyl(bucket,'gold',s*.46,.18,-.105,.045,.045,.13,10,Math.PI/2);
+  bucketCylinders.push({basePin:new T.Vector3(s*.46,.04,.79),tipPin:new T.Vector3(s*.46,.18,-.105)});
  }
  const plow=new T.Group(),seeder=new T.Group();
  plow.position.set(0,.365,-.79);seeder.position.copy(plow.position);
@@ -191,6 +199,17 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   }
   attachBatch(parent,solid,opaque);
  }
+ // Four hydraulic cylinders, eight moving elements in two draw calls.
+ const jackObj=new T.Object3D(),jackA=new T.Vector3(),jackB=new T.Vector3(),jackDir=new T.Vector3();
+ function jackMesh(k,r){const indexed=new T.CylinderGeometry(r,r,1,8),g=indexed.toNonIndexed();indexed.dispose();
+  const color=new Float32Array(g.attributes.position.count*3);tint.setHex(palette[k]);
+  for(let i=0;i<color.length;i+=3){color[i]=tint.r;color[i+1]=tint.g;color[i+2]=tint.b;}
+  g.setAttribute('color',new T.BufferAttribute(color,3));const m=new T.InstancedMesh(g,opaque,4);
+  m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;frontImplement.add(m);return m;}
+ const barrelMesh=jackMesh('dark',.040),rodMesh=jackMesh('steel',.022);
+ function jackSpan(mesh,i,a,b,start,end){jackDir.subVectors(b,a);const len=jackDir.length();
+  jackObj.position.copy(a).lerp(b,(start+end)*.5);jackObj.quaternion.setFromUnitVectors(axis,jackDir.normalize());
+  jackObj.scale.set(1,Math.max(.001,len*(end-start)),1);jackObj.updateMatrix();mesh.setMatrixAt(i,jackObj.matrix);}
  let loaderStand=null,loaderMounted=false,loaderDump=0,manual=false,armGoal=-.26,tiltGoal=-.18,tiltNow=0;
  function setLoader(mounted,stand){
   if(loaderMounted!==mounted){
@@ -215,42 +234,42 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   const goal=loaderMounted?(manual?armGoal:raised?-.34:trim):.14;
   arm+=(goal-arm)*Math.min(1,dt*8);loader.rotation.x=arm;
   const tip=loaderDump>0?Math.min(1,(.76-loaderDump)*9,loaderDump*5)*.77:0;
-  const phi=manual&&loaderMounted?tiltGoal:-arm*.65+tip;
+  const phi=loaderCurl(arm,manual&&loaderMounted?tiltGoal:-arm*.65+tip);
   tiltNow+=(phi-tiltNow)*Math.min(1,dt*10);
   bucket.rotation.x=tiltNow;
-  loader.updateMatrix();
-  for(const h of cylinders){
-   tmp.copy(h.tipPin).applyMatrix4(loader.matrix).sub(h.basePin);
-   const l=tmp.length();h.mount.position.copy(h.basePin);h.mount.quaternion.setFromUnitVectors(axis,tmp.normalize());
-   h.barrel.scale.y=l*.61;h.barrel.position.y=l*.305;
-   h.rod.scale.y=l*.44;h.rod.position.y=l*.78;
-  }
+  loader.updateMatrix();bucket.updateMatrix();
+  let i=0;
+  for(const h of cylinders){jackA.copy(h.basePin);jackB.copy(h.tipPin).applyMatrix4(loader.matrix);
+   jackSpan(barrelMesh,i,jackA,jackB,0,.61);jackSpan(rodMesh,i++,jackA,jackB,.56,1);}
+  for(const h of bucketCylinders){jackA.copy(h.basePin).applyMatrix4(loader.matrix);jackB.copy(h.tipPin).applyMatrix4(bucket.matrix).applyMatrix4(loader.matrix);
+   jackSpan(barrelMesh,i,jackA,jackB,0,.61);jackSpan(rodMesh,i++,jackA,jackB,.56,1);}
+  barrelMesh.instanceMatrix.needsUpdate=rodMesh.instanceMatrix.needsUpdate=true;
  }
- return {root,render,stats:{drawCalls:meshes.length+Number(!!crawler),triangles:meshes.reduce((a,m)=>a+m.geometry.attributes.position.count/3,0)+(crawler?.triangles??0)},
+ return {root,render,stats:{drawCalls:meshes.length+2+Number(!!crawler),triangles:4*(barrelMesh.geometry.attributes.position.count+rodMesh.geometry.attributes.position.count)/3+meshes.reduce((a,m)=>a+m.geometry.attributes.position.count/3,0)+(crawler?.triangles??0)},
   eye:out=>root.localToWorld(out.copy(eye)),
   setInterior(value){glass.opacity=value?.08:tracked?.27:.18;},setLoader,
   get bucketRaised(){return raised;},toggleBucket(){if(loaderMounted)raised=!raised;return raised;},
   tipBucket(){loaderDump=.76;},
-  bucketFrame:bucket,loaderRoot:frontImplement,
+  bucketFrame:bucket,loaderRoot:frontImplement,loaderJoint:loader,loaderHydraulics:{barrelMesh,rodMesh},
   get loaderPose(){return {arm:armGoal,tilt:tiltGoal};},
   configureLoader(saved){
    manual=true;
    armGoal=Number.isFinite(saved?.arm)?Math.max(-.53,Math.min(.55,saved.arm)):-.26;
-   tiltGoal=Number.isFinite(saved?.tilt)?Math.max(-.60,Math.min(1.22,saved.tilt)):-.18;
+   tiltGoal=loaderCurl(armGoal,Number.isFinite(saved?.tilt)?saved.tilt:-.18);
   },
   controlLoader(lift,tip,dt,ground=0,cutGround=0,pitch=0){
    if(!loaderMounted)return;
    const cap=Math.max(-.06,Math.min(.55,.31+(ground-cutGround-1.74*pitch)*.71));
    armGoal=Math.max(-.53,Math.min(cap,armGoal-lift*dt*.87));
-   tiltGoal=Math.max(-.60,Math.min(1.22,tiltGoal+tip*dt*1.48));
+   tiltGoal=loaderCurl(armGoal,tiltGoal+tip*dt*1.48);
    if(lift>.08&&Math.abs(tip)<.07&&tiltGoal>-.10)tiltGoal=Math.max(-.10,tiltGoal-lift*dt*2.2);
    // Do not let the cutting edge continue curling through solid ground.
    const bottom=.027+ground+.768-.48*Math.cos(armGoal)-1.245*Math.sin(armGoal)-pitch*1.74;
    const clearance=(bottom-cutGround+.13)/.424;
    // Ground clearance depends on world angle, not just the bucket joint.
-   if(clearance<1)tiltGoal=Math.min(tiltGoal,Math.max(-.60,Math.asin(Math.max(-.82,clearance))-armGoal-pitch));
+   if(clearance<1)tiltGoal=loaderCurl(armGoal,Math.min(tiltGoal,Math.asin(Math.max(-.96,clearance))-armGoal-pitch));
   },
   bucketLip(out){return bucket.localToWorld(out.set(0,.015,.424));},
    bucketEdge(out){bucket.updateWorldMatrix(true,false);let i=0;for(const x of [-.57,-.285,0,.285,.57])for(const z of [.424,.31])out[i++].set(x,-.013,z).applyMatrix4(bucket.matrixWorld);return out;},
-  dispose(){root.removeFromParent();frontImplement.removeFromParent();for(const m of meshes)m.geometry.dispose();opaque.dispose();glass.dispose();crawler?.dispose();}};
+  dispose(){root.removeFromParent();frontImplement.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [barrelMesh,rodMesh]){m.geometry.dispose();m.dispose();}opaque.dispose();glass.dispose();crawler?.dispose();}};
 }

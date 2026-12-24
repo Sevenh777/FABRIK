@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.93
+# FABRIK Agro Sandbox · LAB 0.1.94
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -457,3 +457,11 @@ Escavar com qualquer concha ou lâmina remove a cobertura rasteira nas células 
 Avarias da escavadeira de esteiras e da retroescavadeira atuam somente nas chapas externas identificadas: preservam eixos, pinos, braços, dentes, cilindros, rodas e esteiras. Fragmentos de versões antigas são reconstruídos em chapas apropriadas, sem apagar a avaria lógica. A caçamba da escavadeira de esteiras agora gira relativamente ao braço, com curso de 185,6° e batentes contra interseção. Balancim e biela têm comprimentos fixos, com cilindro ligado ao ponto móvel; também foi corrigida a ligação visual da caçamba traseira da retroescavadeira, mantendo seu controlador validado. Referência: [Volvo EC35/45 Pro (200°)](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/05-compact-excavators/03-volvo/v-ec35/v-ec35-ec45-pro-2210009876-0509.pdf?v=fr5-Pw#page=2). Um operador precisa recolher a caçamba antes de levantar e transportar; a articulação não se autonivela. O curso relativo da retroescavadeira foi adiado ao detectar regressão na escavação sem estabilizadores.
 
 274 testes Node passaram, incluindo curso, contato, geometria de articulações, proteção das juntas e compatibilidade de avarias. Entrada jogável com renderizador simulado e inspeção da geometria Three.js exportada passaram. Validação no Android físico pendente. Nenhuma mudança no FABRIK oficial ou 2D.
+
+### LAB 0.1.94 — Curso das conchas da frota SET7
+
+A revisão abrange a escavadeira de esteiras (curso de 185,6° mantido), as duas conchas da retroescavadeira e a pá removível do trator grande. A pá frontal compartilhada tem batentes dependentes da posição da lança, com recolhimento de aproximadamente 50° e despejo de 64° em terreno nivelado. O sistema antigo limitava a rotação por um valor fixo, independentemente da lança. São 114° úteis ao manter a lança elevada. Os cilindros de inclinação e de elevação se conectam aos pinos reais; oito segmentos hidráulicos em duas instâncias de desenho, sem redesenhar cada quadro. As variantes do modelo de trator continuam com seus engates e disponibilidade anteriores.
+
+Retroescavadeira: caçamba dianteira com suportes alinhados ao eixo, batentes de recolhimento/despejo e limites relativos à lança. A traseira utiliza um intervalo contínuo seguro de 178,2° no eixo, dentro da região alcançável da biela e do balancim. A compensação de inclinação durante a movimentação de lança/braço foi preservada para não prejudicar a escavação e os comandos dos dois analógicos. Contato com o solo, retenção e descarga de terra seguem a posição real das conchas. Referências: [John Deere 540R (despejo 63,75°)](https://www-cm-ue.deere.com/en-us/products-solutions/loaders/front-end-loaders/540r-loader-mejfqva), [John Deere 310L](https://www.deere.com/assets/pdfs/region-1/campaigns/310l-backhoe-loader-2021.pdf#page=5) e Volvo EC35/45 Pro. Não se trata de simulação integral de hidráulica.
+
+276 testes Node passaram, incluindo curso e alinhamento dos cilindros, ambas as conchas da retroescavadeira, modelo compartilhado do trator, conservação de solo, saves e fluxo real da página com renderer simulado. Exportação das poses 3D inspecionada no Blender. Teste físico no Android pendente. Sem mudanças no mapa, FABRIK 3D oficial ou 2D.

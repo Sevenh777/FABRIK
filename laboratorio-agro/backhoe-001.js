@@ -6,12 +6,22 @@ export const REAR={pivot:[0,1.04,-1.22],boom:1.46,stick:1.14,drop:.32};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const BACKHOE_PARK=Object.freeze({lift:.18,frontTilt:-.24,boom:-1.04,stick:1.96,tilt:-.58,swing:0,legs:0});
 export const backhoeCurl=a=>a.boom+a.stick+a.tilt;
+// Continuous collision-free part of the measured four-bar linkage (178°).
+// Stored tilt stays in chassis coordinates for compatibility; the stop is
+// applied in the moving dipper's coordinates, not against the horizon.
+export const REAR_CURL_MIN=-.38,REAR_CURL_MAX=2.73;
+export const FRONT_ROLLBACK=-.88,FRONT_DUMP=1.12;
 export const BACKHOE_LINK=Object.freeze({stick:REAR.stick,drop:REAR.drop,pivotY:.13,pivotZ:REAR.stick-.32,lugY:.35*.80,lugZ:-.12*.83,rocker:.26,link:.26});
 export const backhoeBucketLinkage=curl=>solveBucketLinkage(curl,BACKHOE_LINK);
 
 export function backhoeState(raw){
  const at=(k,a,b)=>Number.isFinite(raw?.[k])?clamp(raw[k],a,b):BACKHOE_PARK[k];
- return {lift:at('lift',-.78,.76),frontTilt:at('frontTilt',-1.14,1.03),boom:at('boom',-1.37,.56),stick:at('stick',.37,2.28),tilt:at('tilt',-1.35,1.02),swing:at('swing',-.88,.88),legs:at('legs',0,1)};
+ const lift=at('lift',-.78,.76),boom=at('boom',-1.37,.56),stick=at('stick',.37,2.28);
+ const tilt=Number.isFinite(raw?.tilt)?raw.tilt:BACKHOE_PARK.tilt;
+ // Loader has a different joint: carrying rollback and maximum dump at
+ // height. Preserve automatic levelling during the lift-only movement.
+ const frontTilt=clamp(at('frontTilt',FRONT_ROLLBACK,FRONT_DUMP),lift-1.42,lift+1.90);
+ return {lift,frontTilt,boom,stick,tilt:clamp(boom+stick+tilt,REAR_CURL_MIN,REAR_CURL_MAX)-boom-stick,swing:at('swing',-.88,.88),legs:at('legs',0,1)};
 }
 export function backhoeCommand(a,dt,cmd,mode){
  const n={...a};

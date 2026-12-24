@@ -1,7 +1,7 @@
 import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BACKHOE,BACKHOE_PARK,FRONT,REAR,BACKHOE_WHEELS,BACKHOE_RIDE_LIFT,BACKHOE_LINK,backhoeCurl,backhoeBucketLinkage} from './backhoe-001.js?v=005';
+import {BACKHOE,BACKHOE_PARK,FRONT,REAR,BACKHOE_WHEELS,BACKHOE_RIDE_LIFT,BACKHOE_LINK,backhoeCurl,backhoeBucketLinkage} from './backhoe-001.js?v=006';
 const pal={yellow:0xe6a129,gold:0xf4bc48,shade:0xb17922,black:0x25272a,rubber:0x303132,tread:0x242526,steel:0x626668,edge:0x91928e,rod:0xc0c8cb,glass:0x627e80,seat:0x42443f,light:0xe6e2c7,red:0xad4235,amber:0xf19723};
 const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.31:.82,metalness:k==='rod'?.7:k==='steel'?.35:.07,...(k==='glass'?{transparent:true,opacity:.37,depthWrite:false,side:T.DoubleSide}:{})})]));
 const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(.5,.5,1,16),axis=new T.Vector3(0,1,0);
@@ -126,14 +126,18 @@ export function createBackhoe(scene){
   mesh.quaternion.setFromUnitVectors(axis,axleVector.normalize());
  }
  const front=group(root,...FRONT.pivot),frontPivot=group(front,0,0,FRONT.length),frontFrame=bucket(frontPivot,1.62,1.03,1.03);frontFrame.position.set(0,-.28,.19);
- const fb=builder(front),fh=builder(frontPivot);
+ const fb=builder(front),fh=builder(frontPivot),frontEars=builder(frontFrame);
  for(const s of [-1,1]){
   fb.profile('yellow',[[-.13,-.09],[-.12,.13],[.37,.18],[1.04,.025],[1.65,.08],[1.73,-.05],[1.52,-.18],[.82,-.19],[.24,-.16]],.17,s*.64,.028);
   fb.pin('edge',s*.64,0,0,.18,.22);
   fb.hose('black',[[s*.73,.12,-.03],[s*.76,.20,.30],[s*.74,.10,.79],[s*.74,.06,1.22],[s*.74,.11,1.46]],.023);fb.pin('edge',s*.64,0,FRONT.length,.17,.23);
-  fh.link('gold',[s*.64,0,-.025],[s*.91,.025,.055],.10);fh.pin('edge',s*.94,.025,.055,.11,.10);
+  // Bucket towers meet the exact front arm pin (frame has an offset).
+  fh.link('gold',[s*.64,0,0],[s*.91,0,0],.13);fh.pin('edge',s*.91,0,0,.12,.13);
+  frontEars.link('steel',[s*.55,.28/1.03,-.19/1.03],[s*.52,.14,-.12],.09);
+  frontEars.link('steel',[s*.55,.28/1.03,-.19/1.03],[s*.52,.39,-.12],.09);
+  frontEars.pin('edge',s*.55,.28/1.03,-.19/1.03,.12,.09);
  }
- fb.bevel('yellow',0,-.02,1.24,1.32,.12,.16,.025);fb.finish();fh.finish();
+ fb.bevel('yellow',0,-.02,1.24,1.32,.12,.16,.025);fb.finish();fh.finish();frontEars.finish();
  const frontJacks=[-1,1].map(s=>({s,move:piston(root,.145),curl:piston(front,.085)}));
  const rearMount=group(root,...REAR.pivot),rear=group(rearMount),stick=group(rear,0,0,REAR.boom),hinge=group(stick,0,0,REAR.stick),rearFrame=bucket(hinge,.70,.80,.83);
  rearFrame.position.y=-REAR.drop;rearFrame.rotation.y=Math.PI;
@@ -208,5 +212,5 @@ export function createBackhoe(scene){
  function eye(out,rearView=false){return root.localToWorld(out.set(0,1.70,rearView?-.73:-.15));}
  function setInterior(on){glass.visible=!on;}
  render({x:0,z:0,yaw:0},BACKHOE_PARK);
- return {root,frontFrame,rearFrame,front,stick,rear,rearMount,hinge,coupling:{rocker,link},supports,tires,axles,render,edge,safeRear,eye,setInterior};
+ return {root,frontFrame,frontPivot,rearFrame,front,stick,rear,rearMount,hinge,coupling:{rocker,link},supports,tires,axles,render,edge,safeRear,eye,setInterior};
 }
