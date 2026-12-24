@@ -73,6 +73,10 @@ export const marketRules = Object.freeze({
 // Encomendas das empresas: preço-base × quantidade × rewardMultiplier.
 export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
 
+// Venda manual nas empresas. Cada unidade rende esta fração da menor reputação por
+// unidade que uma encomenda do mesmo produto pode pagar.
+export const companySaleRules = Object.freeze({ reputationShare: 0.25 });
+
 // Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores
 // altera pedidos já aceitos, e reduzir quantity pode invalidar saves.
 export const introOrder = Object.freeze({ quantity: 10, reward: 60, reputation: 3 });

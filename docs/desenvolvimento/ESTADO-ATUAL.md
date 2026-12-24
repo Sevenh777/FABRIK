@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01.1 e 01.2 mescladas; Fase 01.3 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fase 01 (01.1 a 01.3) mesclada; Fase 02.1 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, em `370dc2a` (merge do PR #52).
-- Versão do jogo: 0.3.84 na `main` (HUD); a Fase 01.3 não a altera. O título da página (0.3.81) e o README (0.4.0) continuam divergentes.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js` (proposto na Fase 01.3).
+- Branch oficial: `main`, em `883d776` (merge do PR #53).
+- Versão do jogo: 0.3.84 na `main`; 0.3.85 proposta na Fase 02.1 (HUD e título da página). O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -16,8 +16,9 @@ Atualizado em 24/12/2026. Estado: Fases 01.1 e 01.2 mescladas; Fase 01.3 aguarda
 | 00 — Auditoria técnica | Concluída e aprovada (`RELATORIO-FASE-00.md`) |
 | 01.1 — Ambiente de testes | Aprovada e mesclada (PR #51) |
 | 01.2 — Recompensas independentes dos preços | Aprovada e mesclada (PR #52) |
-| 01.3 — Parâmetros econômicos centralizados | Entregue em `lab/parametros-economicos`, aguardando aprovação |
-| Economia e progressão | Pendente |
+| 01.3 — Parâmetros econômicos centralizados | Aprovada e mesclada (PR #53) |
+| 02.1 — Venda manual presencial | Entregue em `lab/venda-manual-presencial`, aguardando aprovação |
+| Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -55,12 +56,26 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Centralizado: preços-base, multiplicadores de recompensa e de compra, regras e limites do mercado, pedido inicial e preços das regiões. Fórmulas, classificação dos produtos e receitas continuam no código.
 - Testes: 41 de 41 aprovados. Núcleos anterior e novo idênticos em 6 partidas simuladas de 2.500 ticks, com compras, vendas, encomendas e regiões.
 - Saves: formato inalterado. Saves de cada núcleo carregam no outro com o mesmo resultado; gravação e recarga conferidas no Chromium.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #53).
+
+### Fase 02.1 — Venda manual presencial (24/12/2026)
+- Branch: `lab/venda-manual-presencial`; base `883d776`; commits no pull request.
+- Versão: 0.3.84 → 0.3.85 (proposta).
+- Arquivos: `fabrik-regiao-043.js`, `economy-001.js`, `construcao-01.html`, `tests/venda-presencial.mjs` (novo) e documentação.
+- Empresas: TIMBER, VÉRTICE, NEXUS, INFIN ENERGY e ATLAS, com os catálogos de compra que já existiam.
+- Regras: exige o Modo operacional junto à empresa; não exige encomenda nem posse da região. O pagamento usa a fila de vendas do mercado. A venda não conta para encomendas.
+- Reputação: cada unidade rende 25% da menor reputação por unidade de uma encomenda do mesmo produto (`companySaleRules.reputationShare`).
+- Testes: 42 de 42 aprovados. Sem vendas manuais, 6 partidas simuladas de 2.500 ticks são idênticas às da versão anterior. Fluxo de venda, gravação e recarga conferidos no Chromium em tela de celular.
+- Saves: campo novo e opcional `company.saleRep` (fração de reputação), criado só na primeira venda. Saves anteriores não mudam; o núcleo 0.3.84 abre saves novos.
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
+- FERRUM.INC e Posto Aurora não compram: não têm catálogo de compra nem reputação. Minérios, carvão, pedra e metais básicos seguem sem venda manual. Definir os catálogos exige decisão do proprietário.
+- `reputationShare` (25%) é um valor inicial, a calibrar no balanceamento.
+- Acesso remoto ao comércio (documento 01) não implementado.
 - `floor`, `ceiling` e `retailMax`, em `economy-001.js`, também validam o save: estreitá-los faz saves existentes serem recusados.
 - Prazos, quantidades e reputação das encomendas comuns continuam no núcleo; estavam fora do escopo da Fase 01.3.
 - A recompensa do primeiro pedido de tutorial da TIMBER não é gravada no save (vem de uma constante); mudar essa constante muda o valor de um pedido já aceito.
 - Saves muito antigos (0.3.6, `trainingPlanks`) não guardam preço e recebem a fórmula vigente ao carregar.
-- Restrição de fabricação (decisão 3) depende de comércio para obter as primeiras máquinas e de venda manual, hoje inexistentes; o teste `campanha-sem-loja.mjs` usa a fabricação atual e precisará ser revisto.
+- Restrição de fabricação (decisão 3) depende de comércio para obter as primeiras máquinas, hoje inexistente; o teste `campanha-sem-loja.mjs` usa a fabricação atual e precisará ser revisto.
 - Repositório público: documentos de planejamento anteriores e o código já contêm segredos narrativos. Cabe ao proprietário decidir se isso é aceitável.
