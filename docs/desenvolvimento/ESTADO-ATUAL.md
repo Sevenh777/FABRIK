@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 concluídas e mescladas; Fase 03.2 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 e 03.2 concluídas e mescladas; Fase 03.3 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #60.
-- Versão do jogo: 0.3.91 na `main`; 0.3.92 proposta na Fase 03.2 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #61.
+- Versão do jogo: 0.3.92 na `main`; 0.3.93 proposta na Fase 03.3 (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -24,7 +24,8 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 concluídas e mescladas; F
 | 02.5A — Regeneração florestal | Aprovada e mesclada (PR #58) |
 | 02.5B — Sucata industrial | Aprovada e mesclada (PR #59) |
 | 03.1 — Restrição da fabricação manual | Aprovada e mesclada (PR #60) |
-| 03.2 — Fabricadora de equipamentos | Aguardando aprovação |
+| 03.2 — Fabricadora de equipamentos | Aprovada e mesclada (PR #61) |
+| 03.3 — Laboratório industrial | Aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -36,7 +37,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 ## Decisões pós-auditoria (23/12/2026), não implementadas
 1. Investigação em ordem livre, sem capítulos obrigatórios nem indicadores (documentos 04 e 05).
 2. Recuperação com jazidas esgotadas: requisito obrigatório (01 e 07), atendido pela regeneração da madeira (Fase 02.5A).
-3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02). Restrição implementada na Fase 03.1; fabricadora proposta na Fase 03.2.
+3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02). Restrição implementada na Fase 03.1; fabricadora implementada na Fase 03.2.
 4. Three.js e jsdom somente como dependências de desenvolvimento e testes (implementada na Fase 01.1).
 
 ## Registro de entregas
@@ -173,7 +174,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 03.2 — Fabricadora de equipamentos (24/12/2026)
 - Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `7d60130`; commits no pull request.
-- Versão: 0.3.91 → 0.3.92 (proposta).
+- Versão: 0.3.91 → 0.3.92.
 - Arquivos: `economy-001.js`, `company-catalogs-001.js`, `fabrik-regiao-043.js`, `industrial-pack-023.js`, `construcao-01.html`, `escola-industrial-001.js`, testes e documentação.
 - Identificador `fabricator`. Ocupa 1 × 1, consome 4 de energia por tick só quando tem material, recebe por três lados e entrega pela frente.
 - Compra na VÉRTICE, no local, por R$ 3.000 e sem reputação. Não pode ser feita à mão nem por outra fabricadora.
@@ -183,9 +184,25 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Projetos técnicos: na lista, `null` indica equipamento básico. Um projeto futuro entra com o seu identificador e o equipamento fica recusado até a liberação, consultada somente em `fabricationUnlocked`. Pesquisa e laboratório não foram implementados.
 - Testes: 49 de 49 aprovados. Produção, painel, depósito, guia, catálogo e venda conferidos no Chromium em tela de celular.
 - Saves: um save da 0.3.91 com 43 máquinas evolui igual nos dois núcleos por 500 ticks. A 0.3.91 não abre saves gravados na 0.3.92, porque não conhece o novo equipamento.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #61).
+
+### Fase 03.3 — Laboratório industrial (24/12/2026)
+- Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `9860858`; commits no pull request.
+- Versão: 0.3.92 → 0.3.93 (proposta).
+- Arquivos: `technical-projects-001.js` (novo), `economy-001.js`, `company-catalogs-001.js`, `fabrik-regiao-043.js`, `industrial-pack-023.js`, `construcao-01.html`, `escola-industrial-001.js`, testes e documentação.
+- Identificador `laboratory`. Ocupa 2 × 2 e é comprado na VÉRTICE, no local, por R$ 9.000 e sem reputação. Não pode ser feito à mão nem na fabricadora.
+- Parâmetros: `laboratoryRules` e `machinePrices.laboratory`, em `economy-001.js`.
+- Energia: 3 por tick enquanto ligado, mesmo sem pesquisa; pode ser desligado. Sem energia, as entradas param e o estoque fica preservado. A transferência manual funciona sempre.
+- Estoque: 400 componentes, até 40 de cada um dos 19 tipos aceitos.
+- Entradas: esteiras e braços em três lados; a frente é a porta. Não há saída logística, só retirada manual.
+- Preparação: `technical-projects-001.js` tem o catálogo de projetos, vazio, e o registro permanente dos desbloqueios. `fabricationUnlocked` consulta esse registro, que também serve a projetos vendidos pelas empresas. A árvore tecnológica e as receitas de pesquisa não foram implementadas.
+- Testes: 50 de 50 aprovados. Entrega por esteira, painel, guia, catálogo, prévia e venda conferidos no Chromium em tela de celular.
+- Saves: um save da 0.3.92 com 44 máquinas evolui igual nos dois núcleos por 500 ticks. O campo opcional `projects` só aparece quando houver desbloqueios. A 0.3.92 não abre saves gravados na 0.3.93, porque não conhece o novo equipamento.
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
+- Laboratório: método, custos, duração, insumos e catálogo de pesquisa continuam sem definição (documento 02, § 7). Até lá, ele só armazena componentes.
+- Preço, energia, capacidade e lista de componentes do laboratório são valores iniciais, a calibrar.
 - Preço, energia, tempo e lista da fabricadora são valores iniciais, a calibrar.
 - O documento 02 prevê a fabricadora para máquinas avançadas. Alto-forno, aciaria, versões elétricas, fluidos e exclusivos ficaram para os projetos técnicos.
 - A venda de máquinas produzidas pelo jogador é proposta do documento 02, ainda não decidida.

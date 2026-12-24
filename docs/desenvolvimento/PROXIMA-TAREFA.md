@@ -1,20 +1,19 @@
-# Tarefa 03.2 — Fabricadora de equipamentos
+# Tarefa 03.3 — Laboratório industrial
 
 **Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Máquina elétrica que transforma componentes em kits de equipamentos básicos, com as receitas existentes.
+Estrutura elétrica que recebe e guarda componentes, preparada para pesquisa, projetos técnicos e desbloqueios da fabricadora.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02 (§§ 4 a 6).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02 (§§ 4, 6 e 7).
 
 ## Fora do escopo
-Projetos técnicos, pesquisa, laboratório, venda de kits, balanceamento geral, 2D e Agro.
+Árvore tecnológica, receitas de pesquisa, venda de projetos, balanceamento geral, 2D e Agro.
 
 ## Aceitação
-- Compra presencial na VÉRTICE; nenhuma dependência circular.
-- Entradas, saída, energia e seleção de kit funcionais.
-- Kits circulam por esteiras, braços e depósitos sem perda.
-- Só equipamentos básicos não exclusivos; ponto único para liberar projetos técnicos.
-- Saves, máquinas existentes e fabricação manual preservados.
+- Compra presencial na VÉRTICE.
+- Energia, entradas por esteira e braço, estoque e interface própria funcionais.
+- Registro de projetos ligado à liberação da fabricadora, com catálogo vazio.
+- Saves e funcionalidades existentes preservados.
 - `npm test` sem falhas.
