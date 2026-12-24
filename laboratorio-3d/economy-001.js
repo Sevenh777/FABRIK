@@ -13,7 +13,7 @@ export const itemPrices = Object.freeze({
   steelpipe: 85, copperpipe: 21, terminal: 5, bearing: 90, coil: 35, pallet: 60,
   reinforcedcrate: 62, structure: 250, woodbeam: 7, plywood: 16, woodpanel: 27, woodspool: 35,
   industrialcrate: 52, shaft: 85, piston: 85, industrialvalve: 190, chassis: 950,
-  dieselengine: 1800, truckcab: 1200,
+  dieselengine: 1800, truckcab: 1200, scrap: 6,
 });
 
 // Preço-base das máquinas. As versões elétricas usam o da convencional mais
@@ -66,7 +66,7 @@ export const marketRules = Object.freeze({
     structure: 55, woodbeam: 150, plywood: 120, woodpanel: 100, woodspool: 90, industrialcrate: 70,
     shaft: 90, piston: 80, gearbox: 40, industrialvalve: 60, chassis: 20, tire: 60, dieselengine: 20,
     motoFrame: 30, compactEngine: 25, wheel: 60, suspension: 55, fuelTank: 40, compactBattery: 50,
-    wiringKit: 45, truckcab: 20,
+    wiringKit: 45, truckcab: 20, scrap: 60,
   })
 });
 
@@ -114,6 +114,16 @@ export const introOrder = Object.freeze({ quantity: 10, reward: 60, reputation: 
 // passam de toco a broto, jovem, média e adulta (só visual).
 export const forestRegrowth = Object.freeze({
   ticksPerGrowth: 25, woodPerTree: 1, stages: Object.freeze([0.01, 0.25, 0.5, 0.75]),
+});
+
+// Sucata industrial: renda complementar e finita, os pontos não se renovam. O sorteio
+// vale para partidas novas e para saves ainda sem sucata; depois, o save guarda os pontos.
+// Mudar quantidades aqui não altera partidas que já têm os seus.
+export const scrapRules = Object.freeze({
+  pointsPerRuin: 4, // em volta de cada ruína
+  pointsPerRegion: 2, // espalhados em cada região
+  minUnits: 3, maxUnits: 7, // unidades por ponto
+  reach: 3, // distância máxima da coleta, em células
 });
 
 // Base + distância × distanceStep, vezes growth por região já comprada.

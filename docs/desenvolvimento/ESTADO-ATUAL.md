@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 a 02.5A mescladas.
+Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 a 02.5B mescladas.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #58.
-- Versão do jogo: 0.3.89 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #59.
+- Versão do jogo: 0.3.90 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -22,6 +22,7 @@ Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 a 02.5A mesclada
 | 02.3 — Expansão do comércio presencial | Aprovada e mesclada (PR #56) |
 | 02.4 — Reputação comercial | Aprovada e mesclada (PR #57) |
 | 02.5A — Regeneração florestal | Aprovada e mesclada (PR #58) |
+| 02.5B — Sucata industrial | Aprovada e mesclada (PR #59) |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -139,6 +140,20 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Saves: formato sem alteração; o ritmo segue o relógio da partida. O núcleo 0.3.88 abre saves novos, mas não regenera.
 - Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #58).
 
+### Fase 02.5B — Sucata industrial (24/12/2026)
+- Branch: `lab/sucata-industrial`; base: `main` em `7a2f45c`; commits no pull request.
+- Versão: 0.3.89 → 0.3.90.
+- Arquivos: `scrap-001.js` (novo), `economy-001.js`, `company-catalogs-001.js`, `fabrik-regiao-043.js`, `environment-037.js`, `industrial-items-024.js`, `visit-camera-024.js`, `construcao-01.html`, `tests/sucata-industrial.mjs` (novo), `tests/parametros-economicos.mjs` e documentação.
+- Parâmetros: `scrapRules`, `itemPrices.scrap` (R$ 6) e a capacidade de mercado, em `economy-001.js`.
+- Distribuição: até 4 pontos em volta de cada uma das 5 ruínas e 2 por região, com 3 a 7 unidades cada. Ficam fora das ruínas, estradas, lotes, jazidas, água e construções.
+- Coleta: no Modo operacional, com Interagir ou Coletar, a até 3 células, inclusive em regiões bloqueadas.
+- Os pontos não ocupam o terreno. Construir em cima só esconde a sucata, que reaparece ao remover a estrutura.
+- Venda: somente na FERRUM.INC, no local, pelo preço de mercado.
+- Renda: finita, os pontos não se renovam. Toda a sucata de um mapa rende cerca de R$ 1.200, menos que a região mais barata (R$ 1.500 de base).
+- Testes: 47 de 47 aprovados.
+- Saves: campo opcional `scrap`, com a célula e as unidades restantes de cada ponto. Saves antigos recebem os pontos ao abrir, uma única vez. A versão 0.3.89 não abre saves gravados na 0.3.90, porque não conhece o novo item.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #59).
+
 ## Pendências
 - O Posto Aurora só vende gasolina. O diesel é fluido sem preço cadastrado; vendê-lo exige definir preço e entrega. O posto não compra nem tem reputação.
 - Areia, água, petróleo e outros recursos fora dos catálogos atuais seguem sem venda manual.
@@ -147,6 +162,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Descontos, bônus, prazos e requisitos da reputação são valores iniciais, a calibrar no balanceamento.
 - Os exclusivos ainda podem ser fabricados pelo jogador; restringir isso depende da decisão 3 e dos projetos técnicos.
 - O Posto Aurora não tem reputação nem desconto.
+- Preço, quantidade e número de pontos de sucata são valores iniciais, a calibrar.
 - O ritmo da regeneração é um valor inicial, a calibrar. Ele também torna permanente, em ritmo menor, a extração automática de madeira.
 - Se estruturas cobrirem toda a jazida inicial, é preciso remover uma para a madeira voltar.
 - Saves sem a sede da TIMBER não têm onde vender madeira presencialmente.

@@ -149,9 +149,9 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  const actions={inspect:'Inspecionar',hand:'Coletar',select:'Marcar',groupMove:'Posicionar',groupCopy:'Posicionar',move:'Posicionar',belt:'Traçar',pipe:'Traçar'};
  // Objetos de cenário interativos (ex.: cofre) têm prioridade sobre a célula atrás deles.
  function extra(u=0,v=0){
-  if(!special||tool()!=='inspect')return null;
+  if(!special||!['inspect','hand'].includes(tool()))return null;
   camera.updateMatrixWorld();ground.setFromCamera(uv.set(u,v),camera);
-  return special(ground);
+  return special(ground,tool());
  }
  function target(p){
   const mode=tool(),c=getCore(),m=p&&mode==='inspect'&&c.inspectAt(p.x,p.z),found=extra();

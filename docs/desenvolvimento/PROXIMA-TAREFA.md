@@ -1,18 +1,19 @@
-# Tarefa 02.5A — Regeneração florestal
+# Tarefa 02.5B — Sucata industrial
 
-**Estado: concluída e mesclada (PR #58).** A próxima tarefa ainda não foi definida.
+**Estado: concluída e mesclada (PR #59).** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Recuperar aos poucos as jazidas de madeira, inclusive esgotadas, como fonte permanente de extração manual e renda.
+Oferecer sucata coletável pelo mapa como renda complementar, vendida na FERRUM.INC.
 
 ## Referências
 CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documentos 01 e 07.
 
 ## Fora do escopo
-Regeneração mineral, sucata, empréstimos, serviços empresariais, balanceamento geral, 2D e Agro.
+Reciclagem industrial, serviços empresariais, empréstimos, balanceamento geral, 2D e Agro.
 
 ## Aceitação
-- A madeira volta durante a simulação, com visual coerente e sem afetar estruturas.
-- Parâmetros centralizados e saves preservados.
-- Com saldo zero e jazidas esgotadas, a economia se recupera sem equipamentos nem novas regiões.
-- `npm test` sem falhas.
+- Pontos próximos às ruínas, sem afetar estruturas, estradas ou pistas.
+- Coleta manual no Modo operacional, inventário e venda presencial na FERRUM.INC.
+- Pontos coletados persistem e não voltam ao recarregar.
+- Renda complementar, abaixo da produção industrial, com preços configuráveis.
+- `npm test` sem falhas e saves preservados.
