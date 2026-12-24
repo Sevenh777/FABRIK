@@ -16,7 +16,7 @@ sand 5 20, glass 20 80, beam 85 510, nail 5 20, staple 6 24, rivet 8 32, nut 12 
 spring 20 80, steelpipe 85 510, copperpipe 21 126, terminal 5 20, bearing 90 540, coil 35 210,
 pallet 60 240, reinforcedcrate 62 372, structure 250 1500, woodbeam 7 28, plywood 16 64, woodpanel 27 108,
 woodspool 35 140, industrialcrate 52 208, shaft 85 510, piston 85 510, industrialvalve 190 1140,
-chassis 950 5700, dieselengine 1800 10800, truckcab 1200 7200, oil 8 32, rubber 45 180, plastic 45 180,
+chassis 950 5700, dieselengine 1800 10800, truckcab 1200 7200, oil 8 32, rubber 45 180, plastic 45 180, scrap 6 24,
 motoFrame 728 4368, compactEngine 538 3228, tire 169 1014, wheel 203 1218, suspension 263 1578,
 gearbox 285 1710, fuelTank 242 1452, compactBattery 129 774, wiringKit 197 1182, dronePropeller 113 678,
 droneMotor 245 1470, droneFrame 303 1818, circuitBoard 130 780, controlModule 343 2058,

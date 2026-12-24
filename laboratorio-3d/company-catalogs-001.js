@@ -13,7 +13,7 @@ export const companyCatalogs=Object.freeze({
  }),
  // Mineração e siderurgia. Só compra e vende: não faz encomendas.
  ferrum:Object.freeze({
-  buys:list('iron','copper','coal','stone','limestone','crushed','plate','cuplate','sheet','cusheet','dri','pig','steel','bar','steelsheet','steelwire'),
+  buys:list('iron','copper','coal','stone','limestone','crushed','plate','cuplate','sheet','cusheet','dri','pig','steel','bar','steelsheet','steelwire','scrap'),
   sells:list('mine','furnace','crusher','blast','steelworks','rolling','drawing','forming',
    'electricmine','electricfurnace','electriccrusher','electricblast','electricsteelworks','electricrolling','electricdrawing','electricforming','hydrogenfurnace'),
  }),
