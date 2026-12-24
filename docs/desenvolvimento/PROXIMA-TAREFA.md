@@ -1,6 +1,6 @@
 # Tarefa 02.5A — Regeneração florestal
 
-**Estado: entregue em `lab/regeneracao-florestal`, aguardando aprovação.** Depende da Fase 02.4 (PR #57). A próxima tarefa ainda não foi definida.
+**Estado: concluída e mesclada (PR #58).** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
 Recuperar aos poucos as jazidas de madeira, inclusive esgotadas, como fonte permanente de extração manual e renda.
