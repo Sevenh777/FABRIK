@@ -90,7 +90,7 @@ export const lessons=[
  chapter('Seu primeiro contrato','Entregue o lote certo e receba da TIMBER.',[
  'Abra a TIMBER e aceite a oferta antes do fim do relógio. Depois de aceitar, você pode entregar aos poucos. Confira produto e quantidade antes de fabricar.',
  'Ligue a saída da Serraria ou Montadora a uma das três entradas marcadas. Se produziu no inventário, use o Depósito com Saída automática e Transferência manual.',
- 'Confira o contador. O pagamento e a reputação chegam com o último item. A TIMBER também compra produtos do catálogo, mas uma venda avulsa não completa uma encomenda.'
+ 'Confira o contador. Conforme a encomenda, cada entrega já paga sua parte ou o valor sai com o lote completo. A reputação chega no fim. No Modo operacional, junto à empresa, também dá para entregar do inventário. A TIMBER também compra produtos do catálogo, mas uma venda avulsa não completa uma encomenda.'
  ],'Se a oferta vencer, espere a próxima e confira o novo produto. Para caixas, reserve quatro tábuas por unidade.','plank crate saw storage belt'),
  chapter('Empresas e reputação','Planeje os próximos contratos.',[
  'Explore as regiões e identifique as empresas físicas. A TIMBER trabalha com madeira. A Ferrum.inc é a referência de mineração e metalurgia: compra minérios e metais e vende as máquinas do setor.',

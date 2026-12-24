@@ -108,12 +108,12 @@ test('3 entradas ativas: catálogo, contrato, rejeição de minério e reabertur
  // Rejection has been verified across a reload. Free this test lane for
  // contract products too, then finish the same contract over all three.
  r.grid[i[2]].item=null;
- const beforeReward=r.getCash();
+ const beforeReward=r.getCash(),paid=r.lumberOrder().paid;assert(paid>0);
  for(let n=1;n<order.quantity;n++){
   r.grid[i[n%3]].item=order.product;
   for(let j=0;j<13;j++)r.tick();
  }
- assert.equal(r.getCash(),beforeReward+order.reward);
+ assert.equal(r.getCash(),beforeReward+order.reward+order.bonus-paid);
  assert.equal(r.lumberOrder().completed,order.completed+1);
  assert(r.lumberOrder().rep>order.rep);
 });

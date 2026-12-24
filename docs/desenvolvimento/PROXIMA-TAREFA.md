@@ -1,19 +1,19 @@
-# Tarefa 03.5 — Integração da progressão tecnológica
+# Tarefa 04.1 — Entregas parciais e pagamentos proporcionais
 
 **Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Integrar comércio, reputação, fabricação, pesquisa, projetos técnicos e conversão elétrica, com caminhos comercial e independente viáveis.
+Permitir entregas parciais conforme o tipo de contrato, com pagamento proporcional e bônus de conclusão configurável, por esteira e do inventário.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02 (§§ 4 a 9 e 11).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.1.md; documento 03 (§§ 3, 5, 10 e 11).
 
 ## Fora do escopo
-Novas máquinas, animações, rebalanceamento, auditorias gerais, 2D e Agro.
+Demais etapas da Fase 04: urgentes, recorrentes, cancelamento, vários contratos por empresa, prioridades, geração de ofertas e histórico. Também 2D e Agro.
 
 ## Aceitação
-- Catálogos, receitas e projetos sem lacunas nem dependências circulares.
-- Caminhos comercial e independente completos, sem contratos obrigatórios.
-- Telas informam como obter cada equipamento.
-- Valores atuais e saves preservados.
+- Entregas parciais respeitam a regra gravada no contrato.
+- Parcelas somam a recompensa prometida; bônus pago uma só vez, inclusive após recarregar.
+- Entregas manuais e por esteira avançam o mesmo contrato.
+- Venda convencional independente; saves e contratos ativos preservados.
 - `npm test` sem falhas.
