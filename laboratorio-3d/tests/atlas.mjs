@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads,companySites} from '../village-roads-001.js';
-import {atlasPose,blocksAtlas,atlasFloor,floor,buildings,silos,legs,cargo,bridge,tarp,desk,mixer,ATLAS_PRODUCTS} from '../atlas-site-001.js';
+import {atlasPose,blocksAtlas,atlasFloor,floor,buildings,silos,legs,cargo,bridge,tarp,desk,mixer} from '../atlas-site-001.js';
+import {companyCatalogs} from '../company-catalogs-001.js';
 import {point} from '../vertice-site-001.js';
 import {createAtlas} from '../atlas-inc-001.js';
 import {planBeltRoute} from '../belt-route-001.js';
@@ -45,7 +46,7 @@ test('Atlas mantém sede 0, acesso e estado. Região fechada e ausência de comp
  assert.deepEqual(s.villageRoads.spine,old.villageRoads.spine);
  assert(c.atlasOrder().locked);assert(!c.acceptAtlasOrder());
  assert(c.unlockRegion(0).ok);assert.equal(c.atlasOrder().product,'brick');
- assert(ATLAS_PRODUCTS.every(k=>c.I[k]&&c.R[k]));
+ assert(companyCatalogs.atlas.buys.every(k=>c.I[k]&&c.R[k]));
  assert.equal(v.inputs.size,3);
  for(const i of v.lot){
   const {x,z}=c.coords(i);assert(!c.plan('belt',x,z).ok);assert(!c.plan('pipe',x,z).ok);

@@ -2,7 +2,6 @@
 import {STATION_RESERVE} from './launch-station-layout-001.js?v=002';
 import {point,local} from './vertice-site-001.js?v=001';
 export const NEXUS_ID=7,NEXUS_NAME='PETROQUÍMICA NEXUS';
-export const NEXUS_PRODUCTS=Object.freeze(['plastic','rubber']);
 const rotations=[[1,0],[0,1],[-1,0],[0,-1]],lanes=[-5,-3,-1];
 export const floor=.055,doorX=3;
 export function nexusPose({x,z,turn},idx){

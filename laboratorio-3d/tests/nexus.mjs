@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads,companySites} from '../village-roads-001.js';
-import {nexusPose,blocksNexus,nexusFloor,floor,halls,vessels,NEXUS_PRODUCTS} from '../nexus-site-001.js';
+import {nexusPose,blocksNexus,nexusFloor,floor,halls,vessels} from '../nexus-site-001.js';
+import {companyCatalogs} from '../company-catalogs-001.js';
 import {point} from '../vertice-site-001.js';
 import {createNexus} from '../nexus-inc-001.js';
 import {planBeltRoute} from '../belt-route-001.js';
@@ -45,7 +46,7 @@ test('Petroquímica mantém sede 7, acesso e estado. Região fechada e ausência
  assert.deepEqual(s.villageRoads.spine,old.villageRoads.spine);
  assert(c.nexusOrder().locked);assert(!c.acceptNexusOrder());
  assert(c.unlockRegion(7).ok);assert.equal(c.nexusOrder().product,'plastic');
- assert(NEXUS_PRODUCTS.every(k=>c.I[k]&&c.R[k]));
+ assert(companyCatalogs.nexus.buys.every(k=>c.I[k]&&c.R[k]));
  assert.equal(v.inputs.size,3);
  for(const i of v.lot){
   const {x,z}=c.coords(i);assert(!c.plan('belt',x,z).ok);assert(!c.plan('pipe',x,z).ok);

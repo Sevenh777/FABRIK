@@ -77,7 +77,7 @@ test('compra: preço da loja, demanda, saldo e kit de cada equipamento',()=>{
 test('compra recusada não altera a partida',()=>{
  const c=load(s=>{s.cash=1e6;}),p=vertice(c),before=c.exportState();
  for(const [key,k,n,pos] of [['vertice','belt',1,null],['vertice','belt',1,undefined],['vertice','belt',1,ferrum(c)],
-  ['vertice','workshop',1,p],['vertice','motor',1,p],['vertice','belt',0,p],['vertice','belt',1.5,p],['vertice','belt',NaN,p],
+  ['vertice','furnace',1,p],['vertice','motor',1,p],['vertice','belt',0,p],['vertice','belt',1.5,p],['vertice','belt',NaN,p],
   ['timber','belt',1,c.coords([...c.publicRoads.timber.lot][0])],['ferrum','belt',1,ferrum(c)]])
   assert.equal(c.buyFromCompany(key,k,n,pos).ok,false,[key,k,n].join());
  assert.deepEqual(c.exportState(),before);
