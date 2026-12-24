@@ -35,5 +35,5 @@ const html=fs.readFileSync(page,'utf8');
 fs.writeFileSync(page,html.replace('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js','../vendor/three-0.160.1/build/three.module.min.js')
  .replace('https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/','../vendor/three-0.160.1/examples/jsm/')
  .replace('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs','../vendor/rapier3d-compat-0.19.3/rapier.mjs'));
-fs.writeFileSync(path.join(out,'index.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./laboratorio-agro/"><title>FABRIK Agro</title><a href="./laboratorio-agro/">Abrir FABRIK Agro</a></html>');
+fs.writeFileSync(path.join(out,'index.html'),'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./laboratorio-agro/"><title>FABRIK Agro Sandbox</title><a href="./laboratorio-agro/">Abrir FABRIK Agro Sandbox</a></html>');
 console.log(seen.size+' arquivos verificados; nenhum módulo de simulação industrial.');

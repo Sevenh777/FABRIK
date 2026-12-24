@@ -1,8 +1,10 @@
-# FABRIK Agro · Laboratório 0.1.18
+# FABRIK Agro Sandbox · LAB 0.1.80
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
 ## Jogar
+
+A partir da 0.1.80, a entrada única é o Sandbox completo. Links antigos inclusive os de Campanha, Rios e Cooperativo abrem o Sandbox e usam somente o save `fabrik.agro.lab.save.v1.sandbox` e seu backup. Os progressos legados são preservados sem migração ou sobrescrita. As seções de versões anteriores são histórico de desenvolvimento, não modos atualmente disponíveis.
 
 Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use o volante e a barra no toque ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use o analógico para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
 
@@ -370,3 +372,9 @@ Validação: passagem frontal sobre tronco pelos dois eixos, passagem unilateral
 O UTV ganha curso de suspensão de 0,30 célula (antes 0,25) e comprimento nominal de 0,46 (antes 0,29); o vão livre inferior físico em repouso sobe de aproximadamente 0,33 para 0,49 célula. A carroceria sobe inteira, inclusive estacionada; os pneus mantêm contato com o solo. A transmissão permanece permanentemente 4×4, agora com repartição de força favorecendo rodas apoiadas, mantendo todas motrizes. A rotação visual inclui patinagem/perda de impulso e rodas sem contato. Colisão com árvore em pé continua sólida; o UTV pode recuar, e o botão Recuperar aparece após detectar bloqueio prolongado e usa posição recente ou local próximo verificado livre de colisão. Sem teleporte automático. Raptor e demais veículos preservados.
 
 216 testes automatizados; travessia unilateral e sobre tronco, vão livre, forças nos quatro pneus, bloqueio em árvore, marcha a ré e recuperação manual. Teste integrado no mapa real inclui botão de recuperação e passagem por tronco com renderizador simulado. Android físico pendente.
+
+### LAB 0.1.80 — Entrada única
+
+FABRIK Agro Sandbox reúne as mecânicas livres existentes de cultivo, veículos, irrigação, construção, demolição, transporte e comércio. Campanha, rios isolados, laboratório livre e cooperativo não são mais selecionáveis. A progressão exclusiva da Campanha fica arquivada, sem impor seus bloqueios ao Sandbox. A interface de sala foi retirada; os módulos históricos permanecem no histórico e para testes de reversão. Não houve migração de saves.
+
+Validação: 216 testes unitários, fluxo integrado histórico e do Sandbox (renderizador simulado), cinco URLs antigas/padrão com o mesmo save Sandbox e chaves legadas intactas. Android físico não testado.

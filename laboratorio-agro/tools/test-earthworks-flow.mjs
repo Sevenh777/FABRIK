@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 const dir=new URL('../',import.meta.url);
 const file=n=>new URL(n,dir);
-const src=readFileSync(file('agro.js'),'utf8');
+// Exercita também o código dos modos arquivados, sem oferecer essa seleção em produção.
+const src=readFileSync(file('agro.js'),'utf8').replace("const gameMode='sandbox';","const gameMode=new URLSearchParams(location.search).get('modo');");
 const map=JSON.parse(readFileSync(file('mapa-fabrik.json'),'utf8'));
 const els=new Map(),storage=new Map();let reloads=0,failActiveWrite=false;
 const noop=()=>{};
@@ -20,6 +21,8 @@ function element(tag){return {tag,dataset:{},style:{setProperty:noop},hidden:fal
  getBoundingClientRect:()=>({left:0,top:0,right:390,bottom:720,width:390,height:720}),showModal(){this.open=true;},close(){this.open=false;}};}
 const html=readFileSync(file('index.html'),'utf8');
 for(const [,id] of html.matchAll(/id="([^"]+)"/g))els.set(id,element(id));
+// Controles retirados da página pública: fixtures apenas para os testes históricos.
+for(const id of ['coopInvite','coopLobby','coopLobbyTitle','coopLobbyStatus','coopCode','coopCreate','coopJoin'])els.set(id,element(id));
 doc.body=element('body');doc.documentElement=element('html');doc.defaultView=globalThis;
 Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWidth:390,innerHeight:720,devicePixelRatio:1,addEventListener:noop,requestAnimationFrame:noop,localStorage:{getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k),setItem:(k,v)=>{if(failActiveWrite&&k==='fabrik.agro.lab.save.v1')throw Error('QuotaExceededError');storage.set(k,v);}},
  fetch:async()=>({ok:true,json:async()=>map}),location:{search:'',reload:()=>reloads++},matchMedia:()=>({matches:false,addEventListener:noop})});

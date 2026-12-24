@@ -1,8 +1,8 @@
 {
  "id":"./",
- "name":"FABRIK Agro · Laboratório",
- "short_name":"FABRIK Agro",
- "start_url":"./",
+ "name":"FABRIK Agro Sandbox",
+ "short_name":"Agro Sandbox",
+ "start_url":"./?v=0180",
  "scope":"./",
  "display":"fullscreen",
  "background_color":"#19281e",
