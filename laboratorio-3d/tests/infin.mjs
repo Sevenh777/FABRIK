@@ -76,7 +76,7 @@ for(const id of [1,2,3])test('Doca '+id+' · rota, direção, item alheio, produ
  c.tick();assert.equal(c.grid[i].item,null);assert.equal(c.infinOrder().delivered,0);
  assert.deepEqual(c.getMoves().get(p.index),{from:i,item:o.product});
  c.tick();assert.equal(c.infinOrder().delivered,1);
- assert(!c.marketSales().wire);
+ assert.equal(c.marketSales().wire.auto,1);
 });
 
 test('Três esteiras, save em trânsito e parcial, excedente, pagamento e reputação únicos',()=>{
@@ -95,9 +95,9 @@ test('Três esteiras, save em trânsito e parcial, excedente, pagamento e reputa
  for(let j=3;j<o.quantity-1;j++){c.grid[lanes[j%3]].item=o.product;c.tick();}
  for(const i of lanes)c.grid[i].item=o.product;
  c.tick();assert.equal(c.infinOrder().delivered,o.quantity-1);
- assert.equal(c.getCash(),cash);assert.equal(lanes.filter(i=>c.grid[i].item===o.product).length,2);
+ assert.equal(c.getCash(),cash+c.infinOrder().paid);assert.equal(lanes.filter(i=>c.grid[i].item===o.product).length,2);
  c=reload(c);c.tick();c.tick();
- assert.equal(c.getCash(),cash+o.reward);assert.equal(c.marketSales().wire.auto,o.quantity);
+ assert.equal(c.getCash(),cash+o.reward+o.bonus);assert.equal(c.marketSales().wire.auto,o.quantity);
  assert.equal(c.infinOrder().completed,1);assert.equal(c.infinOrder().rep,o.gain);
  assert.deepEqual(c.lumberOrder(),timber);assert.deepEqual(c.verticeOrder(),vertice);
  reload(c);

@@ -74,6 +74,16 @@ export const marketRules = Object.freeze({
 // Encomendas das empresas: preço-base × quantidade × rewardMultiplier.
 export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
 
+// Condições de pagamento por tipo de contrato.
+// partial: true paga a parte da recompensa correspondente a cada entrega; false exige o lote
+// integral e paga tudo no último item. completionBonus: acréscimo pago só na conclusão, em
+// fração da recompensa (0 desliga). Valores iniciais, a calibrar.
+// As condições são gravadas em cada oferta: mudar aqui só afeta contratos novos.
+export const contractTypes = Object.freeze({
+  common: Object.freeze({ partial: true, completionBonus: 0.1 }),
+  special: Object.freeze({ partial: false, completionBonus: 0 }), // encomendas predefinidas
+});
+
 // Venda manual nas empresas. Cada unidade rende esta fração da menor reputação por
 // unidade que uma encomenda do mesmo produto pode pagar.
 export const companySaleRules = Object.freeze({ reputationShare: 0.25 });

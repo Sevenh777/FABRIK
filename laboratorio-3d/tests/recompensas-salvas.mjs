@@ -112,7 +112,7 @@ test('mudança real de preço-base e multiplicador não altera encomendas salvas
 
  const timber=companies[0],before=make(world());
  const offered=before.lumberOrder();
- const reward=offered.reward;
+ const {reward,bonus}=offered;
  const offerState=before.exportState();
  assert(before.acceptLumberOrder(offered.serial));
  const activeState=before.exportState();
@@ -122,9 +122,10 @@ test('mudança real de preço-base e multiplicador não altera encomendas salvas
 
  const s=structuredClone(activeState);
  timber.holder(s).company.active.delivered=offered.quantity-1;
- const core=changed(s),cash=core.getCash();
+ // Do que já estava entregue, a parte dela foi paga; falta o restante e o bônus.
+ const core=changed(s),cash=core.getCash(),{paid}=core.lumberOrder();
  deliverLast(core,timber,offered.product);
- assert.equal(core.getCash(),cash+reward);
+ assert.equal(core.getCash(),cash+reward+bonus-paid);
 
  // Encomenda nova, criada depois da mudança, usa a fórmula em vigor.
  const next=structuredClone(activeState);

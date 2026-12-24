@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescladas; Fase 03.4 aprovada, com mesclagem pendente no GitHub (PR #63 aberto); Fase 03.5 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 a 03.5 e 04.1 concluídas e mescladas. Nenhuma tarefa em andamento.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #62.
-- Versão do jogo: 0.3.93 na `main`; 0.3.94 na Fase 03.4 e 0.3.95 proposta na Fase 03.5 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #65.
+- Versão do jogo: 0.3.96 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -26,10 +26,11 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescl
 | 03.1 — Restrição da fabricação manual | Aprovada e mesclada (PR #60) |
 | 03.2 — Fabricadora de equipamentos | Aprovada e mesclada (PR #61) |
 | 03.3 — Laboratório industrial | Aprovada e mesclada (PR #62) |
-| 03.4 — Pesquisa e projetos técnicos | Aprovada; PR #63 ainda aberto |
-| 03.5 — Integração da progressão tecnológica | Aguardando aprovação |
+| 03.4 — Pesquisa e projetos técnicos | Aprovada e mesclada (PR #63) |
+| 03.5 — Integração da progressão tecnológica | Aprovada e mesclada (PR #63) |
+| 04.1 — Entregas parciais e pagamentos proporcionais | Aprovada e mesclada (PR #65) |
 | Economia e progressão (demais itens) | Pendente |
-| Contratos e infraestrutura | Pendente |
+| Contratos (demais itens) e infraestrutura | Pendente |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
 | Refinamento final | Pendente |
@@ -224,7 +225,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Modelagem: diretriz incluída no `CLAUDE.md`. Laboratório e fabricadora já têm cabeçote e rotores em grupos próprios, com pivô; nenhum foi remodelado e nenhuma animação foi acrescentada.
 - Testes: 51 de 51 aprovados. Pesquisa, cancelamento, conclusão, conversão, guia e loja da INFIN conferidos no Chromium em tela de celular.
 - Saves: um save da 0.3.93 com 45 máquinas evolui igual nos dois núcleos por 500 ticks. A 0.3.93 não abre saves com projetos desbloqueados.
-- Aprovação e mesclagem: aprovada pelo proprietário em 24/12/2026; o PR #63 ainda constava aberto na Fase 03.5.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #63, com a Fase 03.5).
 
 ### Fase 03.5 — Integração da progressão tecnológica (24/12/2026)
 - Branch: `claude/ecstatic-babbage-nrgf4w`; base: Fase 03.4, em `a07f00f`.
@@ -237,9 +238,21 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 52 de 52 aprovados. O novo teste percorre o caminho independente (seis projetos pesquisados, todos os kits fabricados, reputação zero) e o comercial (reputação só por vendas, projetos e exclusivos comprados), ambos sem contratos. Partem de inventário abastecido; não são uma partida inteira jogada.
 - Chromium em tela de celular: catálogo, guia e loja da NEXUS, sem erros.
 - Saves: formato inalterado. Um save com 45 máquinas evolui igual à 0.3.94 por 500 ticks, e cada versão abre os saves da outra.
-- Aprovação e mesclagem: pendentes.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #63, com a Fase 03.4).
+
+### Fase 04.1 — Entregas parciais e pagamentos proporcionais (24/12/2026)
+- Branch: `claude/awesome-euler-cxg3zy`; base `f6df116`; commits no pull request.
+- Versão: 0.3.95 → 0.3.96.
+- Parâmetros: `contractTypes`, em `economy-001.js`. `common` paga por entrega, com bônus de 10% na conclusão; `special` (encomendas predefinidas) exige lote integral, sem bônus.
+- Condições gravadas em cada oferta (`partial` e `bonus`). Um único ponto do núcleo avança e paga contratos, para esteira e inventário.
+- Entrega manual: no Modo operacional, junto à empresa. Continua separada da venda convencional.
+- Saves: ofertas e contratos anteriores mantêm lote integral e recompensa. A 0.3.95 abre saves novos, mas pagaria de novo a recompensa inteira de um contrato parcial em andamento.
+- Testes: 53 de 53 aprovados. Detalhes em `RELATORIO-FASE-04.1.md`.
+- Decisões do proprietário (24/12/2026): bônus de 10% como acréscimo e lote integral nas encomendas do Éter.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #65).
 
 ## Pendências
+- O primeiro pedido da TIMBER, no tutorial, segue por esteira na Expedição e pago na conclusão.
 - Definir a lista definitiva de equipamentos exclusivamente comerciais (documento 02, § 11).
 - Projetos técnicos: custos, preços, durações e reputações são valores iniciais, a calibrar.
 - Preço, energia, capacidade e lista de componentes do laboratório são valores iniciais, a calibrar.

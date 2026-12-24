@@ -67,7 +67,7 @@ for(const id of [1,2,3])test('Entrada '+id+' · rota, item inválido e entrega v
  c.tick();assert.equal(c.grid[i].item,o.product);c.tick();
  assert.equal(c.grid[i].item,null);assert.equal(c.verticeOrder().delivered,1);
  assert.deepEqual(c.getMoves().get(p.index),{from:i,item:o.product});
- assert.equal(c.getCash(),cash);
+ assert.equal(c.getCash(),cash+c.verticeOrder().paid);
 });
 test('Save parcial, três linhas simultâneas e pagamento único com excedentes retidos',()=>{
  const c=make(legacy()),o=c.verticeOrder(),cash=c.getCash(),timber=c.lumberOrder();
@@ -83,7 +83,7 @@ test('Save parcial, três linhas simultâneas e pagamento único com excedentes 
  for(const i of lanes)r.grid[i].item=o.product;
  r.tick();r.tick();
  assert.equal(lanes.filter(i=>r.grid[i].item===o.product).length,2);
- assert.equal(r.getCash(),cash+o.reward);assert.equal(r.marketSales()[o.product].auto,o.quantity);
+ assert.equal(r.getCash(),cash+o.reward+o.bonus);assert.equal(r.marketSales()[o.product].auto,o.quantity);
  assert.equal(r.verticeOrder().completed,1);assert.equal(r.verticeOrder().rep,o.gain);
  assert.deepEqual(r.lumberOrder(),timber);roundtrip(r);
  const corrupt=c.exportState();site(corrupt).company.active.delivered=o.quantity;

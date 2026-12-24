@@ -2,7 +2,7 @@
 // Custos, complexidade, pré-requisitos e venda ficam em projectRules, no economy-001.js. O que
 // cada projeto libera fica em fabricatorRules.equipment, na mesma tabela da fabricadora.
 // ATENÇÃO: os identificadores vão ao save. Retirar um faz saves que o têm serem recusados.
-import {projectRules,laboratoryRules} from './economy-001.js?v=008';
+import {projectRules,laboratoryRules} from './economy-001.js?v=009';
 const names={
  electrification:'Eletrificação',metallurgy:'Metalurgia elétrica',fluids:'Sistemas de fluidos',
  renewable:'Energia renovável',smartStorage:'Armazenamento inteligente',hydrogenReduction:'Redução por hidrogênio',
