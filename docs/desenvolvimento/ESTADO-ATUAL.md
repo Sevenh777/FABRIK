@@ -87,7 +87,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Branch: `lab/comercio-presencial-expansao`; base `47293bb`; commits no pull request.
 - Versão: 0.3.86 → 0.3.87 (proposta).
 - Arquivos: `company-catalogs-001.js` (novo), `fabrik-regiao-043.js`, `construcao-01.html`, `visit-camera-024.js`, `escola-industrial-001.js`, sedes da VÉRTICE, INFIN, NEXUS e ATLAS (listas movidas para o catálogo), testes e documentação.
-- Distribuição: cada um dos 45 equipamentos tem exatamente um vendedor.
+- Distribuição: cada um dos 47 equipamentos tem exatamente um vendedor.
   - TIMBER: extratora florestal e serraria, com as versões elétricas.
   - FERRUM.INC: mineradora, fornalha, britador, alto-forno, aciaria, laminadora, trefiladora e conformadora, com as versões elétricas, e forno de redução H₂.
   - VÉRTICE: esteiras, passagem subterrânea, divisor, combinador, braços, montadoras, Oficina Mecânica e estação de drones.
