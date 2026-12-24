@@ -43,3 +43,24 @@ test('MECA estrutura detalhada, cabine vazia, engates independentes sem implemen
  const box=new T.Box3().setFromObject(m.root);assert(box.max.y>4.4&&box.max.y<5.1);assert(box.min.y>-.06);
  assert(triangles<18000&&calls<130);console.log('MECA isolado:',{triangles,calls,height:box.max.y-box.min.y});
 });
+
+test('MECA passa sobre desnível e apoio elevado sem tratar o terreno sob ombros como barreira',()=>{
+ const h=(x,z)=>z>=11&&z<12.2?.48:z>=13&&z<15?Math.min(.9,(z-13)*.9):0;
+ const d=createMecaDrive({x:10,z:9,yaw:0},p=>mecaFits(p,()=>true,h),h),m=createMeca(new T.Scene());
+ let onRaised=false;
+ for(let i=0;i<390;i++){d.update(1/60,1,0);const f=d.frame();m.render(d.pose,f);if(f.feet.some(q=>q.y>=.46&&q.z>=11&&q.z<12.2))onRaised=true;
+  for(const leg of m.legs){const a=leg.foot.getWorldPosition(new T.Vector3());assert(Number.isFinite(a.y));}}
+ assert(onRaised);assert(d.pose.z>18.5);
+});
+test('cabine MECA: instrumentos físicos no rodapé e nas laterais, raio central livre em retrato e paisagem',()=>{
+ const m=createMeca(new T.Scene());
+ for(const [fov,aspect,portrait] of [[68,1.66,false],[85,.56,true]]){
+  const eye=m.eye(new T.Vector3(),false,portrait),dir=new T.Vector3(0,Math.sin(-.19),Math.cos(-.19)),c=new T.PerspectiveCamera(fov,aspect,.05,650);
+  c.position.copy(eye);c.lookAt(eye.clone().add(dir));c.updateMatrixWorld(true);
+  const panel=m.body.localToWorld(new T.Vector3(0,1.075,.72)).project(c);
+  const left=m.body.localToWorld(new T.Vector3(-.43,1.22,.94)).project(c);
+  const right=m.body.localToWorld(new T.Vector3(.43,1.22,.94)).project(c);
+  assert(panel.y<-.2&&panel.y>-.9);assert(left.x>.4&&left.x<1);assert(right.x<-.4&&right.x>-1);
+  assert.equal(new T.Raycaster(eye,dir).intersectObject(m.cockpit,true).length,0);
+ }
+});

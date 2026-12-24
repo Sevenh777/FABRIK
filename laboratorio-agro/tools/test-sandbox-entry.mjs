@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.95 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.96 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -317,19 +317,44 @@ try{
    els.get('vehicles').onclick();const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Meca SET7 M-01');assert(card&&!card.disabled);await card.onclick();
    const m=g.campAux.meca;assert.equal(els.get('operate').dataset.mode,'meca');assert(!els.get('driveTouch').hidden&&els.get('earthJoystick').hidden&&els.get('excControls').hidden);
    assert(m.visual.connections.every(x=>x.userData.implements.length===0));
-   let clear;
-   for(let z=55;z<140&&!clear;z++)for(let x=55;x<140&&!clear;x++){const q={x,z,yaw:0};if([0,.6,1.2,1.8,2.4].every(d=>g.mecaClear({...q,z:z+d})))clear=q;}
-   assert(clear,'faixa livre para marcha');m.controller.relocate(clear);g.frames(2);
+   let clear,grassItem;
+   for(let z=55;z<140&&!clear;z++)for(let x=55;x<140&&!clear;x++){
+    const item=g.env.groundCoverAt(g.world.idx(x,z));if(!item?.visible)continue;
+    const q={x:item.x,z:item.z-1.25,yaw:0};
+    if([0,.6,1.2,1.8,2.4].every(d=>g.mecaClear({...q,z:q.z+d}))){clear=q;grassItem=item;}
+   }
+   assert(clear&&grassItem,'faixa com grama real visível e livre para marcha');m.controller.relocate(clear);g.frames(2);const beforeMecaSoil=g.earth.revision;
    els.get('tractorCamera').onclick();assert(!els.get('mecaVisor').hidden);const camY=g.camera.position.y;
    const pedal=els.get('drivePedal');pedal.listeners.pointerdown[0]({pointerId:951,clientX:195,clientY:170,button:0,preventDefault:noop});
    let lo=camY,hi=camY;
-   for(let n=0;n<75;n++){g.frames(1);lo=Math.min(lo,g.camera.position.y);hi=Math.max(hi,g.camera.position.y);}
+   for(let n=0;n<155;n++){g.frames(1);lo=Math.min(lo,g.camera.position.y);hi=Math.max(hi,g.camera.position.y);}
    pedal.listeners.pointerup[0]({pointerId:951});g.frames(55);
-   assert(m.pose.z>clear.z+.5,'avanço pelo controle real');assert(hi-lo>.035,'passos movem a câmera');assert(m.controller.frame().steps>=1);
+   assert(m.pose.z>grassItem.z,'atravessa grama real pelo controle original: '+JSON.stringify({clear,grassItem,pose:m.pose,feet:m.controller.frame().feet}));assert.equal(g.earth.revision,beforeMecaSoil,'marcha não escava solo');assert(hi-lo>.035,'passos movem a câmera');assert(m.controller.frame().steps>=1);
+   // Real settled trunk supports the feet, not a pedestrian wall.
+   let logSupport=false;
+   for(const t of g.sandboxTrees.fallen.values())for(const q of g.sandboxTrees.wheelObstacles(t.x,t.z,3)){
+    const x=q.a.x,z=q.a.z;if(g.mecaSurface(x,z)>g.earth.height(x,z)+.04)logSupport=true;
+   }
+   assert(logSupport,'superfície real do tronco sustenta o MECA');
+   const parkedUTV=g.campAux.utv.pose;assert(g.mecaSurface(parkedUTV.x,parkedUTV.z)>g.earth.height(parkedUTV.x,parkedUTV.z)+.15,'apoio por raycast na geometria real de outro veículo');
+   // Use a real registered solid fixture in the game collision subsystem.
+   let lane;
+   for(let z=55;z<140&&!lane;z++)for(let x=55;x<140&&!lane;x++){
+    const q={x,z,yaw:0};if([0,.7,1.4,2.1,2.8,3.5,4.2].every(d=>g.mecaClear({...q,z:z+d})&&Math.abs(g.earth.height(x,z+d))<.05))lane=q;
+   }
+   assert(lane);m.controller.relocate(lane);g.frames(2);
+   const obstacle=new T.Mesh(new T.BoxGeometry(.75,1.5,.75),new T.MeshStandardMaterial({color:0x777777}));
+   obstacle.position.set(lane.x,.75,lane.z+2);g.scene.add(obstacle);obstacle.updateMatrixWorld(true);
+   assert(g.demolition.register({id:'qa:meca:solid',nodes:[obstacle],resistance:2}));
+   pedal.listeners.pointerdown[0]({pointerId:952,clientX:195,clientY:170,button:0,preventDefault:noop});
+   g.frames(230);pedal.listeners.pointerup[0]({pointerId:952});g.frames(55);
+   assert(g.demolition.isDestroyed('qa:meca:solid'),'MECA derruba a estrutura pelo contato, sem atravessar sólido intacto');
+   assert(m.pose.z>lane.z+2,'MECA prossegue sobre entulho após demolição: '+JSON.stringify(m.pose));
+   assert.equal(g.earth.revision,beforeMecaSoil);
    els.get('tractorCamera').onclick();assert(els.get('mecaVisor').hidden);
    els.get('exit').onclick();assert.equal(els.get('operate').dataset.mode,'walk');els.get('exit').onclick();
    g.save();const savedMeca=JSON.parse(storage.get(key)).fleetPos.meca;assert(Math.abs(savedMeca.z-m.pose.z)<1e-7);
-   console.log('MECA no mundo: acesso por Veículos, marcha, câmera 1ª/3ª, visor, saída e save validados.');
+   console.log('MECA no mundo: atravessou cobertura rasteira visível sem escavar; acesso, câmera, visor, saída e save validados.');
    }
 
   }

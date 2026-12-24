@@ -8,13 +8,13 @@ export const mecaAt=(p,u,v)=>({x:p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),z:p.z-u
 const smooth=t=>t*t*(3-2*t);
 function planted(p,side,height,z=0){const q=mecaAt(p,side*MECA.stance,z);return {...q,y:height(q.x,q.z),yaw:p.yaw};}
 export function mecaFits(p,clear,height){
- if(!p||![p.x,p.z,p.yaw].every(Number.isFinite))return false;
- const level=height(p.x,p.z);if(!Number.isFinite(level))return false;
+ if(!p||![p.x,p.z,p.yaw].every(Number.isFinite)||!Number.isFinite(height(p.x,p.z)))return false;
+ // The shoulders are not wheels. Terrain below an overhanging part of
+ // this machine cannot block it; feet sample their own actual surface.
  for(const u of [-1.64,-.83,0,.83,1.64])for(const v of [-1.01,0,1.2]){
-   const q=mecaAt(p,u,v);if(!clear(q.x,q.z)||Math.abs(height(q.x,q.z)-level)>.66)return false;
+   const q=mecaAt(p,u,v);if(!clear(q.x,q.z,u,v))return false;
  }
- const a=planted(p,-1,height),b=planted(p,1,height);
- return Math.abs(a.y-b.y)<.75;
+ return true;
 }
 // feet are world-space contact anchors, saved pose is just x/z/yaw. A
 // suspended foot follows a curved step, at least one sole stays on ground.
@@ -67,7 +67,14 @@ export function createMecaDrive(initial,clear,height){
  function frame(){
   const ground=(feet[0].y+feet[1].y)/2,stepAngle=(swing+phase)*Math.PI;
   const support=feet[1-swing].y;const base=walking?support*.63+ground*.37:ground;
-  return {feet,bodyY:base-(walking?.035*blend:0)+.055*(1-Math.cos(stepAngle*2))*blend,sway:Math.cos(stepAngle)*.085*blend,rock:Math.cos(stepAngle)*.032*blend,pitch:-Math.sin(stepAngle*2)*.023*blend,phase:stepAngle,blend,walking,swing,steps:cycles,travel};
+  const sway=Math.cos(stepAngle)*.085*blend;
+  // On steep or uneven support, crouch rather than letting a planted
+  // foot float when the hip is too far from its ankle.
+  let clearance=Infinity;
+  for(let i=0;i<2;i++){const h=mecaAt(pose,(i===0?-.53:.53)+sway,-.02),f=feet[i],horiz=Math.hypot(f.x-h.x,f.z-h.z);
+   clearance=Math.min(clearance,f.y+MECA.ankle+Math.sqrt(Math.max(.05,(MECA.upper+MECA.lower-.035)**2-horiz*horiz))-MECA.hip);}
+  const bodyY=Math.min(clearance,base-(walking?.035*blend:0)+.055*(1-Math.cos(stepAngle*2))*blend);
+  return {feet,bodyY,sway,rock:Math.cos(stepAngle)*.032*blend,pitch:-Math.sin(stepAngle*2)*.023*blend,phase:stepAngle,blend,walking,swing,steps:cycles,travel};
  }
  function stop(){pose.speed=pose.turn=0;reset();}
  return {pose,update,frame,stop,relocate(q){Object.assign(pose,{x:q.x,z:q.z,yaw:q.yaw,speed:0,turn:0});reset();return true;},parkPose:()=>({x:pose.x,z:pose.z,yaw:pose.yaw})};

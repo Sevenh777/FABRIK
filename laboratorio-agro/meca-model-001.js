@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=001';
+import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=002';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=002';
-const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3};
-const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.28:.77,metalness:['rod','edge','steel'].includes(k)?.45:.08,...(k==='glass'?{transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false}:{}),...(k==='light'?{emissive:0xa2813b,emissiveIntensity:.36}:{})})]));
+const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3,cyan:0x8ed6cf,screen:0x1c4548,amber:0xe5a34c};
+const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.28:.77,metalness:['rod','edge','steel'].includes(k)?.45:.08,...(k==='glass'?{transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false}:{}),...(k==='light'?{emissive:0xa2813b,emissiveIntensity:.36}:k==='cyan'?{emissive:0x407970,emissiveIntensity:.42}:{})})]));
 const shellMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:.19});
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Y=V(0,1,0),DOWN=V(0,-1,0);
 const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(.5,.5,1,10);
@@ -24,7 +24,7 @@ function build(parent,damage=false){
  function finish(){
   const solid=[];
   for(const [k,gs] of Object.entries(list)){
-   if(k==='glass'||k==='light'){const g=mergeGeometries(gs);gs.forEach(x=>x.dispose());const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='glass';m.receiveShadow=k!=='glass';parent.add(m);continue;}
+   if(k==='glass'||k==='light'||k==='cyan'){const g=mergeGeometries(gs);gs.forEach(x=>x.dispose());const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='glass';m.receiveShadow=k!=='glass';parent.add(m);continue;}
    const c=mats[k].color;
    for(const g of gs){const rgb=new Float32Array(g.attributes.position.count*3);for(let i=0;i<rgb.length;i+=3){rgb[i]=c.r;rgb[i+1]=c.g;rgb[i+2]=c.b;}g.setAttribute('color',new T.BufferAttribute(rgb,3));solid.push(g);}
   }
@@ -78,6 +78,39 @@ export function createMeca(scene){
  frame.bevel('seat',0,.94,-.28,.47,.47,.12,.035);
  frame.bevel('black',0,.86,.76,.82,.15,.16,.03);
  for(let i=0;i<5;i++)frame.box(i===0?'light':'edge',-.25+i*.12,.947,.736,.065,.016,.052);
+ // Occupied-looking working cockpit without a pilot. All instrument
+ // panels are geometry in the body's own frame and stay below/at the
+ // sides of the eye. The windshield's central aperture remains open.
+ const cockpit=group(body),dash=build(cockpit);
+ dash.bevel('dark',0,1.045,.94,1.02,.20,.39,.04);
+ dash.bevel('steel',0,1.147,.96,1.05,.055,.36,.014);
+ // Central central display recessed low in the dashboard, facing inward.
+ const console=group(cockpit,0,1.075,.72);console.rotation.x=.34;
+ const instruments=build(console);
+ instruments.bevel('black',0,0,0,.54,.22,.075,.018);
+ instruments.bevel('screen',0,.01,-.046,.47,.154,.014,.007);
+ for(const x of [-.16,-.07,.02,.11,.18])instruments.box('cyan',x,-.019,-.056,.050,.017,.008);
+ for(let i=0;i<6;i++)instruments.box('cyan',-.20+i*.033,.035,-.056,.024,.025+i*.003,.007);
+ instruments.box('amber',.15,.053,-.056,.115,.025,.008);
+ instruments.finish();
+ for(const side of [-1,1]){
+  // Side avionics: beveled consoles, rows of illuminated touch keys,
+  // tactile switches and capped levers. Nothing spans the central view.
+  const panel=group(cockpit,side*.43,1.22,.94);panel.rotation.y=side*.30;panel.rotation.x=.20;
+  const pb=build(panel);pb.bevel('dark',0,0,0,.29,.50,.15,.036);
+  pb.bevel('steel',0,.065,-.088,.24,.24,.035,.012);
+  pb.bevel('screen',0,.065,-.111,.201,.187,.011,.008);
+  for(let i=0;i<3;i++)pb.box('cyan',0,.005+i*.065,-.12,.155-.024*i,.012,.008);
+  for(let i=0;i<2;i++)for(let j=0;j<3;j++)pb.bevel((i+j)%3===0?'cyan':'amber',-.068+i*.136,-.085-j*.054,-.145,.069,.046,.028,.006);
+  pb.bevel('black',0,.225,-.085,.15,.043,.05,.007);pb.finish();
+  dash.bevel('shade',side*.54,1.08,.58,.17,.16,.57,.025);
+  dash.bevel('dark',side*.49,1.15,.62,.24,.08,.34,.026);
+  for(let i=0;i<3;i++)dash.bevel(i===2?'amber':'cyan',side*.49,1.202,.51+i*.10,.09,.026,.058,.007);
+  dash.put(cyl,'steel',side*.48,1.24,.42,.044,.16,.044,0,0,side*.18);
+  dash.bevel('black',side*.48,1.33,.42,.10,.06,.075,.013);
+ }
+ dash.finish();
+
  // Front is an open safety cage, as in the concept; no opaque windshield.
  // Access ladder under the cab, industrial identification, railing.
  for(const s of [-1,1])frame.link('steel',[s*.22,.44,.91],[s*.22,-.41,.90],.043);
@@ -164,5 +197,5 @@ export function createMeca(scene){
   root.updateMatrixWorld(true);
  }
  const initial={x:0,z:0,yaw:0};render(initial,createMecaDrive(initial,()=>true,()=>0).frame());
- return {root,body,arms,legs,connections,render,eye:out=>body.localToWorld(out.set(0,1.43,.48)),setInterior(on){glassGroup.visible=!on;}};
+ return {root,body,cockpit,arms,legs,connections,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
 }
