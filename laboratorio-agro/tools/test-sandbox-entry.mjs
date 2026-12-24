@@ -26,20 +26,20 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
 const savedLegacy=new Map(storage);
 try{
- let run;
+ let run,terrain;
  for(const [i,query] of ['', '?modo=campanha','?modo=rios','?modo=coop','?modo=sandbox&v=0179'].entries()){
   location.search=query;location.hash=query.includes('coop')?'#old-room':'';
   const g=await import(entry.href+'?test='+i);
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked);
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.82 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.83 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -82,6 +82,16 @@ try{
    right.listeners.pointerdown[0]({pointerId:71,clientX:195,clientY:240,button:0,preventDefault:noop});
    g.frames(16);right.listeners.pointerup[0]({pointerId:71});
    assert(g.earth.excavator.length>0,'Sandbox publicado: BAT escava ao baixar');
+   assert(g.earth.snapshot().fineVertices.length>0,'a escavação grava os vértices finos');
+   const R=g.earth.resolution,n=g.world.W*R+1,[k]=g.earth.snapshot().fineVertices[0],x=k%n/R-.5,z=Math.floor(k/n)/R-.5;
+   const meshes=[];g.scene.traverse(o=>{if(o.name==='continuous_terrain')meshes.push(o);});
+   const surface=meshes.find(o=>{
+    const v=o.geometry.attributes.position;
+    return v.getX(0)<=x&&v.getX(v.count-1)>=x&&v.getZ(0)<=z&&v.getZ(v.count-1)>=z&&v.count===129**2;
+   });
+   assert(surface,'o chunk da BAT deve estar subdividido e visível');
+   const vtx=surface.geometry.attributes.position,i=Math.round((x-vtx.getX(0))*R),j=Math.round((z-vtx.getZ(0))*R);
+   assert(Math.abs(vtx.getY(j*129+i)-g.earth.height(x,z))<1e-5,'malha visual coincide com a física após comando real');
    const revision=g.earth.revision;g.frames(25);
    assert.equal(g.earth.revision,revision,'sem comando não há corte');
    els.get('exit').onclick();els.get('exit').onclick();
@@ -100,7 +110,7 @@ try{
    els.get('exit').onclick();els.get('exit').onclick();g.save();
    console.log('Sandbox publicado: BAT e pá recolhem via analógico sem comando manual.');
   }
-  const state=JSON.parse(storage.get(key));if(i===0)run=state.run;else assert.deepEqual(state.run,run);
+  const state=JSON.parse(storage.get(key));if(i===0){run=state.run;terrain=state.earth.fineVertices;}else{assert.deepEqual(state.run,run);assert.deepEqual(state.earth.fineVertices,terrain);}
   for(const k of legacy)assert.equal(storage.get(k),savedLegacy.get(k));
   for(const id of ['gameMenu','earthMenu']){
    els.get(id).onclick();

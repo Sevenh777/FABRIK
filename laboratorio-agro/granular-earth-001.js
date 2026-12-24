@@ -1,4 +1,5 @@
 import {Vector3,Quaternion} from 'three';
+import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=001';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
 export const CAPACITY=72, MAX_GRAINS=216, SOIL_UNIT=.082/12;
@@ -15,7 +16,7 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 
 // Independent terrain, bucket payload and loose soil. Each rendered grain is
 // a simulated parcel with conserved volume, not an untracked particle effect.
-export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,onChange=()=>{}}={}){
+export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,fineTerrain=false,onChange=()=>{}}={}){
  const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],loose=[];
  let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;
  const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
@@ -24,6 +25,9 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   if(!bounds)bounds={x0:x,z0:z,x1:x,z1:z};
   else{bounds.x0=Math.min(bounds.x0,x);bounds.z0=Math.min(bounds.z0,z);bounds.x1=Math.max(bounds.x1,x);bounds.z1=Math.max(bounds.z1,z);}
  };
+ const fine=fineTerrain?createFineEarth(world,raw,(x,z)=>{
+  changed(Math.floor(x),Math.floor(z));changed(Math.ceil(x),Math.ceil(z));
+ }):null;
  const write=(x,z,n)=>{if(n)vertices.set(key(x,z),n);else vertices.delete(key(x,z));};
  function addHeld(n,target=held){
   for(let i=0;i<n;i++){
@@ -66,14 +70,18 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  }
  function height(x,z){
   const base=baseHeight(x,z);
-  if(!vertices.size||x<-.5||z<-.5||x>=world.W-.5||z>=world.H-.5)return base;
-  const u=x+.5,t=z+.5,i=Math.floor(u),j=Math.floor(t),a=u-i,b=t-j;
-  const h00=at(i,j),h10=at(i+1,j),h01=at(i,j+1),h11=at(i+1,j+1);
-  return base+SOIL_UNIT*(a+b<=1?(1-a-b)*h00+a*h10+b*h01:(a+b-1)*h11+(1-b)*h10+(1-a)*h01);
+  if(x<-.5||z<-.5||x>=world.W-.5||z>=world.H-.5)return base;
+  let coarse=0;
+  if(vertices.size){
+   const u=x+.5,t=z+.5,i=Math.floor(u),j=Math.floor(t),a=u-i,b=t-j;
+   const h00=at(i,j),h10=at(i+1,j),h01=at(i,j+1),h11=at(i+1,j+1);
+   coarse=a+b<=1?(1-a-b)*h00+a*h10+b*h01:(a+b-1)*h11+(1-b)*h10+(1-a)*h01;
+  }
+  return base+SOIL_UNIT*(coarse+(fine?.sample(x,z)??0));
  }
  function hasGround(x,z){
   const a=iv(x),b=iv(z);
-  return !!(at(a,b)||at(a+1,b)||at(a,b+1)||at(a+1,b+1));
+  return !!(at(a,b)||at(a+1,b)||at(a,b+1)||at(a+1,b+1)||fine?.hasCell(a,b));
  }
  function allowed(x,z){
   if(!Number.isInteger(x)||!Number.isInteger(z)||x<1||x>=world.W-1||z<1||z>=world.H-1)return false;
@@ -101,6 +109,12 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   for(const i of k){const h=(vertices.get(i)??0)+d;if(h)vertices.set(i,h);else vertices.delete(i);}
   revision++;changed(x,z);changed(x+1,z+1);onChange(x,z,d);return true;
  }
+ const allowedPoint=(x,z)=>allowed(iv(x),iv(z));
+ function changeAt(x,z,d,known=false){
+  if(!fine)return change(iv(x),iv(z),d,known);
+  if(!fine.change(x,z,d,allowed,onChange))return false;
+  revision++;return true;
+ }
  function cut(x,z,n=5,forExcavator=false){
   const target=forExcavator?excavator:held;
   if((!forExcavator&&!mounted)||!Number.isFinite(x)||!Number.isFinite(z))return 0;
@@ -114,28 +128,32 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   }
   const free=allowed(a,b);
   // Reserve room for every held grain to fall, even over protected ground.
-  if(free)while(gained<n&&gained<room&&held.length+excavator.length+loose.length+gained<MAX_GRAINS&&change(a,b,-1,true))gained++;
+  if(free)while(gained<n&&gained<room&&held.length+excavator.length+loose.length+gained<MAX_GRAINS&&changeAt(x,z,-1,true))gained++;
   if(gained)addHeld(gained,target);
   return gained;
  }
  // A shallow, distance-triggered blade pass works on the exact same soil
  // vertices as the loader. Every cut is paired with a fill in the same update.
  function grade(targets,windrow=[],spill=false,budget=5){
-  const free=targets.filter(p=>allowed(p.x,p.z)&&finite(p.target));
+  const free=targets.filter(p=>allowedPoint(p.x,p.z)&&finite(p.target));
   if(!free.length)return 0;
-  const route=spill?windrow.filter(p=>allowed(p.x,p.z)&&!free.some(q=>q.x===p.x&&q.z===p.z)):[];
+  const route=spill?windrow.filter(p=>allowedPoint(p.x,p.z)&&!free.some(q=>q.x===p.x&&q.z===p.z)):[];
   let moved=0;
   for(let unit=0;unit<Math.min(12,Math.max(0,budget));unit++){
-   let high=null,low=null,cut=.007,fill=.007;
+   let high=null,low=null,cut=fine ? .025 : .007,fill=fine ? .025 : .007;
    for(const p of free){
     const gap=height(p.x,p.z)-p.target;
     if(gap>cut){high=p;cut=gap;}
     if(-gap>fill){low=p;fill=-gap;}
    }
    if(!high)break;
-   const dest=low??route.reduce((best,p)=>!best||height(p.x,p.z)<height(best.x,best.z)?p:best,null);
-   if(!dest||!change(high.x,high.z,-1,true))break;
-   if(!change(dest.x,dest.z,1,true)){change(high.x,high.z,1,true);break;}
+   if(fine&&low&&Math.hypot(low.x-high.x,low.z-high.z)<.45){
+    low=null;let deficit=.025;
+    for(const p of free){const d=p.target-height(p.x,p.z);if(d>deficit&&Math.hypot(p.x-high.x,p.z-high.z)>=.45){low=p;deficit=d;}}
+   }
+   const dest=low??route.filter(p=>!fine||Math.hypot(p.x-high.x,p.z-high.z)>=.45).reduce((best,p)=>!best||height(p.x,p.z)<height(best.x,best.z)?p:best,null);
+   if(!dest||!changeAt(high.x,high.z,-1,true))break;
+   if(!changeAt(dest.x,dest.z,1,true)){changeAt(high.x,high.z,1,true);break;}
    moved++;
   }
   return moved;
@@ -185,17 +203,18 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    if(g.y>floor)continue;
    g.y=floor;
    if(g.vy<-.8){g.vy*=-.19;g.vx*=.62;g.vz*=.62;continue;}
-   if(change(iv(g.x),iv(g.z),1)){loose.splice(i,1);continue;}
+   if(changeAt(g.x,g.z,1)){loose.splice(i,1);continue;}
    // Roads / occupied spots catch loose soil without changing the structure.
    g.vx=g.vy=g.vz=0;g.rest=true;
   }
  }
  return {
   height,hasGround,cut,grade,held,excavator,loose,allowed,
+  resolution:fine?FINE_RESOLUTION:1,
   pressure(a,b){
    if(a.x===b.x&&a.z===b.z||!allowed(a.x,a.z)||!allowed(b.x,b.z)||height(b.x,b.z)-height(a.x,a.z)>.14)return false;
-   if(!change(a.x,a.z,-1,true))return false;
-   if(!change(b.x,b.z,1,true)){change(a.x,a.z,1,true);return false;}
+   if(!changeAt(a.x,a.z,-1,true))return false;
+   if(!changeAt(b.x,b.z,1,true)){changeAt(a.x,a.z,1,true);return false;}
    return true;
   },
   get amount(){return held.length;},get mounted(){return mounted;},get stand(){return stand;},get revision(){return revision;},
@@ -221,7 +240,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    // vertices live at half-cell positions.
    return {x:x0,z:z0,width:Math.max(1,x1-x0),depth:Math.max(1,z1-z0)};
   },
-  snapshot:()=>({version:2,vertices:Array.from(vertices).sort((a,b)=>a[0]-b[0]),mounted,stand:stand?{...stand}:null,
+  snapshot:()=>({version:2,vertices:Array.from(vertices).sort((a,b)=>a[0]-b[0]),...(fine?fine.snapshot():{}),mounted,stand:stand?{...stand}:null,
    held:held.map(dumpGrain),...(excavator.length?{excavator:excavator.map(dumpGrain)}:{}),loose:loose.map(dumpGrain)})
  };
 }

@@ -21,7 +21,7 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
  const blockHandles=new Set();
  const wheelFilter=c=>!blockHandles.has(c.handle);
  const tiles=new Map(),tilesToDrop=[];
- const tileSize=12,resolution=25,offset=(resolution-1)/tileSize;
+ const tileSize=12,offset=land.terrainResolution??2,resolution=tileSize*offset+1;
  let tileX,tileZ,obstacleRevision;
  const obstacleColliders=[],obstacleHandles=new Set();
  const obstacleAxis=new Vector3(),obstacleUp=new Vector3(0,1,0),obstacleRotation=new Quaternion();

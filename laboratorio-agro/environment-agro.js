@@ -1,4 +1,5 @@
 import {riverLevel} from './river-trial-001.js?v=001';
+import {refineEarthMesh} from './fine-earth-mesh-001.js?v=001';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
 import {createVillageScenery} from '../laboratorio-3d/village-scenery-001.js?v=010';
 import * as T from 'three';
@@ -146,7 +147,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null,sandboxBed=null,demolition=null}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -787,10 +788,20 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
     if(ch.X<0||ch.Z<0||ch.X>=current.W||ch.Z>=current.H||
         ch.X-.5>plot.x+plot.width-.5||ch.X+31.5<plot.x-.5||
         ch.Z-.5>plot.z+plot.depth-.5||ch.Z+31.5<plot.z-.5)continue;
-    const g=ch.land.geometry;
+    let g=ch.land.geometry,area=plot;
+    if(fineTerrain&&!ch.fine){
+     // Promote only once. Interpolation preserves every existing shared edge;
+     // both neighboring chunks are updated for edits on a sector boundary.
+     if(ch.earthColors)g.setAttribute('color',new T.BufferAttribute(ch.earthColors,3));
+     const refined=refineEarthMesh(g);
+     ch.land.geometry=refined;g.dispose();g=refined;ch.fine=true;
+     ch.earthColors=g.attributes.color.array.slice();
+     area={x:ch.X,z:ch.Z,width:32,depth:32};
+    }
     ch.earthColors??=g.attributes.color.array.slice();
-    deformEarthMesh(g,plot,height,ch.earthColors,(x,z)=>hash(x,z,451));
-    recolorRoad(ch,plot);
+    deformEarthMesh(g,area,height,ch.earthColors,(x,z)=>hash(x,z,451));
+    ch.bounds.setFromBufferAttribute(g.attributes.position).expandByScalar(5);
+    recolorRoad(ch,area);
    }
   },updateRiverBanks(plot,height){
    if(!current||!plot)return;

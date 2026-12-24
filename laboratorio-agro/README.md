@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.82
+# FABRIK Agro Sandbox · LAB 0.1.83
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -392,3 +392,11 @@ Pá carregadeira: detecção pela largura real, não só pelo centro nem pelo â
 Na visão geral: um dedo desloca o mapa, dois dedos deslizando juntos para cima/baixo inclinam a câmera, gesto de pinça aproxima/afasta e torção gira. Os gestos de dois dedos não acionam seleção ou navegação nativa duplicada; um toque curto continua inspecionando. Conserva os limites de zoom/ângulo do Agro. Nos veículos em terceira pessoa, arrastar verticalmente sobre a cena ajusta a elevação da câmera; arrastar horizontalmente continua girando. Primeira pessoa, direção, física e escavação da 0.1.81 não mudaram.
 
 227 testes automatizados, incluindo cinco testes de gesto; fluxo de entrada Sandbox verificou seleção por toque, inclinação, pinça, giro, deslocamento, arraste vertical em terceira pessoa da BAT e coleta da BAT/pá através dos manipuladores reais com renderizador simulado. Fluxo integrado histórico também passou. Android físico pendente.
+
+### LAB 0.1.83 — Solo subdividido para terraplanagem
+
+Cada célula do Sandbox agora tem uma camada editável de 4 × 4 mini-quadrados, com vértices de altura compartilhados (32 triângulos por célula). A BAT, a pá e a lâmina amostram a trajetória real em subcélulas, e a terra que cai é depositada na posição de contato. Um núcleo ponderado distribui cada parcela por uma pequena pegada ao redor do contato, criando cortes, sulcos e montes mais localizados, em vez de baixar uma célula inteira. A contagem de unidades conserva o volume antigo por parcela. A malha dos setores tocados é subdividida uma vez e renovada a cada quadro em que houver mudança, com a mesma interpolação triangular usada pela física e pelo colisor Rapier dos veículos. Limites de altura/profundidade continuam livres; não há fendas entre setores.
+
+O save de terra v2 mantém vértices grossos e todas as cargas antigas intactos; acrescenta `fineResolution` e `fineVertices` esparsos. Não reabra uma partida editada nesta versão com código anterior, que não conhece essa camada. A hidrologia continua conectando células inteiras; canais estreitos fora do centro podem ainda não conduzir água. O solo é uma superfície de altura, não um volume com túneis/escavações subterrâneas.
+
+Validação: 234 testes automatizados; sete novos casos de subcélulas, varredura, conservação, aterro, saves antigos, continuidade de malha e equivalência de raycast do colisor Rapier. Fluxo integrado e entrada Sandbox com renderizador simulado, inclusive comparação de vértice visual com altura física após escavação via joystick e reabertura. Sem medição de FPS ou teste físico Android; nesta etapa priorizamos funcionalidade.
