@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3), 02.1 e 02.2 mescladas; Fase 02.3 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3), 02.1 e 02.2 mescladas; Fase 02.3 aprovada, com o PR #56 ainda aberto; Fase 02.4 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, em `47293bb` (merge do PR #55).
-- Versão do jogo: 0.3.86 na `main`; 0.3.87 proposta na Fase 02.3 (HUD e título da página). O README (0.4.0) continua divergente.
+- Versão do jogo: 0.3.86 na `main`; 0.3.87 no PR #56 e 0.3.88 proposta na Fase 02.4 (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -19,7 +19,8 @@ Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3), 02.1 e 02.2 mescladas;
 | 01.3 — Parâmetros econômicos centralizados | Aprovada e mesclada (PR #53) |
 | 02.1 — Venda manual presencial | Aprovada e mesclada (PR #54) |
 | 02.2 — Venda na FERRUM e compra presencial na VÉRTICE | Aprovada e mesclada (PR #55) |
-| 02.3 — Expansão do comércio presencial | Entregue em `lab/comercio-presencial-expansao`, aguardando aprovação |
+| 02.3 — Expansão do comércio presencial | Aprovada; PR #56 ainda aberto no GitHub |
+| 02.4 — Reputação comercial | Entregue em `lab/reputacao-comercial`, aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -99,6 +100,28 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Painéis: abas Vender e Comprar quando o jogador está na empresa.
 - Testes: 44 de 44 aprovados. Um deles parte de saldo zero e chega ao gerador só com extração manual, venda e compra.
 - Saves: formato sem alteração; o núcleo 0.3.86 abre saves novos.
+- Aprovação e mesclagem: aprovada em 24/12/2026; PR #56 ainda aberto na entrega da Fase 02.4.
+
+### Fase 02.4 — Reputação comercial (24/12/2026)
+- Branch: `lab/reputacao-comercial`; base `a8609cf` (branch da Fase 02.3); commits no pull request.
+- Versão: 0.3.87 → 0.3.88 (proposta).
+- Arquivos: `economy-001.js`, `fabrik-regiao-043.js`, `construcao-01.html`, `escola-industrial-001.js`, `tests/reputacao-comercial.mjs` (novo), dois testes ajustados e documentação.
+- Parâmetros em `economy-001.js`: `reputationLevels` (níveis e benefícios) e `exclusiveEquipment` (requisitos).
+- Níveis, com os limites que já existiam:
+
+| Reputação | Desconto nas compras | Recompensa de novas encomendas | Prazo para aceitar |
+|---|---|---|---|
+| 0 | — | — | — |
+| 25 | 3% | +3% | +10% |
+| 50 | 6% | +6% | +20% |
+| 75 | 9% | +9% | +30% |
+| 100 | 12% | +12% | +40% |
+
+- Exclusivos: extratora e serraria elétricas (TIMBER, 25); alto-forno e aciaria elétricos (FERRUM.INC, 50); forno de redução H₂ (FERRUM.INC, 75); estação de drones (VÉRTICE, 50); painel solar (INFIN, 50); eletrolisador (NEXUS, 50); Armazém Inteligente (ATLAS, 50). Os demais 38 equipamentos não exigem reputação.
+- O requisito vale só para a compra. Kits e máquinas já obtidos, fabricação própria e conversão elétrica não mudaram.
+- Só com vendas, sem encomendas, todas as empresas chegam a 100.
+- Testes: 45 de 45 aprovados.
+- Saves: formato sem alteração. Ofertas e encomendas salvas mantêm recompensa e prazo; o núcleo 0.3.87 abre saves novos.
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
@@ -106,7 +129,9 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Areia, água, petróleo e outros recursos fora dos catálogos atuais seguem sem venda manual.
 - Grandes equipamentos também entram direto no inventário. O documento 01 prevê transporte físico, ainda não definido.
 - Em saves sem espaço para a sede de uma empresa, os equipamentos dela dependem da fabricação própria.
-- A reputação não dá benefícios comerciais.
+- Descontos, bônus, prazos e requisitos da reputação são valores iniciais, a calibrar no balanceamento.
+- Os exclusivos ainda podem ser fabricados pelo jogador; restringir isso depende da decisão 3 e dos projetos técnicos.
+- O Posto Aurora não tem reputação nem desconto.
 - `reputationShare` (25%) é um valor inicial, a calibrar no balanceamento.
 - Acesso remoto ao comércio (documento 01) não implementado.
 - `floor`, `ceiling` e `retailMax`, em `economy-001.js`, também validam o save: estreitá-los faz saves existentes serem recusados.

@@ -11,7 +11,7 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {itemPrices,machinePrices,pricing,marketRules,contractRules,companySaleRules,introOrder,regionPricing} from './economy-001.js?v=002';
+import {itemPrices,machinePrices,pricing,marketRules,contractRules,companySaleRules,reputationLevels,exclusiveEquipment,introOrder,regionPricing} from './economy-001.js?v=003';
 
 const I = {
   gasoline: ['Gasolina (1 L)', '#c6432d', itemPrices.gasoline],
@@ -783,11 +783,10 @@ const junctionAllows=(m,j,k)=>m.filters[j]==='all'||m.filters[j]===k;
 // The forest company follows the 2D offer cycle. Deadlines use simulation ticks.
 const lumberProducts=companyCatalogs.timber.orders.filter(k=>I[k]&&R[k]);
 const lumberBuys=companyCatalogs.timber.buys;
-const companyLevels=['Desconhecido','Fornecedor iniciante','Fornecedor confiável','Fornecedor preferencial','Parceiro estratégico'];
-const companyTier=rep=>Math.min(4,Math.floor(rep/25));
+const companyTier=rep=>reputationLevels.filter(l=>rep>=l.rep).length-1;
 const companyGain=a=>Math.max(2,Math.min(15,Math.round(2+Math.sqrt(a.quantity)/3+Math.log2(Math.max(1,I[a.product][2]))/2)));
-const companyPay=(k,n)=>Math.ceil(I[k][2]*n*contractRules.rewardMultiplier);
-const offerEnd=()=>clock+450+Math.floor(Math.random()*901);
+const companyPay=(k,n,tier=0)=>Math.ceil(I[k][2]*n*contractRules.rewardMultiplier*(1+reputationLevels[tier].contractBonus));
+const offerEnd=tier=>clock+Math.floor((450+Math.floor(Math.random()*901))*(1+reputationLevels[tier].offerTime));
 function scheduleCompany(c){
  c.offer=null;c.active=null;c.next=clock+75+Math.floor(Math.random()*526);
 }
@@ -852,19 +851,18 @@ function infinOrder(){
 function companyTick(m,index,products){
  const c=m.company;
  if(c.active)return;
- const open=unlocked(index);
+ const open=unlocked(index),tier=companyTier(c.rep);
  if(c.offer&&open){
-  c.offer.end??=offerEnd();
+  c.offer.end??=offerEnd(tier);
   if(clock>=c.offer.end)scheduleCompany(c);
  }
  if(!c.offer&&clock>=c.next){
-  const tier=companyTier(c.rep);
   const pool=products.slice(0,Math.max(2+Math.ceil(tier*1.5),2+c.completed));
   const i=pool.indexOf(c.last),others=pool.slice(i+1).concat(pool.slice(0,i));
   const product=i<0?pool[0]:others.find(k=>!(produced[k]>0))||others[0]||pool[i];
   const quantity=20+5*Math.floor(Math.random()*17)+tier*20;
   c.last=product;c.serial++;
-  c.offer={product,quantity,reward:companyPay(product,quantity),end:open?offerEnd():null};
+  c.offer={product,quantity,reward:companyPay(product,quantity,tier),end:open?offerEnd(tier):null};
  }
  m.status=c.offer?'Encomenda disponível':(m===robotics||m===powerSite||m===petro||m===builder)?'Aguardando encomenda':'Compra permanente';
 }
@@ -901,7 +899,7 @@ function verticeOrder(){
 }
 function companyOrder(m,index,buys){
  const c=m.company,a=c.active||c.offer,tier=companyTier(c.rep);
- return {index,serial:c.serial,completed:c.completed,rep:c.rep,tier,level:companyLevels[tier],
+ return {index,serial:c.serial,completed:c.completed,rep:c.rep,tier,level:reputationLevels[tier].name,
   buys,accepted:!!c.active,product:a?.product,quantity:a?.quantity,reward:a?.reward,
   delivered:c.active?.delivered||0,gain:a?Math.min(100-c.rep,companyGain(a)):0,
   end:c.offer?.end??null,next:c.next,locked:!unlocked(index)};
@@ -915,7 +913,7 @@ function acceptEterOrder(){
  if(!m?.company||!regions[c.region].owned||m.company.active)return false;
  const a=m.company,product=c.orderProduct,quantity=20;
  a.last=product;a.serial++;a.offer=null;
- a.active={product,quantity,reward:companyPay(product,quantity),delivered:0};
+ a.active={product,quantity,reward:companyPay(product,quantity,companyTier(a.rep)),delivered:0};
  m.status='Aguardando entrega';return true;
 }
 function decideCompany(m,index,serial,accept){
@@ -967,19 +965,35 @@ function companyTrade(key,position=null){
   const p=coords(i);return Math.hypot(p.x-position.x,p.z-position.z)<=COMPANY_REACH;
  });
  const {rep,saleRep=0,active}=site.m.company??newCompany(),tier=companyTier(rep);
- return {near,rep,tier,level:companyLevels[tier],saleRep,ordered:active?.product??null,products:site.buys.map(k=>({product:k,stock:inv[k]||0,
+ return {near,rep,tier,level:reputationLevels[tier].name,saleRep,ordered:active?.product??null,products:site.buys.map(k=>({product:k,stock:inv[k]||0,
   price:market.quote(k).unitPrice,base:I[k][2]})),
-  equipment:site.sells.map(k=>({product:k,stock:(I[k]?inv:kit)[k]||0,base:costOf(k)}))};
+  equipment:site.sells.map(k=>({product:k,stock:(I[k]?inv:kit)[k]||0,base:costOf(k),
+   required:exclusiveEquipment[k]||0,locked:rep<(exclusiveEquipment[k]||0)}))};
 }
-// Mesmo preço e mesma pressão de demanda da loja; máquinas entram no inventário como kits.
+// Preço de mercado com o desconto do nível de reputação do jogador na empresa.
+function companyPrice(key,k,n){
+ const tier=companyTier(companySite(key)?.m.company?.rep??0);
+ return Math.ceil(market.purchase(k,n,costOf(k))*(1-reputationLevels[tier].discount));
+}
+// Benefícios atuais e do próximo nível, para a interface.
+function companyReputation(key){
+ const site=!sandbox&&companySite(key);if(!site)return null;
+ const rep=site.m.company?.rep??0,tier=companyTier(rep);
+ const next=reputationLevels[tier+1],from=reputationLevels[tier].rep;
+ return {rep,tier,...reputationLevels[tier],rep,
+  next:next?{...next,unlocks:site.sells.filter(k=>exclusiveEquipment[k]>from&&exclusiveEquipment[k]<=next.rep)}:null};
+}
+// Preço da loja com desconto, e a mesma pressão de demanda; máquinas entram no inventário como kits.
 function buyFromCompany(key,k,n,position){
  const trade=companyTrade(key,position);
  if(!trade)return {ok:false,reason:'Empresa indisponível'};
  if(!trade.near)return {ok:false,reason:'Vá até a empresa para comprar'};
- if(!trade.equipment.some(p=>p.product===k))return {ok:false,reason:'A empresa não vende este produto'};
+ const item=trade.equipment.find(p=>p.product===k);
+ if(!item)return {ok:false,reason:'A empresa não vende este produto'};
+ if(item.locked)return {ok:false,reason:'Requer '+item.required+' de reputação na empresa'};
  if(!Number.isSafeInteger(n)||n<1)return {ok:false,reason:'Quantidade inválida'};
- const total=market.purchase(k,n,costOf(k));
- return buy(k,n)?{ok:true,total}:{ok:false,reason:'Saldo insuficiente'};
+ const total=companyPrice(key,k,n);
+ return acquire(k,n,total)?{ok:true,total}:{ok:false,reason:'Saldo insuficiente'};
 }
 const saleEstimate=(k,n)=>({total:market.estimate(k,n,clock),reputation:saleGain(k,n)});
 function sellToCompany(key,k,n,position){
@@ -1142,7 +1156,8 @@ function craftCatalog(k){
  if(machine)kit[k]=(kit[k]||0)+1;else{inv[k]=(inv[k]||0)+recipe[1];if(waste[k])inv.slag=(inv.slag||0)+waste[k];}
  return true;
 }
-function buy(k,n){if(!Number.isInteger(n)||n<1||(!I[k]&&!TYPES.includes(k)))return false;const total=sandbox?0:market.purchase(k,n,costOf(k));if(cash<total)return false;cash-=total;if(!sandbox)market.recordPurchase(k,n);if(I[k])inv[k]+=n;else kit[k]+=n;return true;}
+function buy(k,n){if(!Number.isInteger(n)||n<1||(!I[k]&&!TYPES.includes(k)))return false;return acquire(k,n,sandbox?0:market.purchase(k,n,costOf(k)));}
+function acquire(k,n,total){if(cash<total)return false;cash-=total;if(!sandbox)market.recordPurchase(k,n);if(I[k])inv[k]+=n;else kit[k]+=n;return true;}
 function canBuild(k,n=1){return sandbox||Object.entries(C[k]||{}).every(([a,b])=>(inv[a]||0)>=b*Math.max(0,n-(kit[k]||0)));}
 function pay(k){if(sandbox)return;if(kit[k]>0)kit[k]--;else for(const [a,b] of Object.entries(C[k]))inv[a]-=b;}
 function productionTick(active) {
@@ -2395,5 +2410,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,sellToCompany,buyFromCompany,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,sellToCompany,buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

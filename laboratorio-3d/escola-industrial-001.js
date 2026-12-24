@@ -95,7 +95,7 @@ export const lessons=[
  chapter('Empresas e reputação','Planeje os próximos contratos.',[
  'Explore as regiões e identifique as empresas físicas. A TIMBER trabalha com madeira. A Ferrum.inc é a referência de mineração e metalurgia: compra minérios e metais e vende as máquinas do setor.',
  'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. A NEXUS encomenda plástico e borracha sintética. Confira o desbloqueio e o produto antes de construir. No Modo operacional, junto à empresa, venda itens do inventário e compre equipamentos do setor dela. Esteiras e automação ficam na VÉRTICE, energia na INFIN, fluidos na NEXUS, armazéns na ATLAS, corte de madeira na TIMBER e gasolina no Posto Aurora.',
- 'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa.'
+ 'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa: vendas e encomendas aumentam a reputação, que dá descontos, libera equipamentos exclusivos e melhora as novas encomendas.'
  ],'Use as entradas indicadas pela empresa. A fachada inteira não recebe itens.','motor coil battery'),
  chapter('Operação, veículos e drone','Explore o mundo em primeira pessoa e opere seus veículos.',[
  'Na engrenagem do topo, escolha Modo operacional. Mova-se com o analógico ou WASD, arraste para olhar e use Interagir perto das estruturas.',
