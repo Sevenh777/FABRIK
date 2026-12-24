@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked);
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.86 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.87 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -140,6 +140,41 @@ try{
    assert(yawDiff(v.pose.yaw)<-.15,'esteiras opostas giram para a direita');
    up(leftTrack,204);up(rightTrack,205);g.frames(25);
    console.log('BAT: controles independentes de marcha, giro e braço operam juntos; neutro após soltar.');
+   // Fell an actual registered tree whose surroundings are free. The
+   // original standing trunk is excluded only when selecting a test lane.
+   let trial;
+   for(const t of g.sandboxTrees.standing.values()){
+    if(g.env.treePresent(t)&&!g.sandboxTrees.isFallen(t.id)&&t.r<.16&&t.sy*1.78>2&&t.x>12&&t.x<178&&t.z>12&&t.z<178){
+     const laneX=t.x+1.4;
+     let clear=true;
+     for(let zz=t.z-5;zz<=t.z+5&&clear;zz+=.5)for(let xx=laneX-1.4;xx<=laneX+1.4;xx+=.35){
+      const i=g.world.idx(Math.round(xx),Math.round(zz));
+      if(i<0||g.world.waterAt(i)||g.world.agroSolids.has(i)||g.demolition.blocks(xx,zz,.25)||
+        g.sandboxTrees.blocks(xx,zz,.28,q=>q!==t&&g.env.treePresent(q),false)||Math.abs(g.earth.height(xx,zz))>.025){clear=false;break;}
+     }
+     if(clear){trial={t,x:laneX};break;}
+    }
+   }
+   assert(trial,'árvore real com corredor livre de outros obstáculos');
+   const {t,x:laneX}=trial;
+   assert(g.sandboxTrees.hit(t.x-1,t.z,t.x+.01,t.z,{force:9}).felled.includes(t));
+   g.sandboxTrees.tick(2);
+   assert(g.sandboxTrees.blocks(laneX,t.z,.18),'tronco conserva colisão de veículos leves');
+   const soilBalance=()=>{const s=g.earth.snapshot();return s.vertices.reduce((n,p)=>n+p[1],0)/4+s.fineVertices.reduce((n,p)=>n+p[1],0)/FINE_PARCEL+s.held.length+(s.excavator?.length??0)+s.loose.length;};
+   const stateBefore=soilBalance(),logBefore=g.sandboxTrees.snapshot().find(q=>q[0]===t.id);
+   Object.assign(v.pose,{x:laneX,z:t.z-3.3,yaw:0,speed:0,steer:0});g.frames(2);
+   assert(g.excavatorClear(v.pose));
+   down(leftTrack,206,195,20);down(rightTrack,207,195,20);
+   let raised=0,angleMax=0;
+   for(let i=0;i<320;i++){g.frames(1);const ground=g.batGround(v.pose);raised=Math.max(raised,ground.ground);angleMax=Math.max(angleMax,Math.abs(ground.pitch)+Math.abs(ground.roll));if(v.pose.z>t.z+2.1)break;}
+   up(leftTrack,206);up(rightTrack,207);g.frames(20);
+   assert(v.pose.z>t.z+2,'BAT deve atravessar o tronco, não parar ou teleportar: '+JSON.stringify(v.pose));
+   assert(raised>.14&&angleMax>.015,'corpo apoiado e inclinado sobre o tronco');
+   assert.equal(soilBalance(),stateBefore,'travessia e sulcos preservam volume');
+   assert.deepEqual(g.sandboxTrees.snapshot().find(q=>q[0]===t.id),logBefore,'tronco permanece no local');
+   assert(g.sandboxTrees.isFallen(t.id),'tronco não desaparece');
+   console.log('BAT: travessia do tronco real com subida '+raised.toFixed(3)+' e inclinação '+angleMax.toFixed(3)+'; tronco e volume preservados.');
+
 
 
    els.get('exit').onclick();els.get('exit').onclick();

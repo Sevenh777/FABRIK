@@ -18,8 +18,8 @@ export function graderGround(p,height){
  const ground=(fl+fr+rl+rr)*.25, level=ground-Math.sin(pitch)*BLADE_Z;
  return {ground,pitch,roll,level};
 }
-export function gradePass(earth,p,angleIndex,onBlade=null,{previous=p,budget=5}={}){
- const angle=BLADE_ANGLES[angleIndex]??0,c=Math.cos(angle),s=Math.sin(angle),{level,roll,pitch}=graderGround(p,earth.height);
+export function gradePass(earth,p,angleIndex,onBlade=null,{previous=p,budget=5,support=null}={}){
+ const angle=BLADE_ANGLES[angleIndex]??0,c=Math.cos(angle),s=Math.sin(angle),{ground,roll,pitch}=support??graderGround(p,earth.height),level=ground-Math.sin(pitch)*BLADE_Z;
  const targets=new Map(),roadCells=new Map(),fine=earth.resolution>1;
  // Sweep the actual blade between passes, including the lateral corners.
  const distance=Math.hypot(previous.x-p.x,previous.z-p.z),steps=Math.max(1,Math.min(8,Math.ceil(distance/.16)));

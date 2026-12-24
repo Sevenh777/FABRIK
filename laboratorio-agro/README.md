@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.86
+# FABRIK Agro Sandbox · LAB 0.1.87
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -418,3 +418,9 @@ Os taludes naturais, subdivisões, conservação de volume e compatibilidade de 
 Dois analógicos operam cabine, braço, lança e concha permanentemente; duas alavancas verticais E/D controlam as respectivas esteiras. Arraste para cima para avançar, para baixo para recuar, solte para neutro. As duas para cima/baixo movem em linha reta; uma isolada curva; sentidos opostos contrarrotacionam. Os quatro toques são independentes. A animação das esteiras acompanha as distâncias físicas, e a máquina respeita obstáculos e o contato da concha com o solo. O Menu mantém posicionamento/recolhimento do braço, câmeras e inversão individual, sem troca de modo. Os ajustes anteriores dos analógicos continuam válidos; no teclado, T/G (E) e Y/H (D) controlam a marcha.
 
 244 testes automatizados passaram. Na entrada real do Sandbox (renderizador simulado), os controles permitiram dirigir e girar a cabine simultaneamente, confirmar neutro ao soltar e contrarrotacionar; dois ciclos de escavação/descarga, inclinação da câmera e reabertura permanecem funcionais. Fluxo integrado anterior também passou. Saves e demais veículos intactos; teste físico Android ainda pendente.
+
+### LAB 0.1.87 — Máquinas grandes atravessam troncos e entulho
+
+A colisão de caminhada e dos veículos leves continua sólida. Para a BAT, trator de esteiras, trator grande, médio, motoniveladora e colheitadeira, o tronco já derrubado e o entulho estável de tamanho compatível deixam de ser paredes e passam a fornecer apoio físico separado do solo. A superfície superior do tronco acompanha o cilindro orientado existente; o entulho usa a interseção vertical com o fragmento realmente inclinado. Os perfis de rodas/esteiras de cada máquina calculam aproximação, subida, inclinação, apoio do chassi e descida; objetos muito altos, árvores de pé (salvo a derrubada já existente), obstáculos em queda, água profunda e construções intactas mantêm colisão. O trator de esteiras continua demolindo estruturas, mas deixa de empurrar à força entulho que pode transpor. Sulcos e deformação de solo continuam independentes; o tronco não desaparece. A concha e a lâmina acompanham o novo apoio; controles independentes preservados.
+
+247 testes passaram, incluindo as seis classes em superfície cilíndrica real e fragmento orientado com interseção Three.js. Na entrada real do Sandbox com renderizador simulado, a BAT atravessou um tronco do mapa usando as duas alavancas, com elevação de 0,325 célula e inclinação combinada de 0,120 rad, preservando posição do tronco e volume de terra. Fluxo integrado anterior passou; sem medição física Android. Apoio cinemático de rodas e esteiras, não simulação completa de corpos rígidos ou deformação de troncos sob peso.

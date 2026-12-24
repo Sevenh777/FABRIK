@@ -56,6 +56,14 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   return false;
  }
  // The index follows the actual trunk location, not the original tree cell.
+ function fallingBlocks(x,z,r=.18){
+  for(const q of nearby.get(key(x,z))??[]){
+   if(q.age>=1.15)continue;
+   const l=q.length*Math.sin(Math.min(1,q.age/1.15)**2*Math.PI/2);
+   if(pointSegment(x,z,q.x,q.z,q.x+Math.sin(q.yaw)*l,q.z+Math.cos(q.yaw)*l)<q.r+r)return true;
+  }
+  return false;
+ }
  function query(x,z,r){
   const set=new Set();
   for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++)
@@ -142,5 +150,5 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   return out;
  }
  function tick(dt){for(const q of active){const age=q.age;q.age=Math.min(2,q.age+dt);if(age<1.15&&q.age>=1.15)revision++;if(q.age>=2)active.delete(q);}}
- return {register,hit,blocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
+ return {register,hit,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
 }

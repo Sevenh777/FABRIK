@@ -1,3 +1,4 @@
+import {makeHeavyGround,HEAVY_GROUND} from './heavy-ground-001.js?v=001';
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=004';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=001';
@@ -7,9 +8,9 @@ import {createUTV} from './utv-model-001.js?v=002';
 import {createTowCable,hitchPoint,MAX_TOW_REACH,towReach} from './sandbox-tow-001.js?v=001';
 import {createSandboxFleet} from './sandbox-fleet-001.js?v=002';
 import {courseBounds,createCourseGround,savedCourse} from './sandbox-course-001.js?v=001';
-import {structureParts} from './sandbox-demolition-001.js?v=001';
+import {structureParts} from './sandbox-demolition-001.js?v=002';
 import {createSandboxSurfaces} from './sandbox-surfaces-001.js?v=001';
-import {createSandboxDemolition} from './sandbox-demolition-001.js?v=001';
+import {createSandboxDemolition} from './sandbox-demolition-001.js?v=002';
 import {createMachineGround} from './sandbox-machine-ground-001.js?v=001';
 import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.js?v=001';
 import {createMapIrrigation} from './irrigation-map-001.js?v=002';
@@ -18,8 +19,8 @@ import {createRiverTrialVisual,createRiverMapVisual} from './river-trial-visual-
 import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorEdge,excavatorContactGap,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorLevers,excavatorControlPrefs} from './excavator-001.js?v=011';
 import {bindTrackSlider} from './excavator-slider-001.js?v=001';
 import {createBatExcavator} from './excavator-model-001.js?v=009';
-import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=006';
-import {createMotorGrader} from './grader-model-001.js?v=005';
+import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=007';
+import {createMotorGrader} from './grader-model-001.js?v=006';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=003';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=001';
@@ -131,7 +132,7 @@ const worksButtons=[loaderHitch,scoopButton,guidanceEarth,earthJoystick];
 let sandboxTrees,sandboxRoads,sandboxSurfaces,sandboxCourseGround=()=>0,roadPaintTimer=0,sandboxFieldPatch=null,sandboxHandMode='plow';
 const towing=createTowCable();let towLine=null,towBlocked=false;
 let machineGround=null,demolition=null,fleetDamage=null,runwayRemoved=false;
-let earth,granules,riverTrial,riverTrialVisual,irrigation,loaderDigCredit=0,meshTimer=0,sceneryTimer=0,sceneryPatch=null,baseAgroBlock=()=>false,raptorTerrainRevision=-1;
+let earth,granules,heavyGround,riverTrial,riverTrialVisual,irrigation,loaderDigCredit=0,meshTimer=0,sceneryTimer=0,sceneryPatch=null,baseAgroBlock=()=>false,raptorTerrainRevision=-1;
 const lip=new T.Vector3(),loaderEdgeA=Array.from({length:10},()=>new T.Vector3()),loaderEdgeB=Array.from({length:10},()=>new T.Vector3());
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
 const AGRO_SAVE_KEY=isCampaign?LAB_SAVE_KEY+'.campaign':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
@@ -623,7 +624,7 @@ function prepareCampaignVehicle(id,saved=null){
  if(id==='utv')return parkUTV(anchor,saved?.fleetPos?.utv);
  if(id==='truck'){
   if(!haul.ensure())return false;
-  truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose),0,haul.cargo);
+  truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);
   return true;
  }
  if(id==='plane'){
@@ -675,11 +676,24 @@ function parkWideTractor(id,anchor,previous){
  const v=campAux[id]={id,spec,pose:pos,visual,tool:previous?.tool==='seed'?'seed':'plow',down:false,controller:null};
  visual.root.name=spec.name;drawAux(v,0,0);return true;
 }
+// The pedestrian collision mask includes the whole trunk and remains in
+// force for walking/light vehicles. Heavy equipment uses physical support.
+function heavyPointClear(kind,x,z,r=.16,allowStanding=false){
+ if(!isSandbox||!heavyGround)return canWalk(x,z);
+ const i=world.idx(Math.round(x),Math.round(z));
+ if(i<0||garageAlive()&&garageModel?.blocks(x,z)||baseAgroBlock(i)||campHome&&houseBlocks(campHome,x,z)||
+   (riverTrial?.depth(x,z)??0)>=.43||
+   (!allowStanding&&sandboxTrees?.blocks(x,z,r,env.treePresent,false))||sandboxTrees?.fallingBlocks(x,z,r)||
+   demolition?.blocks(x,z,r,{rubble:false})||heavyGround.blocked(kind,x,z,r))return false;
+ return true;
+}
+function batGround(p){const base=excavatorGround(p,earth.height);return heavyGround?.support('excavator',p,base)??base;}
+function motorGraderGround(p){const base=graderGround(p,earth.height);return heavyGround?.support('grader',p,base)??base;}
 function graderClear(p){
  const parked=[['tractor',tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],['raptor',ownsRaptor()?raptorDrive?.state:null],
   ['plane',planeState?.ground?planeState:null],['combine',lastManualCombine],...Object.entries(campAux).filter(([id])=>id!=='grader').map(([id,q])=>[id,q.pose])];
  const level=earth.height(p.x,p.z);
- return graderFits(p,(x,z)=>canWalk(x,z)&&Math.abs(earth.height(x,z)-level)<1.25&&
+ return graderFits(p,(x,z)=>heavyPointClear('grader',x,z)&&Math.abs(earth.height(x,z)-level)<1.25&&
   !parked.some(([id,q])=>vehicleCovers(id,q,x,z,.20))&&!trailerOccupies(compactHaul?.trailer,x,z,.11)&&
   !compactRack?.ownOccupies(x,z)&&!largeRack?.ownOccupies(x,z));
 }
@@ -700,7 +714,7 @@ function excavatorClear(p){
  const occupied=[['tractor',tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],['raptor',ownsRaptor()?raptorDrive?.state:null],
   ['plane',planeState?.ground?planeState:null],['combine',lastManualCombine],...Object.entries(campAux).filter(([id])=>id!=='excavator').map(([id,q])=>[id,q.pose])];
  const ground=earth.height(p.x,p.z);
- return excavatorFits(p,(x,z)=>canWalk(x,z)&&Math.abs(earth.height(x,z)-ground)<1.08&&
+ return excavatorFits(p,(x,z)=>heavyPointClear('excavator',x,z)&&Math.abs(earth.height(x,z)-ground)<1.08&&
   !occupied.some(([id,v])=>vehicleCovers(id,v,x,z,.19))&&!trailerOccupies(compactHaul?.trailer,x,z,.11)&&
   !compactRack?.ownOccupies(x,z)&&!largeRack?.ownOccupies(x,z));
 }
@@ -766,7 +780,7 @@ function digNotice(v,out){
 }
 function scooping(v,manual=false){
  if(v?.id!=='excavator'||!v.working)return 0;
- const g=excavatorGround(v.pose,earth.height),p={...v.pose,...g};
+ const g=batGround(v.pose),p={...v.pose,...g};
  const out=excavatorDig(earth,p,v.arm,v.arm,{manual,pressure:!manual});
  if(manual){digNotice(v,out);if(out.gained)save();}
  return out.gained;
@@ -798,7 +812,7 @@ function driveExc(v,dt,dirs){
    next=adjusted.arm;
    if(adjusted.stop&&v.working){v.notice='Limite do braço. Abra a concha ou estenda o braço para continuar.';v.noticeTime=1.3;}
   }
-  const g=excavatorGround(v.pose,earth.height),p={...v.pose,...g},old=excavatorTip(p,v.arm,g.ground),requested=excavatorTip(p,next,g.ground);
+  const g=batGround(v.pose),p={...v.pose,...g},old=excavatorTip(p,v.arm,g.ground),requested=excavatorTip(p,next,g.ground);
   // Any controlled lateral cutting, stick motion or pressure downward
   // can cut. Lifting alone or opening to discharge cannot collect soil.
   const pressure=cmd.boom<-.06||Math.abs(cmd.stick)>.06||Math.abs(cmd.swing)>.06||cmd.bucket<-.06||
@@ -834,11 +848,11 @@ function driveExc(v,dt,dirs){
  syncExc();applyTractorCamera(dt);
 }
 function drawAux(v,dt,travel){
- if(v.id==='excavator'){v.visual.render({...v.pose,...excavatorGround(v.pose,earth.height)},v.arm,v.controller?.travel);return;}
- if(v.id==='grader'){v.visual.render({...v.pose,...graderGround(v.pose,earth.height),down:v.down,angle:v.angle},dt,travel);return;}
- if(v.id==='utv'){v.visual.render(v.pose.rigid?v.pose:gradeTractor(v.pose));return;}
- if(v.id==='bike'){v.visual.render(v.pose.bikePhysics?v.pose:gradeTractor(v.pose),travel,v.controller?.lean??0);return;}
- v.visual.render({...gradeTractor(v.pose),tool:v.tool,down:v.down,dt:dt||.12,travel});
+ if(v.id==='excavator'){v.visual.render({...v.pose,...batGround(v.pose)},v.arm,v.controller?.travel);return;}
+ if(v.id==='grader'){v.visual.render({...v.pose,...motorGraderGround(v.pose),down:v.down,angle:v.angle},dt,travel);return;}
+ if(v.id==='utv'){v.visual.render(v.pose.rigid?v.pose:gradeTractor(v.pose,null));return;}
+ if(v.id==='bike'){v.visual.render(v.pose.bikePhysics?v.pose:gradeTractor(v.pose,null),travel,v.controller?.lean??0);return;}
+ v.visual.render({...gradeTractor(v.pose,v.id),tool:v.tool,down:v.down,dt:dt||.12,travel});
 }
 async function startAux(id){
  if(fleetGuard(id))return;
@@ -849,7 +863,7 @@ async function startAux(id){
   closePanel();setMark(false);storeView();aux=v;v.working=true;v.goal=null;v.noticeTime=0;resetExcInputs();
   v.controller=createExcavatorDrive(v.pose,candidate=>{
    if(!excavatorClear(candidate))return false;
-   const gap=pose=>excavatorContactGap(excavatorEdge({...pose,...excavatorGround(pose,earth.height)},v.arm),earth.height);
+   const gap=pose=>excavatorContactGap(excavatorEdge({...pose,...batGround(pose)},v.arm),earth.height);
    // The tracks may move with the arm, but cannot push a buried bucket
    // farther into solid ground. Lifting or moving away always remains possible.
    return gap(candidate)>=Math.min(-.23,gap(v.pose))-.002;
@@ -865,7 +879,7 @@ async function startAux(id){
     let paved=0;
     v.moved=gradePass(earth,p,v.angle,targets=>{
      if(sandboxRoads&&v.angle===1)paved=sandboxRoads.work(targets,roadBuildAllowed,distance);
-    },{previous:v.gradePrev,budget:Math.max(2,Math.round(distance*18))})>0;
+    },{previous:v.gradePrev,budget:Math.max(2,Math.round(distance*18)),support:motorGraderGround(p)})>0;
     v.gradePrev={...p};
     v.paved=paved>0;
    }});
@@ -925,9 +939,9 @@ async function startAux(id){
  }
  closePanel();setMark(false);storeView();aux=v;aux.down=false;
  v.traction=createMudTraction(mudPatches,id==='tracked'?'raptor':'tractor');
- v.controller=createTractorDrive(v.pose,(x,z,yaw)=>canTractor(x,z,yaw,v.id==='tracked'&&isSandbox)&&(isSandbox||!largeRack?.movementBlock({x,z,yaw}))&&
+ v.controller=createTractorDrive(v.pose,(x,z,yaw)=>canTractor(x,z,yaw,v.id==='tracked'&&isSandbox,v.id)&&(isSandbox||!largeRack?.movementBlock({x,z,yaw}))&&
   (isSandbox||![compactHaul?.pose,compactHaul?.trailer,lastManualCombine,haul?.pose,raptorDrive?.state,...Object.values(campAux).filter(a=>a!==v).map(a=>a.pose)].some(o=>o&&Math.hypot(x-o.x,z-o.z)<1.64)),
-  {forward:v.spec.power,reverse:1.85,wheelbase:v.id==='tracked'?1.22:1.05,steeringLimit:.7,neutralBrake:15,beforeMove:(a,b,s)=>sandboxTrees?((v.id==='tracked'?trackedImpact(a,b,s)&&pushTrees(a,b,s,1.5):fleetImpact(a,b,s,v.id)&&!sandboxTrees.blocks(b.x,b.z,.78,env.treePresent))&&towStep(a,b)):true,
+  {forward:v.spec.power,reverse:1.85,wheelbase:v.id==='tracked'?1.22:1.05,steeringLimit:.7,neutralBrake:15,beforeMove:(a,b,s)=>sandboxTrees?((v.id==='tracked'?trackedImpact(a,b,s)&&pushTrees(a,b,s,1.5):fleetImpact(a,b,s,v.id)&&!sandboxTrees.blocks(b.x,b.z,.78,env.treePresent,false))&&towStep(a,b)):true,
    afterMove(p,travel){
     if(!v.down||travel<=0)return;
     const dx=Math.sin(p.yaw),dz=Math.cos(p.yaw),offset=-1.26*v.spec.scale,span=v.spec.width;
@@ -1718,7 +1732,7 @@ function leave(reopen=false,parkOnFoot=false){
    clearParkedCombine();
    lastManualCombine={id:drive.id,x:drive.d.x,z:drive.d.z,yaw:drive.d.yaw};
    drive.visual.setInterior(false);drive.visual.setDockReady(false);
-   const p=farm.get(drive.id);drive.visual.render({...gradeTractor(lastManualCombine),down:false,load:p.tank/harvestTankCapacity(p)});
+   const p=farm.get(drive.id);drive.visual.render({...gradeTractor(lastManualCombine,'combine'),down:false,load:p.tank/harvestTankCapacity(p)});
    parkedManual={visual:drive.visual,dock};
   }else{
    if(parkOnFoot&&isFieldTractor()){const {x,z,yaw}=drive.d;tractorPose={x,z,yaw};}
@@ -1845,8 +1859,15 @@ function pushTrees(from,to,speed,strength=1){
  }
  return !blocked;
 }
-function canTractor(x,z,yaw,ignoreDemolition=false){
- return canTractorOccupy(world,x,z,yaw,(i,a,b)=>tractorObstacles(i,ignoreDemolition)||!ignoreDemolition&&!!demolition?.blocks(a,b,.16));
+function canTractor(x,z,yaw,ignoreDemolition=false,kind='tractor'){
+ return canTractorOccupy(world,x,z,yaw,(i,a,b)=>{
+  if(tractorObstacles(i,ignoreDemolition))return true;
+  if(!isSandbox||!heavyGround)return !ignoreDemolition&&!!demolition?.blocks(a,b,.16);
+  // Tracked bulldozer still applies its existing swept impact to standing
+  // structures and trees; other tractors cannot enter them.
+  if(ignoreDemolition)return heavyGround.blocked(kind,a,b,.16)||sandboxTrees?.fallingBlocks(a,b,.16);
+  return !heavyPointClear(kind,a,b,.16,kind==='tractor');
+ });
 }
 function fleetTargets(except=null){
  if(!fleetDamage)return [];
@@ -1920,7 +1941,7 @@ function towVehicleTargets(source){
    }
    Object.assign(p,q);
    if(campAux[t.id]){const v=campAux[t.id];v.pose=p;v.controller=null;drawAux(v,0,Math.hypot(dx,dz));}
-   else if(t.id==='truck'){haul.tow(p);truckMesh.render(gradeTractor(p),Math.hypot(dx,dz),haul.cargo);}
+   else if(t.id==='truck'){haul.tow(p);truckMesh.render(gradeTractor(p,null),Math.hypot(dx,dz),haul.cargo);}
    else if(t.id==='compact'){compactHaul.moved(p);drawCompact(.016,Math.hypot(dx,dz));}
    else if(t.id==='tractor'){tractorPose=p;tractor.render(gradeTractor(p));}
    return true;
@@ -2030,7 +2051,7 @@ function trackedImpact(a,b,speed){
  let blocked=false;
  for(const side of [-.72,0,.72]){
   const point=p=>({x:p.x+side*Math.cos(p.yaw)+forward*Math.sin(p.yaw),z:p.z-side*Math.sin(p.yaw)+forward*Math.cos(p.yaw)});
-  const result=demolition.hit(point(a),point(b),force,.34);
+  const result=demolition.hit(point(a),point(b),force,.34,{climbLimit:HEAVY_GROUND.tracked.limit});
   blocked||=result.blocked;
   for(const id of result.destroyed){
    const o=demolition.objects.get(id),q=o.bounds;
@@ -2048,14 +2069,15 @@ function tractorObstacles(i,ignoreDemolition=false){
  if(baseAgroBlock(i)&&!(ignoreDemolition&&world.agroSolids.has(i)&&demolition?.blocks(world.coords(i).x,world.coords(i).z,.4,{rubble:false})))return true;
  if(!riverTrial||i<0)return false;const {x,z}=world.coords(i);return riverTrial.depth(x,z)>.43;
 }
-function gradeTractor(p){
+function gradeTractor(p,kind='tractor'){
  if(!earth||!p)return p;
  const a=Math.sin(p.yaw),b=Math.cos(p.yaw),h=earth.height;
  const at=(x,z)=>h(p.x+x*b+z*a,p.z-x*a+z*b);
  const fl=at(-.5,.64),fr=at(.5,.64),rl=at(-.5,-.60),rr=at(.5,-.60);
- return {...p,ground:(fl+fr+rl+rr)*.25,
+ const base={...p,ground:(fl+fr+rl+rr)*.25,
   pitch:-Math.atan2((fl+fr-rl-rr)*.5,1.24),roll:Math.atan2((fr+rr-fl-rl)*.5,1),
   cutGround:at(0,1.74)};
+ return heavyGround?.support(kind,p,base)??base;
 }
 function tractorState(){
  if(aux)return aux.controller.pose;
@@ -2274,7 +2296,8 @@ function moveTractor(dt,dirs){
 function combineFieldSpace(plot,x,z,yaw,helper=false){
  // Tight working area plus headlands, only where the base map is safe.
  if(!helper&&!garageTransit&&!isCampaign&&(x<plot.x-2.4||z<plot.z-2.4||x>plot.x+plot.width+1.4||z>plot.z+plot.depth+1.4))return false;
- return canCombineCross(world,x,z,yaw,(a,b)=>trailerOccupies(compactHaul?.trailer,a,b,.035)||
+ const land=isSandbox&&heavyGround?{...world,agroBlockAt:(i)=>baseAgroBlock(i)}:world;
+ return canCombineCross(land,x,z,yaw,(a,b)=>(isSandbox&&heavyGround&&!heavyPointClear('combine',a,b))||trailerOccupies(compactHaul?.trailer,a,b,.035)||
   isCampaign&&(vehicleCovers('compact',compactHaul?.pose,a,b,.035)||compactRack?.ownOccupies(a,b)));
 }
 function fieldTractorSpace(plot,x,z,yaw){
@@ -2311,7 +2334,7 @@ function placeCampaignCombine(p,saved){
  const visual=createAgroCombine(scene,dock);
  lastManualCombine={id:p.id,x:chosen.x,z:chosen.z,yaw:chosen.yaw};
  parkedManual={visual,dock};
- visual.render({...gradeTractor(lastManualCombine),down:false,load:p.tank/harvestTankCapacity(p)});
+ visual.render({...gradeTractor(lastManualCombine,'combine'),down:false,load:p.tank/harvestTankCapacity(p)});
  if(dock.external)env.refreshAgriculture(dock);
  return true;
 }
@@ -2347,7 +2370,7 @@ function startDrive(id,tool){
 }
 function syncDrive(p,travel=0){
  const g=drive,c=farm.coverage(p),cap=harvestTankCapacity(p);
- if(g.visual)g.visual.render({...gradeTractor(g.d),down:g.d.down,travel,dt:0,load:p.tank/cap,unloading:g.unloading>0,unloadTo:g.unloadTo});
+ if(g.visual)g.visual.render({...gradeTractor(g.d,'combine'),down:g.d.down,travel,dt:0,load:p.tank/cap,unloading:g.unloading>0,unloadTo:g.unloadTo});
  let status;
  if(g.tool==='plow')status='Arado: '+(p.area-c.raw)+'/'+p.area;
  else if(g.tool==='seed')status='Semeado: '+c.seeded+'/'+p.area;
@@ -2398,7 +2421,7 @@ function moveDrive(dt,all=[]){
  if(g.pulse<=0){if(g.dirty){refresh();g.dirty=false;}g.pulse=.10;syncDrive(farm.get(g.id));}
  if(combine){
   const p=farm.get(g.id),cap=harvestTankCapacity(p);
-  g.visual.render({...gradeTractor(g.d),down:g.d.down,travel:m.travel,dt,
+  g.visual.render({...gradeTractor(g.d,'combine'),down:g.d.down,travel:m.travel,dt,
    working:g.d.down&&g.d.speed>0&&p.tank<cap&&g.unloading===0,load:p.tank/cap,unloading:g.unloading>0,unloadTo:g.unloadTo});
   applyTractorCamera(dt);
  }else{
@@ -2425,7 +2448,7 @@ function stepHelpers(dt){
     if(helperDock?.external)env.refreshAgriculture(helperDock);
    }
    const p=farm.get(v.id);
-   helperCombine.render({...gradeTractor(v.motion),dt,working:v.kind==='harvest'&&v.motion.down&&v.motion.speed>0,load:p.tank/harvestTankCapacity(p),unloading:v.unloading});
+   helperCombine.render({...gradeTractor(v.motion,'combine'),dt,working:v.kind==='harvest'&&v.motion.down&&v.motion.speed>0,load:p.tank/harvestTankCapacity(p),unloading:v.unloading});
    helperCombine.setDockReady(v.unloading);
   }else if(v.machine==='tractor'&&v.motion){
    if(largeRack.attached&&!!v.motion.down!==largeRack.lowered){
@@ -2436,7 +2459,7 @@ function stepHelpers(dt){
  }
  if(!shownCombine&&helperCombine&&combinePark){
   const p=farm.get(combinePark.id);
-  helperCombine.render({...gradeTractor(combinePark),dt,load:p?p.tank/harvestTankCapacity(p):0});helperCombine.setDockReady(false);
+  helperCombine.render({...gradeTractor(combinePark,'combine'),dt,load:p?p.tank/harvestTankCapacity(p):0});helperCombine.setDockReady(false);
  }
  if(!views.length){if(result.views&&!helpers.itineraryRunning&&mode==='map')uiText(hint,'Roteiro concluído. Os grãos ficaram nas docas dos campos.');return;}
  if(mode==='map'&&!marking&&!panel.open){
@@ -2837,7 +2860,7 @@ function startHaul(){
  if(!haul.active)mountTruckDrive();
  enter('truck','Caminhão da fazenda');
  truckMap.hidden=false;truckLoad.hidden=false;truckDrop.hidden=false;truckRoute.hidden=false;
- truckMesh.render(gradeTractor(haul.pose),0,haul.cargo);beginTractorView();truckPulse=0;truckNoticeTime=0;
+ truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);beginTractorView();truckPulse=0;truckNoticeTime=0;
  refreshTruckGuide();syncTruckCab();
 }
 const truckMill=()=>isCampaign?campSites?.mill:millTrial.state().mill;
@@ -2869,7 +2892,7 @@ function truckAction(kind){
  if(!isTruck()||haul.active)return;
  const wasActive=flourContract.active;
  const r=kind==='load'?haul.load():haul.unload();
- if(r.ok){save();truckMesh.render(gradeTractor(haul.pose),0,haul.cargo);}
+ if(r.ok){save();truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);}
  const progress=r.ok&&kind==='drop'&&wasActive
   ?flourContract.active?' Pedido: '+flourProgress()+'.':' Primeiro pedido concluído!'
   :'';
@@ -2916,7 +2939,7 @@ function stepTruck(dt,dirs){
   travel=truckDrive.update(dt,truckMud.throttle,turn);spin=Math.sign(throttle)*truckMud.spin;
   haul.updatePose(truckDrive.pose);
  }
- truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose),travel,haul.cargo,spin,!!truckMud?.stop,dt);
+ truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,null),travel,haul.cargo,spin,!!truckMud?.stop,dt);
  if(!isTruck())return;
  applyTractorCamera(dt);
  truckPulse-=dt;truckNoticeTime-=dt;
@@ -2977,7 +3000,7 @@ function startCompact(id=null){
 }
 function drawCompact(dt,travel=0,spin=0){
  if(!compactMesh||!compactHaul?.pose)return;
- compactMesh.render(gradeTractor(compactHaul.pose),gradeTractor(compactHaul.trailer),{dt,travel,slip:spin,stuck:!!compactMud?.stop,cargo:compactHaul.cargo,
+ compactMesh.render(gradeTractor(compactHaul.pose,null),gradeTractor(compactHaul.trailer,null),{dt,travel,slip:spin,stuck:!!compactMud?.stop,cargo:compactHaul.cargo,
   tipping:compactTipTime>0});
  compactTools?.render(compactRack,compactHaul.pose,dt,travel);
 }
@@ -3306,7 +3329,7 @@ function garageMove(id,q){
  if(campAux[id]){const v=campAux[id];v.controller?.dispose?.();v.controller=null;v.pose=p;v.down=false;drawAux(v,0,0);}
  else if(id==='tractor'){tractorPose=p;tractor.render(gradeTractor(p));largeTools?.render(largeRack,p,.1);}
  else if(id==='compact'){compactHaul.moved(p);drawCompact(.016);}
- else if(id==='truck'){if(!haul.tow(p))return false;truckMesh?.render(gradeTractor(p),0,haul.cargo);}
+ else if(id==='truck'){if(!haul.tow(p))return false;truckMesh?.render(gradeTractor(p,null),0,haul.cargo);}
  else if(id==='raptor'){
   const traction=raptorDrive.state.mode;raptorDrive.dispose?.();raptorDrive=createRaptorDrive(raptorLand,p,traction);raptorTerrainRevision=-1;
   raptorDrive.state.headlights=raptorLights;raptorMesh.render(raptorDrive.state);refreshRaptorRoute();setRaptorScreen();
@@ -3316,7 +3339,7 @@ function garageMove(id,q){
   const old=lastManualCombine??combinePark,field=farm.get(old?.id);if(!field)return false;
   if(!parkedManual)return false;
   garageTransit=true;lastManualCombine={...p,id:old.id};combinePark=null;
-  parkedManual.visual.render({...gradeTractor(lastManualCombine),down:false,load:field.tank/harvestTankCapacity(field)});
+  parkedManual.visual.render({...gradeTractor(lastManualCombine,'combine'),down:false,load:field.tank/harvestTankCapacity(field)});
  }else return false;
  return true;
 }
@@ -3556,7 +3579,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0186';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0187';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -3696,6 +3719,7 @@ async function boot(){
   const free=p=>!sandboxTrees?.blocks(p.x,p.z,.32,env.treePresent)&&(sandboxRoads?.strength(p.x,p.z)??0)<.5&&!sandboxSurfaces?.roadAt(p.x,p.z);
   return free(e.source)&&free(e.destination)&&earth.pressure(e.source,e.destination);
  });sandboxTrees=createSandboxTrees(world,saveLocked?null:saveData?.fallenTrees,earth.height);sandboxRoads=createSandboxRoads(world,saveLocked?null:saveData?.roadsBuilt);sandboxRoads.markAll();}
+ if(isSandbox)heavyGround=makeHeavyGround(earth.height,(x,z,r)=>sandboxTrees.wheelObstacles(x,z,r),(x,z,r)=>demolition.rubbleObstacles(x,z,r));
  env=createEnvironment(scene,floor,grid,{sandboxBed,sandboxTrees,demolition,fineTerrain:isSandbox,treeHeight:earth.height,sandboxRoadPaint:isSandbox?(x,z)=>Math.max(sandboxRoads.paint(x,z),sandboxSurfaces.paint(x,z),circuitAt(raptorCircuit,x,z).track&&!earth.hasGround(x,z)? .78:0):null,agricultureClears:(w,i)=>{
   if(farm?.contains(i))return true;
   const {x,z}=w.coords(i);if(garageSite&&!garageDestroyed&&garageContains(garageSite,x,z))return true;
@@ -3747,7 +3771,7 @@ async function boot(){
    if(value>0){flourContract.record(amount,manual);raptorDeal.record(amount,manual);syncOrderButton();}
    return value;
   }},saveLocked||!campOwned('truck')?null:saveData?.haul);
- if(!isCampaign&&haul.pose){truckMesh=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose),0,haul.cargo);}
+ if(!isCampaign&&haul.pose){truckMesh=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);}
  for(const stop of trialStops){if(!demolition?.isDestroyed('empresa:'+stop.id))stop.marker=addTrialMarker(scene,stop);}
  const ownedMill=millTrial.state().mill;
  if(ownedMill){
@@ -3922,13 +3946,13 @@ async function boot(){
   lastManualCombine=manual;
   const dock=chooseFarmDock(pmanual,r=>farm.check(r).ok);
   parkedManual={visual:createAgroCombine(scene,dock),dock};
-  parkedManual.visual.render({...gradeTractor(manual),load:pmanual.tank/harvestTankCapacity(pmanual)});
+  parkedManual.visual.render({...gradeTractor(manual,'combine'),load:pmanual.tank/harvestTankCapacity(pmanual)});
   if(dock.external)env.refreshAgriculture(dock);
  }
  if(combinePark&&helpers.itinerary()){
   helperCombine=createAgroCombine(scene);
   const p=farm.get(combinePark.id);
-  helperCombine.render({...gradeTractor(combinePark),load:p?p.tank/harvestTankCapacity(p):0});
+  helperCombine.render({...gradeTractor(combinePark,'combine'),load:p?p.tank/harvestTankCapacity(p):0});
  }
  tractor.render(gradeTractor(tractorPose));tractor.root.visible=campOwned('tractor');
  if(isCampaign){
@@ -3962,7 +3986,7 @@ async function boot(){
    campDisplay=findCompactStart(world,null,campSites.shop,campTractorSpace);
    if(campDisplay){
     compactMesh??=createCompactRig(scene);
-    compactMesh.render(gradeTractor(campDisplay),null);
+    compactMesh.render(gradeTractor(campDisplay,null),null);
     env.refreshAgriculture({x:campDisplay.x-1,z:campDisplay.z-1,width:3,depth:3});
    }
   }
@@ -3988,7 +4012,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.86 · SANDBOX':'LAB 0.1.86 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.87 · SANDBOX':'LAB 0.1.87 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

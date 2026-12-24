@@ -133,12 +133,13 @@ export function createSandboxDemolition(world,scene,height,saved=[]){
  }
  // Front/rear chassis contact follows actual swept travel. A stopped tractor
  // can continue pushing, while a stationary or retreating vehicle does no damage.
- function hit(a,b,force,r=.33){
+ function hit(a,b,force,r=.33,{climbLimit=0}={}){
   if(![a.x,a.z,b.x,b.z,force,r].every(finite)||dist(a,b)<.00001)return {blocked:false,destroyed:[],pushed:0};
   const vx=b.x-a.x,vz=b.z-a.z,d=dist(a,b),out={blocked:false,destroyed:[],pushed:0};
   for(const o of query(b.x,b.z,r+1.4)){
    if(o.destroyed){
     for(const q of debrisAt(o,b.x,b.z,r)){
+     if(q.rest&&q.y+halfY(q)-height(q.x,q.z)<=climbLimit)continue;
      if(dist(q,b)>dist(q,a)+.00001)continue;
      if(pushRubble(o,q,a,b,force))out.pushed++;else out.blocked=true;
     }
@@ -189,6 +190,7 @@ export function createSandboxDemolition(world,scene,height,saved=[]){
  }
  function nextId(prefix){let n=0;while(objects.has(prefix+':'+n)||old.has(prefix+':'+n)&&Array.isArray(old.get(prefix+':'+n)[2]))n++;return prefix+':'+n;}
  function unregister(id){const o=objects.get(id);if(!o||o.destroyed)return;for(const k of o.keys){bins.get(k)?.delete(o);if(!bins.get(k)?.size)bins.delete(k);}objects.delete(id);}
- return {objects,register,unregister,blocks,hit,update,terrainChanged,restoreOrphans,nextId,mesh,isDestroyed:id=>objects.get(id)?.destroyed===true,
+ function rubbleObstacles(x,z,r){return [...query(x,z,r+1.2)].flatMap(o=>o.destroyed?o.debris.filter(q=>Math.hypot(q.x-x,q.z-z)<=r+1.2):[]);}
+ return {objects,register,unregister,blocks,rubbleObstacles,hit,update,terrainChanged,restoreOrphans,nextId,mesh,isDestroyed:id=>objects.get(id)?.destroyed===true,
   snapshot:()=>[...objects.values()].filter(o=>o.damage>0).map(o=>[o.id,o.damage,o.destroyed?o.debris.map(format):null,...(o.destroyed&&o.id.startsWith('moenda:')?[o.spec.map(p=>[p.x,p.y,p.z,p.w,p.h,p.d,p.color])]:[])])};
 }
