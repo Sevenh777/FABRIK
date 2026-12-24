@@ -1,0 +1,168 @@
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=001';
+import {SET7_GLYPHS} from './set7-identity-001.js?v=002';
+const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3};
+const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.28:.77,metalness:['rod','edge','steel'].includes(k)?.45:.08,...(k==='glass'?{transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false}:{}),...(k==='light'?{emissive:0xa2813b,emissiveIntensity:.36}:{})})]));
+const shellMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:.19});
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Y=V(0,1,0),DOWN=V(0,-1,0);
+const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(.5,.5,1,10);
+function group(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g;}
+function build(parent,damage=false){
+ const list={},o=new T.Object3D();
+ function put(geo,k,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.set(rx,ry,rz);o.updateMatrix();const g=geo.index?geo.toNonIndexed():geo.clone();g.applyMatrix4(o.matrix);(list[k]??=[]).push(g);}
+ const box=(k,x,y,z,w,h,d,rx=0,ry=0,rz=0)=>put(cube,k,x,y,z,w,h,d,rx,ry,rz);
+ function bevel(k,x,y,z,w,h,d,b=.04){
+  b=Math.min(b,w*.21,h*.21,d*.21);const shape=new T.Shape();const a=w*.5-b,c=h*.5-b;
+  shape.moveTo(-a,-c);shape.lineTo(a,-c);shape.lineTo(a,c);shape.lineTo(-a,c);shape.closePath();
+  const geo=new T.ExtrudeGeometry(shape,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:1,curveSegments:1,steps:1});geo.translate(0,0,-d*.5+b);put(geo,k,x,y,z);geo.dispose();
+ }
+ function pin(k,x,y,z,diam,w,ry=0){put(cyl,k,x,y,z,diam,w,diam,0,ry,Math.PI/2);}
+ function link(k,a,b,w,d=w){const A=V(...a),B=V(...b),dif=B.clone().sub(A);o.position.copy(A).lerp(B,.5);o.scale.set(w,dif.length(),d);o.quaternion.setFromUnitVectors(Y,dif.normalize());o.updateMatrix();const g=cube.toNonIndexed().applyMatrix4(o.matrix);(list[k]??=[]).push(g);}
+ function tube(k,pts,r=.026){const curve=new T.CatmullRomCurve3(pts.map(p=>V(...p)));const g=new T.TubeGeometry(curve,9,r,5,false);put(g,k,0,0,0);g.dispose();}
+ const bolt=(x,y,z,r=.065)=>{put(cyl,'edge',x,y,z,r,.035,r,Math.PI/2);};
+ function finish(){
+  const solid=[];
+  for(const [k,gs] of Object.entries(list)){
+   if(k==='glass'||k==='light'){const g=mergeGeometries(gs);gs.forEach(x=>x.dispose());const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='glass';m.receiveShadow=k!=='glass';parent.add(m);continue;}
+   const c=mats[k].color;
+   for(const g of gs){const rgb=new Float32Array(g.attributes.position.count*3);for(let i=0;i<rgb.length;i+=3){rgb[i]=c.r;rgb[i+1]=c.g;rgb[i+2]=c.b;}g.setAttribute('color',new T.BufferAttribute(rgb,3));solid.push(g);}
+  }
+  if(solid.length){const g=mergeGeometries(solid);solid.forEach(x=>x.dispose());const m=new T.Mesh(g,shellMat);m.castShadow=m.receiveShadow=true;if(damage)m.userData.damagePanel=true;parent.add(m);}
+ }
+ return {put,box,bevel,pin,link,tube,bolt,finish};
+}
+function brand(b,x,y,z,unit=.045){SET7_GLYPHS.forEach((glyph,l)=>glyph.split(' ').forEach((row,i)=>[...row].forEach((bit,j)=>{if(bit==='1')b.box('white',x+(l*4+j-7)*unit,y+(2-i)*unit,z,unit*.93,unit*.93,.012);})));}
+function piston(root,r=.08){
+ const barrel=new T.Mesh(cyl,mats.dark),rod=new T.Mesh(cyl,mats.rod);root.add(barrel,rod);
+ const d=V(),m=V();
+ function span(o,a,b,w){d.subVectors(b,a);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(Y,d.clone().normalize());o.scale.set(w,Math.max(.001,d.length()),w);}
+ return (a,b)=>{m.copy(a).lerp(b,.58);span(barrel,a,m,r);span(rod,m,b,r*.56);};
+}
+function setSegment(g,a,b){g.position.copy(a);g.quaternion.setFromUnitVectors(DOWN,b.clone().sub(a).normalize());}
+export function createMeca(scene){
+ const root=group(scene);root.name=MECA.name;root.userData.brand=MECA.brand;root.userData.vehicleName=MECA.name;root.userData.damagePolicy='shell-only';root.rotation.order='YXZ';
+ const body=group(root),frame=build(body),skin=build(body,true),glassGroup=group(body),gl=build(glassGroup);
+ // Low, wide armored waist, heavy upper power pack and genuine cab space.
+ frame.bevel('dark',0,.04,-.04,1.47,.52,.95,.08);frame.pin('steel',0,.06,-.05,.66,1.72);
+ skin.bevel('yellow',0,.32,-.49,1.44,.57,.82,.10);skin.bevel('gold',0,1.18,-.48,1.56,1.34,.91,.10);
+ skin.bevel('yellow',0,1.92,-.14,1.78,.33,1.36,.075);
+ skin.bevel('gold',0,1.59,-.90,1.52,.62,.29,.07);
+ skin.bevel('dark',0,1.20,-1.0,1.26,.55,.11,.03);
+ for(let i=0;i<7;i++)frame.box('edge',0,.98+i*.066,-1.065,1.12,.024,.035);
+ for(const s of [-1,1]){
+  skin.bevel('gold',s*.81,1.25,.04,.37,1.32,.92,.07);skin.bevel('steel',s*.78,.58,.36,.32,.48,.73,.04);
+  frame.bevel('red',s*.67,.69,.65,.28,.38,.30,.035);frame.box('black',s*.68,.69,.81,.10,.39,.025);
+  for(let i=0;i<3;i++)frame.box('dark',s*.98,.99+i*.11,.26,.017,.045,.42,0,0,-.2);
+  skin.bevel('shade',s*.84,1.47,.39,.31,.53,.28,.035);
+  for(let i=0;i<3;i++)skin.box('dark',s*.84,1.29+i*.15,.537,.25,.068,.015,0,0,-s*.45);
+  for(const y of [.78,1.72])skin.bolt(s*.84,y,.535,.07);
+  // Vent towers with caps and heat shields. No exhaust smoke simulation.
+  frame.put(cyl,'dark',s*.62,2.13,-.61,.22,.47,.22);
+  frame.put(cyl,'steel',s*.62,2.15,-.61,.29,.30,.29);
+  for(let i=0;i<3;i++)frame.box('black',s*.62,2.06+i*.09,-.75,.09,.06,.025);
+  frame.tube('steel',[[s*.62,2.33,-.61],[s*.62,2.51,-.62],[s*.62,2.64,-.72]],.10);
+  frame.bevel('white',s*.49,2.07,.53,.24,.19,.13,.025);frame.bevel('light',s*.49,2.07,.61,.18,.13,.025,.008);
+  frame.bevel('light',s*.54,.40,.81,.18,.12,.065,.012);
+  // Cabin side rails and front rake. The view stays unobstructed centrally.
+  for(const [a,b] of [[[s*.58,.48,.91],[s*.55,1.86,.65]],[[s*.55,1.86,.65],[s*.57,1.83,-.21]],[[s*.57,1.83,-.21],[s*.61,.45,-.11]],[[s*.61,.45,-.11],[s*.58,.48,.91]]])frame.link('dark',a,b,.073,.073);
+  frame.link('steel',[s*.58,.84,.84],[s*.59,.84,-.1],.047);
+  gl.box('glass',s*.56,1.35,.29,.025,.95,.62,-.15);
+  frame.bevel('dark',s*.43,.84,.66,.18,.10,.28,.026);
+  frame.link('steel',[s*.42,.89,.60],[s*.42,1.07,.6],.045);
+  frame.bevel('black',s*.42,1.09,.60,.08,.10,.09,.012);
+ }
+ frame.link('dark',[-.55,1.86,.65],[.55,1.86,.65],.09);
+ frame.link('dark',[-.58,.48,.91],[.58,.48,.91],.08);
+ frame.bevel('steel',0,.45,.36,1.14,.12,1.09,.025);frame.bevel('seat',0,.69,-.04,.48,.16,.48,.045);
+ frame.bevel('seat',0,.94,-.28,.47,.47,.12,.035);
+ frame.bevel('black',0,.86,.76,.82,.15,.16,.03);
+ for(let i=0;i<5;i++)frame.box(i===0?'light':'edge',-.25+i*.12,.947,.736,.065,.016,.052);
+ // Front is an open safety cage, as in the concept; no opaque windshield.
+ // Access ladder under the cab, industrial identification, railing.
+ for(const s of [-1,1])frame.link('steel',[s*.22,.44,.91],[s*.22,-.41,.90],.043);
+ for(let i=0;i<5;i++)frame.link('edge',[-.22,.39-i*.18,.92],[.22,.39-i*.18,.92],.039);
+ skin.bevel('black',0,1.88,.61,.80,.19,.047,.01);brand(skin,0,1.88,.640,.043);
+ frame.finish();skin.finish();gl.finish();
+ const arms=[],legs=[],connections=[];
+ for(const side of [-1,1]){
+  // Shoulder housing stays anchored to torso; empty wrist plate is a true mount.
+  const shoulder=group(body,side*1.10,1.60,-.03),sb=build(shoulder);
+  sb.pin('dark',side*.03,0,0,.67,.51);sb.pin('edge',side*.28,0,0,.44,.09);
+  sb.bevel('dark',side*.06,.02,0,.46,.74,.74,.055);
+  sb.bevel('yellow',side*.21,.02,0,.49,.77,.78,.105);
+  sb.bevel('gold',side*.28,.27,-.06,.40,.25,.62,.055);
+  sb.pin('steel',side*.47,0,0,.30,.08);
+  for(const u of [-.18,.18])sb.bolt(side*.20,u,.397,.08);
+  sb.finish();
+  const upper=group(shoulder,side*.18,-.11,.02),ab=build(upper);
+  ab.bevel('gold',0,-.42,0,.40,.76,.45,.07);
+  ab.bevel('shade',0,-.43,-.215,.33,.60,.08,.025);
+  ab.bevel('dark',0,-.53,.21,.20,.41,.075,.02);ab.put(cyl,'rod',0,-.50,.265,.087,.41,.087);
+  ab.pin('steel',0,-.90,0,.39,.48);ab.pin('edge',side*.25,-.90,0,.25,.08);
+  ab.tube('black',[[side*.16,-.15,-.18],[side*.23,-.43,-.24],[side*.20,-.82,-.12]],.033);ab.finish();
+  const lower=group(upper,0,-.90,0),lb=build(lower);
+  lb.bevel('yellow',0,-.38,.015,.49,.70,.52,.075);
+  lb.bevel('steel',0,-.42,.22,.24,.43,.10,.025);lb.bevel('gold',side*.23,-.36,.02,.08,.43,.37,.022);
+  for(let i=0;i<3;i++)lb.box('black',side*.282,-.21-i*.14,.04,.018,.055,.29,0,0,-.30);
+  lb.tube('black',[[side*.18,-.02,-.16],[side*.24,-.28,-.24],[side*.18,-.65,-.11]],.033);
+  lb.pin('dark',0,-.76,0,.30,.42);lb.finish();
+  const wrist=group(lower,0,-.76,0),wb=build(wrist);
+  wb.bevel('steel',0,-.14,0,.43,.28,.43,.045);wb.bevel('dark',0,-.30,0,.53,.10,.47,.022);
+  for(const s of [-1,1]){wb.pin('edge',s*.22,-.31,0,.12,.07);wb.box('edge',s*.16,-.36,.13,.09,.08,.09);}
+  wb.bevel('dark',0,-.36,0,.25,.04,.20,.006);wb.finish();
+  wrist.name=side<0?'Engate vazio esquerdo':'Engate vazio direito';wrist.userData.implements=[];connections.push(wrist);
+  const elbowPiston=piston(upper,.085);
+  arms.push({side,shoulder,upper,lower,wrist,elbowPiston});
+  const thigh=group(root),tb=build(thigh),shin=group(root),nb=build(shin),foot=group(root),fb=build(foot);
+  tb.pin('dark',0,0,0,.67,.68);tb.pin('edge',side*.36,0,0,.49,.08);
+  tb.bevel('gold',0,-.49,.015,.59,.89,.64,.08);
+  tb.bevel('yellow',0,-.45,.315,.51,.74,.12,.035);
+  for(const x of [-.19,.19])for(const y of [-.22,-.72])tb.bolt(x,y,.395,.07);
+  tb.pin('steel',0,-MECA.upper,0,.45,.65);tb.pin('edge',side*.36,-MECA.upper,0,.31,.08);tb.finish();
+  nb.bevel('dark',0,-.12,0,.56,.36,.54,.055);
+  nb.bevel('gold',0,-.61,.02,.55,.79,.56,.07);nb.bevel('yellow',0,-.56,.29,.47,.64,.11,.025);
+  for(const x of [-.17,.17])for(const y of [-.30,-.75])nb.bolt(x,y,.36,.064);
+  nb.pin('dark',0,-MECA.lower,0,.32,.49);nb.finish();
+  // Twin small track shoes form the broad pad of each foot rather than wheels
+  // that would incorrectly roll when the leg is in the air.
+  for(const x of [-.23,.23]){
+   fb.bevel('rubber',x,.145,.06,.35,.28,.99,.08);
+   for(let n=0;n<7;n++)fb.bevel('steel',x,.048,-.38+n*.144,.36,.073,.115,.016);
+   for(const z of [-.31,0,.31])fb.pin('dark',x,.16,z,.22,.38);
+  }
+  fb.bevel('steel',0,.28,-.02,.30,.18,.48,.028);fb.pin('edge',0,MECA.ankle,-.02,.29,.48);fb.finish();
+  const kneeJack=piston(root,.11),ankleJack=piston(root,.085);
+  legs.push({side,thigh,shin,foot,kneeJack,ankleJack});
+ }
+ const h=V(),a=V(),k=V(),base=V(),tip=V(),dir=V();
+ function render(p,frame){
+  root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
+  body.position.set(frame.sway,frame.bodyY+MECA.hip,0);body.rotation.set(frame.pitch,0,frame.rock);
+  root.updateMatrixWorld(true);
+  for(let i=0;i<2;i++){
+   const leg=legs[i],f=frame.feet[i];
+   root.worldToLocal(a.set(f.x,f.y+MECA.ankle,f.z));
+   body.localToWorld(h.set(leg.side*.53,-.02,-.02));root.worldToLocal(h);
+   const solve=solveMecaLeg(h,a);
+   k.set(solve.knee.x,solve.knee.y,solve.knee.z);a.set(solve.foot.x,solve.foot.y,solve.foot.z);
+   setSegment(leg.thigh,h,k);setSegment(leg.shin,k,a);
+   const solePitch=frame.swing===i&&frame.walking&&f.y>(frame.feet[1-i].y+.045)?Math.sin(frame.phase*2)*.10*frame.blend:0;
+   leg.foot.rotation.set(solePitch,f.yaw-p.yaw,0,'YXZ');
+   leg.foot.position.copy(a).sub(base.set(0,MECA.ankle,0).applyQuaternion(leg.foot.quaternion));
+   // The hydraulic endpoints are fixed points on their corresponding
+   // segments and follow the actual joint rotations, not independent axes.
+   leg.kneeJack(base.set(leg.side*.26,-.16,-.24).applyQuaternion(leg.thigh.quaternion).add(h),tip.set(leg.side*.24,-.36,-.21).applyQuaternion(leg.shin.quaternion).add(k));
+   leg.ankleJack(base.set(leg.side*.20,-.48,-.19).applyQuaternion(leg.shin.quaternion).add(k),tip.copy(a).add(V(leg.side*.19,-.10,-.30)));
+  }
+  for(const arm of arms){
+   const wave=Math.sin(frame.phase)*frame.blend*arm.side;
+   arm.shoulder.rotation.z=arm.side*.19;arm.upper.rotation.x=.10+wave*.36;arm.lower.rotation.x=-.46-wave*.18;arm.wrist.rotation.x=-.09+wave*.08;
+   arm.lower.updateMatrix();
+   arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
+  }
+  root.updateMatrixWorld(true);
+ }
+ const initial={x:0,z:0,yaw:0};render(initial,createMecaDrive(initial,()=>true,()=>0).frame());
+ return {root,body,arms,legs,connections,render,eye:out=>body.localToWorld(out.set(0,1.43,.48)),setInterior(on){glassGroup.visible=!on;}};
+}

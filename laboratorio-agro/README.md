@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.94
+# FABRIK Agro Sandbox · LAB 0.1.95
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -465,3 +465,11 @@ A revisão abrange a escavadeira de esteiras (curso de 185,6° mantido), as duas
 Retroescavadeira: caçamba dianteira com suportes alinhados ao eixo, batentes de recolhimento/despejo e limites relativos à lança. A traseira utiliza um intervalo contínuo seguro de 178,2° no eixo, dentro da região alcançável da biela e do balancim. A compensação de inclinação durante a movimentação de lança/braço foi preservada para não prejudicar a escavação e os comandos dos dois analógicos. Contato com o solo, retenção e descarga de terra seguem a posição real das conchas. Referências: [John Deere 540R (despejo 63,75°)](https://www-cm-ue.deere.com/en-us/products-solutions/loaders/front-end-loaders/540r-loader-mejfqva), [John Deere 310L](https://www.deere.com/assets/pdfs/region-1/campaigns/310l-backhoe-loader-2021.pdf#page=5) e Volvo EC35/45 Pro. Não se trata de simulação integral de hidráulica.
 
 276 testes Node passaram, incluindo curso e alinhamento dos cilindros, ambas as conchas da retroescavadeira, modelo compartilhado do trator, conservação de solo, saves e fluxo real da página com renderer simulado. Exportação das poses 3D inspecionada no Blender. Teste físico no Android pendente. Sem mudanças no mapa, FABRIK 3D oficial ou 2D.
+
+### LAB 0.1.95 — MECA SET7 M-01, protótipo agrícola pilotável
+
+Disponível exclusivamente no Sandbox, em Menu → Veículos → Meca SET7 M-01. Modelo procedural amarelo/grafite inspirado na referência: cabine aberta e vazia, degraus, bancos e comandos, proteção metálica, escapamentos, ombros e joelhos articulados, pistões, mangueiras, pés de sapata e duas placas de engate sem ferramentas. Sem personagem, sem implementos de produção, sem consumo de bateria. Os dois engates são grupos locais permanentes preparados para implementar as ferramentas separadamente.
+
+Controlador cinemático de marcha independente: avanço, ré, giro no próprio eixo, aceleração e frenagem suaves. Pés em coordenadas de mundo alternam apoio fixo e passo elevado sobre a altura real do terreno; cinemática inversa de dois elos conserva os comprimentos da coxa e canela, com deslocamento e contrapeso da cabine, braços oscilando e pistões acompanhando os pivôs. Não é simulação completa de dinâmica de robôs. Primeira e terceira pessoa, visor exclusivamente em primeira pessoa com bateria fictícia 100%, velocidade da marcha, status e engates. Usa os controles existentes, sai para caminhada, recupera veículo em espaço livre e persiste posição/orientação no save atual. Não altera a deformação do terreno, culturas, receitas nem automação. A garagem coberta ainda não tem vaga especial para o MECA alto.
+
+280 testes Node passaram, incluindo marcha, apoio fixo, oscilação, giro, ré, bloqueio, juntas, dano restrito à carcaça e identidade SET7. Fluxo da página jogável com renderer simulado: card, avanço via pedal, visor, mudança de câmera, saída e preservação da posição em cinco reaberturas. Inspeção das poses exportadas em Blender (7.776 triângulos e 30 draw calls do modelo isolado). Tentativa de navegador local não chegou a disponibilizar CDP; teste WebGL real e Android físico ainda pendentes. A origem 3D oficial e FABRIK 2D permanecem intactos.

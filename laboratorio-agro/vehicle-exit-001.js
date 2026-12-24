@@ -1,6 +1,6 @@
 // +Z is forward for all Agro vehicle poses, while walking faces -Z at yaw 0.
 export const VEHICLE_BODY={
- backhoe:[.95,2.75,2.73],excavator:[1.17,1.59,1.57],grader:[1.16,2.85,2.75],utv:[.96,1.68,1.57],bike:[.28,.91,.82],tractor:[.68,.98,.94],medium:[.72,1.04,1.02],tracked:[.89,1.24,1.21],drive:[.68,.98,1.1],compact:[.57,.76,.8],
+ meca:[1.77,1.28,1.07],backhoe:[.95,2.75,2.73],excavator:[1.17,1.59,1.57],grader:[1.16,2.85,2.75],utv:[.96,1.68,1.57],bike:[.28,.91,.82],tractor:[.68,.98,.94],medium:[.72,1.04,1.02],tracked:[.89,1.24,1.21],drive:[.68,.98,1.1],compact:[.57,.76,.8],
  combine:[1.18,1.76,1.14],truck:[.78,1.5,1.47],raptor:[1.05,1.92,1.88],plane:[.74,1.68,2.9],
 };
 const angle=p=>p?.yaw??0;

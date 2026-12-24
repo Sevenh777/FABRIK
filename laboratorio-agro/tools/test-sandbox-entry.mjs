@@ -27,20 +27,20 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
 const savedLegacy=new Map(storage);
 try{
- let run,terrain,cleared,removed,lastGame;
+ let run,terrain,cleared,removed,mecaPark,lastGame;
  for(const [i,query] of ['', '?modo=campanha','?modo=rios','?modo=coop','?modo=sandbox&v=0179'].entries()){
   location.search=query;location.hash=query.includes('coop')?'#old-room':'';
   const g=await import(entry.href+'?test='+i);lastGame=g;
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
-  assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.94 · SANDBOX');
+  assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.95 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -312,8 +312,28 @@ try{
    g.sandboxTrees.tick(59.8);assert(g.sandboxTrees.fallen.has(fresh.id));g.frames(25);
    assert(g.sandboxTrees.isFallen(fresh.id)&&!g.sandboxTrees.fallen.has(fresh.id));assert(JSON.parse(storage.get(key)).removedTrees.includes(fresh.id));
    console.log('Vegetação real: instância rasteira retirada após corte; árvore expirada, colisão removida e save atualizado.');
+   {
+   // Fully integrated MECA: real UI, keyboard/touch, first-person visor and exit.
+   els.get('vehicles').onclick();const card=els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.children?.[0]?.textContent==='Meca SET7 M-01');assert(card&&!card.disabled);await card.onclick();
+   const m=g.campAux.meca;assert.equal(els.get('operate').dataset.mode,'meca');assert(!els.get('driveTouch').hidden&&els.get('earthJoystick').hidden&&els.get('excControls').hidden);
+   assert(m.visual.connections.every(x=>x.userData.implements.length===0));
+   let clear;
+   for(let z=55;z<140&&!clear;z++)for(let x=55;x<140&&!clear;x++){const q={x,z,yaw:0};if([0,.6,1.2,1.8,2.4].every(d=>g.mecaClear({...q,z:z+d})))clear=q;}
+   assert(clear,'faixa livre para marcha');m.controller.relocate(clear);g.frames(2);
+   els.get('tractorCamera').onclick();assert(!els.get('mecaVisor').hidden);const camY=g.camera.position.y;
+   const pedal=els.get('drivePedal');pedal.listeners.pointerdown[0]({pointerId:951,clientX:195,clientY:170,button:0,preventDefault:noop});
+   let lo=camY,hi=camY;
+   for(let n=0;n<75;n++){g.frames(1);lo=Math.min(lo,g.camera.position.y);hi=Math.max(hi,g.camera.position.y);}
+   pedal.listeners.pointerup[0]({pointerId:951});g.frames(55);
+   assert(m.pose.z>clear.z+.5,'avanço pelo controle real');assert(hi-lo>.035,'passos movem a câmera');assert(m.controller.frame().steps>=1);
+   els.get('tractorCamera').onclick();assert(els.get('mecaVisor').hidden);
+   els.get('exit').onclick();assert.equal(els.get('operate').dataset.mode,'walk');els.get('exit').onclick();
+   g.save();const savedMeca=JSON.parse(storage.get(key)).fleetPos.meca;assert(Math.abs(savedMeca.z-m.pose.z)<1e-7);
+   console.log('MECA no mundo: acesso por Veículos, marcha, câmera 1ª/3ª, visor, saída e save validados.');
+   }
+
   }
-  const state=JSON.parse(storage.get(key));assert(state.fleetPos.backhoe?.joints);if(i===0){run=state.run;terrain=state.earth.fineVertices;cleared=state.earth.excavatedCells;removed=state.removedTrees;}else{assert.deepEqual(state.run,run);assert.deepEqual(state.earth.fineVertices,terrain);assert.deepEqual(state.earth.excavatedCells,cleared);assert.deepEqual(state.removedTrees,removed);for(const id of removed)assert(g.sandboxTrees.isFallen(id)&&!g.sandboxTrees.fallen.has(id));}
+  const state=JSON.parse(storage.get(key));assert(state.fleetPos.backhoe?.joints);if(i===0){mecaPark=state.fleetPos.meca;run=state.run;terrain=state.earth.fineVertices;cleared=state.earth.excavatedCells;removed=state.removedTrees;}else{assert.deepEqual(state.fleetPos.meca,mecaPark);assert.deepEqual(state.run,run);assert.deepEqual(state.earth.fineVertices,terrain);assert.deepEqual(state.earth.excavatedCells,cleared);assert.deepEqual(state.removedTrees,removed);for(const id of removed)assert(g.sandboxTrees.isFallen(id)&&!g.sandboxTrees.fallen.has(id));}
   for(const k of legacy)assert.equal(storage.get(k),savedLegacy.get(k));
   for(const id of ['gameMenu','earthMenu']){
    els.get(id).onclick();

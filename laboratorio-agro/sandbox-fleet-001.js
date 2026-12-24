@@ -1,6 +1,6 @@
 // Persistent damage to the existing machines, independent of the campaign.
 import {createDamageView} from './sandbox-damage-view-001.js?v=002';
-import {VEHICLE_BODY} from './vehicle-exit-001.js?v=007';
+import {VEHICLE_BODY} from './vehicle-exit-001.js?v=008';
 const finite=Number.isFinite;
 export function createSandboxFleet(saved=[],scene=null,height=()=>0){
  const damage=new Map(),view=createDamageView(scene,height);
