@@ -3,6 +3,7 @@ import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=003';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
 // MAX_GRAINS is the initial rendering allocation, not a world soil limit.
+export const BACKHOE_CAPACITY=Object.freeze({backhoeFront:96,backhoeRear:48});
 export const CAPACITY=72, MAX_GRAINS=216, SOIL_UNIT=.082/12;
 const STEP=1/90, G=7.75, R=.039;
 const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
@@ -18,7 +19,7 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 // Independent terrain, bucket payload and loose soil. Each rendered grain is
 // a simulated parcel with conserved volume, not an untracked particle effect.
 export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,fineTerrain=false,onChange=()=>{}}={}){
- const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],loose=[];
+ const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],backhoeFront=[],backhoeRear=[],loose=[];
  let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;
  const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
  const key=(x,z)=>z*width+x, at=(x,z)=>vertices.get(key(x,z))??0;
@@ -54,6 +55,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   if(Array.isArray(raw.excavator))for(const g of raw.excavator.slice(0,CAPACITY).map(restoredGrain)){
    if(g&&Math.abs(g.x)<1&&g.y>=0&&g.y<1&&g.z>=-.3&&g.z<.6)excavator.push(g);
   }
+  for(const [key,target] of [['backhoeFront',backhoeFront],['backhoeRear',backhoeRear]])if(Array.isArray(raw[key]))for(const g of raw[key].slice(0,BACKHOE_CAPACITY[key]).map(restoredGrain))if(g&&Math.abs(g.x)<1&&g.y>=0&&g.y<1&&g.z>=-.3&&g.z<.6)target.push(g);
   if(Array.isArray(raw.loose))for(const g of raw.loose.map(restoredGrain)){
    if(g&&Math.abs(g.vx)<15&&Math.abs(g.vy)<30&&Math.abs(g.vz)<15&&world.idx(iv(g.x),iv(g.z))>=0)loose.push(g);
   }
@@ -129,9 +131,9 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   revision++;return true;
  }
  function cut(x,z,n=5,forExcavator=false,vertexAllowed){
-  const target=forExcavator?excavator:held;
+  const target=forExcavator==='backhoeFront'?backhoeFront:forExcavator==='backhoeRear'?backhoeRear:forExcavator?excavator:held;
   if((!forExcavator&&!mounted)||!Number.isFinite(x)||!Number.isFinite(z))return 0;
-  const a=iv(x),b=iv(z),room=CAPACITY-target.length;
+  const a=iv(x),b=iv(z),room=(BACKHOE_CAPACITY[forExcavator]??CAPACITY)-target.length;
   if(!room)return 0;
   let gained=0;
   // Reclaim loose clods that previously stopped on hard surfaces.
@@ -224,7 +226,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   }
  }
  return {
-  height,hasGround,cut,grade,held,excavator,loose,allowed,settleTerrain,
+  height,hasGround,cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
   resolution:fine?FINE_RESOLUTION:1,
   pressure(a,b){
    if(a.x===b.x&&a.z===b.z||!allowed(a.x,a.z)||!allowed(b.x,b.z)||height(b.x,b.z)-height(a.x,a.z)>.14)return false;
@@ -239,12 +241,13 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    if(mounted&&held.length)return {ok:false,message:'Esvazie a concha antes de desengatar.'};
    mounted=!mounted;return {ok:true,message:mounted?'Pá engatada.':'Pá deixada no pátio.'};
   },
-  tick(dt,bucket,motion=ZERO_MOTION,digBucket=null,digMotion=ZERO_MOTION){
-   if(!held.length&&!excavator.length&&!loose.length){carry=0;settleTerrain();return;}
+  tick(dt,bucket,motion=ZERO_MOTION,digBucket=null,digMotion=ZERO_MOTION,extra=[]){
+   if(!held.length&&!excavator.length&&!backhoeFront.length&&!backhoeRear.length&&!loose.length){carry=0;settleTerrain();return;}
    carry+=clamp(dt,0,.092);
    while(carry>=STEP){
     if(mounted&&held.length&&bucket)holdPhysics(STEP,bucket,motion,held);
    if(digBucket&&excavator.length)holdPhysics(STEP,digBucket,digMotion,excavator);
+    for(const [frame,target,velocity] of extra)if(frame&&target.length)holdPhysics(STEP,frame,velocity??ZERO_MOTION,target);
     if(loose.length)fall(STEP);
     carry-=STEP;
     settleTerrain();
@@ -257,6 +260,6 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    return {x:x0,z:z0,width:Math.max(1,x1-x0),depth:Math.max(1,z1-z0)};
   },
   snapshot:()=>({version:2,vertices:Array.from(vertices).sort((a,b)=>a[0]-b[0]),...(fine?fine.snapshot():{}),mounted,stand:stand?{...stand}:null,
-   held:held.map(dumpGrain),...(excavator.length?{excavator:excavator.map(dumpGrain)}:{}),loose:loose.map(dumpGrain)})
+   held:held.map(dumpGrain),...(excavator.length?{excavator:excavator.map(dumpGrain)}:{}),...(backhoeFront.length?{backhoeFront:backhoeFront.map(dumpGrain)}:{}),...(backhoeRear.length?{backhoeRear:backhoeRear.map(dumpGrain)}:{}),loose:loose.map(dumpGrain)})
  };
 }

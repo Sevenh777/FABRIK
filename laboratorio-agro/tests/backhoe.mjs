@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {createBackhoe} from '../backhoe-model-001.js';
+import {BACKHOE_PARK,backhoeState,backhoeCommand,backhoeGround,rearTransport,protectBackhoe} from '../backhoe-001.js';
+import {createGranularEarth,BACKHOE_CAPACITY} from '../granular-earth-001.js';
+import {FINE_PARCEL} from '../fine-earth-001.js';
+const W=64,H=64,w={W,H,idx:(x,z)=>x>=0&&z>=0&&x<W&&z<H?z*W+x:-1,waterAt:()=>false};
+const ground=()=>0;
+const make=raw=>createGranularEarth(w,raw,()=>false,()=>true,{sandbox:true,editableBed:true,fineTerrain:true});
+const mass=e=>{const s=e.snapshot();return s.vertices.reduce((n,[,v])=>n+v,0)/4+s.fineVertices.reduce((n,[,v])=>n+v,0)/FINE_PARCEL+s.held.length+e.excavator.length+e.backhoeFront.length+e.backhoeRear.length+s.loose.length;};
+test('retro: separate capacities, conservation, no cross-fill or loss on reopen',()=>{
+ let e=make();assert.equal(e.cut(20,20,200,'backhoeFront'),BACKHOE_CAPACITY.backhoeFront);assert.equal(e.cut(23,20,200,'backhoeRear'),BACKHOE_CAPACITY.backhoeRear);
+ assert.equal(e.cut(22,22,5,'backhoeFront'),0);assert.equal(e.held.length+e.excavator.length,0);assert.equal(mass(e),0);
+ const s=e.snapshot();e=make(JSON.parse(JSON.stringify(s)));assert.equal(e.backhoeFront.length,96);assert.equal(e.backhoeRear.length,48);assert.equal(mass(e),0);
+ const m=createBackhoe(new T.Scene());m.render({x:20,z:31,yaw:0,ground:2},{...BACKHOE_PARK,lift:-.5,frontTilt:1.03,tilt:1.02},0,ground);
+ for(let k=0;k<380;k++)e.tick(1/60,null,undefined,null,undefined,[[m.frontFrame,e.backhoeFront],[m.rearFrame,e.backhoeRear]]);
+ assert.equal(e.backhoeFront.length+e.backhoeRear.length,0);assert.equal(mass(e),0);
+});
+test('retro: wheels steer and roll with direction; front and rear geometry articulate independently',()=>{
+ const m=createBackhoe(new T.Scene()),p={x:25,z:30,yaw:.7,ground:0,steer:.55},a={...BACKHOE_PARK};
+ m.render(p,a);const f=m.edge('front'),r=m.edge('rear'),y=m.tires[0].rolling.rotation.x;
+ const raised=backhoeCommand(a,.25,{lift:1,tip:0},'front');m.render(p,raised,.7);
+ assert(m.edge('front')[0].y>f[0].y+.1);assert(m.edge('rear')[0].distanceTo(r[0])<1e-6);assert(m.tires[0].rolling.rotation.x>y);assert.equal(m.tires[0].steering.rotation.y,.55);assert.equal(m.tires[1].steering.rotation.y,0);
+ const b=backhoeCommand(raised,.25,{boom:-1,stick:0,bucket:0,swing:0},'rear');m.render(p,b);
+ assert(m.edge('rear')[0].y<r[0].y-.1);assert(m.safeRear());assert(rearTransport(a));assert(!rearTransport(b));
+});
+test('retro: stabilizers clear rear tires and bear on real sloped ground during working position',()=>{
+ const m=createBackhoe(new T.Scene()),p={x:25,z:30,yaw:.45},h=(x,z)=>(x-25)*.045+(z-30)*.03;
+ const c=backhoeGround(p,h),a={...BACKHOE_PARK,legs:1};m.render({...p,...c,ground:c.ground+.085,pitch:c.pitch+.09},a,0,h);
+ for(const s of m.supports){assert(s.anchor.position.z< -1.46);const foot=s.foot.getWorldPosition(new T.Vector3());assert(Math.abs(foot.y-h(foot.x,foot.z))<.012);assert(protectBackhoe(p,foot.x,foot.z,1));assert(s.leg.scale.y>.4);}
+ m.render({...p,...c},BACKHOE_PARK,0,h);for(const s of m.supports){const foot=s.foot.getWorldPosition(new T.Vector3());assert(foot.y-h(foot.x,foot.z)>.75);}
+});
+test('retro: joints sanitize old saves; invalid extreme pose is detected before arm clips',()=>{
+ const m=createBackhoe(new T.Scene());const a=backhoeState({lift:50,swing:50,stick:50,boom:50,tilt:50});
+ assert.equal(a.lift,.66);assert.equal(a.swing,.88);m.render({x:20,z:20,yaw:0},a);assert(!m.safeRear());
+ m.render({x:20,z:20,yaw:0},BACKHOE_PARK);assert(m.safeRear());
+});

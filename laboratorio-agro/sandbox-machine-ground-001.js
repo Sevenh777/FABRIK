@@ -5,6 +5,7 @@ const profiles={
  tracked:{halfTrack:.64,halfLength:.68,step:.80},
  tractor:{halfTrack:.52,halfLength:.58,step:1.20},
  medium:{halfTrack:.53,halfLength:.60,step:1.35},
+ backhoe:{halfTrack:.70,halfLength:.88,step:1.1},
  grader:{halfTrack:.76,halfLength:1.0,step:1.45}
 };
 export function createMachineGround(world,emit){

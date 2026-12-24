@@ -7,6 +7,7 @@ import {createAgroTractor} from '../tractor-model-001.js';
 import {createCompactRig} from '../compact-tractor-model-001.js';
 import {createTrailBike} from '../trail-bike-model-001.js';
 import {createUTV} from '../utv-model-001.js';
+import {createBackhoe} from '../backhoe-model-001.js';
 import {createBatExcavator} from '../excavator-model-001.js';
 import {createMotorGrader} from '../grader-model-001.js';
 import {createAgroTruck} from '../agro-truck-model-001.js';
@@ -17,7 +18,7 @@ import {createFarmImplementModels} from '../farm-implement-models-001.js';
 const atlas={utv:s=>{const m=createUTV(s);m.render({x:0,z:0,yaw:0,ground:0});return m.root;},
  tractor:s=>createAgroTractor(s).root,medium:s=>createAgroTractor(s,{scale:1.12}).root,tracked:s=>createAgroTractor(s,{tracked:true,scale:1.25}).root,
  compact:s=>createCompactRig(s).root,trailer:s=>createCompactRig(s).cart,bike:s=>createTrailBike(s).root,
- excavator:s=>createBatExcavator(s).root,grader:s=>createMotorGrader(s).root,truck:s=>createAgroTruck(s).root,
+ backhoe:s=>createBackhoe(s).root,excavator:s=>createBatExcavator(s).root,grader:s=>createMotorGrader(s).root,truck:s=>createAgroTruck(s).root,
  plane:s=>createAgroPlane(s,{x:5,z:5,width:25,depth:5,axis:'z'}).root,combine:s=>createAgroCombine(s,{centerX:5,centerZ:5,width:2,depth:2}).root,
  raptor:s=>createRangerRaptor(s).root,plow:s=>createFarmImplementModels(s,null).kit.plow.group,seeder:s=>createFarmImplementModels(s,null).kit.seed.group,
 };

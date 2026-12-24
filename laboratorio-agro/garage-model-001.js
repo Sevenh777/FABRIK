@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {GARAGE_SIZE,garageBays} from './garage-001.js?v=001';
+import {GARAGE_SIZE,garageBays} from './garage-001.js?v=002';
 export function createGarageModel(scene,site,height){
  const group=new T.Group();group.name='Garagem FABRIK AGRO';group.position.set(site.x,0,site.z);scene.add(group);
  const m=(color)=>new T.MeshStandardMaterial({color,roughness:.83,flatShading:true}),metal=m(0x4b625c),roof=m(0x536c66),beam=m(0x263b36),yellow=m(0xcba447),concrete=m(0x8e8f83),white=m(0xe3e2ce);

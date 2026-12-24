@@ -6,6 +6,7 @@ const wheels=(front,rear)=>[...front,...rear].flatMap(([u,v,r,w])=>[-1,1].map(s=
 const tractor=wheels([[.463,.607,.29,.22]],[[.522,-.572,.458,.29]]);
 export const HEAVY_GROUND=Object.freeze({
  excavator:{limit:.72,track:{u:.84,w:.54,front:1.11,rear:-1.11,rf:.30,rr:.30},belly:.18,range:2.5},
+ backhoe:{limit:.43,wheels:wheels([[.66,.91,.385,.245]],[[.70,-.88,.585,.34]]),belly:.37,range:3},
  tracked:{limit:.58,track:{u:.514*1.24,w:.338*1.24,front:.645*1.24,rear:-.581*1.24,rf:.218*1.24,rr:.322*1.24},belly:.26,range:2},
  grader:{limit:.55,wheels:wheels([[.785,2.05,.48,.35]],[[.785,-1.1,.48,.35],[.785,-2.05,.48,.35]]),belly:.39,range:3.5},
  tractor:{limit:.43,wheels:tractor,belly:.25,range:2},

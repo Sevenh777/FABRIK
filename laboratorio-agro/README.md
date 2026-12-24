@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.87
+# FABRIK Agro Sandbox · LAB 0.1.88
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -424,3 +424,6 @@ Dois analógicos operam cabine, braço, lança e concha permanentemente; duas al
 A colisão de caminhada e dos veículos leves continua sólida. Para a BAT, trator de esteiras, trator grande, médio, motoniveladora e colheitadeira, o tronco já derrubado e o entulho estável de tamanho compatível deixam de ser paredes e passam a fornecer apoio físico separado do solo. A superfície superior do tronco acompanha o cilindro orientado existente; o entulho usa a interseção vertical com o fragmento realmente inclinado. Os perfis de rodas/esteiras de cada máquina calculam aproximação, subida, inclinação, apoio do chassi e descida; objetos muito altos, árvores de pé (salvo a derrubada já existente), obstáculos em queda, água profunda e construções intactas mantêm colisão. O trator de esteiras continua demolindo estruturas, mas deixa de empurrar à força entulho que pode transpor. Sulcos e deformação de solo continuam independentes; o tronco não desaparece. A concha e a lâmina acompanham o novo apoio; controles independentes preservados.
 
 247 testes passaram, incluindo as seis classes em superfície cilíndrica real e fragmento orientado com interseção Three.js. Na entrada real do Sandbox com renderizador simulado, a BAT atravessou um tronco do mapa usando as duas alavancas, com elevação de 0,325 célula e inclinação combinada de 0,120 rad, preservando posição do tronco e volume de terra. Fluxo integrado anterior passou; sem medição física Android. Apoio cinemático de rodas e esteiras, não simulação completa de corpos rígidos ou deformação de troncos sob peso.
+
+### LAB 0.1.88 — Retroescavadeira BAT
+Nova máquina de rodas com pá frontal, retro articulada, estabilizadores hidráulicos, duas cargas independentes e contato com malha fina do terreno. Menu → Veículos. A garagem mantém as 12 vagas físicas compartilhadas.

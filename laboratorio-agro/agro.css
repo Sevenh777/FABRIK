@@ -293,3 +293,8 @@ body[data-ready]:not([data-menu-open]) #earthJoystick>:is(span,small,output){dis
  #hud{width:min(450px,calc(100vw - 20px))}
  #hud nav{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+#operate[data-mode=backhoe] .exc-track{display:none}
+#operate[data-mode=backhoe] #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#operate[data-mode=backhoe] #earthJoystick{right:calc(max(12px,env(safe-area-inset-right)) + 79px);width:clamp(76px,24vw,104px)}
+#operate[data-mode=backhoe] #operationMenu{max-height:calc(100dvh - 190px);overflow:auto}

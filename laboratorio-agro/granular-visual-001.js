@@ -10,8 +10,8 @@ export function makeGranularView(scene,capacity=216){
   mesh.name='Terra granular';mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);
  }
  allocate(capacity);
- return {update(held,loose,bucket,excavator=[],digBucket=null){
-  const total=(bucket?held.length:0)+(digBucket?excavator.length:0)+loose.length;
+ return {update(held,loose,bucket,excavator=[],digBucket=null,extra=[]){
+  const total=(bucket?held.length:0)+(digBucket?excavator.length:0)+loose.length+extra.reduce((a,[frame,load])=>a+(frame?load.length:0),0);
   if(total>capacity)allocate(Math.max(total,capacity*2));
   let n=0;
   function draw(g,matrix){
@@ -22,6 +22,7 @@ export function makeGranularView(scene,capacity=216){
   }
   if(bucket){bucket.updateWorldMatrix(true,false);for(const g of held)draw(g,bucket.matrixWorld);}
   if(digBucket){digBucket.updateWorldMatrix(true,false);for(const g of excavator)draw(g,digBucket.matrixWorld);}
+  for(const [frame,load] of extra)if(frame){frame.updateWorldMatrix(true,false);for(const g of load)draw(g,frame.matrixWorld);}
   for(const g of loose)draw(g,null);
   mesh.count=n;if(n)mesh.instanceMatrix.needsUpdate=true;
  },dispose(){mesh.dispose();geom.dispose();material.dispose();mesh.removeFromParent();}};

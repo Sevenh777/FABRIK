@@ -1,6 +1,6 @@
 // Parking is real world-space storage, not a second inventory or a clone.
 export const GARAGE_SIZE=Object.freeze({width:28,depth:22});
-export const GARAGE_IDS=Object.freeze(['compact','tractor','medium','tracked','combine','truck','bike','raptor','utv','grader','excavator','plane']);
+export const GARAGE_IDS=Object.freeze(['compact','tractor','medium','tracked','combine','truck','bike','raptor','utv','grader','excavator','plane','backhoe']);
 export function validGarage(w,s){return !!s&&Number.isInteger(s.x)&&Number.isInteger(s.z)&&s.x>=2&&s.z>=2&&s.x+GARAGE_SIZE.width<=w.W-2&&s.z+GARAGE_SIZE.depth<=w.H-2;}
 export function garageContains(site,x,z,pad=0){return !!site&&x>=site.x-.5-pad&&x<=site.x+GARAGE_SIZE.width-.5+pad&&z>=site.z-.5-pad&&z<=site.z+GARAGE_SIZE.depth-.5+pad;}
 export function garageBays(site){
