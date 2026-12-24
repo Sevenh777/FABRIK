@@ -254,10 +254,11 @@ try{
  }
  base.placeTractor({...cut,z:cut.z-1.74,yaw:0,speed:0});
  steer(4,0,100,66);base.frame(22);
- els.get('scoop').onclick();assert.equal(base.earth.amount,10,els.get('operationInfo').textContent);
+ const autoScoop=base.earth.amount;assert(autoScoop>0,'baixar a pá em contato recolhe automaticamente');
+ els.get('scoop').onclick();const loaded=base.earth.amount;assert(loaded>=autoScoop&&loaded<=autoScoop+10,els.get('operationInfo').textContent);
  assert(base.earth.height(cut.x,cut.z)<0);
  steer(5,0,-100,63);
- const pending=base.earth.amount;assert.equal(pending,10);
+ const pending=base.earth.amount;assert.equal(pending,loaded);
  base.placeTractor({...fill,z:fill.z-1.6,yaw:0,speed:0});
  // Full bucket and raised boom on an uphill stance: drive the actual touch control.
  for(let n=0;n<5;n++)base.earth.cut(ground[n+1].x,ground[n+1].z,14);

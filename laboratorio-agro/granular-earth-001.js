@@ -120,12 +120,12 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  }
  // A shallow, distance-triggered blade pass works on the exact same soil
  // vertices as the loader. Every cut is paired with a fill in the same update.
- function grade(targets,windrow=[],spill=false){
+ function grade(targets,windrow=[],spill=false,budget=5){
   const free=targets.filter(p=>allowed(p.x,p.z)&&finite(p.target));
   if(!free.length)return 0;
   const route=spill?windrow.filter(p=>allowed(p.x,p.z)&&!free.some(q=>q.x===p.x&&q.z===p.z)):[];
   let moved=0;
-  for(let unit=0;unit<5;unit++){
+  for(let unit=0;unit<Math.min(12,Math.max(0,budget));unit++){
    let high=null,low=null,cut=.007,fill=.007;
    for(const p of free){
     const gap=height(p.x,p.z)-p.target;

@@ -238,16 +238,17 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   },
   controlLoader(lift,tip,dt,ground=0,cutGround=0,pitch=0){
    if(!loaderMounted)return;
-   const cap=Math.max(-.06,Math.min(.55,.225+(ground-cutGround-1.74*pitch)*.71));
+   const cap=Math.max(-.06,Math.min(.55,.31+(ground-cutGround-1.74*pitch)*.71));
    armGoal=Math.max(-.53,Math.min(cap,armGoal-lift*dt*.87));
    tiltGoal=Math.max(-.60,Math.min(1.22,tiltGoal+tip*dt*1.48));
    if(lift>.08&&Math.abs(tip)<.07&&tiltGoal>-.10)tiltGoal=Math.max(-.10,tiltGoal-lift*dt*2.2);
    // Do not let the cutting edge continue curling through solid ground.
    const bottom=.027+ground+.768-.48*Math.cos(armGoal)-1.245*Math.sin(armGoal)-pitch*1.74;
-   const clearance=(bottom-cutGround+.075)/.424;
+   const clearance=(bottom-cutGround+.13)/.424;
    // Ground clearance depends on world angle, not just the bucket joint.
    if(clearance<1)tiltGoal=Math.min(tiltGoal,Math.max(-.60,Math.asin(Math.max(-.82,clearance))-armGoal-pitch));
   },
   bucketLip(out){return bucket.localToWorld(out.set(0,.015,.424));},
+   bucketEdge(out){bucket.updateWorldMatrix(true,false);let i=0;for(const x of [-.57,-.285,0,.285,.57])for(const z of [.424,.31])out[i++].set(x,-.013,z).applyMatrix4(bucket.matrixWorld);return out;},
   dispose(){root.removeFromParent();frontImplement.removeFromParent();for(const m of meshes)m.geometry.dispose();opaque.dispose();glass.dispose();crawler?.dispose();}};
 }

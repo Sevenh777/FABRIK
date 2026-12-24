@@ -1,3 +1,4 @@
+import {collectSoil} from './soil-contact-001.js?v=001';
 export const EXCAVATOR={name:'Escavadeira BAT',width:1.17,nose:1.59,tail:1.57};
 export const BOOM=1.85,STICK=1.47,BASE=Object.freeze({x:.19,y:1.13,z:.45});
 export const BUCKET_DROP=.43;
@@ -139,41 +140,40 @@ function underTracks(p,x,z){
  const dx=x-p.x,dz=z-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
  return Math.abs(dx*c-dz*s)<EXCAVATOR.width+.04&&Math.abs(dx*s+dz*c)<EXCAVATOR.nose+.04;
 }
+// The lower corners and full cutting edge also make contact on slopes
+// where none of the five tooth tips happen to land on the high cell.
+export function excavatorEdge(p,arm){
+ const points=excavatorTeeth(p,arm);
+ for(const lateral of [-.51,-.255,0,.255,.51]){
+  points.push(excavatorTip(p,arm,p.ground??0,lateral,.438,-.022));
+  points.push(excavatorTip(p,arm,p.ground??0,lateral,.25,-.028));
+ }
+ return points;
+}
 export function excavatorDig(earth,p,from,to,{manual=false,pressure=false,limit=manual?16:9}={}){
- // Opening to dump and holding the joysticks stationary must not create soil.
  if(!manual&&!pressure)return {gained:0,contact:false,reason:'idle'};
- if(to.tilt>.42&&to.tilt>=from.tilt-.005)return {gained:0,contact:false,reason:'open'};
+ // An actively opening mouth directed steeply down is dumping, not cutting.
+ // A slightly open or steeply inclined bucket can still cut with its edge.
+ if(to.tilt>.58&&to.tilt>from.tilt+.002)return {gained:0,contact:false,reason:'open'};
  if(earth.excavator.length>=72)return {gained:0,contact:true,reason:'full'};
- const a=excavatorTeeth(p,from),b=excavatorTeeth(p,to),cells=new Map();
- for(let i=0;i<a.length;i++){
-  const start=a[i],end=b[i];
-  // Include the swept midpoint: a tooth can straddle a cell border between frames.
-  for(const t of [0,.5,1]){
-   const q={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t,z:start.z+(end.z-start.z)*t};
-   const gap=q.y-earth.height(q.x,q.z);
-   if(gap>.20||gap<-.38||underTracks(p,q.x,q.z))continue;
-   const x=Math.round(q.x),z=Math.round(q.z),key=x+':'+z,old=cells.get(key);
-   if(!old||gap<old.gap)cells.set(key,{...q,xCell:x,zCell:z,gap});
-  }
+ return collectSoil(earth,excavatorEdge(p,from),excavatorEdge(p,to),{
+  limit,excavator:true,margin:.19,ignore:(x,z,cx,cz)=>underTracks(p,x,z)||underTracks(p,cx,cz)
+ });
+}
+// Clamp only the portion of a command that would push the solid cutting
+// edge further into the ground. A shallow contact is allowed for digging.
+export function excavatorGroundStep(p,from,to,height){
+ if(from.swing===to.swing&&from.boom===to.boom&&from.stick===to.stick&&from.tilt===to.tilt)return to;
+ const gap=a=>excavatorContactGap(excavatorEdge(p,a),height);
+ const start=gap(from),end=gap(to),min=Math.min(-.23,start);
+ if(end>=min-1e-6)return to;
+ const swing=norm(to.swing-from.swing);
+ let lo=0,hi=1;
+ for(let n=0;n<7;n++){
+  const t=(lo+hi)*.5,a={swing:norm(from.swing+swing*t),boom:from.boom+(to.boom-from.boom)*t,stick:from.stick+(to.stick-from.stick)*t,tilt:from.tilt+(to.tilt-from.tilt)*t};
+  if(gap(a)>=min&&!excavatorArmContact(a))lo=t;else hi=t;
  }
- if(!cells.size)return {gained:0,contact:false,reason:'air'};
- const candidates=[...cells.values()].sort((a,b)=>a.gap-b.gap);
- let gained=0,free=false;
- // Distribute the conserved soil parcels over the actual bucket width.
- for(const q of candidates){
-  if(gained>=limit)break;
-  free||=earth.allowed(q.xCell,q.zCell);
-  const share=Math.max(1,Math.ceil((limit-gained)/(candidates.length)));
-  gained+=earth.cut(q.x,q.z,Math.min(limit-gained,share),true);
- }
- if(gained<limit)for(const q of candidates){
-  if(gained>=limit)break;
-  // Stop taking another parcel from a cell once the soil has moved out
-  // of contact. This prevents shaving a deep hole with a stationary bucket.
-  if(q.y-earth.height(q.x,q.z)>.20)continue;
-  gained+=earth.cut(q.x,q.z,limit-gained,true);
- }
- return {gained,contact:true,reason:gained?'cut':free?'capacity':'protected'};
+ return {swing:norm(from.swing+swing*lo),boom:from.boom+(to.boom-from.boom)*lo,stick:from.stick+(to.stick-from.stick)*lo,tilt:from.tilt+(to.tilt-from.tilt)*lo};
 }
 export function excavatorFits(p,clear){
  const sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);

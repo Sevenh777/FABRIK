@@ -17,22 +17,26 @@ export function graderGround(p,height){
  const ground=(fl+fr+rl+rr)*.25, level=ground-Math.sin(pitch)*BLADE_Z;
  return {ground,pitch,roll,level};
 }
-export function gradePass(earth,p,angleIndex,onBlade=null){
+export function gradePass(earth,p,angleIndex,onBlade=null,{previous=p,budget=5}={}){
  const angle=BLADE_ANGLES[angleIndex]??0,c=Math.cos(angle),s=Math.sin(angle),{level,roll,pitch}=graderGround(p,earth.height);
  const targets=new Map();
- for(let u=-BLADE_WIDTH*.5;u<=BLADE_WIDTH*.5+.001;u+=BLADE_WIDTH/8){
-  const x=u*c,z=BLADE_Z-u*s, [a,b]=at(p,x,z), cx=Math.round(a),cz=Math.round(b);
+ // Sweep the actual blade between passes, including the lateral corners.
+ const distance=Math.hypot(previous.x-p.x,previous.z-p.z),steps=Math.max(1,Math.min(8,Math.ceil(distance/.16)));
+ for(let j=0;j<=steps;j++)for(let u=-BLADE_WIDTH*.5;u<=BLADE_WIDTH*.5+.001;u+=BLADE_WIDTH/8){
+  const t=j/steps,delta=Math.atan2(Math.sin(p.yaw-previous.yaw),Math.cos(p.yaw-previous.yaw));
+  const sample={x:previous.x+(p.x-previous.x)*t,z:previous.z+(p.z-previous.z)*t,yaw:previous.yaw+delta*t};
+  const x=u*c,z=BLADE_Z-u*s,[a,b]=at(sample,x,z),cx=Math.round(a),cz=Math.round(b);
   if(Math.abs(a-cx)>.52||Math.abs(b-cz)>.52)continue;
   const key=cx+':'+cz,target=level+x*Math.sin(roll)-(z-BLADE_Z)*Math.sin(pitch);
   if(!targets.has(key))targets.set(key,{x:cx,z:cz,target});
  }
  // Collect surplus in depressions first. Remaining soil falls off the trailing side.
  const side=angleIndex===0?-1:1, windrow=[];
- for(const [u,z] of [[side*1.63,.42],[side*1.63,-.42],[side*2,.15]]){
+ for(const [u,z] of angleIndex===1?[[-.65,1.55],[0,1.55],[.65,1.55]]:[[side*1.63,.42],[side*1.63,-.42],[side*2,.15]]){
   const [x,b]=at(p,u,z);windrow.push({x:Math.round(x),z:Math.round(b)});
  }
  const blade=[...targets.values()];
- const moved=earth.grade(blade,windrow,angleIndex!==1);
+ const moved=earth.grade(blade,windrow,true,budget);
  onBlade?.(blade);
  return moved;
 }

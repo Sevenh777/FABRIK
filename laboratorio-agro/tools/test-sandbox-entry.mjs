@@ -26,7 +26,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save};');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -39,7 +39,32 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked);
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.80 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.81 · SANDBOX');
+  if(i===0){
+   await g.startAux('excavator');const v=g.campAux.excavator;els.get('implement').onclick();
+   els.get('auxTool').onclick();g.frames(110);
+   const right=els.get('excRight');
+   right.listeners.pointerdown[0]({pointerId:71,clientX:195,clientY:240,button:0,preventDefault:noop});
+   g.frames(16);right.listeners.pointerup[0]({pointerId:71});
+   assert(g.earth.excavator.length>0,'Sandbox publicado: BAT escava ao baixar');
+   const revision=g.earth.revision;g.frames(25);
+   assert.equal(g.earth.revision,revision,'sem comando não há corte');
+   els.get('exit').onclick();els.get('exit').onclick();
+   assert(g.earth.stand);g.startTractor();
+   Object.assign(g.tractorDrive.pose,g.earth.stand,{speed:0});g.tractor.render(g.gradeTractor(g.tractorDrive.pose));
+   els.get('loaderHitch').onclick();assert(g.earth.mounted);
+   let loc;
+   for(let z=86;z<110&&!loc;z++)for(let x=86;x<124&&!loc;x++){
+    if(g.earth.allowed(x,z)&&g.earth.allowed(x-1,z)&&g.earth.allowed(x+1,z)&&g.earth.allowed(x,z-2))loc={x,z};
+   }
+   assert(loc);
+   Object.assign(g.tractorDrive.pose,{x:loc.x,z:loc.z-1.74,yaw:0,speed:0});g.tractor.render(g.gradeTractor(g.tractorDrive.pose));
+   const stick=els.get('loaderStick');stick.listeners.pointerdown[0]({pointerId:72,clientX:195,clientY:460,button:0,preventDefault:noop});
+   g.frames(70);stick.listeners.pointerup[0]({pointerId:72});
+   assert(g.earth.held.length>0,'Sandbox publicado: pá recolhe sem botão');
+   els.get('exit').onclick();els.get('exit').onclick();g.save();
+   console.log('Sandbox publicado: BAT e pá recolhem via analógico sem comando manual.');
+  }
   const state=JSON.parse(storage.get(key));if(i===0)run=state.run;else assert.deepEqual(state.run,run);
   for(const k of legacy)assert.equal(storage.get(k),savedLegacy.get(k));
   for(const id of ['gameMenu','earthMenu']){

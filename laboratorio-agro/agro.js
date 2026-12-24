@@ -1,3 +1,4 @@
+import {collectSoil} from './soil-contact-001.js?v=001';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=001';
 import {createGarageModel} from './garage-model-001.js?v=001';
 import {UTV} from './utv-001.js?v=002';
@@ -13,10 +14,10 @@ import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.j
 import {createMapIrrigation} from './irrigation-map-001.js?v=002';
 import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
 import {createRiverTrialVisual,createRiverMapVisual} from './river-trial-visual-001.js?v=002';
-import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorTeeth,excavatorContactGap,excavatorDig,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from './excavator-001.js?v=006';
-import {createBatExcavator} from './excavator-model-001.js?v=004';
-import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=002';
-import {createMotorGrader} from './grader-model-001.js?v=001';
+import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from './excavator-001.js?v=007';
+import {createBatExcavator} from './excavator-model-001.js?v=005';
+import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=003';
+import {createMotorGrader} from './grader-model-001.js?v=002';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=003';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=001';
@@ -29,7 +30,7 @@ import {createSandboxTrees} from './sandbox-trees-001.js?v=004';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=010';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
-import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=008';
+import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=009';
 import {makeGranularView} from './granular-visual-001.js?v=002';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=017';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=010';
@@ -43,7 +44,7 @@ import {bindVehicleTouch,createPedalTransmission} from './wheel-input-001.js?v=0
 import {FIELD_LOOKUP,SOIL_PHASES,WHEAT_PHASES,cropName,stockText} from './crop-stages-001.js?v=003';
 import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-collision-001.js?v=003';
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
-import {createAgroTractor} from './tractor-model-001.js?v=007';
+import {createAgroTractor} from './tractor-model-001.js?v=008';
 import {createTractorDrive} from './tractor-drive-001.js?v=004';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY as LAB_SAVE_KEY} from './agro-world.js?v=002';
 
@@ -126,8 +127,8 @@ const worksButtons=[loaderHitch,scoopButton,guidanceEarth,earthJoystick];
 let sandboxTrees,sandboxRoads,sandboxSurfaces,sandboxCourseGround=()=>0,roadPaintTimer=0,sandboxFieldPatch=null,sandboxHandMode='plow';
 const towing=createTowCable();let towLine=null,towBlocked=false;
 let machineGround=null,demolition=null,fleetDamage=null,runwayRemoved=false;
-let earth,granules,riverTrial,riverTrialVisual,irrigation,scoopTimer=0,meshTimer=0,sceneryTimer=0,sceneryPatch=null,baseAgroBlock=()=>false,raptorTerrainRevision=-1;
-const lip=new T.Vector3();
+let earth,granules,riverTrial,riverTrialVisual,irrigation,loaderDigCredit=0,meshTimer=0,sceneryTimer=0,sceneryPatch=null,baseAgroBlock=()=>false,raptorTerrainRevision=-1;
+const lip=new T.Vector3(),loaderEdgeA=Array.from({length:10},()=>new T.Vector3()),loaderEdgeB=Array.from({length:10},()=>new T.Vector3());
 let mode='map',walk=null,drive=null,tractor=null,tractorPose=null,tractorDrive=null,tractorCam=null,previousView=null,marking=false,corner=null,draft=null,inspectId=null;
 const AGRO_SAVE_KEY=isCampaign?LAB_SAVE_KEY+'.campaign':isSandbox?LAB_SAVE_KEY+'.sandbox':isWaterMap?LAB_SAVE_KEY+'.rios':LAB_SAVE_KEY;
 const AGRO_PREVIOUS_KEY=AGRO_SAVE_KEY+'.previous';
@@ -747,18 +748,18 @@ function syncExc(){
  implement.setAttribute('aria-pressed',String(working));uiText(el('auxTool'),'Posicionar concha');
  const load=Math.round(earth.excavator.length/EARTH_CAPACITY*100);
  uiText(el('operationInfo'),(working?'Concha '+load+'% · ':'')+(v.noticeTime>0?v.notice:
-  working?'Encoste os dentes e recolha o braço ou a concha; incline para despejar.':'Pare e toque em Operar braço.'));
+  working?'Encoste a borda da concha e mova o braço; incline para despejar.':'Pare e toque em Operar braço.'));
 }
 function toggleExc(){
  const v=aux;if(v?.id!=='excavator')return;
  if(!v.working&&Math.abs(v.pose.speed)>.13){v.notice='Pare as esteiras antes de operar o braço.';v.noticeTime=1.8;syncExc();return;}
- v.working=!v.working;v.noticeTime=0;v.goal=v.working?null:excavatorArm(PARK);
+ v.working=!v.working;v.noticeTime=0;v.digCredit=0;v.goal=v.working?null:excavatorArm(PARK);
  if(v.working)v.pose.speed=0;
  drivingTouch.reset();excLeft.reset();excRight.reset();keys.clear();loaderKeys.clear();syncExc();
 }
 function prepExc(){if(aux?.id==='excavator'&&aux.working)aux.goal={...DIG,swing:aux.arm.swing};}
 function digNotice(v,out){
- const msg={cut:'Terra recolhida · continue o movimento ou levante para transportar.',full:'Concha cheia · levante e despeje a terra.',protected:'Solo protegido · tente um ponto livre ao lado.',capacity:'Sem espaço para mais terra solta · despeje a carga.',open:'Recolha a concha para escavar, em vez de despejar.',air:'Encoste os dentes no solo e recolha a concha ou o braço.'};
+ const msg={cut:'Terra recolhida · continue o movimento ou levante para transportar.',full:'Concha cheia · levante e despeje a terra.',protected:'Solo protegido · tente um ponto livre ao lado.',capacity:'Sem espaço para mais terra solta · despeje a carga.',open:'Recolha a concha para escavar, em vez de despejar.',air:'Encoste os dentes ou a borda da concha no solo e mova o braço.'};
  v.notice=msg[out.reason]??'';v.noticeTime=1.1;syncExc();
 }
 function scooping(v,manual=false){
@@ -769,7 +770,7 @@ function scooping(v,manual=false){
  return out.gained;
 }
 function driveExc(v,dt,dirs){
- v.noticeTime=Math.max(0,v.noticeTime-dt);v.timer=Math.max(0,v.timer-dt);
+ v.noticeTime=Math.max(0,v.noticeTime-dt);
  if(v.working||v.goal){
   const cmd=excavatorArmCommands(excLeft.state,excRight.state,dirs,loaderKeys,excPrefs);
   if(v.working&&Object.values(cmd).some(n=>Math.abs(n)>.04))v.goal=null;
@@ -792,31 +793,32 @@ function driveExc(v,dt,dirs){
    next=adjusted.arm;
    if(adjusted.stop&&v.working){v.notice='Limite do braço. Abra a concha ou estenda o braço para continuar.';v.noticeTime=1.3;}
   }
-  const g=excavatorGround(v.pose,earth.height),p={...v.pose,...g},old=excavatorTip(p,v.arm,g.ground),tip=excavatorTip(p,next,g.ground);
-  // Don't push the bucket through ground, even over sharp player-made banks.
-  const oldTeeth=excavatorTeeth(p,v.arm),newTeeth=excavatorTeeth(p,next);
-  const oldGap=excavatorContactGap(oldTeeth,earth.height);
-  // Closing the bucket, retracting the stick or pressing the boom into
-  // the soil creates a cutting attempt; opening/dumping alone never does.
-  const pressure=cmd.bucket<-.10||cmd.stick<-.10||cmd.boom<-.10;
-  if(v.working&&!v.goal&&pressure&&v.timer<=0){
-   v.timer=.085;
-   const out=excavatorDig(earth,p,v.arm,next,{pressure:true});
-   // Keep the existing self-contact warning visible rather than covering it.
-   if(out.gained||out.contact&&v.noticeTime<=0)digNotice(v,out);
-  }
-  const newGap=excavatorContactGap(newTeeth,earth.height);
-  if(newGap>=-.16||newGap>=oldGap){
-   const impact=v.working&&sandboxTrees?sandboxTrees.hit(old.x,old.z,tip.x,tip.z,{radius:.45,force:2.5,minY:Math.min(old.y,tip.y)-.20,maxY:Math.max(old.y,tip.y)+.20,enabled:env.treePresent}):null;
-   for(const p of impact?.felled??[])env.refreshAgriculture({x:p.i,z:p.j,width:1,depth:1});
-   const logs=v.working&&sandboxTrees&&!impact?.blocked?moveFallenLogs(old,tip):null;
-   if(logs?.blocked){v.notice='Tronco preso. Empurre pelo outro lado.';v.noticeTime=1.4;}
-   else if(logs?.moved){v.notice='Tronco deslocado · leve para fora da área.';v.noticeTime=1.4;}
-   if(!impact?.blocked&&!logs?.blocked)v.arm=next;
-  }
-  else if(v.goal){
+  const g=excavatorGround(v.pose,earth.height),p={...v.pose,...g},old=excavatorTip(p,v.arm,g.ground),requested=excavatorTip(p,next,g.ground);
+  // Any controlled lateral cutting, stick motion or pressure downward
+  // can cut. Lifting alone or opening to discharge cannot collect soil.
+  const pressure=cmd.boom<-.06||Math.abs(cmd.stick)>.06||Math.abs(cmd.swing)>.06||cmd.bucket<-.06||
+   (cmd.bucket>.06&&requested.y<old.y-.003&&next.tilt<.58);
+  if(v.working&&!v.goal&&pressure){
+   v.digCredit=Math.min(9,(v.digCredit??0)+dt*105);
+   const limit=Math.floor(v.digCredit);
+   if(limit){
+    v.digCredit-=limit;
+    const out=excavatorDig(earth,p,v.arm,next,{pressure:true,limit});
+    if(out.gained||out.contact&&v.noticeTime<=0)digNotice(v,out);
+   }
+  }else v.digCredit=0;
+  // Permit the portion of the motion that reaches the soil instead of
+  // rejecting a whole frame and freezing the arm at a bank.
+  const accepted=excavatorGroundStep(p,v.arm,next,earth.height),tip=excavatorTip(p,accepted,g.ground);
+  const impact=v.working&&sandboxTrees?sandboxTrees.hit(old.x,old.z,tip.x,tip.z,{radius:.45,force:2.5,minY:Math.min(old.y,tip.y)-.20,maxY:Math.max(old.y,tip.y)+.20,enabled:env.treePresent}):null;
+  for(const p of impact?.felled??[])env.refreshAgriculture({x:p.i,z:p.j,width:1,depth:1});
+  const logs=v.working&&sandboxTrees&&!impact?.blocked?moveFallenLogs(old,tip):null;
+  if(logs?.blocked){v.notice='Tronco preso. Empurre pelo outro lado.';v.noticeTime=1.4;}
+  else if(logs?.moved){v.notice='Tronco deslocado · leve para fora da área.';v.noticeTime=1.4;}
+  if(!impact?.blocked&&!logs?.blocked)v.arm=accepted;
+  if(v.goal&&accepted!==next){
    if(v.working)v.goal=null;
-   else v.arm=stepExcavatorArm(v.arm,{...v.arm,boom:v.arm.boom-dt*.78,tilt:Math.min(v.arm.tilt, .10)}).arm;
+   else v.arm=stepExcavatorArm(v.arm,{...v.arm,boom:v.arm.boom-dt*.78,tilt:Math.min(v.arm.tilt,.10)}).arm;
   }
  }else{
   const {throttle,turn}=excavatorTrackCommands(vehicleAxes(dirs,drivingTouch.state),excPrefs);
@@ -846,15 +848,16 @@ async function startAux(id){
   enter(id,v.spec.name);implement.hidden=false;drawAux(v,0,0);syncExc();beginTractorView();return;
  }
  if(id==='grader'){
-  closePanel();setMark(false);storeView();aux=v;v.down=false;v.pass=v.engage=0;v.moved=v.paved=false;
+  closePanel();setMark(false);storeView();aux=v;v.down=false;v.pass=v.engage=0;v.gradePrev={...v.pose};v.moved=v.paved=false;
   v.controller=createTractorDrive(v.pose,(x,z,yaw)=>graderClear({x,z,yaw}),{forward:4,reverse:1.6,wheelbase:3.65,steeringLimit:.64,neutralBrake:12,
    afterMove(p,ds){
-    if(!v.down||v.engage<.42||ds<=0)return;
-    v.pass+=ds;if(v.pass<.27)return;v.pass-=.27;
+    if(!v.down||v.engage<.24||ds<=0){v.gradePrev={...p};v.pass=0;return;}
+    v.pass+=ds;if(v.pass<.12)return;const distance=v.pass;v.pass=0;
     let paved=0;
     v.moved=gradePass(earth,p,v.angle,targets=>{
-     if(sandboxRoads&&v.angle===1)paved=sandboxRoads.work(targets,roadBuildAllowed,.27);
-    })>0;
+     if(sandboxRoads&&v.angle===1)paved=sandboxRoads.work(targets,roadBuildAllowed,distance);
+    },{previous:v.gradePrev,budget:Math.max(2,Math.round(distance*18))})>0;
+    v.gradePrev={...p};
     v.paved=paved>0;
    }});
   v.pose=v.controller.pose;enter(id,v.spec.name);el('auxTool').hidden=implement.hidden=false;
@@ -2144,16 +2147,18 @@ function applyLoaderHitch(){
  if(r.ok){tractor.setLoader(earth.mounted,earth.stand);loaderTouch.reset();save();}
  largeSay(r.message);syncEarthHud();
 }
-function workEarth(manual=false){
+function loaderMouthDown(){
+ tractor.bucketFrame.updateWorldMatrix(true,false);
+ const m=tractor.bucketFrame.matrixWorld.elements;
+ return m[9]/Math.hypot(m[8],m[9],m[10])<-.48;
+}
+function workEarth(manual=false,from=null,points=null,limit=manual?10:5){
  if(!tractorDrive||!earth.mounted||fleetDamage?.broken('loader'))return 0;
- tractor.bucketLip(lip);
- if(lip.y-earth.height(lip.x,lip.z)>.17||tractor.loaderPose.tilt>.20){
-  if(manual)largeSay('Baixe a lança, com a concha quase plana, até encostar no solo.');
-  return 0;
- }
- const count=earth.cut(lip.x,lip.z,manual?10:5);
- if(manual){largeSay(count?'Terra recolhida. Levante e recolha a concha para carregar.':'Não deu para recolher: confira a concha, o solo protegido ou a terra solta no chão.');if(count)save();}
- return count;
+ if(!points)points=tractor.bucketEdge(loaderEdgeB);
+ if(manual&&loaderMouthDown()){largeSay('Recolha um pouco a concha para segurar a terra.');return 0;}
+ const out=collectSoil(earth,from??points,points,{limit,margin:.19});
+ if(manual){largeSay(out.gained?'Terra recolhida. Levante a concha para transportar.':out.reason==='air'?'Encoste a borda ou um dos cantos da pá no solo.':'Confira a capacidade da concha ou se existe um obstáculo físico.');if(out.gained)save();}
+ return out.gained;
 }
 function earthHint(){
  if(!tractorDrive||!earth.stand)return;
@@ -2167,7 +2172,7 @@ function startTractor(request){
  if(isCampaign&&!campOwned('tractor'))return;
  if(isCampaign&&!campNearVehicle('tractor')){campLocateVehicle('tractor');return;}
  if(mode!=='map'){leave();if(mode!=='map')return;}
- bigTraction=createMudTraction(mudPatches,'tractor');largeNotice=scoopTimer=0;
+ bigTraction=createMudTraction(mudPatches,'tractor');largeNotice=loaderDigCredit=0;
  pauseHelpers();
  setMark(false);closePanel();storeView();
  tractorDrive=createTractorDrive(tractorPose,(x,z,yaw)=>canTractor(x,z,yaw)&&(isSandbox||!largeRack.movementBlock({x,z,yaw})),
@@ -2191,11 +2196,13 @@ function moveTractor(dt,dirs){
  if(aux){moveAux(dt,dirs);return;}
  const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state),pose=tractorDrive.pose;
  const grip=bigTraction.step(pose,dt,throttle),s=loaderTouch.state;
- let digging=false;loaderSweep=null;
+ let digging=false,loaderPressure=false,opening=false;loaderSweep=null;
  if(earth.mounted&&!fleetDamage?.broken('loader')){
   const lift=s.held?s.forward:Number(loaderKeys.has('KeyI'))-Number(loaderKeys.has('KeyK'));
   const tip=s.held?s.x:Number(loaderKeys.has('KeyL'))-Number(loaderKeys.has('KeyJ'));
   const p=gradeTractor(pose);
+  tractor.bucketEdge(loaderEdgeA);
+  loaderPressure=lift<-.06||tip<-.06;opening=tip>.06;
   tractor.controlLoader(lift,tip,dt,p.ground,p.cutGround,p.pitch);
   if(sandboxTrees)tractor.render({...p,travel:0,dt:0});
   tractor.bucketLip(lip);
@@ -2203,13 +2210,17 @@ function moveTractor(dt,dirs){
    const dx=lip.x-pose.x,dz=lip.z-pose.z,c=Math.cos(pose.yaw),sn=Math.sin(pose.yaw);
    loaderSweep={u:dx*c-dz*sn,v:dx*sn+dz*c,y:lip.y-earth.height(pose.x,pose.z)};
   }
-  digging=lip.y-earth.height(lip.x,lip.z)<.20&&tractor.loaderPose.tilt<.20;
+  digging=loaderEdgeA.some(q=>q.y-earth.height(q.x,q.z)<=.20)&&!loaderMouthDown();
  }
  const travel=tractorDrive.update(dt,digging?Math.min(.42,grip.throttle):grip.throttle*(towing.cable?.target?.drag??1),turn),p=tractorDrive.pose;
  tractor.render({...gradeTractor(p),travel:travel+Math.sign(throttle)*grip.spin,dt});
- scoopTimer-=dt;
- if(digging&&travel>.002&&scoopTimer<=0&&earth.amount<EARTH_CAPACITY){
-  scoopTimer=.14;workEarth();
+ if(earth.mounted&&!fleetDamage?.broken('loader')){
+  const points=tractor.bucketEdge(loaderEdgeB);
+  const pressure=(travel>.002||loaderPressure)&&!(opening&&loaderMouthDown());
+  if(pressure&&earth.amount<EARTH_CAPACITY){
+   loaderDigCredit=Math.min(7,loaderDigCredit+dt*72);const limit=Math.floor(loaderDigCredit);
+   if(limit){loaderDigCredit-=limit;workEarth(false,loaderEdgeA,points,limit);}
+  }else loaderDigCredit=0;
  }
  largeNotice-=dt;
  largeTools.render(largeRack,p,dt,travel);
@@ -3500,7 +3511,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0180';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0181';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -3930,7 +3941,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.80 · SANDBOX':'LAB 0.1.80 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.81 · SANDBOX':'LAB 0.1.81 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

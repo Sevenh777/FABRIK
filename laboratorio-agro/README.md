@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.80
+# FABRIK Agro Sandbox · LAB 0.1.81
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -378,3 +378,11 @@ O UTV ganha curso de suspensão de 0,30 célula (antes 0,25) e comprimento nomin
 FABRIK Agro Sandbox reúne as mecânicas livres existentes de cultivo, veículos, irrigação, construção, demolição, transporte e comércio. Campanha, rios isolados, laboratório livre e cooperativo não são mais selecionáveis. A progressão exclusiva da Campanha fica arquivada, sem impor seus bloqueios ao Sandbox. A interface de sala foi retirada; os módulos históricos permanecem no histórico e para testes de reversão. Não houve migração de saves.
 
 Validação: 216 testes unitários, fluxo integrado histórico e do Sandbox (renderizador simulado), cinco URLs antigas/padrão com o mesmo save Sandbox e chaves legadas intactas. Android físico não testado.
+
+### LAB 0.1.81 — Escavação por contato contínuo
+
+BAT: os cinco dentes, a borda inferior e os cantos participam da varredura entre posições. Pressão para baixo, fechamento, movimentação do braço em ambos os sentidos e giro em contato recolhem terra automaticamente em pequenas parcelas. A concha não precisa ficar quase plana: contato profundo não é descartado; o braço avança até o limite de contato em vez de bloquear o comando inteiro. Batentes mecânicos, capacidade, proteção de objetos físicos e descarga por gravidade continuam.
+
+Pá carregadeira: detecção pela largura real, não só pelo centro nem pelo ângulo do pivô. Baixar ou recolher em contato com o chão e avançar coletam automaticamente; a abertura acentuada continua descarregando. Motoniveladora: passadas menores e varredura contínua; lâmina reta leva excedente para a frente quando não há depressão, inclinada para o lado. Toda movimentação conserva o volume da terra. Não há alteração de formato dos saves.
+
+222 testes automatizados; seis novas verificações (inclinações, contato profundo, limite do braço, varredura, canto da pá, lâmina reta, conservação). Fluxo integrado com renderizador simulado, inclusive BAT e pá com analógicos reais da página Sandbox, motoniveladora, descarga, irrigação, save/reabertura. Android físico e FPS não medidos.
