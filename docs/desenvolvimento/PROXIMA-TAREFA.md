@@ -1,6 +1,6 @@
 # Tarefa 02.5B — Sucata industrial
 
-**Estado: entregue em `lab/sucata-industrial`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
+**Estado: concluída e mesclada (PR #59).** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
 Oferecer sucata coletável pelo mapa como renda complementar, vendida na FERRUM.INC.
