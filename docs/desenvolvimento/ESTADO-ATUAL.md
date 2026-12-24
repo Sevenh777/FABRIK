@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescladas; Fase 03.4 aprovada, com mesclagem pendente no GitHub (PR #63 aberto); Fase 03.5 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.5 concluídas e mescladas. Nenhuma tarefa em andamento.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #62.
-- Versão do jogo: 0.3.93 na `main`; 0.3.94 na Fase 03.4 e 0.3.95 proposta na Fase 03.5 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #63 (`f6df116`).
+- Versão do jogo: 0.3.95 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -26,8 +26,8 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescl
 | 03.1 — Restrição da fabricação manual | Aprovada e mesclada (PR #60) |
 | 03.2 — Fabricadora de equipamentos | Aprovada e mesclada (PR #61) |
 | 03.3 — Laboratório industrial | Aprovada e mesclada (PR #62) |
-| 03.4 — Pesquisa e projetos técnicos | Aprovada; PR #63 ainda aberto |
-| 03.5 — Integração da progressão tecnológica | Aguardando aprovação |
+| 03.4 — Pesquisa e projetos técnicos | Aprovada e mesclada (PR #63) |
+| 03.5 — Integração da progressão tecnológica | Aprovada e mesclada (PR #63) |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -70,7 +70,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 02.1 — Venda manual presencial (24/12/2026)
 - Branch: `lab/venda-manual-presencial`; base `883d776`; commits no pull request.
-- Versão: 0.3.84 → 0.3.85 (proposta).
+- Versão: 0.3.84 → 0.3.85.
 - Arquivos: `fabrik-regiao-043.js`, `economy-001.js`, `construcao-01.html`, `tests/venda-presencial.mjs` (novo) e documentação.
 - Empresas: TIMBER, VÉRTICE, NEXUS, INFIN ENERGY e ATLAS, com os catálogos de compra que já existiam.
 - Regras: exige o Modo operacional junto à empresa; não exige encomenda nem posse da região. O pagamento usa a fila de vendas do mercado. A venda não conta para encomendas.
@@ -81,7 +81,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 02.2 — Venda na FERRUM e compra presencial na VÉRTICE (24/12/2026)
 - Branch: `lab/compra-presencial-vertice`; base `748abfb`; commits no pull request.
-- Versão: 0.3.85 → 0.3.86 (proposta).
+- Versão: 0.3.85 → 0.3.86.
 - Arquivos: `fabrik-regiao-043.js`, `construcao-01.html`, `environment-037.js`, `village-scenery-001.js`, `visit-camera-024.js`, `escola-industrial-001.js`, `tests/compra-presencial.mjs` (novo) e documentação.
 - FERRUM.INC: compra 16 minérios e metais básicos, com o preço de mercado e a regra de reputação da Fase 02.1. Não oferece encomendas.
 - VÉRTICE: vende esteira, passagem subterrânea, divisor, combinador, braços mecânicos e montadora. Usa preço, demanda e função de compra da loja existente; comprar não dá reputação.
@@ -93,7 +93,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 02.3 — Expansão do comércio presencial (24/12/2026)
 - Branch: `lab/comercio-presencial-expansao`; base `47293bb`; commits no pull request.
-- Versão: 0.3.86 → 0.3.87 (proposta).
+- Versão: 0.3.86 → 0.3.87.
 - Arquivos: `company-catalogs-001.js` (novo), `fabrik-regiao-043.js`, `construcao-01.html`, `visit-camera-024.js`, `escola-industrial-001.js`, sedes da VÉRTICE, INFIN, NEXUS e ATLAS (listas movidas para o catálogo), testes e documentação.
 - Distribuição: cada um dos 47 equipamentos tem exatamente um vendedor.
   - TIMBER: extratora florestal e serraria, com as versões elétricas.
@@ -111,7 +111,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 02.4 — Reputação comercial (24/12/2026)
 - Branch: `lab/reputacao-comercial`; base `a8609cf` (branch da Fase 02.3); commits no pull request.
-- Versão: 0.3.87 → 0.3.88 (proposta).
+- Versão: 0.3.87 → 0.3.88.
 - Arquivos: `economy-001.js`, `fabrik-regiao-043.js`, `construcao-01.html`, `escola-industrial-001.js`, `tests/reputacao-comercial.mjs` (novo), dois testes ajustados e documentação.
 - Parâmetros em `economy-001.js`: `reputationLevels` (níveis e benefícios) e `exclusiveEquipment` (requisitos).
 - Níveis, com os limites que já existiam:
@@ -224,11 +224,11 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Modelagem: diretriz incluída no `CLAUDE.md`. Laboratório e fabricadora já têm cabeçote e rotores em grupos próprios, com pivô; nenhum foi remodelado e nenhuma animação foi acrescentada.
 - Testes: 51 de 51 aprovados. Pesquisa, cancelamento, conclusão, conversão, guia e loja da INFIN conferidos no Chromium em tela de celular.
 - Saves: um save da 0.3.93 com 45 máquinas evolui igual nos dois núcleos por 500 ticks. A 0.3.93 não abre saves com projetos desbloqueados.
-- Aprovação e mesclagem: aprovada pelo proprietário em 24/12/2026; o PR #63 ainda constava aberto na Fase 03.5.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #63, com a Fase 03.5).
 
 ### Fase 03.5 — Integração da progressão tecnológica (24/12/2026)
 - Branch: `claude/ecstatic-babbage-nrgf4w`; base: Fase 03.4, em `a07f00f`.
-- Versão: 0.3.94 → 0.3.95 (proposta).
+- Versão: 0.3.94 → 0.3.95.
 - Arquivos: `fabrik-regiao-043.js`, `construcao-01.html`, `escola-industrial-001.js`, `tests/progressao-tecnologica.mjs` (novo), documento 02 e documentos operacionais.
 - Verificação cruzada de catálogos, receitas e projetos: nenhuma dependência circular nem equipamento inacessível. Valores e requisitos mantidos.
 - Lacuna corrigida: as telas não mostravam as rotas alternativas. `equipmentRoutes`, no núcleo, reúne venda, reputação, fabricadora e projeto, e alimenta catálogo de construção, guia e lojas.
@@ -237,18 +237,17 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 52 de 52 aprovados. O novo teste percorre o caminho independente (seis projetos pesquisados, todos os kits fabricados, reputação zero) e o comercial (reputação só por vendas, projetos e exclusivos comprados), ambos sem contratos. Partem de inventário abastecido; não são uma partida inteira jogada.
 - Chromium em tela de celular: catálogo, guia e loja da NEXUS, sem erros.
 - Saves: formato inalterado. Um save com 45 máquinas evolui igual à 0.3.94 por 500 ticks, e cada versão abre os saves da outra.
-- Aprovação e mesclagem: pendentes.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #63, com a Fase 03.4).
 
 ## Pendências
+- Fases 03.1 a 03.5: não testadas em aparelho físico, com iniciantes nem em partida longa.
 - Definir a lista definitiva de equipamentos exclusivamente comerciais (documento 02, § 11).
 - Projetos técnicos: custos, preços, durações e reputações são valores iniciais, a calibrar.
 - Preço, energia, capacidade e lista de componentes do laboratório são valores iniciais, a calibrar.
 - Preço, energia, tempo e lista da fabricadora são valores iniciais, a calibrar.
-- O documento 02 prevê a fabricadora para máquinas avançadas. Alto-forno, aciaria, versões elétricas, fluidos e exclusivos ficaram para os projetos técnicos.
 - A venda de máquinas produzidas pelo jogador é proposta do documento 02, ainda não decidida.
 - A classificação de esteiras, depósitos, postes e tubulações como estruturas simples é uma proposta, a confirmar pelo proprietário.
 - A mineradora (R$ 270) exige cerca de 4 vendas de 20 minérios no início; ritmo a calibrar no balanceamento.
-- A conversão elétrica com motor e fio ainda dá acesso a versões elétricas exclusivas sem reputação.
 - O Posto Aurora só vende gasolina. O diesel é fluido sem preço cadastrado; vendê-lo exige definir preço e entrega. O posto não compra nem tem reputação.
 - Areia, água, petróleo e outros recursos fora dos catálogos atuais seguem sem venda manual.
 - Grandes equipamentos também entram direto no inventário. O documento 01 prevê transporte físico, ainda não definido.
