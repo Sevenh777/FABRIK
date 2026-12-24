@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01 e 02 concluídas e mescladas; Fase 03.1 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 concluídas e mescladas; Fase 03.2 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #59.
-- Versão do jogo: 0.3.90 na `main`; 0.3.91 proposta na Fase 03.1 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #60.
+- Versão do jogo: 0.3.91 na `main`; 0.3.92 proposta na Fase 03.2 (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -23,7 +23,8 @@ Atualizado em 24/12/2026. Estado: Fases 01 e 02 concluídas e mescladas; Fase 03
 | 02.4 — Reputação comercial | Aprovada e mesclada (PR #57) |
 | 02.5A — Regeneração florestal | Aprovada e mesclada (PR #58) |
 | 02.5B — Sucata industrial | Aprovada e mesclada (PR #59) |
-| 03.1 — Restrição da fabricação manual | Aguardando aprovação |
+| 03.1 — Restrição da fabricação manual | Aprovada e mesclada (PR #60) |
+| 03.2 — Fabricadora de equipamentos | Aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -35,7 +36,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 ## Decisões pós-auditoria (23/12/2026), não implementadas
 1. Investigação em ordem livre, sem capítulos obrigatórios nem indicadores (documentos 04 e 05).
 2. Recuperação com jazidas esgotadas: requisito obrigatório (01 e 07), atendido pela regeneração da madeira (Fase 02.5A).
-3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02). Restrição implementada na Fase 03.1; a fabricadora continua pendente.
+3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02). Restrição implementada na Fase 03.1; fabricadora proposta na Fase 03.2.
 4. Three.js e jsdom somente como dependências de desenvolvimento e testes (implementada na Fase 01.1).
 
 ## Registro de entregas
@@ -157,7 +158,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 03.1 — Restrição da fabricação manual (24/12/2026)
 - Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `d6fd3d5`; commits no pull request.
-- Versão: 0.3.90 → 0.3.91 (proposta).
+- Versão: 0.3.90 → 0.3.91.
 - Arquivos: `company-catalogs-001.js`, `fabrik-regiao-043.js`, `training-equipment-001.js` (novo), `training-002.js`, `escola-industrial-001.js`, `construcao-01.html`, testes e documentação.
 - Lista em `handmade`, em `company-catalogs-001.js`:
   - Componentes: engrenagem, fio de cobre, tábua e caixa.
@@ -168,9 +169,26 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Tutorial: mesmos 20 índices. As etapas 7, 14 e 15 levam à FERRUM.INC para vender e comprar; a 14 passou de "Separe 4 pedras" para "Compre a mineradora". As metas de coleta subiram para 10 pedras, 25 minérios e 20 carvões, o que paga a fornalha (R$ 90) em uma viagem.
 - Testes: 48 de 48 aprovados. Fluxo de compra e telas conferidos no Chromium em tela de celular.
 - Saves: formato sem alteração. Um save da 0.3.90 com 43 máquinas feitas à mão evolui igual nos dois núcleos por 500 ticks, e a 0.3.90 abre saves novos.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #60).
+
+### Fase 03.2 — Fabricadora de equipamentos (24/12/2026)
+- Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `7d60130`; commits no pull request.
+- Versão: 0.3.91 → 0.3.92 (proposta).
+- Arquivos: `economy-001.js`, `company-catalogs-001.js`, `fabrik-regiao-043.js`, `industrial-pack-023.js`, `construcao-01.html`, `escola-industrial-001.js`, testes e documentação.
+- Identificador `fabricator`. Ocupa 1 × 1, consome 4 de energia por tick só quando tem material, recebe por três lados e entrega pela frente.
+- Compra na VÉRTICE, no local, por R$ 3.000 e sem reputação. Não pode ser feita à mão nem por outra fabricadora.
+- Parâmetros: `fabricatorRules` (energia, tempo e lista de equipamentos) e `machinePrices.fabricator`, em `economy-001.js`.
+- Faz 14 equipamentos: fornalha, mineradora, extratora, serraria, britador, montadora, laminadora, trefiladora, conformadora, divisor, combinador, os dois braços e o gerador. As receitas são os custos já existentes (`C`). O tempo é de 2 s por componente: de 6 s (braço) a 34 s (gerador).
+- Logística: os kits circulam por esteiras, junções, braços e depósitos, com filtros. Recolhidos, voltam ao estoque de kits. Expedição e empresas não compram kits.
+- Projetos técnicos: na lista, `null` indica equipamento básico. Um projeto futuro entra com o seu identificador e o equipamento fica recusado até a liberação, consultada somente em `fabricationUnlocked`. Pesquisa e laboratório não foram implementados.
+- Testes: 49 de 49 aprovados. Produção, painel, depósito, guia, catálogo e venda conferidos no Chromium em tela de celular.
+- Saves: um save da 0.3.91 com 43 máquinas evolui igual nos dois núcleos por 500 ticks. A 0.3.91 não abre saves gravados na 0.3.92, porque não conhece o novo equipamento.
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
+- Preço, energia, tempo e lista da fabricadora são valores iniciais, a calibrar.
+- O documento 02 prevê a fabricadora para máquinas avançadas. Alto-forno, aciaria, versões elétricas, fluidos e exclusivos ficaram para os projetos técnicos.
+- A venda de máquinas produzidas pelo jogador é proposta do documento 02, ainda não decidida.
 - A classificação de esteiras, depósitos, postes e tubulações como estruturas simples é uma proposta, a confirmar pelo proprietário.
 - A mineradora (R$ 270) exige cerca de 4 vendas de 20 minérios no início; ritmo a calibrar no balanceamento.
 - A conversão elétrica com motor e fio ainda dá acesso a versões elétricas exclusivas sem reputação.

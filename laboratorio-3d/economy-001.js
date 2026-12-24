@@ -25,6 +25,7 @@ export const machinePrices = Object.freeze({
   forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400, pump: 220,
   well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
   oilrig: 1800, refinery: 4500, reactor: 1200, droneStation: 2800,
+  fabricator: 300,
 });
 
 export const pricing = Object.freeze({
@@ -102,6 +103,24 @@ export const exclusiveEquipment = Object.freeze({
   solar: 50, // INFIN ENERGY
   electrolyzer: 50, // NEXUS
   smartwarehouse: 50, // ATLAS
+});
+
+// Fabricadora de equipamentos. As receitas são os custos das estruturas, já cadastrados no
+// núcleo: aqui só se define o que ela pode fazer. null: básico, liberado desde a compra da
+// máquina. Um futuro projeto técnico entra com o seu identificador no lugar de null e fica
+// recusado até ser desbloqueado (fabricationUnlocked, no núcleo).
+// Não incluir a própria fabricadora nem equipamento exclusivo sem projeto. Cada insumo de
+// uma receita precisa caber em 20 unidades, o limite de entrada das máquinas.
+// ATENÇÃO: retirar um equipamento faz saves com o kit dele numa máquina, esteira ou
+// depósito serem recusados.
+export const fabricatorRules = Object.freeze({
+  power: 4, // energia por tick, só com material para trabalhar
+  secondsPerComponent: 2, // tempo do kit: soma dos componentes × este valor
+  equipment: Object.freeze({
+    furnace: null, mine: null, forest: null, saw: null, crusher: null, assembler: null,
+    rolling: null, drawing: null, forming: null,
+    split: null, merge: null, inserter: null, longinserter: null, generator: null,
+  }),
 });
 
 // Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores
