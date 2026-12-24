@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3), 02.1 e 02.2 mescladas; Fase 02.3 aprovada, com o PR #56 ainda aberto; Fase 02.4 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 a 02.5A mescladas.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, em `47293bb` (merge do PR #55).
-- Versão do jogo: 0.3.86 na `main`; 0.3.87 no PR #56 e 0.3.88 proposta na Fase 02.4 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #58.
+- Versão do jogo: 0.3.89 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -19,8 +19,9 @@ Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3), 02.1 e 02.2 mescladas;
 | 01.3 — Parâmetros econômicos centralizados | Aprovada e mesclada (PR #53) |
 | 02.1 — Venda manual presencial | Aprovada e mesclada (PR #54) |
 | 02.2 — Venda na FERRUM e compra presencial na VÉRTICE | Aprovada e mesclada (PR #55) |
-| 02.3 — Expansão do comércio presencial | Aprovada; PR #56 ainda aberto no GitHub |
-| 02.4 — Reputação comercial | Entregue em `lab/reputacao-comercial`, aguardando aprovação |
+| 02.3 — Expansão do comércio presencial | Aprovada e mesclada (PR #56) |
+| 02.4 — Reputação comercial | Aprovada e mesclada (PR #57) |
+| 02.5A — Regeneração florestal | Aprovada e mesclada (PR #58) |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -31,7 +32,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ## Decisões pós-auditoria (23/12/2026), não implementadas
 1. Investigação em ordem livre, sem capítulos obrigatórios nem indicadores (documentos 04 e 05).
-2. Recuperação com jazidas esgotadas: mecanismo a definir na implementação da economia; requisito obrigatório (01 e 07).
+2. Recuperação com jazidas esgotadas: requisito obrigatório (01 e 07), atendido pela regeneração da madeira (Fase 02.5A).
 3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02).
 4. Three.js e jsdom somente como dependências de desenvolvimento e testes (implementada na Fase 01.1).
 
@@ -100,7 +101,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Painéis: abas Vender e Comprar quando o jogador está na empresa.
 - Testes: 44 de 44 aprovados. Um deles parte de saldo zero e chega ao gerador só com extração manual, venda e compra.
 - Saves: formato sem alteração; o núcleo 0.3.86 abre saves novos.
-- Aprovação e mesclagem: aprovada em 24/12/2026; PR #56 ainda aberto na entrega da Fase 02.4.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #56).
 
 ### Fase 02.4 — Reputação comercial (24/12/2026)
 - Branch: `lab/reputacao-comercial`; base `a8609cf` (branch da Fase 02.3); commits no pull request.
@@ -122,7 +123,21 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Só com vendas, sem encomendas, todas as empresas chegam a 100.
 - Testes: 45 de 45 aprovados.
 - Saves: formato sem alteração. Ofertas e encomendas salvas mantêm recompensa e prazo; o núcleo 0.3.87 abre saves novos.
-- Aprovação e mesclagem: pendentes.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #57).
+
+### Fase 02.5A — Regeneração florestal (24/12/2026)
+- Branch: `lab/regeneracao-florestal`; base: branch da Fase 02.4 com a `main` em `3317eef`; commits no pull request.
+- Versão: 0.3.88 → 0.3.89.
+- Arquivos: `economy-001.js`, `fabrik-regiao-043.js`, `environment-037.js`, `construcao-01.html`, `escola-industrial-001.js`, `tests/regeneracao-florestal.mjs` (novo) e documentação.
+- Parâmetros: `forestRegrowth`, em `economy-001.js`.
+- Ritmo: a cada 25 ticks (10 s), cada célula livre da jazida rende 1 madeira, até a reserva original. Uma jazida livre rende 30 por minuto e leva cerca de 7,5 h de simulação para encher.
+- Vale para todas as jazidas de madeira, inclusive esgotadas e em regiões bloqueadas. Os demais recursos não se regeneram.
+- Estruturas: célula ocupada não cresce e nada é removido. O que já está sobre a jazida pode ser girado e movido; células livres com madeira continuam protegidas.
+- Visual: toco com broto, três tamanhos em crescimento e árvore adulta, conforme a reserva.
+- Recuperação: com saldo zero, tudo esgotado e só a região inicial, extração manual e venda na TIMBER pagam fornalha, mineradora e extratora (R$ 630) em cerca de 11 minutos de simulação.
+- Testes: 46 de 46 aprovados.
+- Saves: formato sem alteração; o ritmo segue o relógio da partida. O núcleo 0.3.88 abre saves novos, mas não regenera.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #58).
 
 ## Pendências
 - O Posto Aurora só vende gasolina. O diesel é fluido sem preço cadastrado; vendê-lo exige definir preço e entrega. O posto não compra nem tem reputação.
@@ -132,6 +147,9 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Descontos, bônus, prazos e requisitos da reputação são valores iniciais, a calibrar no balanceamento.
 - Os exclusivos ainda podem ser fabricados pelo jogador; restringir isso depende da decisão 3 e dos projetos técnicos.
 - O Posto Aurora não tem reputação nem desconto.
+- O ritmo da regeneração é um valor inicial, a calibrar. Ele também torna permanente, em ritmo menor, a extração automática de madeira.
+- Se estruturas cobrirem toda a jazida inicial, é preciso remover uma para a madeira voltar.
+- Saves sem a sede da TIMBER não têm onde vender madeira presencialmente.
 - `reputationShare` (25%) é um valor inicial, a calibrar no balanceamento.
 - Acesso remoto ao comércio (documento 01) não implementado.
 - `floor`, `ceiling` e `retailMax`, em `economy-001.js`, também validam o save: estreitá-los faz saves existentes serem recusados.
