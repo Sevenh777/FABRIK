@@ -1,0 +1,81 @@
+// Parâmetros econômicos do FABRIK 3D. Só números: as fórmulas e a classificação dos
+// produtos ficam em fabrik-regiao-043.js, e as receitas, nos seus catálogos.
+// Um tick dura 0,4 s (150 por minuto).
+
+// Preço-base dos itens. Componentes da Oficina e o DR-01 não aparecem aqui: o preço
+// deles é o custo dos insumos vezes pricing.componentMargin.
+export const itemPrices = Object.freeze({
+  gasoline: 6, wood: 2, stone: 2, coal: 3, charcoal: 4, copper: 4, iron: 3, plate: 7, cuplate: 11,
+  brick: 6, gear: 22, wire: 7, plank: 3, crate: 14, gravel: 3, sheet: 13, limestone: 2, crushed: 7,
+  pig: 29, steel: 46, bar: 36, steelwire: 29, bolt: 12, slag: 2, cusheet: 15, steelsheet: 36,
+  housing: 28, motor: 125, dri: 28, oil: 8, rubber: 45, plastic: 45, limepowder: 2, quicklime: 7,
+  sand: 5, glass: 20, beam: 85, nail: 5, staple: 6, rivet: 8, nut: 12, washer: 6, spring: 20,
+  steelpipe: 85, copperpipe: 21, terminal: 5, bearing: 90, coil: 35, pallet: 60,
+  reinforcedcrate: 62, structure: 250, woodbeam: 7, plywood: 16, woodpanel: 27, woodspool: 35,
+  industrialcrate: 52, shaft: 85, piston: 85, industrialvalve: 190, chassis: 950,
+  dieselengine: 1800, truckcab: 1200,
+});
+
+// Preço-base das máquinas. As versões elétricas usam o da convencional mais
+// pricing.electricSurcharge; só a fornalha elétrica tem preço próprio.
+export const machinePrices = Object.freeze({
+  mine: 45, forest: 45, belt: 10, furnace: 15, assembler: 95, workshop: 4800, storage: 10,
+  warehouse: 900, smartwarehouse: 2400, split: 35, merge: 35, saw: 45, tunnel: 20, crusher: 50,
+  inserter: 30, longinserter: 55, blast: 240, steelworks: 260, rolling: 180, drawing: 150,
+  forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400, pump: 220,
+  well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
+  oilrig: 1800, refinery: 4500, reactor: 1200, droneStation: 2800,
+});
+
+export const pricing = Object.freeze({
+  electricSurcharge: 140,
+  electricBaseFallback: 100, // convencional sem preço cadastrado
+  componentMargin: 1.25, // preço-base de componentes sobre o custo dos insumos
+  inputCostMargin: 1.25, // compra nunca abaixo do custo dos insumos vezes este fator
+  // Multiplicador de compra sobre o preço-base.
+  markup: Object.freeze({ raw: 2.5, gear: 2, standard: 4, advanced: 6, machine: 6, electricMachine: 10 })
+});
+
+// ATENÇÃO: floor, ceiling e retailMax também validam o save. Estreitar esses limites
+// faz saves existentes serem recusados; exige migração.
+export const marketRules = Object.freeze({
+  floor: 0.25, // multiplicador mínimo e máximo sobre o preço-base
+  ceiling: 1.6,
+  targetFloor: 0.8, // menor valor para o qual o preço se recupera
+  oscillation: 0.15,
+  oscillationTicks: 4500,
+  constructionGrowth: 0.35, // alta gradual dos materiais de construção
+  constructionGrowthTicks: 9000,
+  recoveryMinutes: Object.freeze({ raw: 2.5, processed: 4, standard: 6.5, complex: 10 }),
+  recoveryResidual: 0.05, // desvio que resta após recoveryMinutes
+  saleImpact: 0.2,
+  // Pressão de compra: retailUnits unidades levam do zero ao máximo.
+  retailMax: 2,
+  retailUnits: Object.freeze({ raw: 300, item: 100, bulkMachine: 100, machine: 20 }),
+  retailResidual: 0.01, // pressão que resta após retailDecayTicks
+  retailDecayTicks: 900,
+  // Vendas sustentáveis por minuto.
+  defaultCapacity: 100,
+  capacities: Object.freeze({
+    wood: 180, stone: 200, coal: 180, charcoal: 120, copper: 150, iron: 180, limestone: 160,
+    plate: 150, cuplate: 130, brick: 180, gravel: 200, sheet: 150, plank: 180, crate: 100, gear: 100,
+    wire: 180, crushed: 150, pig: 100, steel: 130, bar: 150, steelwire: 180, bolt: 220, slag: 80,
+    cusheet: 130, steelsheet: 150, housing: 70, motor: 20, dri: 100, limepowder: 150, quicklime: 120,
+    beam: 100, nail: 240, staple: 220, rivet: 220, nut: 200, washer: 240, spring: 110, steelpipe: 100,
+    copperpipe: 100, terminal: 180, bearing: 70, coil: 80, pallet: 100, reinforcedcrate: 90,
+    structure: 55, woodbeam: 150, plywood: 120, woodpanel: 100, woodspool: 90, industrialcrate: 70,
+    shaft: 90, piston: 80, gearbox: 40, industrialvalve: 60, chassis: 20, tire: 60, dieselengine: 20,
+    motoFrame: 30, compactEngine: 25, wheel: 60, suspension: 55, fuelTank: 40, compactBattery: 50,
+    wiringKit: 45, truckcab: 20,
+  })
+});
+
+// Encomendas das empresas: preço-base × quantidade × rewardMultiplier.
+export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
+
+// Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores
+// altera pedidos já aceitos, e reduzir quantity pode invalidar saves.
+export const introOrder = Object.freeze({ quantity: 10, reward: 60, reputation: 3 });
+
+// Base + distância × distanceStep, vezes growth por região já comprada.
+export const regionPricing = Object.freeze({ base: 1500, distanceStep: 500, growth: 1.5, rounding: 100 });

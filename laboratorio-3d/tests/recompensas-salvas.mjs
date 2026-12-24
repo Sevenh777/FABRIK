@@ -101,13 +101,14 @@ test('mudança real de preço-base e multiplicador não altera encomendas salvas
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  cpSync(fileURLToPath(new URL('..',import.meta.url)),dir,{recursive:true});
  writeFileSync(join(dir,'package.json'),'{"type":"module"}');
- const path=join(dir,'fabrik-regiao-043.js');
+ const path=join(dir,'economy-001.js');
  let source=readFileSync(path,'utf8');
- const formula='Math.ceil(I[k][2]*n*1.8)';
- assert(source.includes(formula),'a fórmula mudou: atualize este teste');
- source=source.replace(formula,'Math.ceil((I[k][2]+7)*n*3.1)');
+ for(const [from,to] of [[' plank: 3,',' plank: 10,'],[' crate: 14,',' crate: 30,'],['rewardMultiplier: 1.8','rewardMultiplier: 3.1']]){
+  assert.equal(source.split(from).length,2,'parâmetro mudou: atualize este teste');
+  source=source.replace(from,to);
+ }
  writeFileSync(path,source);
- const changed=factory((await import(pathToFileURL(path).href)).createFabrik3DCore);
+ const changed=factory((await import(pathToFileURL(join(dir,'fabrik-regiao-043.js')).href)).createFabrik3DCore);
 
  const timber=companies[0],before=make(world());
  const offered=before.lumberOrder();
@@ -129,5 +130,7 @@ test('mudança real de preço-base e multiplicador não altera encomendas salvas
  const next=structuredClone(activeState);
  Object.assign(timber.holder(next).company,{offer:null,active:null,next:0});
  const fresh=changed(next).lumberOrder();
- assert(fresh.reward>fresh.quantity*3.1*7,'nova recompensa segue o preço novo');
+ const price={plank:10,crate:30}[fresh.product];
+ assert(price,fresh.product);
+ assert.equal(fresh.reward,Math.ceil(price*fresh.quantity*3.1),'nova recompensa segue o preço novo');
 });
