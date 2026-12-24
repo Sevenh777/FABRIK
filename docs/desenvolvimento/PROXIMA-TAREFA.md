@@ -1,20 +1,19 @@
-# Tarefa 02.2 — Venda na FERRUM e compra presencial na VÉRTICE
+# Tarefa 02.3 — Expansão do comércio presencial
 
-**Estado: entregue em `lab/compra-presencial-vertice`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
+**Estado: entregue em `lab/comercio-presencial-expansao`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Fechar o ciclo econômico: extração manual, venda, compra de equipamento e construção.
+Distribuir os equipamentos existentes entre as empresas, conforme a especialidade de cada uma, sem bloqueios na progressão.
 
 ## Referências
 CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documentos 01 e 02.
 
 ## Fora do escopo
-Loja universal na Campanha, acesso remoto, transporte de grandes máquinas, compra em outras empresas, restrição da fabricação manual, balanceamento, 2D e Agro.
+Novos equipamentos, benefícios de reputação, rebalanceamento, loja universal na Campanha, acesso remoto, transporte de grandes máquinas, 2D e Agro.
 
 ## Aceitação
-- FERRUM.INC compra minérios e metais pelo preço de mercado e concede reputação.
-- VÉRTICE vende equipamentos somente a quem está junto à empresa.
-- O equipamento comprado entra no inventário e é construído normalmente.
-- Uma partida nova, sem dinheiro, completa o ciclo.
-- Saves, contratos e entregas automatizadas preservados.
+- Cada equipamento tem um vendedor; os catálogos ficam em um único arquivo.
+- AURORA vende combustível.
+- Uma partida sem dinheiro chega aos equipamentos essenciais por extração, venda e compra.
+- Preços, saves e contratos preservados.
 - `npm test` sem falhas.

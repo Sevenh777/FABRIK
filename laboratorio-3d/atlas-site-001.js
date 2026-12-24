@@ -1,7 +1,6 @@
 // A sede 0 conserva o acesso viário. A pose define a fileira frontal, com +Z para fora.
 import {local,point} from './vertice-site-001.js?v=001';
 export const ATLAS_ID=0,ATLAS_NAME='RECONSTRUTORA ATLAS';
-export const ATLAS_PRODUCTS=Object.freeze(['brick','quicklime','bolt','steelsheet','steelpipe','beam','structure','nut','washer','pallet','industrialcrate']);
 export const floor=.055,halfWidth=6,depth=10,office=-4,gate=-1;
 const lanes=[1,3,5],turns=[[1,0],[0,1],[-1,0],[0,-1]];
 export function atlasPose({x,z,turn},idx){

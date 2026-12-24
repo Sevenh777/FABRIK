@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 mescladas; Fase 02.2 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3), 02.1 e 02.2 mescladas; Fase 02.3 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, em `748abfb` (merge do PR #54).
-- Versão do jogo: 0.3.85 na `main`; 0.3.86 proposta na Fase 02.2 (HUD e título da página). O README (0.4.0) continua divergente.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js`.
+- Branch oficial: `main`, em `47293bb` (merge do PR #55).
+- Versão do jogo: 0.3.86 na `main`; 0.3.87 proposta na Fase 02.3 (HUD e título da página). O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -18,7 +18,8 @@ Atualizado em 24/12/2026. Estado: Fases 01 (01.1 a 01.3) e 02.1 mescladas; Fase 
 | 01.2 — Recompensas independentes dos preços | Aprovada e mesclada (PR #52) |
 | 01.3 — Parâmetros econômicos centralizados | Aprovada e mesclada (PR #53) |
 | 02.1 — Venda manual presencial | Aprovada e mesclada (PR #54) |
-| 02.2 — Venda na FERRUM e compra presencial na VÉRTICE | Entregue em `lab/compra-presencial-vertice`, aguardando aprovação |
+| 02.2 — Venda na FERRUM e compra presencial na VÉRTICE | Aprovada e mesclada (PR #55) |
+| 02.3 — Expansão do comércio presencial | Entregue em `lab/comercio-presencial-expansao`, aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -80,18 +81,37 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - A loja universal continua fora da Campanha.
 - Testes: 43 de 43 aprovados. O teste do ciclo parte de saldo zero: extrai ferro à mão, vende, compra uma montadora e quatro esteiras e as constrói.
 - Saves: campo novo e opcional `company` na sede da FERRUM.INC, criado na primeira venda. Saves anteriores não mudam; o núcleo 0.3.85 abre saves novos.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #55).
+
+### Fase 02.3 — Expansão do comércio presencial (24/12/2026)
+- Branch: `lab/comercio-presencial-expansao`; base `47293bb`; commits no pull request.
+- Versão: 0.3.86 → 0.3.87 (proposta).
+- Arquivos: `company-catalogs-001.js` (novo), `fabrik-regiao-043.js`, `construcao-01.html`, `visit-camera-024.js`, `escola-industrial-001.js`, sedes da VÉRTICE, INFIN, NEXUS e ATLAS (listas movidas para o catálogo), testes e documentação.
+- Distribuição: cada um dos 47 equipamentos tem exatamente um vendedor.
+  - TIMBER: extratora florestal e serraria, com as versões elétricas.
+  - FERRUM.INC: mineradora, fornalha, britador, alto-forno, aciaria, laminadora, trefiladora e conformadora, com as versões elétricas, e forno de redução H₂.
+  - VÉRTICE: esteiras, passagem subterrânea, divisor, combinador, braços, montadoras, Oficina Mecânica e estação de drones.
+  - INFIN ENERGY: gerador, poste, bateria e painel solar.
+  - NEXUS: bomba, tubulações, reservatório, válvula, extratora de petróleo, refinaria, reator e eletrolisador.
+  - ATLAS: depósito, Armazém Industrial e Armazém Inteligente.
+  - Posto Aurora: gasolina, que não tinha outra fonte na Campanha.
+- A compra não exige região, reputação nem encomenda. Preços e regras de mercado não mudaram.
+- Painéis: abas Vender e Comprar quando o jogador está na empresa.
+- Testes: 44 de 44 aprovados. Um deles parte de saldo zero e chega ao gerador só com extração manual, venda e compra.
+- Saves: formato sem alteração; o núcleo 0.3.86 abre saves novos.
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
-- O Posto Aurora não compra: não tem catálogo de compra nem reputação.
+- O Posto Aurora só vende gasolina. O diesel é fluido sem preço cadastrado; vendê-lo exige definir preço e entrega. O posto não compra nem tem reputação.
 - Areia, água, petróleo e outros recursos fora dos catálogos atuais seguem sem venda manual.
-- Compra de equipamentos só na VÉRTICE (empresa-piloto). Mineradora, fornalha, energia e grandes máquinas ainda não têm vendedor; o transporte físico das grandes não foi definido.
-- A reputação da FERRUM.INC ainda não libera nada.
+- Grandes equipamentos também entram direto no inventário. O documento 01 prevê transporte físico, ainda não definido.
+- Em saves sem espaço para a sede de uma empresa, os equipamentos dela dependem da fabricação própria.
+- A reputação não dá benefícios comerciais.
 - `reputationShare` (25%) é um valor inicial, a calibrar no balanceamento.
 - Acesso remoto ao comércio (documento 01) não implementado.
 - `floor`, `ceiling` e `retailMax`, em `economy-001.js`, também validam o save: estreitá-los faz saves existentes serem recusados.
 - Prazos, quantidades e reputação das encomendas comuns continuam no núcleo; estavam fora do escopo da Fase 01.3.
 - A recompensa do primeiro pedido de tutorial da TIMBER não é gravada no save (vem de uma constante); mudar essa constante muda o valor de um pedido já aceito.
 - Saves muito antigos (0.3.6, `trainingPlanks`) não guardam preço e recebem a fórmula vigente ao carregar.
-- Restrição de fabricação (decisão 3) depende de comércio para obter todas as primeiras máquinas, hoje limitado ao catálogo da VÉRTICE; o teste `campanha-sem-loja.mjs` usa a fabricação atual e precisará ser revisto.
+- Restrição de fabricação (decisão 3): o comércio já oferece todas as máquinas, mas a restrição não foi implementada; o teste `campanha-sem-loja.mjs` usa a fabricação atual e precisará ser revisto.
 - Repositório público: documentos de planejamento anteriores e o código já contêm segredos narrativos. Cabe ao proprietário decidir se isso é aceitável.

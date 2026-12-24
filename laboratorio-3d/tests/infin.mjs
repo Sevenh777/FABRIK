@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads,companySites} from '../village-roads-001.js';
-import {infinPose,blocksInfin,infinFloor,stair,halls,banks,INFIN_PRODUCTS} from '../infin-site-001.js';
+import {infinPose,blocksInfin,infinFloor,stair,halls,banks} from '../infin-site-001.js';
+import {companyCatalogs} from '../company-catalogs-001.js';
 import {point} from '../vertice-site-001.js';
 import {createInfin} from '../infin-inc-001.js';
 import {planBeltRoute} from '../belt-route-001.js';
@@ -44,7 +45,7 @@ test('Horizonte Energia mantém sede 5, acesso e estado. Região fechada e ausê
  assert.deepEqual(s.villageRoads.spine,old.villageRoads.spine);
  assert(c.infinOrder().locked);assert(!c.acceptInfinOrder());
  assert(c.unlockRegion(5).ok);assert.equal(c.infinOrder().product,'wire');
- assert(INFIN_PRODUCTS.every(k=>c.I[k]&&c.R[k]));
+ assert(companyCatalogs.infin.buys.every(k=>c.I[k]&&c.R[k]));
  assert.equal(v.inputs.size,3);
  for(const i of v.lot){
   const {x,z}=c.coords(i);assert(!c.plan('belt',x,z).ok);assert(!c.plan('pipe',x,z).ok);

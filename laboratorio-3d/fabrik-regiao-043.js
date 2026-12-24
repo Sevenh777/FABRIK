@@ -1,11 +1,12 @@
 import {createEterStory} from './eter-story-001.js?v=001';
 import {createEtherSafe} from './ether-safe-001.js?v=001';
 import {AURORA_ID,AURORA_NAME} from './aurora-site-001.js?v=001';
+import {companyCatalogs} from './company-catalogs-001.js?v=001';
 import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
-import {ATLAS_ID,ATLAS_NAME,ATLAS_PRODUCTS} from './atlas-site-001.js?v=001';
-import {NEXUS_ID,NEXUS_NAME,NEXUS_PRODUCTS} from './nexus-site-001.js?v=001';
-import {INFIN_ID,INFIN_PRODUCTS} from './infin-site-001.js?v=001';
-import {VERTICE_ID,VERTICE_PRODUCTS} from './vertice-site-001.js?v=001';
+import {ATLAS_ID,ATLAS_NAME} from './atlas-site-001.js?v=001';
+import {NEXUS_ID,NEXUS_NAME} from './nexus-site-001.js?v=001';
+import {INFIN_ID} from './infin-site-001.js?v=001';
+import {VERTICE_ID} from './vertice-site-001.js?v=001';
 import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './drone-dock-state-001.js?v=001';
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
@@ -780,12 +781,8 @@ function outputPorts(i,m=grid[i]){
 // Junction filters belong to physical output lanes, not to incoming items.
 const junctionAllows=(m,j,k)=>m.filters[j]==='all'||m.filters[j]===k;
 // The forest company follows the 2D offer cycle. Deadlines use simulation ticks.
-const lumberProducts=['plank','crate','woodbeam','plywood','woodpanel','woodspool','pallet','industrialcrate'].filter(k=>I[k]&&R[k]);
-// Minérios e metais básicos. Peças e estruturas seguem com as empresas que já as encomendam.
-const FERRUM_PRODUCTS=Object.freeze(['iron','copper','coal','stone','limestone','crushed','plate','cuplate','sheet','cusheet','dri','pig','steel','bar','steelsheet','steelwire']);
-// Automação de porte comum. Grandes equipamentos dependem do transporte físico, ainda não definido.
-const VERTICE_EQUIPMENT=Object.freeze(['belt','tunnel','split','merge','inserter','longinserter','assembler']);
-const lumberBuys=Object.freeze([...new Set(['wood','plank','crate','pallet',...lumberProducts])]);
+const lumberProducts=companyCatalogs.timber.orders.filter(k=>I[k]&&R[k]);
+const lumberBuys=companyCatalogs.timber.buys;
 const companyLevels=['Desconhecido','Fornecedor iniciante','Fornecedor confiável','Fornecedor preferencial','Parceiro estratégico'];
 const companyTier=rep=>Math.min(4,Math.floor(rep/25));
 const companyGain=a=>Math.max(2,Math.min(15,Math.round(2+Math.sqrt(a.quantity)/3+Math.log2(Math.max(1,I[a.product][2]))/2)));
@@ -832,25 +829,25 @@ function lumberTick(){
  companyTick(grid[lumberIndex],lumberIndex,lumberProducts);
 }
 function verticeTick(){
- if(!sandbox&&robotics&&unlocked(verticeIndex)&&clock>=robotics.company.next)companyTick(robotics,verticeIndex,VERTICE_PRODUCTS);
+ if(!sandbox&&robotics&&unlocked(verticeIndex)&&clock>=robotics.company.next)companyTick(robotics,verticeIndex,companyCatalogs.vertice.buys);
 }
 function atlasTick(){
- if(!sandbox&&builder&&unlocked(atlasIndex)&&clock>=builder.company.next)companyTick(builder,atlasIndex,ATLAS_PRODUCTS);
+ if(!sandbox&&builder&&unlocked(atlasIndex)&&clock>=builder.company.next)companyTick(builder,atlasIndex,companyCatalogs.atlas.buys);
 }
 function atlasOrder(){
- return !builder||sandbox?null:companyOrder(builder,atlasIndex,ATLAS_PRODUCTS);
+ return !builder||sandbox?null:companyOrder(builder,atlasIndex,companyCatalogs.atlas.buys);
 }
 function nexusTick(){
- if(!sandbox&&petro&&unlocked(nexusIndex)&&clock>=petro.company.next)companyTick(petro,nexusIndex,NEXUS_PRODUCTS);
+ if(!sandbox&&petro&&unlocked(nexusIndex)&&clock>=petro.company.next)companyTick(petro,nexusIndex,companyCatalogs.nexus.buys);
 }
 function nexusOrder(){
- return !petro||sandbox?null:companyOrder(petro,nexusIndex,NEXUS_PRODUCTS);
+ return !petro||sandbox?null:companyOrder(petro,nexusIndex,companyCatalogs.nexus.buys);
 }
 function infinTick(){
- if(!sandbox&&powerSite&&unlocked(infinIndex)&&clock>=powerSite.company.next)companyTick(powerSite,infinIndex,INFIN_PRODUCTS);
+ if(!sandbox&&powerSite&&unlocked(infinIndex)&&clock>=powerSite.company.next)companyTick(powerSite,infinIndex,companyCatalogs.infin.buys);
 }
 function infinOrder(){
- return !powerSite||sandbox?null:companyOrder(powerSite,infinIndex,INFIN_PRODUCTS);
+ return !powerSite||sandbox?null:companyOrder(powerSite,infinIndex,companyCatalogs.infin.buys);
 }
 function companyTick(m,index,products){
  const c=m.company;
@@ -900,7 +897,7 @@ function receiveFirstTimber(i,k,dry){
 }
 function verticeOrder(){
  if(!robotics||sandbox)return null;
- return companyOrder(robotics,verticeIndex,VERTICE_PRODUCTS);
+ return companyOrder(robotics,verticeIndex,companyCatalogs.vertice.buys);
 }
 function companyOrder(m,index,buys){
  const c=m.company,a=c.active||c.offer,tier=companyTier(c.rep);
@@ -955,13 +952,11 @@ function ferrumLot(){
 // para que extrair e vender à mão continue possível sem dinheiro.
 const COMPANY_REACH=4;
 function companySite(key){
- return key==='timber'?lumberIndex>=0&&{m:grid[lumberIndex],buys:lumberBuys,
-   lot:publicRoads?.timber?.lot??lumberCells(lumberIndex%W,Math.floor(lumberIndex/W))}:
-  key==='vertice'?robotics&&{m:robotics,buys:VERTICE_PRODUCTS,sells:VERTICE_EQUIPMENT,lot:vertice.lot}:
-  key==='nexus'?petro&&{m:petro,buys:NEXUS_PRODUCTS,lot:nexus.lot}:
-  key==='infin'?powerSite&&{m:powerSite,buys:INFIN_PRODUCTS,lot:infin.lot}:
-  key==='atlas'?builder&&{m:builder,buys:ATLAS_PRODUCTS,lot:atlas.lot}:
-  key==='ferrum'?ferrumSite&&{m:ferrumSite,buys:FERRUM_PRODUCTS,lot:ferrumLot()}:null;
+ const [m,lot]=key==='timber'?[grid[lumberIndex],()=>publicRoads?.timber?.lot??lumberCells(lumberIndex%W,Math.floor(lumberIndex/W))]:
+  key==='vertice'?[robotics,()=>vertice.lot]:key==='nexus'?[petro,()=>nexus.lot]:
+  key==='infin'?[powerSite,()=>infin.lot]:key==='atlas'?[builder,()=>atlas.lot]:
+  key==='aurora'?[station,()=>aurora.lot]:key==='ferrum'?[ferrumSite,ferrumLot]:[];
+ return m?{m,lot:lot(),...companyCatalogs[key]}:null;
 }
 // companyGain por unidade diminui com o lote; 180 é o maior e o menos generoso.
 const saleGain=(k,n)=>n*companySaleRules.reputationShare*companyGain({product:k,quantity:180})/180;
@@ -974,14 +969,14 @@ function companyTrade(key,position=null){
  const {rep,saleRep=0,active}=site.m.company??newCompany(),tier=companyTier(rep);
  return {near,rep,tier,level:companyLevels[tier],saleRep,ordered:active?.product??null,products:site.buys.map(k=>({product:k,stock:inv[k]||0,
   price:market.quote(k).unitPrice,base:I[k][2]})),
-  equipment:(site.sells??[]).map(k=>({product:k,stock:kit[k]||0,base:costOf(k)}))};
+  equipment:site.sells.map(k=>({product:k,stock:(I[k]?inv:kit)[k]||0,base:costOf(k)}))};
 }
-// Mesmo preço e mesma pressão de demanda da loja; a máquina entra no inventário como kit.
+// Mesmo preço e mesma pressão de demanda da loja; máquinas entram no inventário como kits.
 function buyFromCompany(key,k,n,position){
  const trade=companyTrade(key,position);
  if(!trade)return {ok:false,reason:'Empresa indisponível'};
  if(!trade.near)return {ok:false,reason:'Vá até a empresa para comprar'};
- if(!trade.equipment.some(p=>p.product===k))return {ok:false,reason:'A empresa não vende este equipamento'};
+ if(!trade.equipment.some(p=>p.product===k))return {ok:false,reason:'A empresa não vende este produto'};
  if(!Number.isSafeInteger(n)||n<1)return {ok:false,reason:'Quantidade inválida'};
  const total=market.purchase(k,n,costOf(k));
  return buy(k,n)?{ok:true,total}:{ok:false,reason:'Saldo insuficiente'};
@@ -2323,11 +2318,11 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const verticeIndex=vertice?idx(vertice.door.x,vertice.door.z):-1;
  if(robotics){
   if(robotics.company===undefined)robotics.company=newCompany();
-  else if(!validCompany(robotics.company,VERTICE_PRODUCTS))throw Error('Encomenda inválida da VÉRTICE');
+  else if(!validCompany(robotics.company,companyCatalogs.vertice.buys))throw Error('Encomenda inválida da VÉRTICE');
  }
  // A FERRUM só compra. O registro comercial nasce na primeira venda.
  const ferrumSite=publicRoads?.sites.find(s=>s.id===FERRUM_ID);
- if(ferrumSite?.company!==undefined&&(!validCompany(ferrumSite.company,FERRUM_PRODUCTS)||ferrumSite.company.active||ferrumSite.company.offer))
+ if(ferrumSite?.company!==undefined&&(!validCompany(ferrumSite.company,companyCatalogs.ferrum.buys)||ferrumSite.company.active||ferrumSite.company.offer))
   throw Error('Registro inválido da FERRUM.INC');
  const infin=publicRoads?.infin;
  const powerSite=infin&&publicRoads.sites.find(s=>s.id===INFIN_ID);
@@ -2372,9 +2367,9 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
    beltVisualMoves.set(p.index,{from:idx(p.connect.x,p.connect.z),item:c.active.product});
   }
  }
- restoreDocks(powerSite,infin,infinIndex,INFIN_PRODUCTS,'INFIN ENERGY');
- restoreDocks(builder,atlas,atlasIndex,ATLAS_PRODUCTS,ATLAS_NAME);
- restoreDocks(petro,nexus,nexusIndex,NEXUS_PRODUCTS,NEXUS_NAME);
+ restoreDocks(powerSite,infin,infinIndex,companyCatalogs.infin.buys,'INFIN ENERGY');
+ restoreDocks(builder,atlas,atlasIndex,companyCatalogs.atlas.buys,ATLAS_NAME);
+ restoreDocks(petro,nexus,nexusIndex,companyCatalogs.nexus.buys,NEXUS_NAME);
  initLumber();
  verticeTick();
  infinTick();
