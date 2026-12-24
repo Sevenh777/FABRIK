@@ -1,18 +1,20 @@
-# Tarefa 02.1 — Venda manual presencial
+# Tarefa 02.2 — Venda na FERRUM e compra presencial na VÉRTICE
 
-**Estado: entregue em `lab/venda-manual-presencial`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
+**Estado: entregue em `lab/compra-presencial-vertice`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Vender recursos e produtos do inventário diretamente nas empresas compatíveis, pelo preço de mercado, com reputação inferior à dos contratos.
+Fechar o ciclo econômico: extração manual, venda, compra de equipamento e construção.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-00.md (backlog, itens 4 e 7); TESTES.md; documento 01.
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documentos 01 e 02.
 
 ## Fora do escopo
-Compra de equipamentos, balanceamento, acesso remoto, novos catálogos de empresas, 2D e Agro.
+Loja universal na Campanha, acesso remoto, transporte de grandes máquinas, compra em outras empresas, restrição da fabricação manual, balanceamento, 2D e Agro.
 
 ## Aceitação
-- Venda sem contrato ativo, somente junto à empresa.
-- Preço de mercado vigente e reputação menor que a dos contratos.
-- Entregas automatizadas, contratos e saves preservados.
+- FERRUM.INC compra minérios e metais pelo preço de mercado e concede reputação.
+- VÉRTICE vende equipamentos somente a quem está junto à empresa.
+- O equipamento comprado entra no inventário e é construído normalmente.
+- Uma partida nova, sem dinheiro, completa o ciclo.
+- Saves, contratos e entregas automatizadas preservados.
 - `npm test` sem falhas.
