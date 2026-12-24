@@ -20,7 +20,7 @@ for(const [key,seconds] of Object.entries(times)){
   assert.equal(c.recipes[type].filter(k=>k===key).length,1);
   const [inputs,out]=c.R[key];assert.equal(out,1);
   for(const [k,n] of Object.entries(inputs))c.inv[k]=n*2;
-  assert(c.craftCatalog(key));assert.equal(c.inv[key],1);
+  assert.equal(c.craftCatalog(key),false);c.inv[key]=1; // só na montadora
   assert(c.buyPrice(key)>Math.round(c.sellPrice(key)*1.6));
   const cost=Object.entries(inputs).reduce((t,[k,n])=>t+c.sellPrice(k)*n,0);
   assert(c.sellPrice(key)>cost);
