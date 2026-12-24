@@ -9,7 +9,7 @@ export const lessons=[
  'Toque no objetivo para abrir a explicação. Localizar leva a câmera ao ponto de interesse. A engrenagem no topo abre as opções. Fábrica traz a câmera de volta.'
  ],'O livro abre o Guia industrial. Use a engrenagem e escolha Escola industrial para rever qualquer aula.',''),
  chapter('Coleta e inventário','Aprenda a diferença entre uma jazida, seu estoque e o estoque de uma máquina.',[
- 'Escolha Coletar e toque várias vezes em uma jazida. Pinheiros de madeira podem ser colhidos. Árvores de enfeite não dão recursos.',
+ 'Escolha Coletar e toque várias vezes em uma jazida. Pinheiros de madeira podem ser colhidos e crescem de novo com o tempo; os minérios não voltam. Árvores de enfeite não dão recursos.',
  'Abra Inventário na lateral. Confira a quantidade que você carrega. Um minério de ferro ainda precisa ser fundido para virar Ferro.',
  'Toque em uma máquina com Coletar para retirar a produção. Com Interagir, toque duas vezes para abrir o painel e enviar materiais do inventário.'
  ],'Os botões +1 e +10 transferem até essa quantidade. Se faltar uma linha no painel, confira a receita e o inventário.','wood stone iron coal plate'),

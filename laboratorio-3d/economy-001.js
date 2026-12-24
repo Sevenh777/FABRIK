@@ -108,5 +108,13 @@ export const exclusiveEquipment = Object.freeze({
 // altera pedidos já aceitos, e reduzir quantity pode invalidar saves.
 export const introOrder = Object.freeze({ quantity: 10, reward: 60, reputation: 3 });
 
+// Regeneração das jazidas de madeira, inclusive esgotadas, até a reserva original. A cada
+// ticksPerGrowth ticks, cada célula da jazida sem estrutura em cima rende woodPerTree.
+// Os demais recursos não se regeneram. stages: frações da reserva em que as árvores
+// passam de toco a broto, jovem, média e adulta (só visual).
+export const forestRegrowth = Object.freeze({
+  ticksPerGrowth: 25, woodPerTree: 1, stages: Object.freeze([0.01, 0.25, 0.5, 0.75]),
+});
+
 // Base + distância × distanceStep, vezes growth por região já comprada.
 export const regionPricing = Object.freeze({ base: 1500, distanceStep: 500, growth: 1.5, rounding: 100 });

@@ -657,13 +657,15 @@ export function createEnvironment(scene,floor,grid){
 // Visual identity of a wood resource: tall dark pines that rise above the
 // ambient trees. Same low-poly, flat-shaded detail as the other tree species. Visual only.
 let woodAssets=null;
-export function makeWoodDeposit(core,d,parent){
+// stage: 0 toco com broto, 1 a 3 em crescimento, 4 adulta.
+const woodStages=[0,.38,.58,.8,1];
+export function makeWoodDeposit(core,d,parent,stage=4){
  if(!woodAssets)woodAssets={
   trunk:new T.CylinderGeometry(.09,.13,1,5),crown:new T.ConeGeometry(1,1,6),
   bark:new T.MeshStandardMaterial({color:0x3f2b1e,roughness:1}),
   leaves:windMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:.85,flatShading:true}),'crown')
  };
- const tiers=4,n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
+ const tiers=stage?4:1,n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
   crowns=new T.InstancedMesh(woodAssets.crown,woodAssets.leaves,n*tiers);
  const o=new T.Object3D(),c=new T.Color();
  const darks=[0x163426,0x1f4131,0x12291e,0x2a4d3a];
@@ -674,10 +676,15 @@ export function makeWoodDeposit(core,d,parent){
  }
  d.cells.forEach((id,i)=>{
   const p=core.coords(id),v=Math.floor(hash(p.x,p.z,151)*3)%3,a=hash(p.x,p.z,152)*Math.PI*2;
-  const tall=(v===0?1.1:v===1?.92:1.02)*(.94+hash(p.x,p.z,153)*.20),
-   wide=v===1?1.05:v===0?.85:.95;
+  const size=woodStages[stage],tall=(v===0?1.1:v===1?.92:1.02)*(.94+hash(p.x,p.z,153)*.20)*size,
+   wide=(v===1?1.05:v===0?.85:.95)*size;
   const x=p.x+(hash(p.x,p.z,154)-.5)*.10,z=p.z+(hash(p.x,p.z,155)-.5)*.10;
-  stamp(trunks,i,x,GROUND_Y+.9*tall,z,.9,1.8*tall,.9,a);
+  if(!stage){
+   stamp(trunks,i,x,GROUND_Y+.09,z,1.35,.18,1.35,a);
+   stamp(crowns,i,x+.24*Math.cos(a),GROUND_Y+.13,z+.24*Math.sin(a),.09,.26,.09,a);
+   crowns.setColorAt(i,c.setHex(0x3f7046));return;
+  }
+  stamp(trunks,i,x,GROUND_Y+.9*tall,z,.9*size,1.8*tall,.9*size,a);
   for(let j=0;j<tiers;j++){
    // Cone is centred on its origin, so place its centre at base + half height.
    const h=heightY[j]*tall,r=radius[j]*wide;

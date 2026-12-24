@@ -1,19 +1,18 @@
-# Tarefa 02.4 — Reputação comercial
+# Tarefa 02.5A — Regeneração florestal
 
-**Estado: entregue em `lab/reputacao-comercial`, aguardando aprovação.** Depende da Fase 02.3 (PR #56). A próxima tarefa ainda não foi definida.
+**Estado: entregue em `lab/regeneracao-florestal`, aguardando aprovação.** Depende da Fase 02.4 (PR #57). A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Dar benefícios à reputação de cada empresa: descontos, equipamentos exclusivos e melhores condições nas encomendas.
+Recuperar aos poucos as jazidas de madeira, inclusive esgotadas, como fonte permanente de extração manual e renda.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documentos 01, 02 e 03.
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documentos 01 e 07.
 
 ## Fora do escopo
-Balanceamento geral, novos tipos de contratos, projetos técnicos, restrição da fabricação própria, loja universal na Campanha, 2D e Agro.
+Regeneração mineral, sucata, empréstimos, serviços empresariais, balanceamento geral, 2D e Agro.
 
 ## Aceitação
-- Níveis, requisitos e benefícios em parâmetros configuráveis.
-- Equipamentos essenciais sem exigência de reputação.
-- Todos os níveis alcançáveis só com vendas.
-- Ofertas e encomendas já salvas mantêm o que prometeram.
+- A madeira volta durante a simulação, com visual coerente e sem afetar estruturas.
+- Parâmetros centralizados e saves preservados.
+- Com saldo zero e jazidas esgotadas, a economia se recupera sem equipamentos nem novas regiões.
 - `npm test` sem falhas.
