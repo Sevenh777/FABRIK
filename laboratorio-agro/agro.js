@@ -833,7 +833,7 @@ function driveExc(v,dt,dirs){
   const pressure=cmd.boom<-.06||Math.abs(cmd.stick)>.06||Math.abs(cmd.swing)>.06||cmd.bucket<-.06||
    (cmd.bucket>.06&&requested.y<old.y-.003&&next.tilt<.58);
   if(v.working&&!v.goal&&pressure){
-   v.digCredit=Math.min(9,(v.digCredit??0)+dt*78*Math.max(.12,Math.min(1,Math.max(Math.abs(cmd.boom),Math.abs(cmd.stick),Math.abs(cmd.swing),Math.abs(cmd.bucket)))));
+   v.digCredit=Math.min(9,(v.digCredit??0)+dt*(isSandbox?78*Math.max(.12,Math.min(1,Math.max(Math.abs(cmd.boom),Math.abs(cmd.stick),Math.abs(cmd.swing),Math.abs(cmd.bucket)))):105));
    const limit=Math.floor(v.digCredit);
    if(limit){
     v.digCredit-=limit;
@@ -2452,7 +2452,7 @@ function moveTractor(dt,dirs){
   const points=tractor.bucketEdge(loaderEdgeB);
   const pressure=(travel>.002||loaderPressure)&&!(opening&&loaderMouthDown());
   if(pressure&&earth.amount<EARTH_CAPACITY){
-   loaderDigCredit=Math.min(7,loaderDigCredit+dt*54*Math.max(.12,Math.min(1,Math.max(Math.abs(grip.throttle),Math.abs(s.forward),Math.abs(s.x)))));const limit=Math.floor(loaderDigCredit);
+   loaderDigCredit=Math.min(7,loaderDigCredit+dt*(isSandbox?54*Math.max(.12,Math.min(1,Math.max(Math.abs(grip.throttle),Math.abs(s.forward),Math.abs(s.x)))):72));const limit=Math.floor(loaderDigCredit);
    if(limit){loaderDigCredit-=limit;workEarth(false,loaderEdgeA,points,limit);}
   }else loaderDigCredit=0;
  }
