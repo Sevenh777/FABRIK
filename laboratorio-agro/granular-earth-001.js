@@ -1,7 +1,8 @@
 import {Vector3,Quaternion} from 'three';
-import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=002';
+import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=003';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
+// MAX_GRAINS is the initial rendering allocation, not a world soil limit.
 export const CAPACITY=72, MAX_GRAINS=216, SOIL_UNIT=.082/12;
 const STEP=1/90, G=7.75, R=.039;
 const clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
@@ -53,7 +54,7 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   if(Array.isArray(raw.excavator))for(const g of raw.excavator.slice(0,CAPACITY).map(restoredGrain)){
    if(g&&Math.abs(g.x)<1&&g.y>=0&&g.y<1&&g.z>=-.3&&g.z<.6)excavator.push(g);
   }
-  if(Array.isArray(raw.loose))for(const g of raw.loose.slice(0,MAX_GRAINS-held.length-excavator.length).map(restoredGrain)){
+  if(Array.isArray(raw.loose))for(const g of raw.loose.map(restoredGrain)){
    if(g&&Math.abs(g.vx)<15&&Math.abs(g.vy)<30&&Math.abs(g.vz)<15&&world.idx(iv(g.x),iv(g.z))>=0)loose.push(g);
   }
  }else if(raw?.version===1){
@@ -115,20 +116,19 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
   if(!fine?.pending)return 0;
   const options={baseline,unit:SOIL_UNIT,allowed,onCell:onChange,budget};
   const moved=fine.settle(options);
-  const room=Math.max(0,MAX_GRAINS-held.length-excavator.length-loose.length);
-  const spilled=fine.spillOverflow({...options,limit:Math.min(room,budget>=12000?72:12),
+  const spilled=fine.spillOverflow({...options,limit:budget>=12000?72:12,
    onLoose:(x,y,z,vx,vz)=>loose.push(grain(x,y,z,vx,.08,vz))});
   // Make the visible surface stable immediately after the parcels leave.
   const residual=spilled?fine.settle(options):0;
   if(moved||spilled||residual)revision++;
   return moved+spilled+residual;
  }
- function changeAt(x,z,d,known=false){
+ function changeAt(x,z,d,known=false,vertexAllowed){
   if(!fine)return change(iv(x),iv(z),d,known);
-  if(!fine.change(x,z,d,allowed,onChange))return false;
+  if(!fine.change(x,z,d,allowed,onChange,vertexAllowed))return false;
   revision++;return true;
  }
- function cut(x,z,n=5,forExcavator=false){
+ function cut(x,z,n=5,forExcavator=false,vertexAllowed){
   const target=forExcavator?excavator:held;
   if((!forExcavator&&!mounted)||!Number.isFinite(x)||!Number.isFinite(z))return 0;
   const a=iv(x),b=iv(z),room=CAPACITY-target.length;
@@ -140,8 +140,8 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
    if(g.rest&&Math.hypot(g.x-x,g.z-z)<.67){loose.splice(i,1);gained++;}
   }
   const free=allowed(a,b);
-  // Reserve room for every held grain to fall, even over protected ground.
-  if(free)while(gained<n&&gained<room&&held.length+excavator.length+loose.length+gained<MAX_GRAINS&&changeAt(x,z,-1,true))gained++;
+  // Bucket capacity is local; settled soil elsewhere must not prevent digging.
+  if(free)while(gained<n&&gained<room&&changeAt(x,z,-1,true,vertexAllowed))gained++;
   if(gained){addHeld(gained,target);settleTerrain();}
   return gained;
  }

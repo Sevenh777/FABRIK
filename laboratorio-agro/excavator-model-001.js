@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BASE,BOOM,STICK,PARK,BUCKET_DROP,BUCKET_SHELL,BUCKET_TEETH,BOOM_PROFILE,STICK_PROFILE} from './excavator-001.js?v=009';
+import {BASE,BOOM,STICK,PARK,BUCKET_DROP,BUCKET_SHELL,BUCKET_TEETH,BOOM_PROFILE,STICK_PROFILE} from './excavator-001.js?v=010';
 const colors={yellow:0xedab24,bright:0xf7c74f,shadow:0xaa7521,dark:0x202326,track:0x333638,
  steel:0x636867,chrome:0xb8c2c8,glass:0x476776,cream:0xf3e7c9,white:0xffffff,red:0xbc3227};
 const M=Object.fromEntries(Object.entries(colors).map(([k,color])=>[k,new T.MeshStandardMaterial({color,

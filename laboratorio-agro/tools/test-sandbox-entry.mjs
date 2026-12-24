@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked);
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.84 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.85 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -95,6 +95,28 @@ try{
    assert(Math.abs(vtx.getY(j*129+i)-g.earth.height(x,z))<1e-5,'malha visual coincide com a física após comando real');
    const revision=g.earth.revision;g.frames(25);
    assert.equal(g.earth.revision,revision,'sem comando não há corte');
+   // Do not just test a few grains: use the actual joysticks through a
+   // full cycle, including emptying and a second excavation.
+   function holdAxis(id,x,y,frames,pointerId){
+    const el=els.get(id);el.listeners.pointerdown[0]({pointerId,clientX:x,clientY:y,button:0,preventDefault:noop});
+    g.frames(frames);el.listeners.pointerup[0]({pointerId});
+   }
+   holdAxis('excRight',195,240,75,74);
+   assert.equal(g.earth.excavator.length,72,'primeira concha cheia');
+   assert(els.get('excScoop').textContent.includes('100%'));
+   holdAxis('excRight',195,480,70,75);
+   holdAxis('excLeft',70,360,90,76);
+   holdAxis('excRight',330,360,150,77);
+   g.frames(180);
+   assert.equal(g.earth.excavator.length,0,'descarga real completa');
+   const beforeSecond=g.earth.snapshot().fineVertices.reduce((n,p)=>n+p[1],0);
+   holdAxis('excLeft',330,360,90,78);
+   els.get('auxTool').onclick();g.frames(180);
+   holdAxis('excRight',195,240,100,79);
+   assert(g.earth.excavator.length>10,'a segunda escavação precisa recolher terra');
+   assert(g.earth.snapshot().fineVertices.reduce((n,p)=>n+p[1],0)<beforeSecond,'segundo corte retira volume do terreno');
+   console.log('BAT: dois ciclos com controles reais, descarga completa e novo corte após capacidade cheia.');
+
    els.get('exit').onclick();els.get('exit').onclick();
    assert(g.earth.stand);g.startTractor();
    Object.assign(g.tractorDrive.pose,g.earth.stand,{speed:0});g.tractor.render(g.gradeTractor(g.tractorDrive.pose));

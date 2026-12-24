@@ -69,7 +69,7 @@ test('migração da área 0.1.35 preserva volume, altura, posição e pá, sem e
  assert.equal(now.amount,24);assert.equal(now.mounted,true);assert.deepEqual(now.stand,stand);
  assert.equal(now.height(27,27),old.height(27,27));assert(now.cut(175,170,3)>0);assert.equal(balance(now),0);
 });
-test('concha cheia esvazia mesmo após acumular 144 grãos sobre piso protegido, sem perder terra no save',()=>{
+test('acúmulo de terra solta em piso protegido não trava outras escavações e preserva mais de 216 parcelas',()=>{
  const w=make(),blocked=(_i,x)=>x>=100,s=ready(w,blocked);
  const frame=new Object3D();frame.position.set(140,1,150);frame.rotation.x=.8;
  for(let i=0;i<2;i++){
@@ -81,9 +81,10 @@ test('concha cheia esvazia mesmo após acumular 144 grãos sobre piso protegido,
  ticks(s,frame,180);
  assert.equal(s.amount,0);
  assert.equal(s.loose.length,216);
- assert.equal(s.cut(19,10,1),0);
+ assert.equal(s.cut(19,10,CAPACITY),CAPACITY);
+ ticks(s,frame,180);assert.equal(s.amount,0);assert.equal(s.loose.length,288);
  const restored=createGranularEarth(w,JSON.parse(JSON.stringify(s.snapshot())),blocked);
- assert.equal(restored.loose.length,216);assert.equal(balance(restored),0);
+ assert.equal(restored.loose.length,288);assert.equal(balance(restored),0);
  const g=restored.loose[0];assert.equal(restored.cut(g.x,g.z,1),1);
  assert.equal(balance(restored),0);
 });

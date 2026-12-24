@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {BLADE_ANGLES,BLADE_WIDTH,BLADE_Z} from './grader-001.js?v=005';
+import {BLADE_ANGLES,BLADE_WIDTH,BLADE_Z} from './grader-001.js?v=006';
 const mats=Object.fromEntries(Object.entries({yellow:0xf4b411,dark:0x222729,steel:0x5d6568,chrome:0xadbac0,tire:0x191a1b,
  tread:0x272827,glass:0x42606b,seat:0x3f4849,silver:0xd6e0e4,amber:0xffa023,red:0xb53a21}).map(([key,color])=>[key,new T.MeshStandardMaterial({
  color,roughness:key==='glass'?.26:.77,metalness:['chrome','steel','silver'].includes(key)?.42:0})]));

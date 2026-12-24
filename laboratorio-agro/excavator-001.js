@@ -1,4 +1,4 @@
-import {collectSoil} from './soil-contact-001.js?v=003';
+import {collectSoil} from './soil-contact-001.js?v=004';
 export const EXCAVATOR={name:'Escavadeira BAT',width:1.17,nose:1.59,tail:1.57};
 export const BOOM=1.85,STICK=1.47,BASE=Object.freeze({x:.19,y:1.13,z:.45});
 export const BUCKET_DROP=.43;
@@ -136,9 +136,13 @@ export function excavatorContactGap(points,height){
  for(const q of points)gap=Math.min(gap,q.y-height(q.x,q.z));
  return gap;
 }
-function underTracks(p,x,z){
- const dx=x-p.x,dz=z-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
- return Math.abs(dx*c-dz*s)<EXCAVATOR.width+.04&&Math.abs(dx*s+dz*c)<EXCAVATOR.nose+.04;
+function underTracks(p,x,z,fine=false){
+ const dx=x-p.x,dz=z-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw),u=Math.abs(dx*c-dz*s),v=Math.abs(dx*s+dz*c);
+ if(!fine)return u<EXCAVATOR.width+.04&&v<EXCAVATOR.nose+.04;
+ // Actual two track belts (.84 +/- .27) and center undercarriage.
+ // The space between them, in front of the center frame, is not a solid
+ // rectangular cell. Cutting vertices remain outside real track supports.
+ return (u>=.55&&u<=1.14&&v<=1.48)||(u<=.85&&v<=.70);
 }
 // The lower corners and full cutting edge also make contact on slopes
 // where none of the five tooth tips happen to land on the high cell.
@@ -157,7 +161,7 @@ export function excavatorDig(earth,p,from,to,{manual=false,pressure=false,limit=
  if(to.tilt>.58&&to.tilt>from.tilt+.002)return {gained:0,contact:false,reason:'open'};
  if(earth.excavator.length>=72)return {gained:0,contact:true,reason:'full'};
  return collectSoil(earth,excavatorEdge(p,from),excavatorEdge(p,to),{
-  limit,excavator:true,margin:.19,ignore:(x,z,cx,cz)=>underTracks(p,x,z)||underTracks(p,cx,cz)
+  limit,excavator:true,margin:.19,ignore:(x,z,cx,cz)=>earth.resolution>1?underTracks(p,x,z,true):underTracks(p,x,z)||underTracks(p,cx,cz)
  });
 }
 // Clamp only the portion of a command that would push the solid cutting

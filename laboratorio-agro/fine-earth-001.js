@@ -48,7 +48,7 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   for(let j=z*R;j<=z*R+R;j++)for(let i=x*R;i<=x*R+R;i++)if(at(i,j))return true;
   return false;
  }
- function change(x,z,d,allowed,onCell=()=>{}){
+ function change(x,z,d,allowed,onCell=()=>{},vertexAllowed=()=>true){
   if(d!==1&&d!==-1)return false;
   const ix=(x+.5)*R,iz=(z+.5)*R,r=KERNEL_RADIUS*R,points=[],cache=new Map();
   const cellAllowed=(a,b)=>{
@@ -61,7 +61,7 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   for(let j=Math.floor(iz-r);j<=Math.ceil(iz+r);j++)for(let i=Math.floor(ix-r);i<=Math.ceil(ix+r);i++){
    if(!valid(i,j))continue;
    const q=((i-ix)**2+(j-iz)**2)/(r*r);if(q>=1)continue;
-   const wx=i*S-.5,wz=j*S-.5,neighbors=new Set();let clear=true;
+   const wx=i*S-.5,wz=j*S-.5,neighbors=new Set();let clear=vertexAllowed(wx,wz);
    for(const a of [-EPS,EPS])for(const b of [-EPS,EPS]){
     const cx=Math.round(wx+a),cz=Math.round(wz+b);
     if(!cellAllowed(cx,cz))clear=false;

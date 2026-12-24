@@ -85,3 +85,30 @@ test('colisor rígido Rapier segue os mesmos microvértices e as mesmas diagonai
   }
  }finally{physics.free();}
 });
+
+test('BAT continua escavando entre as esteiras sem travar por arredondamento da célula',async()=>{
+ const {DIG,excavatorDig,driveArm,excavatorGroundStep}=await import('../excavator-001.js');
+ const e=make(),pose={x:30,z:30,yaw:0,ground:0};
+ let arm={...DIG};for(let n=0;n<100;n++){
+  const next=driveArm(arm,1/60,{boom:-1}).arm;
+  excavatorDig(e,pose,arm,next,{pressure:true,limit:2});
+  arm=excavatorGroundStep(pose,arm,next,e.height);
+ }
+ // Previously frozen after 47 of 72 parcels, at boom -0.021875.
+ assert.equal(e.excavator.length,72);assert(arm.boom>.05);
+ assert.equal(balance(e),0);
+});
+test('solo fino continua escavável com 216 parcelas antigas e renderiza todas as cargas sem perder o save',async()=>{
+ const {makeGranularView}=await import('../granular-visual-001.js');
+ let e=make();
+ for(let n=0;n<3;n++){
+  assert.equal(e.cut(10+n*3,10,72,true),72);
+  const raw=e.snapshot();e=make({...raw,excavator:[],loose:[...raw.loose,...raw.excavator.map(()=>[40,.03,40,0,0,0,1])]});
+ }
+ assert.equal(e.loose.length,216);assert.equal(e.cut(30,30,72,true),72);
+ const reopened=make(JSON.parse(JSON.stringify(e.snapshot())));assert.equal(balance(reopened),0);assert.equal(reopened.excavator.length,72);
+ const scene=new T.Scene(),view=makeGranularView(scene,216),bucket=new T.Object3D();
+ view.update([],reopened.loose,null,reopened.excavator,bucket);
+ const mesh=scene.getObjectByName('Terra granular');assert.equal(mesh.count,288);assert(mesh.instanceMatrix.count>=288);
+ view.dispose();assert.equal(scene.children.length,0);
+});
