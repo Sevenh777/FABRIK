@@ -1,6 +1,6 @@
 # FABRIK — 02 | Progressão tecnológica
 
-**Versão:** 1.2 · **Data:** 23/12/2026  
+**Versão:** 1.3 · **Data:** 24/12/2026  
 **Estado:** Diretrizes de game design aprovadas; especificação técnica pendente.  
 **Referências:** 00-Direcao-do-FABRIK.md e 01-Sistema-Economico.md.
 
@@ -59,7 +59,31 @@ Estrutura especializada necessária para a fabricação de máquinas avançadas.
 
 ## 7. Laboratório industrial
 
-O jogador poderá desenvolver tecnologias próprias em laboratório industrial. O laboratório representa capacidade de pesquisa e independência tecnológica. O método de pesquisa, custos, duração, insumos, catálogo pesquisável e relação com projetos vendidos pelas empresas ainda precisam ser definidos. Não presumir uma árvore linear ou pontos de pesquisa obrigatórios. Preservar a exclusividade dos protótipos e tecnologias especiais definidos como exceções.
+O laboratório representa capacidade de pesquisa e independência tecnológica. Regras aprovadas pelo proprietário em 24/12/2026:
+
+- A pesquisa consome somente componentes industriais, sem pontos de pesquisa.
+- A duração é proporcional à complexidade do projeto.
+- Os projetos são independentes, ligados apenas por pré-requisitos técnicos. Não há árvore linear.
+- Cada laboratório faz uma pesquisa por vez; o jogador pode ter vários laboratórios.
+- Falta de energia pausa a pesquisa e preserva o progresso.
+- Cancelar devolve os componentes ainda não consumidos.
+- Pesquisar não exige reputação.
+- Determinados projetos também são vendidos pelas empresas, por dinheiro e reputação.
+- O desbloqueio é permanente e libera os kits correspondentes na fabricadora.
+- A conversão elétrica exige o projeto correspondente.
+
+Projetos iniciais:
+
+| Projeto | Pré-requisitos | Obtenção |
+|---|---|---|
+| Eletrificação | — | Pesquisa ou INFIN ENERGY |
+| Metalurgia elétrica | Eletrificação | Pesquisa ou FERRUM.INC |
+| Sistemas de fluidos | — | Pesquisa ou NEXUS |
+| Energia renovável | Eletrificação | Pesquisa ou INFIN ENERGY |
+| Armazenamento inteligente | Eletrificação | Pesquisa ou ATLAS |
+| Redução por hidrogênio | Metalurgia elétrica e Sistemas de fluidos | Somente pesquisa |
+
+A compra de máquinas prontas não exige projeto. Assim, todo equipamento com projeto tem dois caminhos: o comercial, por dinheiro e, nos exclusivos, reputação; e o independente, por pesquisa e fabricação própria. Custos, durações, preços e reputações ficam em `laboratorio-3d/economy-001.js` e são valores iniciais, a calibrar no documento 07. Preservar a exclusividade dos protótipos e tecnologias especiais definidos como exceções.
 
 ## 8. Eficiência e modernização
 
@@ -75,10 +99,18 @@ Megaprojetos exigem múltiplas etapas industriais, materiais e capacidade produt
 
 ## 11. Questões pendentes e interfaces
 
-- Auditar o catálogo atual e classificar cada item: manual, comercial, fabricável industrialmente, pesquisável ou exclusivo, admitindo combinações compatíveis.
-- Definir preços, reputação, receitas, tempos, eficiência e critérios de acesso no documento de balanceamento.
-- Especificar fabricadora, laboratório, projetos técnicos e modernização em documentos técnicos próprios.
-- Definir o acesso inicial a equipamentos, transporte de grandes máquinas e integração com o comércio presencial/remoto conforme o sistema econômico.
+Definido nas Fases 03.1 a 03.5:
+
+- Fabricação manual: componentes simples e estruturas passivas (`company-catalogs-001.js`).
+- Fabricadora: kits básicos liberados desde a compra; os demais exigem projeto técnico (`economy-001.js`).
+- Laboratório, projetos técnicos e conversão elétrica: seção 7.
+- Hoje só se obtêm por compra: Fabricadora de Equipamentos, Laboratório Industrial, Oficina e Estação de Drones. Esta última exige reputação na VÉRTICE.
+
+Pendente:
+
+- Definir a lista definitiva de protótipos e tecnologias exclusivamente comerciais.
+- Calibrar preços, reputação, receitas, tempos e eficiência no documento de balanceamento.
+- Definir o transporte de grandes máquinas e integração com o comércio presencial/remoto conforme o sistema econômico.
 - Integrar o tutorial sem transformar estágios conceituais em missões obrigatórias.
 
 ## 12. Diretrizes técnicas e critérios de aceitação

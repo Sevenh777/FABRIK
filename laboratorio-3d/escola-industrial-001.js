@@ -58,7 +58,7 @@ export const lessons=[
  chapter('Eletricidade e apagões','Monte uma rede que continue funcionando à noite.',[
  'Coloque um gerador e abasteça com carvão. Painéis solares ajudam durante o dia. A bateria guarda energia excedente para quando a geração cair.',
  'Coloque um poste perto da fonte. A área de cobertura é 7 × 7. Entre postes, some os passos horizontais e verticais. O limite é seis.',
- 'Posicione uma máquina elétrica na cobertura. No painel Rede, compare oferta e procura. Para adaptar uma máquina existente, procure Converter e confira o custo antes de confirmar.'
+ 'Posicione uma máquina elétrica na cobertura. No painel Rede, compare oferta e procura. Para adaptar uma máquina existente, procure Converter e confira o custo antes de confirmar. A conversão exige o projeto técnico correspondente, pesquisado no Laboratório Industrial ou comprado em uma empresa.'
  ],'Se a produção parar à noite, confira o carvão e a carga. Geração suficiente em outra rede não alimenta um poste isolado.','generator pole solar battery electricfurnace',[
  built('generator','Instale um gerador em terreno livre.'),make('generator','Interagir → abra o gerador e coloque carvão mineral com +10.',m=>m.buf?.coal>0||m.heat>0),
  built('pole','Ponha um poste ao lado do gerador.'),
@@ -94,8 +94,8 @@ export const lessons=[
  ],'Se a oferta vencer, espere a próxima e confira o novo produto. Para caixas, reserve quatro tábuas por unidade.','plank crate saw storage belt'),
  chapter('Empresas e reputação','Planeje os próximos contratos.',[
  'Explore as regiões e identifique as empresas físicas. A TIMBER trabalha com madeira. A Ferrum.inc é a referência de mineração e metalurgia: compra minérios e metais e vende as máquinas do setor.',
- 'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. A NEXUS encomenda plástico e borracha sintética. Confira o desbloqueio e o produto antes de construir. No Modo operacional, junto à empresa, venda itens do inventário e compre equipamentos do setor dela. Esteiras, automação e a Fabricadora de Equipamentos, que transforma componentes em kits de máquinas básicas, e o Laboratório Industrial ficam na VÉRTICE, energia na INFIN, fluidos na NEXUS, armazéns na ATLAS, corte de madeira na TIMBER e gasolina no Posto Aurora.',
- 'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa: vendas e encomendas aumentam a reputação, que dá descontos, libera equipamentos exclusivos e melhora as novas encomendas.'
+ 'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. A NEXUS encomenda plástico e borracha sintética. Confira o desbloqueio e o produto antes de construir. No Modo operacional, junto à empresa, venda itens do inventário e compre equipamentos do setor dela. Esteiras, automação e a Fabricadora de Equipamentos, que transforma componentes em kits de máquinas, e o Laboratório Industrial ficam na VÉRTICE, energia na INFIN, fluidos na NEXUS, armazéns na ATLAS, corte de madeira na TIMBER e gasolina no Posto Aurora.',
+ 'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa: vendas e encomendas aumentam a reputação, que dá descontos, libera equipamentos exclusivos e projetos técnicos e melhora as novas encomendas. Sem reputação, pesquise o projeto no Laboratório Industrial e faça os kits na Fabricadora.'
  ],'Use as entradas indicadas pela empresa. A fachada inteira não recebe itens.','motor coil battery'),
  chapter('Operação, veículos e drone','Explore o mundo em primeira pessoa e opere seus veículos.',[
  'Na engrenagem do topo, escolha Modo operacional. Mova-se com o analógico ou WASD, arraste para olhar e use Interagir perto das estruturas.',

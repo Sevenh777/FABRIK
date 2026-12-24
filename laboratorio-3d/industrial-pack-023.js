@@ -220,7 +220,7 @@ export function makeIndustrialVisual(core,m,i,preview=false){
   processState:hardware?{tick:-1,info:emptyInfo,fill:0}:null,readNetwork:['pipe','underpipe','tank'].includes(t),electric:e,mechanicalPhase:0,mechanicalSpeed:0};
 }
 export function industrialLOD(d){return d<=26?2:d<=52?1:0;}
-export function industrialState(m,e,playing,info={}){const clamp=x=>Math.max(0,Math.min(1,x));return {active:!!(playing&&(m.type==='laboratory'?['Pronto']:['Operando','Gerando energia','Descartando oxigênio']).includes(m.status)&&(!e||m.electricOn)),flow:!!(playing&&info.flow>0&&!info.conflict),fill:clamp((info.volume||0)/Math.max(1,info.capacity||100)),charge:clamp((m.charge||0)/100),stock:clamp(Object.values(m.stock||{}).reduce((a,b)=>a+b,0)/(m.type==='warehouse'?1000:100))};}
+export function industrialState(m,e,playing,info={}){const clamp=x=>Math.max(0,Math.min(1,x));return {active:!!(playing&&(m.type==='laboratory'?['Pronto','Pesquisando']:['Operando','Gerando energia','Descartando oxigênio']).includes(m.status)&&(!e||m.electricOn)),flow:!!(playing&&info.flow>0&&!info.conflict),fill:clamp((info.volume||0)/Math.max(1,info.capacity||100)),charge:clamp((m.charge||0)/100),stock:clamp(Object.values(m.stock||{}).reduce((a,b)=>a+b,0)/(m.type==='warehouse'?1000:100))};}
 // Leituras da rede só mudam a cada tick. Reutilizar o estado visual por peça.
 const emptyInfo={};
 function processState(a,core,playing,tick){

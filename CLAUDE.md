@@ -9,6 +9,9 @@ Leia `docs/desenvolvimento/ESTADO-ATUAL.md` e `docs/desenvolvimento/PROXIMA-TARE
 ## Regras de design
 Modo História é a experiência industrial principal, com investigação opcional do Projeto Éter; não separar história e fábrica. Comércio físico nas empresas, sem restaurar loja universal da campanha. Preservar venda convencional e recuperação econômica. Tutorial visual, uma ação por vez, posições predefinidas, ícones de gesto estáticos, validação pelo resultado real e sem limite arbitrário de etapas. Consultar documentos específicos para detalhes. Não divulgar spoilers na interface comum. Decisões pós-auditoria (23/12/2026), ainda não implementadas: investigação em ordem livre, sem capítulos obrigatórios nem indicadores; fabricação manual só de ferramentas e componentes simples, com máquinas compradas ou feitas em equipamentos especializados; mecanismo de recuperação com jazidas esgotadas a definir na economia.
 
+## Modelagem
+Diretriz permanente (24/12/2026): toda máquina nova deve ter componentes móveis independentes do corpo, com hierarquia e pivôs preparados para futuras animações. Preparar a estrutura não autoriza implementar animações.
+
 ## Autonomia
 - Livre: algoritmos, organização interna, testes, correções e refatorações pequenas necessárias ao escopo.
 - Aprovação prévia: mudanças de design, escopo, arquitetura significativa, remoção de funcionalidades ou experiência do jogador.

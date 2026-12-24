@@ -1,19 +1,19 @@
-# Tarefa 03.3 — Laboratório industrial
+# Tarefa 03.5 — Integração da progressão tecnológica
 
 **Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Estrutura elétrica que recebe e guarda componentes, preparada para pesquisa, projetos técnicos e desbloqueios da fabricadora.
+Integrar comércio, reputação, fabricação, pesquisa, projetos técnicos e conversão elétrica, com caminhos comercial e independente viáveis.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02 (§§ 4, 6 e 7).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02 (§§ 4 a 9 e 11).
 
 ## Fora do escopo
-Árvore tecnológica, receitas de pesquisa, venda de projetos, balanceamento geral, 2D e Agro.
+Novas máquinas, animações, rebalanceamento, auditorias gerais, 2D e Agro.
 
 ## Aceitação
-- Compra presencial na VÉRTICE.
-- Energia, entradas por esteira e braço, estoque e interface própria funcionais.
-- Registro de projetos ligado à liberação da fabricadora, com catálogo vazio.
-- Saves e funcionalidades existentes preservados.
+- Catálogos, receitas e projetos sem lacunas nem dependências circulares.
+- Caminhos comercial e independente completos, sem contratos obrigatórios.
+- Telas informam como obter cada equipamento.
+- Valores atuais e saves preservados.
 - `npm test` sem falhas.

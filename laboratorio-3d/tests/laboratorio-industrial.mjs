@@ -1,10 +1,9 @@
-// Laboratório industrial: compra, energia, entradas, estoque e preparação dos projetos técnicos.
+// Laboratório industrial: compra, energia, entradas e estoque. A pesquisa fica em projetos-tecnicos.mjs.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
-import {exclusiveEquipment,fabricatorRules,laboratoryRules} from '../economy-001.js';
-import {createProjects,equipmentReleased,technicalProjects} from '../technical-projects-001.js';
+import {exclusiveEquipment,laboratoryRules} from '../economy-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -113,20 +112,6 @@ test('save: volta igual, continua igual e recusa dados inválidos',()=>{
  for(const bad of [s=>{s.grid[i].on='sim';},s=>{s.grid[i].stock={coil:capacity+1};},s=>{s.grid[i].stock={x:1};},s=>{s.projects=['x'];},s=>{s.projects={};}]){
   const s=structuredClone(saved);bad(s);assert.throws(()=>make(s));
  }
-});
-
-test('projetos técnicos: registro permanente libera a fabricadora; o catálogo segue vazio',()=>{
- assert.deepEqual(Object.keys(technicalProjects),[]);
- const c=load();assert.deepEqual(c.projects.list(),[]);assert.equal(c.projects.unlock('qualquer'),false);
- for(const k of Object.keys(fabricatorRules.equipment))assert(c.fabricationUnlocked(k),k);
- for(const id of Object.values(fabricatorRules.equipment))assert(id===null||Object.hasOwn(technicalProjects,id),id);
- const catalog={alfa:{name:'Alfa'}},equipment={furnace:null,blast:'alfa'},p=createProjects(undefined,catalog);
- assert.equal(p.snapshot(),undefined);assert(equipmentReleased(equipment,'furnace',p));
- assert.equal(equipmentReleased(equipment,'blast',p),false);assert.equal(equipmentReleased(equipment,'toString',p),false);
- assert(p.unlock('alfa'));assert.equal(p.unlock('alfa'),false);assert(equipmentReleased(equipment,'blast',p));
- const again=createProjects(p.snapshot(),catalog);assert(again.has('alfa'));
- assert.deepEqual(again.list(),[{id:'alfa',name:'Alfa',unlocked:true}]);
- for(const bad of [['beta'],['alfa','alfa'],'alfa',null])assert.throws(()=>createProjects(bad,catalog));
 });
 
 test('Modo Teste: constrói, liga e guarda sem kit',()=>{
