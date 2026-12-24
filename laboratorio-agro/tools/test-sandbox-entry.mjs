@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira BAT');
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.90 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.91 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -205,8 +205,37 @@ try{
    holdAxis('loaderStick',195,210,85,802);
    holdAxis('loaderStick',330,360,110,803);g.frames(150);
    assert.equal(g.earth.backhoeFront.length,0,'pá frontal despeja tudo');
-   els.get('backhoeMode').onclick();assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
+   // Reproduce the actual reported flow: switch to rear controls from the
+   // menu, then immediately touch the analogs, without lowering the feet.
+   els.get('quickMenu').onclick();assert(doc.body.dataset.menuOpen);
+   els.get('backhoeMode').onclick();assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);assert(!doc.body.dataset.menuOpen);
+   assert.equal(retro.joints.legs,0);assert.equal(retro.legTarget,1);
+   const originalBoom=retro.joints.boom;
+   holdAxis('excRight',195,210,12,820);
+   assert(Math.abs(retro.joints.boom-originalBoom)>.04,'lança responde antes dos estabilizadores');
+   assert(retro.joints.legs<.99);
+   els.get('auxTool').onclick();g.frames(200);assert.equal(retro.joints.legs,1);
+   els.get('backhoeLegs').onclick();g.frames(100);assert.equal(retro.joints.legs,0);
+   // With no support, every axis must remain independently available.
+   for(const [id,x,y,k] of [['excLeft',320,360,'swing'],['excLeft',195,210,'stick'],['excRight',195,210,'boom'],['excRight',330,360,'tilt']]){
+    const before=retro.joints[k];holdAxis(id,x,y,10,821);
+    assert(Math.abs(retro.joints[k]-before)>.02,'retro sem apoio: '+k);assert(retro.visual.safeRear());
+   }
+   els.get('auxTool').onclick();g.frames(200);
+   holdAxis('excRight',195,210,135,822);
+   assert(g.earth.backhoeRear.length>10,'retro escava mesmo sem apoio dos estabilizadores');
+   holdAxis('excRight',195,510,85,823);holdAxis('excRight',330,360,110,824);g.frames(140);
+   assert.equal(g.earth.backhoeRear.length,0,'despejo sem estabilizadores');
+   els.get('auxTool').onclick();g.frames(200);
+   // A second cycle uses a separate untouched patch, not the hole already
+   // excavated during the unsupported cycle.
+   let flat2;
+   for(let zz=60;zz<135&&!flat2;zz++)for(let xx=60;xx<135&&!flat2;xx++){
+    const q={x:xx,z:zz,yaw:0};if(Math.hypot(xx-flat.x,zz-flat.z)>8&&g.backhoeClear(q)&&[-3,-2,-1,0,1,2,3].every(d=>[-2,-1,0,1,2].every(a=>g.earth.allowed(xx+a,zz+d)&&Math.abs(g.earth.height(xx+a,zz+d))<.01)))flat2=q;
+   }
+   assert(flat2);Object.assign(retro.pose,flat2,{speed:0,steer:0});g.frames(2);
    els.get('backhoeLegs').onclick();g.frames(100);assert.equal(retro.joints.legs,1);
+   console.log('SET7: os quatro eixos respondem sem pés; escavação e descarga sem apoio; entrada no modo retro abaixa os pés automaticamente.');
    for(const leg of retro.visual.supports){const foot=leg.foot.getWorldPosition(new T.Vector3());assert(Math.abs(foot.y-g.earth.height(foot.x,foot.z))<.09);}
    const pos={...retro.pose};holdAxis('excRight',195,210,120,804);
    console.log('retro rear after lower',g.earth.backhoeRear.length,retro.joints);
@@ -234,7 +263,7 @@ try{
    assert(soil>0);const cuttingDepth=g.earth.height(cut.x,cut.z);assert(cuttingDepth<-.12);
    const pedal=els.get('drivePedal'),track=els.get('pedalTrack');
    const vehicleEvent={pointerId:812,clientX:195,clientY:0,button:0,preventDefault:noop};
-   pedal.listeners.pointerdown[0](vehicleEvent);g.frames(115);pedal.listeners.pointerup[0]({pointerId:812});g.frames(30);
+   pedal.listeners.pointerdown[0](vehicleEvent);g.frames(155);pedal.listeners.pointerup[0]({pointerId:812});g.frames(30);
    const travelled=(retro.pose.x-lane.x)*sn+(retro.pose.z-lane.z)*cs;if(travelled<=2.6)console.log('blocked diagnostic',lane,retro.pose,g.backhoeSupport(retro),g.backhoeClear({...retro.pose,x:retro.pose.x+sn*.08,z:retro.pose.z+cs*.08},retro.pose),g.backhoeTerrainPassable({...retro.pose,x:retro.pose.x+sn*.08,z:retro.pose.z+cs*.08},g.earth.height,retro.pose),g.riverTrial.depth(cut.x,cut.z),cuttingDepth);assert(travelled>2.6,'retro atravessa corte real por pedal: '+travelled);console.log('SET7 atravessou corte real de '+cuttingDepth.toFixed(3)+' células em '+travelled.toFixed(2)+' células de percurso.');
    els.get('tractorCamera').onclick();assert(g.tractorCam.first,'câmera da retro em primeira pessoa');els.get('tractorCamera').onclick();
    els.get('exit').onclick();els.get('exit').onclick();g.save();
@@ -279,6 +308,14 @@ try{
  const oldMatch=globalThis.matchMedia;globalThis.matchMedia=q=>({matches:q.includes('pointer: coarse'),addEventListener:noop});
  const mobile=await import(entry.href+'?mobile-economy');assert.equal(mobile.perfMode,'economy');assert(mobile.renderer.ratio<=.85);
  const draws=mobile.renderer.count;mobile.frames(120);assert(mobile.renderer.count-draws>=59&&mobile.renderer.count-draws<=61);
+ await mobile.startAux('backhoe');const r=mobile.campAux.backhoe;
+ els.get('backhoeMode').onclick();assert.equal(r.station,'rear');
+ const prior=r.joints.boom,joystick=els.get('excRight');
+ for(const fn of joystick.listeners.pointerdown.slice(-1))fn({pointerType:'touch',pointerId:920,clientX:195,clientY:210,button:0,preventDefault:noop});
+ mobile.frames(24);
+ for(const fn of joystick.listeners.pointerup.slice(-1))fn({pointerId:920});
+ assert(Math.abs(r.joints.boom-prior)>.04,'modo Economia: braço traseiro responde ao toque em 30 FPS');assert(r.visual.safeRear());
+ console.log('SET7 no perfil móvel de 30 FPS: comando responde imediatamente.');
  mobile.showPerformance();const buttons=els.get('panelBody').children;const full=buttons.find(b=>b.textContent?.includes('60 FPS'));assert(full);full.onclick();assert.equal(mobile.perfMode,'quality');
  assert.equal(storage.get('fabrik.agro.performance.v1'),'quality');els.get('close').onclick();globalThis.matchMedia=oldMatch;
  console.log('Entrada móvel real: 30 FPS e escala .85 por padrão, seleção 60 FPS persistida.');

@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.90
+# FABRIK Agro Sandbox · LAB 0.1.91
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -433,3 +433,7 @@ A retroescavadeira recebe marca SET7 no catálogo, na cobertura da cabine e em a
 
 ### LAB 0.1.90 — Solo e temperatura
 Pressão de rodas/esteiras com frações de parcela, sem grandes sulcos por passagem. SET7 segue pneus, eixo e piso em vez de comparar a altura de pontos sob ambas as conchas. Terreno conserva a grade 4×4 e usa triangulação adaptativa onde há alteração real; atualização localizada e limite gráfico de FPS e resolução selecionável, Economia por padrão no Android.
+
+### LAB 0.1.91 — Controles traseiros SET7
+
+O modo retro aciona automaticamente os estabilizadores quando há espaço e apoio, sem condicionar os quatro movimentos do braço à posição dos pés. A escavação continua possível sobre os pneus, com velocidade de recolhimento reduzida até haver apoio. O menu fecha ao alternar de posição e os bloqueios de colisão e de transporte continuam ativos.

@@ -906,18 +906,26 @@ function syncBackhoe(note=''){
  const load=rear?rearLoad:front,capacity=rear?BACKHOE_CAPACITY.backhoeRear:BACKHOE_CAPACITY.backhoeFront;
  uiText(el('loaderAmount'),Math.round(front/BACKHOE_CAPACITY.backhoeFront*100)+'%');
  uiText(el('excScoop'),'Recolher terra · '+Math.round(load/capacity*100)+'%');
- el('excScoop').disabled=load>=capacity||rear&&legs<.99;
- uiText(el('operationInfo'),note||(rear?(legs<.99?'Baixe os estabilizadores para escavar.':'Giro/braço · lança/concha · '+Math.round(rearLoad/BACKHOE_CAPACITY.backhoeRear*100)+'%'):'Pá frontal · '+Math.round(front/BACKHOE_CAPACITY.backhoeFront*100)+'% · ↑ levantar · → despejar'));
+ el('excScoop').disabled=load>=capacity;
+ uiText(el('operationInfo'),note||(rear?(((legs>=.99?'Estabilizadores apoiados':v.legTarget?'Baixando estabilizadores':v.legNotice||'Estabilizadores recolhidos — braço ativo')+' · '+Math.round(rearLoad/BACKHOE_CAPACITY.backhoeRear*100)+'%')):'Pá frontal · '+Math.round(front/BACKHOE_CAPACITY.backhoeFront*100)+'% · ↑ levantar · → despejar'));
+}
+function backhoeCanDeploy(v){
+ const base=earth.height(v.pose.x,v.pose.z);
+ for(const s of [-1,1]){const q=localToMap(v.pose,s*1.36,-1.58);
+  if(!heavyPointClear('backhoe',q.x,q.z,.21)||fleetTargets('backhoe').some(t=>t.contains(q.x,q.z))||Math.abs(earth.height(q.x,q.z)-base)>.47)return false;
+ }
+ return true;
+}
+function deployBackhoe(v){
+ v.legTarget=backhoeCanDeploy(v)?1:0;
+ v.legNotice=v.legTarget?'':'Sem apoio para os pés — braço ativo';
 }
 function backhoeLegs(){
  const v=aux;if(v?.id!=='backhoe'||v.station!=='rear')return;
- if(v.legTarget){if(!rearTransport(v.joints)){syncBackhoe('Recolha o braço traseiro primeiro.');return;}v.legTarget=0;}
- else{
-  const base=earth.height(v.pose.x,v.pose.z);
-  for(const s of [-1,1]){const q=localToMap(v.pose,s*1.36,-1.58);if(!heavyPointClear('backhoe',q.x,q.z,.21)||fleetTargets('backhoe').some(t=>t.contains(q.x,q.z))||Math.abs(earth.height(q.x,q.z)-base)>.47){syncBackhoe('Estabilizadores precisam de espaço e terreno firme.');return;}}
-  v.legTarget=1;
- }
- resetExcInputs();loaderTouch.reset();keys.clear();syncBackhoe();
+ if(v.legTarget){if(!rearTransport(v.joints)){syncBackhoe('Recolha o braço traseiro primeiro.');return;}v.legTarget=0;v.legNotice='';}
+ else deployBackhoe(v);
+ // Changing the support posture must not reset an independently held arm.
+ syncBackhoe();
 }
 function switchBackhoe(){
  const v=aux;if(v?.id!=='backhoe')return;
@@ -925,12 +933,11 @@ function switchBackhoe(){
  if(v.station==='rear'){
   if(!rearTransport(v.joints)||v.joints.legs>.001||v.legTarget){syncBackhoe('Recolha o braço e os estabilizadores antes de dirigir.');return;}
   v.station='front';
- }else{v.station='rear';v.legTarget=0;v.pose.speed=0;}
- drivingTouch.reset();loaderTouch.reset();resetExcInputs();keys.clear();loaderKeys.clear();v.credit=0;v.parking=false;syncBackhoe();applyTractorCamera(.016,true);save();
+ }else{v.station='rear';v.pose.speed=0;deployBackhoe(v);}
+ drivingTouch.reset();loaderTouch.reset();resetExcInputs();keys.clear();loaderKeys.clear();v.credit=0;v.parking=false;setQuickMenu(false);syncBackhoe();applyTractorCamera(.016,true);save();
 }
 function backhoeCut(v,before,after,limit){
  const type=v.station==='rear'?'backhoeRear':'backhoeFront';
- if(v.station==='rear'&&v.joints.legs<.99)return 0;
  return collectSoil(earth,before,after,{excavator:type,limit,margin:.19,ignore:(x,z)=>protectBackhoe(v.pose,x,z,v.joints.legs)}).gained;
 }
 function scoopBackhoe(v){
@@ -944,7 +951,7 @@ function driveBackhoe(v,dt,dirs){
  const oldGap=excavatorContactGap(before,earth.height);
  const toward=(a,b,n)=>a+Math.sign(b-a)*Math.min(n,Math.abs(b-a));
  let n={...a,legs:toward(a.legs,v.legTarget,dt*.75)},pressure=false,opening=false,travel=0,force=0,transporting=false;
- if(rear&&n.legs>.99){
+ if(rear){
   const cmd=excavatorArmCommands(excLeft.state,excRight.state,dirs,loaderKeys,excPrefs);
   if(Object.values(cmd).some(x=>Math.abs(x)>.04))v.parking=false;
   if(v.parking){
@@ -991,7 +998,7 @@ function driveBackhoe(v,dt,dirs){
   if(blocked&&rear){v.joints={...a,legs:v.joints.legs};drawBackhoe(v);after=v.visual.edge(v.station);pressure=false;}
  }
  if(pressure&&!opening&&!v.parking){
-  v.credit=Math.min(9,v.credit+dt*68*Math.max(.12,Math.min(1,force)));const limit=Math.floor(v.credit);
+  v.credit=Math.min(9,v.credit+dt*68*(rear&&n.legs<.99?.65:1)*Math.max(.12,Math.min(1,force)));const limit=Math.floor(v.credit);
   if(limit){v.credit-=limit;backhoeCut(v,before,after,limit);}
  }else v.credit=0;
  // Soil is support, not something the steel can pass through. Limit the
@@ -1023,7 +1030,7 @@ async function startAux(id){
  if(mode!=='map'){leave();if(mode!=='map')return;}
  if(id==='backhoe'){
   closePanel();setMark(false);storeView();aux=v;
-  v.station=v.joints.legs>.001||!rearTransport(v.joints)?'rear':'front';v.legTarget=v.joints.legs>.001?1:0;v.parking=false;v.credit=0;
+  v.station=v.joints.legs>.001||!rearTransport(v.joints)?'rear':'front';v.legTarget=v.joints.legs>.001?1:0;v.legNotice='';if(v.station==='rear'&&!v.legTarget)deployBackhoe(v);v.parking=false;v.credit=0;
   v.controller=createTractorDrive(v.pose,(x,z,yaw)=>backhoeClear({x,z,yaw},v.pose),{forward:4.6,reverse:2,wheelbase:1.79,steeringLimit:.67,neutralBrake:18});
   v.pose=v.controller.pose;enter(id,v.spec.name);drawBackhoe(v);syncBackhoe();beginTractorView();return;
  }
@@ -3751,7 +3758,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0190';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0191';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -4188,7 +4195,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.90 · SANDBOX':'LAB 0.1.90 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.91 · SANDBOX':'LAB 0.1.91 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){
