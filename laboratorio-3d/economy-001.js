@@ -79,8 +79,18 @@ export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
 // integral e paga tudo no último item. completionBonus: acréscimo pago só na conclusão, em
 // fração da recompensa (0 desliga). Valores iniciais, a calibrar.
 // As condições são gravadas em cada oferta: mudar aqui só afeta contratos novos.
+// Urgentes e recorrentes só pedem produtos que o jogador já fabricou.
+// chance: probabilidade de a oferta ser deste tipo, quando ele é possível; o resto é comum.
+// minReputation: reputação mínima na empresa. rewardBonus: acréscimo sobre a recompensa comum.
+// ticks e craftFactor: prazo do urgente ou duração do ciclo do recorrente = ticks fixos +
+// quantidade × tempo de fabricação da unidade em uma máquina × craftFactor.
 export const contractTypes = Object.freeze({
   common: Object.freeze({ partial: true, completionBonus: 0.1 }),
+  urgent: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0.3,
+    chance: 0.25, minReputation: 0, ticks: 1200, craftFactor: 3 }),
+  // Cada ciclo é uma entrega completa; o seguinte só abre quando o período acaba.
+  recurring: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0,
+    chance: 0.35, minReputation: 75, ticks: 1500, craftFactor: 3 }),
   special: Object.freeze({ partial: false, completionBonus: 0 }), // encomendas predefinidas
 });
 
