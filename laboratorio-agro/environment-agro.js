@@ -1,5 +1,5 @@
 import {riverLevel} from './river-trial-001.js?v=001';
-import {refineEarthMesh} from './fine-earth-mesh-001.js?v=003';
+import {refineEarthMesh,adaptiveEarthMesh} from './fine-earth-mesh-001.js?v=004';
 import {deformEarthMesh} from './earthworks-001.js?v=001';
 import {createVillageScenery} from '../laboratorio-3d/village-scenery-001.js?v=010';
 import * as T from 'three';
@@ -698,13 +698,20 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   if(!sandboxRoadPaint||!ch.earthColors)return;
   const g=ch.land.geometry,pos=g.attributes.position,col=g.attributes.color;
   const base=ch.earthColors;
-  for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i),z=pos.getZ(i);
-   if(x<plot.x-1.5||x>plot.x+plot.width+.5||z<plot.z-1.5||z>plot.z+plot.depth+.5)continue;
-   const h=pos.getY(i),off=i*3,f=.82+.18*hash(x,z,451),alpha=sandboxRoadPaint(x,z)*.95;
-   shade.setRGB(h===0?base[off]:.31*f,h===0?base[off+1]:.16*f,h===0?base[off+2]:.072*f);
+  function paint(i){
+   const x=pos.getX(i),z=pos.getZ(i),h=pos.getY(i),off=i*3,f=.82+.18*hash(x,z,451),alpha=sandboxRoadPaint(x,z)*.95;
+   const disturbed=ch.earthBaseHeights?clamp(Math.abs(h-ch.earthBaseHeights[i])/.13):+(h!==0);
+   shade.setRGB(lerp(base[off],.31*f,disturbed),lerp(base[off+1],.16*f,disturbed),lerp(base[off+2],.072*f,disturbed));
    shade.lerp(roadTone,alpha);col.setXYZ(i,shade.r,shade.g,shade.b);
   }
+  if(ch.adaptive)ch.adaptive.visit(plot,1,paint);
+  else for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),z=pos.getZ(i);
+   if(x<plot.x-1.5||x>plot.x+plot.width+.5||z<plot.z-1.5||z>plot.z+plot.depth+.5)continue;
+   paint(i);
+  }
+  // Road colors on a fine chunk use the same local vertex span as geometry.
+  if(ch.adaptive){let lo=Infinity,hi=-1;ch.adaptive.visit(plot,1,i=>{lo=Math.min(lo,i);hi=Math.max(hi,i);});if(hi>=lo)col.addUpdateRange?.(lo*3,(hi-lo+1)*3);}
   col.needsUpdate=true;
  }
  function paintSandboxRoads(plot){
@@ -795,12 +802,19 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
      if(ch.earthColors)g.setAttribute('color',new T.BufferAttribute(ch.earthColors,3));
      const refined=refineEarthMesh(g);
      ch.land.geometry=refined;g.dispose();g=refined;ch.fine=true;
-     ch.earthColors=g.attributes.color.array.slice();
+     ch.earthColors=g.attributes.color.array.slice();ch.earthBaseHeights=Float32Array.from({length:g.attributes.position.count},(_,i)=>g.attributes.position.getY(i));ch.adaptive=adaptiveEarthMesh(g);
      area={x:ch.X,z:ch.Z,width:32,depth:32};
     }
     ch.earthColors??=g.attributes.color.array.slice();
-    deformEarthMesh(g,area,height,ch.earthColors,(x,z)=>hash(x,z,451));
-    ch.bounds.setFromBufferAttribute(g.attributes.position).expandByScalar(5);
+    if(ch.adaptive){
+     const pos=g.attributes.position,col=g.attributes.color,base=ch.earthColors;
+     let min=Infinity,max=-Infinity;
+     const changed=ch.adaptive.update(area,height,base,()=>.5,(i,x,z,h)=>{
+      min=Math.min(min,h);max=Math.max(max,h);
+      const j=i*3,f=.82+.18*hash(x,z,451),disturbed=clamp(Math.abs(h-ch.earthBaseHeights[i])/.13);col.setXYZ(i,lerp(base[j],.31*f,disturbed),lerp(base[j+1],.16*f,disturbed),lerp(base[j+2],.072*f,disturbed));
+     });
+     if(changed){ch.bounds.min.y=Math.min(ch.bounds.min.y,min-5);ch.bounds.max.y=Math.max(ch.bounds.max.y,max+5);}
+    }else{deformEarthMesh(g,area,height,ch.earthColors,(x,z)=>hash(x,z,451));ch.bounds.setFromBufferAttribute(g.attributes.position).expandByScalar(5);}
     recolorRoad(ch,area);
    }
   },updateRiverBanks(plot,height){

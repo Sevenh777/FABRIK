@@ -1,8 +1,9 @@
-import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeFits,protectBackhoe} from './backhoe-001.js?v=002';
-import {createBackhoe} from './backhoe-model-001.js?v=002';
+import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
+import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeTerrainPassable,backhoeFits,protectBackhoe} from './backhoe-001.js?v=003';
+import {createBackhoe} from './backhoe-model-001.js?v=003';
 import {makeHeavyGround,HEAVY_GROUND} from './heavy-ground-001.js?v=002';
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
-import {collectSoil} from './soil-contact-001.js?v=004';
+import {collectSoil} from './soil-contact-001.js?v=005';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=002';
 import {createGarageModel} from './garage-model-001.js?v=002';
 import {UTV} from './utv-001.js?v=002';
@@ -13,7 +14,7 @@ import {courseBounds,createCourseGround,savedCourse} from './sandbox-course-001.
 import {structureParts} from './sandbox-demolition-001.js?v=002';
 import {createSandboxSurfaces} from './sandbox-surfaces-001.js?v=001';
 import {createSandboxDemolition} from './sandbox-demolition-001.js?v=002';
-import {createMachineGround} from './sandbox-machine-ground-001.js?v=002';
+import {createMachineGround} from './sandbox-machine-ground-001.js?v=003';
 import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.js?v=001';
 import {createMapIrrigation} from './irrigation-map-001.js?v=002';
 import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
@@ -33,9 +34,9 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=004';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=013';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=014';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
-import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=013';
+import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=014';
 import {makeGranularView} from './granular-visual-001.js?v=004';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=017';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=010';
@@ -184,6 +185,18 @@ const compactHitch=el('compactHitch'),compactTip=el('compactTip'),compactWork=el
 const trialMoney=n=>'R$ '+n.toLocaleString('pt-BR');
 const quietWeather=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const settings={trees:1,grass:.62,reach:.84,water:true,contact:false,detail:1,particles:'off'};
+const mobileDisplay=typeof navigator!=='undefined'&&(/Android|iPhone|iPad/i.test(navigator.userAgent??'')||matchMedia('(pointer: coarse)').matches);
+let perfMode=performanceMode(null,mobileDisplay);
+try{perfMode=performanceMode(localStorage.getItem(AGRO_PERFORMANCE_KEY),mobileDisplay);}catch{}
+const perfGate=createFrameGate();
+function applyPerformance(){renderer?.setPixelRatio(Math.min(devicePixelRatio||1,AGRO_PERFORMANCE[perfMode].ratio));renderer?.setSize(innerWidth,innerHeight);perfGate.reset();}
+function showPerformance(){
+ showPanel('Desempenho e temperatura');lines('Economia limita a 30 FPS e reduz a resolução de renderização; a física, as máquinas e o mapa continuam completos. Se o celular aquecer demais, pause o jogo e deixe esfriar.');
+ for(const [id,p] of Object.entries(AGRO_PERFORMANCE)){
+  const b=button(p.name+(perfMode===id?' · ativo':''),()=>{perfMode=id;try{localStorage.setItem(AGRO_PERFORMANCE_KEY,id);}catch{}applyPerformance();showPerformance();});b.setAttribute('aria-pressed',String(perfMode===id));panelBody.append(b);
+ }
+ panelBody.append(button('Voltar',mode==='map'?showGameMenu:closePanel));
+}
 
 function compatibleProgress(s){
  return s?.version===1&&s.seed===map.seed&&Number.isSafeInteger(s.clock)&&s.clock>=0&&
@@ -266,7 +279,7 @@ function showGameMenu(){
  showPanel('Partida');
  lines('Seu progresso é salvo neste navegador.');
  const row=document.createElement('div');row.className='rows';
- row.append(button('Começar do zero',()=>confirmProgress()));
+ row.append(button('Começar do zero',()=>confirmProgress()),button('Desempenho e temperatura',showPerformance));
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  panelBody.append(row);
 }
@@ -820,7 +833,7 @@ function driveExc(v,dt,dirs){
   const pressure=cmd.boom<-.06||Math.abs(cmd.stick)>.06||Math.abs(cmd.swing)>.06||cmd.bucket<-.06||
    (cmd.bucket>.06&&requested.y<old.y-.003&&next.tilt<.58);
   if(v.working&&!v.goal&&pressure){
-   v.digCredit=Math.min(9,(v.digCredit??0)+dt*105);
+   v.digCredit=Math.min(9,(v.digCredit??0)+dt*78*Math.max(.12,Math.min(1,Math.max(Math.abs(cmd.boom),Math.abs(cmd.stick),Math.abs(cmd.swing),Math.abs(cmd.bucket)))));
    const limit=Math.floor(v.digCredit);
    if(limit){
     v.digCredit-=limit;
@@ -852,12 +865,18 @@ function driveExc(v,dt,dirs){
 function backhoeSupport(v){
  const base=backhoeGround(v.pose,earth.height);
  const ground=heavyGround?.support('backhoe',v.pose,base)??base;
- return {...v.pose,...ground,ground:ground.ground+v.joints.legs*.085,pitch:ground.pitch+v.joints.legs*.09};
+ return {...v.pose,...ground,wheelLift:ground.obstacleSupport?undefined:base.wheelLift,ground:ground.ground+v.joints.legs*.085,pitch:ground.pitch+v.joints.legs*.09};
 }
-function backhoeClear(p){
+function backhoeClear(p,previous=null){
  const parked=[['tractor',tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],['raptor',ownsRaptor()?raptorDrive?.state:null],['plane',planeState?.ground?planeState:null],['combine',lastManualCombine],...Object.entries(campAux).filter(([id])=>id!=='backhoe').map(([id,q])=>[id,q.pose])];
- const level=earth.height(p.x,p.z);
- return backhoeFits(p,(x,z)=>heavyPointClear('backhoe',x,z)&&Math.abs(earth.height(x,z)-level)<.93&&!parked.some(([id,q])=>vehicleCovers(id,q,x,z,.12))&&!trailerOccupies(compactHaul?.trailer,x,z,.11)&&!compactRack?.ownOccupies(x,z)&&!largeRack?.ownOccupies(x,z));
+ return backhoeTerrainPassable(p,earth.height,previous)&&backhoeFits(p,(x,z,part)=>{
+  if(part==='body'&&!heavyPointClear('backhoe',x,z))return false;
+  if(part==='raised'){
+   const i=world.idx(Math.round(x),Math.round(z));
+   if(i<0||garageAlive()&&garageModel?.blocks(x,z)||baseAgroBlock(i)||sandboxTrees?.blocks(x,z,.12,env.treePresent,false)||sandboxTrees?.fallingBlocks(x,z,.12)||demolition?.blocks(x,z,.12,{rubble:false}))return false;
+  }
+  return !parked.some(([id,q])=>vehicleCovers(id,q,x,z,.12))&&!trailerOccupies(compactHaul?.trailer,x,z,.11)&&!compactRack?.ownOccupies(x,z)&&!largeRack?.ownOccupies(x,z);
+ });
 }
 function parkBackhoe(anchor,old){
  const safe=p=>p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&backhoeClear(p);
@@ -924,7 +943,7 @@ function driveBackhoe(v,dt,dirs){
  const before=v.visual.edge(v.station);
  const oldGap=excavatorContactGap(before,earth.height);
  const toward=(a,b,n)=>a+Math.sign(b-a)*Math.min(n,Math.abs(b-a));
- let n={...a,legs:toward(a.legs,v.legTarget,dt*.75)},pressure=false,opening=false,travel=0;
+ let n={...a,legs:toward(a.legs,v.legTarget,dt*.75)},pressure=false,opening=false,travel=0,force=0,transporting=false;
  if(rear&&n.legs>.99){
   const cmd=excavatorArmCommands(excLeft.state,excRight.state,dirs,loaderKeys,excPrefs);
   if(Object.values(cmd).some(x=>Math.abs(x)>.04))v.parking=false;
@@ -934,15 +953,16 @@ function driveBackhoe(v,dt,dirs){
   }else{
    n={...backhoeCommand(a,dt,cmd,'rear'),legs:n.legs};
    pressure=cmd.boom<-.04||Math.abs(cmd.stick)>.04||Math.abs(cmd.swing)>.04||cmd.bucket<-.04;
-   opening=cmd.bucket>.04&&n.tilt>.58;
+   opening=cmd.bucket>.04&&n.tilt>.58;force=Math.max(Math.abs(cmd.boom),Math.abs(cmd.stick),Math.abs(cmd.swing),Math.abs(cmd.bucket));
   }
  }else if(!rear){
   const s=loaderTouch.state,cmd={lift:s.held?s.forward:Number(loaderKeys.has('KeyI'))-Number(loaderKeys.has('KeyK')),tip:s.held?s.x:Number(loaderKeys.has('KeyL'))-Number(loaderKeys.has('KeyJ'))};
   n={...backhoeCommand(a,dt,cmd,'front'),legs:n.legs};
   const {throttle,turn}=vehicleAxes(dirs,drivingTouch.state);
-  travel=v.controller.update(dt,a.legs>.001||!rearTransport(a)?0:oldGap<.16?Math.min(.48,throttle):throttle,turn);
+  transporting=Math.abs(throttle)>.02&&Math.abs(cmd.lift)+Math.abs(cmd.tip)<.04&&a.lift<.29;
+  travel=v.controller.update(dt,a.legs>.001||!rearTransport(a)?0:oldGap<.10?Math.sign(throttle)*Math.min(.48,Math.abs(throttle)):throttle,turn);
   v.pose=v.controller.pose;
-  pressure=travel>.002||cmd.lift<-.04||cmd.tip<-.04;
+  pressure=!transporting&&(travel>.002||cmd.lift<-.04||cmd.tip<-.04);force=Math.max(Math.abs(cmd.lift),Math.abs(cmd.tip),Math.abs(throttle));
   opening=cmd.tip>.04&&n.frontTilt>.55;
  }
  v.joints=n;drawBackhoe(v,travel);
@@ -955,6 +975,9 @@ function driveBackhoe(v,dt,dirs){
   }drawBackhoe(v);
  }
  let after=v.visual.edge(v.station);
+ // Transport pose keeps the raised loader clear as the front wheels climb
+ // a bank; do not excavate merely because an elevated bucket crosses it.
+ if(transporting&&excavatorContactGap(after,earth.height)<.16){v.joints.lift=Math.max(-.78,v.joints.lift-dt*1.25);drawBackhoe(v);after=v.visual.edge(v.station);}
  // Steel at the cutting edge reacts to world contacts as well as soil.
  if(sandboxTrees&&before.some((q,i)=>q.distanceTo(after[i])>.012)){
   let blocked=false;
@@ -968,7 +991,7 @@ function driveBackhoe(v,dt,dirs){
   if(blocked&&rear){v.joints={...a,legs:v.joints.legs};drawBackhoe(v);after=v.visual.edge(v.station);pressure=false;}
  }
  if(pressure&&!opening&&!v.parking){
-  v.credit=Math.min(9,v.credit+dt*95);const limit=Math.floor(v.credit);
+  v.credit=Math.min(9,v.credit+dt*68*Math.max(.12,Math.min(1,force)));const limit=Math.floor(v.credit);
   if(limit){v.credit-=limit;backhoeCut(v,before,after,limit);}
  }else v.credit=0;
  // Soil is support, not something the steel can pass through. Limit the
@@ -1001,7 +1024,7 @@ async function startAux(id){
  if(id==='backhoe'){
   closePanel();setMark(false);storeView();aux=v;
   v.station=v.joints.legs>.001||!rearTransport(v.joints)?'rear':'front';v.legTarget=v.joints.legs>.001?1:0;v.parking=false;v.credit=0;
-  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>backhoeClear({x,z,yaw}),{forward:4.6,reverse:2,wheelbase:1.79,steeringLimit:.67,neutralBrake:18});
+  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>backhoeClear({x,z,yaw},v.pose),{forward:4.6,reverse:2,wheelbase:1.79,steeringLimit:.67,neutralBrake:18});
   v.pose=v.controller.pose;enter(id,v.spec.name);drawBackhoe(v);syncBackhoe();beginTractorView();return;
  }
  if(id==='excavator'){
@@ -1391,22 +1414,20 @@ function refreshEarth(dt=0,force=false){
  }
  meshTimer-=dt;sceneryTimer-=dt;
  if(meshTimer<=0||force){
-  const r=earth.dirty();
-  if(r){
-   env.updateEarthworks(r,earth.height);demolition?.terrainChanged(r);if(garageAlive())garageModel?.updateGround(r);
-   if(isSandbox&&planeState?.ground){planeState.y=planeFloor(planeState.x,planeState.z);planeMesh.render(planeState,0,false,planeState.y);}
-   if((isWaterMap&&riverTrial)||overlapsRiverTrial(riverTrial?.site,r)){if(!isSandbox)env.updateRiverBanks(r,earth.height);riverTrial.mark(r);riverTrialVisual.mark?.(r);}
-   if(!sceneryPatch)sceneryPatch={...r};
-   else{
-    const x=Math.min(r.x,sceneryPatch.x),z=Math.min(r.z,sceneryPatch.z);
-    sceneryPatch={x,z,width:Math.max(r.x+r.width,sceneryPatch.x+sceneryPatch.width)-x,depth:Math.max(r.z+r.depth,sceneryPatch.z+sceneryPatch.depth)-z};
+  const rects=earth.dirtyRegions();
+  if(rects.length){
+   for(const r of rects){
+    env.updateEarthworks(r,earth.height);demolition?.terrainChanged(r);if(garageAlive())garageModel?.updateGround(r);
+    if((isWaterMap&&riverTrial)||overlapsRiverTrial(riverTrial?.site,r)){if(!isSandbox)env.updateRiverBanks(r,earth.height);riverTrial.mark(r);riverTrialVisual.mark?.(r);}
+    if(!sceneryPatch)sceneryPatch=new Map();const k=Math.floor(r.x/32)+':'+Math.floor(r.z/32),q=sceneryPatch.get(k);if(q){const x=Math.min(q.x,r.x),z=Math.min(q.z,r.z);sceneryPatch.set(k,{x,z,width:Math.max(q.x+q.width,r.x+r.width)-x,depth:Math.max(q.z+q.depth,r.z+r.depth)-z});}else sceneryPatch.set(k,r);
    }
+   if(isSandbox&&planeState?.ground){planeState.y=planeFloor(planeState.x,planeState.z);planeMesh.render(planeState,0,false,planeState.y);}
    meshTimer=isSandbox ? .016 : .067;
   }
  }
  if(isSandbox&&airstrip&&!runwayRemoved&&farm&&(force||compactDirty)&&runwayHasCrops()){runwayRemoved=true;planeMesh.runway.visible=false;}
  if(sceneryPatch&&(force||sceneryTimer<=0)){
-  env.refreshAgriculture({x:sceneryPatch.x-1,z:sceneryPatch.z-1,width:sceneryPatch.width+2,depth:sceneryPatch.depth+2});
+  for(const r of sceneryPatch.values())env.refreshAgriculture({x:r.x-1,z:r.z-1,width:r.width+2,depth:r.depth+2});
   sceneryPatch=null;sceneryTimer=.5;
  }
  refreshRiver(dt,force);
@@ -2431,7 +2452,7 @@ function moveTractor(dt,dirs){
   const points=tractor.bucketEdge(loaderEdgeB);
   const pressure=(travel>.002||loaderPressure)&&!(opening&&loaderMouthDown());
   if(pressure&&earth.amount<EARTH_CAPACITY){
-   loaderDigCredit=Math.min(7,loaderDigCredit+dt*72);const limit=Math.floor(loaderDigCredit);
+   loaderDigCredit=Math.min(7,loaderDigCredit+dt*54*Math.max(.12,Math.min(1,Math.max(Math.abs(grip.throttle),Math.abs(s.forward),Math.abs(s.x)))));const limit=Math.floor(loaderDigCredit);
    if(limit){loaderDigCredit-=limit;workEarth(false,loaderEdgeA,points,limit);}
   }else loaderDigCredit=0;
  }
@@ -3647,6 +3668,7 @@ function bind(){
  el('homePlot').onclick=()=>{routeMark=null;setMark(false);goHome();};el('mark').onclick=()=>{routeMark=null;setMark(!marking);};
  el('earthMenu').onclick=()=>{setMark(false);showEarthMenu();};
  el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
+ el('operationPerformance').onclick=showPerformance;
  el('garageAccess').onclick=()=>{if(mode!=='map'&&mode!=='walk'){const p=mode==='plane'?planeState:tractorState();if(!p||Math.abs(p.speed??0)>.24||mode==='plane'&&!p.ground||p.airborne){uiText(el('operationInfo'),'Pare em solo firme antes de acessar a garagem.');return;}exitOperation();if(mode!=='walk')return;}showGarage();};
  el('auxTool').onclick=swapAuxTool;el('towCable').onclick=openTow;
  bikeRecover().onclick=()=>{
@@ -3729,7 +3751,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0189';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0190';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -3786,6 +3808,8 @@ function drawFrame(now,dt){
 }
 function loop(now){
  if(restarting)return;
+ if(document.hidden){last=0;perfGate.reset();requestAnimationFrame(loop);return;}
+ if(!perfGate.accept(now,AGRO_PERFORMANCE[perfMode].fps)){requestAnimationFrame(loop);return;}
  const elapsed=last?(now-last)*.001:0,dt=Math.min(.055,elapsed);last=now;
  if(isCoop){
   if(walk&&!panel.open)moveWalk(dt,new Set(keys.values()));
@@ -3854,8 +3878,8 @@ async function boot(){
  }});
  scene=new T.Scene();granules=makeGranularView(scene,MAX_GRAINS);scene.background=new T.Color(0xa5bfcc);scene.fog=new T.FogExp2(0xa5bfcc,.0065);
  camera=new T.PerspectiveCamera(47,innerWidth/innerHeight,.05,650);
- renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;
+ renderer=new T.WebGLRenderer({antialias:true,powerPreference:mobileDisplay?'low-power':'high-performance'});
+ applyPerformance();renderer.outputColorSpace=T.SRGBColorSpace;
  el('view').append(renderer.domElement);orbit=new OrbitControls(camera,renderer.domElement);
  orbit.minPolarAngle=.09;orbit.maxPolarAngle=1.33;orbit.minDistance=3;orbit.maxDistance=190;orbit.enableDamping=false;
  orbit.touches.ONE=T.TOUCH.PAN;orbit.touches.TWO=T.TOUCH.DOLLY_PAN;orbit.mouseButtons.LEFT=T.MOUSE.PAN;
@@ -3868,7 +3892,7 @@ async function boot(){
  preview=new T.Mesh(new T.BoxGeometry(1,.014,1),new T.MeshBasicMaterial({transparent:true,opacity:.35,color:0x99d57f}));scene.add(preview);preview.visible=false;
  if(isSandbox){fleetDamage=createSandboxFleet(saveLocked?null:saveData?.fleetDamage,scene,earth.height);runwayRemoved=saveData?.runwayRemoved===true;sandboxSurfaces=createSandboxSurfaces(world,saveLocked?null:saveData?.roadsRemoved);demolition=createSandboxDemolition(world,scene,earth.height,saveLocked?null:saveData?.demolition);machineGround=createMachineGround(world,e=>{
   const free=p=>!sandboxTrees?.blocks(p.x,p.z,.32,env.treePresent)&&(sandboxRoads?.strength(p.x,p.z)??0)<.5&&!sandboxSurfaces?.roadAt(p.x,p.z);
-  return free(e.source)&&free(e.destination)&&earth.pressure(e.source,e.destination);
+  const a=earth.resolution>1?e.fineSource:e.source,b=earth.resolution>1?e.fineDestination:e.destination;return free(a)&&free(b)&&earth.pressure(a,b,e.units);
  });sandboxTrees=createSandboxTrees(world,saveLocked?null:saveData?.fallenTrees,earth.height);sandboxRoads=createSandboxRoads(world,saveLocked?null:saveData?.roadsBuilt);sandboxRoads.markAll();}
  if(isSandbox)heavyGround=makeHeavyGround(earth.height,(x,z,r)=>sandboxTrees.wheelObstacles(x,z,r),(x,z,r)=>demolition.rubbleObstacles(x,z,r));
  env=createEnvironment(scene,floor,grid,{sandboxBed,sandboxTrees,demolition,fineTerrain:isSandbox,treeHeight:earth.height,sandboxRoadPaint:isSandbox?(x,z)=>Math.max(sandboxRoads.paint(x,z),sandboxSurfaces.paint(x,z),circuitAt(raptorCircuit,x,z).track&&!earth.hasGround(x,z)? .78:0):null,agricultureClears:(w,i)=>{
@@ -4164,7 +4188,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.89 · SANDBOX':'LAB 0.1.89 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.90 · SANDBOX':'LAB 0.1.90 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

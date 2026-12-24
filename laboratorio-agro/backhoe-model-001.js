@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BACKHOE,BACKHOE_PARK,FRONT,REAR} from './backhoe-001.js?v=002';
+import {BACKHOE,BACKHOE_PARK,FRONT,REAR} from './backhoe-001.js?v=003';
 const pal={yellow:0xe6a129,gold:0xf4bc48,shade:0xb17922,black:0x25272a,rubber:0x303132,tread:0x242526,steel:0x626668,edge:0x91928e,rod:0xc0c8cb,glass:0x627e80,seat:0x42443f,light:0xe6e2c7,red:0xad4235,amber:0xf19723};
 const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.31:.82,metalness:k==='rod'?.7:k==='steel'?.35:.07,...(k==='glass'?{transparent:true,opacity:.37,depthWrite:false,side:T.DoubleSide}:{})})]));
 const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(.5,.5,1,16),axis=new T.Vector3(0,1,0);
@@ -145,7 +145,7 @@ export function createBackhoe(scene){
   root.position.set(p.x,p.ground??0,p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');
   front.rotation.x=a.lift;frontPivot.rotation.x=a.frontTilt-a.lift;
   rearMount.rotation.y=Math.PI+a.swing;rear.rotation.x=a.boom;stick.rotation.x=a.stick;hinge.rotation.x=-a.tilt-a.boom-a.stick;
-  for(const t of tires){t.steering.rotation.y=t.steerable?p.steer??0:0;t.rolling.rotation.x+=travel/t.r;}
+  for(let i=0;i<tires.length;i++){const t=tires[i];t.steering.position.y=t.r+(p.wheelLift?.[i]??0)-(a.legs*.018);t.steering.rotation.y=t.steerable?p.steer??0:0;t.rolling.rotation.x+=travel/t.r;}
   steering.rotation.z=-(p.steer??0)*3.2;root.updateMatrixWorld(true);
   for(const j of frontJacks){
    j.move(start.set(j.s*.64,.82,.17),remote(root,front,j.s*.64,.13,.88,end));

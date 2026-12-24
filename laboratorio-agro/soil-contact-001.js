@@ -1,4 +1,4 @@
-import {fineKey} from './fine-earth-001.js?v=003';
+import {fineKey} from './fine-earth-001.js?v=004';
 // Shared contact sampling for earthmoving tools. Work depends on the actual
 // swept cutting edge, rather than the machine's joint angle or cell center.
 export const CONTACT_MARGIN=.16;

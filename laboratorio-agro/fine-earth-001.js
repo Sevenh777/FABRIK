@@ -48,8 +48,8 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   for(let j=z*R;j<=z*R+R;j++)for(let i=x*R;i<=x*R+R;i++)if(at(i,j))return true;
   return false;
  }
- function change(x,z,d,allowed,onCell=()=>{},vertexAllowed=()=>true){
-  if(d!==1&&d!==-1)return false;
+ function change(x,z,d,allowed,onCell=()=>{},vertexAllowed=()=>true,units=FINE_PARCEL){
+  if((d!==1&&d!==-1)||!Number.isSafeInteger(units)||units<1||units>FINE_PARCEL)return false;
   const ix=(x+.5)*R,iz=(z+.5)*R,r=KERNEL_RADIUS*R,points=[],cache=new Map();
   const cellAllowed=(a,b)=>{
    const k=a+':'+b;if(!cache.has(k))cache.set(k,allowed(a,b));return cache.get(k);
@@ -73,8 +73,8 @@ export function createFineEarth(world,raw,onDirty=()=>{}){
   if(!points.length||weight<=0)return false;
   // Distribute exactly one existing parcel across the contact footprint.
   // Each fine vertex contributes 1/R² of its old-grid height volume.
-  let remainder=FINE_PARCEL;
-  for(const p of points){const n=p.w/weight*FINE_PARCEL;p.units=Math.floor(n);p.fraction=n-p.units;remainder-=p.units;}
+  let remainder=units;
+  for(const p of points){const n=p.w/weight*units;p.units=Math.floor(n);p.fraction=n-p.units;remainder-=p.units;}
   points.sort((a,b)=>b.fraction-a.fraction||a.j-b.j||a.i-b.i);
   for(let n=0;n<remainder;n++)points[n].units++;
   for(const p of points)if(!Number.isSafeInteger(at(p.i,p.j)+d*p.units))return false;

@@ -21,13 +21,13 @@ for(const id of ['coopMode','campaignMode','coopInvite','coopLobby'])assert(!els
 doc.body=element('body');doc.documentElement=element('html');doc.defaultView=globalThis;
 Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWidth:390,innerHeight:720,devicePixelRatio:1,addEventListener:noop,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,localStorage:{getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k),setItem:(k,v)=>{if(failActiveWrite&&k==='fabrik.agro.lab.save.v1')throw Error('QuotaExceededError');storage.set(k,v);}},
  fetch:async()=>({ok:true,json:async()=>map}),location:{search:'',reload:()=>reloads++},matchMedia:()=>({matches:false,addEventListener:noop})});
-class Renderer{domElement=element('canvas');setSize(){}setPixelRatio(){}render(){}}
+class Renderer{domElement=element('canvas');count=0;ratio=1;setSize(){}setPixelRatio(n){this.ratio=n;}render(){this.count++;}}
 globalThis.gameThree={...T,WebGLRenderer:Renderer};
 const transformed=src.replace("import * as T from 'three';","const T=globalThis.gameThree;")
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,perfMode,perfGate,showPerformance};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira BAT');
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.89 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.90 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -219,14 +219,23 @@ try{
    els.get('backhoeLegs').onclick();g.frames(100);assert.equal(retro.joints.legs,0);
    els.get('backhoeMode').onclick();assert(!els.get('driveTouch').hidden&&els.get('excControls').hidden);
    // Drive through the real pedal handler in a validated open strip.
-   let lane;for(let zz=65;zz<132&&!lane;zz++)for(let xx=65;xx<132&&!lane;xx++){
-    const q={x:xx,z:zz,yaw:0};if([0,.5,1].every(d=>g.backhoeClear({...q,z:zz+d})))lane=q;
+   let lane;for(let zz=12;zz<180&&!lane;zz++)for(let xx=12;xx<180&&!lane;xx++){
+    for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+     const q={x:xx,z:zz,yaw},sn=Math.sin(yaw),cs=Math.cos(yaw);
+     if([0,.7,1.4,2.1,2.8,3.5,4.2].every(d=>g.backhoeClear({...q,x:xx+sn*d,z:zz+cs*d}))&&[-.9,-.45,0,.45,.9].every(u=>{
+       const x=xx+cs*u+sn*2,z=zz-sn*u+cs*2;
+       return g.earth.allowed(Math.round(x),Math.round(z))&&Math.abs(g.earth.height(x,z))<.02&&[-3,0,3].every(a=>[-3,0,3].every(b=>!g.world.waterAt(g.world.idx(Math.round(x+a),Math.round(z+b)))));
+     })&&Array.from({length:43},(_,i)=>i*.1).every(d=>g.backhoeClear({...q,x:xx+sn*d,z:zz+cs*d}))){lane=q;break;}
+    }
    }
    assert(lane);Object.assign(retro.pose,lane,{speed:0,steer:0});g.frames(2);
+   const sn=Math.sin(lane.yaw),cs=Math.cos(lane.yaw),cut={x:lane.x+sn*2,z:lane.z+cs*2};let soil=0;
+   for(const u of [-.9,-.45,0,.45,.9])soil+=g.earth.cut(cut.x+cs*u,cut.z-sn*u,6,'backhoeRear');
+   assert(soil>0);const cuttingDepth=g.earth.height(cut.x,cut.z);assert(cuttingDepth<-.12);
    const pedal=els.get('drivePedal'),track=els.get('pedalTrack');
-   const vehicleEvent={pointerId:812,clientX:195,clientY:100,button:0,preventDefault:noop};
-   pedal.listeners.pointerdown[0](vehicleEvent);g.frames(35);pedal.listeners.pointerup[0]({pointerId:812});g.frames(30);
-   assert(retro.pose.z>lane.z+.3,'retro se desloca por pedal real');
+   const vehicleEvent={pointerId:812,clientX:195,clientY:0,button:0,preventDefault:noop};
+   pedal.listeners.pointerdown[0](vehicleEvent);g.frames(115);pedal.listeners.pointerup[0]({pointerId:812});g.frames(30);
+   const travelled=(retro.pose.x-lane.x)*sn+(retro.pose.z-lane.z)*cs;if(travelled<=2.6)console.log('blocked diagnostic',lane,retro.pose,g.backhoeSupport(retro),g.backhoeClear({...retro.pose,x:retro.pose.x+sn*.08,z:retro.pose.z+cs*.08},retro.pose),g.backhoeTerrainPassable({...retro.pose,x:retro.pose.x+sn*.08,z:retro.pose.z+cs*.08},g.earth.height,retro.pose),g.riverTrial.depth(cut.x,cut.z),cuttingDepth);assert(travelled>2.6,'retro atravessa corte real por pedal: '+travelled);console.log('SET7 atravessou corte real de '+cuttingDepth.toFixed(3)+' células em '+travelled.toFixed(2)+' células de percurso.');
    els.get('tractorCamera').onclick();assert(g.tractorCam.first,'câmera da retro em primeira pessoa');els.get('tractorCamera').onclick();
    els.get('exit').onclick();els.get('exit').onclick();g.save();
    console.log('Retroescavadeira: duas conchas escavam e despejam, pés apoiados, retorno à condução.');
@@ -267,4 +276,10 @@ try{
  assert.equal(after.fineVertices.reduce((n,p)=>n+p[1],0)/FINE_PARCEL+after.held.length+(after.excavator?.length??0)+after.loose.length,volume);
  console.log('Save LAB 0.1.83 com espigão reaberto no jogo real: perfil corrigido sem perder volume.');
  console.log('5 entradas reais da página, sem substituição do seletor de modo; renderizador simulado.');
+ const oldMatch=globalThis.matchMedia;globalThis.matchMedia=q=>({matches:q.includes('pointer: coarse'),addEventListener:noop});
+ const mobile=await import(entry.href+'?mobile-economy');assert.equal(mobile.perfMode,'economy');assert(mobile.renderer.ratio<=.85);
+ const draws=mobile.renderer.count;mobile.frames(120);assert(mobile.renderer.count-draws>=59&&mobile.renderer.count-draws<=61);
+ mobile.showPerformance();const buttons=els.get('panelBody').children;const full=buttons.find(b=>b.textContent?.includes('60 FPS'));assert(full);full.onclick();assert.equal(mobile.perfMode,'quality');
+ assert.equal(storage.get('fabrik.agro.performance.v1'),'quality');els.get('close').onclick();globalThis.matchMedia=oldMatch;
+ console.log('Entrada móvel real: 30 FPS e escala .85 por padrão, seleção 60 FPS persistida.');
 }finally{unlinkSync(entry);}

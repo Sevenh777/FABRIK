@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.89
+# FABRIK Agro Sandbox · LAB 0.1.90
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -430,3 +430,6 @@ Nova máquina de rodas com pá frontal, retro articulada, estabilizadores hidrá
 
 ### LAB 0.1.89 — Identidade SET7
 A retroescavadeira recebe marca SET7 no catálogo, na cobertura da cabine e em ambos os lados da lança traseira. ID lógico, cargas, movimento, controles e saves permanecem intactos; a escavadeira de esteiras BAT não muda.
+
+### LAB 0.1.90 — Solo e temperatura
+Pressão de rodas/esteiras com frações de parcela, sem grandes sulcos por passagem. SET7 segue pneus, eixo e piso em vez de comparar a altura de pontos sob ambas as conchas. Terreno conserva a grade 4×4 e usa triangulação adaptativa onde há alteração real; atualização localizada e limite gráfico de FPS e resolução selecionável, Economia por padrão no Android.

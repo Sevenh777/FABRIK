@@ -1,5 +1,5 @@
 import {Vector3,Quaternion} from 'three';
-import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=003';
+import {createFineEarth,FINE_RESOLUTION} from './fine-earth-001.js?v=004';
 import {createEarthworks,loaderAtStand} from './earthworks-001.js?v=001';
 
 // MAX_GRAINS is the initial rendering allocation, not a world soil limit.
@@ -20,10 +20,11 @@ const dumpGrain=g=>[g.x,g.y,g.z,g.vx,g.vy,g.vz,+g.rest];
 // a simulated parcel with conserved volume, not an untracked particle effect.
 export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=()=>false,{baseHeight=()=>0,editableBed=false,sandbox=false,fineTerrain=false,onChange=()=>{}}={}){
  const width=world.W+1,depth=world.H+1,vertices=new Map(),held=[],excavator=[],backhoeFront=[],backhoeRear=[],loose=[];
- let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;
+ let mounted=false,stand=null,revision=0,carry=0,serial=0,bounds=null;const dirtyRegions=new Map();
  const localG=new Vector3(),p=new Vector3(),v=new Vector3(),q=new Quaternion(),qInv=new Quaternion();
  const key=(x,z)=>z*width+x, at=(x,z)=>vertices.get(key(x,z))??0;
  const changed=(x,z)=>{
+  const k=Math.floor(x/32)+':'+Math.floor(z/32),r=dirtyRegions.get(k);if(r){r.x0=Math.min(r.x0,x);r.z0=Math.min(r.z0,z);r.x1=Math.max(r.x1,x);r.z1=Math.max(r.z1,z);}else dirtyRegions.set(k,{x0:x,z0:z,x1:x,z1:z});
   if(!bounds)bounds={x0:x,z0:z,x1:x,z1:z};
   else{bounds.x0=Math.min(bounds.x0,x);bounds.z0=Math.min(bounds.z0,z);bounds.x1=Math.max(bounds.x1,x);bounds.z1=Math.max(bounds.z1,z);}
  };
@@ -228,8 +229,21 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
  return {
   height,hasGround,cut,grade,held,excavator,backhoeFront,backhoeRear,loose,allowed,settleTerrain,
   resolution:fine?FINE_RESOLUTION:1,
-  pressure(a,b){
-   if(a.x===b.x&&a.z===b.z||!allowed(a.x,a.z)||!allowed(b.x,b.z)||height(b.x,b.z)-height(a.x,a.z)>.14)return false;
+  pressure(a,b,units=8){
+   if(Math.hypot(a.x-b.x,a.z-b.z)<.25||!allowed(iv(a.x),iv(a.z))||!allowed(iv(b.x),iv(b.z)))return false;
+   // Ordinary travel displaces a small fraction of one excavator parcel,
+   // not an entire shovel load. Stop deepening wheel ruts once the
+   // adjacent shoulder is raised; deliberate excavation remains unlimited.
+   if(fine){
+    if(height(b.x,b.z)-height(a.x,a.z)>.047)return false;
+    const n=Math.max(1,Math.min(12,Math.round(units)));
+    if(!fine.change(a.x,a.z,-1,allowed,onChange,undefined,n))return false;
+    if(!fine.change(b.x,b.z,1,allowed,onChange,undefined,n)){
+     fine.change(a.x,a.z,1,allowed,onChange,undefined,n);return false;
+    }
+    revision++;settleTerrain();return true;
+   }
+   if(height(b.x,b.z)-height(a.x,a.z)>.14)return false;
    if(!changeAt(a.x,a.z,-1,true))return false;
    if(!changeAt(b.x,b.z,1,true)){changeAt(a.x,a.z,1,true);return false;}
    settleTerrain();return true;
@@ -253,8 +267,10 @@ export function createGranularEarth(world,raw,protectedCell=()=>false,riverBank=
     settleTerrain();
    }
   },
+  dirtyRegions(){const list=[...dirtyRegions.values()].map(({x0,z0,x1,z1})=>({x:x0,z:z0,width:Math.max(1,x1-x0),depth:Math.max(1,z1-z0)}));dirtyRegions.clear();bounds=null;return list;},
   dirty(){
    if(!bounds)return null;
+   dirtyRegions.clear();
    const {x0,z0,x1,z1}=bounds;bounds=null;
    // vertices live at half-cell positions.
    return {x:x0,z:z0,width:Math.max(1,x1-x0),depth:Math.max(1,z1-z0)};

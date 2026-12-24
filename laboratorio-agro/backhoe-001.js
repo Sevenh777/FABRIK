@@ -16,14 +16,52 @@ export function backhoeCommand(a,dt,cmd,mode){
 }
 export function rearTransport(a){return Math.abs(a.swing)<.08&&Math.abs(a.boom-BACKHOE_PARK.boom)<.10&&Math.abs(a.stick-BACKHOE_PARK.stick)<.10&&Math.abs(a.tilt-BACKHOE_PARK.tilt)<.12;}
 export function localToMap(p,x,z){const c=Math.cos(p.yaw),s=Math.sin(p.yaw);return {x:p.x+x*c+z*s,z:p.z-x*s+z*c};}
+// Actual tire contact envelope, not ground under the distant front/rear
+// buckets. The rounded rubber rolls into and out of the fine surface.
+export const BACKHOE_WHEELS=Object.freeze([-1,1].flatMap(s=>[{u:s*.66,v:.91,r:.385,w:.245},{u:s*.70,v:-.88,r:.585,w:.34}]));
 export function backhoeGround(p,height,legs=0){
- const f=localToMap(p,0,.91),r=localToMap(p,0,-.88),l=localToMap(p,-.70,0),q=localToMap(p,.70,0);
- const pitch=clamp(-Math.atan2(height(f.x,f.z)-height(r.x,r.z),1.79),-.42,.42),roll=clamp(Math.atan2(height(q.x,q.z)-height(l.x,l.z),1.4),-.40,.40);
- return {ground:(height(f.x,f.z)+height(r.x,r.z)+height(l.x,l.z)+height(q.x,q.z))*.25+legs*.085,pitch,roll};
+ const cs=Math.cos(p.yaw),sn=Math.sin(p.yaw);
+ const h=(u,v)=>height(p.x+u*cs+v*sn,p.z-u*sn+v*cs);
+ const supports=BACKHOE_WHEELS.map(q=>{
+  let top=-Infinity;
+  for(const d of [-.9,-.65,-.35,0,.35,.65,.9]){
+   const v=q.r*d,sag=q.r-Math.sqrt(Math.max(0,q.r*q.r-v*v));
+   for(const u of [-.43,0,.43])top=Math.max(top,h(q.u+u*q.w,q.v+v)-sag);
+  }
+  return {...q,h:top};
+ });
+ const [fl,rl,fr,rr]=supports;
+ const f=(fl.h+fr.h)/2,r=(rl.h+rr.h)/2,ls=(fl.h+rl.h)/2,rs=(fr.h+rr.h)/2;
+ const grade=(f-r)/1.79,cross=(rs-ls)/1.36;
+ const pitch=clamp(-Math.atan(grade),-.70,.70),roll=clamp(Math.atan(cross),-.48,.48);
+ const off=(u,v)=>u*Math.sin(roll)*Math.cos(pitch)-v*Math.sin(pitch);
+ // Rigid rear axle and oscillating front axle: the model follows the
+ // contact plane with limited axle travel over unequal wheel heights.
+ const fit=supports.map(q=>q.h-off(q.u,q.v)),ground=(fit.reduce((a,b)=>a+b,0)/4);
+ const wheelLift=fit.map(n=>clamp((n-ground)/Math.max(.57,Math.cos(pitch)*Math.cos(roll)),-.30,.30));
+ let belly=0;
+ for(const u of [-.42,0,.42])for(const v of [-.95,-.48,0,.48,.95])belly=Math.max(belly,h(u,v)-ground-off(u,v)-.37);
+ const twist=Math.max(...fit)-Math.min(...fit);
+ return {ground:ground+legs*.085,pitch,roll,wheelLift,supports,grade,cross,belly,twist};
+}
+export function backhoeTerrainPassable(p,height,previous=null){
+ const s=backhoeGround(p,height);
+ // Smooth cuts and ramps are traversable; a true near-vertical bank,
+ // rollover or high-centering remains a physical limit.
+ const score=q=>Math.max(Math.abs(q.grade)-1.02,Math.abs(q.cross)-.82,q.belly-.23,q.twist-.70,0);
+ const severity=score(s);
+ if(severity<=.001)return true;
+ // Let a machine escape an already bad position rather than trap it.
+ return !!previous&&severity<=score(backhoeGround(previous,height))+.002;
 }
 export function backhoeFits(p,clear){
- for(const x of [-.94,-.47,0,.47,.94])for(const z of [-2.65,-1.72,-.9,0,.9,1.7,2.25,2.75]){
-  const a=localToMap(p,x,z);if(!clear(a.x,a.z))return false;
+ // The tyres, cab and rear support bracket are solid. The raised boom
+ // and bucket are not a five-cell-long solid slab from front to rear.
+ for(const x of [-.94,-.47,0,.47,.94])for(const z of [-1.64,-.90,0,.91,1.35]){
+  const a=localToMap(p,x,z);if(!clear(a.x,a.z,'body'))return false;
+ }
+ for(const [x,z] of [[-.82,2.42],[0,2.42],[.82,2.42],[0,2.74],[-.36,-2.30],[0,-2.72],[.36,-2.30]]){
+  const a=localToMap(p,x,z);if(!clear(a.x,a.z,'raised'))return false;
  }return true;
 }
 export function protectBackhoe(p,x,z,legs=0){
