@@ -4,7 +4,7 @@ import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {companyCatalogs,handmade} from '../company-catalogs-001.js';
-import {exclusiveEquipment,fabricatorRules} from '../economy-001.js';
+import {exclusiveEquipment,fabricatorRules,projectRules} from '../economy-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -14,7 +14,7 @@ function seeded(fn,seed=27){
 const make=(state,extra)=>seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,...extra}));
 const start=make().exportState();
 const load=change=>{const s=structuredClone(start);change?.(s);return make(s);};
-const KITS=Object.keys(fabricatorRules.equipment);
+const KITS=Object.keys(fabricatorRules.equipment),BASIC=KITS.filter(k=>fabricatorRules.equipment[k]===null);
 // Área livre de 11 × 7 com gerador, poste e a fabricadora no centro, saída para leste.
 function plant(change){
  const c=load(s=>{for(const k in s.inv)s.inv[k]=999;for(const k in s.kit)s.kit[k]=20;change?.(s);});
@@ -30,14 +30,15 @@ function plant(change){
 }
 const fill=(c,o,k)=>{for(const [a,n] of Object.entries(c.C[k]))assert(c.feed(o.x,o.z,a,n),k+' '+a);};
 
-test('lista inicial: básicos, com vendedor, sem exclusivos nem a própria fabricadora',()=>{
+test('lista: básicos liberados, exclusivos só com projeto, todos com vendedor',()=>{
  const c=load();
  assert.deepEqual(c.recipes.fabricator,KITS);
  for(const k of KITS){
-  assert(c.TYPES.includes(k),k);assert(!Object.hasOwn(exclusiveEquipment,k),k);assert(c.fabricationUnlocked(k),k);
+  assert(c.TYPES.includes(k),k);assert.equal(c.fabricationUnlocked(k),BASIC.includes(k),k);
+  assert(!BASIC.includes(k)||!Object.hasOwn(exclusiveEquipment,k),k);
   assert(!handmade.structures.includes(k),k);assert(c.sellerOf(k),k);
   assert.equal(c.R[k][0],c.C[k],k+' usa a receita existente');
-  for(const [a,n] of Object.entries(c.C[k]))assert(c.I[a]&&n<=20,k+' '+a);
+  for(const [a,n] of Object.entries(c.C[k]))assert(c.I[a],k+' '+a);
   assert.equal(c.canHandCraft(k),false,k);
  }
  assert(!KITS.includes('fabricator'));assert.equal(c.fabricationUnlocked('electricblast'),false);
@@ -64,14 +65,15 @@ test('compra somente no local, na VÉRTICE, sem reputação; à mão não',()=>{
 });
 
 test('cada kit gasta exatamente a receita, no tempo e com a energia previstos',()=>{
- const {c,o,m,run}=plant();
+ const {c,o,m,run:step}=plant(s=>{s.projects=Object.keys(projectRules);});
+ const run=n=>{for(;n>0;n-=50){c.feed(o.x-2,o.z-3,'coal',20);step(Math.min(n,50));}};
  for(const k of KITS){
   c.feed(o.x-2,o.z-3,'coal',20);assert(c.setRecipe(o.x,o.z,k));fill(c,o,k);
   const before=c.kit[k],inv={...c.inv},ticks=Math.ceil(c.componentTimes[k]/.4-1e-9);
   run(ticks-1);assert.equal(m.out[k]||0,0,k+' cedo demais');
   assert.equal(c.getPowerStatus().supplied>=fabricatorRules.power,true,k);
   run(1);assert.equal(m.out[k],1,k);assert(Object.values(m.buf).every(n=>n===0),k);
-  assert(c.collect(o.x,o.z).ok);assert.equal(c.kit[k],before+1,k);assert.deepEqual({...c.inv},inv,k);
+  assert(c.collect(o.x,o.z).ok);assert.equal(c.kit[k],before+1,k);assert.deepEqual({...c.inv,coal:0},{...inv,coal:0},k);
   m.t=0;
  }
 });
@@ -142,7 +144,7 @@ test('save: kits em máquina, esteira, filtro e depósito voltam iguais e a prod
  assert.deepEqual(again.exportState(),saved);
  for(let i=0;i<50;i++){c.tick();again.tick();}
  assert.deepEqual(again.exportState(),c.exportState());
- const bad=structuredClone(saved);bad.grid[c.idx(o.x,o.z)].recipe='electricblast';assert.throws(()=>make(bad));
+ const bad=structuredClone(saved);bad.grid[c.idx(o.x,o.z)].recipe='laboratory';assert.throws(()=>make(bad));
  const wrong=structuredClone(saved);wrong.inv.furnace=1;assert.throws(()=>make(wrong));
 });
 

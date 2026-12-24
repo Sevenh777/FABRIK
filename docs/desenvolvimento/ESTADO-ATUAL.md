@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 e 03.2 concluídas e mescladas; Fase 03.3 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescladas; Fase 03.4 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #61.
-- Versão do jogo: 0.3.92 na `main`; 0.3.93 proposta na Fase 03.3 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #62.
+- Versão do jogo: 0.3.93 na `main`; 0.3.94 proposta na Fase 03.4 (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -25,7 +25,8 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 e 03.2 concluídas e mescla
 | 02.5B — Sucata industrial | Aprovada e mesclada (PR #59) |
 | 03.1 — Restrição da fabricação manual | Aprovada e mesclada (PR #60) |
 | 03.2 — Fabricadora de equipamentos | Aprovada e mesclada (PR #61) |
-| 03.3 — Laboratório industrial | Aguardando aprovação |
+| 03.3 — Laboratório industrial | Aprovada e mesclada (PR #62) |
+| 03.4 — Pesquisa e projetos técnicos | Aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -188,7 +189,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 03.3 — Laboratório industrial (24/12/2026)
 - Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `9860858`; commits no pull request.
-- Versão: 0.3.92 → 0.3.93 (proposta).
+- Versão: 0.3.92 → 0.3.93.
 - Arquivos: `technical-projects-001.js` (novo), `economy-001.js`, `company-catalogs-001.js`, `fabrik-regiao-043.js`, `industrial-pack-023.js`, `construcao-01.html`, `escola-industrial-001.js`, testes e documentação.
 - Identificador `laboratory`. Ocupa 2 × 2 e é comprado na VÉRTICE, no local, por R$ 9.000 e sem reputação. Não pode ser feito à mão nem na fabricadora.
 - Parâmetros: `laboratoryRules` e `machinePrices.laboratory`, em `economy-001.js`.
@@ -198,10 +199,35 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Preparação: `technical-projects-001.js` tem o catálogo de projetos, vazio, e o registro permanente dos desbloqueios. `fabricationUnlocked` consulta esse registro, que também serve a projetos vendidos pelas empresas. A árvore tecnológica e as receitas de pesquisa não foram implementadas.
 - Testes: 50 de 50 aprovados. Entrega por esteira, painel, guia, catálogo, prévia e venda conferidos no Chromium em tela de celular.
 - Saves: um save da 0.3.92 com 44 máquinas evolui igual nos dois núcleos por 500 ticks. O campo opcional `projects` só aparece quando houver desbloqueios. A 0.3.92 não abre saves gravados na 0.3.93, porque não conhece o novo equipamento.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #62).
+
+### Fase 03.4 — Pesquisa e projetos técnicos (24/12/2026)
+- Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `7edff93`; commits no pull request.
+- Versão: 0.3.93 → 0.3.94 (proposta).
+- Arquivos: `technical-projects-001.js`, `economy-001.js`, `fabrik-regiao-043.js`, `industrial-pack-023.js`, `construcao-01.html`, `escola-industrial-001.js`, `training-002.js`, testes, `CLAUDE.md` e documentação.
+- Regras aprovadas pelo proprietário: só componentes industriais; duração proporcional à complexidade; projetos independentes com pré-requisitos técnicos; uma pesquisa por laboratório, com vários laboratórios; falta de energia pausa e preserva; alguns projetos também à venda; conversão elétrica exige projeto; cancelar devolve o que não foi consumido; desbloqueio permanente.
+- Parâmetros em `economy-001.js`: `projectRules` (custo, complexidade, requisitos e venda), `laboratoryRules.secondsPerComplexity` (120 s) e `fabricatorRules.equipment` (o que cada projeto libera).
+
+| Projeto | Requer | Duração | Compra |
+|---|---|---|---|
+| Eletrificação | — | 2 min | INFIN, R$ 4.000 |
+| Metalurgia elétrica | Eletrificação | 4 min | FERRUM, R$ 12.000, reputação 50 |
+| Sistemas de fluidos | — | 4 min | NEXUS, R$ 12.000, reputação 25 |
+| Energia renovável | Eletrificação | 6 min | INFIN, R$ 15.000, reputação 50 |
+| Armazenamento inteligente | Eletrificação | 6 min | ATLAS, R$ 18.000, reputação 50 |
+| Redução por hidrogênio | Metalurgia elétrica e Sistemas de fluidos | 8 min | Só por pesquisa |
+
+- Progressão: a compra de máquinas prontas não exige projeto. Todo projeto pode ser pesquisado com componentes feitos em máquinas vendidas sem reputação.
+- Conversão: exige Eletrificação; no alto-forno e na aciaria, Metalurgia elétrica. Máquinas já convertidas não mudam. Saves antigos também precisam do projeto para novas conversões.
+- Fabricadora: a entrada aceita mais de 20 unidades quando o kit exige (24 chapas de aço no Armazém Inteligente).
+- Modelagem: diretriz incluída no `CLAUDE.md`. Laboratório e fabricadora já têm cabeçote e rotores em grupos próprios, com pivô; nenhum foi remodelado e nenhuma animação foi acrescentada.
+- Testes: 51 de 51 aprovados. Pesquisa, cancelamento, conclusão, conversão, guia e loja da INFIN conferidos no Chromium em tela de celular.
+- Saves: um save da 0.3.93 com 45 máquinas evolui igual nos dois núcleos por 500 ticks. A 0.3.93 não abre saves com projetos desbloqueados.
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
-- Laboratório: método, custos, duração, insumos e catálogo de pesquisa continuam sem definição (documento 02, § 7). Até lá, ele só armazena componentes.
+- Documento 02, §§ 7 e 11: ainda descrevem a pesquisa como indefinida. Incorporar as regras aprovadas na Fase 03.4.
+- Projetos técnicos: custos, preços, durações e reputações são valores iniciais, a calibrar.
 - Preço, energia, capacidade e lista de componentes do laboratório são valores iniciais, a calibrar.
 - Preço, energia, tempo e lista da fabricadora são valores iniciais, a calibrar.
 - O documento 02 prevê a fabricadora para máquinas avançadas. Alto-forno, aciaria, versões elétricas, fluidos e exclusivos ficaram para os projetos técnicos.

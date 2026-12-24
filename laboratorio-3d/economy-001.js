@@ -107,10 +107,9 @@ export const exclusiveEquipment = Object.freeze({
 
 // Fabricadora de equipamentos. As receitas são os custos das estruturas, já cadastrados no
 // núcleo: aqui só se define o que ela pode fazer. null: básico, liberado desde a compra da
-// máquina. Um futuro projeto técnico entra com o seu identificador (technical-projects-001.js)
-// no lugar de null e fica recusado até ser desbloqueado.
-// Não incluir a própria fabricadora nem equipamento exclusivo sem projeto. Cada insumo de
-// uma receita precisa caber em 20 unidades, o limite de entrada das máquinas.
+// máquina. Os demais trazem o projeto técnico (projectRules) que os libera. O projeto de uma
+// versão elétrica libera também a conversão da máquina convencional correspondente.
+// Não incluir a própria fabricadora nem equipamento exclusivo sem projeto.
 // ATENÇÃO: retirar um equipamento faz saves com o kit dele numa máquina, esteira ou
 // depósito serem recusados.
 export const fabricatorRules = Object.freeze({
@@ -120,21 +119,67 @@ export const fabricatorRules = Object.freeze({
     furnace: null, mine: null, forest: null, saw: null, crusher: null, assembler: null,
     rolling: null, drawing: null, forming: null,
     split: null, merge: null, inserter: null, longinserter: null, generator: null,
+    electricfurnace: 'electrification', electricmine: 'electrification', electricforest: 'electrification',
+    electricsaw: 'electrification', electriccrusher: 'electrification', electricassembler: 'electrification',
+    electricrolling: 'electrification', electricdrawing: 'electrification', electricforming: 'electrification',
+    blast: 'metallurgy', steelworks: 'metallurgy', electricblast: 'metallurgy', electricsteelworks: 'metallurgy',
+    pump: 'fluids', tank: 'fluids', vent: 'fluids', oilrig: 'fluids', refinery: 'fluids', reactor: 'fluids',
+    solar: 'renewable', battery: 'renewable',
+    warehouse: 'smartStorage', smartwarehouse: 'smartStorage',
+    electrolyzer: 'hydrogenReduction', hydrogenfurnace: 'hydrogenReduction',
   }),
 });
 
-// Laboratório industrial. Guarda componentes para a pesquisa, ainda não implementada.
+// Laboratório industrial. Guarda componentes e pesquisa projetos técnicos, um por vez.
 // ATENÇÃO: reduzir capacity faz saves com laboratórios mais cheios serem recusados. As demais
 // mudanças são seguras: o que já estiver guardado pode ser retirado.
 export const laboratoryRules = Object.freeze({
   power: 3, // energia por tick enquanto ligado
   capacity: 400, // total de componentes
   perItem: 40, // limite por componente, para um só não ocupar tudo
+  secondsPerComplexity: 120, // duração da pesquisa: complexidade × este valor
   accepts: Object.freeze([
     'gear', 'wire', 'coil', 'terminal', 'motor', 'bearing', 'shaft', 'piston', 'gearbox',
     'industrialvalve', 'housing', 'steelsheet', 'glass', 'plastic', 'rubber', 'compactBattery',
     'circuitBoard', 'controlModule', 'cameraModule',
   ]),
+});
+
+// Projetos técnicos. Todos podem ser pesquisados; os que têm offer também são vendidos na
+// empresa indicada, com o desconto da reputação. Valores iniciais, a calibrar.
+// cost: componentes de laboratoryRules.accepts, cada um até perItem. Devem poder ser produzidos
+// com equipamentos à venda sem reputação. requires: projetos anteriores, sem ciclos.
+// Mudar custo ou complexidade não invalida pesquisas em andamento.
+export const projectRules = Object.freeze({
+  electrification: {
+    complexity: 1, requires: [],
+    cost: { motor: 4, wire: 20, coil: 6, terminal: 8 },
+    offer: { company: 'infin', price: 4000, reputation: 0 },
+  },
+  metallurgy: {
+    complexity: 2, requires: ['electrification'],
+    cost: { motor: 6, gear: 20, bearing: 6, shaft: 4, steelsheet: 12 },
+    offer: { company: 'ferrum', price: 12000, reputation: 50 },
+  },
+  fluids: {
+    complexity: 2, requires: [],
+    cost: { industrialvalve: 4, piston: 4, motor: 4, housing: 8, steelsheet: 10 },
+    offer: { company: 'nexus', price: 12000, reputation: 25 },
+  },
+  renewable: {
+    complexity: 3, requires: ['electrification'],
+    cost: { glass: 24, wire: 40, coil: 12, motor: 6, terminal: 16 },
+    offer: { company: 'infin', price: 15000, reputation: 50 },
+  },
+  smartStorage: {
+    complexity: 3, requires: ['electrification'],
+    cost: { controlModule: 3, circuitBoard: 6, cameraModule: 2, motor: 6, gearbox: 2 },
+    offer: { company: 'atlas', price: 18000, reputation: 50 },
+  },
+  hydrogenReduction: { // só por pesquisa
+    complexity: 4, requires: ['metallurgy', 'fluids'],
+    cost: { industrialvalve: 6, controlModule: 4, motor: 8, coil: 12, bearing: 8, gearbox: 4 },
+  },
 });
 
 // Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores

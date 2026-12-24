@@ -58,7 +58,7 @@ export const lessons=[
  chapter('Eletricidade e apagões','Monte uma rede que continue funcionando à noite.',[
  'Coloque um gerador e abasteça com carvão. Painéis solares ajudam durante o dia. A bateria guarda energia excedente para quando a geração cair.',
  'Coloque um poste perto da fonte. A área de cobertura é 7 × 7. Entre postes, some os passos horizontais e verticais. O limite é seis.',
- 'Posicione uma máquina elétrica na cobertura. No painel Rede, compare oferta e procura. Para adaptar uma máquina existente, procure Converter e confira o custo antes de confirmar.'
+ 'Posicione uma máquina elétrica na cobertura. No painel Rede, compare oferta e procura. Para adaptar uma máquina existente, procure Converter e confira o custo antes de confirmar. A conversão exige o projeto técnico correspondente, pesquisado no Laboratório Industrial ou comprado em uma empresa.'
  ],'Se a produção parar à noite, confira o carvão e a carga. Geração suficiente em outra rede não alimenta um poste isolado.','generator pole solar battery electricfurnace',[
  built('generator','Instale um gerador em terreno livre.'),make('generator','Interagir → abra o gerador e coloque carvão mineral com +10.',m=>m.buf?.coal>0||m.heat>0),
  built('pole','Ponha um poste ao lado do gerador.'),

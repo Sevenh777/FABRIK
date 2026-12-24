@@ -96,8 +96,9 @@ test('saves: máquinas, kits, materiais e receitas preservados; remover devolve 
   const n=again.kit[k];assert(again.removeAt(p.x,p.z).ok);assert.equal(again.kit[k],n+1);
   assert(again.build(k,p.x,p.z,0).ok,k);assert.equal(again.kit[k],n);
  }
- // A conversão elétrica continua disponível.
- const [,f]=placed[0];assert(again.upgradeAt(f.x,f.z).ok);
+ // A conversão elétrica exige o projeto técnico.
+ const [,f]=placed[0];assert.equal(again.upgradeAt(f.x,f.z).ok,false);
+ again.projects.unlock('electrification');assert(again.upgradeAt(f.x,f.z).ok);
 });
 
 test('treinamento: índices estáveis; kits e máquinas antigos dispensam a compra',()=>{
