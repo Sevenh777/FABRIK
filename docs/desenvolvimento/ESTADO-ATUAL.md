@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 a 03.5 e 04.1 concluídas e mescladas. Nenhuma tarefa em andamento.
+Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 a 03.5 e 04.1 concluídas e mescladas; Fase 04.2 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #65.
-- Versão do jogo: 0.3.96 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #65 (`a497d10`).
+- Versão do jogo: 0.3.96 na `main`; 0.3.97 proposta na Fase 04.2 (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -29,6 +29,7 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 a 03.5 e 04.1 concluídas e
 | 03.4 — Pesquisa e projetos técnicos | Aprovada e mesclada (PR #63) |
 | 03.5 — Integração da progressão tecnológica | Aprovada e mesclada (PR #63) |
 | 04.1 — Entregas parciais e pagamentos proporcionais | Aprovada e mesclada (PR #65) |
+| 04.2 — Contratos urgentes e recorrentes | Aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos (demais itens) e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -251,7 +252,19 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Decisões do proprietário (24/12/2026): bônus de 10% como acréscimo e lote integral nas encomendas do Éter.
 - Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #65).
 
+### Fase 04.2 — Contratos urgentes e recorrentes (24/12/2026)
+- Branch: `claude/awesome-euler-cxg3zy`; base `a497d10`; commit `85bcbc7`.
+- Versão: 0.3.96 → 0.3.97 (proposta).
+- Parâmetros: `urgent` e `recurring`, em `contractTypes`. Só pedem produtos que o jogador já fabricou; recorrentes exigem reputação 75.
+- Urgente: recompensa 30% maior e prazo em tempo de simulação. Vencido, encerra: parcelas mantidas, sem bônus nem reputação.
+- Recorrente: um ciclo por período, com renovação automática que pode ser desligada. O ciclo seguinte só abre no fim do período; ciclo incompleto encerra o contrato.
+- Saves: campos novos `type`, `duration`, `end`, `start`, `cycle` e `renew`, só nesses contratos.
+- Testes: 54 de 54 aprovados. Detalhes em `RELATORIO-FASE-04.2.md`.
+- Aprovação e mesclagem: pendentes.
+
 ## Pendências
+- Urgentes e recorrentes: chances, prazos, duração dos ciclos e reputação mínima são valores iniciais, a calibrar.
+- O documento 03, § 3, previa multa e perda de reputação no atraso de urgentes. O pedido da Fase 04.2 definiu só o encerramento; falta alinhar o documento.
 - O primeiro pedido da TIMBER, no tutorial, segue por esteira na Expedição e pago na conclusão.
 - Definir a lista definitiva de equipamentos exclusivamente comerciais (documento 02, § 11).
 - Projetos técnicos: custos, preços, durações e reputações são valores iniciais, a calibrar.
