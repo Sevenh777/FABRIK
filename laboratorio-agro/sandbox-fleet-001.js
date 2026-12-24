@@ -1,13 +1,13 @@
 // Persistent damage to the existing machines, independent of the campaign.
-import {createDamageView} from './sandbox-damage-view-001.js?v=001';
+import {createDamageView} from './sandbox-damage-view-001.js?v=002';
 import {VEHICLE_BODY} from './vehicle-exit-001.js?v=007';
 const finite=Number.isFinite;
 export function createSandboxFleet(saved=[],scene=null,height=()=>0){
  const damage=new Map(),view=createDamageView(scene,height);
- if(Array.isArray(saved))for(const [id,value,zones,parts] of saved.filter(r=>Array.isArray(r)&&r.length>=2).slice(0,40)){
+ if(Array.isArray(saved))for(const [id,value,zones,parts,viewVersion] of saved.filter(r=>Array.isArray(r)&&r.length>=2).slice(0,40)){
   if(typeof id!=='string'||id.length>=64||!finite(value)||value<=0)continue;
   const total=Math.min(1,value),hit=Array.isArray(zones)&&zones.length===4&&zones.every(finite)?zones.map(n=>Math.min(1,Math.max(0,n))):[0,0,total,0];
-  damage.set(id,{total,zones:hit,parts:Array.isArray(parts)?parts.slice(0,3).map(p=>({path:p?.path,tri:Array.isArray(p?.tri)?p.tri.slice(0,14):[],pose:Array.isArray(p?.pose)?p.pose.slice(0,6):null})):null});
+  damage.set(id,{total,zones:hit,viewVersion:viewVersion===2?2:undefined,parts:Array.isArray(parts)?parts.slice(0,3).map(p=>({path:p?.path,tri:Array.isArray(p?.tri)?p.tri.slice(0,14):[],pose:Array.isArray(p?.pose)?p.pose.slice(0,6):null})):null});
  }
  const broken=id=>(damage.get(id)?.total??0)>=1;
  function impact(a,b,force,targets){
@@ -31,5 +31,5 @@ export function createSandboxFleet(saved=[],scene=null,height=()=>0){
  }
  return {impact,broken,visual:(id,root)=>view.apply(id,root,damage.get(id)),update:view.update,
   repair(id){view.repair(id);return damage.delete(id);},hasDamage:id=>damage.has(id),shards:view.shards,
-  snapshot:()=>[...damage].sort((a,b)=>a[0].localeCompare(b[0])).map(([id,p])=>[id,p.total,p.zones,p.parts])};
+  snapshot:()=>[...damage].sort((a,b)=>a[0].localeCompare(b[0])).map(([id,p])=>p.viewVersion?[id,p.total,p.zones,p.parts,p.viewVersion]:[id,p.total,p.zones,p.parts])};
 }

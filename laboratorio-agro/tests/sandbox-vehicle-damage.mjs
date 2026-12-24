@@ -59,3 +59,36 @@ test('legacy destroyed records use a localized dent; side of impact is persisten
 test('every ground/air vehicle and trailer carries the SET7 brand without changing logical ID',()=>{
  for(const [id,name] of Object.entries(SET7_NAMES)){const root=atlas[id](new T.Scene());assert.equal(root.userData.brand,'SET7',id);assert.equal(root.userData.vehicleName,name,id);}
 });
+
+test('escavadeiras: impacto e save antigo nunca deformam pinos, esteiras, braço, cilindros ou concha',()=>{
+ for(const id of ['excavator','backhoe']){
+  const scene=new T.Scene(),view=createDamageView(scene,()=>0),m=id==='excavator'?createBatExcavator(scene):createBackhoe(scene);
+  const root=m.root,machinePose={x:10,z:12,yaw:.4,ground:.12};
+  if(id==='excavator')m.render(machinePose,{swing:.5,boom:-.65,stick:1.66,tilt:-.32});
+  else m.render(machinePose);
+  const mechanics=new Map(),panels=new Map();let badPath;
+  function scan(n,path=''){
+   if(n.isMesh){(n.userData.damagePanel?panels:mechanics).set(n,n.geometry);if(n.parent===(m.bucketFrame??m.rearFrame)&&!badPath)badPath=path;}
+   n.children.forEach((child,i)=>scan(child,path+'/'+i));
+  }
+  scan(root);assert(badPath);
+  const old={total:1,zones:[.3,.2,.85,.4],parts:[{path:badPath,tri:[0,1,2],pose:[0,0,0,0,0,0]}]};
+  view.apply(id,root,old);assert.equal(old.viewVersion,2);assert(!old.parts.some(p=>p.path===badPath));
+  assert([...mechanics].every(([node,g])=>node.geometry===g&&node.visible),'mecânica íntegra mesmo em avaria total');
+  assert([...panels].some(([node,g])=>node.geometry!==g),'carcaça continua com dano localizado');
+  if(id==='excavator')m.render(machinePose,{swing:1.7,boom:-.9,stick:1.2,tilt:.4});
+  else m.render(machinePose,undefined,1);
+  assert([...mechanics].every(([node,g])=>node.geometry===g),'movimentação mantém juntas intactas');
+  view.repair(id);assert([...panels].every(([node,g])=>node.geometry===g));
+ }
+});
+
+test('save antigo com concha quebrada migra os fragmentos para a chapa e mantém o dano lógico',()=>{
+ const scene=new T.Scene(),m=createBatExcavator(scene);m.render({x:5,z:5,yaw:0});
+ let path='';const piece=m.bucketFrame.children.find(n=>n.isMesh);
+ for(let o=piece;o!==m.root;o=o.parent)path='/'+o.parent.children.indexOf(o)+path;
+ const f=createSandboxFleet([['excavator',1,[.1,.1,.9,.3],[{path,tri:[0,1,2]}]]],scene);
+ const original=piece.geometry;f.visual('excavator',m.root);assert(f.broken('excavator'));assert.equal(piece.geometry,original);
+ const state=f.snapshot()[0];assert.equal(state[4],2);assert(!state[3].some(p=>p.path===path));
+ const r=createSandboxFleet([state],scene);assert(r.broken('excavator'));assert.deepEqual(r.snapshot()[0],state);
+});

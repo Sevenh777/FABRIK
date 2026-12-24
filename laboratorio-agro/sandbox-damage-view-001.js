@@ -26,11 +26,11 @@ const _center=new T.Vector3(),_size=new T.Vector3();
 const v0=new T.Vector3(),v1=new T.Vector3(),v2=new T.Vector3(),v3=new T.Vector3();
 function collect(root){
  root.updateWorldMatrix(true,true);
- const inv=root.matrixWorld.clone().invert(),box=new T.Box3(),list=[];
+ const inv=root.matrixWorld.clone().invert(),box=new T.Box3(),list=[],shellOnly=root.userData.damagePolicy==='shell-only';
  function visit(node,path,hidden){
   if(hidden||node!==root&&(!node.visible||/piloto|luvas e braços/i.test(node.name)))return;
   const g=node.geometry,m=node.material;
-  if(node.isMesh&&!node.isInstancedMesh&&g?.attributes.position&&!Array.isArray(m)&&m){
+  if(node.isMesh&&!node.isInstancedMesh&&g?.attributes.position&&!Array.isArray(m)&&m&&(!shellOnly||node.userData.damagePanel===true)){
    if(!g.boundingBox)g.computeBoundingBox();
    const local=inv.clone().multiply(node.matrixWorld),b=g.boundingBox.clone().applyMatrix4(local);
    if(!b.isEmpty()&&[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].every(sane)){
@@ -135,17 +135,29 @@ export function createDamageView(scene=null,ground=()=>0){
   const step=Math.ceil(r.total*5),old=models.get(id);
   if(old?.root===root&&old.step===step&&old.broken===(r.total>=1)&&old.zone===r.zones.indexOf(Math.max(...r.zones)))return;
   restore(id);
+  const shellOnly=root.userData.damagePolicy==='shell-only';
+  // Older saves can contain arbitrary triangle fragments from hydraulic
+  // cylinders, tracks and bucket mounts. Never replay those paths against
+  // the new explicitly cosmetic panel set. Damage severity is conserved.
+  const legacyShell=shellOnly&&r.viewVersion!==2&&Array.isArray(r.parts);
+  if(shellOnly&&r.viewVersion!==2){r.parts=null;r.viewVersion=2;discard(id);}
   const {box,list}=collect(root);if(box.isEmpty())return;
   const zone=r.zones.indexOf(Math.max(...r.zones)),modified=[],effective=r.total>=1&&Math.max(...r.zones)>0?r.zones.map(n=>n*Math.max(1,.72/Math.max(...r.zones))):r.zones,targetScene=scene??root.parent;
   // Legacy saves contain no impact direction: use the recorded default zone.
-  const restored=Array.isArray(r.parts);
-  if(r.total>=1&&!restored)r.parts=chooseParts(list,box,r.zones).map(({path,tri})=>({path,tri}));
+  const restored=Array.isArray(r.parts)||legacyShell;
+  if(shellOnly&&Array.isArray(r.parts)){
+   const allowed=new Map(list.map(item=>[item.path,count(item.g)]));
+   const safe=r.parts.filter(p=>validPart(p)&&allowed.has(p.path)&&p.tri.every(t=>t<allowed.get(p.path)));
+   if(safe.length!==r.parts.length){r.parts=safe;discard(id);}
+  }
+  if(r.total>=1&&(!Array.isArray(r.parts)||shellOnly&&!r.parts.length))r.parts=chooseParts(list,box,r.zones).map(({path,tri})=>({path,tri}));
   const parts=(r.parts??[]).filter(validPart).slice(0,3),spawn=r.total>=1&&targetScene&&!shards.has(id),created=[];
   for(const item of list){
    const {node,g,local}=item,inv=local.clone().invert(),a=g.attributes.position;
    let clone=null;
    for(let i=0;i<a.count;i++){
     vertex(g,i,v0).applyMatrix4(local);dentPoint(v0,box,effective,v1);
+    if(shellOnly){const length=v1.distanceTo(v0),limit=.145;if(length>limit)v1.sub(v0).multiplyScalar(limit/length).add(v0);}
     if(v1.distanceToSquared(v0)<1e-10)continue;
     if(!clone)clone=g.clone();
     v1.applyMatrix4(inv);clone.attributes.position.setXYZ(i,v1.x,v1.y,v1.z);

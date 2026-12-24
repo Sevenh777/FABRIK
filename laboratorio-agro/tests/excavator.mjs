@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createGranularEarth,CAPACITY} from '../granular-earth-001.js';
-import {DIG,PARK,excavatorTip,excavatorTeeth,excavatorContactGap,excavatorDig,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from '../excavator-001.js';
+import {DIG,PARK,excavatorTip,excavatorTeeth,excavatorCurl,excavatorBucketLinkage,BUCKET_LINK,BUCKET_CURL_MIN,BUCKET_CURL_MAX,excavatorContactGap,excavatorDig,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from '../excavator-001.js';
 import {createBatExcavator} from '../excavator-model-001.js';
 import {vehicleAxes} from '../vehicle-controls-001.js';
 import {findVehicleExit} from '../vehicle-exit-001.js';
@@ -44,7 +44,7 @@ test('dentes renderizados e ponto de corte coincidem em qualquer orientação te
 });
 test('comandos simultâneos e giro diferencial no lugar, respeitando obstáculos e saída lateral',()=>{
  const a=moveArm(DIG,.5,{swing:1,stick:1,boom:1,bucket:-1});
- assert(a.swing<0&&a.stick<DIG.stick&&a.boom<DIG.boom&&a.tilt<DIG.tilt);
+ assert(a.swing<0&&a.stick<DIG.stick&&a.boom<DIG.boom&&excavatorCurl(a)<excavatorCurl(DIG));
  const p={x:10,z:10,yaw:0};
  const d=createExcavatorDrive(p,q=>excavatorFits(q,(_x,z)=>z<12.1));
  for(let i=0;i<40;i++)d.update(.02,0,1);
@@ -174,4 +174,34 @@ test('duas esteiras independentes: frente, ré, curva e contrarrotação com dir
  const stopped={...f.pose};for(let n=0;n<30;n++)f.updateTracks(1/60,0,0);assert.deepEqual(f.pose,stopped);
  const blocked=createExcavatorDrive(pose,()=>false);blocked.updateTracks(.05,1,1);
  assert.equal(blocked.pose.x,10);assert.equal(blocked.pose.z,10);assert.equal(blocked.travel.left,0);
+});
+
+test('concha SET7: curso relativo de 185 graus, abertura/fechamento independentes e cinemática do balancim',()=>{
+ const m=createBatExcavator(new T.Scene()),pose={x:3,z:5,yaw:.43,ground:.2,pitch:.05,roll:-.07};
+ let a=excavatorArm({...DIG,boom:-.7,stick:.8});
+ const initial=excavatorCurl(a);
+ for(let i=0;i<50;i++)a=driveArm(a,.016,{boom:.4,stick:-.4}).arm;
+ assert(Math.abs(excavatorCurl(a)-initial)<1e-8,'braço e lança não compensam o cilindro da concha');
+ let hi=0,lo=0;
+ for(const dir of [1,-1]){
+  for(let i=0;i<240;i++){
+   a=driveArm(a,.016,{bucket:dir}).arm;
+   assert(!excavatorArmContact(a),'concha não cruza o braço');
+   const angle=excavatorCurl(a),k=excavatorBucketLinkage(angle);
+   assert(Math.abs(Math.hypot(k.b.y-k.a.y,k.b.z-k.a.z)-BUCKET_LINK.rocker)<1e-8);
+   assert(Math.abs(Math.hypot(k.c.y-k.b.y,k.c.z-k.b.z)-BUCKET_LINK.link)<1e-8);
+   m.render(pose,a);
+   assert(m.hinge.getWorldPosition(new T.Vector3()).distanceTo(m.bucketFrame.localToWorld(new T.Vector3(0,.43,0)))<1e-8);
+   const actual=m.stick.worldToLocal(m.bucketFrame.localToWorld(new T.Vector3(0,BUCKET_LINK.lugY,BUCKET_LINK.lugZ)));
+   assert(actual.distanceTo(new T.Vector3(0,k.c.y,k.c.z))<1e-8);
+   for(const [j,mesh,p,q] of [[0,m.coupling.rocker,k.a,k.b],[1,m.coupling.link,k.b,k.c]]){
+    const mat=new T.Matrix4();mesh.getMatrixAt(j,mat);const x=(j?1:-1)*.15;
+    assert(new T.Vector3(0,-.5,0).applyMatrix4(mat).distanceTo(new T.Vector3(x,p.y,p.z))<1e-6);
+    assert(new T.Vector3(0,.5,0).applyMatrix4(mat).distanceTo(new T.Vector3(x,q.y,q.z))<1e-6);
+   }
+  }
+  if(dir===1)hi=excavatorCurl(a);else lo=excavatorCurl(a);
+ }
+ assert(Math.abs(hi-BUCKET_CURL_MAX)<.01&&Math.abs(lo-BUCKET_CURL_MIN)<.01);
+ assert((hi-lo)*180/Math.PI>185,'curso útil');
 });

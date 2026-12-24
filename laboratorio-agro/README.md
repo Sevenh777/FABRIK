@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.92
+# FABRIK Agro Sandbox · LAB 0.1.93
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -451,3 +451,9 @@ SET7 é a fabricante de toda a frota Agro (13 veículos, mais carretinha). Nomes
 Escavar com qualquer concha ou lâmina remove a cobertura rasteira nas células efetivamente cortadas e grava a limpeza no save. A pressão normal dos pneus/esteiras não é uma escavação; vegetação remanescente acompanha o nível real do solo. Partidas antigas com cortes profundos têm cobertura flutuante suprimida por diferença em relação à altura de origem. Árvores derrubadas permanecem como obstáculos e cargas rebocáveis por 60 segundos de simulação, depois são removidas do índice físico/visual sem renascer. O tempo restante e as IDs removidas são persistentes; cabo ligado a tronco expirado é solto, sem travar o veículo. Nenhuma árvore em pé é removida por um temporizador.
 
 270 testes Node passaram. Entrada jogável com renderer simulado confirmou remoção da instância real de vegetação após corte, expiração e gravação da árvore, reabertura sem regrowth, compatibilidade de saves, controles SET7 e 30 FPS. Fluxos históricos passaram. Inspeção visual de geometria Three.js exportada conferiu placas e grade, sem teste físico Android. A origem oficial 3D e o 2D permanecem intactos.
+
+### LAB 0.1.93 — Articulações da escavadeira SET7
+
+Avarias da escavadeira de esteiras e da retroescavadeira atuam somente nas chapas externas identificadas: preservam eixos, pinos, braços, dentes, cilindros, rodas e esteiras. Fragmentos de versões antigas são reconstruídos em chapas apropriadas, sem apagar a avaria lógica. A caçamba da escavadeira de esteiras agora gira relativamente ao braço, com curso de 185,6° e batentes contra interseção. Balancim e biela têm comprimentos fixos, com cilindro ligado ao ponto móvel; também foi corrigida a ligação visual da caçamba traseira da retroescavadeira, mantendo seu controlador validado. Referência: [Volvo EC35/45 Pro (200°)](https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/05-compact-excavators/03-volvo/v-ec35/v-ec35-ec45-pro-2210009876-0509.pdf?v=fr5-Pw#page=2). Um operador precisa recolher a caçamba antes de levantar e transportar; a articulação não se autonivela. O curso relativo da retroescavadeira foi adiado ao detectar regressão na escavação sem estabilizadores.
+
+274 testes Node passaram, incluindo curso, contato, geometria de articulações, proteção das juntas e compatibilidade de avarias. Entrada jogável com renderizador simulado e inspeção da geometria Three.js exportada passaram. Validação no Android físico pendente. Nenhuma mudança no FABRIK oficial ou 2D.

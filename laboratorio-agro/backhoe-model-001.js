@@ -1,7 +1,7 @@
 import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BACKHOE,BACKHOE_PARK,FRONT,REAR,BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=004';
+import {BACKHOE,BACKHOE_PARK,FRONT,REAR,BACKHOE_WHEELS,BACKHOE_RIDE_LIFT,BACKHOE_LINK,backhoeCurl,backhoeBucketLinkage} from './backhoe-001.js?v=005';
 const pal={yellow:0xe6a129,gold:0xf4bc48,shade:0xb17922,black:0x25272a,rubber:0x303132,tread:0x242526,steel:0x626668,edge:0x91928e,rod:0xc0c8cb,glass:0x627e80,seat:0x42443f,light:0xe6e2c7,red:0xad4235,amber:0xf19723};
 const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.31:.82,metalness:k==='rod'?.7:k==='steel'?.35:.07,...(k==='glass'?{transparent:true,opacity:.37,depthWrite:false,side:T.DoubleSide}:{})})]));
 const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(.5,.5,1,16),axis=new T.Vector3(0,1,0);
@@ -28,7 +28,7 @@ function builder(parent){
   o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(axis,d.clone().normalize());o.scale.set(r,d.length(),r);o.updateMatrix();
   const g=cylinder.toNonIndexed().applyMatrix4(o.matrix);(batches[k]??=[]).push(g);
  }
- function finish(){for(const [k,list] of Object.entries(batches)){const g=mergeGeometries(list);for(const a of list)a.dispose();const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='glass';m.receiveShadow=true;parent.add(m);}}
+ function finish(panel=false){for(const [k,list] of Object.entries(batches)){const g=mergeGeometries(list);for(const a of list)a.dispose();const m=new T.Mesh(g,mats[k]);if(panel)m.userData.damagePanel=true;m.castShadow=k!=='glass';m.receiveShadow=true;parent.add(m);}}
  return {box,bevel,profile,pin,link,put,hose,finish};
 }
 // Four-letter industrial stencil, raised only millimetres above the side
@@ -71,18 +71,18 @@ function bucket(parent,sx,sy,sz){
  b.finish();return frame;
 }
 export function createBackhoe(scene){
- const root=group(scene);root.name=BACKHOE.name;root.userData.brand=BACKHOE.brand;root.userData.vehicleName=BACKHOE.name;root.rotation.order='YXZ';
- const body=builder(root),glass=group(root),g=builder(glass);
+ const root=group(scene);root.name=BACKHOE.name;root.userData.brand=BACKHOE.brand;root.userData.vehicleName=BACKHOE.name;root.userData.damagePolicy='shell-only';root.rotation.order='YXZ';
+ const body=builder(root),bodyShell=builder(root),glass=group(root),g=builder(glass);
  body.bevel('black',0,.57,0,1.29,.31,2.34,.06);body.bevel('shade',0,.62,-1.49,1.48,.24,.36,.045);body.bevel('black',0,.48,-1.43,.87,.21,.42,.025);
- body.profile('yellow',[[.20,.74],[1.23,.72],[1.34,.95],[1.18,1.25],[.4,1.38],[.31,1.31]],1.05,0,.045);
- body.profile('shade',[[1.25,.77],[1.30,.94],[1.19,1.23],[1.11,1.23],[1.18,.79]],1.03,0,.018);
- body.profile('black',[[1.38,.88],[1.38,.99],[1.233,1.268],[1.185,1.265],[1.32,.87]],.91,0,.009);
- for(let i=0;i<6;i++)body.bevel('steel',0,.895+i*.062,1.404-i*.029,.82,.025,.028,.006);
- for(const x of [-.27,.27])body.bevel('shade',x,1.405,.64,.035,.026,.48,.005);
+ bodyShell.profile('yellow',[[.20,.74],[1.23,.72],[1.34,.95],[1.18,1.25],[.4,1.38],[.31,1.31]],1.05,0,.045);
+ bodyShell.profile('shade',[[1.25,.77],[1.30,.94],[1.19,1.23],[1.11,1.23],[1.18,.79]],1.03,0,.018);
+ bodyShell.profile('black',[[1.38,.88],[1.38,.99],[1.233,1.268],[1.185,1.265],[1.32,.87]],.91,0,.009);
+ for(let i=0;i<6;i++)bodyShell.bevel('steel',0,.895+i*.062,1.404-i*.029,.82,.025,.028,.006);
+ for(const x of [-.27,.27])bodyShell.bevel('shade',x,1.405,.64,.035,.026,.48,.005);
  for(const s of [-1,1]){
-  body.bevel('light',s*.40,1.223,1.273,.18,.093,.054,.015);
+  bodyShell.bevel('light',s*.40,1.223,1.273,.18,.093,.054,.015);
   body.bevel('red',s*.62,.85,-1.25,.16,.085,.075,.015);
-  body.profile('yellow',[[-1.42,.81],[-1.28,1.28],[-1.02,1.48],[-.61,1.48],[-.30,1.22],[-.21,.92],[-.35,.92],[-.73,1.27],[-1.07,1.27],[-1.29,.81]],.37,s*.73,.032);
+  bodyShell.profile('yellow',[[-1.42,.81],[-1.28,1.28],[-1.02,1.48],[-.61,1.48],[-.30,1.22],[-.21,.92],[-.35,.92],[-.73,1.27],[-1.07,1.27],[-1.29,.81]],.37,s*.73,.032);
   body.bevel('steel',s*.68,.61,.21,.39,.37,.58,.035);
   for(let i=0;i<3;i++)body.bevel('edge',s*.87,.43+.13*i,.19,.23,.055,.48,.01);
   body.bevel('black',s*.64,.99,.88,.035,.24,.46,.009);
@@ -111,7 +111,7 @@ export function createBackhoe(scene){
  body.put(cylinder,'black',-.43,2.249,-.52,.19,.07,.19);body.put(cylinder,'amber',-.43,2.33,-.52,.135,.12,.135);
  for(const s of [-1,1])set7(body,s,.716,2.115,-.36,.022);
  for(const s of [-1,1])for(const z of [.23,-1.10])body.bevel('light',s*.47,2.04,z,.18,.095,.055,.012);
- body.finish();g.finish();
+ body.finish();bodyShell.finish(true);g.finish();
  const tires=BACKHOE_WHEELS.map(q=>tire(root,q.u,q.r-BACKHOE_RIDE_LIFT,q.v,q.r,q.w,q.v>0));
  // Mechanical axle links follow the real wheel hub positions. A backhoe
  // uses an oscillating front axle and rigid rear axle, not racing coils.
@@ -137,6 +137,9 @@ export function createBackhoe(scene){
  const frontJacks=[-1,1].map(s=>({s,move:piston(root,.145),curl:piston(front,.085)}));
  const rearMount=group(root,...REAR.pivot),rear=group(rearMount),stick=group(rear,0,0,REAR.boom),hinge=group(stick,0,0,REAR.stick),rearFrame=bucket(hinge,.70,.80,.83);
  rearFrame.position.y=-REAR.drop;rearFrame.rotation.y=Math.PI;
+ const ears=builder(rearFrame);
+ for(const s of [-1,1])ears.profile('steel',[[-.16,.47],[.045,.47],[.065,.39],[-.055,.30],[-.16,.33]],.08,s*.22,.01);
+ ears.pin('edge',0,.4,0,.115,.65);ears.pin('edge',0,.35,-.12,.10,.59);ears.finish();
  const rm=builder(rearMount);rm.bevel('shade',0,0,0,.57,.34,.36,.04);rm.pin('steel',0,0,0,.22,.59);rm.finish();
  const rb=builder(rear),sb=builder(stick);
  rb.profile('yellow',[[-.15,-.15],[-.14,.15],[.36,.22],[.64,.16],[1.46,.12],[1.57,.03],[1.51,-.11],[.75,-.14],[.31,-.20]],.28,0,.034);
@@ -144,8 +147,14 @@ export function createBackhoe(scene){
  for(const [b,len,w] of [[rb,REAR.boom,.35],[sb,REAR.stick,.29]]){b.pin('edge',0,0,0,.18,w);b.pin('edge',0,0,len,.16,w);}
  for(const s of [-1,1]){for(let i=0;i<2;i++)rb.box('black',s*.148,.025,.30+i*.115,.014,.15,.06,-.28);set7(rb,s,.145,.022,.927,.030);}
  rb.hose('black',[[.18,.13,.02],[.20,.23,.32],[.20,.18,.69],[.20,.15,1.29]],.023);sb.hose('black',[[-.14,.12,.02],[-.17,.20,.22],[-.17,.12,.85],[-.14,.06,1.12]],.02);
- rb.finish();sb.finish();
+ rb.finish();sb.pin('edge',0,BACKHOE_LINK.pivotY,BACKHOE_LINK.pivotZ,.10,.32);sb.finish();
  const rearJacks=[piston(rearMount,.145),piston(rear,.12),piston(stick,.09)];
+ const rocker=new T.InstancedMesh(cylinder,mats.steel,2),link=new T.InstancedMesh(cylinder,mats.shade,2);
+ rocker.name='Balancim traseiro';link.name='Biela traseira';
+ for(const m of [rocker,link]){m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;stick.add(m);}
+ const lkA=v(0,0,0),lkB=v(0,0,0),lkD=v(0,0,0),lkObj=new T.Object3D();
+ function rearLinkSpan(mesh,i,x,a,b,r){lkA.set(x,a.y,a.z);lkB.set(x,b.y,b.z);lkD.subVectors(lkB,lkA);lkObj.position.copy(lkA).lerp(lkB,.5);lkObj.scale.set(r,lkD.length(),r);lkObj.quaternion.setFromUnitVectors(axis,lkD.normalize());lkObj.updateMatrix();mesh.setMatrixAt(i,lkObj.matrix);}
+
  const supports=[-1,1].map(s=>{
   const anchor=group(root,s*.60,.66,-1.58),leg=group(anchor),b=builder(leg);
   b.profile('yellow',[[-.105,-.09],[.105,-.09],[.105,.90],[-.105,.90]],.23,0,.022);b.pin('steel',0,0,0,.17,.29);b.finish();
@@ -169,7 +178,10 @@ export function createBackhoe(scene){
   }
   rearJacks[0](start.set(.18,-.19,-.05),remote(rearMount,rear,.17,.15,.71,end));
   rearJacks[1](start.set(-.18,.16,.48),remote(rear,stick,-.15,.10,.35,end));
-  rearJacks[2](start.set(.14,.09,.35),remote(stick,hinge,.13,-.15,0,end));
+  const linkage=backhoeBucketLinkage(backhoeCurl(a));
+  for(let i=0;i<2;i++){const x=(i?1:-1)*.107;rearLinkSpan(rocker,i,x,linkage.a,linkage.b,.075);rearLinkSpan(link,i,x,linkage.b,linkage.c,.065);}
+  rocker.instanceMatrix.needsUpdate=link.instanceMatrix.needsUpdate=true;
+  rearJacks[2](start.set(0,.12,.26),end.set(0,linkage.b.y,linkage.b.z));
   for(const q of supports){
    const t=a.legs,x=q.s*(.67+.69*t),z=-1.58;
    let y=0;for(let i=0;i<4;i++){root.localToWorld(tmp.set(x,y,z));y+=height(tmp.x,tmp.z)-tmp.y;}
@@ -196,5 +208,5 @@ export function createBackhoe(scene){
  function eye(out,rearView=false){return root.localToWorld(out.set(0,1.70,rearView?-.73:-.15));}
  function setInterior(on){glass.visible=!on;}
  render({x:0,z:0,yaw:0},BACKHOE_PARK);
- return {root,frontFrame,rearFrame,front,stick,rear,rearMount,hinge,supports,tires,axles,render,edge,safeRear,eye,setInterior};
+ return {root,frontFrame,rearFrame,front,stick,rear,rearMount,hinge,coupling:{rocker,link},supports,tires,axles,render,edge,safeRear,eye,setInterior};
 }

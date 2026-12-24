@@ -2,7 +2,7 @@ import {SET7_GLYPHS} from './set7-identity-001.js?v=001';
 import {set7Identity} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BASE,BOOM,STICK,PARK,BUCKET_DROP,BUCKET_SHELL,BUCKET_TEETH,BOOM_PROFILE,STICK_PROFILE} from './excavator-001.js?v=012';
+import {BASE,BOOM,STICK,PARK,BUCKET_DROP,BUCKET_SHELL,BUCKET_TEETH,BOOM_PROFILE,STICK_PROFILE,BUCKET_LINK,excavatorCurl,excavatorBucketLinkage} from './excavator-001.js?v=013';
 const colors={yellow:0xedab24,bright:0xf7c74f,shadow:0xaa7521,dark:0x202326,track:0x333638,
  steel:0x636867,chrome:0xb8c2c8,glass:0x476776,cream:0xf3e7c9,white:0xffffff,red:0xbc3227};
 const M=Object.fromEntries(Object.entries(colors).map(([k,color])=>[k,new T.MeshStandardMaterial({color,
@@ -35,11 +35,11 @@ function build(group){
   const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
   (pieces[k]??=[]).push(new T.TubeGeometry(curve,12,r,5,false));
  }
- function finish(){
+ function finish(panel=false){
   for(const [k,list] of Object.entries(pieces)){
    const parts=list.map(g=>g.index?g.toNonIndexed():g);
    const geo=mergeGeometries(parts);for(const g of new Set([...parts,...list]))g.dispose();
-   const mesh=new T.Mesh(geo,M[k]);group.add(mesh);
+   const mesh=new T.Mesh(geo,M[k]);if(panel)mesh.userData.damagePanel=true;group.add(mesh);
   }
  }
  return {block,roll,put,link,profile,hose,finish};
@@ -101,26 +101,28 @@ function bucketShell(shape){
  b.block('dark',0,.379,-.104,.98,.077,.096);
  b.block('steel',0,.021,.398,1.08,.053,.082);
  for(let i=-2;i<=2;i++)b.profile('steel',BUCKET_TEETH,.112,i*.191);
- b.roll('chrome',0,.43,0,.106,.48);b.finish();
+ // The two coupling ears physically join the hinge pin to the bucket shell.
+ for(const s of [-1,1])b.profile('steel',[[-.16,.475],[.052,.475],[.064,.405],[-.047,.30],[-.15,.33]],.088,s*.205);
+ b.roll('chrome',0,.43,0,.106,.48);b.roll('steel',0,BUCKET_LINK.lugY,BUCKET_LINK.lugZ,.095,.49);b.finish();
 }
 export function createBatExcavator(scene){
  const root=new T.Group(),upper=new T.Group(),boom=new T.Group(),stick=new T.Group(),hinge=new T.Group(),bucket=new T.Group(),glass=new T.Group();
- root.name='Escavadeira SET7';set7Identity(root,'excavator');root.rotation.order='YXZ';scene.add(root);root.add(upper);upper.add(boom,glass);
+ root.name='Escavadeira SET7';set7Identity(root,'excavator');root.userData.damagePolicy='shell-only';root.rotation.order='YXZ';scene.add(root);root.add(upper);upper.add(boom,glass);
  boom.position.set(BASE.x,BASE.y,BASE.z);boom.add(stick);stick.position.z=BOOM;stick.add(hinge);hinge.position.z=STICK;
  hinge.add(bucket);bucket.position.set(0,-BUCKET_DROP,0);
  // Local +Z is the mouth for both the steel shell and granular solver.
  // An excavator curls toward the undercarriage, unlike a loader.
  bucket.rotation.y=Math.PI;bucketShell(bucket);
  const left=makeTrack(root,-.84),right=makeTrack(root,.84);
- const u=build(root),body=build(upper),j1=build(boom),j2=build(stick),gl=build(glass);
+ const u=build(root),body=build(upper),shell=build(upper),j1=build(boom),j2=build(stick),gl=build(glass);
  u.block('dark',0,.34,0,1.67,.35,1.35);u.put(cyl,'steel',0,.666,0,1.31,.158,1.31);u.finish();
- body.profile('yellow',[[-1.53,.77],[-1.56,1.05],[-1.39,1.55],[-1.19,1.64],[-.27,1.59],[.10,1.45],[.23,.91],[.015,.76]],1.87);
- body.profile('shadow',[[-1.54,.77],[-1.56,.9],[.19,.9],[.2,.76]],1.92);body.block('dark',0,1.63,-.85,1.8,.074,1.12);
- body.block('yellow',.46,.88,.52,.48,.30,.71);
+ shell.profile('yellow',[[-1.53,.77],[-1.56,1.05],[-1.39,1.55],[-1.19,1.64],[-.27,1.59],[.10,1.45],[.23,.91],[.015,.76]],1.87);
+ shell.profile('shadow',[[-1.54,.77],[-1.56,.9],[.19,.9],[.2,.76]],1.92);shell.block('dark',0,1.63,-.85,1.8,.074,1.12);
+ body.block('dark',.46,.88,.52,.48,.30,.71);
  for(const s of [-1,1]){
-  for(let i=0;i<6;i++)body.block('shadow',s*.943,1.06+i*.074,-.94,.026,.018,.7);
-  body.block('red',s*.7,.98,-1.576,.19,.095,.034);
-  label(body,s*.958,1.48,-.58,s,.025);
+  for(let i=0;i<6;i++)shell.block('shadow',s*.943,1.06+i*.074,-.94,.026,.018,.7);
+  shell.block('red',s*.7,.98,-1.576,.19,.095,.034);
+  label(shell,s*.958,1.48,-.58,s,.025);
  }
  const cabX=-.465;
  body.block('dark',cabX,.92,.318,.84,.17,1.03);body.block('dark',cabX,2.085,.309,.846,.095,1.052);
@@ -142,15 +144,20 @@ export function createBatExcavator(scene){
  body.block('steel',-.72,.813,.611,.45,.054,.162);
  body.link('dark',[.575,1.63,-1.02],[.575,1.85,-1.083],.095);
  body.link('steel',[.49,1.63,-.55],[.49,1.75,-.55],.058);
- body.roll('dark',BASE.x,BASE.y,BASE.z,.255,.43);body.finish();gl.finish();
+ body.roll('dark',BASE.x,BASE.y,BASE.z,.255,.43);body.finish();shell.finish(true);gl.finish();
  j1.profile('yellow',BOOM_PROFILE,.365);
  j1.hose('dark',[[.191,.151,.10],[.201,.229,.56],[.208,.16,1.22],[.211,.13,1.73],[.20,-.012,1.88]]);
  for(const side of [-1,1])label(j1,side*.193,.092,1.142,side,.034);
  j1.roll('steel',0,0,0,.195,.415);j1.roll('steel',0,0,BOOM,.205,.431);j1.finish();
  j2.profile('yellow',STICK_PROFILE,.263);
  j2.hose('dark',[[.148,-.041,-.04],[.196,-.20,.067],[.156,-.145,.28],[.148,-.091,.69],[.148,-.109,1.29]],.022);
- j2.roll('chrome',0,0,0,.163,.322);j2.roll('chrome',0,0,STICK,.184,.342);j2.finish();
+ j2.roll('chrome',0,0,0,.163,.322);j2.roll('chrome',0,0,STICK,.184,.342);j2.roll('steel',0,BUCKET_LINK.pivotY,BUCKET_LINK.pivotZ,.12,.42);j2.finish();
  const arms=[hydraulic(upper),hydraulic(boom),hydraulic(stick)],s=new T.Vector3(),e=new T.Vector3(),local=new T.Vector3(),eye=new T.Vector3(cabX,1.675,.36);
+ const rocker=new T.InstancedMesh(cyl,M.steel,2),link=new T.InstancedMesh(cyl,M.dark,2);
+ rocker.name='Balancim da concha';link.name='Biela da concha';
+ for(const m of [rocker,link]){m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;stick.add(m);}
+ const coupling={rocker,link};
+ function linkSpan(mesh,i,x,a,b,r){s.set(x,a.y,a.z);e.set(x,b.y,b.z);diff.subVectors(e,s);obj.position.copy(s).lerp(e,.5);obj.scale.set(r,diff.length(),r);obj.quaternion.setFromUnitVectors(axis,diff.normalize());obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);}
  function remote(parent,child,x,y,z,out){
   child.localToWorld(out.set(x,y,z));parent.worldToLocal(out);return out;
  }
@@ -160,10 +167,13 @@ export function createBatExcavator(scene){
   root.updateMatrixWorld(true);
   arms[0](s.set(.424,1.02,.37),remote(upper,boom,.215,.212,.707,e),.133);
   arms[1](s.set(-.219,.206,.44),remote(boom,stick,-.17,.123,.27,e),.101);
-  arms[2](s.set(.179,.11,.39),remote(stick,hinge,.145,-.052,.11,e),.086);
+  const linkage=excavatorBucketLinkage(excavatorCurl(arm));
+  for(let i=0;i<2;i++){const x=(i?1:-1)*.15;linkSpan(rocker,i,x,linkage.a,linkage.b,.102);linkSpan(link,i,x,linkage.b,linkage.c,.085);}
+  rocker.instanceMatrix.needsUpdate=link.instanceMatrix.needsUpdate=true;
+  arms[2](s.set(0,.18,.31),e.set(0,linkage.b.y,linkage.b.z),.108);
   left(travel.left);right(travel.right);
  }
- return {root,upper,bucketFrame:bucket,render,setInterior(on){glass.visible=!on;},
+ return {root,upper,boom,stick,hinge,coupling,bucketFrame:bucket,render,setInterior(on){glass.visible=!on;},
   eye(out){return upper.localToWorld(out.copy(eye));},bucketLip(out){return bucket.localToWorld(out.set(0,0,.43));},
   centerWorld(out){return bucket.localToWorld(out.copy(local.set(0,.19,.12)));}};
 }

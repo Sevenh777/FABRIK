@@ -1,9 +1,14 @@
+import {solveBucketLinkage} from './bucket-linkage-001.js?v=001';
 // Shared dimensions and joint limits for the wheeled backhoe. +Z is forward.
 export const BACKHOE={name:'Retroescavadeira SET7',brand:'SET7',width:.95,nose:2.75,tail:2.73};
 export const FRONT={pivot:[0,1.12,.35],length:1.63};
 export const REAR={pivot:[0,1.04,-1.22],boom:1.46,stick:1.14,drop:.32};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const BACKHOE_PARK=Object.freeze({lift:.18,frontTilt:-.24,boom:-1.04,stick:1.96,tilt:-.58,swing:0,legs:0});
+export const backhoeCurl=a=>a.boom+a.stick+a.tilt;
+export const BACKHOE_LINK=Object.freeze({stick:REAR.stick,drop:REAR.drop,pivotY:.13,pivotZ:REAR.stick-.32,lugY:.35*.80,lugZ:-.12*.83,rocker:.26,link:.26});
+export const backhoeBucketLinkage=curl=>solveBucketLinkage(curl,BACKHOE_LINK);
+
 export function backhoeState(raw){
  const at=(k,a,b)=>Number.isFinite(raw?.[k])?clamp(raw[k],a,b):BACKHOE_PARK[k];
  return {lift:at('lift',-.78,.76),frontTilt:at('frontTilt',-1.14,1.03),boom:at('boom',-1.37,.56),stick:at('stick',.37,2.28),tilt:at('tilt',-1.35,1.02),swing:at('swing',-.88,.88),legs:at('legs',0,1)};

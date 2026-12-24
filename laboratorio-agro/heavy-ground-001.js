@@ -1,4 +1,4 @@
-import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=004';
+import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=005';
 // Kinematic ground contact for large equipment. Terrain remains untouched:
 // real settled trunks and rubble supply a separate, finite support surface.
 // Limits are in game cells and refer to the equipment's actual running gear.

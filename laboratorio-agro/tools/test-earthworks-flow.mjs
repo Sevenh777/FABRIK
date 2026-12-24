@@ -175,7 +175,10 @@ try{
    const el=els.get(id),e={pointerId:p,clientX:195+x,clientY:360+y,button:0,preventDefault:noop};
    el.listeners.pointerdown[0](e);base.gameFrames(n);el.listeners.pointerup[0](e);
   };
-  stick('excRight',101,0,115,55);stick('excLeft',102,110,0,95);
+  // Curl the loaded bucket before lifting: the hydraulic joint now moves
+  // relative to the stick, rather than staying level with the horizon.
+  stick('excRight',104,-115,0,32);
+  stick('excLeft',102,110,0,95);stick('excRight',101,0,115,55);
   stick('excRight',103,115,0,52);base.gameFrames(210);
   assert.equal(base.earth.excavator.length,0);
   assert(r.depth(at.x,at.z)>0);

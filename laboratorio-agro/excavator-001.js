@@ -1,3 +1,4 @@
+import {solveBucketLinkage} from './bucket-linkage-001.js?v=001';
 import {SET7_NAMES} from './set7-identity-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=004';
 export const EXCAVATOR={name:SET7_NAMES.excavator,width:1.17,nose:1.59,tail:1.57};
@@ -11,9 +12,20 @@ export const DIG=Object.freeze({swing:0,boom:-.45,stick:1.88,tilt:-.04});
 export const PARK=Object.freeze({swing:0,boom:-.87,stick:2.12,tilt:-.56});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const norm=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// The bucket cylinder moves the bucket relative to the dipper, not
+// relative to the horizon. Keep tilt (absolute pitch) in old saves and
+// derive it from the independently controlled joint angle.
+export const BUCKET_CURL_MIN=-.51,BUCKET_CURL_MAX=2.73;
+export const excavatorCurl=a=>a.boom+a.stick+a.tilt;
+// Fixed-length rocker and connecting link, solving the planar four-bar
+// from the actual bucket lug and the fixed dipper pivot. Lengths in cells.
+export const BUCKET_LINK=Object.freeze({stick:STICK,drop:BUCKET_DROP,pivotY:.16,pivotZ:STICK-.42,lugY:.34,lugZ:-.12,rocker:.34,link:.33});
+export const excavatorBucketLinkage=curl=>solveBucketLinkage(curl,BUCKET_LINK);
+const atCurl=(a,c)=>({...a,tilt:c-a.boom-a.stick});
 function clampArm(raw,defaults=PARK){
  const f=(k,a,b)=>Number.isFinite(raw?.[k])?clamp(raw[k],a,b):defaults[k];
- return {swing:f('swing',-Math.PI,Math.PI),boom:f('boom',-1.38,.48),stick:f('stick',.36,2.53),tilt:f('tilt',-1.48,1.02)};
+ const a={swing:f('swing',-Math.PI,Math.PI),boom:f('boom',-1.38,.48),stick:f('stick',.36,2.53),tilt:Number.isFinite(raw?.tilt)?raw.tilt:defaults.tilt};
+ return atCurl(a,clamp(excavatorCurl(a),BUCKET_CURL_MIN,BUCKET_CURL_MAX));
 }
 // Profiles are shared with the mesh. In the hinge plane both solids overlap in X.
 function clipEnd(poly,end){
@@ -76,46 +88,38 @@ export function excavatorArmContact(arm){
 export function excavatorArm(raw,defaults=PARK){
  const a=clampArm(raw,defaults);
  if(!excavatorArmContact(a))return a;
- // A save from before the stops can hold an intersecting pose. Keep the
- // arm position where possible and ease the bucket to the nearest free side.
- const tilt=a.tilt;
- for(let i=1;i<=63;i++)for(const dir of [1,-1]){
-  a.tilt=clamp(tilt+dir*i*.04,-1.48,1.02);
-  if(!excavatorArmContact(a))return a;
+ // Old save poses can predate mechanical stops. Find the closest safe
+ // hinge rotation without moving the other joints unless necessary.
+ const curl=excavatorCurl(a);
+ for(let i=1;i<=84;i++)for(const dir of [1,-1]){
+  const q=atCurl(a,clamp(curl+dir*i*.04,BUCKET_CURL_MIN,BUCKET_CURL_MAX));
+  if(!excavatorArmContact(q))return q;
  }
  return {...PARK,swing:a.swing};
 }
-const joints=['boom','stick','tilt'];
+const joints=['boom','stick','curl'];
+function jointPose(a){return {swing:a.swing,boom:a.boom,stick:a.stick,curl:excavatorCurl(a)};}
+function armPose(q){return {swing:q.swing,boom:q.boom,stick:q.stick,tilt:q.curl-q.boom-q.stick};}
 export function stepExcavatorArm(from,raw){
- const target=clampArm(raw),a={...from,swing:target.swing};
- const db=target.boom-from.boom,ds=target.stick-from.stick,dt=target.tilt-from.tilt;
- const n=Math.ceil(Math.max(Math.abs(db),Math.abs(ds),Math.abs(dt))/.045);
- let stop=false;
+ const target=clampArm(raw),start=jointPose(from),end=jointPose(target),a={...start,swing:target.swing};
+ const n=Math.ceil(Math.max(...joints.map(k=>Math.abs(end[k]-start[k])))/.045);
+ let stop=Math.abs(excavatorCurl(raw)-excavatorCurl(target))>1e-6;
  for(let i=1;i<=n;i++){
-  const b=from.boom+db*i/n,s=from.stick+ds*i/n,t=from.tilt+dt*i/n;
-  const oldB=a.boom,oldS=a.stick,oldT=a.tilt;
-  a.boom=b;a.stick=s;a.tilt=t;
-  if(!excavatorArmContact(a))continue;
-  stop=true;
-  a.boom=oldB;a.stick=oldS;a.tilt=oldT;
-  // A contacted axis shouldn't freeze two joysticks or the turret. Let
-  // the operator back away or continue with the axes that are still free.
-  for(const id of joints){
-   const old=a[id],end=id==='boom'?b:id==='stick'?s:t;
-   a[id]=end;
-   if(excavatorArmContact(a)){
+  const old={...a},desired=Object.fromEntries(joints.map(k=>[k,start[k]+(end[k]-start[k])*i/n]));
+  Object.assign(a,desired);
+  if(!excavatorArmContact(armPose(a)))continue;
+  stop=true;Object.assign(a,old);
+  for(const k of joints){
+   const prev=a[k],next=desired[k];a[k]=next;
+   if(excavatorArmContact(armPose(a))){
     let lo=0,hi=1;
-    for(let j=0;j<7;j++){
-     const m=(lo+hi)*.5;a[id]=old+(end-old)*m;
-     if(excavatorArmContact(a))hi=m;else lo=m;
-    }
-    a[id]=old+(end-old)*lo;
+    for(let j=0;j<7;j++){const m=(lo+hi)*.5;a[k]=prev+(next-prev)*m;if(excavatorArmContact(armPose(a)))hi=m;else lo=m;}
+    a[k]=prev+(next-prev)*lo;
    }
   }
-  // Stop at the first contact; never jump across it on a slow frame.
   break;
  }
- return {arm:a,stop};
+ return {arm:armPose(a),stop};
 }
 export function excavatorTip(p,arm,ground=0,lateral=0,depth=.43,localY=0){
  const {swing,boom,stick,tilt}=arm,d=boom+stick;
@@ -159,7 +163,7 @@ export function excavatorDig(earth,p,from,to,{manual=false,pressure=false,limit=
  if(!manual&&!pressure)return {gained:0,contact:false,reason:'idle'};
  // An actively opening mouth directed steeply down is dumping, not cutting.
  // A slightly open or steeply inclined bucket can still cut with its edge.
- if(to.tilt>.58&&to.tilt>from.tilt+.002)return {gained:0,contact:false,reason:'open'};
+ if(to.tilt>.58&&excavatorCurl(to)>excavatorCurl(from)+.002)return {gained:0,contact:false,reason:'open'};
  if(earth.excavator.length>=72)return {gained:0,contact:true,reason:'full'};
  return collectSoil(earth,excavatorEdge(p,from),excavatorEdge(p,to),{
   limit,excavator:true,margin:.19,ignore:(x,z,cx,cz)=>earth.resolution>1?underTracks(p,x,z,true):underTracks(p,x,z)||underTracks(p,cx,cz)
@@ -221,8 +225,9 @@ export function excavatorLevers(left,right,keys,prefs){
  return {left:signed(prefs,'trackLeft',value(left,'KeyT','KeyG')),right:signed(prefs,'trackRight',value(right,'KeyY','KeyH'))};
 }
 export function driveArm(arm,dt,input){
- return stepExcavatorArm(arm,{swing:norm(arm.swing-(input.swing??0)*dt*.97),boom:arm.boom-(input.boom??0)*dt*.75,
-  stick:arm.stick-(input.stick??0)*dt*.79,tilt:arm.tilt+(input.bucket??0)*dt*1.46});
+ const boom=clamp(arm.boom-(input.boom??0)*dt*.75,-1.38,.48),stick=clamp(arm.stick-(input.stick??0)*dt*.79,.36,2.53);
+ const curl=excavatorCurl(arm)+(input.bucket??0)*dt*1.46;
+ return stepExcavatorArm(arm,{swing:norm(arm.swing-(input.swing??0)*dt*.97),boom,stick,tilt:curl-boom-stick});
 }
 export function moveArm(arm,dt,input){return driveArm(arm,dt,input).arm;}
 export function createExcavatorDrive(pose,clear){

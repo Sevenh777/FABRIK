@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createBackhoe} from '../backhoe-model-001.js';
-import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,backhoeGround,rearTransport,protectBackhoe} from '../backhoe-001.js';
+import {BACKHOE,BACKHOE_PARK,BACKHOE_LINK,backhoeCurl,backhoeBucketLinkage,backhoeState,backhoeCommand,backhoeGround,rearTransport,protectBackhoe} from '../backhoe-001.js';
 import {createGranularEarth,BACKHOE_CAPACITY} from '../granular-earth-001.js';
 import {FINE_PARCEL} from '../fine-earth-001.js';
 const W=64,H=64,w={W,H,idx:(x,z)=>x>=0&&z>=0&&x<W&&z<H?z*W+x:-1,waterAt:()=>false};
@@ -45,4 +45,18 @@ test('SET7: vão livre aumentado conserva contato físico dos pneus e os quatro 
  assert(g.wheelLift.some(q=>q>0)&&g.wheelLift.some(q=>q<0));
  assert(m.tires[0].r>.385&&m.tires[1].r>.585);
  for(const t of m.tires){const wheel=t.steering.getWorldPosition(new T.Vector3());assert(Math.abs(wheel.y-t.r-h(wheel.x,wheel.z))<.12);}
+});
+
+test('retro SET7 mantém o engate e as bielas traseiras conectados sem alterar controles validados',()=>{
+ const m=createBackhoe(new T.Scene()),p={x:21,z:25,yaw:.41,pitch:.03,roll:.04};
+ for(let i=0;i<70;i++){
+  const a={...BACKHOE_PARK,boom:-.8+Math.sin(i*.05)*.3,stick:1.4+Math.cos(i*.071)*.3,tilt:Math.sin(i*.11)*.7};
+  m.render(p,a);
+  const q=backhoeBucketLinkage(backhoeCurl(a));
+  assert(Math.abs(Math.hypot(q.b.y-q.a.y,q.b.z-q.a.z)-BACKHOE_LINK.rocker)<1e-8);
+  assert(Math.abs(Math.hypot(q.c.y-q.b.y,q.c.z-q.b.z)-BACKHOE_LINK.link)<1e-8);
+  const pin=m.rearFrame.localToWorld(new T.Vector3(0,.4,0));assert(pin.distanceTo(m.hinge.getWorldPosition(new T.Vector3()))<1e-8);
+  const actual=m.stick.worldToLocal(m.rearFrame.localToWorld(new T.Vector3(0,.35,-.12)));
+  assert(actual.distanceTo(new T.Vector3(0,q.c.y,q.c.z))<1e-8);
+ }
 });
