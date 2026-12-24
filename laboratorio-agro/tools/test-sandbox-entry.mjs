@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,perfMode,perfGate,showPerformance};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,recoveryClear,perfMode,perfGate,showPerformance};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -265,6 +265,31 @@ try{
    const vehicleEvent={pointerId:812,clientX:195,clientY:0,button:0,preventDefault:noop};
    pedal.listeners.pointerdown[0](vehicleEvent);g.frames(155);pedal.listeners.pointerup[0]({pointerId:812});g.frames(30);
    const travelled=(retro.pose.x-lane.x)*sn+(retro.pose.z-lane.z)*cs;if(travelled<=2.6)console.log('blocked diagnostic',lane,retro.pose,g.backhoeSupport(retro),g.backhoeClear({...retro.pose,x:retro.pose.x+sn*.08,z:retro.pose.z+cs*.08},retro.pose),g.backhoeTerrainPassable({...retro.pose,x:retro.pose.x+sn*.08,z:retro.pose.z+cs*.08},g.earth.height,retro.pose),g.riverTrial.depth(cut.x,cut.z),cuttingDepth);assert(travelled>2.6,'retro atravessa corte real por pedal: '+travelled);console.log('SET7 atravessou corte real de '+cuttingDepth.toFixed(3)+' células em '+travelled.toFixed(2)+' células de percurso.');
+   // Actual map tree contact: no arm command or velocity threshold required.
+   let treeLane;
+   for(const t of g.sandboxTrees.standing.values()){
+    if(t.x<10||t.z<10||t.x>181||t.z>181||g.sandboxTrees.isFallen(t.id)||!g.env.treePresent(t)||t.r>.19)continue;
+    for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+     const sn=Math.sin(yaw),cs=Math.cos(yaw),q={x:t.x-sn*3.65,z:t.z-cs*3.65,yaw};
+     if(g.backhoeClear(q)&&[0,.25,.5].every(d=>g.backhoeClear({...q,x:q.x+sn*d,z:q.z+cs*d}))&&Math.abs(g.earth.height(q.x,q.z)-g.earth.height(t.x,t.z))<.12){treeLane={q,t};break;}
+    }if(treeLane)break;
+   }
+   assert(treeLane,'árvore real acessível para a SET7');Object.assign(retro.pose,treeLane.q,{speed:0,steer:0});g.frames(2);
+   pedal.listeners.pointerdown[0](vehicleEvent);g.frames(420);pedal.listeners.pointerup[0]({pointerId:812});g.frames(30);
+   assert(g.sandboxTrees.isFallen(treeLane.t.id),'SET7 derruba árvore pelo contato do veículo real');
+   const treeTravel=(retro.pose.x-treeLane.q.x)*Math.sin(treeLane.q.yaw)+(retro.pose.z-treeLane.q.z)*Math.cos(treeLane.q.yaw);
+   if(treeTravel<=3.8){const p=retro.pose,n={...p,x:p.x+Math.sin(p.yaw)*.05,z:p.z+Math.cos(p.yaw)*.05};console.log('tree diagnostic',treeLane.q,treeLane.t,p,g.backhoeClear(n,p),g.backhoeTerrainPassable(n,g.earth.height,p),[...g.sandboxTrees.query(p.x,p.z,5)].map(t=>[t.id,t.x,t.z,t.age,t.r,t.length]),g.backhoeSupport(retro));}assert(treeTravel>3.8,'SET7 deve passar pelo ponto da árvore derrubada: '+treeTravel);
+   console.log('SET7 derrubou árvore real em marcha e atravessou '+treeTravel.toFixed(2)+' células, sem comando de braço.');
+   // Put the test machine in an actual obstructed spot; recovery must find
+   // a new free pose via its game menu, without consuming its bucket load.
+   const stuck=[...g.sandboxTrees.standing.values()].find(t=>!g.sandboxTrees.isFallen(t.id)&&g.env.treePresent(t)&&t.x>10&&t.z>10&&t.x<181&&t.z<181);
+   assert(stuck);Object.assign(retro.pose,{x:stuck.x,z:stuck.z,yaw:0,speed:0});g.frames(2);
+   assert(!g.backhoeClear(retro.pose));const loads=[g.earth.backhoeFront.length,g.earth.backhoeRear.length],fallen=g.sandboxTrees.fallen.size;
+   assert(!els.get('vehicleRecover').hidden);els.get('vehicleRecover').onclick();
+   assert(g.backhoeClear(retro.pose),'recuperação retorna corpo a espaço livre');
+   assert(Math.hypot(retro.pose.x-stuck.x,retro.pose.z-stuck.z)>=.65);
+   assert.deepEqual([g.earth.backhoeFront.length,g.earth.backhoeRear.length],loads);assert.equal(g.sandboxTrees.fallen.size,fallen);
+   console.log('SET7 recuperada via Menu sem apagar árvore ou carga.');
    els.get('tractorCamera').onclick();assert(g.tractorCam.first,'câmera da retro em primeira pessoa');els.get('tractorCamera').onclick();
    els.get('exit').onclick();els.get('exit').onclick();g.save();
    console.log('Retroescavadeira: duas conchas escavam e despejam, pés apoiados, retorno à condução.');

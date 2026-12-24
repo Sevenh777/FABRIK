@@ -141,3 +141,12 @@ test('controle real no Rapier freia antes da ré, acende luzes e desliga traçã
   step(d,100,0,0,{brake:out.brake});assert(Math.abs(s.speed)<.23);
  });
 });
+
+test('recovery relocation resets rigid motion and keeps selected traction and nearest supplied coordinates',()=>{
+ using(flat,{x:30,z:40,yaw:0},'4H',null,d=>{
+  step(d,75,.7);assert(d.relocate({x:42,z:46,yaw:Math.PI/2}));
+  assert(Math.hypot(d.state.x-42,d.state.z-46)<.08);
+  assert(Math.abs(d.state.speed)<.2);assert(d.state.rigid.up>.95);assert.equal(d.state.mode,'4H');
+  assert(Math.hypot(d.snapshot().pose.x-42,d.snapshot().pose.z-46)<.08);
+ });
+});

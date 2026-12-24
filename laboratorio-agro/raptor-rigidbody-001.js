@@ -22,7 +22,7 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
  const wheelFilter=c=>!blockHandles.has(c.handle);
  const tiles=new Map(),tilesToDrop=[];
  const tileSize=12,offset=land.terrainResolution??2,resolution=tileSize*offset+1;
- let tileX,tileZ,obstacleRevision;
+ let tileX,tileZ,obstacleRevision,terrainRevision;
  const obstacleColliders=[],obstacleHandles=new Set();
  const obstacleAxis=new Vector3(),obstacleUp=new Vector3(0,1,0),obstacleRotation=new Quaternion();
  function syncObstacles(tx,tz){
@@ -64,9 +64,10 @@ export function createVehicleGround(world,land,deck=null,waterLimit=.85){
  }
  function stream(x,z,refresh=false){
   const tx=Math.floor(x/tileSize),tz=Math.floor(z/tileSize);
-  const revision=land.obstacleRevision?.();
-  if(revision!==obstacleRevision){refresh=true;obstacleRevision=revision;}
-  if(tx===tileX&&tz===tileZ&&!refresh)return;
+  const revision=land.obstacleRevision?.(),groundRevision=land.terrainRevision?.(),obstaclesChanged=revision!==obstacleRevision;
+  obstacleRevision=revision;
+  if(groundRevision!==terrainRevision){refresh=true;terrainRevision=groundRevision;}
+  if(tx===tileX&&tz===tileZ&&!refresh){if(obstaclesChanged)syncObstacles(tx,tz);return;}
   if(refresh){for(const t of tiles.values()){world.removeCollider(t.mesh,false);for(const b of t.blocks){blockHandles.delete(b.handle);world.removeCollider(b,false);}}tiles.clear();}
   tileX=tx;tileZ=tz;
   for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++){
@@ -253,6 +254,14 @@ export function createRaptorRigid(land,pose,mode='2H',deck=null,profile={}){
    ch.setTranslation(uniform(x,land.sample(x,z).height+rideHeight+.12,z),true);ch.setRotation(yawQ(yaw),true);
    ch.setLinvel(uniform(0,0,0),true);ch.setAngvel(uniform(0,0,0),true);
    acc=0;upside=0;stuckTime=0;for(let i=0;i<28;i++)simulate(0,0,false,false);
+   state.travel=0;read();return true;
+  },
+  relocate(p){
+   const {x,z,yaw}=p;
+   ch.setTranslation(uniform(x,land.sample(x,z).height+rideHeight+.12,z),true);ch.setRotation(yawQ(yaw),true);
+   ch.setLinvel(uniform(0,0,0),true);ch.setAngvel(uniform(0,0,0),true);
+   acc=0;upside=0;stuckTime=0;safe={x,z,yaw};recoveryTrail.length=0;recoveryTrail.push({...safe});
+   stream(x,z,true);for(let i=0;i<28;i++)simulate(0,0,false,false);
    state.travel=0;read();return true;
   },
   snapshot:()=>({version:1,pose:{...safe},mode:state.mode}),

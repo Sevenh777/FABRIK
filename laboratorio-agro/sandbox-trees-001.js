@@ -44,6 +44,30 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
    }
   return {blocked,felled};
  }
+ // Low-speed contact by driven machinery is still a large sustained
+ // force. Use the oriented physical footprint, not the speed threshold
+ // for hand tools. The caller only invokes this for actual driving steps.
+ function hitBody(from,to,{width,nose,tail,margin=.16,enabled=()=>true}={}){
+  if(!from||!to||![from.x,from.z,from.yaw,to.x,to.z,to.yaw,width,nose,tail].every(Number.isFinite))return [];
+  const dx=to.x-from.x,dz=to.z-from.z,dyaw=Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw));
+  if(Math.hypot(dx,dz)<.00001&&Math.abs(dyaw)<.00001||Math.hypot(dx,dz)>2)return [];
+  const c=Math.cos(to.yaw),s=Math.sin(to.yaw),pc=Math.cos(from.yaw),ps=Math.sin(from.yaw);
+  const rad=Math.hypot(width,Math.max(nose,tail))+margin+.55,felled=[];
+  for(let z=Math.floor(to.z-rad);z<=Math.ceil(to.z+rad);z++)for(let x=Math.floor(to.x-rad);x<=Math.ceil(to.x+rad);x++){
+   const p=standing.get(key(x,z));
+   if(!p||fallen.has(p.id)||!enabled(p))continue;
+   const a=p.x-to.x,b=p.z-to.z,u=a*c-b*s,v=a*s+b*c;
+   const cu=Math.max(-width,Math.min(width,u)),cv=Math.max(-tail,Math.min(nose,v));
+   if(Math.hypot(u-cu,v-cv)>p.r+margin)continue;
+   // The same physical contact point on the old and new bodies gives
+   // the fall direction even when a tracked vehicle pivots in place.
+   const vx=dx+cu*(c-pc)+cv*(s-ps),vz=dz-cu*(s-ps)+cv*(c-pc);
+   if(Math.hypot(vx,vz)<.00001)continue;
+   if(vx*(p.x-(to.x+cu*c+cv*s))+vz*(p.z-(to.z-cu*s+cv*c))<-.00001)continue;
+   if(topple(p,Math.atan2(vx,vz)))felled.push(p);
+  }
+  return felled;
+ }
  function blocks(x,z,r=.18,enabled=()=>true,logs=true){
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const p=standing.get(key(x+dx,z+dz));
@@ -150,5 +174,5 @@ export function createSandboxTrees(world,saved=[],height=()=>0){
   return out;
  }
  function tick(dt){for(const q of active){const age=q.age;q.age=Math.min(2,q.age+dt);if(age<1.15&&q.age>=1.15)revision++;if(q.age>=2)active.delete(q);}}
- return {register,hit,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
+ return {register,hit,hitBody,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z]),isFallen:id=>fallen.has(id)};
 }

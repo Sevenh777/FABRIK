@@ -32,7 +32,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {garage,garageSite,garagePose,garageOwned,garageBlockedReason,showGarage,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,pushTrees,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,fellVehicleTrees,bikeLand,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -738,9 +738,9 @@ try{
   });
   assert(t,'árvore real desobstruída');
   const a={x:t.x,z:t.z-1.65,yaw:0},b={x:t.x,z:t.z-1.12,yaw:0};
-  assert.equal(sand.pushTrees(a,b,.2),false);
-  assert(!sand.sandboxTrees.isFallen(t.id));
-  assert(sand.pushTrees(a,b,4.8));
+  sand.fellVehicleTrees('utv',a,b);sand.fellVehicleTrees('bike',a,b);
+  assert(!sand.sandboxTrees.isFallen(t.id),'moto e UTV não derrubam árvore');
+  sand.fellVehicleTrees('tractor',a,b);
   assert(sand.sandboxTrees.isFallen(t.id));
   sand.viewAt(t.x,t.z,9);sand.gameFrames(130);
   const start=sand.sandboxTrees.fallen.get(t.id);
@@ -870,17 +870,18 @@ try{
   await g.startAux('utv');assert.equal(g.mode,'utv');
   for(let i=0;i<450;i++)g.moveAux(.02,new Set(['up']));
   assert(utv.pose.rigid.wheels.every(w=>w.drive>0),'tração real nas quatro rodas');
-  assert(utv.pose.stuck&&!els.get('bikeRecover').hidden,'recuperação disponível se preso');
-  const stopped=utv.pose.z;
-  els.get('bikeRecover').onclick();
-  assert(utv.pose.z<stopped-1.5&&!utv.pose.stuck,'recuperação segura do UTV');
+  assert(utv.pose.stuck&&!els.get('vehicleRecover').hidden,'recuperação disponível se preso');
+  const stopped={x:utv.pose.x,z:utv.pose.z};
+  els.get('vehicleRecover').onclick();
+  assert(Math.hypot(utv.pose.x-stopped.x,utv.pose.z-stopped.z)>.60&&!utv.pose.stuck,'recuperação segura do UTV');
+  assert(!g.sandboxTrees.isFallen(tree.id),'recuperação não derruba a árvore');
   els.get('exit').onclick();assert.equal(g.mode,'walk');els.get('exit').onclick();
   console.log('UTV: quatro rodas motrizes, carroceria elevada, colisão real com árvore em pé e botão de recuperação.');
 
   assert(g.sandboxTrees.hit(tree.x-1,tree.z,tree.x+.02,tree.z,{force:9,enabled:g.env.treePresent}).felled.includes(tree));
   g.sandboxTrees.tick(2);
   const log=g.sandboxTrees.wheelObstacles(tree.x,tree.z,5).find(o=>o.id===tree.id);
-  assert(log&&g.raptorLand.sample(tree.x,tree.z).blocked&&!g.utvLand.sample(tree.x+1,tree.z).blocked);
+  assert(log&&g.bikeLand.sample(tree.x,tree.z).blocked&&!g.raptorLand.sample(tree.x,tree.z).blocked&&!g.utvLand.sample(tree.x+1,tree.z).blocked);
   Object.assign(utv.pose,{x:tree.x+1,z:tree.z-4,yaw:0});
   await g.startAux('utv');assert.equal(g.mode,'utv');
   let contacts=0;

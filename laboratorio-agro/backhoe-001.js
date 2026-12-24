@@ -6,7 +6,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const BACKHOE_PARK=Object.freeze({lift:.18,frontTilt:-.24,boom:-1.04,stick:1.96,tilt:-.58,swing:0,legs:0});
 export function backhoeState(raw){
  const at=(k,a,b)=>Number.isFinite(raw?.[k])?clamp(raw[k],a,b):BACKHOE_PARK[k];
- return {lift:at('lift',-.78,.66),frontTilt:at('frontTilt',-1.14,1.03),boom:at('boom',-1.37,.48),stick:at('stick',.37,2.28),tilt:at('tilt',-1.35,1.02),swing:at('swing',-.88,.88),legs:at('legs',0,1)};
+ return {lift:at('lift',-.78,.76),frontTilt:at('frontTilt',-1.14,1.03),boom:at('boom',-1.37,.56),stick:at('stick',.37,2.28),tilt:at('tilt',-1.35,1.02),swing:at('swing',-.88,.88),legs:at('legs',0,1)};
 }
 export function backhoeCommand(a,dt,cmd,mode){
  const n={...a};
@@ -18,7 +18,8 @@ export function rearTransport(a){return Math.abs(a.swing)<.08&&Math.abs(a.boom-B
 export function localToMap(p,x,z){const c=Math.cos(p.yaw),s=Math.sin(p.yaw);return {x:p.x+x*c+z*s,z:p.z-x*s+z*c};}
 // Actual tire contact envelope, not ground under the distant front/rear
 // buckets. The rounded rubber rolls into and out of the fine surface.
-export const BACKHOE_WHEELS=Object.freeze([-1,1].flatMap(s=>[{u:s*.66,v:.91,r:.385,w:.245},{u:s*.70,v:-.88,r:.585,w:.34}]));
+export const BACKHOE_RIDE_LIFT=.08;
+export const BACKHOE_WHEELS=Object.freeze([-1,1].flatMap(s=>[{u:s*.66,v:.91,r:.43,w:.245},{u:s*.70,v:-.88,r:.61,w:.34}]));
 export function backhoeGround(p,height,legs=0){
  const cs=Math.cos(p.yaw),sn=Math.sin(p.yaw);
  const h=(u,v)=>height(p.x+u*cs+v*sn,p.z-u*sn+v*cs);
@@ -40,7 +41,7 @@ export function backhoeGround(p,height,legs=0){
  const fit=supports.map(q=>q.h-off(q.u,q.v)),ground=(fit.reduce((a,b)=>a+b,0)/4);
  const wheelLift=fit.map(n=>clamp((n-ground)/Math.max(.57,Math.cos(pitch)*Math.cos(roll)),-.30,.30));
  let belly=0;
- for(const u of [-.42,0,.42])for(const v of [-.95,-.48,0,.48,.95])belly=Math.max(belly,h(u,v)-ground-off(u,v)-.37);
+ for(const u of [-.42,0,.42])for(const v of [-.95,-.48,0,.48,.95])belly=Math.max(belly,h(u,v)-ground-off(u,v)-.37-BACKHOE_RIDE_LIFT);
  const twist=Math.max(...fit)-Math.min(...fit);
  return {ground:ground+legs*.085,pitch,roll,wheelLift,supports,grade,cross,belly,twist};
 }

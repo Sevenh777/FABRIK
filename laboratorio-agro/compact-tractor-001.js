@@ -93,6 +93,12 @@ export function createCompactHaul(w,saved=null){
   trailer=candidate;attached=true;return msg(true,'Carretinha engatada.');
  }
  return {ensure,canDrive,driveBlock,moved,hitch,
+  relocate(p){
+   if(!compactClear(w,p))return false;
+   const next=attached?parkedTrailerBehind(p):trailer;
+   if(attached&&!compactClear(w,next,true))return false;
+   pose=p;if(attached)trailer=next;return true;
+  },
   get pose(){return pose;},get trailer(){return trailer;},get attached(){return attached;},get cargo(){return cargo;},
   intake(farm,id,driver,busy){
    const state=trailerReceiveStatus(farm.get(id),driver,trailer,cargo,busy);

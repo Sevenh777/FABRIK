@@ -1,6 +1,6 @@
 import R from '@dimforge/rapier3d-compat';
 import {Euler,Quaternion,Vector3} from 'three';
-import {createVehicleGround,initRaptorRigid,RIGID_RAPTOR} from './raptor-rigidbody-001.js?v=007';
+import {createVehicleGround,initRaptorRigid,RIGID_RAPTOR} from './raptor-rigidbody-001.js?v=008';
 
 export const initTrailBikeRigid=initRaptorRigid;
 const H=RIGID_RAPTOR.dt,M=204,CG=.52;
@@ -120,6 +120,12 @@ export function createTrailBikeRigid(land,start,{deck=null,traffic=()=>false,ter
    body.setLinvel(point(0,0,0),true);body.setAngvel(point(0,0,0),true);
    acc=steer=downFor=0;pose.fallen=false;
    for(let i=0;i<35;i++)step(0,0);distance=0;read();return true;
+  },
+  relocate(p){
+   body.setTranslation(point(p.x,land.sample(p.x,p.z).height+CG+.055,p.z),true);
+   body.setRotation(yawQ(p.yaw),true);body.setLinvel(point(0,0,0),true);body.setAngvel(point(0,0,0),true);
+   acc=steer=downFor=0;pose.fallen=false;safe=clean(p);lastSafe=clean(p);
+   stream(p.x,p.z,true);for(let i=0;i<35;i++)step(0,0);distance=0;read();return true;
   },
   dispose:()=>world.free()
  };

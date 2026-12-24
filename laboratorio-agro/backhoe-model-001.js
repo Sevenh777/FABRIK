@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BACKHOE,BACKHOE_PARK,FRONT,REAR} from './backhoe-001.js?v=003';
+import {BACKHOE,BACKHOE_PARK,FRONT,REAR,BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=004';
 const pal={yellow:0xe6a129,gold:0xf4bc48,shade:0xb17922,black:0x25272a,rubber:0x303132,tread:0x242526,steel:0x626668,edge:0x91928e,rod:0xc0c8cb,glass:0x627e80,seat:0x42443f,light:0xe6e2c7,red:0xad4235,amber:0xf19723};
 const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.31:.82,metalness:k==='rod'?.7:k==='steel'?.35:.07,...(k==='glass'?{transparent:true,opacity:.37,depthWrite:false,side:T.DoubleSide}:{})})]));
 const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(.5,.5,1,16),axis=new T.Vector3(0,1,0);
@@ -111,7 +111,19 @@ export function createBackhoe(scene){
  for(const s of [-1,1])set7(body,s,.716,2.115,-.36,.022);
  for(const s of [-1,1])for(const z of [.23,-1.10])body.bevel('light',s*.47,2.04,z,.18,.095,.055,.012);
  body.finish();g.finish();
- const tires=[];for(const s of [-1,1]){tires.push(tire(root,s*.66,.385,.91,.385,.245,true));tires.push(tire(root,s*.70,.585,-.88,.585,.34,false));}
+ const tires=BACKHOE_WHEELS.map(q=>tire(root,q.u,q.r-BACKHOE_RIDE_LIFT,q.v,q.r,q.w,q.v>0));
+ // Mechanical axle links follow the real wheel hub positions. A backhoe
+ // uses an oscillating front axle and rigid rear axle, not racing coils.
+ const axles=[[0,2],[1,3]].map(([a,b])=>{
+  const beam=new T.Mesh(cylinder,mats.steel),mount=new T.Mesh(cylinder,mats.shade);
+  root.add(beam,mount);beam.castShadow=mount.castShadow=true;
+  return {a,b,beam,mount};
+ });
+ const axleVector=v(0,0,0),axleMid=v(0,0,0),axleAnchor=v(0,0,0);
+ function spanAxle(mesh,a,b,width){
+  axleVector.subVectors(b,a);mesh.position.copy(a).lerp(b,.5);mesh.scale.set(width,Math.max(.001,axleVector.length()),width);
+  mesh.quaternion.setFromUnitVectors(axis,axleVector.normalize());
+ }
  const front=group(root,...FRONT.pivot),frontPivot=group(front,0,0,FRONT.length),frontFrame=bucket(frontPivot,1.62,1.03,1.03);frontFrame.position.set(0,-.28,.19);
  const fb=builder(front),fh=builder(frontPivot);
  for(const s of [-1,1]){
@@ -142,10 +154,13 @@ export function createBackhoe(scene){
  const tmp=v(0,0,0),end=v(0,0,0),start=v(0,0,0);
  const remote=(p,c,x,y,z,out)=>p.worldToLocal(c.localToWorld(out.set(x,y,z)));
  function render(p,a=BACKHOE_PARK,travel=0,height=()=>p.ground??0){
-  root.position.set(p.x,p.ground??0,p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');
+  root.position.set(p.x,(p.ground??0)+BACKHOE_RIDE_LIFT,p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');
   front.rotation.x=a.lift;frontPivot.rotation.x=a.frontTilt-a.lift;
   rearMount.rotation.y=Math.PI+a.swing;rear.rotation.x=a.boom;stick.rotation.x=a.stick;hinge.rotation.x=-a.tilt-a.boom-a.stick;
-  for(let i=0;i<tires.length;i++){const t=tires[i];t.steering.position.y=t.r+(p.wheelLift?.[i]??0)-(a.legs*.018);t.steering.rotation.y=t.steerable?p.steer??0:0;t.rolling.rotation.x+=travel/t.r;}
+  for(let i=0;i<tires.length;i++){const t=tires[i];t.steering.position.y=t.r-BACKHOE_RIDE_LIFT+(p.wheelLift?.[i]??0)-(a.legs*.018);t.steering.rotation.y=t.steerable?p.steer??0:0;t.rolling.rotation.x+=travel/t.r;}
+  for(const a of axles){const left=tires[a.a].steering.position,right=tires[a.b].steering.position;
+   spanAxle(a.beam,left,right,a.a===0?.14:.20);axleMid.copy(left).lerp(right,.5);axleAnchor.set(0,.62,axleMid.z);spanAxle(a.mount,axleMid,axleAnchor,.19);
+  }
   steering.rotation.z=-(p.steer??0)*3.2;root.updateMatrixWorld(true);
   for(const j of frontJacks){
    j.move(start.set(j.s*.64,.82,.17),remote(root,front,j.s*.64,.13,.88,end));
@@ -180,5 +195,5 @@ export function createBackhoe(scene){
  function eye(out,rearView=false){return root.localToWorld(out.set(0,1.70,rearView?-.73:-.15));}
  function setInterior(on){glass.visible=!on;}
  render({x:0,z:0,yaw:0},BACKHOE_PARK);
- return {root,frontFrame,rearFrame,front,stick,rear,rearMount,hinge,supports,tires,render,edge,safeRear,eye,setInterior};
+ return {root,frontFrame,rearFrame,front,stick,rear,rearMount,hinge,supports,tires,axles,render,edge,safeRear,eye,setInterior};
 }

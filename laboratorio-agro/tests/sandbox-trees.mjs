@@ -54,3 +54,26 @@ test('tronco não atravessa solo reservado ou árvores em pé',()=>{
  let stopped=false;for(let j=0;j<10;j++){const q=s.fallen.get(p.id);const r=s.pushLogs({x:q.x-.25,z:41,y:.1},{x:q.x-.05,z:41,y:.1});if(r.blocked){stopped=true;break;}}
  assert(stopped);assert(s.fallen.get(p.id).x<40.8);
 });
+
+test('máquina pesada derruba desde o primeiro toque, inclusive ré e giro, sem limiar de velocidade',()=>{
+ const front=tree(30,33,.22),rear=tree(30,27,.22),side=tree(32,31,.15),s=createSandboxTrees(world);
+ for(const t of [front,rear,side])s.register(t);
+ const p={x:30,z:30,yaw:0},spec={width:1,nose:2.75,tail:2.73,margin:.20};
+ assert.equal(s.hitBody(p,p,spec).length,0,'veículo parado não derruba');
+ assert.equal(s.hitBody(p,{...p,z:30.01},spec)[0].id,front.id);
+ assert.equal(s.hitBody(p,{...p,z:29.99},spec)[0].id,rear.id);
+ assert.equal(s.hitBody(p,{...p,yaw:.65},spec)[0].id,side.id);
+ assert.equal(s.fallen.size,3);
+ s.tick(2);assert.equal(s.active.size,0);
+ const restored=createSandboxTrees(world,s.snapshot());for(const t of [front,rear,side])restored.register(t);
+ assert.equal(restored.fallen.size,3);
+});
+
+test('vegetação decorativa não registrada não colide; árvores não existentes ou ocultadas pela obra não caem',()=>{
+ const s=createSandboxTrees(world),p={x:40,z:40,yaw:0},spec={width:1,nose:2,tail:2};
+ assert.deepEqual(s.hitBody(p,{...p,z:40.2},spec),[]);
+ assert(!s.blocks(40,41));
+ const t=tree(40,42);s.register(t);
+ assert.deepEqual(s.hitBody(p,{...p,z:40.2},{...spec,enabled:()=>false}),[]);
+ assert.equal(s.fallen.size,0);
+});

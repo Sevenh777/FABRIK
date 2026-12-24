@@ -1,7 +1,8 @@
+import {recoveryPose} from './vehicle-recovery-001.js?v=001';
 import {AGRO_PERFORMANCE_KEY,AGRO_PERFORMANCE,performanceMode,createFrameGate} from './agro-performance-001.js?v=001';
-import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeTerrainPassable,backhoeFits,protectBackhoe} from './backhoe-001.js?v=003';
-import {createBackhoe} from './backhoe-model-001.js?v=003';
-import {makeHeavyGround,HEAVY_GROUND} from './heavy-ground-001.js?v=002';
+import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,rearTransport,localToMap,backhoeGround,backhoeTerrainPassable,backhoeFits,protectBackhoe} from './backhoe-001.js?v=004';
+import {createBackhoe} from './backhoe-model-001.js?v=004';
+import {makeHeavyGround,HEAVY_GROUND} from './heavy-ground-001.js?v=003';
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=005';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=002';
@@ -32,7 +33,7 @@ import {createWeather} from './weather-agro-001.js?v=002';
 import {createWeatherView} from './weather-view-agro-001.js?v=002';
 import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
-import {createSandboxTrees} from './sandbox-trees-001.js?v=004';
+import {createSandboxTrees} from './sandbox-trees-001.js?v=005';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=014';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
@@ -43,7 +44,7 @@ import {createAgricultureVisual} from './agriculture-visual-001.js?v=010';
 import {chooseFarmDock} from './agriculture-drive-001.js?v=002';
 import {createAgroCombine} from './combine-model-001.js?v=005';
 import {unloadAvailability} from './combine-unload-001.js?v=006';
-import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=009';
+import {createCombineDrive,createFieldTractorDrive} from './combine-drive-001.js?v=010';
 import {bindAgroFullscreen} from './fullscreen-001.js?v=001';
 import {vehicleAxes,driverRightAngle,driverLookShift} from './vehicle-controls-001.js?v=002';
 import {bindVehicleTouch,createPedalTransmission} from './wheel-input-001.js?v=002';
@@ -54,7 +55,7 @@ import {createAgroTractor} from './tractor-model-001.js?v=008';
 import {createTractorDrive} from './tractor-drive-001.js?v=004';
 import {createAgroWorld,companySites,AGRO_SAVE_KEY as LAB_SAVE_KEY} from './agro-world.js?v=002';
 
-import {createFarmHelpers,routeHelper,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=008';
+import {createFarmHelpers,routeHelper,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=009';
 
 import {createAgroPlane} from './agro-plane-model-001.js?v=002';
 import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,canRecoverPlane,recoverPlane,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=003';
@@ -79,7 +80,7 @@ import {addRoadMud} from './road-mud-visual-001.js?v=002';
 import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,implementContains} from './farm-implements-001.js?v=003';
 import {createFarmImplementModels} from './farm-implement-models-001.js?v=002';
 import {createImplementHelper} from './implement-helper-001.js?v=001';
-import {createCompactHaul,CART_LIMIT,trailerAfterMove,trailerReceiveStatus,trailerOccupies,findCompactStart} from './compact-tractor-001.js?v=004';
+import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies,findCompactStart} from './compact-tractor-001.js?v=005';
 import {createCompactRig} from './compact-tractor-model-001.js?v=005';
 
 import {createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,MILL_BATCH,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,campGoods,campProcessable,CAMP_FLEET} from './campaign-001.js?v=008';
@@ -148,7 +149,7 @@ const cameraVehicleQ=new T.Quaternion();
 const tractorCamera=el('tractorCamera'),eyes=new T.Vector3(),cameraTarget=new T.Vector3(),offset=new T.Vector3(),front=new T.Vector3(),worldUp=new T.Vector3(0,1,0);
 const isFieldTractor=()=>!!drive&&drive.tool!=='harvest';
 const isTruck=()=>mode==='truck',isRaptor=()=>mode==='raptor';
-let raptorDeal,raptorDrive,raptorMesh,raptorLand,utvLand,raptorYard,raptorTrail,raptorNotice=0,raptorPulse=0,raptorNav=null,raptorCircuit=null,raptorLights=false,raptorReplan=0,raptorRouteVisual,raptorDirt;
+let raptorDeal,raptorDrive,raptorMesh,raptorLand,utvLand,bikeLand,raptorYard,raptorTrail,raptorNotice=0,raptorPulse=0,raptorNav=null,raptorCircuit=null,raptorLights=false,raptorReplan=0,raptorRouteVisual,raptorDirt;
 const raptorTraction=el('raptorTraction'),raptorDestination=el('raptorDestination'),raptorRecover=el('raptorRecover');
 let useRigidRaptor=new URLSearchParams(location.search).get('fisica')!=='classica',loadingRaptor=false,circuitVisual;
 
@@ -639,7 +640,7 @@ function prepareCampaignVehicle(id,saved=null){
  if(id==='utv')return parkUTV(anchor,saved?.fleetPos?.utv);
  if(id==='truck'){
   if(!haul.ensure())return false;
-  truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);
+  truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);
   return true;
  }
  if(id==='plane'){
@@ -658,7 +659,7 @@ function prepareCampaignVehicle(id,saved=null){
   raptorYard=spot;addRaptorYard(scene,spot);
   env.refreshAgriculture({x:spot.x-4,z:spot.z-4,width:8,depth:8});
   const r=restoreRaptor(saved?.raptor,raptorLand,spot);
-  raptorDrive=createRaptorDrive(raptorLand,r.pose,r.mode==='2H'?'2H':'4H');raptorMesh=createRangerRaptor(scene);
+  raptorDrive=createRaptorDrive(bikeLand??raptorLand,r.pose,r.mode==='2H'?'2H':'4H');raptorMesh=createRangerRaptor(scene);
   raptorLights=saved?.raptor?.headlights===true;raptorDrive.state.headlights=raptorLights;raptorMesh.render(raptorDrive.state);
   raptorDirt=createRaptorDirt(scene,raptorLand);raptorRouteVisual=createRaptorRouteVisual(scene,raptorLand);setRaptorScreen();
   const prev=raptorGoal(saved?.raptor?.destination);
@@ -845,7 +846,7 @@ function driveExc(v,dt,dirs){
   // rejecting a whole frame and freezing the arm at a bank.
   const accepted=excavatorGroundStep(p,v.arm,next,earth.height),tip=excavatorTip(p,accepted,g.ground);
   const movingEdge=Math.hypot(tip.x-old.x,tip.y-old.y,tip.z-old.z)>.0001;
-  const impact=v.working&&movingEdge&&sandboxTrees?sandboxTrees.hit(old.x,old.z,tip.x,tip.z,{radius:.45,force:2.5,minY:Math.min(old.y,tip.y)-.20,maxY:Math.max(old.y,tip.y)+.20,enabled:env.treePresent}):null;
+  const impact=v.working&&movingEdge&&sandboxTrees?sandboxTrees.hit(old.x,old.z,tip.x,tip.z,{radius:.45,force:100,minY:Math.min(old.y,tip.y)-.20,maxY:Math.max(old.y,tip.y)+.20,enabled:env.treePresent}):null;
   for(const p of impact?.felled??[])env.refreshAgriculture({x:p.i,z:p.j,width:1,depth:1});
   const logs=v.working&&movingEdge&&sandboxTrees&&!impact?.blocked?moveFallenLogs(old,tip):null;
   if(logs?.blocked){v.notice='Tronco preso. Empurre pelo outro lado.';v.noticeTime=1.4;}
@@ -865,7 +866,7 @@ function driveExc(v,dt,dirs){
 function backhoeSupport(v){
  const base=backhoeGround(v.pose,earth.height);
  const ground=heavyGround?.support('backhoe',v.pose,base)??base;
- return {...v.pose,...ground,wheelLift:ground.obstacleSupport?undefined:base.wheelLift,ground:ground.ground+v.joints.legs*.085,pitch:ground.pitch+v.joints.legs*.09};
+ return {...v.pose,...ground,wheelLift:ground.wheelLift??base.wheelLift,ground:ground.ground+v.joints.legs*.085,pitch:ground.pitch+v.joints.legs*.09};
 }
 function backhoeClear(p,previous=null){
  const parked=[['tractor',tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],['raptor',ownsRaptor()?raptorDrive?.state:null],['plane',planeState?.ground?planeState:null],['combine',lastManualCombine],...Object.entries(campAux).filter(([id])=>id!=='backhoe').map(([id,q])=>[id,q.pose])];
@@ -991,7 +992,7 @@ function driveBackhoe(v,dt,dirs){
   for(const i of [0,6,12]){
    const from=before[i],to=after[i];
    if(from.distanceTo(to)<.012)continue;
-   const hit=sandboxTrees.hit(from.x,from.z,to.x,to.z,{radius:.17,force:2.1,minY:Math.min(from.y,to.y)-.12,maxY:Math.max(from.y,to.y)+.20,enabled:env.treePresent});
+   const hit=sandboxTrees.hit(from.x,from.z,to.x,to.z,{radius:.17,force:100,minY:Math.min(from.y,to.y)-.12,maxY:Math.max(from.y,to.y)+.20,enabled:env.treePresent});
    for(const f of hit.felled)env.refreshAgriculture({x:f.i,z:f.j,width:1,depth:1});
    blocked||=hit.blocked||!!demolition?.blocks(to.x,to.z,.12,{rubble:false})||fleetTargets('backhoe').some(t=>t.contains(to.x,to.z)&&to.y<earth.height(to.x,to.z)+1.8);
   }
@@ -1031,13 +1032,13 @@ async function startAux(id){
  if(id==='backhoe'){
   closePanel();setMark(false);storeView();aux=v;
   v.station=v.joints.legs>.001||!rearTransport(v.joints)?'rear':'front';v.legTarget=v.joints.legs>.001?1:0;v.legNotice='';if(v.station==='rear'&&!v.legTarget)deployBackhoe(v);v.parking=false;v.credit=0;
-  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>backhoeClear({x,z,yaw},v.pose),{forward:4.6,reverse:2,wheelbase:1.79,steeringLimit:.67,neutralBrake:18});
+  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>{const next={x,z,yaw};fellVehicleTrees('backhoe',v.pose,next);return backhoeClear(next,v.pose);},{forward:4.6,reverse:2,wheelbase:1.79,steeringLimit:.67,neutralBrake:18});
   v.pose=v.controller.pose;enter(id,v.spec.name);drawBackhoe(v);syncBackhoe();beginTractorView();return;
  }
  if(id==='excavator'){
   closePanel();setMark(false);storeView();aux=v;v.working=true;v.goal=null;v.noticeTime=0;resetExcInputs();
   v.controller=createExcavatorDrive(v.pose,candidate=>{
-   if(!excavatorClear(candidate))return false;
+   fellVehicleTrees('excavator',v.pose,candidate);if(!excavatorClear(candidate))return false;
    const gap=pose=>excavatorContactGap(excavatorEdge({...pose,...batGround(pose)},v.arm),earth.height);
    // The tracks may move with the arm, but cannot push a buried bucket
    // farther into solid ground. Lifting or moving away always remains possible.
@@ -1047,7 +1048,7 @@ async function startAux(id){
  }
  if(id==='grader'){
   closePanel();setMark(false);storeView();aux=v;v.down=false;v.pass=v.engage=0;v.gradePrev={...v.pose};v.moved=v.paved=false;
-  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>graderClear({x,z,yaw}),{forward:4,reverse:1.6,wheelbase:3.65,steeringLimit:.64,neutralBrake:12,
+  v.controller=createTractorDrive(v.pose,(x,z,yaw)=>{const next={x,z,yaw};fellVehicleTrees('grader',v.pose,next);return graderClear(next);},{forward:4,reverse:1.6,wheelbase:3.65,steeringLimit:.64,neutralBrake:12,
    afterMove(p,ds){
     if(!v.down||v.engage<.24||ds<=0){v.gradePrev={...p};v.pass=0;return;}
     v.pass+=ds;if(v.pass<.12)return;const distance=v.pass;v.pass=0;
@@ -1064,7 +1065,7 @@ async function startAux(id){
  if(id==='utv'){
   if(bikeLoading)return;bikeLoading=true;
   try{
-   const api=await import('./raptor-rigidbody-001.js?v=007');
+   const api=await import('./raptor-rigidbody-001.js?v=008');
    await api.initRaptorRigid();if(mode!=='map')return;
    const traffic=(x,z,yaw)=>{
     const c=Math.cos(yaw),s=Math.sin(yaw);
@@ -1075,7 +1076,7 @@ async function startAux(id){
     });
    };
    const core=api.createRaptorRigid(utvLand,v.pose,'4H',loopCourse()&&useRigidRaptor?raptorSteelDeck(loopCourse(),true):null,{...UTV,traffic});
-   v.controller={pose:core.state,step:core.step,recover:core.recover,parkPose:()=>core.snapshot().pose,dispose:core.dispose};
+   v.controller={pose:core.state,step:core.step,recover:core.recover,parkPose:()=>core.snapshot().pose,relocate:core.relocate,dispose:core.dispose};
    v.pose=core.state;aux=v;setMark(false);closePanel();storeView();enter('utv',v.spec.name);drawAux(v,0,0);syncAux();beginTractorView();
   }catch(error){console.warn('Física do UTV indisponível.',error);uiText(hint,'Não foi possível iniciar a física do UTV. Tente novamente.');}
   finally{bikeLoading=false;}
@@ -1099,10 +1100,10 @@ async function startAux(id){
    return false;
   };
   try{
-   const physics=await import('./trail-bike-rigid-001.js?v=002');
+   const physics=await import('./trail-bike-rigid-001.js?v=003');
    await physics.initTrailBikeRigid();
    if(mode!=='map')return;
-   v.controller=physics.createTrailBikeRigid(raptorLand,v.pose,{deck:loopCourse()&&useRigidRaptor?raptorSteelDeck(loopCourse(),true):null,
+   v.controller=physics.createTrailBikeRigid(bikeLand??raptorLand,v.pose,{deck:loopCourse()&&useRigidRaptor?raptorSteelDeck(loopCourse(),true):null,
     traffic,terrainRevision:()=>earth.revision});
   }catch(error){
    console.warn('Física de corpo rígido da moto indisponível.',error);
@@ -1114,9 +1115,9 @@ async function startAux(id){
  }
  closePanel();setMark(false);storeView();aux=v;aux.down=false;
  v.traction=createMudTraction(mudPatches,id==='tracked'?'raptor':'tractor');
- v.controller=createTractorDrive(v.pose,(x,z,yaw)=>canTractor(x,z,yaw,v.id==='tracked'&&isSandbox,v.id)&&(isSandbox||!largeRack?.movementBlock({x,z,yaw}))&&
-  (isSandbox||![compactHaul?.pose,compactHaul?.trailer,lastManualCombine,haul?.pose,raptorDrive?.state,...Object.values(campAux).filter(a=>a!==v).map(a=>a.pose)].some(o=>o&&Math.hypot(x-o.x,z-o.z)<1.64)),
-  {forward:v.spec.power,reverse:1.85,wheelbase:v.id==='tracked'?1.22:1.05,steeringLimit:.7,neutralBrake:15,beforeMove:(a,b,s)=>sandboxTrees?((v.id==='tracked'?trackedImpact(a,b,s)&&pushTrees(a,b,s,1.5):fleetImpact(a,b,s,v.id)&&!sandboxTrees.blocks(b.x,b.z,.78,env.treePresent,false))&&towStep(a,b)):true,
+ v.controller=createTractorDrive(v.pose,(x,z,yaw)=>{fellVehicleTrees(v.id,v.pose,{x,z,yaw});return canTractor(x,z,yaw,v.id==='tracked'&&isSandbox,v.id)&&(isSandbox||!largeRack?.movementBlock({x,z,yaw}))&&
+  (isSandbox||![compactHaul?.pose,compactHaul?.trailer,lastManualCombine,haul?.pose,raptorDrive?.state,...Object.values(campAux).filter(a=>a!==v).map(a=>a.pose)].some(o=>o&&Math.hypot(x-o.x,z-o.z)<1.64));},
+  {forward:v.spec.power,reverse:1.85,wheelbase:v.id==='tracked'?1.22:1.05,steeringLimit:.7,neutralBrake:15,beforeMove:(a,b,s)=>sandboxTrees?((v.id==='tracked'?trackedImpact(a,b,s):fleetImpact(a,b,s,v.id))&&towStep(a,b)):true,
    afterMove(p,travel){
     if(!v.down||travel<=0)return;
     const dx=Math.sin(p.yaw),dz=Math.cos(p.yaw),offset=-1.26*v.spec.scale,span=v.spec.width;
@@ -1150,12 +1151,12 @@ function syncAux(note=''){
   return;
  }
  if(aux.id==='utv'){
-  const p=aux.pose;bikeRecover().hidden=!(p.rigid?.up<.55||p.stuck);uiText(bikeRecover(),'Recuperar UTV');
+  const p=aux.pose;bikeRecover().hidden=isSandbox||!(p.rigid?.up<.55||p.stuck);uiText(bikeRecover(),'Recuperar UTV');
   uiText(el('operationInfo'),Math.round(raptorKmh(p.speed))+' km/h · '+p.gear+' · '+p.note);return;
  }
  if(aux.id==='bike'){
   uiText(bikeRecover(),'Recuperar moto');const p=aux.pose;
-  bikeRecover().hidden=!p.fallen;
+  bikeRecover().hidden=isSandbox||!p.fallen;
   uiText(el('operationInfo'),(p.bikePhysics?Math.round(raptorKmh(p.speed)):Math.round(Math.abs(p.speed)*13))+' km/h · '+
    (p.fallen?'Moto caída':p.airborne?'No ar':p.bikePhysics?'Trilha':'Física clássica'));return;
  }
@@ -1842,7 +1843,7 @@ function syncFieldStatus(){
 }
 function storeView(){previousView={pos:camera.position.clone(),target:orbit.target.clone()};}
 function enter(name,title){
- el('garageAccess').hidden=!garageAlive();
+ el('garageAccess').hidden=!garageAlive();el('vehicleRecover').hidden=!isSandbox||name==='walk';
  el('towCable').hidden=!(isSandbox&&['tracked','medium','tractor'].includes(name));syncTowButton();
  setQuickMenu(false);
  mode=name;op.dataset.mode=name;exitNoticeUntil=0;
@@ -2020,28 +2021,29 @@ function moveFallenLogs(a,b){
  };
  return sandboxTrees.pushLogs(a,b,{enabled:env.treePresent,free});
 }
-function pushTrees(from,to,speed,strength=1){
- if(!sandboxTrees)return true;
- const sin=Math.sin(from.yaw),cos=Math.cos(from.yaw),ns=Math.sin(to.yaw),nc=Math.cos(to.yaw);
- let blocked=false;
- for(const u of [-.48,0,.48]){
-  const v=speed>=0?1.03:-.80;
-  const a={x:from.x+u*cos+v*sin,z:from.z-u*sin+v*cos},b={x:to.x+u*nc+v*ns,z:to.z-u*ns+v*nc};
-  const height=earth.height(b.x,b.z);
-  const r=sandboxTrees.hit(a.x,a.z,b.x,b.z,{radius:.32,force:Math.abs(speed)*.55*strength,minY:height,maxY:height+1.25,enabled:env.treePresent});
-  for(const p of r.felled)env.refreshAgriculture({x:p.i,z:p.j,width:1,depth:1});
-  blocked||=r.blocked;
- }
- return !blocked;
+const TREE_FELLERS=new Set(['tractor','compact','medium','tracked','backhoe','excavator','grader','combine','truck','raptor','drive']);
+function fellVehicleTrees(kind,from,to){
+ if(!isSandbox||!sandboxTrees||!TREE_FELLERS.has(kind)||!from||!to)return;
+ const [width,nose,tail]=VEHICLE_BODY[kind];
+ const felled=sandboxTrees.hitBody(from,to,{width,nose,tail,margin:.20,enabled:env.treePresent});
+ for(const q of felled)env.refreshAgriculture({x:q.i,z:q.j,width:1,depth:1});
+}
+function heavyDriveWorld(kind){
+ if(!isSandbox)return world;
+ return Object.assign(Object.create(world),{agroBlockAt:(i,x,z)=>{
+  if(i<0)return true;
+  if(x===undefined||z===undefined){const p=world.coords(i);x=p.x;z=p.z;}
+  return !heavyPointClear(kind,x,z);
+ }});
 }
 function canTractor(x,z,yaw,ignoreDemolition=false,kind='tractor'){
  return canTractorOccupy(world,x,z,yaw,(i,a,b)=>{
   if(tractorObstacles(i,ignoreDemolition))return true;
   if(!isSandbox||!heavyGround)return !ignoreDemolition&&!!demolition?.blocks(a,b,.16);
-  // Tracked bulldozer still applies its existing swept impact to standing
-  // structures and trees; other tractors cannot enter them.
+  // Only the tracked bulldozer bypasses intact structure checks for its
+  // separate demolition handler. All driven machines fell contacted trees.
   if(ignoreDemolition)return heavyGround.blocked(kind,a,b,.16)||sandboxTrees?.fallingBlocks(a,b,.16);
-  return !heavyPointClear(kind,a,b,.16,kind==='tractor');
+  return !heavyPointClear(kind,a,b,.16);
  });
 }
 function fleetTargets(except=null){
@@ -2116,7 +2118,7 @@ function towVehicleTargets(source){
    }
    Object.assign(p,q);
    if(campAux[t.id]){const v=campAux[t.id];v.pose=p;v.controller=null;drawAux(v,0,Math.hypot(dx,dz));}
-   else if(t.id==='truck'){haul.tow(p);truckMesh.render(gradeTractor(p,null),Math.hypot(dx,dz),haul.cargo);}
+   else if(t.id==='truck'){haul.tow(p);truckMesh.render(gradeTractor(p,'truck'),Math.hypot(dx,dz),haul.cargo);}
    else if(t.id==='compact'){compactHaul.moved(p);drawCompact(.016,Math.hypot(dx,dz));}
    else if(t.id==='tractor'){tractorPose=p;tractor.render(gradeTractor(p));}
    return true;
@@ -2416,7 +2418,7 @@ function startTractor(request){
  bigTraction=createMudTraction(mudPatches,'tractor');largeNotice=loaderDigCredit=0;
  pauseHelpers();
  setMark(false);closePanel();storeView();
- tractorDrive=createTractorDrive(tractorPose,(x,z,yaw)=>canTractor(x,z,yaw)&&(isSandbox||!largeRack.movementBlock({x,z,yaw})),
+ tractorDrive=createTractorDrive(tractorPose,(x,z,yaw)=>{fellVehicleTrees('tractor',tractorDrive?.pose??tractorPose,{x,z,yaw});return canTractor(x,z,yaw)&&(isSandbox||!largeRack.movementBlock({x,z,yaw}));},
   {beforeMove:(a,b,s)=>pushWithLoader(a,b,s)&&towStep(a,b),afterMove(p,travel){if(travel>.0001){const r=largeRack.work(farm,p,isSandbox);if(isSandbox)noteFreeWork(r);else compactDirty||=!!r.changed;if(r.reason&&largeNotice<=0)largeSay(r.reason);}}});
  enter('tractor','Trator grande');tractor.root.visible=true;largeHitch.hidden=false;yardGuide.hidden=!largeYard;
  tractor.render(gradeTractor(tractorDrive.pose));beginTractorView();syncLargeHud();syncEarthHud();
@@ -2424,7 +2426,7 @@ function startTractor(request){
 }
 let loaderSweep=null;
 function pushWithLoader(from,to,speed){
- if(!fleetImpact(from,to,speed,'tractor')||!pushTrees(from,to,speed))return false;
+ if(!fleetImpact(from,to,speed,'tractor'))return false;
  if(!sandboxTrees||!earth.mounted||!loaderSweep)return true;
  const {u,v,y}=loaderSweep;
  const edge=p=>({x:p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),z:p.z-u*Math.sin(p.yaw)+v*Math.cos(p.yaw),y:y+earth.height(p.x,p.z)});
@@ -2532,7 +2534,7 @@ function startDrive(id,tool){
  const dock=combine?(isCampaign&&kept?kept.dock:chooseFarmDock(p,r=>farm.check(r).ok)):null;
  const work=(...args)=>farm.work(id,tool,...args);
  if(kept)kept.visual.setDock(dock);
- const d=combine?createCombineDrive(pose,(x,z,yaw)=>combineFieldSpace(p,x,z,yaw),work,dock):createFieldTractorDrive(pose,(x,z,yaw)=>fieldTractorSpace(p,x,z,yaw),work);
+ const d=combine?createCombineDrive(pose,(x,z,yaw)=>{fellVehicleTrees('combine',drive?.d??pose,{x,z,yaw});return combineFieldSpace(p,x,z,yaw);},work,dock):createFieldTractorDrive(pose,(x,z,yaw)=>{fellVehicleTrees('drive',drive?.d??pose,{x,z,yaw});return fieldTractorSpace(p,x,z,yaw);},work);
  drive={id,tool,d,dock,visual:combine?(kept?.visual??createAgroCombine(scene,dock)):null,pulse:0,unloading:0,unloadTo:null,amount:0,dirty:false};
  const title={plow:'Trator · Arado',seed:'Trator · Semeadeira',harvest:'Colheitadeira · '+cropName(p)}[tool];
  enter(combine?'combine':'drive',title);
@@ -3017,7 +3019,8 @@ function installMill(id){
 }
 function mountTruckDrive(){
  truckMud=null;
- truckDrive=createTractorDrive(haul.pose,(x,z,yaw)=>canHaulAt(world,x,z,yaw),
+ const land=heavyDriveWorld('truck');
+ truckDrive=createTractorDrive(haul.pose,(x,z,yaw)=>{fellVehicleTrees('truck',truckDrive?.pose??haul.pose,{x,z,yaw});return canHaulAt(land,x,z,yaw);},
   {forward:6.25,reverse:2.45,wheelbase:1.62,steeringLimit:.62,neutralBrake:17});
  haul.updatePose(truckDrive.pose);
 }
@@ -3036,7 +3039,7 @@ function startHaul(){
  if(!haul.active)mountTruckDrive();
  enter('truck','Caminhão da fazenda');
  truckMap.hidden=false;truckLoad.hidden=false;truckDrop.hidden=false;truckRoute.hidden=false;
- truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);beginTractorView();truckPulse=0;truckNoticeTime=0;
+ truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);beginTractorView();truckPulse=0;truckNoticeTime=0;
  refreshTruckGuide();syncTruckCab();
 }
 const truckMill=()=>isCampaign?campSites?.mill:millTrial.state().mill;
@@ -3068,7 +3071,7 @@ function truckAction(kind){
  if(!isTruck()||haul.active)return;
  const wasActive=flourContract.active;
  const r=kind==='load'?haul.load():haul.unload();
- if(r.ok){save();truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);}
+ if(r.ok){save();truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);}
  const progress=r.ok&&kind==='drop'&&wasActive
   ?flourContract.active?' Pedido: '+flourProgress()+'.':' Primeiro pedido concluído!'
   :'';
@@ -3115,7 +3118,7 @@ function stepTruck(dt,dirs){
   travel=truckDrive.update(dt,truckMud.throttle,turn);spin=Math.sign(throttle)*truckMud.spin;
   haul.updatePose(truckDrive.pose);
  }
- truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,null),travel,haul.cargo,spin,!!truckMud?.stop,dt);
+ truckMesh??=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,'truck'),travel,haul.cargo,spin,!!truckMud?.stop,dt);
  if(!isTruck())return;
  applyTractorCamera(dt);
  truckPulse-=dt;truckNoticeTime-=dt;
@@ -3137,6 +3140,7 @@ function smallNearest(x,z){
 }
 function newCompactDriver(){
  compactDrive=createTractorDrive(compactHaul.pose,(x,z,yaw)=>{
+  fellVehicleTrees('compact',compactDrive?.pose??compactHaul.pose,{x,z,yaw});
   if(parkedManual&&lastManualCombine){
    if(Math.hypot(x-lastManualCombine.x,z-lastManualCombine.z)<1.23){compactDriveBlock='combine';return false;}
    if(compactHaul.attached){
@@ -3176,7 +3180,7 @@ function startCompact(id=null){
 }
 function drawCompact(dt,travel=0,spin=0){
  if(!compactMesh||!compactHaul?.pose)return;
- compactMesh.render(gradeTractor(compactHaul.pose,null),gradeTractor(compactHaul.trailer,null),{dt,travel,slip:spin,stuck:!!compactMud?.stop,cargo:compactHaul.cargo,
+ compactMesh.render(gradeTractor(compactHaul.pose,'compact'),gradeTractor(compactHaul.trailer,null),{dt,travel,slip:spin,stuck:!!compactMud?.stop,cargo:compactHaul.cargo,
   tipping:compactTipTime>0});
  compactTools?.render(compactRack,compactHaul.pose,dt,travel);
 }
@@ -3294,7 +3298,7 @@ async function startRaptor(){
  if(useRigidRaptor&&(!raptorDrive.state.rigid||raptorTerrainRevision!==earth.revision)){
   loadingRaptor=true;
   try{
-   const api=await import('./raptor-rigidbody-001.js?v=007');
+   const api=await import('./raptor-rigidbody-001.js?v=008');
    await api.initRaptorRigid();
    if(mode!=='map')return;
    const {pose,mode:traction}=raptorDrive.snapshot();
@@ -3313,7 +3317,7 @@ async function startRaptor(){
  raptorHeld.clear();raptorPointers.clear();
  enter('raptor','Ford Ranger Raptor');document.body.dataset.raptorDriving='true';
  for(const b of raptorControls)b.hidden=false;
- raptorRecover.hidden=!raptorDrive.state.rigid;
+ raptorRecover.hidden=isSandbox||!raptorDrive.state.rigid;
  raptorMesh.render(raptorDrive.state);beginTractorView();setRaptorScreen();syncRaptorCab();
  if(!useRigidRaptor&&new URLSearchParams(location.search).get('fisica')!=='classica')raptorSay('Física nova indisponível neste navegador.');
  else raptorSay('Suba os pedais. Freio no topo após parar: ré.');
@@ -3428,6 +3432,10 @@ function moveRaptor(dt,dirs){
  const handbrake=raptorPressed('handbrake'),current=raptorDrive.state;
  const {throttle,brake,reverse}=raptorPedals.sample(dt,{gas,brake:Math.max(touch.brake,Number(dirs.has('down')||raptorPressed('brake'))),speed:current.speed,grounded:!current.airborne&&!current.recovering&&(current.rigid?.up??1)>.45,handbrake});
  drivingTouch.showReverse(reverse);
+ if(isSandbox&&!current.airborne&&!current.recovering&&current.loopAngle==null&&!brake&&(Math.abs(throttle)>.01||Math.abs(current.speed)>.06)){
+  const d=Math.sign(Math.abs(current.speed)>.12?current.speed:throttle)*Math.min(.55,Math.max(.025,Math.abs(current.speed)*dt));
+  fellVehicleTrees('raptor',current,{x:current.x+Math.sin(current.yaw)*d,z:current.z+Math.cos(current.yaw)*d,yaw:current.yaw+d*Math.tan(current.steer??0)/2.7});
+ }
  const s=raptorDrive.step(dt,throttle,turn,{brake,handbrake,headlights:raptorLights});
  raptorMesh.render(s,s.travel);if(!s.airborne&&!s.recovering&&s.loopAngle==null)raptorDirt?.emit(s,dt,throttle);applyTractorCamera(dt);
  raptorReplan-=dt;
@@ -3501,6 +3509,73 @@ function garageBayFree(id,q){
  }
  return true;
 }
+// Validate real free space, including the full vehicle and anything
+// attached to it. No tree is felled, no collision is disabled for recovery.
+function recoveryClear(id,q,others){
+ const [w,nose,tail]=VEHICLE_BODY[id]??[.68,1,1.1],h=earth.height(q.x,q.z);
+ if(!Number.isFinite(h)||world.idx(Math.round(q.x),Math.round(q.z))<0)return false;
+ const free=(x,z)=>canWalk(x,z)&&!(riverTrial?.depth(x,z)>.09)&&Math.abs(earth.height(x,z)-h)<(id==='plane'?.22:.34)&&!others.some(t=>t.contains(x,z));
+ const box=(p,width,front,back,plane=false)=>{
+  const c=Math.cos(p.yaw),s=Math.sin(p.yaw),nx=Math.ceil(2*width/.32),nz=Math.ceil((front+back)/.32);
+  for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
+   const u=-width+2*width*i/nx,v=-back+(front+back)*j/nz;
+   const x=p.x+u*c+v*s,z=p.z-u*s+v*c;
+   if(plane&&!vehicleCovers('plane',p,x,z,.19))continue;
+   if(!free(x,z))return false;
+  }
+  return true;
+ };
+ if(!box(q,id==='plane'?3.2:w+.10,id==='tractor'&&earth.mounted?2.25:nose+.10,tail+.10,id==='plane'))return false;
+ if(id==='backhoe'&&!backhoeTerrainPassable(q,earth.height))return false;
+ if(id==='truck'&&!canHaulAt(heavyDriveWorld('truck'),q.x,q.z,q.yaw))return false;
+ if(id==='compact'){const land=heavyDriveWorld('compact');if(!compactClear(land,q))return false;
+  if(compactHaul.attached){const trailer=parkedTrailerBehind(q);if(!box(trailer,.63,.98,.80)||!compactClear(land,trailer,true))return false;}
+ }
+ const rack=id==='compact'?compactRack:id==='tractor'?largeRack:null;
+ if(rack?.attached){
+  const pin=rack.getPos(rack.attached,q);
+  if(!pin||!box(pin,1.65,1.0,1.1))return false;
+ }
+ return true;
+}
+function recoverActiveVehicle(){
+ if(!isSandbox||mode==='map'||mode==='walk'||saveLocked)return;
+ const id=mode==='drive'?'tractor':mode,p=mode==='plane'?planeState:tractorState();if(!p)return;
+ drivingTouch.reset();loaderTouch.reset();resetExcInputs();resetFlightTouch();keys.clear();loaderKeys.clear();raptorHeld.clear();raptorPointers.clear();
+ const omit=new Set([id]);
+ if(id==='compact'){if(compactHaul.attached)omit.add('trailer');if(compactRack?.attached)omit.add('small:'+compactRack.attached);}
+ if(id==='tractor'){if(earth.mounted)omit.add('loader');if(largeRack?.attached)omit.add('big:'+largeRack.attached);}
+ const others=fleetTargets().filter(t=>!omit.has(t.id));
+ const clear=q=>recoveryClear(id,q,others);
+ const q=recoveryPose(p,clear)??recoveryPose(p,clear,{step:1,radius:36,minDistance:18});
+ if(!q){exitNotice='Não encontrei espaço seguro nas proximidades. Nada foi movido.';exitNoticeUntil=last+4000;uiText(el('operationInfo'),exitNotice);return;}
+ const next={...q,speed:0,steer:0};
+ if(towing.cable)releaseTow();
+ if(aux){
+  const v=aux;v.controller?.stop?.();v.down=false;
+  if(v.controller?.relocate){if(!v.controller.relocate(next))return;v.pose=v.controller.pose;}
+  else Object.assign(v.pose,next);
+  if(id==='backhoe'){v.joints={...BACKHOE_PARK};v.legTarget=0;v.credit=0;v.parking=false;if(v.station==='rear')deployBackhoe(v);syncBackhoe();}
+  if(id==='excavator'){v.arm=excavatorArm(PARK);v.goal=null;v.digCredit=0;syncExc();}
+  if(id==='grader'){v.pass=v.engage=0;v.gradePrev={...next};}
+  drawAux(v,0,0);
+ }else if(isRaptor()){
+  if(raptorDrive.relocate)raptorDrive.relocate(next);
+  else raptorDrive=createRaptorDrive(bikeLand??raptorLand,next,raptorDrive.state.mode);
+  raptorDrive.state.headlights=raptorLights;raptorMesh.render(raptorDrive.state);refreshRaptorRoute();setRaptorScreen();
+ }else if(isCompact()){
+  const pose=compactDrive.pose;if(!compactHaul.relocate(next))return;Object.assign(pose,next);compactHaul.moved(pose);
+  compactRack?.raise();drawCompact(.016);
+ }else if(isTruck()){
+  if(haul.active)haul.pause();haul.tow(next);mountTruckDrive();truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);
+ }else if(mode==='plane'){
+  Object.assign(planeState,next,{y:planeFloor(q.x,q.z),power:0,pitch:0,bank:0,ground:true,recovery:0,assist:null});planeSpraying=false;planeMesh.render(planeState,0,false,planeState.y);applyPlaneCamera(.016,true);
+ }else if(drive){drive.d.relocate(next);drive.unloading=0;drive.unloadTo=null;syncDrive(farm.get(drive.id),0);}
+ else if(tractorDrive){Object.assign(tractorDrive.pose,next);if(earth.mounted)tractor.configureLoader({arm:-.28,tilt:-.21});largeRack?.raise();tractor.render(gradeTractor(tractorDrive.pose));largeTools?.render(largeRack,tractorDrive.pose,.1);}
+ else return;
+ if(mode!=='plane')applyTractorCamera(.016,true);
+ save();exitNotice='Veículo recuperado em espaço livre próximo.';exitNoticeUntil=last+4000;uiText(el('operationInfo'),exitNotice);
+}
 function garageMove(id,q){
  const p={x:q.x,z:q.z,yaw:q.yaw,speed:0,steer:0};
  if(campAux[id]){const v=campAux[id];v.controller?.dispose?.();v.controller=null;v.pose=p;v.down=false;drawAux(v,0,0);}
@@ -3508,7 +3583,7 @@ function garageMove(id,q){
  else if(id==='compact'){compactHaul.moved(p);drawCompact(.016);}
  else if(id==='truck'){if(!haul.tow(p))return false;truckMesh?.render(gradeTractor(p,null),0,haul.cargo);}
  else if(id==='raptor'){
-  const traction=raptorDrive.state.mode;raptorDrive.dispose?.();raptorDrive=createRaptorDrive(raptorLand,p,traction);raptorTerrainRevision=-1;
+  const traction=raptorDrive.state.mode;raptorDrive.dispose?.();raptorDrive=createRaptorDrive(bikeLand??raptorLand,p,traction);raptorTerrainRevision=-1;
   raptorDrive.state.headlights=raptorLights;raptorMesh.render(raptorDrive.state);refreshRaptorRoute();setRaptorScreen();
  }else if(id==='plane'){
   Object.assign(planeState,p,{y:planeFloor(p.x,p.z),power:0,pitch:0,bank:0,ground:true,recovery:0,assist:null});planeMesh.render(planeState,0,false,planeState.y);
@@ -3675,7 +3750,7 @@ function bind(){
  el('homePlot').onclick=()=>{routeMark=null;setMark(false);goHome();};el('mark').onclick=()=>{routeMark=null;setMark(!marking);};
  el('earthMenu').onclick=()=>{setMark(false);showEarthMenu();};
  el('close').onclick=closePanel;panel.addEventListener('close',()=>{inspectId=null;});
- el('operationPerformance').onclick=showPerformance;
+ el('operationPerformance').onclick=showPerformance;el('vehicleRecover').onclick=recoverActiveVehicle;
  el('garageAccess').onclick=()=>{if(mode!=='map'&&mode!=='walk'){const p=mode==='plane'?planeState:tractorState();if(!p||Math.abs(p.speed??0)>.24||mode==='plane'&&!p.ground||p.airborne){uiText(el('operationInfo'),'Pare em solo firme antes de acessar a garagem.');return;}exitOperation();if(mode!=='walk')return;}showGarage();};
  el('auxTool').onclick=swapAuxTool;el('towCable').onclick=openTow;
  bikeRecover().onclick=()=>{
@@ -3945,7 +4020,7 @@ async function boot(){
  syncOrderButton();
  raptorDeal=createRaptorDeal(saveLocked?null:saveData?.raptorDeal);
  trialStops=isCampaign?[]:chooseTrialStops(world,world.publicRoads.sites);
- haul=createHaul(world,{mill:truckMill,shop:truckShop,
+ haul=createHaul(heavyDriveWorld('truck'),{mill:truckMill,shop:truckShop,
   traction:truckTraction,
   stock:truckStock,take:n=>isCampaign?campaign.loadFlour(n):millTrial.loadFlour(n),allowAuto:()=>!flourContract.active,credit:(amount,manual)=>{
    if(isCampaign)return campaign.receiveTruckFlour(amount);
@@ -3953,7 +4028,7 @@ async function boot(){
    if(value>0){flourContract.record(amount,manual);raptorDeal.record(amount,manual);syncOrderButton();}
    return value;
   }},saveLocked||!campOwned('truck')?null:saveData?.haul);
- if(!isCampaign&&haul.pose){truckMesh=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,null),0,haul.cargo);}
+ if(!isCampaign&&haul.pose){truckMesh=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);}
  for(const stop of trialStops){if(!demolition?.isDestroyed('empresa:'+stop.id))stop.marker=addTrialMarker(scene,stop);}
  const ownedMill=millTrial.state().mill;
  if(ownedMill){
@@ -3999,13 +4074,15 @@ async function boot(){
   const compacted=(sandboxRoads?.strength(x,z)??0)>=.5;
   return isSandbox||earth.hasGround(x,z)||depth>0||compacted?{...s,height:s.height+earth.height(x,z),depth:isSandbox?depth:Math.max(s.depth,depth),loose:!compacted||depth>0||s.rock>.08||s.mud>.12}:s;
  }});
- raptorLand=adjustLand(vehicleLand(true));
+ bikeLand=adjustLand(vehicleLand(true));
+ raptorLand=isSandbox?adjustLand(vehicleLand(false)):bikeLand;
  // UTV uses the same terrain but settled logs are round physical colliders,
  // not impassable cell-sized pillars. Standing trunks get narrow hull-only cylinders.
  utvLand=adjustLand(vehicleLand(false));
  if(sandboxTrees){
   utvLand.wheelObstacles=(x,z,r)=>sandboxTrees.wheelObstacles(x,z,r,env.treePresent);
-  utvLand.obstacleRevision=()=>earth.revision+':'+sandboxTrees.revision;
+  utvLand.obstacleRevision=()=>sandboxTrees.revision;utvLand.terrainRevision=()=>earth.revision;
+  raptorLand.wheelObstacles=utvLand.wheelObstacles;raptorLand.obstacleRevision=utvLand.obstacleRevision;raptorLand.terrainRevision=utvLand.terrainRevision;
  }
  if(raptorCircuit){
   circuitVisual=addRaptorCircuit(scene,raptorCircuit,useRigidRaptor);
@@ -4026,7 +4103,7 @@ async function boot(){
   addRaptorYard(scene,raptorYard);
   env.refreshAgriculture({x:raptorYard.x-4,z:raptorYard.z-4,width:8,depth:8});
   const loaded=restoreRaptor(raptorDeal.owned&&!saveLocked?saveData?.raptor:null,raptorLand,raptorYard);
-  raptorDrive=createRaptorDrive(raptorLand,loaded.pose,loaded.mode==='2H'?'2H':'4H');raptorMesh=createRangerRaptor(scene);
+  raptorDrive=createRaptorDrive(bikeLand??raptorLand,loaded.pose,loaded.mode==='2H'?'2H':'4H');raptorMesh=createRangerRaptor(scene);
   raptorLights=raptorDeal.owned&&saveData?.raptor?.headlights===true;raptorDrive.state.headlights=raptorLights;raptorMesh.render(raptorDrive.state);
   raptorDirt=createRaptorDirt(scene,raptorLand);raptorRouteVisual=createRaptorRouteVisual(scene,raptorLand);
   const oldDestination=raptorDeal.owned&&!saveLocked?raptorGoal(saveData?.raptor?.destination):null;
@@ -4035,7 +4112,7 @@ async function boot(){
   }
   setRaptorScreen();
  }
- compactHaul=createCompactHaul(world,saveLocked?null:saveData?.compact);
+ compactHaul=createCompactHaul(heavyDriveWorld('compact'),saveLocked?null:saveData?.compact);
  if(compactHaul.pose){compactMesh=createCompactRig(scene);drawCompact(.04);}
  millRunning=millTrial.state().grindAt!==null;
  const runwayFree=i=>!farm.contains(i)&&!world.agroBlockAt(i);

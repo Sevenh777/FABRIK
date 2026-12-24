@@ -60,3 +60,11 @@ test('Serra 250: não atravessa muro nem veículo parado e pode voltar após uma
   const p=traffic.parkPose();assert(Math.hypot(p.x-safe.x,p.z-safe.z)<2);
  }finally{traffic.dispose();}
 });
+
+test('Serra 250: relocation returns upright at validated nearby pose and persists it',()=>{
+ const v=createTrailBikeRigid(ground(),start);
+ try{steps(v,80,1);assert(v.relocate({x:7,z:9,yaw:Math.PI/2}));
+ assert(Math.hypot(v.pose.x-7,v.pose.z-9)<.10);assert(!v.pose.fallen);assert(Math.abs(v.pose.speed)<.2);
+ const saved=v.parkPose();assert(Math.hypot(saved.x-7,saved.z-9)<.1);
+ }finally{v.dispose();}
+});

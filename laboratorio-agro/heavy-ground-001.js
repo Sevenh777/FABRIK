@@ -1,3 +1,4 @@
+import {BACKHOE_WHEELS,BACKHOE_RIDE_LIFT} from './backhoe-001.js?v=004';
 // Kinematic ground contact for large equipment. Terrain remains untouched:
 // real settled trunks and rubble supply a separate, finite support surface.
 // Limits are in game cells and refer to the equipment's actual running gear.
@@ -6,12 +7,14 @@ const wheels=(front,rear)=>[...front,...rear].flatMap(([u,v,r,w])=>[-1,1].map(s=
 const tractor=wheels([[.463,.607,.29,.22]],[[.522,-.572,.458,.29]]);
 export const HEAVY_GROUND=Object.freeze({
  excavator:{limit:.72,track:{u:.84,w:.54,front:1.11,rear:-1.11,rf:.30,rr:.30},belly:.18,range:2.5},
- backhoe:{limit:.43,wheels:wheels([[.66,.91,.385,.245]],[[.70,-.88,.585,.34]]),belly:.37,range:3},
+ backhoe:{limit:.62,wheels:BACKHOE_WHEELS,belly:.37+BACKHOE_RIDE_LIFT,range:3},
  tracked:{limit:.58,track:{u:.514*1.24,w:.338*1.24,front:.645*1.24,rear:-.581*1.24,rf:.218*1.24,rr:.322*1.24},belly:.26,range:2},
- grader:{limit:.55,wheels:wheels([[.785,2.05,.48,.35]],[[.785,-1.1,.48,.35],[.785,-2.05,.48,.35]]),belly:.39,range:3.5},
- tractor:{limit:.43,wheels:tractor,belly:.25,range:2},
- medium:{limit:.42,wheels:tractor.map(q=>Object.fromEntries(Object.entries(q).map(([k,v])=>[k,v*1.03]))),belly:.25,range:2},
- combine:{limit:.39,wheels:wheels([[.556,.459,.458,.28]],[[.483,-.871,.282,.20]]),belly:.30,range:2.4}
+ grader:{limit:.62,wheels:wheels([[.785,2.05,.48,.35]],[[.785,-1.1,.48,.35],[.785,-2.05,.48,.35]]),belly:.39,range:3.5},
+ tractor:{limit:.53,wheels:tractor,belly:.25,range:2},
+ medium:{limit:.53,wheels:tractor.map(q=>Object.fromEntries(Object.entries(q).map(([k,v])=>[k,v*1.03]))),belly:.25,range:2},
+ compact:{limit:.38,wheels:wheels([[.365,.44,.222,.135]],[[.40,-.38,.381,.192]]),belly:.20,range:1.7},
+ truck:{limit:.40,wheels:wheels([[.58,.95,.265,.17]],[[.58,-.90,.265,.17]]),belly:.25,range:2.5},
+ combine:{limit:.53,wheels:wheels([[.556,.459,.458,.28]],[[.483,-.871,.282,.20]]),belly:.30,range:2.4}
 });
 const at=(p,u,v)=>[p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),p.z-u*Math.sin(p.yaw)+v*Math.cos(p.yaw)];
 // Upper surface of a rounded, oriented log, matching the existing physical
@@ -59,7 +62,7 @@ export function makeHeavyGround(terrain,logsAt,rubbleAt){
   let touched=false;
   const samples=[];
   function add(u,v,r=0,w=0,rest=0){
-   const [x,z]=at(p,u,v);let h=terrain(x,z)-rest;
+   const [x,z]=at(p,u,v);let h=(kind==='backhoe'?fallback.supports?.find(q=>q.u===u&&q.v===v)?.h??terrain(x,z):terrain(x,z))-rest;
    // A round tire or idler climbs before its center reaches the object.
    // Sample the real surface over the contact arc and tread width.
    for(const dv of r?[-.9,-.65,-.4,-.2,0,.2,.4,.65,.9].map(n=>n*r):[0]){
@@ -97,7 +100,8 @@ export function makeHeavyGround(terrain,logsAt,rubbleAt){
    if(Number.isFinite(top)&&top-terrain(x,z)<=spec.limit+.001)ground=Math.max(ground,top-spec.belly-off(u,v));
   }
   if(!touched&&ground<=originalGround+.0001)return fallback;
-  return {...fallback,ground,pitch,roll,obstacleSupport:true};
+  const wheelLift=kind==='backhoe'?samples.map(q=>clamp((q.h-ground-off(q.u,q.v))/Math.max(.57,Math.cos(pitch)*Math.cos(roll)),-.42,.30)):undefined;
+  return {...fallback,ground,pitch,roll,obstacleSupport:true,...(wheelLift?{wheelLift}:{})};
  }
  return {blocked,support};
 }

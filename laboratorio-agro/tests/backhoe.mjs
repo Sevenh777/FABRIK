@@ -33,8 +33,16 @@ test('retro: stabilizers clear rear tires and bear on real sloped ground during 
 });
 test('retro: joints sanitize old saves; invalid extreme pose is detected before arm clips',()=>{
  const m=createBackhoe(new T.Scene());const a=backhoeState({lift:50,swing:50,stick:50,boom:50,tilt:50});
- assert.equal(a.lift,.66);assert.equal(a.swing,.88);m.render({x:20,z:20,yaw:0},a);assert(!m.safeRear());
+ assert.equal(a.lift,.76);assert.equal(a.swing,.88);m.render({x:20,z:20,yaw:0},a);assert(!m.safeRear());
  m.render({x:20,z:20,yaw:0},BACKHOE_PARK);assert(m.safeRear());
 });
 
 test('retro: identidade SET7 sem substituir o ID de veículo',()=>{const m=createBackhoe(new T.Scene());assert.equal(BACKHOE.brand,'SET7');assert.equal(m.root.name,'Retroescavadeira SET7');assert.equal(m.root.userData.brand,'SET7');});
+
+test('SET7: vão livre aumentado conserva contato físico dos pneus e os quatro apoios são independentes',()=>{
+ const m=createBackhoe(new T.Scene()),p={x:25,z:30,yaw:0},h=(x,z)=>x>25&&z>30?.10:0;
+ const g=backhoeGround(p,h);m.render({...p,...g},BACKHOE_PARK,0,h);
+ assert(g.wheelLift.some(q=>q>0)&&g.wheelLift.some(q=>q<0));
+ assert(m.tires[0].r>.385&&m.tires[1].r>.585);
+ for(const t of m.tires){const wheel=t.steering.getWorldPosition(new T.Vector3());assert(Math.abs(wheel.y-t.r-h(wheel.x,wheel.z))<.12);}
+});

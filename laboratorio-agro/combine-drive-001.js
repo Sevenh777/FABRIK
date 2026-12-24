@@ -23,6 +23,7 @@ function createFieldVehicleDrive(pose,canDrive,cut,dock,footprint,tuning){
   get speed(){return controller.pose.speed;},get steer(){return controller.pose.steer;},get down(){return down;},
   get docked(){return withinUnloadReach(dock,controller.pose.x,controller.pose.z);},
   toggle(){down=!down;return down;},
+  relocate(p){Object.assign(controller.pose,p,{speed:0,steer:0});down=false;},
   update(dt,throttle=0,turn=0){
    changed=0;full=false;const travel=controller.update(dt,throttle,turn);
    return {travel,changed,full};
