@@ -93,8 +93,8 @@ export const lessons=[
  'Confira o contador. O pagamento e a reputação chegam com o último item. A TIMBER também compra produtos do catálogo, mas uma venda avulsa não completa uma encomenda.'
  ],'Se a oferta vencer, espere a próxima e confira o novo produto. Para caixas, reserve quatro tábuas por unidade.','plank crate saw storage belt'),
  chapter('Empresas e reputação','Planeje os próximos contratos.',[
- 'Explore as regiões e identifique as empresas físicas. A TIMBER trabalha com madeira. A Ferrum.inc é a referência de metalurgia.',
- 'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. A NEXUS encomenda plástico e borracha sintética. Confira o desbloqueio e o produto antes de construir.',
+ 'Explore as regiões e identifique as empresas físicas. A TIMBER trabalha com madeira. A Ferrum.inc é a referência de metalurgia e compra minérios e metais.',
+ 'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. A NEXUS encomenda plástico e borracha sintética. Confira o desbloqueio e o produto antes de construir. No Modo operacional, junto à empresa, venda itens do inventário e compre equipamentos na VÉRTICE.',
  'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa.'
  ],'Use as entradas indicadas pela empresa. A fachada inteira não recebe itens.','motor coil battery'),
  chapter('Operação, veículos e drone','Explore o mundo em primeira pessoa e opere seus veículos.',[

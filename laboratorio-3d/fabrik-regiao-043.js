@@ -1,6 +1,7 @@
 import {createEterStory} from './eter-story-001.js?v=001';
 import {createEtherSafe} from './ether-safe-001.js?v=001';
 import {AURORA_ID,AURORA_NAME} from './aurora-site-001.js?v=001';
+import {FERRUM_ID,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {ATLAS_ID,ATLAS_NAME,ATLAS_PRODUCTS} from './atlas-site-001.js?v=001';
 import {NEXUS_ID,NEXUS_NAME,NEXUS_PRODUCTS} from './nexus-site-001.js?v=001';
 import {INFIN_ID,INFIN_PRODUCTS} from './infin-site-001.js?v=001';
@@ -780,6 +781,10 @@ function outputPorts(i,m=grid[i]){
 const junctionAllows=(m,j,k)=>m.filters[j]==='all'||m.filters[j]===k;
 // The forest company follows the 2D offer cycle. Deadlines use simulation ticks.
 const lumberProducts=['plank','crate','woodbeam','plywood','woodpanel','woodspool','pallet','industrialcrate'].filter(k=>I[k]&&R[k]);
+// Minérios e metais básicos. Peças e estruturas seguem com as empresas que já as encomendam.
+const FERRUM_PRODUCTS=Object.freeze(['iron','copper','coal','stone','limestone','crushed','plate','cuplate','sheet','cusheet','dri','pig','steel','bar','steelsheet','steelwire']);
+// Automação de porte comum. Grandes equipamentos dependem do transporte físico, ainda não definido.
+const VERTICE_EQUIPMENT=Object.freeze(['belt','tunnel','split','merge','inserter','longinserter','assembler']);
 const lumberBuys=Object.freeze([...new Set(['wood','plank','crate','pallet',...lumberProducts])]);
 const companyLevels=['Desconhecido','Fornecedor iniciante','Fornecedor confiável','Fornecedor preferencial','Parceiro estratégico'];
 const companyTier=rep=>Math.min(4,Math.floor(rep/25));
@@ -940,16 +945,23 @@ function companyReceive(m,k){
  eterStory.record('contract',m===grid[lumberIndex]?'timber':m===robotics?'vertice':m===powerSite?'infin':m===petro?'nexus':m===builder?'atlas':null);
  scheduleCompany(c);m.status='Encomenda concluída';
 }
-// Venda manual: exige estar junto ao lote, mas não encomenda nem posse da região,
+// O pátio da FERRUM se ajusta às construções em volta; este é o mesmo cálculo do cenário.
+function ferrumLot(){
+ const world={regions,grid,land,waterAt,fleet,idx,coords};
+ const fit=selectFerrumFit(world,ferrumSite,publicRoads)||selectFerrumSign(world,ferrumSite,publicRoads);
+ return [idx(ferrumSite.x,ferrumSite.z),...(fit?.lot??fit?.clear??[])];
+}
+// Comércio presencial: exige estar junto ao lote, mas não encomenda nem posse da região,
 // para que extrair e vender à mão continue possível sem dinheiro.
 const COMPANY_REACH=4;
 function companySite(key){
  return key==='timber'?lumberIndex>=0&&{m:grid[lumberIndex],buys:lumberBuys,
    lot:publicRoads?.timber?.lot??lumberCells(lumberIndex%W,Math.floor(lumberIndex/W))}:
-  key==='vertice'?robotics&&{m:robotics,buys:VERTICE_PRODUCTS,lot:vertice.lot}:
+  key==='vertice'?robotics&&{m:robotics,buys:VERTICE_PRODUCTS,sells:VERTICE_EQUIPMENT,lot:vertice.lot}:
   key==='nexus'?petro&&{m:petro,buys:NEXUS_PRODUCTS,lot:nexus.lot}:
   key==='infin'?powerSite&&{m:powerSite,buys:INFIN_PRODUCTS,lot:infin.lot}:
-  key==='atlas'?builder&&{m:builder,buys:ATLAS_PRODUCTS,lot:atlas.lot}:null;
+  key==='atlas'?builder&&{m:builder,buys:ATLAS_PRODUCTS,lot:atlas.lot}:
+  key==='ferrum'?ferrumSite&&{m:ferrumSite,buys:FERRUM_PRODUCTS,lot:ferrumLot()}:null;
 }
 // companyGain por unidade diminui com o lote; 180 é o maior e o menos generoso.
 const saleGain=(k,n)=>n*companySaleRules.reputationShare*companyGain({product:k,quantity:180})/180;
@@ -959,9 +971,20 @@ function companyTrade(key,position=null){
  const near=!!position&&[...site.lot].some(i=>{
   const p=coords(i);return Math.hypot(p.x-position.x,p.z-position.z)<=COMPANY_REACH;
  });
- const {rep,saleRep=0,active}=site.m.company;
- return {near,rep,saleRep,ordered:active?.product??null,products:site.buys.map(k=>({product:k,stock:inv[k]||0,
-  price:market.quote(k).unitPrice,base:I[k][2]}))};
+ const {rep,saleRep=0,active}=site.m.company??newCompany(),tier=companyTier(rep);
+ return {near,rep,tier,level:companyLevels[tier],saleRep,ordered:active?.product??null,products:site.buys.map(k=>({product:k,stock:inv[k]||0,
+  price:market.quote(k).unitPrice,base:I[k][2]})),
+  equipment:(site.sells??[]).map(k=>({product:k,stock:kit[k]||0,base:costOf(k)}))};
+}
+// Mesmo preço e mesma pressão de demanda da loja; a máquina entra no inventário como kit.
+function buyFromCompany(key,k,n,position){
+ const trade=companyTrade(key,position);
+ if(!trade)return {ok:false,reason:'Empresa indisponível'};
+ if(!trade.near)return {ok:false,reason:'Vá até a empresa para comprar'};
+ if(!trade.equipment.some(p=>p.product===k))return {ok:false,reason:'A empresa não vende este equipamento'};
+ if(!Number.isSafeInteger(n)||n<1)return {ok:false,reason:'Quantidade inválida'};
+ const total=market.purchase(k,n,costOf(k));
+ return buy(k,n)?{ok:true,total}:{ok:false,reason:'Saldo insuficiente'};
 }
 const saleEstimate=(k,n)=>({total:market.estimate(k,n,clock),reputation:saleGain(k,n)});
 function sellToCompany(key,k,n,position){
@@ -973,7 +996,7 @@ function sellToCompany(key,k,n,position){
  const {total,reputation}=saleEstimate(k,n);
  if(!sell(k,n))return {ok:false,reason:'Estoque insuficiente'};
  // rep continua inteiro no save; a fração aguarda em saleRep.
- const c=companySite(key).m.company,before=c.rep;
+ const m=companySite(key).m,c=m.company??=newCompany(),before=c.rep;
  const sum=Math.round(((c.saleRep||0)+reputation)*1e6)/1e6,whole=Math.floor(sum);
  c.rep=Math.min(100,before+whole);
  c.saleRep=c.rep===100?0:Math.round((sum-whole)*1e6)/1e6;
@@ -2302,6 +2325,10 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   if(robotics.company===undefined)robotics.company=newCompany();
   else if(!validCompany(robotics.company,VERTICE_PRODUCTS))throw Error('Encomenda inválida da VÉRTICE');
  }
+ // A FERRUM só compra. O registro comercial nasce na primeira venda.
+ const ferrumSite=publicRoads?.sites.find(s=>s.id===FERRUM_ID);
+ if(ferrumSite?.company!==undefined&&(!validCompany(ferrumSite.company,FERRUM_PRODUCTS)||ferrumSite.company.active||ferrumSite.company.offer))
+  throw Error('Registro inválido da FERRUM.INC');
  const infin=publicRoads?.infin;
  const powerSite=infin&&publicRoads.sites.find(s=>s.id===INFIN_ID);
  const infinIndex=infin?idx(infin.door.x,infin.door.z):-1;
@@ -2373,5 +2400,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,sellToCompany,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,machineOnlyRecipes,componentTimes,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,sellToCompany,buyFromCompany,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

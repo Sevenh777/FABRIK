@@ -100,6 +100,7 @@ export function createVillageScenery(scene){
   }
  }
  return {sync,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
+  ferrumLot:()=>activeFit?.lot??activeFit?.clear,
   pickCompany(ray){
    let closest=null;
    for(const [model,pose] of [[vertice,current.publicRoads?.vertice],[infin,current.publicRoads?.infin],[nexus,current.publicRoads?.nexus],[atlas,current.publicRoads?.atlas],[aurora,current.publicRoads?.aurora]]){

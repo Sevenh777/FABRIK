@@ -108,7 +108,7 @@ function inspectionRay(camera,machines,getCore,pickSite){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit,special}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,siteAt,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit,special}){
  let feet=0;
  const blocks=Object.assign((x,z)=>{
   if(blocksFn?.(x,z))return true;
@@ -168,8 +168,8 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
   use.disabled=!p;
   const show=!!m&&mode==='inspect';
   const i=p&&mode==='inspect'?c.idx(p.x,p.z):-1;
-  const site=c.publicRoads?.vertice?.lot.has(i)?'VÉRTICE':c.publicRoads?.infin?.lot.has(i)?'INFIN ENERGY':c.publicRoads?.nexus?.lot.has(i)?'PETROQUÍMICA NEXUS':c.publicRoads?.atlas?.lot.has(i)?'RECONSTRUTORA ATLAS':c.publicRoads?.aurora?.lot.has(i)?'POSTO AURORA':'';
-  const name=site||(show?names[m.type]||m.type:''),state=site==='POSTO AURORA'?'Combustíveis':site?'Encomendas':show?m.status||'':'';
+  const site=c.publicRoads?.vertice?.lot.has(i)?'VÉRTICE':c.publicRoads?.infin?.lot.has(i)?'INFIN ENERGY':c.publicRoads?.nexus?.lot.has(i)?'PETROQUÍMICA NEXUS':c.publicRoads?.atlas?.lot.has(i)?'RECONSTRUTORA ATLAS':c.publicRoads?.aurora?.lot.has(i)?'POSTO AURORA':(i>=0&&siteAt?.(i))||'';
+  const name=site||(show?names[m.type]||m.type:''),state=site==='POSTO AURORA'?'Combustíveis':site==='FERRUM.INC'?'Compra de minérios e metais':site?'Encomendas':show?m.status||'':'';
   ui.classList.toggle('hasTarget',show||!!site);
   if(title.textContent!==name)title.textContent=name;
   if(status.textContent!==state)status.textContent=state;
