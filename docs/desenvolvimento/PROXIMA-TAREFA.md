@@ -1,6 +1,6 @@
 # Tarefa 04.2 — Contratos urgentes e recorrentes
 
-**Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
+**Estado: aprovada e mesclada (PR #66).** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
 Contratos urgentes, com prazo em tempo de simulação, e recorrentes, com ciclos renovados automaticamente.

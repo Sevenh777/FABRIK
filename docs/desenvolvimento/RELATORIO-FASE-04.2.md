@@ -1,6 +1,6 @@
 # Fase 04.2 — Contratos urgentes e recorrentes
 
-**Estado:** aguardando aprovação | **Versão:** LAB 0.3.96 → 0.3.97 | **Data:** 24/12/2026
+**Estado:** aprovada e mesclada (PR #66) | **Versão:** LAB 0.3.96 → 0.3.97 | **Data:** 24/12/2026
 **Branch:** `claude/awesome-euler-cxg3zy` | **Base:** `a497d10` | **Commit do código:** `85bcbc7`
 
 ## O que mudou
