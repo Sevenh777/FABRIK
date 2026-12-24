@@ -39,9 +39,9 @@ function piston(parent,r=.12){
 const v=(...a)=>new T.Vector3(...a);
 function tire(parent,x,y,z,r,w,steerable){
  const steering=group(parent,x,y,z),rolling=group(steering);const b=builder(rolling);
- b.pin('rubber',0,0,0,r*2,w);b.pin('steel',0,0,0,r*1.23,w+.014);b.pin('black',0,0,0,r*.84,w+.032);b.pin('edge',0,0,0,r*.50,w+.07);
+ b.pin('rubber',0,0,0,r*1.82,w);b.pin('steel',0,0,0,r*1.23,w+.014);b.pin('black',0,0,0,r*.84,w+.032);b.pin('edge',0,0,0,r*.50,w+.07);
  for(let i=0;i<8;i++){const a=i*Math.PI/4;for(const s of [-1,1])b.pin('edge',s*(w*.5+.024),Math.cos(a)*r*.38,Math.sin(a)*r*.38,.07,.034);}
- for(let i=0;i<22;i++){const a=i*Math.PI*2/22;for(const s of [-1,1])b.box('tread',s*w*.22,Math.cos(a)*(r+.023),Math.sin(a)*(r+.023),w*.60,.086,r*.34,a,0,s*.18);}
+ for(let i=0;i<22;i++){const a=i*Math.PI*2/22;for(const s of [-1,1])b.box('tread',s*w*.29,Math.cos(a)*(r-.023),Math.sin(a)*(r-.023),w*.68,.065,r*.28,a,0,s*.18);}
  b.finish();return {steering,rolling,r,steerable};
 }
 // Same normalized open-bucket coordinates as granular earth; scale is applied
@@ -102,13 +102,13 @@ export function createBackhoe(scene){
  for(const s of [-1,1])for(const z of [.23,-1.10])body.bevel('light',s*.47,2.04,z,.18,.095,.055,.012);
  body.finish();g.finish();
  const tires=[];for(const s of [-1,1]){tires.push(tire(root,s*.66,.385,.91,.385,.245,true));tires.push(tire(root,s*.70,.585,-.88,.585,.34,false));}
- const front=group(root,...FRONT.pivot),frontPivot=group(front,0,0,FRONT.length),frontFrame=bucket(frontPivot,1.62,1.03,1.03);frontFrame.position.y=-.28;
+ const front=group(root,...FRONT.pivot),frontPivot=group(front,0,0,FRONT.length),frontFrame=bucket(frontPivot,1.62,1.03,1.03);frontFrame.position.set(0,-.28,.19);
  const fb=builder(front),fh=builder(frontPivot);
  for(const s of [-1,1]){
   fb.profile('yellow',[[-.13,-.09],[-.12,.13],[.37,.18],[1.04,.025],[1.65,.08],[1.73,-.05],[1.52,-.18],[.82,-.19],[.24,-.16]],.17,s*.64,.028);
   fb.pin('edge',s*.64,0,0,.18,.22);
   fb.hose('black',[[s*.73,.12,-.03],[s*.76,.20,.30],[s*.74,.10,.79],[s*.74,.06,1.22],[s*.74,.11,1.46]],.023);fb.pin('edge',s*.64,0,FRONT.length,.17,.23);
-  fh.link('gold',[s*.64,0,-.015],[s*.91,.025,-.165],.10);fh.pin('edge',s*.90,.025,-.165,.11,.09);
+  fh.link('gold',[s*.64,0,-.025],[s*.91,.025,.055],.10);fh.pin('edge',s*.94,.025,.055,.11,.10);
  }
  fb.bevel('yellow',0,-.02,1.24,1.32,.12,.16,.025);fb.finish();fh.finish();
  const frontJacks=[-1,1].map(s=>({s,move:piston(root,.145),curl:piston(front,.085)}));
