@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 23/12/2026
-Base `aa1282a`: **39 arquivos, 38 aprovados, 1 reprovado, 0 não executados.** Nenhum arquivo de teste ou do jogo foi alterado.
+Fase 01.2: **40 arquivos, 40 aprovados, 0 reprovados, 0 não executados.**
 
 | Arquivo | Resultado |
 |---|---|
@@ -57,6 +57,7 @@ Base `aa1282a`: **39 arquivos, 38 aprovados, 1 reprovado, 0 não executados.** N
 | `laboratorio-3d/tests/nexus.mjs` | APROVADO |
 | `laboratorio-3d/tests/plastico.mjs` | APROVADO |
 | `laboratorio-3d/tests/primeira-entrega-timber.mjs` | APROVADO |
+| `laboratorio-3d/tests/recompensas-salvas.mjs` | APROVADO |
 | `laboratorio-3d/tests/road-surface.mjs` | APROVADO |
 | `laboratorio-3d/tests/timber-access.mjs` | APROVADO |
 | `laboratorio-3d/tests/timber.mjs` | APROVADO |
@@ -75,18 +76,12 @@ Base `aa1282a`: **39 arquivos, 38 aprovados, 1 reprovado, 0 não executados.** N
 | `tests/lab3d-save-transfer.mjs` | APROVADO |
 | `tests/lab3d-smart-warehouse.mjs` | APROVADO |
 | `tests/lab3d-training.mjs` | APROVADO |
-| `tests/lab3d-vehicle-controls.mjs` | REPROVADO |
+| `tests/lab3d-vehicle-controls.mjs` | APROVADO |
 | `tests/lab3d-vehicles.mjs` | APROVADO |
 | `tests/lab3d-workshop-render.mjs` | APROVADO |
 | `tests/lab3d-workshop.mjs` | APROVADO |
 
-## Falha conhecida: `tests/lab3d-vehicle-controls.mjs`
-- **Erro:** `TypeError: document.createElement is not a function`, ao montar um cenário do ambiente.
-- **Causa:** o simulador de `document` escrito no próprio teste não tem `createElement`. O LAB 0.3.82 passou a criar um canvas nesse trecho do cenário.
-- **Diagnóstico:** numa cópia descartável, com um canvas inerte acrescentado ao simulador, o arquivo passou por inteiro. Não há indício de defeito no jogo.
-- **Estado:** não corrigido; aguarda autorização.
-
 ## Limitações
-- Não há teste em navegador real, de toque, de desempenho nem com iniciantes.
+- A suíte não inclui teste em navegador, de toque, de desempenho nem com iniciantes.
 - `tests/lab3d-gamepad.mjs` e outros carregam módulos por `data:` URL, o que depende do Node.
 - Não há integração contínua (CI) configurada.

@@ -860,6 +860,7 @@ const offerEnd=()=>clock+450+Math.floor(Math.random()*901);
 function scheduleCompany(c){
  c.offer=null;c.active=null;c.next=clock+75+Math.floor(Math.random()*526);
 }
+// A saved order keeps the reward it promised; current prices only apply to new orders.
 function validCompany(c,products=lumberProducts){
  const count=n=>Number.isSafeInteger(n)&&n>=0;
  if(!c||typeof c!=='object'||!count(c.next)||!count(c.completed)||!count(c.rep)||c.rep>100||
@@ -868,7 +869,7 @@ function validCompany(c,products=lumberProducts){
  for(const a of [c.offer,c.active]){
   if(a===null)continue;
   if(!a||!products.includes(a.product)||a.product!==c.last||!count(a.quantity)||
-     a.quantity<20||a.quantity>180||a.quantity%5!==0||a.reward!==companyPay(a.product,a.quantity))return false;
+     a.quantity<20||a.quantity>180||a.quantity%5!==0||!count(a.reward)||a.reward===0)return false;
   if(a===c.offer&&a.end!==null&&!count(a.end))return false;
   if(a===c.active&&(!count(a.delivered)||a.delivered>=a.quantity))return false;
  }

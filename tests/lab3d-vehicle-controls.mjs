@@ -17,6 +17,9 @@ function get(id){
 }
 globalThis.window=Object.assign(new EventTarget(),{matchMedia:()=>({matches:false})});
 globalThis.document=Object.assign(new EventTarget(),{body:get('body'),querySelector:get});
+// O cenário pinta texturas em <canvas>; aqui basta um contexto 2D inerte.
+const context2d=()=>new Proxy({},{get:(o,k)=>k in o?o[k]:(o[k]=()=>({addColorStop(){},width:0}))});
+globalThis.document.createElement=()=>({width:0,height:0,getContext:context2d});
 const material=makeTrailBike().parts.frame.material;
 let last=0;
 for(const lod of [0,1,2]){
