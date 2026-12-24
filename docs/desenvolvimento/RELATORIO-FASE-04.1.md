@@ -1,6 +1,6 @@
 # Fase 04.1 — Entregas parciais e pagamentos proporcionais
 
-**Estado:** aguardando aprovação | **Versão:** LAB 0.3.95 → 0.3.96 | **Data:** 24/12/2026
+**Estado:** aprovada e mesclada (PR #65) | **Versão:** LAB 0.3.95 → 0.3.96 | **Data:** 24/12/2026
 **Branch:** `claude/awesome-euler-cxg3zy` | **Base:** `f6df116`
 
 ## O que mudou
@@ -34,9 +34,9 @@
 - Saves anteriores carregam sem migração; valores e progresso preservados.
 - **Não voltar à 0.3.95 com um contrato parcial em andamento:** ela abre o save, mas pagaria a recompensa inteira de novo na conclusão.
 
-## A decidir
-1. O bônus é um acréscimo: contratos comuns passam a render 10% a mais. Para não alterar o balanço, basta `completionBonus: 0`.
-2. Encomendas dos capítulos do Éter ficaram como lote integral, para manter o que já pagavam.
+## Decisões do proprietário (24/12/2026)
+1. Bônus de conclusão de 10% mantido como acréscimo sobre a recompensa.
+2. Encomendas dos capítulos do Éter mantidas como lote integral.
 
 ## Fora desta etapa
 Urgentes, recorrentes, cancelamento, vários contratos por empresa, prioridades e histórico.

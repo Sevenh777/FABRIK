@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.5 concluídas e mescladas; Fase 04.1 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01, 02, 03.1 a 03.5 e 04.1 concluídas e mescladas. Nenhuma tarefa em andamento.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #63 (`f6df116`).
-- Versão do jogo: 0.3.95 na `main`; 0.3.96 proposta na Fase 04.1 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #65.
+- Versão do jogo: 0.3.96 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -28,7 +28,7 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.5 concluídas e mescl
 | 03.3 — Laboratório industrial | Aprovada e mesclada (PR #62) |
 | 03.4 — Pesquisa e projetos técnicos | Aprovada e mesclada (PR #63) |
 | 03.5 — Integração da progressão tecnológica | Aprovada e mesclada (PR #63) |
-| 04.1 — Entregas parciais e pagamentos proporcionais | Aguardando aprovação |
+| 04.1 — Entregas parciais e pagamentos proporcionais | Aprovada e mesclada (PR #65) |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos (demais itens) e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -242,16 +242,16 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 04.1 — Entregas parciais e pagamentos proporcionais (24/12/2026)
 - Branch: `claude/awesome-euler-cxg3zy`; base `f6df116`; commits no pull request.
-- Versão: 0.3.95 → 0.3.96 (proposta).
+- Versão: 0.3.95 → 0.3.96.
 - Parâmetros: `contractTypes`, em `economy-001.js`. `common` paga por entrega, com bônus de 10% na conclusão; `special` (encomendas predefinidas) exige lote integral, sem bônus.
 - Condições gravadas em cada oferta (`partial` e `bonus`). Um único ponto do núcleo avança e paga contratos, para esteira e inventário.
 - Entrega manual: no Modo operacional, junto à empresa. Continua separada da venda convencional.
 - Saves: ofertas e contratos anteriores mantêm lote integral e recompensa. A 0.3.95 abre saves novos, mas pagaria de novo a recompensa inteira de um contrato parcial em andamento.
 - Testes: 53 de 53 aprovados. Detalhes em `RELATORIO-FASE-04.1.md`.
-- Aprovação e mesclagem: pendentes.
+- Decisões do proprietário (24/12/2026): bônus de 10% como acréscimo e lote integral nas encomendas do Éter.
+- Aprovação e mesclagem: aprovada e mesclada em 24/12/2026 (PR #65).
 
 ## Pendências
-- Bônus de conclusão (10%) e condições por tipo de contrato são valores iniciais, a calibrar e aprovar (documento 03, § 12).
 - O primeiro pedido da TIMBER, no tutorial, segue por esteira na Expedição e pago na conclusão.
 - Definir a lista definitiva de equipamentos exclusivamente comerciais (documento 02, § 11).
 - Projetos técnicos: custos, preços, durações e reputações são valores iniciais, a calibrar.

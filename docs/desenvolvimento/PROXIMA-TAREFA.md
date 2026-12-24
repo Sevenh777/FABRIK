@@ -1,6 +1,6 @@
 # Tarefa 04.1 — Entregas parciais e pagamentos proporcionais
 
-**Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
+**Estado: aprovada e mesclada (PR #65).** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
 Permitir entregas parciais conforme o tipo de contrato, com pagamento proporcional e bônus de conclusão configurável, por esteira e do inventário.
