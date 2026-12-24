@@ -77,6 +77,33 @@ export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
 // unidade que uma encomenda do mesmo produto pode pagar.
 export const companySaleRules = Object.freeze({ reputationShare: 0.25 });
 
+// Níveis de reputação de cada empresa, em ordem crescente de rep (0 a 100). Valores
+// iniciais, a calibrar. A recompensa e o prazo entram na oferta quando ela é criada:
+// ofertas e encomendas já salvas não mudam. O primeiro nível precisa ter rep 0 e nenhum
+// benefício. O nível também aumenta o lote das encomendas (20 por nível, até 180, limite
+// que valida o save): não passe de cinco níveis.
+export const reputationLevels = Object.freeze([
+  // discount: desconto nas compras; contractBonus: acréscimo na recompensa das novas
+  // encomendas; offerTime: acréscimo no prazo para aceitá-las.
+  { name: 'Desconhecido', rep: 0, discount: 0, contractBonus: 0, offerTime: 0 },
+  { name: 'Fornecedor iniciante', rep: 25, discount: 0.03, contractBonus: 0.03, offerTime: 0.1 },
+  { name: 'Fornecedor confiável', rep: 50, discount: 0.06, contractBonus: 0.06, offerTime: 0.2 },
+  { name: 'Fornecedor preferencial', rep: 75, discount: 0.09, contractBonus: 0.09, offerTime: 0.3 },
+  { name: 'Parceiro estratégico', rep: 100, discount: 0.12, contractBonus: 0.12, offerTime: 0.4 },
+].map(Object.freeze));
+
+// Equipamentos exclusivos: reputação mínima na empresa que os vende. O que não está aqui é
+// vendido sem reputação. Só entram versões avançadas, nunca o único meio de uma produção
+// que a empresa exija para ganhar reputação.
+export const exclusiveEquipment = Object.freeze({
+  electricforest: 25, electricsaw: 25, // TIMBER
+  electricblast: 50, electricsteelworks: 50, hydrogenfurnace: 75, // FERRUM.INC
+  droneStation: 50, // VÉRTICE
+  solar: 50, // INFIN ENERGY
+  electrolyzer: 50, // NEXUS
+  smartwarehouse: 50, // ATLAS
+});
+
 // Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores
 // altera pedidos já aceitos, e reduzir quantity pode invalidar saves.
 export const introOrder = Object.freeze({ quantity: 10, reward: 60, reputation: 3 });

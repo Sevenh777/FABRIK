@@ -4,6 +4,7 @@ import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {companyCatalogs} from '../company-catalogs-001.js';
+import {exclusiveEquipment} from '../economy-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -42,13 +43,15 @@ test('cada equipamento do jogo tem exatamente um vendedor, e todo produto existe
  }
 });
 
-test('tudo é comprado no local, sem possuir a região nem reputação, e pode ser construído',()=>{
+test('tudo é comprado no local, sem possuir a região, e pode ser construído',()=>{
  const c=load(s=>{s.cash=1e7;});
  assert.equal(c.regions.filter(r=>r.owned).length,1);
+ for(const k of Object.keys(exclusiveEquipment))c.kit[k]=1; // cobertos em reputacao-comercial.mjs
  for(const key of keys){
   const p=at(c,key),trade=c.companyTrade(key,p);
   assert(trade.near,key);assert.equal(trade.rep,0);
-  for(const {product:k,base} of trade.equipment){
+  for(const {product:k,base,locked} of trade.equipment){
+   assert.equal(locked,Object.hasOwn(exclusiveEquipment,k),k);if(locked)continue;
    const n=PAIRS.includes(k)?2:1,stock=()=>(c.I[k]?c.inv:c.kit)[k],before=stock(),cash=c.getCash(),price=c.buyPrice(k,n);
    assert.equal(base,c.buyPrice(k,1),k+': mercado parado');
    assert.equal(c.buyFromCompany(key,k,n,null).ok,false,k);

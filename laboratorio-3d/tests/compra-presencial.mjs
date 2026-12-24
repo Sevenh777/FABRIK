@@ -60,7 +60,7 @@ test('ciclo da Campanha: extrair à mão, vender na FERRUM, comprar na VÉRTICE 
 });
 
 test('compra: preço da loja, demanda, saldo e kit de cada equipamento',()=>{
- const list=equipment(load());assert(list.length);
+ const list=equipment(load()).filter(e=>!e.locked);assert(list.length); // exclusivos: reputacao-comercial.mjs
  for(const {product:k,base} of list){
   const c=load(s=>{s.cash=1e6;}),price=c.buyPrice(k,3);
   assert.equal(base,c.buyPrice(k,1),'mercado parado');
