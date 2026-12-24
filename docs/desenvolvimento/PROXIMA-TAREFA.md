@@ -1,19 +1,20 @@
-# Tarefa 03.1 — Restrição da fabricação manual
+# Tarefa 03.2 — Fabricadora de equipamentos
 
 **Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Limitar a fabricação manual a ferramentas e componentes simples. Equipamentos industriais são comprados nas empresas até existir a fabricadora.
+Máquina elétrica que transforma componentes em kits de equipamentos básicos, com as receitas existentes.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02.
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02 (§§ 4 a 6).
 
 ## Fora do escopo
-Fabricadora, projetos técnicos, pesquisa, laboratório, balanceamento geral, 2D e Agro.
+Projetos técnicos, pesquisa, laboratório, venda de kits, balanceamento geral, 2D e Agro.
 
 ## Aceitação
-- Equipamentos não podem ser feitos no catálogo nem construídos direto com materiais.
-- Todo equipamento restrito tem vendedor acessível, inclusive a partir de saldo zero.
-- Máquinas construídas, kits, receitas industriais e saves preservados.
-- Tutorial sem bloqueios em partidas novas e em andamento.
+- Compra presencial na VÉRTICE; nenhuma dependência circular.
+- Entradas, saída, energia e seleção de kit funcionais.
+- Kits circulam por esteiras, braços e depósitos sem perda.
+- Só equipamentos básicos não exclusivos; ponto único para liberar projetos técnicos.
+- Saves, máquinas existentes e fabricação manual preservados.
 - `npm test` sem falhas.

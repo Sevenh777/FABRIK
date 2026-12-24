@@ -2,7 +2,7 @@ import {addHardware,moveJack,fluidFar} from './fluid-hardware-001.js?v=001';
 import * as T from 'three';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-export const PACK_TYPES=['saw','crusher','rolling','drawing','forming','blast','steelworks','storage','warehouse','shiplarge','generator','battery','pole','solar','inserter','longinserter','pump','pipe','underpipe','tank','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'];
+export const PACK_TYPES=['fabricator','saw','crusher','rolling','drawing','forming','blast','steelworks','storage','warehouse','shiplarge','generator','battery','pole','solar','inserter','longinserter','pump','pipe','underpipe','tank','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'];
 const dirs=[[1,0],[0,1],[-1,0],[0,-1]],angle=d=>[Math.PI/2,0,-Math.PI/2,Math.PI][d]||0;
 const colors={solarCell:0x23557d,solarGlass:0x3c83a5,frame:0x35434a,base:0x263239,steel:0x88979e,bright:0xb8c4ca,black:0x172125,yellow:0xd5a43c,blue:0x55a8b1,green:0x759780,wood:0xb99461,bark:0x98683e,copper:0xb87943,ceramic:0xc5b59a,rust:0x795345,water:0x438cbe,oil:0x36291e,diesel:0xcda350,naphtha:0x72a797,residue:0x695c78,hydrogen:0x69c7ec,oxygen:0x9bb8df,lit:0x61d5a0,hot:0xff8737};
 const finish={steel:[.62,.38],bright:[.68,.29],copper:[.58,.39],frame:[.42,.58],base:[.32,.76],black:[.04,.89],yellow:[.18,.48],blue:[.18,.46],green:[.18,.54],wood:[0,.92],bark:[0,.96],ceramic:[.02,.86],rust:[.18,.85],solarCell:[.22,.32],solarGlass:[.12,.22],water:[.03,.25],oil:[.03,.48]};
@@ -71,6 +71,20 @@ function process(p,t,e){
  }
  drive(p,e);led(p);
 }
+// Célula de montagem fechada: pórtico, cabeçote que desce sobre o kit e painel.
+function fabricator(p){
+ skid(p);B(p,.70,.13,.66,0,.27,0,'base');B(p,.56,.04,.60,0,.355,0,'steel');
+ for(const x of [-.38,.38])for(const z of [-.36,.36]){B(p,.09,.92,.09,x,.65,z,'frame');B(p,.10,.10,.10,x,.36,z,'blue');}
+ for(const x of [-.38,.38])B(p,.08,.07,.66,x,.80,0,'steel');
+ B(p,.88,.13,.84,0,1.14,0,'blue');B(p,.70,.05,.66,0,1.23,0,'frame');
+ for(const x of [-.20,0,.20])B(p,.12,.035,.52,x,1.27,0,'steel');
+ B(p,.26,.035,.24,0,.39,.02,'bark');B(p,.23,.15,.21,0,.47,.02,'wood');
+ for(const x of [-.09,.09])B(p,.03,.155,.22,x,.475,.02,'steel');
+ const head=G(p,0,.90,.02,'fx:press:0.17');B(head,.30,.09,.28,0,0,0,'yellow');C(head,.045,.24,0,.14,0,'bright');
+ for(const [x,z] of [[-.10,-.09],[.10,-.09],[-.10,.09],[.10,.09]])C(head,.018,.13,x,-.09,z,'copper');
+ for(const x of [-.25,.25])rotor(p,x,.90,-.30,.09,.07,'x',8,x<0?6:-6);
+ B(p,.17,.24,.07,.31,.57,.40,'black');B(p,.13,.10,.02,.31,.62,.44,'blue');led(p,.31,.51,.445);
+}
 function metal(p,t,e){
  const a=e?'blue':'yellow';skid(p);
  if(t==='blast'){
@@ -119,9 +133,9 @@ function arm(p,t){
 }
 export function solidPorts(t,e,d,flip){
  const out=[],add=(x,z,d,mode)=>out.push({x,z,d,mode}),back=(d+2)%4;
- if(['saw','crusher','rolling','drawing','forming','blast','steelworks','generator','storage','reactor','hydrogenfurnace'].includes(t)){
+ if(['fabricator','saw','crusher','rolling','drawing','forming','blast','steelworks','generator','storage','reactor','hydrogenfurnace'].includes(t)){
   if(t!=='generator')add(0,0,d,'out');if(t!=='reactor')add(0,0,back,'in');
-  if(['steelworks','blast','storage','generator'].includes(t))for(const s of [(d+1)%4,(d+3)%4])add(0,0,s,'in');
+  if(['fabricator','steelworks','blast','storage','generator'].includes(t))for(const s of [(d+1)%4,(d+3)%4])add(0,0,s,'in');
   else if(['saw','crusher','rolling','drawing','forming'].includes(t)&&!e)add(0,0,(d+(flip?3:1))%4,'fuel');
  }
  if(t==='warehouse'||t==='shiplarge'){
@@ -135,7 +149,7 @@ export function solidPorts(t,e,d,flip){
 }
 function defaultFluid(t,d){const defs={pump:[[0,'water']],refinery:[[2,'oil'],[0,'diesel'],[1,'naphtha'],[3,'residue']],reactor:[[2,'naphtha']],electrolyzer:[[2,'water'],[0,'hydrogen'],[1,'oxygen']],hydrogenfurnace:[[1,'hydrogen']],vent:[[2,'oxygen']]};if(t==='oilrig'){const [x,z]=[[1,0],[0,1],[0,0],[0,0]][d];return [{x,z,d,k:'oil'}];}return (defs[t]||[]).map(([o,k])=>({x:0,z:0,d:(d+o)%4,k}));}
 export function makeIndustrialVisual(core,m,i,preview=false){
- const t=core.ELECTRIC_BASE[m.type]||m.type,e=!!core.ELECTRIC_BASE[m.type],d=m.dir||0,flip=!!m.flip;
+ const t=core.ELECTRIC_BASE[m.type]||m.type,e=t==='fabricator'||!!core.ELECTRIC_BASE[m.type],d=m.dir||0,flip=!!m.flip;
  const links=preview?(t==='pipe'?[0,2]:t==='tank'?[0,1,2,3]:[]):(['pipe','underpipe','tank'].includes(t)?core.fluidLinks(i):[]);
  const origin=core.coords(i),fluids=preview?defaultFluid(t,d):core.fluidPorts(i,m).map(p=>{const q=core.coords(p.cell);return {x:q.x-origin.x,z:q.z-origin.z,d:p.d,k:p.k}});
  if(t==='tank')for(const dir of links)fluids.push({x:0,z:0,d:dir,k:'steel'});
@@ -146,6 +160,7 @@ export function makeIndustrialVisual(core,m,i,preview=false){
   const root=new T.Group(),wide=['warehouse','oilrig'].includes(t),ship=t==='shiplarge',body=G(root,ship?1:wide?.5:0,0,(ship||wide)?.5:0);
   body.rotation.y=ship||['pipe','underpipe','tank','pole'].includes(t)?0:angle(d);
   if(['saw','crusher','rolling','drawing','forming'].includes(t))process(body,t,e);
+  else if(t==='fabricator')fabricator(body);
   else if(['blast','steelworks'].includes(t))metal(body,t,e);
   else if(['storage','warehouse'].includes(t))storage(body,t);
   else if(ship)shipping(body);

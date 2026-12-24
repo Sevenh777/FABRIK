@@ -20,7 +20,7 @@ export const companyCatalogs=Object.freeze({
  // Automação e montagem.
  vertice:Object.freeze({
   buys:list('coil','motor','terminal','bearing','circuitBoard','droneMotor','controlModule'),
-  sells:list('belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','workshop','droneStation'),
+  sells:list('belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','fabricator','workshop','droneStation'),
  }),
  // Energia.
  infin:Object.freeze({
