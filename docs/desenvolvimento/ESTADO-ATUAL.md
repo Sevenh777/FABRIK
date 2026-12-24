@@ -36,8 +36,8 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.5 concluídas e mescl
 
 Pendente não significa inexistente no código: consultar o inventário do relatório.
 
-## Decisões pós-auditoria (23/12/2026), não implementadas
-1. Investigação em ordem livre, sem capítulos obrigatórios nem indicadores (documentos 04 e 05).
+## Decisões pós-auditoria (23/12/2026)
+1. Investigação em ordem livre, sem capítulos obrigatórios nem indicadores (documentos 04 e 05). Ainda não implementada.
 2. Recuperação com jazidas esgotadas: requisito obrigatório (01 e 07), atendido pela regeneração da madeira (Fase 02.5A).
 3. Fabricação manual só de ferramentas e componentes simples; máquinas compradas ou feitas em equipamentos especializados (02). Restrição implementada na Fase 03.1; fabricadora implementada na Fase 03.2.
 4. Three.js e jsdom somente como dependências de desenvolvimento e testes (implementada na Fase 01.1).
