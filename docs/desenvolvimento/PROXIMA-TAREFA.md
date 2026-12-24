@@ -1,19 +1,19 @@
-# Tarefa 03.4 — Pesquisa e projetos técnicos
+# Tarefa 03.5 — Integração da progressão tecnológica
 
 **Estado: implementada, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Pesquisar projetos técnicos no laboratório, ou comprá-los nas empresas, para liberar kits na fabricadora e a conversão elétrica.
+Integrar comércio, reputação, fabricação, pesquisa, projetos técnicos e conversão elétrica, com caminhos comercial e independente viáveis.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md (regras e tabela de projetos); TESTES.md; documento 02 (§§ 4 a 9).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; documento 02 (§§ 4 a 9 e 11).
 
 ## Fora do escopo
-Animações, novos projetos além dos seis iniciais, balanceamento geral, 2D e Agro.
+Novas máquinas, animações, rebalanceamento, auditorias gerais, 2D e Agro.
 
 ## Aceitação
-- Regras aprovadas de pesquisa, compra, pausa e cancelamento funcionais.
-- Conversão elétrica condicionada ao projeto correspondente.
-- Nenhum bloqueio de progressão; tutorial inalterado em suas etapas.
-- Saves e funcionalidades existentes preservados.
+- Catálogos, receitas e projetos sem lacunas nem dependências circulares.
+- Caminhos comercial e independente completos, sem contratos obrigatórios.
+- Telas informam como obter cada equipamento.
+- Valores atuais e saves preservados.
 - `npm test` sem falhas.

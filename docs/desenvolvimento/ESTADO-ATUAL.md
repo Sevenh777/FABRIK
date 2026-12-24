@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescladas; Fase 03.4 aguardando aprovação.
+Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescladas; Fase 03.4 aprovada, com mesclagem pendente no GitHub (PR #63 aberto); Fase 03.5 aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, no merge do PR #62.
-- Versão do jogo: 0.3.93 na `main`; 0.3.94 proposta na Fase 03.4 (HUD e título da página). O README (0.4.0) continua divergente.
+- Versão do jogo: 0.3.93 na `main`; 0.3.94 na Fase 03.4 e 0.3.95 proposta na Fase 03.5 (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -26,7 +26,8 @@ Atualizado em 24/12/2026. Estado: Fases 01, 02 e 03.1 a 03.3 concluídas e mescl
 | 03.1 — Restrição da fabricação manual | Aprovada e mesclada (PR #60) |
 | 03.2 — Fabricadora de equipamentos | Aprovada e mesclada (PR #61) |
 | 03.3 — Laboratório industrial | Aprovada e mesclada (PR #62) |
-| 03.4 — Pesquisa e projetos técnicos | Aguardando aprovação |
+| 03.4 — Pesquisa e projetos técnicos | Aprovada; PR #63 ainda aberto |
+| 03.5 — Integração da progressão tecnológica | Aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -203,7 +204,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 03.4 — Pesquisa e projetos técnicos (24/12/2026)
 - Branch: `claude/ecstatic-babbage-nrgf4w`; base: `main` em `7edff93`; commits no pull request.
-- Versão: 0.3.93 → 0.3.94 (proposta).
+- Versão: 0.3.93 → 0.3.94.
 - Arquivos: `technical-projects-001.js`, `economy-001.js`, `fabrik-regiao-043.js`, `industrial-pack-023.js`, `construcao-01.html`, `escola-industrial-001.js`, `training-002.js`, testes, `CLAUDE.md` e documentação.
 - Regras aprovadas pelo proprietário: só componentes industriais; duração proporcional à complexidade; projetos independentes com pré-requisitos técnicos; uma pesquisa por laboratório, com vários laboratórios; falta de energia pausa e preserva; alguns projetos também à venda; conversão elétrica exige projeto; cancelar devolve o que não foi consumido; desbloqueio permanente.
 - Parâmetros em `economy-001.js`: `projectRules` (custo, complexidade, requisitos e venda), `laboratoryRules.secondsPerComplexity` (120 s) e `fabricatorRules.equipment` (o que cada projeto libera).
@@ -223,10 +224,23 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Modelagem: diretriz incluída no `CLAUDE.md`. Laboratório e fabricadora já têm cabeçote e rotores em grupos próprios, com pivô; nenhum foi remodelado e nenhuma animação foi acrescentada.
 - Testes: 51 de 51 aprovados. Pesquisa, cancelamento, conclusão, conversão, guia e loja da INFIN conferidos no Chromium em tela de celular.
 - Saves: um save da 0.3.93 com 45 máquinas evolui igual nos dois núcleos por 500 ticks. A 0.3.93 não abre saves com projetos desbloqueados.
+- Aprovação e mesclagem: aprovada pelo proprietário em 24/12/2026; o PR #63 ainda constava aberto na Fase 03.5.
+
+### Fase 03.5 — Integração da progressão tecnológica (24/12/2026)
+- Branch: `claude/ecstatic-babbage-nrgf4w`; base: Fase 03.4, em `a07f00f`.
+- Versão: 0.3.94 → 0.3.95 (proposta).
+- Arquivos: `fabrik-regiao-043.js`, `construcao-01.html`, `escola-industrial-001.js`, `tests/progressao-tecnologica.mjs` (novo), documento 02 e documentos operacionais.
+- Verificação cruzada de catálogos, receitas e projetos: nenhuma dependência circular nem equipamento inacessível. Valores e requisitos mantidos.
+- Lacuna corrigida: as telas não mostravam as rotas alternativas. `equipmentRoutes`, no núcleo, reúne venda, reputação, fabricadora e projeto, e alimenta catálogo de construção, guia e lojas.
+- O próximo nível de reputação anuncia também os projetos. Fora da empresa, a tela dela lista os projetos à venda. O aviso de falta de kit indica a fabricadora quando há uma instalada e o kit está liberado.
+- Só se obtêm por compra: Fabricadora, Laboratório, Oficina e Estação de Drones.
+- Testes: 52 de 52 aprovados. O novo teste percorre o caminho independente (seis projetos pesquisados, todos os kits fabricados, reputação zero) e o comercial (reputação só por vendas, projetos e exclusivos comprados), ambos sem contratos. Partem de inventário abastecido; não são uma partida inteira jogada.
+- Chromium em tela de celular: catálogo, guia e loja da NEXUS, sem erros.
+- Saves: formato inalterado. Um save com 45 máquinas evolui igual à 0.3.94 por 500 ticks, e cada versão abre os saves da outra.
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
-- Documento 02, §§ 7 e 11: ainda descrevem a pesquisa como indefinida. Incorporar as regras aprovadas na Fase 03.4.
+- Definir a lista definitiva de equipamentos exclusivamente comerciais (documento 02, § 11).
 - Projetos técnicos: custos, preços, durações e reputações são valores iniciais, a calibrar.
 - Preço, energia, capacidade e lista de componentes do laboratório são valores iniciais, a calibrar.
 - Preço, energia, tempo e lista da fabricadora são valores iniciais, a calibrar.
