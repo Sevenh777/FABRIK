@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.83
+# FABRIK Agro Sandbox · LAB 0.1.84
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -400,3 +400,9 @@ Cada célula do Sandbox agora tem uma camada editável de 4 × 4 mini-quadrados,
 O save de terra v2 mantém vértices grossos e todas as cargas antigas intactos; acrescenta `fineResolution` e `fineVertices` esparsos. Não reabra uma partida editada nesta versão com código anterior, que não conhece essa camada. A hidrologia continua conectando células inteiras; canais estreitos fora do centro podem ainda não conduzir água. O solo é uma superfície de altura, não um volume com túneis/escavações subterrâneas.
 
 Validação: 234 testes automatizados; sete novos casos de subcélulas, varredura, conservação, aterro, saves antigos, continuidade de malha e equivalência de raycast do colisor Rapier. Fluxo integrado e entrada Sandbox com renderizador simulado, inclusive comparação de vértice visual com altura física após escavação via joystick e reabertura. Sem medição de FPS ou teste físico Android; nesta etapa priorizamos funcionalidade.
+
+### LAB 0.1.84 — Taludes naturais e terra solta por gravidade
+
+A 0.1.83 concentrava o volume de uma concha em poucos vértices, podendo criar espigão artificial. A camada fina agora redistribui unidades inteiras de solo por inclinação: aterros soltos procuram aproximadamente 33° de repouso; cortes admitem talude de aproximadamente 45°. Declives naturais/legados permanecem como referência. O solo desmorona para depressões e se espalha lateralmente durante a descarga. Não há teto global de altura/profundidade: várias cargas aumentam a base e altura do monte. Em espaço apertado, o excedente que não pode se espalhar sem invadir obstáculos vira parcelas de terra solta reais e recuperáveis. Nunca retirar solo original sob um objeto para liberar o fluxo.
+
+Dados finos anteriores sem o marcador de inclinação são estabilizados ao abrir; saldo de volume, estado dos veículos e demais dados persistentes não mudam. O marcador é aditivo, e saves estabilizados não são remodelados repetidamente. Uma carga de 72 parcelas concentrada em um ponto plano reproduziu um pico de 6,396 células na 0.1.83; corrigindo o mesmo estado, 0,875 célula, e descarregando do zero com a física nova, 0,936. 239 testes automatizados; cinco novos casos de pico legado, descarga simultânea, área confinada, cargas repetidas e vala diagonal. Fluxo integrado e teste de reabertura real do Sandbox com estado sintético antigo passaram (renderizador simulado). Não é simulação volumétrica/geotécnica completa; comportamento e FPS Android ainda precisam de teste prático.

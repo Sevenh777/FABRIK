@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {createFineEarth,FINE_PARCEL} from '../fine-earth-001.js';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
 const dir=new URL('../',import.meta.url);
@@ -32,14 +33,14 @@ const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabr
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
 const savedLegacy=new Map(storage);
 try{
- let run,terrain;
+ let run,terrain,lastGame;
  for(const [i,query] of ['', '?modo=campanha','?modo=rios','?modo=coop','?modo=sandbox&v=0179'].entries()){
   location.search=query;location.hash=query.includes('coop')?'#old-room':'';
-  const g=await import(entry.href+'?test='+i);
+  const g=await import(entry.href+'?test='+i);lastGame=g;
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked);
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.83 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.84 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -120,5 +121,30 @@ try{
   }
   console.log(query||'entrada padrão','→ Sandbox, mesmo save, modos arquivados intactos');
  }
+ // Simulate a 0.1.83 save containing the reported needle: same local
+ // quantities, no slope marker. Boot the real game and verify its repair.
+ const box=[];
+ for(let z=60;z<135&&box.length<2;z++)for(let x=60;x<135&&box.length<2;x++){
+  if(box.some(q=>Math.hypot(x-q.x,z-q.z)<6))continue;
+  let ok=true;
+  for(let b=-2;b<=2&&ok;b++)for(let a=-2;a<=2&&ok;a++){
+   const p=x+a,q=z+b;
+   if(!lastGame.earth.allowed(p,q)||lastGame.earth.hasGround(p,q)||Math.abs(lastGame.earth.height(p,q))>.005)ok=false;
+  }
+  if(ok)box.push({x,z});
+ }
+ assert.equal(box.length,2,'área livre para testar save legado com espigão');
+ const legacySave=JSON.parse(storage.get(key)),layer=createFineEarth(lastGame.world,null);
+ for(let n=0;n<72;n++){layer.change(box[0].x+.25,box[0].z+.25,-1,()=>true);layer.change(box[1].x+.25,box[1].z+.25,1,()=>true);}
+ const data=new Map(legacySave.earth.fineVertices);
+ for(const [k,h] of layer.snapshot().fineVertices)data.set(k,(data.get(k)??0)+h);
+ legacySave.earth.fineVertices=[...data].sort((a,b)=>a[0]-b[0]);delete legacySave.earth.fineSlopeVersion;delete legacySave.earth.finePending;
+ const volume=legacySave.earth.fineVertices.reduce((n,p)=>n+p[1],0)/FINE_PARCEL+legacySave.earth.held.length+(legacySave.earth.excavator?.length??0)+legacySave.earth.loose.length;
+ storage.set(key,JSON.stringify(legacySave));location.search='';
+ const repaired=await import(entry.href+'?old-spike');
+ const q=box[1];assert(repaired.earth.height(q.x+.25,q.z+.25)<1.25);
+ const after=repaired.earth.snapshot();assert.equal(after.fineSlopeVersion,1);
+ assert.equal(after.fineVertices.reduce((n,p)=>n+p[1],0)/FINE_PARCEL+after.held.length+(after.excavator?.length??0)+after.loose.length,volume);
+ console.log('Save LAB 0.1.83 com espigão reaberto no jogo real: perfil corrigido sem perder volume.');
  console.log('5 entradas reais da página, sem substituição do seletor de modo; renderizador simulado.');
 }finally{unlinkSync(entry);}

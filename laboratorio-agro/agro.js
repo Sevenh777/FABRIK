@@ -1,5 +1,5 @@
 import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
-import {collectSoil} from './soil-contact-001.js?v=002';
+import {collectSoil} from './soil-contact-001.js?v=003';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=001';
 import {createGarageModel} from './garage-model-001.js?v=001';
 import {UTV} from './utv-001.js?v=002';
@@ -15,10 +15,10 @@ import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.j
 import {createMapIrrigation} from './irrigation-map-001.js?v=002';
 import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
 import {createRiverTrialVisual,createRiverMapVisual} from './river-trial-visual-001.js?v=002';
-import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from './excavator-001.js?v=008';
-import {createBatExcavator} from './excavator-model-001.js?v=006';
-import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=004';
-import {createMotorGrader} from './grader-model-001.js?v=003';
+import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from './excavator-001.js?v=009';
+import {createBatExcavator} from './excavator-model-001.js?v=007';
+import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=005';
+import {createMotorGrader} from './grader-model-001.js?v=004';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=003';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=001';
@@ -29,9 +29,9 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=004';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=011';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit} from './environment-agro.js?v=012';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
-import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=010';
+import {createGranularEarth,CAPACITY as EARTH_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=011';
 import {makeGranularView} from './granular-visual-001.js?v=002';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=017';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=010';
@@ -3545,7 +3545,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0183';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0184';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -3713,6 +3713,7 @@ async function boot(){
   const made=farm.add(isCampaign?{...map.starter,width:4,depth:6}:map.starter);if(!made.ok)throw Error('Área inicial indisponível: '+made.reason);
   starterId=made.plot.id;env.refreshAgriculture(made.plot);
  }
+ if(isSandbox&&!saveLocked)earth.settleTerrain(24000);
  if(isCoop){
   visual=createAgricultureVisual(scene);refresh(farm.get(starterId));
   document.body.dataset.coop='true';coopPeer=createCoopPeer(scene);
@@ -3976,7 +3977,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.83 · SANDBOX':'LAB 0.1.83 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.84 · SANDBOX':'LAB 0.1.84 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

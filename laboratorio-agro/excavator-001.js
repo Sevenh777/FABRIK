@@ -1,4 +1,4 @@
-import {collectSoil} from './soil-contact-001.js?v=002';
+import {collectSoil} from './soil-contact-001.js?v=003';
 export const EXCAVATOR={name:'Escavadeira BAT',width:1.17,nose:1.59,tail:1.57};
 export const BOOM=1.85,STICK=1.47,BASE=Object.freeze({x:.19,y:1.13,z:.45});
 export const BUCKET_DROP=.43;
