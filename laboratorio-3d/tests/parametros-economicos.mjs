@@ -26,7 +26,7 @@ crusher 50 300, blast 240 1440, steelworks 260 1560, rolling 180 1080, drawing 1
 warehouse 900 5400, smartwarehouse 2400 14400, inserter 30 180, longinserter 55 330, generator 350 2100,
 pole 35 210, battery 300 3000, solar 400 4000, tunnel 20 120, pump 220 2200, pipe 12 72, tank 100 600,
 oilrig 1800 10800, refinery 4500 27000, reactor 1200 7200, underpipe 24 144, electrolyzer 650 6500,
-hydrogenfurnace 850 8500, vent 65 390, fabricator 300 3000, electricfurnace 260 2600, electricblast 380 3800,
+hydrogenfurnace 850 8500, vent 65 390, fabricator 300 3000, laboratory 900 9000, electricfurnace 260 2600, electricblast 380 3800,
 electricsteelworks 400 4000, electricrolling 320 3200, electricdrawing 290 2900, electricforming 290 2900,
 electricassembler 235 2350, electricsaw 185 1850, electriccrusher 190 1900, electricmine 185 1850,
 electricforest 185 1850`.trim().split(/,\s+/).map(row=>{const [k,base,buy]=row.split(' ');return [k,+base,+buy];});

@@ -25,7 +25,7 @@ export const machinePrices = Object.freeze({
   forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400, pump: 220,
   well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
   oilrig: 1800, refinery: 4500, reactor: 1200, droneStation: 2800,
-  fabricator: 300,
+  fabricator: 300, laboratory: 900,
 });
 
 export const pricing = Object.freeze({
@@ -107,8 +107,8 @@ export const exclusiveEquipment = Object.freeze({
 
 // Fabricadora de equipamentos. As receitas são os custos das estruturas, já cadastrados no
 // núcleo: aqui só se define o que ela pode fazer. null: básico, liberado desde a compra da
-// máquina. Um futuro projeto técnico entra com o seu identificador no lugar de null e fica
-// recusado até ser desbloqueado (fabricationUnlocked, no núcleo).
+// máquina. Um futuro projeto técnico entra com o seu identificador (technical-projects-001.js)
+// no lugar de null e fica recusado até ser desbloqueado.
 // Não incluir a própria fabricadora nem equipamento exclusivo sem projeto. Cada insumo de
 // uma receita precisa caber em 20 unidades, o limite de entrada das máquinas.
 // ATENÇÃO: retirar um equipamento faz saves com o kit dele numa máquina, esteira ou
@@ -121,6 +121,20 @@ export const fabricatorRules = Object.freeze({
     rolling: null, drawing: null, forming: null,
     split: null, merge: null, inserter: null, longinserter: null, generator: null,
   }),
+});
+
+// Laboratório industrial. Guarda componentes para a pesquisa, ainda não implementada.
+// ATENÇÃO: reduzir capacity faz saves com laboratórios mais cheios serem recusados. As demais
+// mudanças são seguras: o que já estiver guardado pode ser retirado.
+export const laboratoryRules = Object.freeze({
+  power: 3, // energia por tick enquanto ligado
+  capacity: 400, // total de componentes
+  perItem: 40, // limite por componente, para um só não ocupar tudo
+  accepts: Object.freeze([
+    'gear', 'wire', 'coil', 'terminal', 'motor', 'bearing', 'shaft', 'piston', 'gearbox',
+    'industrialvalve', 'housing', 'steelsheet', 'glass', 'plastic', 'rubber', 'compactBattery',
+    'circuitBoard', 'controlModule', 'cameraModule',
+  ]),
 });
 
 // Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores
