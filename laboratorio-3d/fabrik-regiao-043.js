@@ -9,24 +9,25 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
+import {itemPrices,machinePrices,pricing,marketRules,contractRules,introOrder,regionPricing} from './economy-001.js?v=001';
 
 const I = {
-  gasoline: ['Gasolina (1 L)', '#c6432d', 6],
-  wood: ['Madeira', '#a67a48', 2],
-  stone: ['Pedra', '#b2b4ac', 2],
-  coal: ['Carvão mineral', '#242a30', 3],
-  charcoal: ['Carvão vegetal', '#626269', 4],
-  copper: ['Min. cobre', '#bd7950', 4],
-  iron: ['Min. ferro', '#83a8c0', 3],
-  plate: ['Ferro', '#d0e0e4', 7],
-  cuplate: ['Cobre', '#dc9a68', 11],
-  brick: ['Tijolo', '#b96e54', 6],
-  gear: ['Engrenagem', '#c4c9cc', 22],
-  wire: ['Fio', '#e9ad60', 7],
-  plank: ['Tábua', '#c49a62', 3],
-  crate: ['Caixa', '#b38b53', 14],
-  gravel: ['Brita', '#96998e', 3],
-  sheet: ['Chapa', '#aabfc9', 13]
+  gasoline: ['Gasolina (1 L)', '#c6432d', itemPrices.gasoline],
+  wood: ['Madeira', '#a67a48', itemPrices.wood],
+  stone: ['Pedra', '#b2b4ac', itemPrices.stone],
+  coal: ['Carvão mineral', '#242a30', itemPrices.coal],
+  charcoal: ['Carvão vegetal', '#626269', itemPrices.charcoal],
+  copper: ['Min. cobre', '#bd7950', itemPrices.copper],
+  iron: ['Min. ferro', '#83a8c0', itemPrices.iron],
+  plate: ['Ferro', '#d0e0e4', itemPrices.plate],
+  cuplate: ['Cobre', '#dc9a68', itemPrices.cuplate],
+  brick: ['Tijolo', '#b96e54', itemPrices.brick],
+  gear: ['Engrenagem', '#c4c9cc', itemPrices.gear],
+  wire: ['Fio', '#e9ad60', itemPrices.wire],
+  plank: ['Tábua', '#c49a62', itemPrices.plank],
+  crate: ['Caixa', '#b38b53', itemPrices.crate],
+  gravel: ['Brita', '#96998e', itemPrices.gravel],
+  sheet: ['Chapa', '#aabfc9', itemPrices.sheet]
 };
 const N = {
   mine: 'Mineradora',
@@ -83,36 +84,19 @@ const manual = ['gear', 'wire', 'plank', 'crate'],
     saw: ['plank'],
     crusher: ['gravel']
   },
-  P = {
-    mine: 45,
-    forest: 45,
-    belt: 10,
-    furnace: 15,
-    assembler: 95,
-    workshop: 4800,
-    storage: 10,
-    warehouse: 900,
-    smartwarehouse: 2400,
-    split: 35,
-    merge: 35,
-    saw: 45,
-    tunnel: 20,
-    crusher: 50,
-    inserter: 30,
-    longinserter: 55
-  },
+  P = { ...machinePrices },
   fuel = { coal: 4, charcoal: 3, wood: 2 };
 Object.assign(I, {
-  limestone: ['Calcário', '#ded4ad', 2],
-  crushed: ['Min. ferro britado', '#8598a3', 7],
-  pig: ['Ferro-gusa', '#7d8389', 29],
-  steel: ['Aço', '#aebdc8', 46],
-  bar: ['Barra de aço', '#b7c6ce', 36],
-  steelwire: ['Fio de aço', '#9baab4', 29],
-  bolt: ['Parafuso', '#c3cbd0', 12],
-  slag: ['Escória', '#8a7864', 2],
-  cusheet: ['Chapa de cobre', '#e49a69', 15],
-  steelsheet: ['Chapa de aço', '#b3c6d0', 36]
+  limestone: ['Calcário', '#ded4ad', itemPrices.limestone],
+  crushed: ['Min. ferro britado', '#8598a3', itemPrices.crushed],
+  pig: ['Ferro-gusa', '#7d8389', itemPrices.pig],
+  steel: ['Aço', '#aebdc8', itemPrices.steel],
+  bar: ['Barra de aço', '#b7c6ce', itemPrices.bar],
+  steelwire: ['Fio de aço', '#9baab4', itemPrices.steelwire],
+  bolt: ['Parafuso', '#c3cbd0', itemPrices.bolt],
+  slag: ['Escória', '#8a7864', itemPrices.slag],
+  cusheet: ['Chapa de cobre', '#e49a69', itemPrices.cusheet],
+  steelsheet: ['Chapa de aço', '#b3c6d0', itemPrices.steelsheet]
 });
 I.sheet[0] = 'Chapa de ferro';
 I.cuplate[0] = 'Cobre refinado';
@@ -131,7 +115,6 @@ Object.assign(C, {
   drawing: { plate: 10, gear: 3 },
   forming: { plate: 10, gear: 3 }
 });
-Object.assign(P, { blast: 240, steelworks: 260, rolling: 180, drawing: 150, forming: 150 });
 Object.assign(R, {
   crushed: [{ iron: 1 }, 1],
   pig: [{ crushed: 2, limestone: 1, coal: 1 }, 1],
@@ -151,7 +134,7 @@ Object.assign(recipes, {
   crusher: ['gravel', 'crushed'],
   assembler: ['gear', 'crate']
 });
-Object.assign(I, { housing: ['Carcaça metálica', '#91a6af', 28], motor: ['Motor elétrico', '#d6b879', 125] });
+Object.assign(I, { housing: ['Carcaça metálica', '#91a6af', itemPrices.housing], motor: ['Motor elétrico', '#d6b879', itemPrices.motor] });
 Object.assign(R, { housing: [{ sheet: 2 }, 1], motor: [{ wire: 4, housing: 2, bolt: 4 }, 1] });
 recipes.forming.push('housing');
 recipes.assembler.push('motor');
@@ -168,7 +151,6 @@ Object.assign(C, {
   electricfurnace: { plate: 8, gear: 3, motor: 1 },
   battery: { steelsheet: 4, wire: 8, motor: 1 }, solar: {cuplate:8,wire:12,steel:4}
 });
-Object.assign(P, { generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar:400 });
 recipes.electricfurnace = [...recipes.furnace];
 const ELECTRIC_UPGRADES = {
   furnace: 'electricfurnace',
@@ -206,7 +188,7 @@ for (const [base, type] of Object.entries(ELECTRIC_UPGRADES)) {
   if (base === 'furnace') continue;
   N[type] = N[base] + ' elétrica';
   C[type] = { ...C[base], motor: 1, wire: 4 };
-  P[type] = (P[base] || 100) + 140;
+  P[type] = (P[base] || pricing.electricBaseFallback) + pricing.electricSurcharge;
   if (recipes[base]) recipes[type] = [...recipes[base]];
 }
 
@@ -228,7 +210,6 @@ Object.assign(C, {
   electrolyzer: { steel: 4, motor: 2, wire: 8 },
   hydrogenfurnace: { steel: 8, motor: 2, plate: 10 }
 });
-Object.assign(P, { pump: 220, well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850 });
 Object.assign(ELECTRIC_POWER, {
   pump: 2,
   well: 2,
@@ -237,7 +218,7 @@ Object.assign(ELECTRIC_POWER, {
   inserter: 0.25,
   longinserter: 0.5
 });
-Object.assign(I, { dri: ['Ferro reduzido', '#a5b7bd', 28] });
+Object.assign(I, { dri: ['Ferro reduzido', '#a5b7bd', itemPrices.dri] });
 R.dri = [{ crushed: 2 }, 1];
 recipes.hydrogenfurnace = ['dri'];
 N.hsteel = 'Aço de redução direta';
@@ -245,56 +226,51 @@ R.hsteel = [{ dri: 1 }, 1];
 recipes.electricsteelworks.push('hsteel');
 Object.assign(N, { vent: 'Válvula de descarte' });
 Object.assign(C, { vent: { plate: 3, gear: 1 } });
-Object.assign(P, { vent: 65 });
 // Diversificação industrial 0.22.0
-for (const [k, name, color, value, type, inputs, quantity] of [
-  ['limepowder', 'Calcário moído', '#d6cfaa', 2, 'crusher', { limestone: 1 }, 2],
-  ['quicklime', 'Cal virgem', '#e8e6d7', 7, 'furnace', { limepowder: 2 }, 1],
-  ['sand', 'Areia', '#d8b674', 5, 'crusher', { stone: 1 }, 2],
-  ['glass', 'Vidro', '#a8d7db', 20, 'furnace', { sand: 2 }, 1],
-  ['beam', 'Viga de aço', '#91a8b8', 85, 'rolling', { bar: 2 }, 1],
-  ['nail', 'Prego', '#b8c5cd', 5, 'forming', { steelwire: 1 }, 8],
-  ['staple', 'Grampo', '#9eafb9', 6, 'forming', { steelwire: 1 }, 6],
-  ['rivet', 'Rebite', '#c5b9a9', 8, 'forming', { bar: 1 }, 6],
-  ['nut', 'Porca', '#a8b5c1', 12, 'forming', { bar: 1 }, 4],
-  ['washer', 'Arruela', '#d1d6db', 6, 'forming', { steelsheet: 1 }, 8],
-  ['spring', 'Mola', '#899fb2', 20, 'forming', { steelwire: 1 }, 2],
-  ['steelpipe', 'Tubo de aço', '#849ba7', 85, 'forming', { steelsheet: 2 }, 1],
-  ['copperpipe', 'Tubo de cobre', '#d18c60', 21, 'forming', { cusheet: 1 }, 1],
-  ['terminal', 'Terminal elétrico', '#edb477', 5, 'forming', { cusheet: 1 }, 4],
-  ['bearing', 'Rolamento', '#b3c6d0', 90, 'assembler', { bar: 2 }, 1],
-  ['coil', 'Bobina elétrica', '#c68b49', 35, 'assembler', { wire: 4 }, 1],
-  ['pallet', 'Palete', '#b58a55', 60, 'assembler', { plank: 4, nail: 8 }, 1],
-  ['reinforcedcrate', 'Caixa reforçada', '#a47b49', 62, 'assembler', { crate: 1, nail: 8 }, 1],
-  ['structure', 'Estrutura metálica', '#788e9e', 250, 'assembler', { beam: 2, rivet: 8 }, 1],
-  ['woodbeam', 'Viga de madeira', '#b68b56', 7, 'saw', { wood: 2 }, 1],
-  ['plywood', 'Compensado', '#c6a16e', 16, 'assembler', { plank: 4 }, 1],
-  ['woodpanel', 'Painel de madeira', '#b99561', 27, 'assembler', { plank: 4, nail: 2 }, 1],
-  ['woodspool', 'Carretel de madeira', '#a98050', 35, 'assembler', { plank: 6, nail: 2 }, 1],
-  ['industrialcrate', 'Caixa industrial', '#ad8658', 52, 'assembler', { plywood: 2, nail: 3 }, 1],
-  ['shaft', 'Eixo de transmissão', '#a6bac5', 85, 'forming', { bar: 2 }, 1],
-  ['piston', 'Pistão', '#c1cbd0', 85, 'assembler', { bar: 1, steelsheet: 1 }, 1],
-  ['industrialvalve', 'Válvula industrial', '#879fa9', 190, 'assembler', { steelpipe: 1, steelsheet: 2 }, 1],
-  ['chassis', 'Chassi', '#718b99', 950, 'assembler', { structure: 2, beam: 4 }, 1],
-  ['dieselengine', 'Motor a diesel', '#788c95', 1800, 'assembler', { piston: 4, shaft: 2, steelsheet: 4 }, 1],
-  ['truckcab', 'Cabine de caminhão', '#7796a4', 1200, 'assembler', { steelsheet: 6, structure: 2 }, 1]
+for (const [k, name, color, type, inputs, quantity] of [
+  ['limepowder', 'Calcário moído', '#d6cfaa', 'crusher', { limestone: 1 }, 2],
+  ['quicklime', 'Cal virgem', '#e8e6d7', 'furnace', { limepowder: 2 }, 1],
+  ['sand', 'Areia', '#d8b674', 'crusher', { stone: 1 }, 2],
+  ['glass', 'Vidro', '#a8d7db', 'furnace', { sand: 2 }, 1],
+  ['beam', 'Viga de aço', '#91a8b8', 'rolling', { bar: 2 }, 1],
+  ['nail', 'Prego', '#b8c5cd', 'forming', { steelwire: 1 }, 8],
+  ['staple', 'Grampo', '#9eafb9', 'forming', { steelwire: 1 }, 6],
+  ['rivet', 'Rebite', '#c5b9a9', 'forming', { bar: 1 }, 6],
+  ['nut', 'Porca', '#a8b5c1', 'forming', { bar: 1 }, 4],
+  ['washer', 'Arruela', '#d1d6db', 'forming', { steelsheet: 1 }, 8],
+  ['spring', 'Mola', '#899fb2', 'forming', { steelwire: 1 }, 2],
+  ['steelpipe', 'Tubo de aço', '#849ba7', 'forming', { steelsheet: 2 }, 1],
+  ['copperpipe', 'Tubo de cobre', '#d18c60', 'forming', { cusheet: 1 }, 1],
+  ['terminal', 'Terminal elétrico', '#edb477', 'forming', { cusheet: 1 }, 4],
+  ['bearing', 'Rolamento', '#b3c6d0', 'assembler', { bar: 2 }, 1],
+  ['coil', 'Bobina elétrica', '#c68b49', 'assembler', { wire: 4 }, 1],
+  ['pallet', 'Palete', '#b58a55', 'assembler', { plank: 4, nail: 8 }, 1],
+  ['reinforcedcrate', 'Caixa reforçada', '#a47b49', 'assembler', { crate: 1, nail: 8 }, 1],
+  ['structure', 'Estrutura metálica', '#788e9e', 'assembler', { beam: 2, rivet: 8 }, 1],
+  ['woodbeam', 'Viga de madeira', '#b68b56', 'saw', { wood: 2 }, 1],
+  ['plywood', 'Compensado', '#c6a16e', 'assembler', { plank: 4 }, 1],
+  ['woodpanel', 'Painel de madeira', '#b99561', 'assembler', { plank: 4, nail: 2 }, 1],
+  ['woodspool', 'Carretel de madeira', '#a98050', 'assembler', { plank: 6, nail: 2 }, 1],
+  ['industrialcrate', 'Caixa industrial', '#ad8658', 'assembler', { plywood: 2, nail: 3 }, 1],
+  ['shaft', 'Eixo de transmissão', '#a6bac5', 'forming', { bar: 2 }, 1],
+  ['piston', 'Pistão', '#c1cbd0', 'assembler', { bar: 1, steelsheet: 1 }, 1],
+  ['industrialvalve', 'Válvula industrial', '#879fa9', 'assembler', { steelpipe: 1, steelsheet: 2 }, 1],
+  ['chassis', 'Chassi', '#718b99', 'assembler', { structure: 2, beam: 4 }, 1],
+  ['dieselengine', 'Motor a diesel', '#788c95', 'assembler', { piston: 4, shaft: 2, steelsheet: 4 }, 1],
+  ['truckcab', 'Cabine de caminhão', '#7796a4', 'assembler', { steelsheet: 6, structure: 2 }, 1]
 ]) {
-  I[k] = [name, color, value];
+  I[k] = [name, color, itemPrices[k]];
   R[k] = [inputs, quantity];
   recipes[type].push(k);
   recipes[ELECTRIC_UPGRADES[type]].push(k);
 }
 
 const machineOnlyRecipes=Object.freeze({sand:'crusher',glass:'furnace'});
-const MARKET_PRICE_CEILING = 1.6;
 function createMarket(basePrice) {
   const multipliers = Object.create(null);
   const pending = [];
   const retail = Object.create(null);
-  const GAMMA = 0.45,
-    DEMAND = 100,
-    FLOOR = 0.25,
-    CEIL = MARKET_PRICE_CEILING;
+  const { floor: FLOOR, ceiling: CEIL, retailMax, capacities } = marketRules;
   const raw = new Set(['wood', 'stone', 'coal', 'copper', 'iron', 'limestone']);
   const processed = new Set([
     'charcoal',
@@ -334,83 +310,24 @@ function createMarket(basePrice) {
     'dieselengine',
     'truckcab'
   ]);
-  const recoveryMinutes = (k) => (raw.has(k) ? 2.5 : processed.has(k) ? 4 : complex.has(k) ? 10 : 6.5);
-  const recoveryRate = (k) => 1 - Math.pow(0.05, 1 / (recoveryMinutes(k) * 150));
-  // Capacidades relativas: commodities e componentes de alto volume têm mercados maiores.
-  const capacities = {
-    wood: 180,
-    stone: 200,
-    coal: 180,
-    charcoal: 120,
-    copper: 150,
-    iron: 180,
-    limestone: 160,
-    plate: 150,
-    cuplate: 130,
-    brick: 180,
-    gravel: 200,
-    sheet: 150,
-    plank: 180,
-    crate: 100,
-    gear: 100,
-    wire: 180,
-    crushed: 150,
-    pig: 100,
-    steel: 130,
-    bar: 150,
-    steelwire: 180,
-    bolt: 220,
-    slag: 80,
-    cusheet: 130,
-    steelsheet: 150,
-    housing: 70,
-    motor: 20,
-    dri: 100,
-    limepowder: 150,
-    quicklime: 120,
-    beam: 100,
-    nail: 240,
-    staple: 220,
-    rivet: 220,
-    nut: 200,
-    washer: 240,
-    spring: 110,
-    steelpipe: 100,
-    copperpipe: 100,
-    terminal: 180,
-    bearing: 70,
-    coil: 80,
-    pallet: 100,
-    reinforcedcrate: 90,
-    structure: 55,
-    woodbeam: 150,
-    plywood: 120,
-    woodpanel: 100,
-    woodspool: 90,
-    industrialcrate: 70,
-    shaft: 90,
-    piston: 80,
-    gearbox: 40,
-    industrialvalve: 60,
-    chassis: 20,
-    tire: 60,
-    dieselengine: 20,
-    motoFrame:30,compactEngine:25,wheel:60,suspension:55,fuelTank:40,compactBattery:50,wiringKit:45,
-    truckcab: 20
+  const recoveryMinutes = (k) => {
+    const minutes = marketRules.recoveryMinutes;
+    return raw.has(k) ? minutes.raw : processed.has(k) ? minutes.processed : complex.has(k) ? minutes.complex : minutes.standard;
   };
+  const recoveryRate = (k) => 1 - Math.pow(marketRules.recoveryResidual, 1 / (recoveryMinutes(k) * 150));
   const construction = new Set(['brick', 'gravel', 'sheet', 'beam', 'structure', 'quicklime', 'steelpipe']);
   const phase = (k) => (Array.from(k).reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 0) * Math.PI) / 180;
   const target = (k, clock) =>
     Math.min(
       CEIL,
       Math.max(
-        0.8,
+        marketRules.targetFloor,
         1 +
-          0.15 * Math.sin((clock / 4500) * 2 * Math.PI + phase(k)) +
-          (construction.has(k) ? Math.min(0.35, (0.35 * clock) / 9000) : 0)
+          marketRules.oscillation * Math.sin((clock / marketRules.oscillationTicks) * 2 * Math.PI + phase(k)) +
+          (construction.has(k) ? Math.min(marketRules.constructionGrowth, (marketRules.constructionGrowth * clock) / marketRules.constructionGrowthTicks) : 0)
       )
     );
-  const demand = (k, clock) => (capacities[k] ?? DEMAND) * target(k, clock);
+  const demand = (k, clock) => (capacities[k] ?? marketRules.defaultCapacity) * target(k, clock);
   const quote = (k, quantity = 1) => {
     if (!Number.isSafeInteger(quantity) || quantity < 0) throw Error('Quantidade de mercado inválida');
     const unit = basePrice(k);
@@ -434,7 +351,7 @@ function createMarket(basePrice) {
     if (!Number.isSafeInteger(clock) || clock < 0) throw Error('Relógio de mercado inválido');
     // Snapshot first: newly enqueued orders always wait until the following tick.
     for (const k of Object.keys(retail)) {
-      retail[k] *= Math.pow(0.01, 1 / 900);
+      retail[k] *= Math.pow(marketRules.retailResidual, 1 / marketRules.retailDecayTicks);
       if (retail[k] < 0.005) delete retail[k];
     }
     const batch = pending.splice(0);
@@ -455,7 +372,7 @@ function createMarket(basePrice) {
       const current = multipliers[product] ?? 1;
       // Calibrate continuous sales against the recovery rate: capacity is sustainable units/min.
       const sustainable = demand(product, clock);
-      const step = (recoveryRate(product) * 150 * 0.2) / Math.max(1, sustainable);
+      const step = (recoveryRate(product) * 150 * marketRules.saleImpact) / Math.max(1, sustainable);
       const base = basePrice(product);
       // Cada unidade é liquidada pelo preço após o impacto das anteriores.
       // Isso impede o prêmio artificial de vender tudo em um único lote.
@@ -481,18 +398,20 @@ function createMarket(basePrice) {
     }
   };
   const retailPressure = (k) => retail[k] || 0;
-  const retailStep = (k) =>
-    2 / (C[k] ? (['belt', 'pipe', 'pole'].includes(k) ? 100 : 20) : SHOP_RAW.has(k) ? 300 : 100);
+  const retailStep = (k) => {
+    const units = marketRules.retailUnits;
+    return retailMax / (C[k] ? (['belt', 'pipe', 'pole'].includes(k) ? units.bulkMachine : units.machine) : SHOP_RAW.has(k) ? units.raw : units.item);
+  };
   const purchase = (k, n, base) => {
     const step = retailStep(k),
       p = retailPressure(k),
-      r = Math.min(n, Math.max(0, Math.ceil((2 - p) / step)));
+      r = Math.min(n, Math.max(0, Math.ceil((retailMax - p) / step)));
     let total = 0;
-    for (let j = 0; j < r; j++) total += Math.ceil(base * (1 + Math.min(2, p + j * step)));
-    return total + (n - r) * Math.ceil(base * 3);
+    for (let j = 0; j < r; j++) total += Math.ceil(base * (1 + Math.min(retailMax, p + j * step)));
+    return total + (n - r) * Math.ceil(base * (1 + retailMax));
   };
   const recordPurchase = (k, n) => {
-    retail[k] = Math.min(2, retailPressure(k) + n * retailStep(k));
+    retail[k] = Math.min(retailMax, retailPressure(k) + n * retailStep(k));
   };
   const snapshot = () => ({
     multipliers: { ...multipliers },
@@ -530,7 +449,7 @@ function createMarket(basePrice) {
         typeof state.retail !== 'object' ||
         Array.isArray(state.retail) ||
         Object.entries(state.retail).some(
-          ([k, v]) => !Number.isFinite(basePrice(k)) || !Number.isFinite(v) || v < 0 || v > 2
+          ([k, v]) => !Number.isFinite(basePrice(k)) || !Number.isFinite(v) || v < 0 || v > retailMax
         ))
     )
       throw Error('Demanda de compra inválida');
@@ -592,40 +511,38 @@ const SHOP_ADVANCED = new Set([
 const shopMarkup = (k) =>
   C[k]
     ? k.startsWith('electric') || ['solar', 'battery', 'electrolyzer', 'hydrogenfurnace', 'well', 'pump'].includes(k)
-      ? 10
-      : 6
+      ? pricing.markup.electricMachine
+      : pricing.markup.machine
     : k === 'gear'
-      ? 2
+      ? pricing.markup.gear
       : SHOP_RAW.has(k)
-        ? 2.5
+        ? pricing.markup.raw
         : SHOP_ADVANCED.has(k)
-          ? 6
-          : 4;
+          ? pricing.markup.advanced
+          : pricing.markup.standard;
 
 
 Object.assign(N,{oilrig:'Extratora de petróleo',refinery:'Refinaria de petróleo',reactor:'Reator químico'});
 Object.assign(C,{oilrig:{motor:2,shaft:2,industrialvalve:2,structure:4},refinery:{steelpipe:8,industrialvalve:4,motor:2,steelsheet:8,structure:4},reactor:{steelpipe:4,industrialvalve:2,motor:1,steelsheet:4}});
-Object.assign(P,{oilrig:1800,refinery:4500,reactor:1200});
 Object.assign(ELECTRIC_POWER,{oilrig:3,refinery:6,reactor:4});
-Object.assign(I,{oil:['Petróleo bruto','#302a24',8],rubber:['Borracha sintética','#41484b',45]});
+Object.assign(I,{oil:['Petróleo bruto','#302a24',itemPrices.oil],rubber:['Borracha sintética','#41484b',itemPrices.rubber]});
 R.rubber=[{naphtha:2},2];
-I.plastic=['Plástico','#e3e6e6',45];
+I.plastic=['Plástico','#e3e6e6',itemPrices.plastic];
 R.plastic=[{naphtha:2},2];
 recipes.reactor=['rubber','plastic'];
 const REACTOR_TICKS=10; // 10 × 0,4 s; os insumos só são debitados ao concluir.
 const componentTimes={};
 for(const [key,[name,color,seconds,inputs]] of Object.entries(componentRecipes)){
  const cost=Object.entries(inputs).reduce((total,[k,n])=>total+I[k][2]*n,0);
- I[key]=[name,color,Math.ceil(cost*1.25)];
+ I[key]=[name,color,Math.ceil(cost*pricing.componentMargin)];
  R[key]=[inputs,1];componentTimes[key]=seconds;
  recipes.assembler.push(key);recipes.electricassembler.push(key);
  SHOP_ADVANCED.add(key);
 }
-I.dr01=[dr01.name,'#d8a745',Math.ceil(Object.entries(dr01.inputs).reduce((n,[k,q])=>n+I[k][2]*q,0)*1.25)];
+I.dr01=[dr01.name,'#d8a745',Math.ceil(Object.entries(dr01.inputs).reduce((n,[k,q])=>n+I[k][2]*q,0)*pricing.componentMargin)];
 SHOP_ADVANCED.add('dr01');
 Object.assign(N,{[DOCK.type]:DOCK.name});
 Object.assign(C,{[DOCK.type]:DOCK.cost});
-Object.assign(P,{[DOCK.type]:2800});
 Object.assign(ELECTRIC_POWER,{[DOCK.type]:DOCK.power});
 const TYPES=[DOCK.type,'mine','forest','belt','split','merge','furnace','assembler','workshop','storage','saw','crusher','blast','steelworks','rolling','drawing','forming','warehouse','smartwarehouse','inserter','longinserter','generator','pole','battery','solar','tunnel','pump','pipe','tank','oilrig','refinery','reactor','underpipe','electrolyzer','hydrogenfurnace','vent',...Object.values(ELECTRIC_UPGRADES)];
 // Port coordinates are relative to the top-left cell of the 4x4 footprint.
@@ -686,10 +603,10 @@ function writeGrid(i,m){
 }
 const inv=Object.fromEntries(Object.keys(I).map(k=>[k,0])),kit=Object.fromEntries(TYPES.map(k=>[k,0])),produced={},selfUse={},coalUseNotice=new Map();
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
-function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*MARKET_PRICE_CEILING)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*1.25)+1:0);}
+function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*marketRules.ceiling)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*pricing.inputCostMargin)+1:0);}
 const tutorialSales={manual:{},auto:{}},salesByProduct={},marketHistory=[];
 let nextDockId=1,clock=0,beltVisualMoves=new Map(),tutorialIronProduced=false,tutorialIronDelivered=false;
-const INTRO_TIMBER_COUNT=10, INTRO_TIMBER_PAY=60, INTRO_TIMBER_REP=3;
+const {quantity:INTRO_TIMBER_COUNT,reward:INTRO_TIMBER_PAY,reputation:INTRO_TIMBER_REP}=introOrder;
 let timberIntro=null, introShipIndex;
 const idx=(x,y)=>x<0||y<0||x>=W||y>=H?-1:y*W+x;
 const coords=i=>({x:i%W,z:Math.floor(i/W)});
@@ -698,7 +615,7 @@ const regional=W===192,regionSize=regional?64:W,regionCols=regional?3:1;
 const water=new Uint8Array(W*H);const waterAt=i=>water[i]||0;
 const regionKinds=regional?['stone','coal','iron','wood','all','copper','limestone','oil','all']:['all'];
 const regionNames={stone:'Rochosa',coal:'Carvão',iron:'Ferro',wood:'Florestal',all:'Mista',copper:'Cobre',limestone:'Calcário',oil:'Petróleo'};
-const regions=regionKinds.map((k,id)=>({id,k,name:regional&&id===4?'Inicial':regional&&id===8?'Expansão':regionNames[k],x:id%regionCols*regionSize,z:Math.floor(id/regionCols)*regionSize,owned:!regional||id===4,price:1500+(id%regionCols+Math.floor(id/regionCols))*500}));
+const regions=regionKinds.map((k,id)=>({id,k,name:regional&&id===4?'Inicial':regional&&id===8?'Expansão':regionNames[k],x:id%regionCols*regionSize,z:Math.floor(id/regionCols)*regionSize,owned:!regional||id===4,price:regionPricing.base+(id%regionCols+Math.floor(id/regionCols))*regionPricing.distanceStep}));
 function regionAt(i){return i>=0&&i<W*H?regions[Math.floor(i/W/regionSize)*regionCols+Math.floor(i%W/regionSize)]:null;}
 const unlocked=i=>!!regionAt(i)&&(sandbox||regionAt(i).owned);
 const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbox,storeWorkshopProduct(m,k){
@@ -706,7 +623,7 @@ const fleet=createFleet({grid,land,idx,coords,anchor,unlocked,waterAt,inv,sandbo
  m.stock[k]=(m.stock[k]||0)+1;produced[k]=(produced[k]||0)+1;
  return true;
 }});
-function regionPrice(id){const r=regions[id];return r?Math.round(r.price*Math.pow(1.5,Math.max(0,regions.filter(q=>q.owned).length-1))/100)*100:0;}
+function regionPrice(id){const r=regions[id];return r?Math.round(r.price*Math.pow(regionPricing.growth,Math.max(0,regions.filter(q=>q.owned).length-1))/regionPricing.rounding)*regionPricing.rounding:0;}
 function regionAdjacent(id){const r=regions[id];return !!r&&regions.some(q=>q.owned&&Math.abs(q.x-r.x)+Math.abs(q.z-r.z)===regionSize);}
 function unlockRegion(id){const r=regions[id];if(!r||r.owned)return {ok:false,reason:'Região já liberada ou inválida'};if(!sandbox&&!regionAdjacent(id))return {ok:false,reason:'Desbloqueie primeiro uma região vizinha'};const price=regionPrice(id);if(!sandbox&&cash<price)return {ok:false,reason:'Saldo insuficiente'};if(!sandbox)cash-=price;r.owned=true;activeRoots=null;if(lumberIndex>=0&&regionAt(lumberIndex)===r)lumberTick();if(r.id===VERTICE_ID)verticeTick();if(r.id===INFIN_ID)infinTick();if(r.id===NEXUS_ID)nexusTick();if(r.id===ATLAS_ID)atlasTick();return {ok:true,price:sandbox?0:price};}
 function generateRegion(r){
@@ -855,7 +772,7 @@ const lumberBuys=Object.freeze([...new Set(['wood','plank','crate','pallet',...l
 const companyLevels=['Desconhecido','Fornecedor iniciante','Fornecedor confiável','Fornecedor preferencial','Parceiro estratégico'];
 const companyTier=rep=>Math.min(4,Math.floor(rep/25));
 const companyGain=a=>Math.max(2,Math.min(15,Math.round(2+Math.sqrt(a.quantity)/3+Math.log2(Math.max(1,I[a.product][2]))/2)));
-const companyPay=(k,n)=>Math.ceil(I[k][2]*n*1.8);
+const companyPay=(k,n)=>Math.ceil(I[k][2]*n*contractRules.rewardMultiplier);
 const offerEnd=()=>clock+450+Math.floor(Math.random()*901);
 function scheduleCompany(c){
  c.offer=null;c.active=null;c.next=clock+75+Math.floor(Math.random()*526);

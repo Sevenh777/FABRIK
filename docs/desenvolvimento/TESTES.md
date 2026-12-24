@@ -35,8 +35,8 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 
 O comando termina com código 1 se algum arquivo não for aprovado.
 
-## Resultado de referência — 23/12/2026
-Fase 01.2: **40 arquivos, 40 aprovados, 0 reprovados, 0 não executados.**
+## Resultado de referência — 24/12/2026
+Fase 01.3: **41 arquivos, 41 aprovados, 0 reprovados, 0 não executados.**
 
 | Arquivo | Resultado |
 |---|---|
@@ -55,6 +55,7 @@ Fase 01.2: **40 arquivos, 40 aprovados, 0 reprovados, 0 não executados.**
 | `laboratorio-3d/tests/hud-visibility.mjs` | APROVADO |
 | `laboratorio-3d/tests/infin.mjs` | APROVADO |
 | `laboratorio-3d/tests/nexus.mjs` | APROVADO |
+| `laboratorio-3d/tests/parametros-economicos.mjs` | APROVADO |
 | `laboratorio-3d/tests/plastico.mjs` | APROVADO |
 | `laboratorio-3d/tests/primeira-entrega-timber.mjs` | APROVADO |
 | `laboratorio-3d/tests/recompensas-salvas.mjs` | APROVADO |

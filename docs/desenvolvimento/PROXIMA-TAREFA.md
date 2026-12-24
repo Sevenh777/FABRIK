@@ -1,6 +1,6 @@
 # Tarefa 01.3 — Centralizar parâmetros econômicos
 
-**Estado: aguardando autorização.** Não iniciar sem aprovação explícita.
+**Estado: entregue em `lab/parametros-economicos`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
 Reunir os parâmetros econômicos em um módulo de dados, sem mudar valores nem comportamento, para preparar o balanceamento (documento 07, seção 8).
