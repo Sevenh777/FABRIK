@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createBackhoe} from '../backhoe-model-001.js';
-import {BACKHOE_PARK,backhoeState,backhoeCommand,backhoeGround,rearTransport,protectBackhoe} from '../backhoe-001.js';
+import {BACKHOE,BACKHOE_PARK,backhoeState,backhoeCommand,backhoeGround,rearTransport,protectBackhoe} from '../backhoe-001.js';
 import {createGranularEarth,BACKHOE_CAPACITY} from '../granular-earth-001.js';
 import {FINE_PARCEL} from '../fine-earth-001.js';
 const W=64,H=64,w={W,H,idx:(x,z)=>x>=0&&z>=0&&x<W&&z<H?z*W+x:-1,waterAt:()=>false};
@@ -36,3 +36,5 @@ test('retro: joints sanitize old saves; invalid extreme pose is detected before 
  assert.equal(a.lift,.66);assert.equal(a.swing,.88);m.render({x:20,z:20,yaw:0},a);assert(!m.safeRear());
  m.render({x:20,z:20,yaw:0},BACKHOE_PARK);assert(m.safeRear());
 });
+
+test('retro: identidade SET7 sem substituir o ID de veículo',()=>{const m=createBackhoe(new T.Scene());assert.equal(BACKHOE.brand,'SET7');assert.equal(m.root.name,'Retroescavadeira SET7');assert.equal(m.root.userData.brand,'SET7');});

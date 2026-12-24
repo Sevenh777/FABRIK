@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {BACKHOE_PARK,FRONT,REAR} from './backhoe-001.js?v=001';
+import {BACKHOE,BACKHOE_PARK,FRONT,REAR} from './backhoe-001.js?v=002';
 const pal={yellow:0xe6a129,gold:0xf4bc48,shade:0xb17922,black:0x25272a,rubber:0x303132,tread:0x242526,steel:0x626668,edge:0x91928e,rod:0xc0c8cb,glass:0x627e80,seat:0x42443f,light:0xe6e2c7,red:0xad4235,amber:0xf19723};
 const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.31:.82,metalness:k==='rod'?.7:k==='steel'?.35:.07,...(k==='glass'?{transparent:true,opacity:.37,depthWrite:false,side:T.DoubleSide}:{})})]));
 const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(.5,.5,1,16),axis=new T.Vector3(0,1,0);
@@ -29,6 +29,15 @@ function builder(parent){
  }
  function finish(){for(const [k,list] of Object.entries(batches)){const g=mergeGeometries(list);for(const a of list)a.dispose();const m=new T.Mesh(g,mats[k]);m.castShadow=k!=='glass';m.receiveShadow=true;parent.add(m);}}
  return {box,bevel,profile,pin,link,put,hose,finish};
+}
+// Four-letter industrial stencil, raised only millimetres above the side
+// panel and batched with the existing vehicle geometry (no canvas texture).
+const brandGlyphs=['111 100 111 001 111','111 100 110 100 111','111 010 010 010 010','111 001 010 010 010'];
+function set7(b,side,x,y,z,unit){
+ b.bevel('black',side*x,y,z,.015,unit*6.1,unit*16.2,.003);
+ for(let j=0;j<brandGlyphs.length;j++)brandGlyphs[j].split(' ').forEach((row,i)=>{
+  [...row].forEach((bit,k)=>{if(bit==='1')b.box('light',side*(x+.009),y+(2-i)*unit,z+side*(7-4*j-k)*unit,.006,unit*1.025,unit*1.025);});
+ });
 }
 function piston(parent,r=.12){
  const tube=new T.Mesh(cylinder,mats.black),rod=new T.Mesh(cylinder,mats.rod);parent.add(tube,rod);
@@ -61,7 +70,7 @@ function bucket(parent,sx,sy,sz){
  b.finish();return frame;
 }
 export function createBackhoe(scene){
- const root=group(scene);root.name='Retroescavadeira BAT';root.rotation.order='YXZ';
+ const root=group(scene);root.name=BACKHOE.name;root.userData.brand=BACKHOE.brand;root.rotation.order='YXZ';
  const body=builder(root),glass=group(root),g=builder(glass);
  body.bevel('black',0,.57,0,1.29,.31,2.34,.06);body.bevel('shade',0,.62,-1.49,1.48,.24,.36,.045);body.bevel('black',0,.48,-1.43,.87,.21,.42,.025);
  body.profile('yellow',[[.20,.74],[1.23,.72],[1.34,.95],[1.18,1.25],[.4,1.38],[.31,1.31]],1.05,0,.045);
@@ -99,6 +108,7 @@ export function createBackhoe(scene){
  for(const x of [-.47,.47])body.bevel('shade',x,2.241,-.42,.025,.019,.88,.004);
  body.link('black',[.43,2.22,-.81],[.43,2.49,-.84],.024);
  body.put(cylinder,'black',-.43,2.249,-.52,.19,.07,.19);body.put(cylinder,'amber',-.43,2.33,-.52,.135,.12,.135);
+ for(const s of [-1,1])set7(body,s,.716,2.115,-.36,.022);
  for(const s of [-1,1])for(const z of [.23,-1.10])body.bevel('light',s*.47,2.04,z,.18,.095,.055,.012);
  body.finish();g.finish();
  const tires=[];for(const s of [-1,1]){tires.push(tire(root,s*.66,.385,.91,.385,.245,true));tires.push(tire(root,s*.70,.585,-.88,.585,.34,false));}
@@ -119,7 +129,7 @@ export function createBackhoe(scene){
  rb.profile('yellow',[[-.15,-.15],[-.14,.15],[.36,.22],[.64,.16],[1.46,.12],[1.57,.03],[1.51,-.11],[.75,-.14],[.31,-.20]],.28,0,.034);
  sb.profile('yellow',[[-.13,-.1],[-.12,.13],[.25,.16],[.94,.08],[1.24,.06],[1.23,-.09],[.36,-.10]],.23,0,.025);
  for(const [b,len,w] of [[rb,REAR.boom,.35],[sb,REAR.stick,.29]]){b.pin('edge',0,0,0,.18,w);b.pin('edge',0,0,len,.16,w);}
- for(const s of [-1,1])for(let i=0;i<4;i++)rb.box('black',s*.162,.035,.52+i*.142,.014,.16,.066,-.28);
+ for(const s of [-1,1]){for(let i=0;i<2;i++)rb.box('black',s*.148,.025,.30+i*.115,.014,.15,.06,-.28);set7(rb,s,.145,.022,.927,.030);}
  rb.hose('black',[[.18,.13,.02],[.20,.23,.32],[.20,.18,.69],[.20,.15,1.29]],.023);sb.hose('black',[[-.14,.12,.02],[-.17,.20,.22],[-.17,.12,.85],[-.14,.06,1.12]],.02);
  rb.finish();sb.finish();
  const rearJacks=[piston(rearMount,.145),piston(rear,.12),piston(stick,.09)];

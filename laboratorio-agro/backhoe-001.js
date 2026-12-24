@@ -1,5 +1,5 @@
 // Shared dimensions and joint limits for the wheeled backhoe. +Z is forward.
-export const BACKHOE={name:'Retroescavadeira BAT',width:.95,nose:2.75,tail:2.73};
+export const BACKHOE={name:'Retroescavadeira SET7',brand:'SET7',width:.95,nose:2.75,tail:2.73};
 export const FRONT={pivot:[0,1.12,.35],length:1.63};
 export const REAR={pivot:[0,1.04,-1.22],boom:1.46,stick:1.14,drop:.32};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

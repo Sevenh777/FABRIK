@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.88
+# FABRIK Agro Sandbox · LAB 0.1.89
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -427,3 +427,6 @@ A colisão de caminhada e dos veículos leves continua sólida. Para a BAT, trat
 
 ### LAB 0.1.88 — Retroescavadeira BAT
 Nova máquina de rodas com pá frontal, retro articulada, estabilizadores hidráulicos, duas cargas independentes e contato com malha fina do terreno. Menu → Veículos. A garagem mantém as 12 vagas físicas compartilhadas.
+
+### LAB 0.1.89 — Identidade SET7
+A retroescavadeira recebe marca SET7 no catálogo, na cobertura da cabine e em ambos os lados da lança traseira. ID lógico, cargas, movimento, controles e saves permanecem intactos; a escavadeira de esteiras BAT não muda.
