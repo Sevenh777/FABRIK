@@ -9,16 +9,16 @@ const els=new Map(),storage=new Map();let reloads=0,failActiveWrite=false;
 const noop=()=>{};
 const brush=new Proxy({createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop}),getImageData:()=>({data:new Uint8Array(4)}),measureText:t=>({width:t.length*12})},{get:(t,key)=>t[key]??noop});
 const doc={hidden:false,addEventListener:noop,removeEventListener:noop,getElementById:id=>els.get(id),createElement:tag=>element(tag),getRootNode:()=>doc};
-function element(tag){return {tag,dataset:{},style:{setProperty:noop},hidden:false,open:false,clientWidth:390,clientHeight:720,width:390,height:720,listeners:{},
+function element(tag){return {tag,dataset:{},style:{setProperty:noop},hidden:false,open:false,clientWidth:390,clientHeight:720,width:390,height:720,listeners:{},captureListeners:{},
  classList:{add:noop,remove:noop,toggle:noop,contains:()=>false},getContext:()=>brush,getRootNode:()=>doc,focus:noop,setAttribute:noop,
- setPointerCapture:noop,hasPointerCapture:()=>false,releasePointerCapture:noop,children:[],append(...children){this.children.push(...children);},
- querySelector(){return element("span");},replaceChildren(...children){this.children=children;}, addEventListener(n,fn){(this.listeners[n]??=[]).push(fn);},removeEventListener:noop,
+ setPointerCapture:noop,hasPointerCapture:()=>false,releasePointerCapture:noop,children:[],append(...children){for(const child of children)child.parentNode=this;this.children.push(...children);},prepend(...children){for(const child of children)child.parentNode=this;this.children.unshift(...children);},before(...children){const p=this.parentNode;if(p){for(const child of children)child.parentNode=p;p.children.splice(p.children.indexOf(this),0,...children);}},after(...children){const p=this.parentNode;if(p){for(const child of children)child.parentNode=p;p.children.splice(p.children.indexOf(this)+1,0,...children);}},
+ querySelector(){return element("span");},replaceChildren(...children){this.children=[];this.append(...children);}, addEventListener(n,fn,opt){(this.listeners[n]??=[]).push(fn);if(opt?.capture)(this.captureListeners[n]??=[]).push(fn);},removeEventListener:noop,
  getBoundingClientRect:()=>({left:0,top:0,right:390,bottom:720,width:390,height:720}),showModal(){this.open=true;},close(){this.open=false;}};}
 const html=readFileSync(file('index.html'),'utf8');
 for(const [,id] of html.matchAll(/id="([^"]+)"/g))els.set(id,element(id));
 for(const id of ['coopMode','campaignMode','coopInvite','coopLobby'])assert(!els.has(id),'controle legado presente: '+id);
 doc.body=element('body');doc.documentElement=element('html');doc.defaultView=globalThis;
-Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWidth:390,innerHeight:720,devicePixelRatio:1,addEventListener:noop,requestAnimationFrame:noop,localStorage:{getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k),setItem:(k,v)=>{if(failActiveWrite&&k==='fabrik.agro.lab.save.v1')throw Error('QuotaExceededError');storage.set(k,v);}},
+Object.assign(globalThis,{Path2D:class{},document:doc,window:globalThis,innerWidth:390,innerHeight:720,devicePixelRatio:1,addEventListener:noop,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,localStorage:{getItem:k=>storage.get(k)??null,removeItem:k=>storage.delete(k),setItem:(k,v)=>{if(failActiveWrite&&k==='fabrik.agro.lab.save.v1')throw Error('QuotaExceededError');storage.set(k,v);}},
  fetch:async()=>({ok:true,json:async()=>map}),location:{search:'',reload:()=>reloads++},matchMedia:()=>({matches:false,addEventListener:noop})});
 class Renderer{domElement=element('canvas');setSize(){}setPixelRatio(){}render(){}}
 globalThis.gameThree={...T,WebGLRenderer:Renderer};
@@ -26,7 +26,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -39,9 +39,44 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked);
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.81 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.82 · SANDBOX');
   if(i===0){
-   await g.startAux('excavator');const v=g.campAux.excavator;els.get('implement').onclick();
+   const canvas=g.renderer.domElement;
+   function touch(name,id,x,y){
+    let stop=false;const event={pointerType:'touch',pointerId:id,clientX:x,clientY:y,button:0,preventDefault:noop,stopImmediatePropagation(){stop=true;}};
+    for(const fn of canvas.captureListeners[name]??[]){fn(event);if(stop)break;}
+    assert(stop,'gesto de mapa precisa interceptar OrbitControls nativo');
+   }
+   const sphere=()=>new T.Spherical().setFromVector3(g.camera.position.clone().sub(g.orbit.target));
+   touch('pointerdown',10,195,360);touch('pointerup',10,195,360);
+   assert(els.get('panel').open,'toque simples sobre o campo inicial abre inspeção');els.get('close').onclick();
+   const origin=sphere(),target=g.orbit.target.clone();
+   touch('pointerdown',11,100,300);touch('pointerdown',12,270,300);
+   touch('pointermove',11,100,375);touch('pointermove',12,270,375);
+   touch('pointerup',11,100,375);touch('pointerup',12,270,375);
+   const tilted=sphere();assert(tilted.phi>origin.phi+.32&&Math.abs(tilted.radius-origin.radius)<.01);
+   assert(target.distanceTo(g.orbit.target)<.001);
+   touch('pointerdown',13,120,300);touch('pointerdown',14,260,300);
+   touch('pointermove',13,80,290);touch('pointermove',14,300,310);
+   touch('pointerup',13,80,290);touch('pointerup',14,300,310);
+   const zoomed=sphere();assert(zoomed.radius<tilted.radius*.75&&Math.abs(zoomed.theta-tilted.theta)>.05);
+   const beforePan=g.orbit.target.clone();
+   touch('pointerdown',15,170,350);touch('pointermove',15,220,370);touch('pointerup',15,220,370);
+   assert(beforePan.distanceTo(g.orbit.target)>.05);assert(!els.get('panel').open);
+   console.log('Sandbox real: inclinação, pinça, rotação, pan e ausência de toque fantasma.');
+   g.viewAt(102,98,12);
+   await g.startAux('excavator');const v=g.campAux.excavator;
+   const y=g.camera.position.y;
+   function vehicleTouch(name,id,x,z){
+    let stopped=false;const e={pointerType:'touch',pointerId:id,clientX:x,clientY:z,button:0,preventDefault:noop,stopImmediatePropagation(){stopped=true;}};
+    const capture=canvas.captureListeners[name]??[];
+    for(const fn of capture)fn(e);assert(!stopped,'gesto de veículo não passa pela câmera do mapa');
+    for(const fn of canvas.listeners[name]??[])if(!capture.includes(fn))fn(e);
+   }
+   vehicleTouch('pointerdown',31,195,310);vehicleTouch('pointermove',31,195,255);vehicleTouch('pointerup',31,195,255);
+   assert(g.tractorCam.elevation>.3);g.applyTractorCamera(.016,true);assert(g.camera.position.y>y+.5);
+   g.tractorCam.elevation=0;g.applyTractorCamera(.016,true);assert(Math.abs(g.camera.position.y-y)<.001);
+   els.get('implement').onclick();
    els.get('auxTool').onclick();g.frames(110);
    const right=els.get('excRight');
    right.listeners.pointerdown[0]({pointerId:71,clientX:195,clientY:240,button:0,preventDefault:noop});

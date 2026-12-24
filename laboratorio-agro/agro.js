@@ -1,3 +1,4 @@
+import {bindMapTouch,gestureDelta} from './map-touch-001.js?v=001';
 import {collectSoil} from './soil-contact-001.js?v=001';
 import {GARAGE_SIZE,GARAGE_IDS,validGarage,garageContains,locateGarage,createGarage} from './garage-001.js?v=001';
 import {createGarageModel} from './garage-model-001.js?v=001';
@@ -1081,11 +1082,36 @@ function goHome(){
  if(p){const span=Math.max(9,Math.max(p.width,p.depth)/Math.min(1,camera.aspect))*1.25;viewAt(p.x+(p.width-1)/2,p.z+(p.depth-1)/2,span);}
  else viewAt(map.starter.x+3.5,map.starter.z+3.5);
 }
+const gestureGroundA=new T.Vector3(),gestureGroundB=new T.Vector3(),gestureOffset=new T.Vector3(),gestureSphere=new T.Spherical();
+function groundAtScreen(x,y,out){
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.set((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2);
+ camera.updateMatrixWorld();ray.setFromCamera(pointer,camera);
+ return ray.ray.intersectPlane(groundPlane,out);
+}
 function mapPoint(x,y){
- pointer.set(x/innerWidth*2-1,1-y/innerHeight*2);camera.updateMatrixWorld();
- ray.setFromCamera(pointer,camera);
- if(!ray.ray.intersectPlane(groundPlane,hit))return null;
+ if(!groundAtScreen(x,y,hit))return null;
  const ix=Math.round(hit.x),iz=Math.round(hit.z);return world.idx(ix,iz)<0?null:{x:ix,z:iz};
+}
+function translateMap(delta){
+ if(delta.length()>80)return;
+ const dx=Math.max(0,Math.min(world.W-1,orbit.target.x+delta.x))-orbit.target.x,
+  dz=Math.max(0,Math.min(world.H-1,orbit.target.z+delta.z))-orbit.target.z;
+ orbit.target.x+=dx;orbit.target.z+=dz;camera.position.x+=dx;camera.position.z+=dz;orbit.update();
+}
+function panMap(before,after){
+ const a=groundAtScreen(before.x,before.y,gestureGroundA),b=groundAtScreen(after.x,after.y,gestureGroundB);
+ if(a&&b)translateMap(a.sub(b));
+}
+function transformMap(before,after,kind){
+ const delta=gestureDelta(before,after,kind);if(!delta)return;
+ const anchor=kind==='navigate'?groundAtScreen(before.x,before.y,gestureGroundA):null;
+ gestureSphere.setFromVector3(gestureOffset.copy(camera.position).sub(orbit.target));
+ gestureSphere.phi=Math.max(orbit.minPolarAngle,Math.min(orbit.maxPolarAngle,gestureSphere.phi+delta.phi));
+ gestureSphere.theta+=delta.theta;
+ gestureSphere.radius=Math.max(orbit.minDistance,Math.min(orbit.maxDistance,gestureSphere.radius*delta.zoom));
+ camera.position.copy(orbit.target).add(gestureOffset.setFromSpherical(gestureSphere));orbit.update();
+ if(anchor){const now=groundAtScreen(before.x,before.y,gestureGroundB);if(now)translateMap(anchor.sub(now));}
 }
 function setMark(on){
  if(on)trialFocus=null;
@@ -2068,7 +2094,14 @@ function applyTractorCamera(dt,instant=false){
    camera.up.applyQuaternion(excavating?cameraVehicleQ:model.root.quaternion);}
   camera.lookAt(cameraTarget.copy(eyes).add(front));applyVehicleSight(null,null);
  }else{
-  offset.set(excavating?1.84:grading?1.55:combine?1.12:mode==='bike'?.53:.85,excavating?(portrait?3.8:3.05):grading?(portrait?3.55:2.85):combine?(portrait?3.1:2.7):isRaptor()?(portrait?3.55:2.72):isTruck()?(portrait?2.92:2.38):mode==='bike'?(portrait?2.18:1.69):(portrait?2.56:2.04),excavating?(portrait?-7.95:-5.65):grading?(portrait?-7.6:-5.95):combine?(portrait?-6.05:-4.63):isRaptor()?(portrait?-6.9:-5.66)+raptorView.followTightening:isTruck()?(portrait?-5.65:-4.24):mode==='bike'?(portrait?-4.36:-3.18):(portrait?-5.14:-3.52)).applyAxisAngle(worldUp,followYaw);
+  offset.set(excavating?1.84:grading?1.55:combine?1.12:mode==='bike'?.53:.85,excavating?(portrait?3.8:3.05):grading?(portrait?3.55:2.85):combine?(portrait?3.1:2.7):isRaptor()?(portrait?3.55:2.72):isTruck()?(portrait?2.92:2.38):mode==='bike'?(portrait?2.18:1.69):(portrait?2.56:2.04),excavating?(portrait?-7.95:-5.65):grading?(portrait?-7.6:-5.95):combine?(portrait?-6.05:-4.63):isRaptor()?(portrait?-6.9:-5.66)+raptorView.followTightening:isTruck()?(portrait?-5.65:-4.24):mode==='bike'?(portrait?-4.36:-3.18):(portrait?-5.14:-3.52));
+  if(tractorCam.elevation){
+   const horizontal=Math.hypot(offset.x,offset.z),radius=offset.length();
+   const elevation=Math.max(.10,Math.min(1.22,Math.atan2(offset.y,horizontal)+tractorCam.elevation));
+   const scale=radius*Math.cos(elevation)/Math.max(.001,horizontal);
+   offset.x*=scale;offset.z*=scale;offset.y=radius*Math.sin(elevation);
+  }
+  offset.applyAxisAngle(worldUp,followYaw);
   eyes.set(p.x,.31+grad+(isRaptor()?(p.loopY+p.bodyY)*.79:0),p.z).add(offset);
   if(!canWalk(eyes.x,eyes.z))eyes.y+=.8;
   camera.position.lerp(eyes,instant?1:Math.min(1,dt*7));
@@ -2077,7 +2110,7 @@ function applyTractorCamera(dt,instant=false){
  }
 }
 function beginTractorView(){
- tractorCam={first:false,look:0,pitch:-.37,orbit:0};
+ tractorCam={first:false,look:0,pitch:-.37,orbit:0,elevation:0};
  uiText(tractorCamera,'Câmera: 3ª pessoa');tractorCamera.hidden=false;tractorCamera.setAttribute('aria-pressed','false');
  applyTractorCamera(.016,true);
 }
@@ -3357,6 +3390,7 @@ function showVehicles(){
 function bind(){
  quickMenu.hidden=false;quickMenu.onclick=toggleQuickMenu;setQuickMenu(false);
  const canvas=renderer.domElement,taps=new Map();
+ const mapTouch=bindMapTouch(canvas,{active:()=>mode==='map'&&orbit.enabled&&!panel.open,pan:panMap,transform:transformMap,tap:mapTap});
  canvas.addEventListener('pointerdown',e=>{
   if(panel.open||e.button!==0)return;
   if(mode==='walk'||mode==='plane'||hasVehicleView()){if((mode==='walk'||mode==='plane')&&lookDrag)return;lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}
@@ -3370,7 +3404,7 @@ function bind(){
    if(walk){walk.yaw+=dx;walk.pitch=Math.max(-1.24,Math.min(1.24,walk.pitch-dy));}
    else if(planeView){planeView.yaw=Math.max(-1.6,Math.min(1.6,planeView.yaw-dx));planeView.pitch=Math.max(-.45,Math.min(.45,planeView.pitch-dy));}
    else if(tractorCam?.first){tractorCam.look=Math.max(-1.16,Math.min(1.16,tractorCam.look+driverLookShift(dx)));tractorCam.pitch=Math.max(-.68,Math.min(.45,tractorCam.pitch-dy));}
-   else if(tractorCam)tractorCam.orbit-=dx;
+   else if(tractorCam){tractorCam.orbit-=dx;tractorCam.elevation=Math.max(-.40,Math.min(.90,tractorCam.elevation-dy));}
    lookDrag.x=e.clientX;lookDrag.y=e.clientY;return;
   }
   const p=taps.get(e.pointerId);if(p&&Math.hypot(p.x-e.clientX,p.y-e.clientY)>7)p.moved=true;
@@ -3409,8 +3443,8 @@ function bind(){
  });
  window.addEventListener('keyup',e=>{keys.delete(e.code);flightKeys.delete(e.code);loaderKeys.delete(e.code);
   if(e.code==='KeyB')raptorHeld.delete('brake');if(e.code==='Space')raptorHeld.delete('handbrake');
- });window.addEventListener('blur',()=>{excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
+ });window.addEventListener('blur',()=>{mapTouch.reset();excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){mapTouch.reset();excLeft.reset();excRight.reset();walkingTouch.reset();keys.clear();loaderKeys.clear();resetFlightTouch();raptorHeld.clear();raptorPointers.clear();lookDrag=null;save();}});
  el('arrivalSkip').onclick=finishArrival;
  el('handTool').onclick=isCoop?coopWork:toggleHand;el('handChoose').onclick=chooseSandboxHand;
  if(isCoop)el('coopInvite').onclick=coopInvite;
@@ -3511,7 +3545,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0181';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=0182';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -3941,7 +3975,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.81 · SANDBOX':'LAB 0.1.81 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.82 · SANDBOX':'LAB 0.1.82 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a BAT à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

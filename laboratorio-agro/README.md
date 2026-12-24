@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.81
+# FABRIK Agro Sandbox · LAB 0.1.82
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -386,3 +386,9 @@ BAT: os cinco dentes, a borda inferior e os cantos participam da varredura entre
 Pá carregadeira: detecção pela largura real, não só pelo centro nem pelo ângulo do pivô. Baixar ou recolher em contato com o chão e avançar coletam automaticamente; a abertura acentuada continua descarregando. Motoniveladora: passadas menores e varredura contínua; lâmina reta leva excedente para a frente quando não há depressão, inclinada para o lado. Toda movimentação conserva o volume da terra. Não há alteração de formato dos saves.
 
 222 testes automatizados; seis novas verificações (inclinações, contato profundo, limite do braço, varredura, canto da pá, lâmina reta, conservação). Fluxo integrado com renderizador simulado, inclusive BAT e pá com analógicos reais da página Sandbox, motoniveladora, descarga, irrigação, save/reabertura. Android físico e FPS não medidos.
+
+### LAB 0.1.82 — Câmera móvel no padrão FABRIK 3D
+
+Na visão geral: um dedo desloca o mapa, dois dedos deslizando juntos para cima/baixo inclinam a câmera, gesto de pinça aproxima/afasta e torção gira. Os gestos de dois dedos não acionam seleção ou navegação nativa duplicada; um toque curto continua inspecionando. Conserva os limites de zoom/ângulo do Agro. Nos veículos em terceira pessoa, arrastar verticalmente sobre a cena ajusta a elevação da câmera; arrastar horizontalmente continua girando. Primeira pessoa, direção, física e escavação da 0.1.81 não mudaram.
+
+227 testes automatizados, incluindo cinco testes de gesto; fluxo de entrada Sandbox verificou seleção por toque, inclinação, pinça, giro, deslocamento, arraste vertical em terceira pessoa da BAT e coleta da BAT/pá através dos manipuladores reais com renderizador simulado. Fluxo integrado histórico também passou. Android físico pendente.
