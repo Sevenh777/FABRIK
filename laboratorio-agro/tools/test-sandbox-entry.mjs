@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked);
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.85 · SANDBOX');
+  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.86 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -77,7 +77,7 @@ try{
    vehicleTouch('pointerdown',31,195,310);vehicleTouch('pointermove',31,195,255);vehicleTouch('pointerup',31,195,255);
    assert(g.tractorCam.elevation>.3);g.applyTractorCamera(.016,true);assert(g.camera.position.y>y+.5);
    g.tractorCam.elevation=0;g.applyTractorCamera(.016,true);assert(Math.abs(g.camera.position.y-y)<.001);
-   els.get('implement').onclick();
+   assert(v.working&&!els.get('excControls').hidden&&els.get('driveTouch').hidden);
    els.get('auxTool').onclick();g.frames(110);
    const right=els.get('excRight');
    right.listeners.pointerdown[0]({pointerId:71,clientX:195,clientY:240,button:0,preventDefault:noop});
@@ -116,6 +116,31 @@ try{
    assert(g.earth.excavator.length>10,'a segunda escavação precisa recolher terra');
    assert(g.earth.snapshot().fineVertices.reduce((n,p)=>n+p[1],0)<beforeSecond,'segundo corte retira volume do terreno');
    console.log('BAT: dois ciclos com controles reais, descarga completa e novo corte após capacidade cheia.');
+   els.get('implement').onclick();g.frames(150);
+   // The parking spot beside the original excavation has a physical
+   // obstacle in front. Choose a verified open strip for travel, not
+   // bypassing any actual collision check in the driving code.
+   let open;
+   for(let z=70;z<125&&!open;z++)for(let x=70;x<125&&!open;x++){
+    if([0,.5,1,1.5].every(d=>[0,-.5,-1,.5].every(yaw=>g.excavatorClear({x,z:z+d,yaw}))))open={x,z,yaw:0};
+   }
+   assert(open,'faixa livre para marcha e giro');Object.assign(v.pose,open,{speed:0,steer:0});g.frames(2);
+   const start={...v.pose},armBefore={...v.arm};
+   const leftTrack=els.get('excTrackLeft'),rightTrack=els.get('excTrackRight'),leftArm=els.get('excLeft');
+   function down(el,id,x,y){el.listeners.pointerdown[0]({pointerId:id,clientX:x,clientY:y,button:0,preventDefault:noop});}
+   function up(el,id){el.listeners.pointerup[0]({pointerId:id});}
+   down(leftTrack,201,195,20);down(rightTrack,202,195,20);down(leftArm,203,320,360);
+   g.frames(25);
+   assert(Math.hypot(v.pose.x-start.x,v.pose.z-start.z)>.12,'duas esteiras movem o chassi sem alternar modo');
+   assert(Math.abs(v.arm.swing-armBefore.swing)>.12,'cabine gira simultaneamente ao chassi');
+   up(leftTrack,201);up(rightTrack,202);up(leftArm,203);g.frames(25);
+   const stopped={...v.pose};g.frames(20);assert.deepEqual(v.pose,stopped,'soltar os controles retorna ao neutro');
+   const angle=v.pose.yaw,yawDiff=x=>Math.atan2(Math.sin(x-angle),Math.cos(x-angle));
+   down(leftTrack,204,195,20);down(rightTrack,205,195,700);g.frames(24);
+   assert(yawDiff(v.pose.yaw)<-.15,'esteiras opostas giram para a direita');
+   up(leftTrack,204);up(rightTrack,205);g.frames(25);
+   console.log('BAT: controles independentes de marcha, giro e braço operam juntos; neutro após soltar.');
+
 
    els.get('exit').onclick();els.get('exit').onclick();
    assert(g.earth.stand);g.startTractor();

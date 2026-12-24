@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.85
+# FABRIK Agro Sandbox · LAB 0.1.86
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -412,3 +412,9 @@ Dados finos anteriores sem o marcador de inclinação são estabilizados ao abri
 A BAT agora testa a posição física das duas esteiras e do centro do chassi, em vez de bloquear a célula inteira pelo retângulo da máquina. O corte fino respeita os apoios físicos, mas pode alcançar o solo livre entre as esteiras. Tanto a pá quanto a concha mantêm a tolerância de contato da ferramenta real, em vez de perder o contato entre dentes pela tolerância artificial reduzida de 0,105. A carga permanece limitada à capacidade real de 72 parcelas por concha, mas terra solta remanescente em outros pontos do mapa não bloqueia mais novas escavações. O instanciamento cresce quando necessário e o save mantém todas as parcelas válidas, inclusive acima de 216. O botão de coleta indica a carga e diferencia concha cheia de falta de contato.
 
 Os taludes naturais, subdivisões, conservação de volume e compatibilidade de saves da 0.1.84 continuam preservados. Teste isolado de contato fino: o braço antes parava após recolher 47 parcelas; agora completa 72. Novo teste com 216 parcelas armazenadas no mundo confirma nova carga de 72 e preserva as 288 no save e na representação. 241 testes automatizados; a entrada real do jogo (renderizador simulado) confirma concha cheia, descarga completa, retorno à escavação e alteração do volume de solo por comandos dos analógicos. Teste físico em Android ainda necessário.
+
+### LAB 0.1.86 — Quatro comandos independentes da BAT
+
+Dois analógicos operam cabine, braço, lança e concha permanentemente; duas alavancas verticais E/D controlam as respectivas esteiras. Arraste para cima para avançar, para baixo para recuar, solte para neutro. As duas para cima/baixo movem em linha reta; uma isolada curva; sentidos opostos contrarrotacionam. Os quatro toques são independentes. A animação das esteiras acompanha as distâncias físicas, e a máquina respeita obstáculos e o contato da concha com o solo. O Menu mantém posicionamento/recolhimento do braço, câmeras e inversão individual, sem troca de modo. Os ajustes anteriores dos analógicos continuam válidos; no teclado, T/G (E) e Y/H (D) controlam a marcha.
+
+244 testes automatizados passaram. Na entrada real do Sandbox (renderizador simulado), os controles permitiram dirigir e girar a cabine simultaneamente, confirmar neutro ao soltar e contrarrotacionar; dois ciclos de escavação/descarga, inclinação da câmera e reabertura permanecem funcionais. Fluxo integrado anterior também passou. Saves e demais veículos intactos; teste físico Android ainda pendente.

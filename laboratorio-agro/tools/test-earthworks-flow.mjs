@@ -32,7 +32,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 const options=new URL('./.works-entry-'+process.pid+'.mjs',dir);
 writeFileSync(options,transformed+`\nexport {garage,garageSite,garagePose,garageOwned,garageBlockedReason,showGarage,earth,world,camera,orbit,viewAt,scene,tractor,gradeTractor,save as saveForTest,campaign,campSites,farm,compactHaul,
- tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,pushTrees,moveFallenLogs,graderClear,campaignCatalog,coopState,coopWork,coopSend};
+ tractorDrive,airstrip,raptorYard,haul,mode,startWalk,campDisplay,campMarker,campArrival,campHome,campFilm,walk,canWalk,weather,millTrial,installMill,startRaptor,raptorDrive,planeState,tractorState,drive,parkedManual,lastManualCombine,campaignDockPoint,combineFieldSpace,startDrive,startPlane,startHaul,campVehiclePose,campStart,campAux,startAux,moveAux,riverTrial,riverTrialVisual,irrigation,sandboxTrees,sandboxRoads,sandboxSurfaces,raptorCircuit,loopCourse,demolition,fleetDamage,fleetTargets,fleetImpact,towing,drawAux,repairFleet,runwayRemoved,planeMesh,roadBuildAllowed,raptorLand,utvLand,env,pushTrees,moveFallenLogs,graderClear,excavatorClear,campaignCatalog,coopState,coopWork,coopSend};
 export function locateWalker(x,z,yaw=0){Object.assign(walk,{x,z,yaw});campRefresh=0;moveWalk(0,new Set());}
 export function walkFrames(n,dir){for(let i=0;i<n;i++)moveWalk(1/60,new Set([dir]));}
 export function driveFrames(n){for(let i=0;i<n;i++)moveCompact(1/60,new Set(['up']));}
@@ -79,7 +79,7 @@ try{
   els.get('quickMenu').onclick();assert.equal(doc.body.dataset.menuOpen,'true');
 
   els.get('tractorCamera').onclick();assert.equal(els.get('tractorCamera').textContent,'Câmera: 1ª pessoa');els.get('tractorCamera').onclick();
-  els.get('implement').onclick();assert(v.working);assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
+  assert(v.working);assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
   els.get('quickMenu').onclick();assert(!doc.body.dataset.menuOpen&&!els.get('excControls').hidden);
   els.get('quickMenu').onclick();assert.equal(doc.body.dataset.menuOpen,'true');
 
@@ -137,10 +137,18 @@ try{
   hold(right,97,115,0);base.gameFrames(16);release(right,97);
   assert(v.arm.tilt>limited+.1);
   v.arm=workPose;
-  els.get('implement').onclick();assert(els.get('excControls').hidden&&!els.get('driveTouch').hidden);
-  base.gameFrames(150);const yaw=v.pose.yaw;
-  for(let n=0;n<14;n++)base.moveAux(1/60,new Set(['right']));
-  assert.notEqual(v.pose.yaw,yaw);
+  els.get('implement').onclick();assert(!els.get('excControls').hidden&&els.get('driveTouch').hidden);
+  base.gameFrames(150);
+  let open;
+  for(let z=70;z<125&&!open;z++)for(let x=70;x<125&&!open;x++){
+   if([0,-.25,-.5,-.8].every(yaw=>base.excavatorClear({x,z,yaw})))open={x,z,yaw:0};
+  }
+  assert(open);Object.assign(v.pose,open,{speed:0,steer:0});base.gameFrames(2);
+  const yaw=v.pose.yaw;
+  hold(els.get('excTrackLeft'),181,0,-340);hold(els.get('excTrackRight'),182,0,340);
+  base.gameFrames(28);release(els.get('excTrackLeft'),181);release(els.get('excTrackRight'),182);
+  base.gameFrames(20);
+  assert(v.pose.yaw<yaw,'esteira esquerda avança e direita recua: giro à direita');
   els.get('exit').onclick();assert.equal(base.mode,'walk');els.get('exit').onclick();assert.equal(base.mode,'map');
   const save=JSON.parse(storage.get('fabrik.agro.lab.save.v1'));
   assert.deepEqual(save.fleetPos.excavator.arm,v.arm);
@@ -153,7 +161,7 @@ try{
   els.get('earthMenu').onclick();
   const start=els.get('panelBody').children.find(b=>b.textContent==='Testar na margem com a BAT');
   assert(start);await start.onclick();assert.equal(base.mode,'excavator');
-  els.get('implement').onclick();els.get('auxTool').onclick();base.gameFrames(120);
+  els.get('auxTool').onclick();base.gameFrames(120);
   const at=r.site,soil=base.earth.height(at.x,at.z);
   assert(!r.active().size);
   for(let i=0;i<7&&r.active().size===0;i++){

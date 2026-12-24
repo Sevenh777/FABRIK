@@ -194,7 +194,9 @@ export function excavatorGround(p,height){
 }
 export const EXCAVATOR_AXES=Object.freeze(['swing','stick','boom','bucket','tracks','travel']);
 export function excavatorControlPrefs(raw){
- return Object.fromEntries(EXCAVATOR_AXES.map(key=>[key,raw?.[key]===true]));
+ return {...Object.fromEntries(EXCAVATOR_AXES.map(key=>[key,raw?.[key]===true])),
+  trackLeft:typeof raw?.trackLeft==='boolean'?raw.trackLeft:raw?.travel===true,
+  trackRight:typeof raw?.trackRight==='boolean'?raw.trackRight:raw?.travel===true};
 }
 const signed=(prefs,key,n)=>prefs?.[key]?-n:n;
 // Screen-space input: right +X, up +forward. Convert only here;
@@ -211,6 +213,12 @@ export function excavatorArmCommands(left,right,dirs,loaderKeys,prefs){
 export function excavatorTrackCommands(axes,prefs){
  return {throttle:signed(prefs,'travel',axes.throttle),turn:signed(prefs,'tracks',axes.turn)};
 }
+// Raw levers are independent and spring to zero; keyboard controls remain
+// separate from the arm (T/G left, Y/H right).
+export function excavatorLevers(left,right,keys,prefs){
+ const value=(stick,up,down)=>stick?.held?stick.value:Number(keys.has(up))-Number(keys.has(down));
+ return {left:signed(prefs,'trackLeft',value(left,'KeyT','KeyG')),right:signed(prefs,'trackRight',value(right,'KeyY','KeyH'))};
+}
 export function driveArm(arm,dt,input){
  return stepExcavatorArm(arm,{swing:norm(arm.swing-(input.swing??0)*dt*.97),boom:arm.boom-(input.boom??0)*dt*.75,
   stick:arm.stick-(input.stick??0)*dt*.79,tilt:arm.tilt+(input.bucket??0)*dt*1.46});
@@ -218,7 +226,21 @@ export function driveArm(arm,dt,input){
 export function moveArm(arm,dt,input){return driveArm(arm,dt,input).arm;}
 export function createExcavatorDrive(pose,clear){
  const p={...pose,speed:0,steer:0},travel={left:0,right:0};
- return {pose:p,travel,update(dt,power,steer){
+ let speedLeft=0,speedRight=0;
+ const nextSpeed=(n,want,dt)=>n+clamp(want-n,-dt*(want===0?12:4),dt*(want===0?12:4));
+ const target=(n,pivot)=>clamp(n,-1,1)*(pivot||n<0?1.45:2.05);
+ return {pose:p,travel,stop(){speedLeft=speedRight=p.speed=p.steer=0;},updateTracks(dt,left,right){
+  dt=clamp(dt,0,.055);
+  const pivot=left*right<0;
+  speedLeft=nextSpeed(speedLeft,target(left,pivot),dt);speedRight=nextSpeed(speedRight,target(right,pivot),dt);
+  const dl=speedLeft*dt,dr=speedRight*dt,dist=(dl+dr)*.5,turn=(dr-dl)/1.68;
+  const yaw=norm(p.yaw+turn),dir=p.yaw+turn*.5;
+  const candidate={x:p.x+Math.sin(dir)*dist,z:p.z+Math.cos(dir)*dist,yaw};
+  if((dl||dr)&&!clear(candidate)){speedLeft=speedRight=p.speed=p.steer=0;return 0;}
+  Object.assign(p,candidate);p.speed=(speedLeft+speedRight)*.5;p.steer=turn/Math.max(dt,.001);
+  // The visual's local -X track is on the driver's right.
+  travel.left+=dr;travel.right+=dl;return dist;
+ },update(dt,power,steer){
   dt=clamp(dt,0,.055);const target=clamp(power,-1,1)*(power<0?1.45:2.05);
   p.speed+=clamp(target-p.speed,-dt*(power?2.1:7),dt*(power?2.1:7));
   const turn=clamp(steer,-1,1)*dt*(.86+.19*Math.abs(power));

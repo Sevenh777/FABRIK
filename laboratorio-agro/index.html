@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19281e">
-<title>FABRIK Agro Sandbox · LAB 0.1.85</title>
+<title>FABRIK Agro Sandbox · LAB 0.1.86</title>
 <link rel="manifest" href="./agro.webmanifest">
 <link rel="icon" href="./agro-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./agro.css?v=040">
+<link rel="stylesheet" href="./agro.css?v=041">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs"}}</script>
 </head>
 <body>
 <div id="view" aria-label="Mapa 3D"></div>
 <button id="quickMenu" aria-expanded="false" aria-controls="hud operationMenu" hidden>Menu</button>
 <header id="hud">
- <div class="mast"><div><strong>FABRIK <b>AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.85 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
+ <div class="mast"><div><strong>FABRIK <b>AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.86 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
  <nav aria-label="Explorar">
   <button id="flourOrder" class="helper-primary">Primeiro pedido</button><button id="homePlot">Meu campo</button><button id="helpersMenu" class="helper-primary">Ajudantes</button><button id="inventory">Inventário</button><button id="mark" aria-pressed="false">Demarcar</button><button id="earthMenu" aria-haspopup="dialog">Obras</button><button id="walk">Caminhar</button><button id="companies">Empresas</button><button id="vehicles" aria-haspopup="dialog">Veículos</button><button id="gameMenu" aria-haspopup="dialog">Nova partida</button>
  </nav>
@@ -55,8 +55,14 @@
    <small>← Recolher · Virar →</small><output id="loaderAmount">0%</output>
   </div>
   <section id="excControls" hidden aria-label="Controles da escavadeira">
-   <div class="exc-pad" id="excLeft" role="group" aria-label="Girar cabine e estender ou recolher o braço"><span id="excLeftKnob"></span><small>Giro ↔ · Braço ↕</small></div>
-   <div class="exc-pad" id="excRight" role="group" aria-label="Levantar ou baixar lança e abrir ou fechar concha"><span id="excRightKnob"></span><small>Concha ↔ · Lança ↕</small></div>
+   <div class="exc-pair">
+    <div class="exc-pad" id="excLeft" role="group" aria-label="Girar cabine e estender ou recolher o braço"><span id="excLeftKnob"></span><small>Giro ↔ · Braço ↕</small></div>
+    <div id="excTrackLeft" class="exc-track" role="slider" aria-label="Esteira esquerda" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span class="track-arrow">▲</span><div class="track-slot"><i></i><b></b><em></em></div><span class="track-arrow">▼</span><strong>E</strong></div>
+   </div>
+   <div class="exc-pair">
+    <div id="excTrackRight" class="exc-track" role="slider" aria-label="Esteira direita" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span class="track-arrow">▲</span><div class="track-slot"><i></i><b></b><em></em></div><span class="track-arrow">▼</span><strong>D</strong></div>
+    <div class="exc-pad" id="excRight" role="group" aria-label="Levantar ou baixar lança e abrir ou fechar concha"><span id="excRightKnob"></span><small>Concha ↔ · Lança ↕</small></div>
+   </div>
   </section>
   <section id="planeControls" hidden aria-label="Controle do avião">
    <div id="planeDirection" class="plane-stick" role="group" aria-label="Direção e potência"><span aria-hidden="true"></span><small>Direção · Potência</small></div>
@@ -75,6 +81,6 @@
 </div>
 <dialog id="panel"><header><h2 id="panelTitle"></h2><button id="close" aria-label="Fechar">✕</button></header><div id="panelBody"></div></dialog>
 
-<script type="module" src="./agro.js?v=086"></script>
+<script type="module" src="./agro.js?v=087"></script>
 </body>
 </html>

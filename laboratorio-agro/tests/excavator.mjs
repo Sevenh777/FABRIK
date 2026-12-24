@@ -160,3 +160,18 @@ test('contato de um dente lateral com margem irregular é suficiente, sem escava
  const r=excavatorDig(e,p,arm,arm,{manual:true});
  assert(r.gained>0);assert(cuts.every(([x])=>x===high));
 });
+
+test('duas esteiras independentes: frente, ré, curva e contrarrotação com direções e animações corretas',()=>{
+ const pose={x:10,z:10,yaw:0};
+ const step=(a,b)=>{const d=createExcavatorDrive(pose,()=>true);for(let n=0;n<60;n++)d.updateTracks(1/60,a,b);return d;};
+ const f=step(1,1),b=step(-1,-1),r=step(1,0),l=step(0,1),spin=step(1,-1);
+ assert(f.pose.z>10.8&&Math.abs(f.pose.x-10)<1e-9&&f.pose.yaw===0);
+ assert(b.pose.z<9.5&&b.pose.yaw===0);
+ assert(r.pose.yaw<-.5&&r.travel.right>0&&r.travel.left===0);
+ assert(l.pose.yaw>.5&&l.travel.left>0&&l.travel.right===0);
+ assert(spin.pose.yaw<-1&&Math.abs(spin.pose.x-10)<1e-9&&Math.abs(spin.pose.z-10)<1e-9);
+ for(let n=0;n<60;n++)f.updateTracks(1/60,0,0);
+ const stopped={...f.pose};for(let n=0;n<30;n++)f.updateTracks(1/60,0,0);assert.deepEqual(f.pose,stopped);
+ const blocked=createExcavatorDrive(pose,()=>false);blocked.updateTracks(.05,1,1);
+ assert.equal(blocked.pose.x,10);assert.equal(blocked.pose.z,10);assert.equal(blocked.travel.left,0);
+});
