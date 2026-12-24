@@ -1,25 +1,18 @@
-# Tarefa 01.3 — Centralizar parâmetros econômicos
+# Tarefa 02.1 — Venda manual presencial
 
-**Estado: entregue em `lab/parametros-economicos`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
+**Estado: entregue em `lab/venda-manual-presencial`, aguardando aprovação.** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Reunir os parâmetros econômicos em um módulo de dados, sem mudar valores nem comportamento, para preparar o balanceamento (documento 07, seção 8).
+Vender recursos e produtos do inventário diretamente nas empresas compatíveis, pelo preço de mercado, com reputação inferior à dos contratos.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-00.md (backlog, item 2); TESTES.md; documentos 01 e 07.
-
-## Escopo
-- Preços-base, multiplicadores de recompensa e de compra, limites do mercado, valores do pedido inicial e preços das regiões.
-- Carregar o módulo sem etapa de build.
-- Teste que comprove os mesmos valores antes e depois.
+CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-00.md (backlog, itens 4 e 7); TESTES.md; documento 01.
 
 ## Fora do escopo
-Mudar qualquer valor ou fórmula, formato do save, interface ou mecânicas; receitas e catálogo; 2D e Agro.
+Compra de equipamentos, balanceamento, acesso remoto, novos catálogos de empresas, 2D e Agro.
 
 ## Aceitação
-- Valores e comportamento idênticos.
-- Saves atuais carregam sem alteração.
+- Venda sem contrato ativo, somente junto à empresa.
+- Preço de mercado vigente e reputação menor que a dos contratos.
+- Entregas automatizadas, contratos e saves preservados.
 - `npm test` sem falhas.
-
-## Pré-requisito
-Fase 01.2 aprovada e mesclada.
