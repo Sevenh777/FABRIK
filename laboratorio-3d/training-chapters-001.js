@@ -128,7 +128,7 @@ const c03=s=>({chapter:3,lesson:2,skill:'Construção',fresh:true,guided:true,it
 const site=s=>c03({legacy:6,buy:'furnace',spot:'furnace',build:w=>smelter(view(w).tool)?null:'furnace',...s});
 const work=s=>c03({legacy:7,lesson:4,skill:'Produção',panel:'machine',target:'furnace',tool:'inspect',...s});
 
-export {view,counter,trouble,FERRUM};
+export {view,enter,counter,trouble,FERRUM};
 export const buildingSteps=[
  site({id:'C03-01',title:'Abra Construir',action:'Abra Construir.',help:'Ali ficam todas as estruturas, separadas por categoria.',focus:['#bar [data-tool=build]'],
   quick:{touch:'Toque em Construir',mouse:'Clique em Construir',pad:'Y abre Construir'},read:w=>+(placed(w)||smelter(view(w).tool)||view(w).screen==='build')}),

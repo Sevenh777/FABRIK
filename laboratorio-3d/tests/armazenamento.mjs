@@ -350,8 +350,8 @@ test('acesso manual: perto no Modo operacional; o painel nunca move materiais',(
  assert.equal(c.transferStorage(...p,'gear',5,false,{position:at(10-reach-2,8)}),0);assert.match(c.manualAccess(...p,{position:at(0,8)}).reason,/perto/);
  assert.equal(c.transferStorage(...p,'gear',5,false,{position:at(10-reach,8)}),5);assert.equal(c.collect(...p,{position:null}).ok,false);
  assert.equal(c.transferStorage(...p,'gear',5,true,{position:at(12,10)}),5);assert.equal(c.inv.gear,50);
- // Durante o tutorial, só o depósito básico aceita transferência pelo mapa.
- assert.equal(c.transferStorage(...q,'wood',2,false,{position:null}),0);assert.equal(c.transferStorage(...q,'wood',2,false,{position:null,training:true}),2);
+ // Sem exceção no tutorial: o depósito básico também exige presença.
+ assert.equal(c.transferStorage(...q,'wood',2,false,{position:null}),0);assert.equal(c.transferStorage(...q,'wood',2,false,{position:null,training:true}),0);assert.equal(c.transferStorage(...q,'wood',2,false,{position:at(4,4+reach)}),2);
  assert.equal(c.transferStorage(...p,'gear',2,false,{position:null,training:true}),0);
  const before=c.exportState(),list=c.storageOverview();assert.deepEqual(c.exportState(),before);assert.deepEqual(list.map(v=>v.type).sort(),['storage','warehouse']);
  assert.deepEqual(list.find(v=>v.type==='storage').stock,{wood:2});assert.deepEqual(list.find(v=>v.type==='warehouse').position,{x:p[0],z:p[1]});void m;

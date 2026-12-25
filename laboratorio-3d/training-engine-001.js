@@ -96,10 +96,3 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
   save:()=>({v:TRAINING_SAVE,script:version,active,steps:{...results},...(from===undefined?{}:{from})}),
  };
 }
-
-// Capítulo do roteiro novo por onde continua quem está no tutorial atual (documento 11, 10.3).
-// null: tutorial concluído, que permanece concluído.
-export function entryChapter(training,{orderAccepted=false}={}){
- const s=training.step;
- return s?s.delivery&&orderAccepted?s.chapter+1:s.chapter:null;
-}

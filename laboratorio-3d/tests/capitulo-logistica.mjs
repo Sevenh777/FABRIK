@@ -28,7 +28,7 @@ function ready(route=true){
   if(!route)wall(c);
   const s=screen(c,guide,plan);
   // A cerca pode sobrar aberta ou cobrir a jazida: procura outro mapa.
-  if(route||!s.L().route&&s.L().spot)return s;
+  if(route||!s.L().route&&s.L().spot&&s.L().place)return s;
  }
  throw Error('nenhum mapa');
 }
@@ -51,7 +51,7 @@ const start=(s,n=11)=>{const t=engine(undefined,n);t.update(s.w);return t;};
 const stepper=(t,w)=>(id,change)=>{t.update(w);assert.equal(t.id,id);t.update(w);assert.equal(t.id,id,'não avança sozinha');assert(said(t.step,w).length>3,id);change();};
 const reload=(s,t)=>{
  const state={schema:1,savedAt:1,core:s.c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:{...t.save(),plan:s.guide.save()},camera:{position:[110,20,110],target:[96,0,96]}};
- const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.111'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.112'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});
  assert(r.ok,r.error);
  const next=screen(make(copy(r.file.state.core)),createGuide(r.file.state.training.plan),s.plan);
  return [next,engine(r.file.state.training,r.file.state.trainingStep)];
@@ -111,7 +111,7 @@ c.inv.plate=c.inv.wood=0;
  // Com carvão de sobra a etapa seria reconhecida direto.
  for(const k of ['miner','furnace'])c.grid[L()[k]].buf.coal=2;
  step('C04-18',()=>{c.inv.coal=60;const m=c.coords(L().miner);c.feed(m.x,m.z,'coal',20);t.update(w);if(t.id==='C04-18')c.feed(F.x,F.z,'coal',20);});
- t.update(w);assert.equal(t.id,'entrega-timber');
+ t.update(w);assert.equal(t.id,'C05-01');
  for(const k of ['C04-19','C04-20','C04-21'])assert.equal(t.status(k),'off');
 });
 
@@ -130,14 +130,18 @@ test('plano B: sem rota até a Expedição, depósito, retirada e venda',()=>{
  step('C04-20',()=>{const l=L().store;assert(l.path&&!l.linked);assert(c.buildBeltPath(l.path,0).ok);t.update(w);assert.equal(t.id,'C04-20','espera o ferro chegar');assert.match(said(t.step,w),/a caminho/);
   ticks(c,300,()=>c.grid[L().store.target].stock.plate);});
  step('C04-21',()=>{
-  const d=c.coords(L().store.target);assert.match(said(t.step,w),/depósito/);
-  c.inv.plate=0;ticks(c,200);const n=c.transferStorage(d.x,d.z,'plate',5,true,{position:d});assert(n>0);t.update(w);assert.equal(t.id,'C04-21','retirar não é vender');
-  assert.match(said(t.step,w),/depósito/);v.taken=true;assert.match(said(t.step,w),/FERRUM/,'com ferro retirado, a instrução passa à venda');
+  const d=c.coords(L().store.target);
+  c.inv.plate=0;ticks(c,200);assert.match(said(t.step,w),/Modo operacional/);
+  assert.equal(c.transferStorage(d.x,d.z,'plate',5,true,{position:null}),0,'pelo mapa não retira');
+  v.visiting=true;v.position={x:d.x+9,z:d.z};v.mark={distance:9,side:'à esquerda'};assert.match(said(t.step,w),/Ande até o depósito · 9 m/);
+  v.position=d;assert.match(said(t.step,w),/Interagir/);v.screen='machine';v.open=L().store.target;assert.match(said(t.step,w),/Retirar material/);
+  const n=c.transferStorage(d.x,d.z,'plate',5,true,{position:d});assert(n>0);t.update(w);assert.equal(t.id,'C04-21','retirar não é vender');
+  assert.match(said(t.step,w),/Retirar material/);v.taken=true;v.screen=null;assert.match(said(t.step,w),/FERRUM/,'com ferro retirado, a instrução passa à venda');
   v.visiting=v.near=true;v.screen='ferrum';assert.match(said(t.step,w),/Vender/);assert(c.sellToCompany('ferrum','plate',n,shop).ok);ticks(c,2);v.visiting=false;v.screen=null;
  });
  for(const k of ['miner','furnace'])c.grid[L()[k]].buf.coal=2;c.inv.coal=80;
  step('C04-18',()=>{const m=c.coords(L().miner);c.feed(m.x,m.z,'coal',20);c.feed(F.x,F.z,'coal',20);});
- t.update(w);assert.equal(t.id,'entrega-timber');
+ t.update(w);assert.equal(t.id,'C05-01');
 });
 
 test('plano B começado continua valendo se o caminho abrir depois',()=>{
@@ -190,7 +194,7 @@ test('continuidade: quem já tem parte da linha não refaz',()=>{
  const s=running(),{c,w,F,M,L}=s;c.feed(M.x,M.z,'coal',20);c.feed(F.x,F.z,'coal',20);
  ticks(c,900,()=>c.counters().sold.auto.plate);assert(c.counters().sold.auto.plate);
  c.feed(M.x,M.z,'coal',20);c.feed(F.x,F.z,'coal',20);
- for(const n of [11,13,14,15,16,17,18]){const t=start(s,n);assert.equal(t.id,'entrega-timber','entrada '+n);for(const k of ['C04-02','C04-06','C04-12','C04-17'])assert(['known','off'].includes(t.status(k)));}
+ for(const n of [11,13,14,15,16,17,18]){const t=start(s,n);assert.equal(t.id,'C05-01','entrada '+n);for(const k of ['C04-02','C04-06','C04-12','C04-17'])assert(['known','off'].includes(t.status(k)));}
  // Desvio à mão com divisor ou outra direção também conta: vale o destino.
  assert.equal(follow(c,L().miner).end,L().furnace);assert.equal(follow(c,L().furnace).end,L().ship);
 });

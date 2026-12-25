@@ -50,7 +50,7 @@ export const lessons=[
  ],'Verifique os terminais com Interagir. Se o fluxo estiver invertido, inverta o par.','split merge tunnel',[
  built('split','Posicione o divisor e identifique as duas saídas.'),built('merge','Posicione o combinador com duas entradas.'),built('tunnel','Marque dois terminais alinhados e confirme.')]),
  chapter('Depósitos, braços e filtros','Guarde excedentes e alimente uma linha a partir do inventário.',[
- 'Abra um Depósito e confira Receber. Em Transferência manual, escolha o item, digite a quantidade e toque em Guardar quantidade. Retirar faz o caminho inverso.',
+ 'Abra um Depósito e confira Receber. Chegue perto dele no Modo operacional e, em Transferência manual, escolha o item, digite a quantidade e toque em Guardar quantidade. Retirar faz o caminho inverso.',
  'Aponte a saída para a esteira e ative Saída automática. Ligue o braço à rede elétrica e posicione-o entre a origem e o destino. Confira alcance, seta e filtro.',
  'O Armazém Industrial guarda volumes maiores. O Inteligente ocupa 4 × 4, exige eletricidade e permite escolher o produto de cada saída.'
  ],'Um depósito pode estar cheio mesmo quando seu inventário está vazio. Confira onde o material ficou.','storage inserter longinserter warehouse smartwarehouse',[
@@ -89,7 +89,7 @@ export const lessons=[
  ],'Selecione a Expedição com Interagir. Se o saldo não subir, confira se há produtos chegando e se as vendas estão ativas.','plate belt'),
  chapter('Seu primeiro contrato','Entregue o lote certo e receba da TIMBER.',[
  'Abra a TIMBER e aceite a oferta antes do fim do relógio. Depois de aceitar, você pode entregar aos poucos. Confira produto e quantidade antes de fabricar.',
- 'Ligue a saída da Serraria ou Montadora a uma das três entradas marcadas. Se produziu no inventário, use o Depósito com Saída automática e Transferência manual.',
+ 'Ligue a saída da Serraria ou Montadora a uma das três entradas marcadas. Se produziu no inventário, use o Depósito com Saída automática e Transferência manual, de perto.',
  'Confira o contador. Conforme a encomenda, cada entrega já paga sua parte ou o valor sai com o lote completo. A reputação chega no fim. No Modo operacional, junto à empresa, também dá para entregar do inventário. A TIMBER também compra produtos do catálogo, mas uma venda avulsa não completa uma encomenda.'
  ],'Se a oferta vencer, espere a próxima e confira o novo produto. Para caixas, reserve quatro tábuas por unidade.','plank crate saw storage belt'),
  chapter('Empresas e reputação','Planeje os próximos contratos.',[

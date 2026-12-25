@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {trainingTasks} from '../training-002.js';
-import {trainingSteps,trainingScript,forDevice} from '../training-script-001.js';
-import {createTraining,entryChapter} from '../training-engine-001.js';
+import {trainingSteps,trainingScript,forDevice,scriptFor} from '../training-script-001.js';
+import {createTraining} from '../training-engine-001.js';
 import {createInputDevice} from '../input-device-001.js';
 import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../save-transfer-001.js';
 
@@ -21,7 +21,7 @@ test('roteiro: IDs únicos e permanentes, na ordem',()=>{
  assert.equal(new Set(trainingSteps.map(s=>s.id)).size,trainingSteps.length);
  const chapter=(c,n)=>Array.from({length:n},(_,i)=>c+'-'+String(i+1).padStart(2,'0'));
  // IDs gravados em saves: mudar esta lista quebra partidas.
- assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',17),'C04-19','C04-20','C04-21','C04-18','entrega-timber']);
+ assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',17),'C04-19','C04-20','C04-21','C04-18',...chapter('C05',9),'entrega-timber']);
  for(const s of trainingSteps){assert(Number.isInteger(s.lesson)&&s.title&&s.action&&s.help&&s.skill,s.id);assert(s.quick||s.delivery,s.id);}
  assert.deepEqual(old.map(s=>s.legacy),[19]);
  for(const s of old)assert.equal(s.title,trainingTasks[s.legacy][0]);
@@ -79,7 +79,7 @@ const parse=state=>parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersi
 const smelting=['montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro'];
 // IDs aposentados: continuam reservados e não voltam a ser usados.
 const mining=['reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao'],previous=[...mining,'entrega-timber'];
-const entryId=n=>n===20?null:n>=11?['C04-01','C04-01','C04-04','C04-06','C04-07','C04-08','C04-12','C04-14','entrega-timber'][n-11]:n>=6?['C03-01','C03-07','C03-10','C03-11','C03-12'][n-6]:n>=2?'C02-01':'C01-01';
+const entryId=n=>n===20?null:n>=11?['C04-01','C04-01','C04-04','C04-06','C04-07','C04-08','C04-12','C04-14','C05-01'][n-11]:n>=6?['C03-01','C03-07','C03-10','C03-11','C03-12'][n-6]:n>=2?'C02-01':'C01-01';
 test('migração: cópias de saves antigos nas posições 0 a 20 entram no ponto certo',()=>{
  const base=oldState(0);
  for(let n=0;n<=20;n++){
@@ -142,6 +142,20 @@ test('migração: progresso da 0.3.110 mantém C01 a C03 e entra em C04 pelo pon
  }
 });
 
+test('migração: progresso da 0.3.111 mantém C01 a C04; a entrega depende do pedido da TIMBER',()=>{
+ const news=trainingSteps.filter(s=>s.chapter<5),ids=[...news.map(s=>s.id),'entrega-timber'];
+ for(const ordered of [false,true])for(let n=0;n<=ids.length;n++){
+  const legacy=n<55?news[n].legacy:n-55+19,since=n<55&&news[n].since;
+  const raw={v:1,script:4,active:ids[n]??null,steps:Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,i%2?'known':'done'])),...(since?{from:4}:{})},before=JSON.stringify(raw);
+  const script=scriptFor({firstTimberOrder:()=>({accepted:ordered})}),open=(saved,legacyIndex)=>createTraining({...script,saved,legacyIndex}),t=open(raw,legacy);
+  assert.equal(t.id,n===56?null:n===55&&!ordered?'C05-01':ids[n],String(n));
+  for(const [i,s] of news.entries())if(i<n)assert.equal(t.status(s.id),i%2?'known':'done');
+  if(n===56||n===55&&ordered)assert.equal(t.status('C05-06'),'off');
+  if(since)assert.equal(t.save().from,4);
+  assert.equal(JSON.stringify(raw),before);assert.deepEqual(open(copy(t.save()),t.legacy).save(),t.save());
+ }
+});
+
 test('número gravado para versões antigas nunca passa do que elas aceitam',()=>{
  const t=real(undefined,0),seen=[];
  while(!t.finished){seen.push(t.legacy);assert(t.skip(t.id));}
@@ -153,14 +167,14 @@ test('pular capítulo: só o ativo, e segue no próximo',()=>{
  const t=real(undefined,0);
  assert.deepEqual(t.chapter,{id:1,at:1,of:9});assert(!t.skipChapter(2)&&!t.skipChapter());
  assert(t.skipChapter(1));assert.equal(t.id,'C02-01');assert(t.skipChapter(2));assert.equal(t.id,'C03-01');assert(t.skipChapter(3));assert.equal(t.id,'C04-01');
- assert(t.skipChapter(4));assert.equal(t.id,'entrega-timber');
+ assert(t.skipChapter(4));assert.equal(t.id,'C05-01');assert(t.skipChapter(5));assert.equal(t.id,'entrega-timber');
  assert.equal(t.status('C02-11'),'skipped');
 });
 
 test('capítulo de entrada segue a tabela aprovada; quem concluiu continua concluído',()=>{
- const at=(n,o)=>entryChapter(real(undefined,n),o);
+ const at=(n,o=false)=>createTraining({...scriptFor({firstTimberOrder:()=>({accepted:o})}),legacyIndex:n}).step?.chapter??null;
  assert.deepEqual(Array.from({length:21},(_,n)=>at(n)),[1,1,2,2,2,2,3,3,3,3,3,4,4,4,4,4,4,4,4,5,null]);
- assert.equal(at(19,{orderAccepted:true}),6);assert.equal(at(18,{orderAccepted:true}),4);
+ assert.equal(at(19,true),6);assert.equal(at(18,true),4);
 });
 
 test('dispositivo: vale o último usado, sem eventos sintéticos nem teclado virtual',()=>{

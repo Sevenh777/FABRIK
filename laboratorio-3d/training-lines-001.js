@@ -1,5 +1,6 @@
-// Linhas do capítulo C04: mineradora → fornalha → Expedição, ou → depósito no plano B.
+// Linhas do capítulo C04: mineradora → fornalha → Expedição, ou → depósito no plano B. E o depósito de C05.
 // Só lê o núcleo: segue as esteiras construídas, calcula o trecho que falta e diz por que parou.
+import {introTimberLanes} from './training-timber-intro-001.js?v=002';
 import {beltPath,minePlace,storagePlace,positionRules} from './guide-positions-001.js?v=002';
 
 const steps=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -102,11 +103,28 @@ function read(c,guide){
  // Sem fornalha ainda não dá para saber: o plano B só vale com a rota descartada de fato.
  const route=furnace===null||!!sale&&(!!sale.path||!!sale.clear);
  // O depósito só é procurado quando alguém pergunta.
- let depot;
+ let depot,timber;
  const plan=()=>depot??=storeLine(c,furnace);
  const spot=furnace!==null&&!miners.length?guide.mine(c,c.coords(furnace)):null;
- return {furnace,miner:feed?.source??miners[0]??null,ship,feed,sale,route,spot,get store(){return plan().store;},get place(){return plan().place;}};
+ return {furnace,miner:feed?.source??miners[0]??null,ship,feed,sale,route,spot,get store(){return plan().store;},get place(){return plan().place;},
+  // Um lugar recusado por um obstáculo de passagem é procurado de novo.
+  get depot(){return timber=timber&&(timber.store!==null||timber.place)?timber:timberDepot(c,ship);}};
 }
+// Depósito de C05, na faixa da TIMBER. Serve qualquer um cuja saída alcance a Expedição, menos o que já
+// recebe a produção: desligar a saída desse pararia as vendas do jogador.
+// store: o que vale. place: onde construir. turn: falta girar o depósito astray, que já está na faixa.
+function timberDepot(c,ship){
+ const lanes=ship<0?[]:introTimberLanes(c,{index:ship,product:'plank'});
+ const free=own(c,m=>m.type==='storage'||m.type==='warehouse').filter(i=>!isFed(c,i));
+ const inLane=lanes.map(l=>({...l,index:c.idx(l.x,l.z)})).filter(l=>l.store&&free.includes(l.index));
+ const store=inLane.find(l=>l.dir===l.store.dir)?.index??free.find(i=>follow(c,i)?.end===ship);
+ if(store!==undefined)return {store,place:null,astray:null};
+ const wrong=inLane[0],lane=lanes.find(l=>!l.store),astray=wrong?.index??free[0]??null;
+ if(wrong)return {store:null,place:null,astray,turn:wrong.dir};
+ // Sem faixa livre, vale qualquer depósito: a lição de guardar e retirar é a mesma.
+ return lane?{store:null,place:{x:lane.x,z:lane.z,dir:lane.dir},astray}:{store:astray,place:null,astray:null};
+}
+const isFed=(c,i)=>bodyOf(c,i).some(j=>steps.some((_,d)=>{const from=near(c,j,(d+2)%4);return from>=0&&rootOf(c,from)!==i&&!!c.grid[from]&&c.canConnectInput(j,d)&&c.canConnectOutput(from,d);}));
 function storeLine(c,furnace){
  if(furnace===null)return {store:null,place:null};
  const depots=own(c,m=>m.type==='storage'),line=depots.length?lineTo(c,furnace,depots):null;
