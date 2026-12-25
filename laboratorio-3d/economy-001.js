@@ -72,7 +72,15 @@ export const marketRules = Object.freeze({
 });
 
 // Encomendas das empresas: preço-base × quantidade × rewardMultiplier.
-export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
+// Produtos: entram na oferta os que o jogador tem tecnologia para fabricar, na ordem do
+// catálogo. São basePool, mais poolPerTier por nível de reputação ou um por encomenda concluída.
+// Lote: minLot a minLot + lotStep × (lotSteps - 1), sorteado. Cada nível de reputação soma
+// lotPerTier, até o que as máquinas instaladas para o produto fazem em capacityTicks.
+// O maior lote possível não pode passar de 180, limite que valida o save.
+export const contractRules = Object.freeze({
+  rewardMultiplier: 1.8, basePool: 2, poolPerTier: 1.5,
+  minLot: 20, lotStep: 5, lotSteps: 17, lotPerTier: 20, capacityTicks: 4500,
+});
 
 // Condições de pagamento por tipo de contrato.
 // partial: true paga a parte da recompensa correspondente a cada entrega; false exige o lote
@@ -95,17 +103,20 @@ export const contractTypes = Object.freeze({
   // Cada ciclo é uma entrega completa; o seguinte só abre quando o período acaba.
   recurring: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0,
     chance: 0.35, minReputation: 75, ticks: 1500, craftFactor: 3, cancelReputation: 1 }),
-  special: Object.freeze({ partial: false, completionBonus: 0, cancelReputation: 1 }), // encomendas predefinidas
+  // Encomendas predefinidas (special-contracts-001.js) e do Projeto Éter. chance: probabilidade
+  // de a oferta ser uma predefinida, quando há alguma com os requisitos atendidos.
+  special: Object.freeze({ partial: false, completionBonus: 0, chance: 0.2, cancelReputation: 1 }),
 });
 
-// Destino do que chega por esteira à TIMBER, a única empresa que também compra por esteira:
-// fração das unidades pedidas por algum contrato que vai para os contratos; o resto é vendido
+// Destino do que chega por esteira às empresas com entradas físicas (TIMBER, VÉRTICE, INFIN,
+// NEXUS e ATLAS): fração das unidades pedidas por algum contrato que vai para os contratos; o resto é vendido
 // pelo mercado. O excedente dos contratos é sempre vendido. Os nomes ficam no save.
 export const deliveryPriorities = Object.freeze({ contracts: 1, balanced: 0.5, market: 0 });
 
-// Venda manual nas empresas. Cada unidade rende esta fração da menor reputação por
-// unidade que uma encomenda do mesmo produto pode pagar.
-export const companySaleRules = Object.freeze({ reputationShare: 0.25 });
+// Venda nas empresas. reputationShare: cada unidade rende esta fração da menor reputação por
+// unidade que uma encomenda do mesmo produto pode pagar. beltReputation: parte disso que vale
+// para o que chega por esteira (1 = igual à venda manual, 0 = nenhuma).
+export const companySaleRules = Object.freeze({ reputationShare: 0.25, beltReputation: 1 });
 
 // Níveis de reputação de cada empresa, em ordem crescente de rep (0 a 100). Valores
 // iniciais, a calibrar. A recompensa e o prazo entram na oferta quando ela é criada:
