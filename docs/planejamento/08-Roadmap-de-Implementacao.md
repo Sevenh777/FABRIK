@@ -128,7 +128,9 @@ FABRIK/
     │   ├── 06-Tutorial.md
     │   ├── 07-Balanceamento.md
     │   ├── 08-Roadmap-de-Implementacao.md
-    │   └── 09-Cutscene-Final-Projeto-Eter.md
+    │   ├── 09-Cutscene-Final-Projeto-Eter.md
+    │   ├── 10-Infraestrutura-Industrial.md
+    │   └── 11-Roteiro-do-Tutorial.md
     └── desenvolvimento/
         ├── ESTADO-ATUAL.md
         └── PROXIMA-TAREFA.md
@@ -154,6 +156,6 @@ Uma tarefa só é considerada concluída quando cumpre seu escopo, critérios de
 
 **Proposto:** ordem detalhada das fases, cronograma, árvore documental e métricas operacionais.
 
-**Pendente:** auditoria do repositório, verificação dos documentos existentes, backlog granular, valores de balanceamento, roteiro completo do tutorial, detalhes dos enigmas e cutscene, metas de desempenho e estimativas reais de esforço.
+**Pendente:** auditoria do repositório, verificação dos documentos existentes, backlog granular, valores de balanceamento, validação econômica do capítulo C11 do tutorial (documento 11, seção 4.6), detalhes dos enigmas e cutscene, metas de desempenho e estimativas reais de esforço.
 
 **Próximo passo após autorização de execução:** auditoria somente leitura do FABRIK 3D e preparação do backlog. Nenhuma alteração no jogo ou no repositório é realizada por este documento.
