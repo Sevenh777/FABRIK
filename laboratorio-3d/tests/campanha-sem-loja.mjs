@@ -60,12 +60,12 @@ test('Campanha nova: da coleta à TIMBER, com equipamentos comprados nas empresa
  const [mx,mz]=m,fx=mx+4,fz=mz;
  // As metas do treinamento pagam a fornalha em uma única viagem.
  assert.equal(c.build('furnace',fx,fz).reason,'Compre Fornalha na FERRUM.INC');
- assert.match(equipmentLesson(c,6).title,/Faltam/);
+ assert.match(equipmentLesson(c,'furnace').title,/Faltam/);
  for(const [k,n] of [['stone',10],['iron',17],['coal',17]])assert(c.sellToCompany('ferrum',k,n,at(c,'ferrum')).ok);
  ticks(c,1);
- assert.match(equipmentLesson(c,6).title,/Compre/);
+ assert.match(equipmentLesson(c,'furnace').title,/Compre/);
  assert(c.buyFromCompany('ferrum','furnace',1,at(c,'ferrum')).ok);
- assert.equal(equipmentLesson(c,6),null);
+ assert.equal(equipmentLesson(c,'furnace'),null);
  put(c,'furnace',fx,fz);
  assert(ready(c,6));
  assert(c.feed(fx,fz,'iron',8)); assert(ready(c,7));
@@ -73,9 +73,9 @@ test('Campanha nova: da coleta à TIMBER, com equipamentos comprados nas empresa
  ticks(c,250); assert(ready(c,9)); assert(c.collect(fx,fz).ok);
  assert(ready(c,10)&&ready(c,11));
  assert(c.craftCatalog('gear')); assert(ready(c,12));
- assert(!ready(c,13));assert.match(equipmentLesson(c,13).title,/mineradora/);
+ assert(!ready(c,13));assert.match(equipmentLesson(c,'mine').title,/mineradora/);
  collect(c,'coal',120);console.log('viagens até a mineradora:',acquire(c,'ferrum','mine'));
- assert(ready(c,13));assert.equal(equipmentLesson(c,14),null);
+ assert(ready(c,13));assert.equal(equipmentLesson(c,'mine'),null);
  put(c,'mine',mx,mz); assert(ready(c,14));
  assert(c.feed(mx,mz,'coal',15)); assert(ready(c,15));
  collect(c,'iron',6);brew(c,fx,fz,'plate','iron',6);

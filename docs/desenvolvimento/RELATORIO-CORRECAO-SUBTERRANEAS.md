@@ -1,6 +1,6 @@
 # Correção das esteiras subterrâneas em curva (P9)
 
-**Estado:** concluída, aguarda aprovação para mesclar | **Versão:** LAB 0.3.106 → 0.3.107 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #79, `bbc004f`) | **Versão:** LAB 0.3.106 → 0.3.107 | **Data:** 25/12/2026
 **Branch:** `claude/wizardly-newton-q8baid` | **Base:** `4245397`
 
 ## Problema e correção
