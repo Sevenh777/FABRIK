@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 a 06.4 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06.5 (0.3.111) concluída, aguarda aprovação.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 a 06.5 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06.6 (0.3.112) concluída, aguarda aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, no merge do PR #85 (`4ea30ac`).
-- Versão do jogo: 0.3.110 na `main` (HUD e título da página); 0.3.111 proposta na Fase 06.5. O README (0.4.0) continua divergente.
+- Versão do jogo: 0.3.111 na `main` (HUD e título da página); 0.3.112 proposta na Fase 06.6. O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -46,7 +46,8 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 06.2 — Base do motor de treinamento | Aprovada e mesclada (PR #80) |
 | 06.3 — Contadores e capítulos C01 e C02 | Aprovada e mesclada (PR #83) |
 | 06.4 — Capítulo C03, posições guiadas e contadores de construção | Aprovada e mesclada (PR #85) |
-| 06.5 — Capítulo C04, automação logística | Concluída, aguarda aprovação |
+| 06.5 — Capítulo C04, automação logística | Aprovada e mesclada (PR #86) |
+| 06.6 — Capítulo C05, armazenamento | Concluída, aguarda aprovação |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -410,6 +411,16 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Sem mudança de preços, receitas, esteiras ou formato do save em `core`.
 - Testes: 70 de 70 aprovados. Detalhes em `RELATORIO-FASE-06.5.md`.
 - Pendente: teste em aparelhos reais e com iniciantes.
+- Aprovada e mesclada no PR #86 (`8ab81b3`).
+
+### Fase 06.6 — Capítulo C05, armazenamento (25/12/2026)
+- C05 (9 etapas) entra antes da entrega à TIMBER, que passa a ser o capítulo 6. O roteiro passa à versão 5, com 65 etapas; progressos das versões 1 a 4 são convertidos.
+- Fim da exceção do Depósito (documento 06, decisão 26; documento 11, N14): guardar e retirar exige presença em qualquer fase. O parâmetro `training` saiu do núcleo e da interface.
+- `training-storage-001.js` contém as etapas. `training-lines-001.js` escolhe o lugar do depósito e reconhece os equivalentes.
+- Plano B de C04 (C04-21) e a entrega à TIMBER agora levam o jogador até o depósito.
+- Sem mudança de preços, capacidades, receitas, vazões ou formato do save em `core`.
+- Testes: 71 de 71 aprovados. Detalhes em `RELATORIO-FASE-06.6.md`.
+- Pendente: teste em aparelhos reais e com iniciantes.
 
 ## Pendências
 - Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
@@ -420,7 +431,6 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Ao reabrir um save, a contagem de religamento após sobrecarga de poste recomeça. A de falta de energia é preservada.
 - Armazenamento: volumes, capacidades, vazões, receitas e projetos provisórios, a calibrar em partida longa. Os preços dos armazéns foram aprovados.
 - Logística: evolução das esteiras e rebalanceamento da vazão dos armazéns adiados para uma etapa futura (documento 10, seção 17).
-- Armazenamento: o Depósito básico aceita transferência pelo mapa até o fim do tutorial. Exceção aprovada temporariamente, até a Fase 06.
 - Manutenção: kits, preços, tempos, alcances e projetos provisórios, a calibrar. `capacity` e `perItem`, em `maintenance-rules-001.js`, também validam o save: reduzi-los pode fazer saves existentes serem recusados.
 - Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, resta comprar kits, com o dinheiro da venda de madeira ou sucata.
 - Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.

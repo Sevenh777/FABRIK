@@ -1,5 +1,6 @@
 const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
-export function introTimberLane(c,order){
+// Faixas livres ou já usadas até as entradas da Expedição, da mais pronta para a menos.
+export function introTimberLanes(c,order){
  const origin=c.coords(order.index);
  const lanes=[];
  for(const z of [origin.z,origin.z+1])for(const x of [origin.x,origin.x+2])for(let d=0;d<4;d++){
@@ -14,8 +15,9 @@ export function introTimberLane(c,order){
    lanes.push({x:p.x,z:p.z,dir:d,store,linked,path});
   }
  }
- return lanes.sort((a,b)=>(Number(!!b.store)+2*Number(b.linked))-(Number(!!a.store)+2*Number(a.linked)))[0]??null;
+ return lanes.sort((a,b)=>(Number(!!b.store)+2*Number(b.linked))-(Number(!!a.store)+2*Number(a.linked)));
 }
+export const introTimberLane=(c,order)=>introTimberLanes(c,order)[0]??null;
 export function introTimberLesson(c){
  const order=c.firstTimberOrder?.();
  if(!order||order.completed)return null;
@@ -43,6 +45,6 @@ export function introTimberLesson(c){
   'Os dois trechos custam duas madeiras e dois ferros. Confira as setas e confirme em ✓.',spot,'belt');
  if(!lane.store.export)return step('Ative a saída automática','Use Interagir e abra o depósito.',
   'Na linha Saída automática, toque em DESATIVADA para mudar para ATIVADA.',spot);
- return step('Guarde '+remaining+' tábuas no depósito','Abra Transferência manual e selecione Tábua.',
-  'Toque em Guardar quantidade. Quando as dez tábuas chegarem, a TIMBER paga o lote.',spot);
+ return step('Guarde '+remaining+' tábuas no depósito','Chegue perto do depósito no Modo operacional, abra Transferência manual e escolha Tábua.',
+  'Toque em Guardar quantidade. Quando as dez tábuas chegarem, a TIMBER paga o lote.',{...spot,visit:true});
 }

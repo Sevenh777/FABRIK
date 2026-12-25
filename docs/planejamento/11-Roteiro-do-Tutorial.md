@@ -1,9 +1,9 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111, aguardando aprovação | **Data:** 25/12/2026
+**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111 (PR #86); C05 e N14 na 0.3.112, aguardando aprovação | **Data:** 25/12/2026
 **Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
-Roteiro executável do treinamento da Fase 06. C01 a C04 estão implementados. De C05 em diante, o tutorial em jogo ainda usa uma etapa do roteiro antigo, a entrega à TIMBER. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
+Roteiro executável do treinamento da Fase 06. C01 a C05 estão implementados. De C06 em diante, o tutorial em jogo ainda usa uma etapa do roteiro antigo, a entrega à TIMBER. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
 ## 1. Visão geral
 
@@ -393,6 +393,12 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C05-08 | Alternar | Saída automática desligada | E15 | Explicar: ligada, os itens saem pela esteira | Alternar de novo |
 | C05-09 | Sair do modo | Modo operacional inativo | E19 | Contorno no botão | Repetir |
 
+**Na implementação (0.3.112):**
+- C05-02 aceita qualquer Depósito ou Armazém cuja saída alcance a Expedição. Não vale o que já recebe a produção por esteira: desligar a saída dele pararia as vendas. Por isso o depósito do plano B não é reaproveitado.
+- C05-07 conta 5 pedras retiradas de fato. Com mais pedras guardadas, o depósito não precisa ficar vazio.
+- C05-08: todo depósito novo já vem com a saída desativada. Para a lição não passar em branco, o jogador liga e desliga o botão.
+- Quem já aceitou o pedido da TIMBER em save anterior segue direto na entrega.
+
 ### C06 — Contratos
 
 **Objetivo:** Aceitar, preparar, entregar e conferir o primeiro pedido. **Depende de:** C05 (depósito em S). Se a região Florestal já foi comprada, ver seção 5.4.
@@ -685,7 +691,7 @@ Projetos técnicos também liberam a fabricação dos equipamentos na fabricador
 - O progresso é um índice de 0 a 20 (`trainingStep`), com posições fixas usadas em vários pontos da interface.
 - A verificação roda a cada 500 ms; o núcleo não emite eventos de produção, venda ou construção.
 - O cartão do objetivo **some no Modo operacional** (`body.visitMode`), onde acontecem comércio, depósito e manutenção.
-- A exceção de acesso ao depósito depende de `trainingStep` (`storageAccess`, quatro usos na interface, e o parâmetro `training` de `manualAccess` no núcleo).
+- A exceção de acesso ao depósito dependia de `trainingStep`. Foi retirada na 0.3.112 (N14).
 
 ### 10.2 Requisitos
 | ID | Necessidade | Critério |

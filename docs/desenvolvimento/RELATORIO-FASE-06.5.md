@@ -1,6 +1,6 @@
 # Relatório da Fase 06.5 — Capítulo C04, automação logística
 
-**Estado:** concluída, aguarda aprovação para mesclar | **Versão:** LAB 0.3.110 → 0.3.111 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #86, `8ab81b3`) | **Versão:** LAB 0.3.110 → 0.3.111 | **Data:** 25/12/2026
 **Branch:** `claude/wizardly-newton-q8baid` | **Base:** `4ea30ac` (merge do PR #85)
 
 ## O que muda para o jogador

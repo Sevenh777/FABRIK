@@ -1,8 +1,8 @@
 // Capítulo C04 — Automação logística (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines: linhas do jogador (training-lines-001.js). view.start: linha cuja saída o jogador já marcou.
 // A ordem da lista é a de jogo: C04-19 a C04-21 (plano B) substituem C04-14 a C04-17, e C04-18 fecha os dois.
-import {view,counter,trouble,FERRUM} from './training-chapters-001.js?v=003';
-import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=001';
+import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=004';
+import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=002';
 
 // Quantidades da lição. Preços e receitas vêm sempre do jogo.
 export const lesson={ore:16,coal:4,iron:16,keep:6,fuel:15};
@@ -27,7 +27,7 @@ const catalog=(group,name)=>w=>view(w).screen==='build'?group+' → '+name:{touc
 
 // O que falta antes de qualquer ação no mapa.
 const onMap=text=>w=>view(w).visiting?leave:typeof text==='function'?text(w):text;
-const names={iron:'minério de ferro',coal:'carvão',wood:'madeira'};
+const names={iron:'minério de ferro',coal:'carvão',wood:'madeira',stone:'pedra'};
 const gather=(w,k,have,goal)=>view(w).screen&&view(w).screen!=='training'?'Feche e colete '+(goal-have)+' × '+names[k]
  :(view(w).tool==='hand'?'Toque e segure na jazida de '+(k==='iron'?'ferro':names[k]):'Localizar → colete '+names[k])+' · '+have+'/'+goal;
 
@@ -41,6 +41,15 @@ const inside=(k,text)=>onMap(w=>{
  if(v.tool!=='inspect')return 'Toque em Interagir para sair da construção.';
  return types[k](v.selectedType)?'Toque na engrenagem lateral para abrir o painel.':'Toque duas vezes '+art[k]+' '+called[k]+'.';
 });
+// O jogador está ao alcance da transferência manual, no Modo operacional?
+export const within=(w,i)=>{const {x,z}=w.core.coords(i),position=view(w).position;return !!view(w).visiting&&!!position&&w.core.manualAccess(x,z,{position}).ok;};
+// Guardar e retirar exige presença: entrar no Modo operacional, chegar perto e abrir o depósito.
+export const atDepot=(w,i,text)=>{
+ const v=view(w);
+ if(!v.visiting)return v.screen?lab:enter;
+ if(!within(w,i))return v.screen?lab:v.mark?'Ande até o depósito · '+Math.round(v.mark.distance)+' m '+v.mark.side:'Volte ao mapa, toque em Localizar e entre de novo';
+ return v.screen==='machine'&&v.open===i?text:v.screen?lab:{touch:'Mire no depósito e toque duas vezes em Interagir',mouse:'Mire no depósito e pressione E duas vezes',pad:'Mire no depósito e pressione A duas vezes'};
+};
 const fuelling=k=>inside(k,w=>has(w,'coal')?'Carvão mineral → +10, até perto de 20':fuelOf(machine(w,k==='mine'?'miner':k))?{touch:'O carvão acabou. Toque em × para continuar',mouse:'O carvão acabou. Clique em × para continuar',pad:'O carvão acabou. Pressione B para continuar'}:'Falta carvão · Feche e colete mais');
 // Abastecida: carga completa, ou alguma carga e o painel já fechado.
 const fuelled=(w,k)=>{const n=fuelOf(machine(w,k));return n>=lesson.fuel||view(w).screen!=='machine'&&n>(has(w,'coal')?4:0);};
@@ -87,14 +96,14 @@ const laying=(kind,text)=>onMap(w=>{
 });
 
 // Prévia de uma construção guiada.
-const placing=(k,group,name)=>onMap(w=>{
+const placing=(k,group,name,free)=>onMap(w=>{
  const v=view(w),p=types[k](v.pending?.type)?v.pending:null,s=v.spot;
  if(!types[k](v.tool)){
   if(k==='storage'&&!kits(w.core,k)){const n=Object.entries(w.core.C.storage).find(([a,n])=>has(w,a)<n);if(n)return gather(w,n[0],has(w,n[0]),n[1]);}
   return catalog(group,name)(w);
  }
  const mark={touch:'Toque na posição marcada',mouse:'Clique na posição marcada',pad:'Leve a mira até a marca e pressione A'};
- if(!p)return s?mark:k==='mine'?'Toque na jazida de ferro':'Toque em chão livre perto da fornalha';
+ if(!p)return s?mark:k==='mine'?'Toque na jazida de ferro':free??'Toque em chão livre perto da fornalha';
  if(p.reason)return p.reason;
  if(s&&(p.x!==s.x||p.z!==s.z))return mark;
  if(s&&p.dir!==s.dir)return {touch:'Toque em Girar até a SAÍDA combinar com a seta amarela',mouse:'Clique em Girar até a SAÍDA combinar com a seta amarela',pad:'Pressione LB até a SAÍDA combinar com a seta amarela'};
@@ -127,6 +136,8 @@ const lineTarget=kind=>w=>{
 };
 const helpBelt='Cada célula custa uma madeira e um ferro. Errou? Remova o trecho: as esteiras voltam ao inventário.';
 
+// Usados também em C05 (training-storage-001.js).
+export {has,kits,lab,leave,onMap,gather,inside,placing,placeFocus};
 export const logisticsSteps=[
  c04({id:'C04-01',legacy:11,lesson:1,skill:'Extração',title:'Colete 16 minérios e 4 carvões',action:'Junte 16 minérios de ferro e 4 carvões.',help:'É a carga de um lote de 16 ferros. Vender ferro pronto paga a mineradora mais depressa que vender minério.',
   item:'iron',tool:'hand',target:w=>oreOf(w)<lesson.ore?'iron':'coal',quick:'Colete 16 minérios e 4 carvões',
@@ -175,10 +186,10 @@ export const logisticsSteps=[
   build:w=>view(w).tool==='storage'?null:'storage',focus:placeFocus('storage','logistics'),quick:'Coloque o depósito na marca',prompt:placing('storage','Logística','Depósito'),read:w=>+!!lines(w).store}),
  planB(belt('store',{id:'C04-20',panel:'build',title:'Ligue a fornalha ao depósito',action:'Marque 1 na saída da fornalha, 2 na entrada do depósito e confirme em ✓.',help:'A etapa termina quando o primeiro ferro chega. '+helpBelt,quick:'Ligue a fornalha ao depósito',
   prompt:w=>done(w,'store')?watching('store','Ferro a caminho do depósito')(w):laying('store',{touch:'Toque em 1 na fornalha, em 2 no depósito e em ✓',mouse:'Clique em 1 na fornalha, em 2 no depósito e em ✓',pad:'Pressione A na fornalha, A no depósito e RT'})(w),read:w=>+(done(w,'store')&&stock(w)>0)})),
- planB({id:'C04-21',lesson:1,skill:'Comércio',title:'Retire e venda o ferro',action:'Retire o ferro do depósito e venda na '+FERRUM+'.',help:'Abra o depósito e use Transferência manual → Retirar. Depósito cheio só pausa a linha; retirar libera.',item:'plate',applies:(w,status)=>status('C04-17')==='off'&&ferrum(w),since:true,
-  seller:w=>selling(w)?'ferrum':null,panel:w=>view(w).visiting?'ferrum':'machine',tool:'inspect',target:watched('store'),quick:'Retire o ferro e venda',
-  focus:w=>view(w).visiting?['[data-tab=sell]:not(.active)','[data-trade="sale-plate"] .buyAction']:['[data-transfer]:not([open]) summary','[data-withdraw]'],
-  prompt:w=>selling(w)?counter('Vender → Ferro → escolha a quantidade → Vender')(w):stock(w)?inside('storage','Transferência manual → Ferro → Retirar material')(w):watching('store','Aguarde o ferro chegar ao depósito')(w),read:w=>sold(w).manual.plate||0}),
+ planB({id:'C04-21',lesson:1,skill:'Comércio',title:'Retire e venda o ferro',action:'Chegue perto do depósito, retire o ferro e venda na '+FERRUM+'.',help:'Guardar e retirar exige estar perto, no Modo operacional. Use Transferência manual → Retirar material. Depósito cheio só pausa a linha; retirar libera.',item:'plate',applies:(w,status)=>status('C04-17')==='off'&&ferrum(w),since:true,
+  seller:w=>selling(w)?'ferrum':null,panel:w=>selling(w)?'ferrum':'machine',near:(l,withdrawn)=>withdrawn?.plate?null:l.store?.target,tool:'inspect',target:w=>stock(w)?{...w.core.coords(lines(w).store.target),radius:1.3}:watched('store')(w),quick:'Retire o ferro e venda',
+  focus:w=>selling(w)?['[data-tab=sell]:not(.active)','[data-trade="sale-plate"] .buyAction']:['[data-transfer]:not([open]) summary','[data-withdraw]'],
+  prompt:w=>selling(w)?counter('Vender → Ferro → escolha a quantidade → Vender')(w):stock(w)?atDepot(w,lines(w).store.target,'Transferência manual → Ferro → Retirar material'):watching('store','Aguarde o ferro chegar ao depósito')(w),read:w=>sold(w).manual.plate||0}),
  c04({id:'C04-18',legacy:18,lesson:4,skill:'Operação',title:'Reponha carvão nas duas máquinas',action:'Complete o carvão da mineradora e da fornalha.',help:'O abastecimento ainda é manual. A linha volta sozinha quando há carvão.',item:'coal',panel:'machine',tool:'inspect',buy:needsMine,
   target:w=>lowest(w)==='mine'&&has(w,'coal')?'mine':has(w,'coal')?'furnace':'coal',focus:['[data-feed=coal] [data-n="10"]'],quick:'Reponha carvão nas duas máquinas',
   prompt:onMap(w=>{const k=lowest(w),v=view(w);if(!machine(w,k==='mine'?'miner':k))return lineTrouble(w.core,lines(w),'feed')?.text??'Falta uma máquina';if(!has(w,'coal'))return gather(w,'coal',0,lesson.fuel);
@@ -190,7 +201,7 @@ function coalOf(w){return has(w,'coal')+Math.ceil(fuelOf(machine(w,'furnace')));
 // Há o que vender sem gastar a reserva das esteiras?
 function spare(w){return has(w,'plate')>=lesson.keep+lesson.iron/2||has(w,'plate')>lesson.keep&&!machine(w,'furnace')?.buf?.iron;}
 // Ferro em mãos depois da retirada: agora é vender, mesmo que o depósito continue enchendo.
-function selling(w){return has(w,'plate')>0&&(!!view(w).taken||view(w).visiting||!stock(w));}
+function selling(w){return has(w,'plate')>0&&(!!view(w).taken||!stock(w));}
 function done(w,kind){return !!lines(w)[kind]?.linked;}
 function stock(w){const l=lines(w).store;return l?w.core.grid[l.target]?.stock?.plate||0:0;}
 function lowest(w){return fuelOf(machine(w,'miner'))<lesson.fuel?'mine':'furnace';}
