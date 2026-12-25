@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 e 05.1 concluídas e mescladas. Fase 04 (contratos) encerrada. Nenhuma tarefa em andamento.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 e 05.1 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.2 implementada, aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, no merge do PR #71.
-- Versão do jogo: 0.3.102 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`.
+- Versão do jogo: 0.3.102 na `main`; 0.3.103 na branch da Fase 05.2 (HUD e título da página). O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -36,6 +36,7 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 e 05.1 
 | 04.6 — Integração final dos contratos | Aprovada e mesclada (PR #70) |
 | Economia e progressão (demais itens) | Pendente |
 | 05.1 — Infraestrutura energética | Aprovada e mesclada (PR #71) |
+| 05.2 — Desgaste e eficiência das máquinas | Implementada, aguardando aprovação |
 | Infraestrutura (demais etapas da Fase 05) | Pendente |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -317,7 +318,17 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 61 de 61 aprovados. Detalhes em `RELATORIO-FASE-05.1.md`.
 - Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #71).
 
+### Fase 05.2 — Desgaste e eficiência das máquinas (25/12/2026)
+- Branch: `claude/ecstatic-pasteur-ss8r59`; base `617f902`; código em `8600c04`. Versão 0.3.103.
+- Decisões, interpretações e valores no documento 10, seções 5 a 8. Regras em `wear-rules-001.js`, estado em `machine-wear-001.js`, painel em `condition-view-001.js` e aparência em `wear-model-001.js`.
+- Integridade própria por máquina, que cai só com trabalho efetivo e reduz o ritmo, aumenta o consumo e, abaixo de 10%, causa falhas temporárias. Zero interrompe a operação.
+- Reparo provisório pago, a ser trocado pela manutenção da Fase 05.3 (`repairAt`, no núcleo).
+- Saves: campos opcionais `wear` em cada máquina e `usedKits` nas guardadas. Os da 0.3.102 abrem em 100%. A volta para a 0.3.102 não é garantida.
+- Testes: 62 de 62 aprovados. Detalhes em `RELATORIO-FASE-05.2.md`.
+- Aprovação e mesclagem: pendentes.
+
 ## Pendências
+- Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.
 - Energia: valores provisórios, a calibrar. `storage` e `burnTicks`, em `power-rules-001.js`, também validam o save: reduzi-los faz saves existentes serem recusados.
 - Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.
 - Efeito de vários contratos recorrentes acumulados na renda: não medido.

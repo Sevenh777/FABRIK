@@ -1,10 +1,10 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.1 | **Estado:** decisões de energia aprovadas | **Data:** 25/12/2026
+**Versão:** 1.2 | **Estado:** decisões de energia e de desgaste aprovadas | **Data:** 25/12/2026
 
-Abre a Fase 05. Trata só da energia (05.1). Manutenção, armazenamento, logística e expansão ainda não têm decisões registradas aqui.
+Trata da energia (05.1, seções 1 a 4) e do desgaste das máquinas (05.2, seções 5 a 7). Manutenção definitiva, armazenamento, logística e expansão ainda não têm decisões registradas aqui.
 
-## 1. Decisões aprovadas
+## 1. Decisões aprovadas: energia
 | Nº | Tema | Decisão |
 |---|---|---|
 | 1 | Déficit | Falta de geração apaga toda a rede fisicamente conectada (ver 21). |
@@ -64,5 +64,76 @@ Fonte única: `laboratorio-3d/power-rules-001.js`. Preços e requisitos ficam em
 - Religamento: 5 ticks estáveis (2 s). Reserva das baterias: 25 ticks (10 s).
 - Um dia de jogo tem 1.800 ticks; um tick vale 1/75 h. A unidade de potência antiga equivale a 75 kW.
 
-## 4. Fora desta etapa
-Animação das peças móveis, manutenção, danos, perdas, prioridade entre máquinas e novas fontes de energia.
+## 4. Fora da etapa de energia
+Animação das peças móveis, perdas, prioridade entre máquinas e novas fontes de energia.
+
+## 5. Decisões aprovadas: desgaste (Fase 05.2)
+A numeração continua a da energia. A coluna "05.2" traz o número usado na aprovação.
+
+| Nº | 05.2 | Tema | Decisão |
+|---|---|---|---|
+| 23 | 1 | Máquinas sujeitas | Desgaste em máquinas de produção, extração e geração energética. |
+| 24 | 2 | Causa | Proporcional ao tempo efetivamente trabalhado e ao trabalho realizado. |
+| 25 | 3 | Ociosidade | Não desgasta. |
+| 26 | 4 | Jogo fechado | Não desgasta. |
+| 27 | 5 | Ritmo | Lento, perceptível principalmente em partidas longas. |
+| 28 | 6 | Eficiência | Perda contínua, mais intensa em condições críticas. |
+| 29 | 7 | Consumo | Aumento progressivo do consumo energético. |
+| 30 | 8 | Qualidade | A dos produtos é preservada. |
+| 31 | 9 | Falhas | Falhas temporárias possíveis em condições críticas. |
+| 32 | 10 | Condição crítica | Abaixo de 10%. |
+| 33 | 11 | Integridade zero | Interrompe a operação, sem destruir a máquina. |
+| 34 | 12 | Tecnologia avançada | Maior durabilidade e eficiência. |
+| 35 | 13 | Interrupção elétrica | Não provoca desgaste adicional. |
+| 36 | 14 | Esforço | Esforço operacional elevado aumenta o desgaste, quando aplicável. |
+| 37 | 15 | Informação | Inspeção individual e painel central de condição industrial. |
+| 38 | 16 | Alertas | Agrupados por gravidade, sem notificações repetitivas. |
+| 39 | 17 | Aparência | Representação visual progressiva. |
+| 40 | 18 | Máquina nova | Começa com 100%. |
+| 41 | 19 | Saves anteriores | As máquinas começam com 100%. |
+| 42 | 20 | Remoção e reinstalação | Preservam a integridade individual. |
+| 43 | 21 | Geradores | Desgastados, produzem menos potência com o mesmo combustível. |
+| 44 | 22 | Fim da falha | Recuperação automática após intervalo. |
+| 45 | 23 | Durante a falha | Materiais e progresso produtivo preservados. |
+| 46 | 24 | Exceções | Painéis solares e baterias não desgastam nesta fase. |
+| 47 | 25 | Detalhes visuais | Ferrugem, peças danificadas e detalhes geométricos. |
+| 48 | 26 | Reparo | Provisório e pago, a ser substituído pela manutenção da Fase 05.3. |
+
+## 6. Interpretação técnica do desgaste
+- **Trabalho efetivo (2 e 3):** só conta o tick em que a máquina está "Operando". Esperar material, energia ou espaço na saída é ociosidade.
+- **Tempo e trabalho (2):** com a máquina nova, cada um responde por metade. Uma máquina gasta produz menos por tick, então a parte do trabalho também cai.
+- **Geradores (2, 3 e 14):** o trabalho é a energia aproveitada. Ligado sem demanda, o gerador queima combustível, mas não desgasta.
+- **Esforço elevado (14):** só se aplica aos geradores, os únicos com carga variável. As demais máquinas trabalham sempre no ritmo nominal.
+- **Consumo maior (7):** as elétricas pedem mais potência. As convencionais queimam mais combustível por peça. O consumo ocioso não muda.
+- **Falha (9, 22 e 23):** a elétrica fica com o consumo ocioso; o gerador não queima combustível. A contagem só anda com o jogo aberto.
+- **Integridade zero (11):** a máquina não consome energia nem combustível.
+- **Máquinas guardadas (20):** a última recolhida é a primeira reinstalada, antes das novas. Uma unidade usada não pode ir para armazém como carga, porque perderia o registro.
+- **Conversão elétrica:** preserva o percentual.
+- **Reparo (26):** devolve 100% e encerra a falha. O preço é proporcional ao dano.
+
+## 7. Parâmetros provisórios do desgaste
+Fonte única: `laboratorio-3d/wear-rules-001.js`.
+
+| Categoria | Máquinas | De 100% a 0, sem parar | Perda máxima | Consumo máximo |
+|---|---|---|---|---|
+| Convencional | A combustível, inclusive o gerador a carvão | 80 dias de jogo (16 h reais) | 50% | +40% |
+| Elétrica | Versões elétricas, bomba, extratora de petróleo e refinaria | 120 dias (24 h) | 40% | +35% |
+| Avançada | Gerador avançado, fabricadora, eletrolisador, reator e forno a hidrogênio | 160 dias (32 h) | 30% | +25% |
+
+Os geradores não aumentam o consumo: a perda deles é só de potência.
+
+| Integridade | Perda convencional | Perda elétrica | Perda avançada |
+|---|---|---|---|
+| 75% | 1,6% | 1,2% | 0,9% |
+| 50% | 8,8% | 7,1% | 5,3% |
+| 25% | 24,4% | 19,5% | 14,6% |
+| 10% | 38,4% | 30,7% | 23,1% |
+
+- Esforço do gerador: acima de 70% da potência, o trabalho pesa mais, até 1,5 vez a plena carga.
+- Falhas: em média a cada 450 ticks de trabalho (3 min) com 10% e a cada 150 (1 min) perto de zero. Cada uma dura 50 ticks (20 s).
+- Reparo provisório: 40% do preço da máquina, vezes a integridade perdida.
+- Faixas do painel: crítica abaixo de 10%, desgaste avançado abaixo de 50%.
+- Aparência: muda em 85%, 65%, 45%, 25% e 10%.
+
+## 8. Fora da etapa de desgaste
+Manutenção definitiva, peças de reposição, reparo em lote, desgaste de painéis, baterias e logística, e animações.
