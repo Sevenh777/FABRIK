@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,holiday,holidayVisual,holidayBadge,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -40,8 +40,22 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.97 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.98 · SANDBOX');
   if(i===0){
+   const originalEarth=g.earth.revision,originalFarm=JSON.stringify(g.farm.snapshot());
+   assert(g.snowView,'visual sazonal disponível sem modificar clima salvo');
+   g.frames(150);
+   const rain=g.scene.getObjectByName('Chuva do Agro'),snow=g.scene.getObjectByName('Neve do Agro');
+   assert(snow===g.snowView.flakes);
+   if(g.snowActive){
+    assert(snow.visible&&snow.geometry.drawRange.count>150&&!rain.visible,'neve natalina real sem chuva simultânea');
+    const terrain=[];g.scene.traverse(o=>{if(o.name==='continuous_terrain')terrain.push(o);});
+    assert(terrain.length);const land=terrain[0],vertex=land.geometry.attributes.position.array,shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
+    land.material.onBeforeCompile(shader);assert(shader.uniforms.fabrikSnowCover.value>.55);
+    assert(shader.vertexShader.includes('vFabrikSnowTop')&&shader.fragmentShader.includes('snowMix'));assert.equal(land.geometry.attributes.position.array,vertex);
+    console.log('Clima natalino: flocos no cenário e cobertura por material, sem modificar o relevo.');
+   }else assert(!snow.visible&&g.snowView.cover<.001);
+   assert.equal(g.earth.revision,originalEarth);assert.equal(JSON.stringify(g.farm.snapshot()),originalFarm);
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
     let stop=false;const event={pointerType:'touch',pointerId:id,clientX:x,clientY:y,button:0,preventDefault:noop,stopImmediatePropagation(){stop=true;}};

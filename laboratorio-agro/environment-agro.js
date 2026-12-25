@@ -11,6 +11,36 @@ import {createEterLab} from '../laboratorio-3d/eter-lab-001.js?v=001';
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
 const windTime={value:0},windTrees={value:0},windSmall={value:0},soilDetail={value:.65};
+// Shared presentation-only uniform, no vertex/height buffer changes.
+const snowCover={value:0};
+export function setSeasonalSnowCover(value){snowCover.value=Math.max(0,Math.min(1,Number(value)||0));}
+function snowTopMaterial(mat,amount,vegetation=false){
+ const original=mat.onBeforeCompile,cache=mat.customProgramCacheKey();
+ mat.onBeforeCompile=function(shader,...args){
+  original.call(this,shader,...args);shader.uniforms.fabrikSnowCover=snowCover;
+  shader.vertexShader='uniform float fabrikSnowCover;\nvarying float vFabrikSnowTop;\nvarying float vFabrikSnowPatch;\n'+shader.vertexShader;
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  vFabrikSnowTop=max(0.0,normal.y);vFabrikSnowPatch=1.0;
+  if(fabrikSnowCover>0.001){
+   vec4 snowLocal=vec4(position,1.0);
+#ifdef USE_INSTANCING
+   snowLocal=instanceMatrix*snowLocal;
+#endif
+   vec2 snowXZ=(modelMatrix*snowLocal).xz;
+   vFabrikSnowPatch=0.77+0.23*sin(snowXZ.x*0.91+sin(snowXZ.y*0.64)*1.7);
+  }`);
+  shader.fragmentShader='uniform float fabrikSnowCover;\nvarying float vFabrikSnowTop;\nvarying float vFabrikSnowPatch;\n'+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
+  if(fabrikSnowCover>0.001){
+   float snowMix=fabrikSnowCover*${amount.toFixed(3)}*smoothstep(0.03,0.72,vFabrikSnowTop)*(0.65+0.35*vFabrikSnowPatch);
+   ${vegetation?'snowMix*=smoothstep(0.005,0.085,diffuseColor.g-diffuseColor.r);':''}
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.83,0.89,0.95),clamp(snowMix,0.0,0.95));
+  }
+  #include <alphatest_fragment>`);
+ };
+ mat.customProgramCacheKey=()=>cache+'-fabrik-snow-'+amount+'-'+vegetation;
+ return mat;
+}
 let soilMicroTexture=null;
 function microTexture(){if(soilMicroTexture)return soilMicroTexture;const n=128,data=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const grain=hash(x,y,172),patch=noise(x/8,y/8,173),v=Math.round(128+(grain-.5)*32+(patch-.5)*24),i=(y*n+x)*4;data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;}const t=new T.DataTexture(data,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return soilMicroTexture=t;}
 function terrainDetailMaterial(mat){mat.onBeforeCompile=shader=>{shader.uniforms.fabrikSoil={value:microTexture()};shader.uniforms.fabrikSoilDetail=soilDetail;shader.vertexShader='varying vec2 vSoilXZ;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSoilXZ=position.xz;');shader.fragmentShader='uniform sampler2D fabrikSoil;\nuniform float fabrikSoilDetail;\nvarying vec2 vSoilXZ;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -220,7 +250,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  const waterRoot=new T.Group();waterRoot.name='hydrology';root.add(waterRoot);
  const waterTime={value:0},waterDetail={value:1};
  const waterMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.26,metalness:.06,vertexColors:true});
- const bankMat=terrainDetailMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true}));
+ const bankMat=snowTopMaterial(terrainDetailMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true})),.78);
  let waterField=null;
  waterMat.onBeforeCompile=shader=>{
   shader.uniforms.waterTime=waterTime;
@@ -473,14 +503,14 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  }
  const tuft=new T.BufferGeometry();
  tuft.setAttribute('position',new T.Float32BufferAttribute([-.15,0,0,.04,0,0,-.23,.32,0,0,0,-.09,0,0,.1,.04,.48,0,.01,0,.06,.19,0,.06,.26,.29,.06],3));tuft.computeVertexNormals();
- const trees=windMaterial(new T.MeshStandardMaterial({vertexColors:true,flatShading:true}),'crown');
- const leaf=windMaterial(new T.MeshLambertMaterial({side:T.DoubleSide}),'grass');
+ const trees=snowTopMaterial(windMaterial(new T.MeshStandardMaterial({vertexColors:true,flatShading:true}),'crown'),.85,true);
+ const leaf=snowTopMaterial(windMaterial(new T.MeshLambertMaterial({side:T.DoubleSide}),'grass'),.32,true);
  const rock=new T.MeshStandardMaterial({roughness:1,flatShading:true});
  const shapes=[treeShape(true),treeShape(false),new T.IcosahedronGeometry(1,0),tuft,new T.OctahedronGeometry(1)];
- const farLeaves=new T.MeshLambertMaterial({color:0x48743d});
+ const farLeaves=snowTopMaterial(new T.MeshLambertMaterial({color:0x48743d}),.78,true);
  const distant=new T.OctahedronGeometry(.68).scale(1,1.58,1).translate(0,1.14,0);
  const skyline=trimmedCone(.70,2.06,5,1,true).translate(0,1.08,0);
- const ground=terrainDetailMaterial(new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));
+ const ground=snowTopMaterial(terrainDetailMaterial(new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1})),.98);
  const dummy=new T.Object3D(),shade=new T.Color(),chunks=[];
  let current,sites;
  function buildChunk(core,X,Z){
@@ -569,7 +599,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  // Split each cached sector into distance bands only when the view crosses a
  // two-cell boundary or changes visible sectors. Keep per-frame traversal short.
  const pools=[],totals=new Uint32Array(12);
- const closeLeaf=windMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'grass');
+ const closeLeaf=snowTopMaterial(windMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'grass'),.32,true);
  const detailRock=new T.MeshStandardMaterial({roughness:1,flatShading:true,vertexColors:true});
  const contact=new T.MeshBasicMaterial({color:0x17251a,transparent:true,opacity:.61,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  contact.onBeforeCompile=s=>{

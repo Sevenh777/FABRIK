@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.97
+# FABRIK Agro Sandbox · LAB 0.1.98
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -487,3 +487,9 @@ Cabine: painel inferior bevelado com display, controles e teclas, consoles later
 Evento opcional integrado ao Sandbox, com pistas físicas distribuídas pelo território, descoberta persistente e surpresa visual desbloqueável. Sem alteração do terreno, economia, produção, física, controles ou save legado. Os detalhes foram mantidos em segredo para preservar a experiência de descoberta.
 
 285 testes Node passaram. Fluxo da página real com renderizador simulado validou a inspeção dos marcos, bloqueio prévio, desbloqueio, reabertura e persistência, sem interferência no solo nem na agricultura. Modelo visual inspecionado em Blender; Android físico pendente. FABRIK oficial e 2D intactos.
+
+### LAB 0.1.98 — Neve natalina
+
+Neve visual automática no Sandbox de 24 a 26 de dezembro, conforme o calendário local. A precipitação usa um único lote Three.js Points, com flocos suaves e volume posicionado na direção da câmera, visível tanto em primeira pessoa quanto na vista aérea. Economia limita a 285 flocos, qualidade a 520 e preferência de movimento reduzido a 100. A cobertura branca acumula-se visualmente no material do solo e nas copas/grama, com manchas e inclinação; não cria malhas extras nem modifica alturas ou buffers de terreno. Céu frio e luz difusa; chuva e relâmpagos não são renderizados simultaneamente. A simulação original do clima segue independente e retoma sua aparência normalmente após a data. Sem alterações na economia, cultivos, colisões, terreno ou formato dos saves.
+
+287 testes Node passaram. Entrada jogável com renderizador simulado verificou neve, cobertura via uniform do material, preservação dos buffers de relevo, ausência de chuva simultânea e regressão de saves/máquinas. Testes de projeção confirmaram flocos visíveis em vista aérea e operacional. GPU real e Android físico pendentes. A publicação 3D oficial e 2D permanecem intactos.
