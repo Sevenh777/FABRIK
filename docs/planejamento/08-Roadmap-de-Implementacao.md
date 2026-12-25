@@ -1,6 +1,6 @@
 # FABRIK 3D — Roadmap de implementação
 
-**Versão:** 1.0 | **Estado:** decisões de planejamento aprovadas | **Data:** 22/12/2026
+**Versão:** 1.1 | **Estado:** decisões de planejamento aprovadas | **Data:** 22/12/2026, revisado em 25/12/2026
 
 ## 1. Objetivo e escopo
 
@@ -63,6 +63,18 @@ A sequência abaixo é proposta operacional, sujeita à auditoria inicial. Reapr
 | 09 — Refinamento | Balanceamento numérico, otimização, testes amplos, correções e validação final. | Critérios de qualidade cumpridos e regressões críticas resolvidas. |
 
 Dependências transversais: a auditoria precede mudanças; economia e tecnologia sustentam contratos e infraestrutura; o tutorial completo depende dos fluxos industriais estabilizados; narrativa e cutscene dependem das interfaces de investigação. Testes, saves e controle de regressões são contínuos.
+
+### Etapas da Fase 05 (revisão de 25/12/2026)
+| Etapa | Estado |
+|---|---|
+| 05.1 — Energia | Concluída |
+| 05.2 — Desgaste e eficiência | Concluída |
+| 05.3 — Manutenção | Concluída |
+| 05.4 — Armazenamento | Concluída |
+| 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário para uma etapa futura, sem data |
+| 05.6 — Integração final da infraestrutura industrial | Próxima, não iniciada |
+
+A Fase 05 segue com a logística atual, preservada integralmente. O adiamento da 05.5 não bloqueia a 05.6.
 
 ## 5. Janela de 30 dias — estimativa, não compromisso
 

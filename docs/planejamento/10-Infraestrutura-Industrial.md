@@ -1,8 +1,8 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.6 | **Estado:** decisões de energia, desgaste, manutenção e armazenamento aprovadas | **Data:** 25/12/2026
+**Versão:** 1.7 | **Estado:** decisões de energia, desgaste, manutenção e armazenamento aprovadas | **Data:** 25/12/2026
 
-Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8), da manutenção (05.3, seções 9 a 12) e do armazenamento (05.4, seções 13 a 16). Logística e expansão ainda não têm decisões registradas aqui.
+Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8), da manutenção (05.3, seções 9 a 12) e do armazenamento (05.4, seções 13 a 16). A logística (05.5) foi adiada (seção 17). A expansão ainda não tem decisões registradas aqui.
 
 ## 1. Decisões aprovadas: energia
 | Nº | Tema | Decisão |
@@ -346,7 +346,7 @@ A coluna "05.4" traz o número usado na aprovação.
 | 137 | 49 | Exceção de acesso | Transferência pelo mapa no Depósito aprovada temporariamente, até a Fase 06 (ver 120). |
 | 138 | 50 | Preços | Novos preços dos armazéns aprovados: Industrial R$ 1.800 e Inteligente R$ 8.400. |
 | 139 | 51 | Pesquisa | Obrigatória para desbloquear o Armazém Industrial. |
-| 140 | 52 | Vazão do Inteligente | Reavaliar na Fase 05.5, considerando a evolução das esteiras. |
+| 140 | 52 | Vazão do Inteligente | Reavaliar na Fase 05.5, considerando a evolução das esteiras. **Adiada** pela decisão 143. |
 
 As decisões 137 a 140 são complementares, registradas na aprovação da fase.
 
@@ -379,7 +379,7 @@ Fonte: `laboratorio-3d/storage-rules-001.js`. Preços e projetos em `economy-001
 | Reservatório | 1 × 1 | 100 L | 3.000 L / 3.000 L | — | R$ 600 | 8 placa de ferro |
 | Reservatório Industrial | 2 × 2 | 5.000 L | 9.000 L / 9.000 L | — | R$ 3.600 | 1 estrutura metálica, 8 chapa de aço, 1 válvula, 2 tubo de aço |
 
-Uma esteira cheia leva 75 unidades por minuto, o mesmo limite de cada porta do Armazém Inteligente, a reavaliar na Fase 05.5 (decisão 140). O Armazém Industrial custava R$ 5.400 e guardava 1.000 itens; o Inteligente custava R$ 14.400 e guardava 5.000. Os preços caíram para que cada categoria guarde mais por real e por material que a anterior. A drenagem retira 20 L por ciclo do Reservatório e 100 L do Industrial (vazio em cerca de 20 s). Recuperar o Inteligente de 0 a 100% usa 5 kits avançados.
+Uma esteira cheia leva 75 unidades por minuto, o mesmo limite de cada porta do Armazém Inteligente, mantido até a evolução das esteiras (decisões 140 e 143). O Armazém Industrial custava R$ 5.400 e guardava 1.000 itens; o Inteligente custava R$ 14.400 e guardava 5.000. Os preços caíram para que cada categoria guarde mais por real e por material que a anterior. A drenagem retira 20 L por ciclo do Reservatório e 100 L do Industrial (vazio em cerca de 20 s). Recuperar o Inteligente de 0 a 100% usa 5 kits avançados.
 
 | Projeto | Complexidade | Exige | ATLAS | Libera |
 |---|---|---|---|---|
@@ -408,4 +408,12 @@ A ATLAS vende as estruturas depois do projeto. O Reservatório básico segue na 
 O silo aceita: pedra, carvões, minérios, calcário, brita, material britado, pó de calcário, cal, escória, areia e ferro-esponja.
 
 ## 16. Fora da etapa de armazenamento
-Logística avançada (05.5), deterioração, estoque compartilhado entre estruturas, animações das comportas e válvulas, narrativa e tutorial.
+Logística avançada (05.5, adiada), deterioração, estoque compartilhado entre estruturas, animações das comportas e válvulas, narrativa e tutorial.
+
+## 17. Decisões aprovadas: adiamento da logística (25/12/2026)
+| Nº | Tema | Decisão |
+|---|---|---|
+| 141 | Fase 05.5 | Logística e evolução das esteiras adiada para uma etapa futura, sem data. |
+| 142 | Logística atual | Preservada integralmente. |
+| 143 | Vazão dos armazéns | Rebalanceamento adiado junto com a evolução das esteiras. Valem os valores da seção 15. |
+| 144 | Próxima etapa | Fase 05.6 — Integração final da infraestrutura industrial. |

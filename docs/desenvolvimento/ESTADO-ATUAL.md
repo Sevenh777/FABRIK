@@ -1,11 +1,11 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4 concluídas e mescladas. Fase 04 (contratos) encerrada. Próxima etapa: 05.5, não iniciada.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Próxima etapa: 05.6, não iniciada.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #74.
+- Branch oficial: `main`, no merge do PR #75.
 - Versão do jogo: 0.3.105 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
@@ -39,8 +39,9 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 05.2 — Desgaste e eficiência das máquinas | Aprovada e mesclada (PR #72) |
 | 05.3 — Manutenção industrial | Aprovada e mesclada (PR #73) |
 | 05.4 — Armazenamento industrial | Aprovada e mesclada (PR #74) |
-| 05.5 — Logística e evolução das esteiras | Não iniciada, aguarda decisões e autorização |
-| Infraestrutura (demais etapas da Fase 05) | Pendente |
+| 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário, sem data |
+| 05.6 — Integração final da infraestrutura industrial | Não iniciada, aguarda decisões e autorização |
+| Infraestrutura (jazidas finitas e expansão) | Pendente |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
 | Refinamento final | Pendente |
@@ -350,7 +351,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ## Pendências
 - Armazenamento: volumes, capacidades, vazões, receitas e projetos provisórios, a calibrar em partida longa. Os preços dos armazéns foram aprovados.
-- Armazenamento: reavaliar a vazão do Armazém Inteligente na Fase 05.5, junto com a evolução das esteiras.
+- Logística: evolução das esteiras e rebalanceamento da vazão dos armazéns adiados para uma etapa futura (documento 10, seção 17).
 - Armazenamento: o Depósito básico aceita transferência pelo mapa até o fim do tutorial. Exceção aprovada temporariamente, até a Fase 06.
 - Manutenção: kits, preços, tempos, alcances e projetos provisórios, a calibrar. `capacity` e `perItem`, em `maintenance-rules-001.js`, também validam o save: reduzi-los pode fazer saves existentes serem recusados.
 - Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, resta comprar kits, com o dinheiro da venda de madeira ou sucata.
