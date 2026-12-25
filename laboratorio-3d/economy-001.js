@@ -84,15 +84,24 @@ export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
 // minReputation: reputação mínima na empresa. rewardBonus: acréscimo sobre a recompensa comum.
 // ticks e craftFactor: prazo do urgente ou duração do ciclo do recorrente = ticks fixos +
 // quantidade × tempo de fabricação da unidade em uma máquina × craftFactor.
+// cancelReputation: reputação perdida ao cancelar. lateReputation: perdida quando o prazo do
+// urgente acaba; não há multa. Os dois devem ser iguais no urgente, para cancelar na última
+// hora não sair mais barato que atrasar.
 export const contractTypes = Object.freeze({
-  common: Object.freeze({ partial: true, completionBonus: 0.1 }),
+  common: Object.freeze({ partial: true, completionBonus: 0.1, cancelReputation: 1 }),
   urgent: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0.3,
-    chance: 0.25, minReputation: 0, ticks: 1200, craftFactor: 3 }),
+    chance: 0.25, minReputation: 0, ticks: 1200, craftFactor: 3,
+    cancelReputation: 2, lateReputation: 2 }),
   // Cada ciclo é uma entrega completa; o seguinte só abre quando o período acaba.
   recurring: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0,
-    chance: 0.35, minReputation: 75, ticks: 1500, craftFactor: 3 }),
-  special: Object.freeze({ partial: false, completionBonus: 0 }), // encomendas predefinidas
+    chance: 0.35, minReputation: 75, ticks: 1500, craftFactor: 3, cancelReputation: 1 }),
+  special: Object.freeze({ partial: false, completionBonus: 0, cancelReputation: 1 }), // encomendas predefinidas
 });
+
+// Destino do que chega por esteira à TIMBER, a única empresa que também compra por esteira:
+// fração das unidades pedidas por algum contrato que vai para os contratos; o resto é vendido
+// pelo mercado. O excedente dos contratos é sempre vendido. Os nomes ficam no save.
+export const deliveryPriorities = Object.freeze({ contracts: 1, balanced: 0.5, market: 0 });
 
 // Venda manual nas empresas. Cada unidade rende esta fração da menor reputação por
 // unidade que uma encomenda do mesmo produto pode pagar.

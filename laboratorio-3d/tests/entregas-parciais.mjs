@@ -23,7 +23,7 @@ const goods={timber:'plank',vertice:'motor',nexus:'plastic',infin:'wire',atlas:'
 const orderOf=(c,key)=>c[{timber:'lumberOrder',vertice:'verticeOrder',nexus:'nexusOrder',infin:'infinOrder',atlas:'atlasOrder'}[key]]();
 const acceptOf=(c,key,serial)=>c[{timber:'acceptLumberOrder',vertice:'acceptVerticeOrder',nexus:'acceptNexusOrder',infin:'acceptInfinOrder',atlas:'acceptAtlasOrder'}[key]](serial);
 const withActive=(key,active,extra)=>load(s=>{
- Object.assign(holder(s,key).company,{last:goods[key],serial:1,completed:0,offer:null,active:{product:goods[key],quantity:20,delivered:0,...active}});extra?.(s);
+ Object.assign(holder(s,key).company,{last:goods[key],serial:1,completed:0,offer:null,contracts:undefined,active:{product:goods[key],quantity:20,delivered:0,...active}});extra?.(s);
 });
 const feed=(c,key,k)=>{
  const p=c.publicRoads[key].ports[0],{x,z}=p.connect,i=c.idx(x,z);
@@ -79,10 +79,10 @@ test('contrato e oferta de saves anteriores mantêm o lote integral e o valor pr
  assert.equal(c.getCash(),200);
  assert.deepEqual(c.marketSales().plank,{quantity:20,revenue:200,manual:14,auto:6});
 
- c=load(s=>Object.assign(holder(s,'timber').company,{last:'plank',serial:1,active:null,offer:{product:'plank',quantity:20,reward:77,end:null}}));
+ c=load(s=>Object.assign(holder(s,'timber').company,{last:'plank',serial:1,contracts:undefined,active:null,offer:{product:'plank',quantity:20,reward:77,end:null}}));
  assert(c.acceptLumberOrder(1));
- const a=holder(c.exportState(),'timber').company.active;
- assert.deepEqual(a,{product:'plank',quantity:20,reward:77,delivered:0});
+ const a=holder(c.exportState(),'timber').company.contracts[0];
+ assert.deepEqual(a,{id:1,product:'plank',quantity:20,reward:77,delivered:0});
 });
 
 test('carga em trânsito nas docas não é contada duas vezes',()=>{

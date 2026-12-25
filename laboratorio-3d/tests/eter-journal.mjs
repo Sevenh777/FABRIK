@@ -24,6 +24,7 @@ test('diário: botões, capítulos ocultos, encomenda, localização e registro 
   function line(text){body.append(element('p','',text));}
   var uiName=k=>core.I[k]?.[0]||k;
   var roboticsUI={key:'vertice',order:()=>core.verticeOrder()},energyUI={key:'infin',order:()=>core.infinOrder()},nexusUI={key:'nexus',order:()=>core.nexusOrder()},atlasUI={key:'atlas',order:()=>core.atlasOrder()};
+  var companyOrders=()=>[{key:'timber',order:()=>core.lumberOrder()},...[roboticsUI,energyUI,nexusUI,atlasUI]];
   var notice=(...x)=>window.lastNotice=x,saveGame=()=>window.lastSave=core.exportState(),renderHUD=()=>updateEterJournal();
   var showTraining=()=>window.lastAction='training',showCompany=ui=>window.lastAction=ui.key,openRegions=id=>window.lastAction='region-'+id,openIndustrialGuide=k=>window.lastAction='recipe-'+k;
   function showAurora(){panelStart('aurora','Posto Aurora');appendEterContext('aurora');if(!dlg.open)dlg.showModal();}
@@ -59,7 +60,7 @@ test('diário: botões, capítulos ocultos, encomenda, localização e registro 
  assert(!w.body.textContent.includes('Registrar descoberta e continuar'));
  click('Objetivo');click('Aceitar encomenda do capítulo · 20 × '+w.core.I.coil[0]);
  assert.equal(w.lastAction,'vertice');assert.equal(w.core.verticeOrder().quantity,20);
- assert(w.lastSave.villageRoads.sites.find(s=>s.id===8).company.active);
+ assert(w.lastSave.villageRoads.sites.find(s=>s.id===8).company.contracts.length);
  load(4);click('Objetivo');click('Abrir POSTO AURORA');click('Consultar livro de passagem');
  assert(w.body.textContent.includes('última evacuação'));
  click('Registrar descoberta e continuar');assert.equal(w.core.eterStatus().current.id,'infin');

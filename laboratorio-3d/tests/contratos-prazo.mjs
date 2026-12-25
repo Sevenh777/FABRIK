@@ -26,7 +26,7 @@ const orderOf=(c,key)=>c[suffix[key].toLowerCase()+'Order']();
 const acceptOf=(c,key,serial)=>c['accept'+suffix[key]+'Order'](serial);
 const DURATION=50;
 const withOffer=(key,offer,company,extra)=>load(s=>{
- Object.assign(holder(s,key).company,{last:goods[key],serial:1,active:null,...company,
+ Object.assign(holder(s,key).company,{last:goods[key],serial:1,contracts:undefined,active:null,...company,
   offer:{product:goods[key],quantity:20,reward:103,partial:true,bonus:11,duration:DURATION,end:null,...offer}});extra?.(s);
 });
 const accepted=(key,type,company,extra)=>{const c=withOffer(key,{type},company,extra);assert(acceptOf(c,key,1));return c;};
@@ -88,7 +88,7 @@ test('carga que já entrou na doca conta mesmo no último instante do prazo',()=
  for(const type of ['urgent','recurring'])for(const [delivered,done] of [[18,true],[10,false]]){
   const c=load(s=>{
    const site=holder(s,'nexus');site.transit=[1,2];s.clock=500;
-   Object.assign(site.company,{last:'plastic',serial:1,offer:null,active:{product:'plastic',quantity:20,reward:100,partial:true,bonus:10,type,duration:DURATION,
+   Object.assign(site.company,{last:'plastic',serial:1,offer:null,contracts:undefined,active:{product:'plastic',quantity:20,reward:100,partial:true,bonus:10,type,duration:DURATION,
     delivered,end:s.clock+1,...(type==='recurring'?{start:s.clock+1-DURATION,cycle:3,renew:true}:{})}});
   });
   c.tick();
@@ -111,7 +111,7 @@ function offers(key,rep,produced){
  const found=[];
  for(let seed=1;seed<=60;seed++){
   const s=structuredClone(start);
-  Object.assign(holder(s,key).company,{next:0,last:null,offer:null,active:null,rep});s.produced=produced;
+  Object.assign(holder(s,key).company,{next:0,last:null,offer:null,contracts:undefined,active:null,rep});s.produced=produced;
   const c=seeded(()=>createFabrik3DCore({size:192,empty:true,state:s,roadPlanner:createVillageRoads}),seed*7919);
   found.push(orderOf(c,key));
  }
@@ -133,7 +133,7 @@ test('ofertas: só do que já se fabrica, recorrente com reputação, urgente 30
 
 test('prazo vencido no save encerra sem pagar de novo; condições inválidas são recusadas',()=>{
  const active={product:'plastic',quantity:20,reward:100,partial:true,bonus:10,delivered:5,duration:50};
- const w=(extra)=>load(s=>Object.assign(holder(s,'nexus').company,{last:'plastic',serial:1,offer:null,active:{...active,...extra}}));
+ const w=(extra)=>load(s=>Object.assign(holder(s,'nexus').company,{last:'plastic',serial:1,offer:null,contracts:undefined,active:{...active,...extra}}));
  const c=w({type:'urgent',end:0});c.tick();assert.deepEqual([orderOf(c,'nexus').accepted,c.getCash()],[false,0]);
  const cycle={type:'recurring',start:0,end:50,cycle:1,renew:true};w(cycle);
  for(const bad of [{type:'urgent'},{type:'urgent',end:-1},{type:'urgent',end:null},{type:'outro',end:9},{type:'urgent',end:9,duration:0},{type:'urgent',end:9,duration:1.5},
@@ -141,6 +141,6 @@ test('prazo vencido no save encerra sem pagar de novo; condições inválidas s�
 });
 
 test('contrato sem prazo não expira',()=>{
- const c=load(s=>Object.assign(holder(s,'atlas').company,{last:'brick',serial:1,offer:null,active:{product:'brick',quantity:20,reward:100,delivered:3}}));
+ const c=load(s=>Object.assign(holder(s,'atlas').company,{last:'brick',serial:1,offer:null,contracts:undefined,active:{product:'brick',quantity:20,reward:100,delivered:3}}));
  ticks(c,3000);assert.deepEqual([orderOf(c,'atlas').accepted,orderOf(c,'atlas').delivered,orderOf(c,'atlas').deadline],[true,3,null]);
 });
