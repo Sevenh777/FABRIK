@@ -8,6 +8,7 @@ import {trainingTasks} from '../../training-002.js';
 import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../../save-transfer-001.js';
 import {createTraining} from '../../training-engine-001.js';
 import {createGuide} from '../../guide-positions-001.js';
+import {createAutonomy} from '../../training-autonomy-001.js';
 import {createLines} from '../../training-lines-001.js';
 
 export const make=(state,extra={})=>createFabrik3DCore({empty:true,size:192,state,roadPlanner:createVillageRoads,...extra});
@@ -22,8 +23,8 @@ const idle=()=>({tool:'inspect',screen:null,open:null,machine:null,visiting:fals
 
 // Mundo com a visão que a interface entrega ao roteiro.
 export function world(c=make(),guide=createGuide()){
- const lines=createLines(guide),v=idle();
- const w={core:c,pan:true,zoom:true,get view(){const l=lines.get(c);return {...v,near:v.company==='ferrum',lines:l,spot:null};}};
+ const lines=createLines(guide),v=idle(),autonomy=createAutonomy();
+ const w={core:c,pan:true,zoom:true,autonomy,get view(){const l=lines.get(c);return {...v,near:v.company==='ferrum',lines:l,spot:null,get auto(){return autonomy.view(c);}};}};
  return {c,w,v,guide,L:()=>lines.get(c),D:()=>lines.get(c).depot,back(){Object.assign(v,idle());}};
 }
 // Fim de C05: linha de ferro ligada e depósito na faixa da TIMBER. Só o começo é dado; o resto é jogado.
@@ -37,6 +38,7 @@ export function factory({planB=false,tries=300,cash=0}={}){
   if(planB){const d=s.L().place;assert(c.build('storage',d.x,d.z,d.dir).ok);assert(c.buildBeltPath(s.L().store.path,0).ok);}
   else assert(c.buildBeltPath(s.L().sale.path,0).ok);
   const p=s.D().place;assert(p&&c.build('storage',p.x,p.z,p.dir).ok);
+  if(!s.L().plant.arm.depotPlace)continue; // raro: sem lado livre para o braço de C09
   if(s.L().timber?.linked)continue; // a faixa da TIMBER já aproveitaria a linha do ferro
   assert(c.feed(m.x,m.z,'coal',20));assert(c.feed(plan.furnace.x,plan.furnace.z,'coal',20));
   Object.assign(c.inv,{wood:0,plate:0,coal:0});if(cash)grant(c,cash);
@@ -48,7 +50,7 @@ export function factory({planB=false,tries=300,cash=0}={}){
 export function grant(c,cash){const s=c.exportState();s.cash+=cash;c.restoreState?.(s);if(!c.restoreState)throw Error('sem restore');}
 export const reload=(c,t)=>{
  const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save()};
- const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.117'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.118'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
  return state;
 };
 export function player(s){
@@ -160,14 +162,49 @@ export const actions={
  'C10-10':(s,p,t)=>{s.back();const n=t.goal(s.w),k=s.c.lumberOrder().contracts[0].product,crate=k==='crate';p.need('wood',crate?n*2:Math.ceil(n/2));for(let i=crate?n*2:Math.ceil(n/2);i--;)assert(s.c.craftCatalog('plank'));if(crate)for(let i=n;i--;)assert(s.c.craftCatalog('crate'));},
  'C10-11':(s,p)=>{const a=s.c.lumberOrder().contracts[0],cash=s.c.getCash();assert(s.c.deliverToCompany('timber',Math.min(s.c.inv[a.product],a.quantity-a.delivered),p.visit('timber')).ok);assert(s.c.getCash()>cash);},
  'C10-12':(s)=>{s.v.read='reward';},
+ // C11: linha de cobre refinado, como na simulação econômica do documento 11.
+ 'C11-01':(s,p,t)=>{const {c}=s;p.buy('ferrum','mine');p.buy('ferrum','furnace');const n=secondLine(c);assert(n,'lugar para a segunda linha');s.second=n;
+  p.need('wood',8);p.plates(4);const m=p.build('mine',n.mine),f=p.build('furnace',n.furnace);p.recipe(f,'cuplate');p.build('storage',n.store);
+  assert(c.buildBeltPath(n.feed,0).ok);assert(c.buildBeltPath(n.sale,0).ok);p.need('coal',40);p.load(m,{coal:20});p.load(f,{coal:20});
+  for(let g=0;!c.grid[c.idx(n.store.x,n.store.z)].stock.cuplate;g++){assert(g<300);ticks(c,2);s.w.autonomy.observe(c);}},
+ 'C11-02':(s,p)=>{for(let g=0;g<60&&s.w.view.auto.held<180;g++){if(g%10===0)p.refuel();ticks(s.c,10);s.w.autonomy.observe(s.c);}},
+ 'C11-03':(s,p)=>{const {c}=s,g=s.L().plant.power.generator,G=c.coords(g);p.buy('vertice','inserter');if((c.grid[g].buf.coal||0)<10){p.need('coal',15);p.load(g,{coal:15});}
+  // Braço entre dois depósitos novos, na área que a rede já cobre.
+  const n=armSpot(c);assert(n,'lugar para o braço');p.need('wood',8);const from=p.build('storage',n.from),i=p.build('inserter',n.arm);p.build('storage',n.to);
+  p.need('coal',20);p.store(from,'coal',20);for(let g=0;!s.w.view.auto.power;g++){assert(g<100,c.grid[i].status);ticks(c,5);p.refuel();s.w.autonomy.observe(c);}},
+ 'C11-04':(s,p)=>{const {c}=s,i=c.idx(s.second.store.x,s.second.store.z);s.back();const n=c.transferStorage(s.second.store.x,s.second.store.z,'cuplate',c.grid[i].stock.cuplate,true,{position:s.second.store});assert(n);p.sell('ferrum','cuplate',n);ticks(c,10);},
+ 'C11-05':(s,p)=>{const {c}=s,f=c.idx(s.second.furnace.x,s.second.furnace.z);s.back();s.w.autonomy.observe(c,true);for(let g=0;c.grid[f].status!=='Sem combustível';g++){assert(g<800);ticks(c,5);s.w.autonomy.observe(c,true);if(c.grid[f].buf.coal)c.grid[f].buf.coal=0;}
+  ticks(c,30);s.w.autonomy.observe(c,true);assert(s.w.view.auto.stopped);p.need('coal',10);p.load(f,{coal:10});ticks(c,10);s.w.autonomy.observe(c,true);},
+ 'C11-06':(s)=>{s.v.read='saved';},
+ 'C11-07':(s)=>{s.v.screen='center';},
 };
+// Mineradora, fornalha e depósito em linha reta sobre uma jazida de cobre.
+export function secondLine(c,k='copper'){
+ for(const d of c.deposits.filter(d=>d.k===k&&d.n&&d.cells.every(i=>c.unlocked(i))))for(const i of d.cells){const p=c.coords(i);for(const [ox,oz] of [[0,0],[-1,0],[0,-1],[-1,-1]])for(let dir=0;dir<4;dir++){
+  const m={x:p.x+ox,z:p.z+oz,dir},pl=c.plan('mine',m.x,m.z,dir);if(!pl.ok||c.deposits[pl.depositId].k!==k)continue;
+  const o=dir===0?{x:m.x+1,z:m.z}:dir===1?{x:m.x,z:m.z+1}:{x:m.x,z:m.z},g=n=>({x:o.x+dirs[dir][0]*n,z:o.z+dirs[dir][1]*n,dir});
+  if(![1,2,4,5].every(n=>c.plan('belt',g(n).x,g(n).z,dir,false,-2).ok)||!c.plan('furnace',g(3).x,g(3).z,dir).ok||!c.plan('storage',g(6).x,g(6).z,dir,false,-2).ok)continue;
+  return {mine:m,furnace:g(3),store:g(6),feed:[o,g(1),g(2),g(3)],sale:[g(3),g(4),g(5),g(6)]};}}
+ return null;
+}
+// Três células livres em linha, com a do meio na área de um poste ou gerador.
+export function armSpot(c){
+ for(const [i,m] of c.grid.entries()){
+  if(!['pole','generator'].includes(m?.type)||!c.unlocked(i))continue;const q=c.coords(i);
+  for(let z=-3;z<=3;z++)for(let x=-3;x<=3;x++)for(let d=0;d<4;d++){
+   const g=n=>({x:q.x+x+n*dirs[d][0],z:q.z+z+n*dirs[d][1],dir:d});
+   if([-1,0,1].every(n=>c.plan('storage',g(n).x,g(n).z,d,false,-2).ok))return {from:g(-1),arm:g(0),to:g(1)};
+  }
+ }
+ return null;
+}
 // Joga até sair do capítulo. each: conferência extra a cada etapa.
 export function playChapter(s,t,n,each=()=>{}){
  const p=player(s),seen=[];
- t.update(s.w);
+ if(n===11)s.w.autonomy.observe(s.c);t.update(s.w);
  for(let g=0;t.step?.chapter===n;g++){
   assert(g<60,'preso em '+t.id);const id=t.id;each(t,s);seen.push(id);
-  assert(actions[id],'sem ação para '+id);actions[id](s,p,t);t.update(s.w);
+  assert(actions[id],'sem ação para '+id);actions[id](s,p,t);if(n===11)s.w.autonomy.observe(s.c,t.id==='C11-05');t.update(s.w);
   assert.notEqual(t.id,id,id+' não terminou · '+said(t.step??by(id),s.w));
   s.v.read=null;s.v.withdrawn={};s.v.stateRead=false;
  }

@@ -167,7 +167,7 @@ Um jogador automático percorreu C01 a C10 no núcleo real do jogo, em 200 mapas
 - Em 165 dos 186 mapas a montadora coube dentro da linha. Nos outros 21, o capítulo de Energia espera mais, até cerca de 17 min.
 - O plano B levou cerca de 43 min simulados e terminou com pelo menos R$ 330.
 - As etapas de interface não foram simuladas.
-- **C11 não foi simulado.** A viabilidade econômica dele ainda precisa ser validada (seção 4.6).
+- C11 foi simulado depois, antes da implementação (seção 4.6).
 
 ### 4.5 Por que não há bloqueio permanente
 - As jazidas da região Inicial têm 13.500 unidades cada e aceitam coleta manual sem ferramenta nem custo.
@@ -176,16 +176,22 @@ Um jogador automático percorreu C01 a C10 no núcleo real do jogo, em 200 mapas
 - A renda da linha pode ser refeita do zero com R$ 90, o mesmo caminho de C02.
 - Limite conhecido: esgotar as jazidas em partida muito longa continua pendente na economia (decisão pós-auditoria), fora do horizonte do tutorial.
 
-### 4.6 Validação econômica pendente: C11
-A garantia de caminho até o fim vale para C01 a C10. Antes de implementar C11, validar por simulação no núcleo:
+### 4.6 Validação econômica de C11
+Feita em 25/12/2026, antes da implementação, com o mesmo jogador automático em 200 mapas, com e sem a região Florestal, e em 60 deles também com o gerador abastecido à mão. Nada foi concedido.
 
-- **Saldos de partida:** o fim de C10 com e sem a região Florestal, já que ela é opcional, incluindo o menor saldo medido (R$ 129).
-- **Caminhos:** roteiro principal, plano B e gerador abastecido à mão.
-- **C11-01 e C11-02:** custo e retorno de uma segunda linha com produto novo, com espaço e jazida disponíveis.
-- **C11-03:** compra de outro consumidor elétrico sem sobrecarga.
-- **C11-04:** venda do produto novo, sem depender de região ou reputação que o jogador possa não ter.
+| Medida | Com a região | Sem a região |
+|---|---:|---:|
+| Saldo no começo de C11 (mín. / mediana / máx.) | R$ 129 / 250 / 381 | R$ 254 / 664 / 760 |
+| Espera por dinheiro | até 1,3 min | até 1,3 min |
+| Duração de C11, em tempo simulado | 6,6 a 9,7 min | 6,6 a 9,7 min |
 
-Critério: concluir C11 em todos os casos, sem dinheiro ou item concedido, com espera medida. Se falhar, ajustar a etapa e apresentar ao proprietário.
+- **Caminho verificado:** mineradora e fornalha novas, cobre refinado até um depósito, 3 minutos seguidos, um braço a mais na rede, venda na FERRUM e uma parada resolvida.
+- **Plano B:** saldo inicial mínimo de R$ 189 com a região e R$ 330 sem ela. **Gerador à mão:** mínimo de R$ 272.
+- **Menor saldo no fim de C11:** R$ 1.119. A segunda linha se paga dentro do capítulo.
+- **Não depende** de região comprada nem de reputação: tudo ocorre na região Inicial.
+- Quatro partidas falharam por limitação do jogador automático (três deixaram o gerador sem carvão; uma só tentou um lugar para o braço), não por falta de dinheiro.
+
+Conclusão: C11 é viável com os preços atuais. Nenhum valor econômico foi alterado.
 
 ## 5. Posições guiadas
 
@@ -746,7 +752,7 @@ Dependem do tutorial atual e precisarão ser adaptados, não removidos: em `test
 | R7 | Oferta regular demora em C10 | Mostrar contagem; etapa opcional |
 | R8 | Regressão em saves no meio do tutorial antigo | N05 e N06, com cópias de saves reais |
 | R9 | Mudança de preços ou receitas invalida o texto | Ler valores do jogo e repetir a simulação a cada mudança de economia |
-| R10 | Viabilidade econômica de C11 não comprovada | Validar conforme a seção 4.6 antes de implementar C11 |
+| R10 | Viabilidade econômica de C11 | Resolvido: simulada em 25/12/2026, sem conceder nada (seção 4.6) |
 
 ## 12. Decisões P1 a P10
 

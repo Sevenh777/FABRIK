@@ -13,7 +13,7 @@ Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes
 | C08 — Fabricação (14) | feito (0.3.115) | `training-fabrication-001.js`, `training-plant-001.js` (posições de C08 e C09), `tests/capitulo-fabricacao.mjs` |
 | C09 — Energia (23) | feito (0.3.116) | `training-energy-001.js`, `tests/capitulo-energia.mjs` |
 | C10 — Progressão e pesquisa (12) | feito (0.3.117) | `training-progress-001.js`, `tests/capitulo-progressao.mjs` |
-| C11 — Operação independente (7) | pendente | `training-autonomy-001.js` |
+| C11 — Operação independente (7) | feito (0.3.118) | `training-autonomy-001.js`, `training-drills-001.js` (CT-01 e CT-02), `tests/capitulo-autonomia.mjs` |
 | Ajuda por inatividade | pendente | |
 | Central de Treinamento, CT-01, CT-02 e registro de dúvidas | pendente | |
 | 29 microtutoriais avançados | pendente | |
