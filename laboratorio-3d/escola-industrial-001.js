@@ -4,12 +4,12 @@ const built=(type,text)=>make(type,text,null,'build');
 const chapter=(name,goal,steps,tip,keys,practice=[])=>({name,goal,steps,tip,keys:keys.split(' ').filter(Boolean),practice});
 export const lessons=[
  chapter('Leia a tela e explore','Sua primeira entrega vai para a TIMBER. Antes, aprenda a se orientar.',[
- 'Arraste o chão para mover a visão. Afaste dois dedos para aproximar ou use a roda do mouse. Gire com dois dedos. No controle, use o analógico esquerdo e os gatilhos.',
+ 'Arraste o chão para mover a visão. Afaste dois dedos para aproximar ou use a roda do mouse. Gire com dois dedos, com o botão direito do mouse ou com as teclas Q e E. No controle, use os analógicos e os gatilhos.',
  'No topo ficam o dinheiro, a hora e a energia fornecida em relação à demanda. 0 / 0 é normal antes de instalar máquinas elétricas.',
  'Toque no objetivo para abrir a explicação. Localizar leva a câmera ao ponto de interesse. A engrenagem no topo abre as opções. Fábrica traz a câmera de volta.'
  ],'O livro abre o Guia industrial. Use a engrenagem e escolha Escola industrial para rever qualquer aula.',''),
  chapter('Coleta e inventário','Aprenda a diferença entre uma jazida, seu estoque e o estoque de uma máquina.',[
- 'Escolha Coletar e toque várias vezes em uma jazida. Pinheiros de madeira podem ser colhidos e crescem de novo com o tempo; os minérios não voltam. Árvores de enfeite não dão recursos.',
+ 'Escolha Coletar e segure sobre uma jazida para coletar sem parar. Cada toque também coleta uma unidade. Pinheiros de madeira podem ser colhidos e crescem de novo com o tempo; os minérios não voltam. Árvores de enfeite não dão recursos.',
  'Abra Inventário na lateral. Confira a quantidade que você carrega. Um minério de ferro ainda precisa ser fundido para virar Ferro.',
  'Toque em uma máquina com Coletar para retirar a produção. Com Interagir, toque duas vezes para abrir o painel e enviar materiais do inventário.'
  ],'Os botões +1 e +10 transferem até essa quantidade. Se faltar uma linha no painel, confira a receita e o inventário.','wood stone iron coal plate'),

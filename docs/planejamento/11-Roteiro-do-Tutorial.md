@@ -1,9 +1,9 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108, capítulos não implementados | **Data:** 25/12/2026
+**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; N03, N20, N21 e os capítulos C01 e C02 na 0.3.109; C03 a C11 não implementados | **Data:** 25/12/2026
 **Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
-Roteiro executável do treinamento da Fase 06. Nada aqui foi implementado: o tutorial em jogo continua sendo o de 20 etapas. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
+Roteiro executável do treinamento da Fase 06. Em jogo estão os capítulos C01 e C02, seguidos das etapas antigas da fornalha até a entrega à TIMBER.INC. Do C03 em diante, nada foi implementado. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
 ## 1. Visão geral
 
@@ -742,7 +742,7 @@ Dependem do tutorial atual e precisarão ser adaptados, não removidos: em `test
 
 ## 12. Decisões P1 a P10
 
-Aprovadas pelo proprietário em 25/12/2026, ainda não implementadas. Não há decisão de roteiro em aberto.
+Aprovadas pelo proprietário em 25/12/2026. P9 foi corrigida na 0.3.107. P1 e P2 estão na 0.3.109, com o pular capítulo (P5) e a conclusão preservada (P6); a revisão posterior e as lições novas dependem da Central. As demais ainda não foram implementadas. Não há decisão de roteiro em aberto.
 
 | ID | Tema | Decisão aprovada | Onde se aplica |
 |---|---|---|---|

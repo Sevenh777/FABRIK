@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06.2 (0.3.108) concluída, aguarda aprovação.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6, 06.1 e 06.2 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06.3 (0.3.109) concluída, aguarda aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #79 (`bbc004f`).
-- Versão do jogo: 0.3.107 na `main` (HUD e título da página); 0.3.108 proposta na Fase 06.2. O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #82 (`0aaa628`).
+- Versão do jogo: 0.3.108 na `main` (HUD e título da página); 0.3.109 proposta na Fase 06.3. O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -43,7 +43,8 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 05.6 — Integração final da infraestrutura industrial | Aprovada e mesclada (PR #77) |
 | 06.1 — Mapeamento e roteiro do tutorial | Aprovada e mesclada (PR #78) |
 | Correção das esteiras subterrâneas (P9) | Aprovada e mesclada (PR #79) |
-| 06.2 — Base do motor de treinamento | Concluída, aguarda aprovação |
+| 06.2 — Base do motor de treinamento | Aprovada e mesclada (PR #80) |
+| 06.3 — Contadores do núcleo, capítulos C01 e C02, rotação e coleta contínua | Concluída, aguarda aprovação |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -379,11 +380,20 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Etapas com IDs permanentes, estados, dispositivo ativo e cartão do objetivo no Modo operacional. As 20 etapas do tutorial em jogo não mudaram.
 - Save: campo opcional `training`, fora de `core`; `trainingStep` continua gravado. Saves antigos são migrados ao abrir.
 - Testes: 67 de 67 aprovados. Detalhes em `RELATORIO-FASE-06.2.md`.
+- Aprovada e mesclada no PR #80.
+
+### Fase 06.3 — Contadores do núcleo e capítulos C01 e C02 (25/12/2026)
+- Branch: `claude/awesome-euler-cxg3zy`; base `0aaa628`. Versão proposta: 0.3.109.
+- `training-script-002.js`: roteiro 2, com 35 etapas (9 do C01, 12 do C02 e as 14 atuais da fornalha em diante). `training-script-001.js` fica para migrar saves da 0.3.108.
+- `activity-001.js`: contadores do núcleo (N03), no campo opcional `activity` do save. `core.activity()` faz a leitura.
+- `hold-collect-001.js` (N21) e `training-mark-001.js` (marca da caminhada e seta-guia). Rotação do mapa por botão direito e Q/E (N20).
+- `trainingStep` continua gravado com a posição equivalente do roteiro 1: a 0.3.108 abre o save novo.
+- Testes: 68 de 68 aprovados. Detalhes em `RELATORIO-FASE-06.3.md`.
 
 ## Pendências
 - Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
-- Tutorial: mouse e teclado não giram a câmera no mapa. Solução prevista no documento 11 (N20).
-- Tutorial: faltam eventos e contadores do núcleo (documento 11, N03), necessários aos capítulos novos.
+- Tutorial: faltam os capítulos C03 a C11, a ajuda por inatividade (N12) e a Central (N15).
+- Tutorial: C01 e C02 ainda não foram testados com iniciantes nem em aparelho físico (documento 11, seção 13).
 - Tutorial: validar a viabilidade econômica do capítulo C11, ainda não simulada, antes de implementá-lo (documento 11, seção 4.6).
 - Ao reabrir um save, a contagem de religamento após sobrecarga de poste recomeça. A de falta de energia é preservada.
 - Armazenamento: volumes, capacidades, vazões, receitas e projetos provisórios, a calibrar em partida longa. Os preços dos armazéns foram aprovados.

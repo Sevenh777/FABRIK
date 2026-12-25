@@ -24,10 +24,10 @@ function navigate(root,step,adjust){
  next.focus({preventScroll:true});
  next.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-export function createGamepad({modal,back,action,motion,connected}){
+export function createGamepad({modal,back,action,motion,connected,held=()=>{}}){
  let index=null,previous=0,repeat=0,lastDirection=0,failed=false,consumeRT=false;
  function reset(){
-  if(index!==null)connected(false);
+  if(index!==null){held(false);connected(false);}
   index=null;consumeRT=false;previous=lastDirection=repeat=0;
  }
  window.addEventListener('blur',reset);
@@ -48,6 +48,7 @@ export function createGamepad({modal,back,action,motion,connected}){
   const pressed=bits&~previous;previous=bits;
   const x=stickAxis(pad.axes[0]),y=stickAxis(pad.axes[1]),rx=stickAxis(pad.axes[2]),ry=stickAxis(pad.axes[3]);
   if(!(bits&128))consumeRT=false;
+  if(!(bits&1))held(false); // A solto
   const root=modal();
   if(root){
    if(pressed&2){back();return;}
@@ -70,7 +71,7 @@ export function createGamepad({modal,back,action,motion,connected}){
   }
   lastDirection=0;
   // Give cancel priority, and never confirm a placement on the same frame it was staged.
-  for(const id of [1,8,9,0,2,3,4,5,7,12,13,14,15]){
+  for(const id of [1,8,9,0,2,3,4,5,7,11,12,13,14,15]){
    if(pressed&(1<<id)){if(action(id)===true&&id===7)consumeRT=true;return;}
   }
   if(x||y||rx||ry||(bits&192))motion(dt,x,y,rx,ry,!!(bits&1024),Number(!!(bits&64))-Number(!consumeRT&&!!(bits&128)));

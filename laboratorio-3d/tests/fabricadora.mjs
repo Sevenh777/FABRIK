@@ -141,7 +141,7 @@ test('save: kits em máquina, esteira, filtro e depósito voltam iguais e a prod
  assert(c.setJunctionFilter(o.x,o.z+2,0,'mine'));c.setRecipe(o.x,o.z,'mine');
  for(let i=0;i<3;i++){fill(c,o,'mine');run(47);}
  // A energia é recalculada no primeiro tick depois de abrir.
- const saved=c.exportState(),again=make(structuredClone(saved));c.grid[c.idx(o.x,o.z)].electricOn=false;saved.grid[c.idx(o.x,o.z)].electricOn=false;
+ c.grid[c.idx(o.x,o.z)].electricOn=false;const saved=c.exportState(),again=make(structuredClone(saved));
  assert.deepEqual(again.exportState(),saved);
  for(let i=0;i<50;i++){c.tick();again.tick();}
  assert.deepEqual(again.exportState(),c.exportState());

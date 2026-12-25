@@ -108,7 +108,7 @@ function inspectionRay(camera,machines,getCore,pickSite){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,siteAt,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit,special}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,siteAt,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,gather,onEnter,onExit,special}){
  let feet=0;
  const blocks=Object.assign((x,z)=>{
   if(blocksFn?.(x,z))return true;
@@ -213,7 +213,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
   document.body.classList.add('visitMode');ui.hidden=false;
  }
  function stop(){
-  if(!saved)return;const s=saved;saved=null;reset();aim.clear();
+  if(!saved)return;const s=saved;saved=null;gather?.stop();reset();aim.clear();
   camera.position.fromArray(s.position);orbit.target.fromArray(s.target);camera.fov=s.fov;camera.near=s.near;camera.updateProjectionMatrix();orbit.update();
   document.body.classList.remove('visitMode');ui.hidden=true;onExit();
  }
@@ -254,6 +254,10 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  canvas.addEventListener('pointerdown',e=>{
   if(!saved||blocked()||look||e.button!==0)return;
   look={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,drag:false};
+  if(tool()==='hand'){
+   const contact=look,r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)*2/r.width-1,v=1-(e.clientY-r.top)*2/r.height;
+   gather?.start(()=>saved&&contact===look&&!contact.drag&&!extra(u,v)?point(u,v):null);
+  }
   if(tool()==='inspect'){
    const contact=look,r=canvas.getBoundingClientRect();
    const u=(e.clientX-r.left)*2/r.width-1,v=1-(e.clientY-r.top)*2/r.height;
@@ -269,6 +273,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  canvas.addEventListener('pointermove',e=>{
   if(!saved||look?.id!==e.pointerId||blocked())return;
   if(!look.drag&&Math.hypot(e.clientX-look.ox,e.clientY-look.oy)<5)return;
+  if(!look.drag)gather?.stop();
   look.drag=true;
   const gain=e.pointerType==='mouse'?.004:.006;
   yaw-=(e.clientX-look.x)*gain;pitch=clamp(pitch-(e.clientY-look.y)*gain,-Math.PI/2+.04,Math.PI/2-.04);
@@ -276,28 +281,37 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  });
  canvas.addEventListener('pointerup',e=>{
   if(look?.id!==e.pointerId)return;
-  const tap=!look.drag&&Math.hypot(e.clientX-look.ox,e.clientY-look.oy)<6;look=null;
+  const gathered=gather?.stop();
+  const tap=!gathered&&!look.drag&&Math.hypot(e.clientX-look.ox,e.clientY-look.oy)<6;look=null;
   if(tap){
    const r=canvas.getBoundingClientRect();
    interact((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height);
   }
  });
- for(const n of ['pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>{if(look?.id===e.pointerId)look=null;});
+ for(const n of ['pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>{if(look?.id===e.pointerId){look=null;gather?.stop();}});
  window.addEventListener('keydown',e=>{
   if(!saved||blocked()||!keyNames.has(e.code)||e.ctrlKey||e.metaKey||e.altKey)return;
   e.preventDefault();
   if(e.code==='Escape'){if(!e.repeat)stop();return;}
-  if(e.code==='KeyE'){if(!e.repeat)interact();return;}
+  if(e.code==='KeyE'){if(!e.repeat){interact();gatherAim();}return;}
   keys.add(e.code);
  });
- window.addEventListener('keyup',e=>keys.delete(e.code));
+ window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyE')gather?.stop();});
  window.addEventListener('blur',reset);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
- el('Exit').onclick=stop;run.onclick=()=>setRun(!sprint);use.onclick=()=>interact();
+ // Manter o botão, a tecla E ou o A pressionado repete a coleta do que está na mira.
+ function gatherAim(){if(saved&&!blocked()&&tool()==='hand')gather?.start(()=>saved&&!extra()?point():null);}
+ let usedHold=false;
+ use.addEventListener('pointerdown',e=>{if(e.button)return;usedHold=false;try{use.setPointerCapture(e.pointerId);}catch{}gatherAim();});
+ for(const n of ['pointerup','pointercancel'])use.addEventListener(n,()=>{usedHold=!!gather?.stop();});
+ use.addEventListener('contextmenu',e=>{if(tool()==='hand')e.preventDefault();});
+ el('Exit').onclick=stop;run.onclick=()=>setRun(!sprint);use.onclick=()=>{if(usedHold)usedHold=false;else interact();};
  function resumeAt(x,z,heading){
   if(!saved)return;
   reset();setRun(false);phase=bob=0;yaw=heading;pitch=-.36;
   feet=floorAt(x,z,0);camera.position.set(x,feet+VISIT_EYE_Y,z);orient();refresh();
  }
- return {resumeAt,start,stop,update,snapshot,refresh,interact,drive,point,get active(){return saved!==null;}};
+ // O jogador cabe neste ponto? E para onde está olhando.
+ const clear=(x,z)=>free(getCore(),x,z,blocks),facing=()=>({x:-Math.sin(yaw),z:-Math.cos(yaw)});
+ return {clear,facing,gatherAim,resumeAt,start,stop,update,snapshot,refresh,interact,drive,point,get active(){return saved!==null;}};
 }

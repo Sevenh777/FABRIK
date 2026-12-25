@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.108 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.109 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -561,7 +561,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=109","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=060","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=110","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=060","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -658,6 +658,12 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 .guidePin.below{transform:translate(-50%,8px)}
 .guidePin.below:after{top:-9px;bottom:auto;transform:translateX(-50%) rotate(180deg)}
 .guidePin[hidden],body:has(#top.minimized) .guidePin{display:none}
+.guideArrow{position:fixed;z-index:3;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;pointer-events:none;color:#ffcd56;font:700 13px system-ui;text-shadow:0 1px 3px #000,0 0 6px #000}
+.guideArrow i{font:normal 30px/1 system-ui}
+.guideArrow b{padding:2px 7px;border-radius:7px;background:#14232be8;border:1px solid #69808a;color:#f0f5f6;white-space:nowrap}
+.guideArrow[hidden],body:has(#top.minimized) .guideArrow{display:none}
+#economyBody .lessonBanner{margin:0 0 8px;border-left:3px solid #ffcf54;color:#ffe099;font-weight:650}
+.lessonAmount{color:#ffe099!important;border-color:#bc9558!important}
 #economy[data-screen=school]{width:min(540px,96vw)!important;max-width:96vw!important;max-height:90dvh!important}
 #economy[data-screen=school] button{min-height:42px;white-space:normal;line-height:1.25}
 .schoolHero{border-left:3px solid #efbf57;background:linear-gradient(110deg,#243e48,#172831)}
@@ -671,7 +677,7 @@ body.visitMode #collectFeedback{bottom:auto;top:26dvh}
 .schoolStep{align-items:flex-start;justify-content:flex-start;padding:5px 0}
 .schoolStep b{border:1px solid #6a8992;flex:none;border-radius:50%;text-align:center;width:24px;line-height:23px;color:#ffcf60}
 .schoolTip{border-left:3px solid #60c6ac;background:#183b38}
-body.hudHidden :is(.guidePin,#top,#bar,#commerceRail,#powerHUD,#directionDock,#hint,#orderBadge,#deadlineBadge,#structureActions,#selectionDock,#placementDock,#collectFeedback,#visitHeader,#visitAim,#visitFocus,#visitActions,#visitMessage,#visitTraining,#visitHint,#bikeNear,#bikeKeys,#labUpdateNotice),
+body.hudHidden :is(.guidePin,.guideArrow,#top,#bar,#commerceRail,#powerHUD,#directionDock,#hint,#orderBadge,#deadlineBadge,#structureActions,#selectionDock,#placementDock,#collectFeedback,#visitHeader,#visitAim,#visitFocus,#visitActions,#visitMessage,#visitTraining,#visitHint,#bikeNear,#bikeKeys,#labUpdateNotice),
 body.hudHidden #bikeRide .bikeStrip{display:none!important}
 body.hudHidden.withPad:after{content:none!important}
 body.hudHidden :is(#visitStick,#bikeSteer,#bikeRide .bikePedals){opacity:.55}
@@ -721,7 +727,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.108</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.109</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="button" tabindex="0" aria-label="Energia fornecida: 0 kW de 0 kW. Abrir a rede elétrica" id="energyReadout" title="Rede elétrica: potência fornecida / demanda">
@@ -830,17 +836,20 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
 import {createCoalMinerFX} from './coal-miner-fx-001.js?v=004';
-import {lessons,nextPractice} from './escola-industrial-001.js?v=015';
+import {lessons,nextPractice} from './escola-industrial-001.js?v=016';
 import {guideConnection,guidePhase} from './training-belt-001.js?v=002';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=109';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=110';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {introTimberLesson} from './training-timber-intro-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
 import {trainingTasks,trainingTarget,timberLesson} from './training-002.js?v=009';
-import {trainingSteps,SCRIPT_VERSION,forDevice} from './training-script-001.js?v=001';
-import {createTraining} from './training-engine-001.js?v=001';
+import {forDevice} from './training-script-001.js?v=001';
+import {trainingSteps,SCRIPT_VERSION,chapterNames,chapterPrompt,missingOre,sellLeft,firstIndex,migrate,lessonRules} from './training-script-002.js?v=001';
+import {createTraining} from './training-engine-001.js?v=002';
+import {walkMark,edgeArrow} from './training-mark-001.js?v=001';
+import {createHoldCollect} from './hold-collect-001.js?v=001';
 import {createInputDevice} from './input-device-001.js?v=001';
 import {equipmentLesson} from './training-equipment-001.js?v=002';
 import {WORKSHOP_SIZE,WORKSHOP_CENTER,workshopCells,workshopCatalog,workshopInputs,workshopOutput,dr01} from './workshop-data-003.js?v=058';
@@ -875,11 +884,11 @@ import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002'
 import {createProceduralSky} from './sky-002.js?v=005';
 import {createHarvest} from './harvest-003.js?v=003';
 import {createVehicleInteraction} from './vehicle-interaction-001.js?v=vilas-001';
-import {createVisitCamera} from './visit-camera-024.js?v=040';
+import {createVisitCamera} from './visit-camera-024.js?v=041';
 import {createSafeView} from './safe-view-001.js?v=001';
 import {createDiaryBook} from './diary-book-001.js?v=001';
 import {createVisualSectorQuery} from './visual-sectors-001.js?v=001';
-import {createGamepad} from './gamepad-001.js?v=001';
+import {createGamepad} from './gamepad-001.js?v=002';
 
 import {AURORA_ID,AURORA_NAME} from './aurora-site-001.js?v=001';
 import {ATLAS_ID,ATLAS_NAME} from './atlas-site-001.js?v=001';
@@ -2117,7 +2126,7 @@ function focusMap(){
 }
 function zoom(mult){const t=orbit.target,cameraOffset=camera.position.clone().sub(t);cameraOffset.multiplyScalar(mult);
  const d=cameraOffset.length();cameraOffset.setLength(Math.max(orbit.minDistance,Math.min(orbit.maxDistance,d)));
- trainingZoom=true;camera.position.copy(t).add(cameraOffset);orbit.update();}
+ noteZoom(camera.position.distanceTo(t)/cameraOffset.length());camera.position.copy(t).add(cameraOffset);orbit.update();}
 document.querySelector('#viewFactory').onclick=focusLine;
 document.querySelector('#viewMap').onclick=focusMap;
 const names={...core.N,hand:'Coletar',shiplarge:'Expedição regional',lumberyard:'TIMBER'};
@@ -2139,13 +2148,13 @@ function setTool(next,announce=true){
  if(next!=='belt'&&beltHelp)stopBeltHelp();
  lastPlacement=null;
  inspectedPowerType=null;
- clearStructureActions();cancelStructureHold();
+ clearStructureActions();cancelStructureHold();holdCollect.stop();
  clearPlacement();cancelDrag();clearGroupSelection();
  selected=next;
  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===selected||(b.dataset.tool==='select'&&['groupMove','groupCopy'].includes(selected))||(b.dataset.tool==='build'&&!['inspect','hand','select','groupMove','groupCopy'].includes(selected))));
  updateHeading();
- const msg=selected==='inspect'?'1 dedo: mover · 2 dedos: zoom, girar ou inclinar.':
- selected==='hand'?'Toque nos recursos ou produtos para coletar.':
+ const msg=selected==='inspect'?inputDevice.kind==='touch'?'1 dedo: mover · 2 dedos: zoom, girar ou inclinar.':'Arraste: mover · Roda: zoom · Botão direito ou Q/E: girar.':
+ selected==='hand'?say('Toque para coletar. Segure na jazida para continuar coletando.'):
  selected==='belt'?(matchMedia('(pointer:coarse)').matches?'Segure e arraste · + nova linha · Segure ✓ para ver o custo.':'Arraste ou clique nos pontos · + nova linha · Segure ✓ para ver o custo.'):
  ['tunnel','underpipe'].includes(selected)?'Toque nos dois terminais (2 a 6 células).':
  selected==='pipe'?'Arraste para construir tubulações.':
@@ -2155,6 +2164,7 @@ function setTool(next,announce=true){
  document.querySelector('#hint').textContent=msg;
  if(selected==='select')renderGroupSelection();
  if(announce&&!visitCamera?.active)notice(msg);
+ nudgeTraining();
 }
 document.querySelector('#close').onclick=e=>{const u=document.querySelector('#top');u.classList.toggle('minimized');e.target.textContent=u.classList.contains('minimized')?'×':'⚙';};
 // Main tool handlers are installed by mainTool() below.
@@ -2913,6 +2923,15 @@ function armBeltHold(e){
   beginRoute(p,id);
  },280);
 }
+// Segurar sobre uma jazida com Coletar repete a coleta comum.
+const holdCollect=createHoldCollect({
+ collect:p=>collectCell(p).ok,
+ depositAt:p=>{const i=core.idx(p.x,p.z),d=core.deposits[core.land[i]];return selected==='hand'&&!!d&&d.k!=='oil'&&core.unlocked(i)&&!core.inspectAt(p.x,p.z);}
+});
+function armCollectHold(e){
+ const id=e.pointerId;
+ holdCollect.start(()=>!visitCamera?.active&&!dlg.open&&!hudVisibility.hidden&&!multi&&!dragged&&touchStart?.id===id?pointOnMap(touchStart.x,touchStart.y):null);
+}
 function armStructureHold(e){
  cancelStructureHold();
  if(selected!=='inspect'||pendingPlacement)return;
@@ -2943,10 +2962,36 @@ function translateCamera(delta){
  const bounded=new THREE.Vector3(clamp(orbit.target.x+delta.x,0,core.W-1),orbit.target.y,clamp(orbit.target.z+delta.z,0,core.H-1)).sub(orbit.target);
  orbit.target.add(bounded);camera.position.add(bounded);orbit.update();
 }
+// Quanto o jogador já moveu, aproximou, afastou e girou a visão com os próprios gestos nesta sessão.
+const cameraUse={moved:0,closer:1,farther:1,turned:0};
+const noteZoom=ratio=>{if(ratio>1)cameraUse.closer*=ratio;else if(ratio>0)cameraUse.farther/=ratio;};
 function panCamera(a,b){
  const first=groundAt(a.x,a.y),last=groundAt(b.x,b.y);
- if(first&&last){if(first.distanceTo(last)>.03)trainingPan=true;translateCamera(first.sub(last));}
+ if(first&&last){const d=first.distanceTo(last);if(d<80)cameraUse.moved+=d;translateCamera(first.sub(last));}
 }
+// Gira e inclina em torno do ponto observado.
+function turnCamera(theta,phi=0){
+ const offset=camera.position.clone().sub(orbit.target),s=new THREE.Spherical().setFromVector3(offset);
+ s.theta+=theta;s.phi=clamp(s.phi+phi,orbit.minPolarAngle,orbit.maxPolarAngle);cameraUse.turned+=Math.abs(theta);
+ camera.position.copy(orbit.target).add(offset.setFromSpherical(s));orbit.update();
+}
+// Mouse: botão direito e arraste. Teclado: Q e E, só no mapa; no Modo operacional, E continua sendo Interagir.
+const mapTurn={button:.0055,tilt:.004,keys:1.7}; // radianos por pixel e por segundo
+let turnDrag=null;
+const turnKeys=new Set();
+const mapFree=()=>!visitCamera?.active&&!droneFlight?.active&&!dlg.open&&!fabrikDialog.open&&!diaryBook.isOpen&&!benchmark;
+function turnByKeys(dt){
+ if(!turnKeys.size)return;
+ if(!mapFree()){turnKeys.clear();return;}
+ const way=Number(turnKeys.has('KeyE'))-Number(turnKeys.has('KeyQ'));
+ if(way)turnCamera(way*mapTurn.keys*dt);
+}
+window.addEventListener('keydown',e=>{
+ if(e.code!=='KeyQ'&&e.code!=='KeyE'||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select')||!window.labBootIsReady()||!mapFree())return;
+ e.preventDefault();turnKeys.add(e.code);
+});
+window.addEventListener('keyup',e=>turnKeys.delete(e.code));
+window.addEventListener('blur',()=>{turnKeys.clear();turnDrag=null;});
 function pair(){
  const [a,b]=activePointers.values();
  if(!a||!b||activePointers.size!==2)return null;
@@ -2983,8 +3028,9 @@ function transformCamera(before,after,g){
  const offset=camera.position.clone().sub(orbit.target),spherical=new THREE.Spherical().setFromVector3(offset);
  spherical.phi=clamp(spherical.phi+delta.phi,.10,1.22);
  spherical.theta+=delta.theta;
+ const distance=spherical.radius;
  spherical.radius=clamp(spherical.radius*delta.zoom,orbit.minDistance,orbit.maxDistance);
- if(Math.abs(Math.log(delta.zoom))>.001)trainingZoom=true;
+ noteZoom(distance/spherical.radius);cameraUse.turned+=Math.abs(delta.theta);
  camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));orbit.update();
  // Pitch uses the camera target as pivot. Pinch/twist anchor to the previous
  // midpoint without following midpoint translation: two fingers never pan.
@@ -3167,10 +3213,13 @@ function movePreview(point){
  if(x<0||z<0||x>=core.W||z>=core.H||(x===pendingPlacement.x&&z===pendingPlacement.z))return;
  pendingPlacement.x=x;pendingPlacement.z=z;renderPlacement();
 }
-canvas.addEventListener('contextmenu',e=>{if(selected==='belt'&&!visitCamera?.active)e.preventDefault();});
+canvas.addEventListener('contextmenu',e=>{if(!visitCamera?.active||selected==='hand')e.preventDefault();});
 canvas.addEventListener('pointerdown',e=>{
  if(visitCamera?.active)return;
- if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.pointerType==='mouse'&&e.button===2&&!activePointers.size){
+  turnDrag={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch{}return;
+ }
+ if(e.pointerType==='mouse'&&e.button!==0||turnDrag)return;
  if(activePointers.size===2)flushGesture();
  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
@@ -3180,11 +3229,15 @@ canvas.addEventListener('pointerdown',e=>{
   else if(['select','groupMove','groupCopy'].includes(selected)){previewGrab=null;startGroupGesture(e);}
   else if(selected==='belt'&&e.pointerType==='touch'){previewGrab=null;armBeltHold(e);}
   else if(selected==='belt'||selected==='pipe'){previewGrab=null;beginRoute(pointOnMap(e.clientX,e.clientY),e.pointerId);}
-  else {previewGrab=grabPreview(e.clientX,e.clientY);armStructureHold(e);}
- }else{cancelStructureHold();interruptRoute();interruptGroupGesture();if(previewGrab&&previewBeforeMulti&&pendingPlacement){Object.assign(pendingPlacement,previewBeforeMulti);renderPlacement();}multi=true;dragged=true;previewGrab=null;resetGesture();}
+  else {previewGrab=grabPreview(e.clientX,e.clientY);armStructureHold(e);if(selected==='hand')armCollectHold(e);}
+ }else{cancelStructureHold();holdCollect.stop();interruptRoute();interruptGroupGesture();if(previewGrab&&previewBeforeMulti&&pendingPlacement){Object.assign(pendingPlacement,previewBeforeMulti);renderPlacement();}multi=true;dragged=true;previewGrab=null;resetGesture();}
 });
 canvas.addEventListener('pointermove',e=>{
  if(visitCamera?.active)return;
+ if(turnDrag?.id===e.pointerId){
+  if(!(e.buttons&2)){turnDrag=null;return;}
+  turnCamera((turnDrag.x-e.clientX)*mapTurn.button,(turnDrag.y-e.clientY)*mapTurn.tilt);turnDrag.x=e.clientX;turnDrag.y=e.clientY;return;
+ }
  const old=activePointers.get(e.pointerId);if(!old){if(e.pointerType==='mouse'&&selected==='belt')teachingHover=pointOnMap(e.clientX,e.clientY);return;}
  const next={x:e.clientX,y:e.clientY};
  activePointers.set(e.pointerId,next);
@@ -3195,7 +3248,7 @@ canvas.addEventListener('pointermove',e=>{
  if(groupGesture?.id===e.pointerId){updateGroupGesture(next.x,next.y);return;}
  if(dragPointer===e.pointerId){updateRoutePointer(next.x,next.y);return;}
  if(!dragged&&Math.hypot(next.x-touchStart.x,next.y-touchStart.y)>TAP_SLOP){
-  cancelStructureHold();dragged=true;
+  cancelStructureHold();holdCollect.stop();dragged=true;
   if(previewGrab)movePreview(next);else panCamera(touchStart,next);
  }else if(dragged){
   if(previewGrab)movePreview(next);else panCamera(old,next);
@@ -3210,8 +3263,10 @@ function rebaseRemaining(){
 }
 canvas.addEventListener('pointerup',e=>{
  if(visitCamera?.active)return;
+ if(turnDrag?.id===e.pointerId){if(!(e.buttons&2))turnDrag=null;return;}
  if(!activePointers.has(e.pointerId))return;
  cancelStructureHold();
+ const gathered=holdCollect.stop();
  const wasGroup=groupGesture?.id===e.pointerId;
  if(wasGroup){updateGroupGesture(e.clientX,e.clientY);const g=groupGesture;groupGesture=null;if(selected==='select'&&!g.dragging)toggleGroupPoint(g.start);else renderGroupSelection();}
  const wasRoute=dragPointer===e.pointerId;
@@ -3226,7 +3281,7 @@ canvas.addEventListener('pointerup',e=>{
   }
   dragPointer=null;routeBefore=null;
  }
- const tap=!wasGroup&&!wasRoute&&!multi&&!dragged&&touchStart?.id===e.pointerId&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<=TAP_SLOP;
+ const tap=!gathered&&!wasGroup&&!wasRoute&&!multi&&!dragged&&touchStart?.id===e.pointerId&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<=TAP_SLOP;
  if(activePointers.size===2){
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});flushGesture();
  }else if(activePointers.size===1&&dragged&&previewGrab)movePreview({x:e.clientX,y:e.clientY});
@@ -3239,9 +3294,10 @@ canvas.addEventListener('pointerup',e=>{
  rebaseRemaining();
 });
 function endInterruptedPointer(e){
+ if(turnDrag?.id===e.pointerId)turnDrag=null;
  if(visitCamera?.active)return;
  if(!activePointers.has(e.pointerId))return;
- cancelStructureHold();
+ cancelStructureHold();holdCollect.stop();
  if(dragPointer===e.pointerId)interruptRoute();
  if(groupGesture?.id===e.pointerId)interruptGroupGesture();
  activePointers.delete(e.pointerId);dragged=true;multi=true;rebaseRemaining();
@@ -3459,7 +3515,12 @@ function openGraphicsSettings(){
  if(!dlg.open)dlg.showModal();
 }
 document.querySelector('#graphicsSettings').onclick=openGraphicsSettings;
-function panelStart(screen,title){syncGraphicControls=null;inspectedPowerType=null;clearStructureActions();resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
+function panelStart(screen,title){syncGraphicControls=null;inspectedPowerType=null;clearStructureActions();resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;nudgeTraining();}
+// Uma ação rápida, como abrir e fechar um painel, conta mesmo entre duas verificações.
+function nudgeTraining(){
+ if(window.labBootIsReady())queueMicrotask(()=>{if(!core.sandbox&&training.step?.skill)renderTraining();});
+}
+dlg.addEventListener('close',nudgeTraining);
 function uiStat(label,value){const e=element('div');e.append(element('span','ui-caption',label),element('strong','',value));return e}
 function uiSelect(options,label){const s=element('select');s.setAttribute('aria-label',label);for(const [id,name] of options){const o=element('option','',name);o.value=id;s.append(o)}return s}
 let shopTab='buy',shopQuery='',shopCategory='all';
@@ -3543,7 +3604,6 @@ function openShop(){
  if(shopTab!=='inventory'&&!canUseUniversalShop())return;
  renderHUD();cartBadge();const inventory=shopTab==='inventory',selling=shopTab==='sell',cart=shopTab==='cart';
  panelStart(inventory?'inventory':'shop',inventory?'Inventário':'Loja');
- if(inventory&&!core.sandbox&&!training.reached('montar-fornalha'))body.append(element('p','ui-card','Procure Madeira e confira a quantidade. Feche em × e use Localizar para coletar o próximo material.'));
  const hero=element('div','storeHero'),heading=element('div'),wallet=element('div');
  heading.append(element('b','',inventory?'Materiais armazenados':'FABRIK • Suprimentos'),element('small','',inventory?numberBR.format(stockCount())+' unidades':'Catálogo industrial'));
  const walletValue=element('strong','',inventory?numberBR.format(stockCount()):core.sandbox?'TESTE':money(core.getCash()));wallet.append(element('small','',inventory?'Estoque':'Saldo disponível'),walletValue);hero.append(heading,wallet);body.append(hero);
@@ -4077,12 +4137,12 @@ function openMachine(p,m){if(practice&&m)practice.open=core.grid[m.index];if(m?.
  if(focusFeed?.[0]===k)for(const b of body.lastElementChild.querySelectorAll('button'))if(b.textContent===focusFeed[1])b.classList.add('lessonFocus');
  }}if(m.out||m.stock)line('Saída / estoque: '+Object.entries(m.out||m.stock||{}).filter(([k,n])=>n>0).map(([k,n])=>core.cargoName(k)+' '+n).join(', '),button('Recolher',()=>{collectCell(p);openMachine(p,core.inspectAt(p.x,p.z));}));if(!dlg.open)dlg.showModal();}
 document.querySelector('#economyClose').onclick=()=>dlg.close();
-let trainingPan=restoredSave?.trainingPan??false, trainingZoom=restoredSave?.trainingZoom??false;
 const training=createTraining({version:SCRIPT_VERSION,saved:restoredSave?.training,legacyIndex:restoredSave?.trainingStep,
- steps:trainingSteps.map((step,i)=>({...step,task:trainingTasks[i],goal:trainingTasks[i][3]||1,read:x=>trainingTasks[i][2](x.core,x.pan,x.zoom)}))});
-const trainingWorld=()=>({core,pan:trainingPan,zoom:trainingZoom});
-// trainingStep continua gravado: é o que as versões até a 0.3.107 entendem.
-const trainingSave=()=>({trainingStep:training.index,trainingPan,trainingZoom,training:training.save()});
+ steps:trainingSteps,position:firstIndex,migrate});
+const trainingWorld=()=>({core,camera:cameraUse,selected,selection:actionIndex??-1,panel:dlg.open?dlg.dataset.screen:null,
+ visiting:!!visitCamera?.active,position:companyPosition(),mark:walkTarget});
+// trainingStep, trainingPan e trainingZoom continuam gravados: é o que as versões até a 0.3.107 entendem.
+const trainingSave=()=>{const n=training.position;return {trainingStep:n,trainingPan:n>0,trainingZoom:n>1,training:training.save()};};
 const inputDevice=createInputDevice({target:window,coarse:matchMedia('(pointer:coarse)').matches,onChange:()=>{if(window.labBootIsReady())renderTraining();}});
 const say=text=>forDevice(text,inputDevice.kind);
 const trainingTask=document.querySelector('#trainingTask'),trainingLocate=document.querySelector('#trainingLocate');
@@ -4484,7 +4544,7 @@ function tradeCards(section,items,{min=()=>1,max,refresh,run,label,note,presets}
  const list=element('div','storeCards'),updates=[],name=Object.keys(section.dataset)[0];section.append(list);
  for(const item of items){
   const k=item.product,lo=()=>min(k,item),hi=()=>max(k,item),card=element('article','storeCard'),art=element('div','storeArt'),price=element('div','storePrice'),change=element('small',''),total=element('small','ui-caption'),row=element('div','qtyRow'),qty=element('input');
-  art.append(buildThumb(k));
+  card.dataset.product=k;art.append(buildThumb(k));
   qty.type='number';qty.min=lo();qty.max=hi();qty.step=1;qty.value=lo();qty.inputMode='numeric';qty.setAttribute('aria-label','Quantidade de '+uiName(k));
   const amount=()=>Math.max(lo(),Math.min(hi(),Math.floor(Number(qty.value)||1)));
   const act=button(label,()=>{
@@ -4824,6 +4884,10 @@ function lessonFor(step){
  if(step.delivery)return introTimberLesson(core)||timberLesson(core);
  const buying=equipmentLesson(core,step.buy);if(buying)return buying;
  const task=step.task,[action,help]=task[1].split('\n');
+ const lack=step.sell&&missingOre(step,core);
+ if(lack)return {title:task[0],action,help,target:step.sell,build:null};
+ // Na loja, o botão leva até ela; já no balcão, não há para onde ir.
+ if(step.seller&&!nearCompany(step.seller))return {title:task[0],action,help,target:step.seller,seller:{key:step.seller,name:FERRUM_NAME},build:null};
  return {title:task[0],action,help,target:task[4],build:step.build};
 }
 function openLessonBuild(k){
@@ -4852,8 +4916,8 @@ function schoolHome(){
   if(practice)body.append(schoolButton('Retomar exercício',()=>dlg.close(),true));
   body.append(schoolButton('Voltar à Campanha',leavePractice));
  }else{
-  body.append(schoolButton(training.is('camera-mover')?'Começar pelo mapa':!training.finished?'Retomar objetivo · '+(training.index+1):'Voltar à fábrica',()=>{
-   dlg.close();if(training.is('camera-mover'))notice(say(training.step.quick)+'.');
+  body.append(schoolButton(training.is('C01-01')?'Começar pelo mapa':!training.finished?'Retomar · Capítulo '+training.step.chapter:'Voltar à fábrica',()=>{
+   dlg.close();if(training.is('C01-01'))notice(say(training.step.quick)+'.');
   },true));
  }
  body.append(element('small','ui-caption','TODAS AS AULAS · '+lessons.length+' TEMAS'));
@@ -4958,6 +5022,7 @@ function renderPractice(){
 }
 function schoolPrompt(step){
  if(!step)return '';
+ if(step.skill)return say(chapterPrompt(step,trainingWorld()));
  const buying=equipmentLesson(core,step.buy);if(buying)return buying.prompt;
  if(step.id==='engrenagem'){
   const cost=core.R.gear[0];
@@ -4997,8 +5062,9 @@ function showTraining(yard=false){
  panelStart(yard?'yard':'training',yard?(core.publicRoads?.timber?'TIMBER':'Madeireira'):'Primeiros passos');
  if(!yard){
   const card=element('div','ui-card trainingCard'),bar=element('progress');
-  bar.max=training.steps.length;bar.value=training.index;bar.setAttribute('aria-label','Progresso do treinamento');
-  card.append(element('small','ui-caption',task?'TREINAMENTO INDUSTRIAL · '+(training.index+1)+' / '+training.steps.length:'TREINAMENTO INDUSTRIAL'),bar);
+  const place=chapterPlace();
+  bar.max=place?.count??1;bar.value=place?.done??1;bar.setAttribute('aria-label','Progresso do capítulo');
+  card.append(element('small','ui-caption',place?.caption??'TREINAMENTO INDUSTRIAL'),bar);
   if(task){
    const head=element('div','ui-row');
    if(task[5])head.append(buildThumb(task[5]));
@@ -5035,12 +5101,100 @@ function showTraining(yard=false){
   if(task)body.append(trainingAction('Aula · '+lessons[step.lesson].name,()=>schoolLesson(step.lesson)));
   body.append(trainingAction('Escola industrial · Todas as aulas',schoolHome));
  }
- if(task&&!yard)body.append(trainingAction(last?'Pular objetivo':'Pular etapa',()=>{
-  if(!training.skip(step.id))return;
-  trainingRing.visible=false;renderTraining();saveGame();
- }));
+ if(task&&!yard){
+  body.append(trainingAction(last?'Pular objetivo':'Pular etapa',()=>{
+   if(!training.skip(step.id))return;
+   trainingRing.visible=false;renderTraining();saveGame();
+  }));
+  // Nada é entregue ao pular. O capítulo seguinte pede só o que faltar de verdade.
+  if(step.skill)body.append(trainingAction('Pular capítulo '+step.chapter+' · '+chapterNames[step.chapter],()=>{
+   if(!training.skipChapter())return;
+   trainingRing.visible=false;dlg.close();renderTraining();saveGame();
+  }));
+ }
  trainingDetail=yard?orderKey(core.lumberOrder()):lessonKey(step,lesson,training.progress(trainingWorld()),core.lumberOrder());
  if(!dlg.open)dlg.showModal();
+}
+// Capítulo, competência e posição dentro do capítulo, para o cartão.
+function chapterPlace(){
+ const s=training.step;if(!s)return null;
+ const list=training.steps.filter(q=>q.chapter===s.chapter),done=list.indexOf(s);
+ return {done,count:list.length,caption:('CAPÍTULO '+s.chapter+' · '+(s.skill||chapterNames[s.chapter])).toUpperCase()+' · '+(done+1)+' / '+list.length};
+}
+// Marca da caminhada: recalculada a cada entrada no Modo operacional.
+let walkTarget=null;
+function updateWalkTarget(){
+ if(!training.is('C01-08')||!visitCamera?.active){walkTarget=null;return;}
+ walkTarget??=walkMark(camera.position,visitCamera.clear,lessonRules.walk,visitCamera.facing());
+}
+// Botão ou cartão que a instrução pede agora, na tela ou no painel aberto.
+function lessonControls(step){
+ const get=q=>document.querySelector(q),menu=get('#top').classList.contains('minimized');
+ if(step.cue==='inventory')return [get('#sideInventory')];
+ if(step.cue==='visit'||step.id==='C01-08'&&!visitCamera?.active)return [menu?get('#visitModeButton'):get('#close')];
+ if(dlg.open&&(step.cue==='close'||step.cue==='exit'))return [get('#economyClose')];
+ if(step.cue==='exit')return [get('#visitExit')];
+ if(step.cue==='use'||step.seller&&step.panel&&!dlg.open&&nearCompany(step.seller))return [get('#visitInspect')];
+ if(!dlg.open||dlg.dataset.screen!==step.panel)return [];
+ const tab=step.sell?'sell':step.purchase?'buy':null,key=step.sell||step.purchase,button=tab&&body.querySelector('.tradeTabs [data-tab="'+tab+'"]');
+ if(!button)return [];
+ if(!button.classList.contains('active'))return [button];
+ const card=body.querySelector('[data-'+(step.sell?'sale':'equipment')+'] [data-product="'+key+'"]');
+ if(!card)return [];
+ if(!step.sell)return [card.querySelector('.buyAction')];
+ // A quantidade pedida vira um atalho. O jogador escolhe, confere a estimativa e vende.
+ const n=Math.min(core.inv[key]||0,sellLeft(step,core)),qty=card.querySelector('input');
+ let pick=card.querySelector('.lessonAmount');
+ if(!n){pick?.remove();return [];}
+ if(!pick){pick=element('button','lessonAmount');pick.onclick=()=>{qty.value=pick.dataset.n;qty.onchange();renderTraining();};card.querySelector('.qtyRow').after(pick);}
+ if(pick.dataset.n!==String(n)){pick.dataset.n=n;pick.textContent='Usar '+n;}
+ return [Number(qty.value)===n?card.querySelector('.buyAction'):pick];
+}
+let lessonCues=[];
+const lessonBanner=element('p','ui-card lessonBanner');lessonBanner.setAttribute('role','status');
+function cueLesson(step,text=''){
+ const next=step?.skill?lessonControls(step).filter(Boolean):[];
+ for(const e of lessonCues)if(!next.includes(e))e.classList.remove('lessonFocus');
+ for(const e of next){
+  if(!lessonCues.includes(e)&&body.contains(e))e.scrollIntoView({block:'nearest'});
+  e.classList.add('lessonFocus');
+ }
+ lessonCues=next;
+ // O painel cobre o cartão do objetivo: a instrução aparece dentro dele.
+ const show=!!step?.skill&&dlg.open&&!!step.panel&&step.panel===dlg.dataset.screen;
+ if(!show){lessonBanner.remove();return;}
+ const n=step.goal>1?' · '+training.progress(trainingWorld())+'/'+step.goal:'';
+ if(lessonBanner.textContent!==text+n)lessonBanner.textContent=text+n;
+ if(body.firstChild!==lessonBanner)body.prepend(lessonBanner);
+}
+// Uma seta por vez, sobre o alvo da etapa ou na borda da tela, na direção dele.
+const guideArrow=element('div','guideArrow');guideArrow.hidden=true;guideArrow.append(element('i','','➤'),element('b'));document.body.append(guideArrow);
+let lessonPoint=null;
+function refreshLessonMark(){
+ const next=lessonMark();
+ if(next){trainingRing.position.set(next.x,.09,next.z);trainingRing.scale.setScalar(next.radius);trainingRing.visible=true;}
+ else if(lessonPoint)trainingRing.visible=false;
+ lessonPoint=next;
+}
+function lessonMark(){
+ const step=!core.sandbox&&training.step;
+ if(!step?.mark||hudVisibility.hidden||dlg.open||droneFlight?.active||ride?.active)return null;
+ if(step.mark==='walk')return walkTarget&&{...walkTarget,radius:1};
+ if(step.seller&&!(core.companyTrade(step.seller)))return null;
+ const p=step.seller?core.companySpot(step.mark):trainingTarget(core,step.mark);
+ return p&&{radius:1.55,...p};
+}
+function positionLessonArrow(){
+ const p=lessonPoint;
+ if(!p){guideArrow.hidden=true;return;}
+ guideVector.set(p.x,.5,p.z).project(camera);
+ const visiting=visitCamera?.active,a=edgeArrow(guideVector,visiting?.62:.72);
+ // No mapa, com o alvo à vista, o círculo basta e a seta não cobre a jazida.
+ guideArrow.hidden=a.seen&&!visiting;if(guideArrow.hidden)return;
+ guideArrow.style.left=(a.x+1)*50+'%';guideArrow.style.top=(1-a.y)*50+'%';
+ guideArrow.firstChild.style.transform='rotate('+(a.seen?90:a.angle*180/Math.PI)+'deg)';
+ const from=visiting?camera.position:orbit.target,text=Math.max(1,Math.round(Math.hypot(p.x-from.x,p.z-from.z)))+' m';
+ if(guideArrow.lastChild.textContent!==text)guideArrow.lastChild.textContent=text;
 }
 let highlightedTool=null;
 function cueTool(tool){
@@ -5056,7 +5210,7 @@ function renderVisitTraining(){
  const mode=trainingTask.dataset.mode,show=!trainingPanel.hidden&&(mode==='normal'||mode==='exercise');
  if(visitTraining.hidden===show)visitTraining.hidden=!show;
  if(!show)return;
- const caption=mode==='exercise'?'PRÁTICA · VER ›':'OBJETIVO '+(training.index+1)+' / '+training.steps.length+' · VER ›';
+ const caption=mode==='exercise'?'PRÁTICA · VER ›':(chapterPlace()?.caption??'OBJETIVO')+' · VER ›';
  const text=trainingTask.querySelector('span')?.textContent||'';
  const [small,span]=visitTraining.children;
  if(small.textContent!==caption)small.textContent=caption;
@@ -5066,12 +5220,12 @@ visitTraining.onclick=()=>trainingTask.click();
 // No celular, a instrução essencial fica visível sem abrir o painel de ajuda.
 function renderTraining(){
  document.body.dataset.input=inputDevice.kind;
- refreshTraining();renderVisitTraining();
+ refreshTraining();refreshLessonMark();renderVisitTraining();
 }
 function refreshTraining(){
  if(core.sandbox&&beltHelp)stopBeltHelp();
  if(core.sandbox){
-  cueTool(null);updateOrder(null);deadlineBadge.hidden=true;trainingPanel.hidden=false;trainingRing.visible=false;trainingLocate.hidden=true;
+  cueTool(null);cueLesson(null);updateOrder(null);deadlineBadge.hidden=true;trainingPanel.hidden=false;trainingRing.visible=false;trainingLocate.hidden=true;
   for(const a of orderArrows)a.visible=false;
   trainingLocate.classList.remove('lessonFocus');
   if(practice){renderPractice();return;}
@@ -5082,18 +5236,13 @@ function refreshTraining(){
   return;
  }
  updateCompany(roboticsUI);updateCompany(energyUI);updateCompany(nexusUI);updateCompany(atlasUI);updateDeadline();contractNotices();
+ updateWalkTarget();
  const old=training.id,changed=training.update(trainingWorld()).length>0;
  const step=training.step,t=step?.task,n=training.progress(trainingWorld());
  if(changed){
   if(old==='entrega-timber'&&core.firstTimberOrder()?.completed)notice('Primeira entrega à TIMBER concluída! · '+money(core.firstTimberOrder().reward)+' · +'+core.firstTimberOrder().gain+' de reputação');
   if(beltHelp?.sent&&selected==='belt'&&!drafts.length&&!dragPath.length)setTool('inspect',false);
   trainingRing.visible=false;saveGame();
-  if(old==='coletar-madeira'&&training.is('coletar-pedra')&&!dlg.open){
-   panelStart('firstStock','Sua primeira coleta');
-   body.append(element('p','ui-card','A madeira foi para o inventário. Use-a mais tarde nas esteiras. O estoque de uma máquina fica separado e precisa ser recolhido.'),
-    trainingAction('Ver minha madeira',()=>showShop('inventory'),true),button('Continuar a coleta',()=>dlg.close()));
-   dlg.showModal();
-  }
  }
  const intro=core.firstTimberOrder();
  if(introSavedCore===core&&intro?.accepted&&introSavedDelivered!==intro.delivered)saveGame();
@@ -5113,6 +5262,7 @@ function refreshTraining(){
  cueTool(guideStep()||tool===selected?null:tool);
  trainingPanel.hidden=!t;
  if(!t){
+  cueLesson(null);
   const s=core.eterStatus();
   if(s.enabled){
    trainingPanel.hidden=false;trainingLocate.hidden=true;trainingTask.disabled=false;trainingTask.dataset.mode='eter';
@@ -5123,15 +5273,16 @@ function refreshTraining(){
  }
  if(trainingTask.dataset.mode!=='normal'||trainingTask.dataset.message!==key){
   trainingTask.disabled=false;trainingTask.dataset.mode='normal';trainingTask.dataset.message=key;
-  const progress=element('progress');progress.max=training.steps.length;progress.value=training.index;
-  progress.setAttribute('aria-label','Progresso do tutorial');
+  const progress=element('progress'),place=chapterPlace();progress.max=place.count;progress.value=place.done;
+  progress.setAttribute('aria-label','Progresso do capítulo');
   const message=say(prompt||step.quick||lesson.title);
   const counter=((t[3]||1)>1?' · '+n+'/'+t[3]:'');
-  trainingTask.replaceChildren(element('small','','OBJETIVO '+(training.index+1)+' / '+training.steps.length+'  ·  COMO FAZER ›'),element('span','',message+counter),progress);
+  trainingTask.replaceChildren(element('small','',place.caption+' ›'),element('span','',message+counter),progress);
   trainingLocate.textContent=guideStep()?(phase?'Recentrar':'Guiar'):lesson.seller?'Ir à loja':'Localizar';
   trainingLocate.classList.toggle('lessonFocus',guideStep()&&!phase);
   trainingLocate.hidden=!lesson.target;
  }
+ cueLesson(step,prompt||say(step.quick));
 }
 trainingTask.onclick=()=>practice?practicePanel():trainingTask.dataset.mode==='eter'?showEterJournal():showTraining();
 trainingLocate.onclick=()=>{
@@ -5471,7 +5622,7 @@ testButton.onclick=async()=>{
   if(!await showFabrikDialog({title:'Sair do Modo Teste',message:'As construções de teste serão descartadas. Sua partida normal será restaurada.',acceptLabel:'Sair',danger:true}))return;
   setTool('inspect',false);
   const n=normalSession;normalSession=null;practice=null;core=n.core;
-  training.restore(n.progress);trainingPan=n.pan;trainingZoom=n.zoom;
+  training.restore(n.progress);
   orbit.target.fromArray(n.target);camera.position.fromArray(n.position);orbit.update();
   
   elapsed=n.elapsed;phase=n.phase;moves=n.moves;rebuild();refreshTestMode();
@@ -5482,7 +5633,7 @@ testButton.onclick=async()=>{
  try{testCore=createFabrik3DCore({empty:true,size:192,sandbox:true,state:core.exportState()});}
  catch(e){console.warn('LAB: modo teste',e);notice('Não foi possível copiar a partida para o Modo Teste.',true);return;}
  saveGame();
- normalSession={core,progress:training.save(),step:training.index,pan:trainingPan,zoom:trainingZoom,target:orbit.target.toArray(),position:camera.position.toArray(),elapsed,phase,moves};
+ normalSession={core,progress:training.save(),training:trainingSave(),target:orbit.target.toArray(),position:camera.position.toArray(),elapsed,phase,moves};
  setTool('inspect',false);core=testCore;elapsed=0;phase=0;moves=new Map();
  rebuild();refreshTestMode();
  notice('Modo Teste ativado: construção e insumos gratuitos.');
@@ -5492,7 +5643,7 @@ document.querySelector('#clear').onclick=async()=>{
  if(!await showFabrikDialog({title:sandbox?'Reiniciar Modo Teste':'Nova partida',message:sandbox?'Reiniciar somente o Modo Teste? As construções de teste serão descartadas.':'Começar uma nova partida? A fábrica e o progresso atuais serão substituídos.',acceptLabel:'Reiniciar',danger:true}))return;
  resetCollection();setTool('inspect',false);core=createFabrik3DCore({empty:true,size:192,...(sandbox?{sandbox:true}:{})});rebuild();focusFactory();elapsed=0;phase=0;moves=new Map();
  if(sandbox){practice=null;renderTraining();renderHUD();notice('Novo mapa de teste.');return;}
- training.reset();trainingPan=false;trainingZoom=false;restoredSave=null;saveBlocked=false;renderTraining();renderHUD();saveGame();schoolHome();
+ training.reset();Object.assign(cameraUse,{moved:0,closer:1,farther:1,turned:0});restoredSave=null;saveBlocked=false;renderTraining();renderHUD();saveGame();schoolHome();
 };
 setInterval(renderTraining,500);renderHUD();
 const timer=new THREE.Clock();focusFactory();rebuild();setTool('inspect',false);
@@ -5865,7 +6016,7 @@ function loop(){
  updateAdaptiveGraphics(performance.now());syncAdaptiveStatus();
  updateVegetationWind(performance.now()*.001,gfx.wind,gfx.terrain);
  const dt=Math.min(timer.getDelta(),.05);
- if(!benchmark&&!droneFlight?.active)pollPad(dt);
+ if(!benchmark&&!droneFlight?.active){pollPad(dt);turnByKeys(dt);holdCollect.update(dt);}
  if(visitCamera?.active&&!ride.active){
   visitCamera.update(dt);harvest?.update(dt);
   const hint=byId('visitHint'),label=actionLabel();
@@ -5970,7 +6121,7 @@ function loop(){
  // Material swaps are limited to this diagnostic; restore before the next update.
  const testMaterials=benchmark?.materials;testMaterials?.apply();
  const gpuTimer=benchmark?.gpu;gpuTimer?.begin(performance.now()-benchmark.start>=3000);
- if(beltHelp)positionGuidePin();refreshTeachingPorts();
+ if(beltHelp)positionGuidePin();positionLessonArrow();refreshTeachingPorts();
  const renderStart=measured?performance.now():0;lighting.render(camera,gfx,poleSpots);
  if(visitCamera?.active&&!ride.active)harvest?.draw(renderer);
  gpuTimer?.end();testMaterials?.reset();
@@ -6029,7 +6180,7 @@ function startLabUpdater(){
    let state;
    if(core.sandbox){
     const n=normalSession;if(!n)throw Error('Partida normal indisponível.');
-    state={schema:1,savedAt:Date.now(),core:n.core.exportState(),trainingStep:n.step,trainingPan:n.pan,trainingZoom:n.zoom,training:n.progress,camera:{position:n.position,target:n.target}};
+    state={schema:1,savedAt:Date.now(),core:n.core.exportState(),...n.training,camera:{position:n.position,target:n.target}};
    }else state={schema:1,savedAt:Date.now(),core:core.exportState(),...trainingSave(),camera:visitCamera?visitCamera.snapshot():{position:camera.position.toArray(),target:orbit.target.toArray()}};
    // Verify the exact saved state with the existing core loader before replacing the page.
    createFabrik3DCore({empty:true,size:192,state:state.core});
@@ -6054,7 +6205,7 @@ function visitMessage(message,error=false){
 function actionLabel(){
  switch(selected){
   case 'inspect':return 'Toque para selecionar · Segure para mover';
-  case 'hand':return 'Coletar · Mire no recurso ou produto';
+  case 'hand':return 'Coletar · Mire no recurso ou produto. Segure para continuar';
   case 'select':return 'Marque estruturas para selecionar ou desmarcar';
   case 'groupCopy':case 'groupMove':return 'Marque o destino do grupo';
   case 'move':return 'Marque o destino e confirme';
@@ -6095,7 +6246,7 @@ const controlGuide=[
   ['B','Cancelar ou voltar. No modo operacional, volta ao mapa quando não há ação pendente.'],
   ['Y','Abrir o catálogo de construção.'],
   ['Select','Alternar entre mapa e modo operacional.'],
-  ['←','Ativar a coleta. Use A no recurso ou produto.'],
+  ['←','Ativar a coleta. Use A no recurso ou produto. Segure A na jazida para continuar coletando.'],
   ['↓','Selecionar. Use A nos dois cantos da área.'],
   ['→','Pedir confirmação para remover a seleção.']
  ]],
@@ -6113,7 +6264,7 @@ const controlGuide=[
   ['L3','Segure o analógico esquerdo pressionado para correr ou acelerar a câmera.'],
   ['LT','Afastar a câmera no mapa, sem prévia ativa.'],
   ['RT','Aproximar a câmera no mapa, sem prévia ativa.'],
-  ['R3','Sem função atribuída.']
+  ['R3','Abrir o inventário.']
  ]],
  ['Menus',[
   ['↑ / ↓','Navegar entre os campos e botões.'],
@@ -6178,6 +6329,7 @@ function clickAvailable(id){
  const b=byId(id);
  if(!b.disabled&&!b.closest('[hidden]'))b.click();
 }
+let padHeld=false;
 function padAction(id){
  if(safeView.active){if(id===1)safeView.back();return;}
  if(hudVisibility.hidden){
@@ -6190,8 +6342,12 @@ function padAction(id){
  const previewing=!byId('placementDock').hidden;
  switch(id){
   case 0:
-   if(visitCamera.active)visitCamera.interact();
-   else aimAction(pointOnMap(innerWidth/2,innerHeight/2));
+   padHeld=true;
+   if(visitCamera.active){visitCamera.interact();visitCamera.gatherAim();}
+   else{
+    const aim=()=>pointOnMap(innerWidth/2,innerHeight/2);
+    aimAction(aim());if(selected==='hand')holdCollect.start(()=>visitCamera.active||dlg.open?null:aim());
+   }
    break;
   case 1:
    if(byId('top').classList.contains('minimized'))byId('close').click();
@@ -6207,6 +6363,7 @@ function padAction(id){
    if(group||previewing){clickAvailable(group?'groupConfirm':'buildConfirm');return true;}
    break;
   case 8:toggleView();break;
+  case 11:showShop('inventory');break;
   case 13:setTool('select',false);break;
   case 14:setTool('hand',false);break;
   case 15:clickAvailable(selected==='select'?'groupRemove':'structureRemove');break;
@@ -6215,15 +6372,11 @@ function padAction(id){
 function padMotion(dt,x,y,rx,ry,fast,wheel){
  if(ride?.active){ride.pad(x,y,wheel);return;}
  if(visitCamera.active){visitCamera.drive(dt,x,y,rx,ry,fast);return;}
- const offset=camera.position.clone().sub(orbit.target);
- const s=new THREE.Spherical().setFromVector3(offset);
- if(rx||ry){
-  s.theta-=rx*dt*2.1;s.phi=clamp(s.phi+ry*dt*1.3,orbit.minPolarAngle,orbit.maxPolarAngle);
-  camera.position.copy(orbit.target).add(offset.setFromSpherical(s));orbit.update();
- }
+ if(rx||ry)turnCamera(-rx*dt*2.1,ry*dt*1.3);
+ const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
  if(x||y){
   const d=dt*Math.max(2,s.radius*.55)*(fast?2:1),c=Math.cos(s.theta),sn=Math.sin(s.theta);
-  translateCamera(new THREE.Vector3((c*x+sn*y)*d,0,(c*y-sn*x)*d));trainingPan=true;
+  translateCamera(new THREE.Vector3((c*x+sn*y)*d,0,(c*y-sn*x)*d));cameraUse.moved+=d*Math.hypot(x,y);
  }
  if(wheel&&byId('placementDock').hidden&&!['groupMove','groupCopy'].includes(selected))zoom(Math.exp(wheel*dt*1.5));
 }
@@ -6245,7 +6398,7 @@ for(const id of ['hudSettings','visitHudSettings','rideHudSettings'])byId(id).on
 const pollPad=createGamepad({
  modal:()=>fabrikDialog.open?fabrikDialog:dlg.open?dlg:diaryBook.isOpen?diaryBook.element:null,
  back:()=>fabrikDialog.open?finishFabrikDialog(false):dlg.open?dlg.close():diaryBook.close(),
- motion:(...a)=>{inputDevice.use('pad');padMotion(...a);},action:id=>{inputDevice.use('pad');return padAction(id);},
+ motion:(...a)=>{inputDevice.use('pad');padMotion(...a);},action:id=>{inputDevice.use('pad');return padAction(id);},held:on=>{if(!on&&padHeld){padHeld=false;holdCollect.stop();}},
  connected:(on,standard)=>{
   padActive=on;standardPad=!!standard;updateControlStatus();document.body.classList.toggle('withPad',on);
   if(on)notice(standard?'Controle conectado':'Controle genérico');
@@ -6257,6 +6410,7 @@ const safeView=createSafeView({camera,getCore:()=>core,getSafe:()=>environment.s
  read:()=>diaryBook.open(),changed:()=>{shadowDirty=true;}});
 visitCamera=createVisitCamera({camera,orbit,canvas,special:(ray,mode)=>(mode==='inspect'?safeView.aim(ray):null)||aimScrap(ray),getCore:()=>core,machines:machineGroup,names,pickSite:ray=>selected==='inspect'?environment.pickCompany(ray):null,siteAt:i=>environment.ferrumLot()?.has(i)?FERRUM_NAME:'',blocks:environment.blocksCamera,floorAt:environment.floorAt,viewFloor:environment.viewFloor,walkable:environment.walkableOutside,
  blocked:()=>dlg.open||fabrikDialog.open||diaryBook.isOpen||safeView.active||!!ride?.active,tool:()=>selected,apply:aimAction,
+ gather:holdCollect,
  hold:p=>{
   if(hudVisibility.hidden)return false;
   const m=core.inspectAt(p.x,p.z);

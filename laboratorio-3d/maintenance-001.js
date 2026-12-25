@@ -22,7 +22,7 @@ const perTick=type=>1/(serviceKits[kitFor(type)].fullSeconds*TICKS_PER_SECOND);
 
 // sizeOf(m): lado da área. power: slack(i): {grid,ok} de um gerador; ok: a rede dele aguenta a sua falta;
 // claim(plano), claimed(i) e sustains(i): folga da rede; load(m,on): consumo em kW trabalhando ou ocioso.
-export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sandbox,power}){
+export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sandbox,served=()=>{},power}){
  const {slack}=power;
  const jobs=new Set(),running=new Set(),stations=new Set(),busy=new Set(),serves=new Map(),coverage=new Map(),waiting=new Map();
  const settings={preventive:null,predictive:null,kits:null,priorities:{}},tools=new Set(['toolbox']);
@@ -112,6 +112,7 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   if(w.h<1&&!(s.n===0&&!s.kits&&!s.open))return false;
   s.open=0; // o resto do último kit não volta: as peças são inteiras
   giveBack(m,s);drop(i);delete w.fail;if(w.h>=1)delete w.extra;
+  served(m.type);
   return true;
  }
 

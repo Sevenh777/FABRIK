@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {trainingTasks} from '../training-002.js';
 import {trainingSteps,SCRIPT_VERSION,forDevice} from '../training-script-001.js';
+import {trainingSteps as currentSteps} from '../training-script-002.js';
 import {createTraining,entryChapter} from '../training-engine-001.js';
 import {createInputDevice} from '../input-device-001.js';
 import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../save-transfer-001.js';
@@ -35,7 +36,7 @@ test('interface: nenhuma etapa é identificada por número',()=>{
  const html=readFileSync(new URL('../construcao-01.html',import.meta.url),'utf8');
  assert.doesNotMatch(html,/training\.index\s*[<>=!]/);
  assert.doesNotMatch(html,/trainingTasks\[\d/);
- const ids=new Set(trainingSteps.map(s=>s.id)),used=[...html.matchAll(/training\.(?:is|reached)\('([^']+)'/g)].map(m=>m[1]);
+ const ids=new Set(currentSteps.map(s=>s.id)),used=[...html.matchAll(/training\.(?:is|reached)\('([^']+)'/g)].map(m=>m[1]);
  assert(used.length>8);for(const id of used)assert(ids.has(id),id);
 });
 
