@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createAgroLogistics} from '../agro-logistics-001.js';
+const world=()=>({W:20,H:20,idx:(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=0&&x<20&&z>=0&&z<20?z*20+x:-1,coords:i=>({x:i%20,z:Math.floor(i/20)}),agroSolids:new Set()});
+const p=(x,z=5)=>({x,z});
+const at=(w,x,z=5)=>w.idx(x,z);
+const line=(x,y,z=5)=>Array.from({length:y-x+1},(_,i)=>p(x+i,z));
+function setup(){
+ const w=world(),g=createAgroLogistics(w,i=>i!==at(w,15));
+ const build=(...args)=>assert(g.build(...args).ok,JSON.stringify(args));
+ return {w,g,build};
+}
+test('construction checks exact footprint, refuses occupied cells and atomic invalid route',()=>{
+ const {w,g,build}=setup();
+ build('belt',line(1,3),0);build('split',[p(4)],0);
+ assert(g.exists(at(w,4,4)));assert(w.agroSolids.has(at(w,4,4)));
+ assert(!g.build('merge',[p(4,4)],0).ok);
+ assert(!g.build('belt',line(14,16),0).ok);assert(!g.exists(at(w,14)));
+ assert(!g.build('tunnel',[p(8),p(9)],0).ok);
+ assert(!g.build('tunnel',[p(8),p(15)],0).ok);
+ assert(!g.build('tunnel',[p(8),p(11,6)],0).ok);
+ build('tunnel',[p(8),p(12)],0);
+ assert(!g.exists(at(w,10)));assert(g.exists(at(w,8))&&g.exists(at(w,12)));
+ assert(g.remove(at(w,12)).ok);assert(!g.exists(at(w,8))&&!w.agroSolids.has(at(w,12)));
+});
+test('real products traverse standard belts, split alternating, merge and tunnel, without duplication',()=>{
+ const {w,g,build}=setup();
+ build('belt',line(1,2),0);build('split',[p(3)],0);
+ build('belt',line(4,5),0);build('belt',line(4,5,4),0);
+ build('merge',[p(6)],0);build('tunnel',[p(7),p(11)],0);build('belt',[p(12)],0);
+ let inventory=4,received=0;const lanes=new Set();
+ for(let t=0;t<150;t++){
+  if(inventory)g.feed(at(w,1),'wheat',()=>{inventory--;return true;});
+  g.step();
+  for(const m of g.moves.values())if(m.from===at(w,3))lanes.add(m.lane);
+  g.take(at(w,12),()=>{received++;return true;});
+  assert.equal(inventory+received+[...g.nodes.values()].filter(m=>m.item).length,4);
+ }
+ assert.equal(received,4);assert.deepEqual([...lanes].sort(),[0,1]);
+});
+test('blocked flow retains cargo, saved tunnel link and turns restore, remove cannot destroy cargo',()=>{
+ const {w,g,build}=setup();build('tunnel',[p(1),p(5)],0);
+ assert(g.feed(at(w,1),'corn',()=>true));g.step();assert.equal(g.at(at(w,5)).item,'corn');
+ assert(!g.remove(at(w,1)).ok);assert(g.feed(at(w,1),'canola',()=>true));g.step();
+ assert.equal(g.at(at(w,1)).item,'canola');
+ const s=g.snapshot(),fresh=world(),restored=createAgroLogistics(fresh,()=>true,s);
+ assert.deepEqual(restored.snapshot(),s);
+ assert(!restored.take(at(fresh,5),()=>false));assert(restored.take(at(fresh,5),()=>true));restored.step();
+ assert.equal(restored.at(at(fresh,5)).item,'canola');
+ assert(restored.take(at(fresh,5),()=>true));assert(restored.remove(at(fresh,1)).ok);
+ const bad=structuredClone(s);bad.nodes[0][1].link=100;assert.throws(()=>createAgroLogistics(world(),()=>true,bad));
+});
+test('belt turn uses the connected lateral input and rejects wrong-facing tunnel',()=>{
+ const {w,g,build}=setup();
+ build('belt',[p(1,4),p(2,4),p(2,5),p(3,5)],0);
+ assert.equal(g.curve(at(w,2,4),g.at(at(w,2,4))),1);
+ assert.equal(g.curve(at(w,2,5),g.at(at(w,2,5))),-1);
+ build('tunnel',[p(4,5),p(4,8)],1);g.feed(at(w,3),'wheat',()=>true);
+ for(let t=0;t<10;t++)g.step();
+ assert.equal(g.at(at(w,3)).item,'wheat');
+});

@@ -223,6 +223,10 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    if(!Number.isSafeInteger(quantity)||quantity<=0||quantity>MAX_BAGGED-bagged)return false;
    bags=addCount(bags,'wheat',quantity);bagged+=quantity;return true;
   },
+  returnBags(crop,quantity){
+   if(!Object.hasOwn(CROPS,crop)||!Number.isSafeInteger(quantity)||quantity<=0||quantity>MAX_BAGGED-bagged)return false;
+   bags=addCount(bags,crop,quantity);bagged+=quantity;return true;
+  },
   takeBags(crop,quantity){
    if(!Object.hasOwn(CROPS,crop)||!Number.isSafeInteger(quantity)||quantity<=0||(bags[crop]??0)<quantity)return false;
    bags=addCount(bags,crop,-quantity);bagged-=quantity;return true;

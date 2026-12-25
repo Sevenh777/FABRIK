@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.109 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.110 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -130,7 +130,38 @@ try {
  for(const tool of ['plow','seed'])for(let z=planted.z;z<planted.z+planted.depth;z++)for(let x=planted.x;x<planted.x+planted.width;x++)empty.farm.work(planted.id,tool,x,z,0,1,{hand:true});
  for(let i=0;i<180;i++)empty.world.advance();assert(empty.farm.work(planted.id,'harvest',planted.x,planted.z,0,1,{single:true,offset:0}).changed);assert(empty.farm.unload(planted.id).ok);
  empty.campaignField(planted.id);click(/^Desmarcar campo$/);assert(!find(els.get('panelBody'),/^Desmarcar$/));assert(empty.farm.get(planted.id).stock>0);
+ // Real construction UI, screen projection, all four catalogue types, cargo and save.
+ els.get('panel').close();assert.equal(empty.mode,'map');
+ let area;
+ for(let z=6;z<180&&!area;z++)for(let x=6;x<180&&!area;x++){
+  if([0,1,2,3,4,5,8,9].every(dx=>empty.logisticsFree(empty.world.idx(x+dx,z)))&&[2,3,4].every(dx=>empty.logisticsFree(empty.world.idx(x+dx,z-1))))area={x,z};
+ }
+ assert(area,'faixa livre para construir logística');
+ const {x,z}=area;
+ empty.viewAt(x+4,z,15);empty.camera.updateMatrixWorld();
+ const tap=(a,b)=>{const v=new T.Vector3(a,0,b).project(empty.camera);empty.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
+ const build=(rx,points)=>{els.get('construction').onclick();click(rx);for(const [a,b] of points)tap(a,b);assert(!els.get('logisticsConfirm').disabled,els.get('logisticsNote').textContent);els.get('logisticsConfirm').onclick();els.get('logisticsCancel').onclick();};
+ build(/^Esteira comum/,[[x,z],[x+1,z]]);build(/^Divisor/,[[x+2,z]]);
+ build(/^Esteira comum/,[[x+3,z]]);build(/^Esteira comum/,[[x+3,z-1]]);
+ build(/^Combinador/,[[x+4,z]]);build(/^Esteira subterrânea/,[[x+5,z],[x+8,z]]);
+ build(/^Esteira comum/,[[x+9,z]]);
+ assert.equal(empty.logistics.nodes.size,9);
+ assert(!empty.farm.check({x,z,width:1,depth:1}).ok);
+ const harvested=empty.farm.collect(planted.id);assert(harvested.ok);
+ const deliveredCrop=planted.crop,label=({wheat:'Trigo',corn:'Milho',canola:'Canola'})[deliveredCrop],stock=empty.farm.baggedCrops()[deliveredCrop]??0;assert(stock>0);
+ tap(x,z);click(new RegExp('^Colocar 1 '+label));els.get('panel').close();assert.equal(empty.farm.baggedCrops()[deliveredCrop],stock-1);
+ for(let t=0;t<30;t++)empty.logistics.step();
+ assert.equal(empty.logistics.at(empty.world.idx(x+9,z)).item,deliveredCrop);
  empty.save();
+ const withCargo=await import(entry.href+'?logistics');
+ assert.equal(withCargo.logistics.at(withCargo.world.idx(x+9,z)).item,deliveredCrop);
+ assert.equal(withCargo.logistics.nodes.size,9);
+ withCargo.viewAt(x+4,z,15);withCargo.camera.updateMatrixWorld();
+ const v2=new T.Vector3(x+9,0,z).project(withCargo.camera);withCargo.mapTap({clientX:(v2.x+1)*195,clientY:(1-v2.y)*360});click(new RegExp('^Recolher '+label));
+ assert.equal(withCargo.farm.baggedCrops()[deliveredCrop],stock);
+ click(/^Remover a peça/);assert(!withCargo.logistics.at(withCargo.world.idx(x+9,z)));
+ assert(!withCargo.world.agroSolids.has(withCargo.world.idx(x+9,z)));
+ console.log('Logística: catálogo, prévia, construção das quatro peças, grão transportado e recuperado após reabrir, remoção libera célula.');
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  console.log('Carreira: demarcar dois cantos, remover campo inicial e restante, reabrir sem campo, recriar e preservar dinheiro, inventário, cabana e comércio.');
  console.log('Carreira: duas safras, moagem, duas vendas presenciais, compra do trator, milho, missão e reabertura; saves antigos intactos.');

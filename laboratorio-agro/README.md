@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.109
+# FABRIK Agro · LAB 0.1.110
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -541,3 +541,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 
 ### LAB 0.1.109 — Mundo agrícola sem empresas industriais herdadas
 - Retira as oito empresas antigas e seus bloqueios/demolições do Agro, mantendo o traçado viário, as jazidas e as estruturas próprias da Carreira. Os balcões de teste são independentes; os saves mantêm os mesmos identificadores.
+
+### LAB 0.1.110 — Construção logística
+- Menu → Construção: esteira comum (roteiro por dois toques e confirmação), divisor e combinador de duas células (giro e espelhamento), subterrânea (entrada e saída alinhadas, de 2 a 6 células), remoção segura. Construção gratuita nesta fase.
+- Reutiliza o planejador de percurso e as geometrias de esteiras do FABRIK 3D; terminais e junções seguem as medidas e materiais originais. A renderização agrupa as peças estáticas por geometria/material com instâncias.
+- Grãos existentes podem ser colocados/recolhidos nas peças; avançam por tick, dividem de forma alternada, convergem e atravessam os terminais. Congestionamento retém os itens. Nenhum item é criado ou descartado ao transportar/remover.
+- Saves mantêm peças e carga; partidas antigas começam sem rede. As peças reservam suas células, não tomam terras de plantio, estradas, jazidas ou instalações. Integração automática com moenda, silo e máquinas agrícolas será uma etapa posterior.

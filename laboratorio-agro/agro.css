@@ -368,3 +368,5 @@ body[data-menu-open] #mecaArms{visibility:hidden}
 #fieldMarkGuide{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:5;max-width:calc(100vw - 106px);display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1b3027ee;border-radius:10px;border:1px solid #b8ae6d;color:#ffe4a1;box-shadow:0 3px 10px #0006;font-size:13px}
 #fieldMarkGuide button{min-height:44px;font-size:12px;padding:5px 7px}
 body[data-menu-open] #fieldMarkGuide{display:none}
+
+#logisticsBar{position:fixed;z-index:18;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100% - 18px));padding:10px;border:1px solid #86a076;border-radius:12px;background:#202e25ed;color:#f8f4de;box-shadow:0 5px 20px #0006}#logisticsBar[hidden]{display:none}#logisticsBar strong,#logisticsBar small{display:block}#logisticsBar small{font-size:13px;margin:3px 0 8px}.logisticsActions{display:flex;flex-wrap:wrap;gap:5px}.logisticsActions button{flex:1;min-height:40px;font-size:13px;padding:5px 8px}#logisticsConfirm{background:#bad191;color:#23331f;font-weight:bold}#logisticsConfirm:disabled{opacity:.5}
