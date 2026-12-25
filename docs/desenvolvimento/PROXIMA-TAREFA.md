@@ -1,16 +1,18 @@
-# Tarefa 06.1 — Mapeamento e roteiro do tutorial
+# Tarefa 06.2 — Próxima etapa do tutorial
 
-**Estado: documentação concluída, aguarda aprovação do proprietário.** Não mesclar sem aprovação explícita. Nenhum código foi alterado.
+**Estado: próxima tarefa, não iniciada.** Começa somente após a aprovação do PR #78 (Fase 06.1) e autorização do proprietário, que confirma o escopo.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-06.1.md; documentos 06 e 11.
+CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-06.1.md; documento 06; documento 11, seções 2, 5, 10 e 12.
 
-## Pendente
-- Aprovar ou ajustar o roteiro (documento 11, seção 6).
-- Responder às decisões pendentes P1 a P10 (documento 11, seção 12).
+## Escopo sugerido, a confirmar
+Base do motor de treinamento: roteiro como dados, estados, save e migração, dispositivo ativo, cartão no mapa e no Modo operacional (documento 11, N01 a N08), sem trocar ainda o tutorial em jogo.
 
-## Depois da aprovação
-A implementação do motor de treinamento depende de nova autorização. Não iniciar automaticamente. Já registrados para o futuro, sem data:
-- Correção da rota de esteira que vira na boca da subterrânea (documento 11, risco R1).
+## Condições já aprovadas ou registradas
+- **P9:** o defeito das subterrâneas (documento 11, R1) é corrigido em tarefa isolada, antes de implementar C04.
+- **C11:** validar a viabilidade econômica antes de implementar o capítulo (documento 11, seção 4.6).
+- Saves existentes e a conclusão do tutorial antigo são preservados (P6).
+
+## Registrados para o futuro, sem data
 - Fase 05.5 — Logística e evolução das esteiras (documento 10, seção 17).
 - Jazidas finitas e expansão territorial, em etapa independente (documento 10, decisão 147).

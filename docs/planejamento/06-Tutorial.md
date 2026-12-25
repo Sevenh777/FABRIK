@@ -1,8 +1,8 @@
 # FABRIK 3D — 06 · Tutorial
 
-**Versão 1.2 — 25/12/2026 — Diretrizes de design aprovadas**
+**Versão 1.3 — 25/12/2026 — Diretrizes de design aprovadas**
 
-Roteiro executável proposto na Fase 06.1: `11-Roteiro-do-Tutorial.md`.
+Roteiro executável da Fase 06.1: `11-Roteiro-do-Tutorial.md`.
 
 ## 1. Objetivo
 Ensinar qualquer iniciante a jogar FABRIK por meio de ações reais, com autonomia básica em construção, produção, energia e comércio. Ensinar fazendo, não lendo. O treinamento ocorre na partida real e preserva o que foi construído.
@@ -48,11 +48,25 @@ Aprovadas em 25/12/2026 (Fase 06.1), ainda não implementadas:
 32. Cutscene introdutória curta, dentro do motor 3D e ignorável.
 33. Testar com iniciantes sem orientação externa antes da aprovação definitiva.
 
+### 3.1 Decisões complementares do roteiro
+Aprovadas em 25/12/2026, ainda não implementadas. Aplicação detalhada no documento 11, seção 12.
+
+- **P1:** rotação da câmera por botão direito e teclas Q/E.
+- **P2:** coleta contínua ao manter pressionado, preservando o balanceamento.
+- **P3:** região Florestal opcional.
+- **P4:** pesquisa prática no microtutorial MT-12.
+- **P5:** pular capítulo, permitindo revisão posterior.
+- **P6:** preservar a conclusão do tutorial antigo e oferecer novas lições na Central.
+- **P7:** cutscene de 25 a 35 segundos, quatro planos, ignorável desde o início.
+- **P8:** ajuda por inatividade em 8, 20 e 45 segundos.
+- **P9:** corrigir o defeito das subterrâneas em tarefa isolada antes de implementar C04.
+- **P10:** testar com pelo menos cinco iniciantes, representando toque, mouse e controle.
+
 ## 4. Linguagem visual
 Usar contornos contextuais, setas, estruturas fantasma, ícones estáticos de entrada e confirmação breve. Uma instrução acionável, preferencialmente de três a oito palavras (proposta, não limite rígido). Não ocultar controles essenciais nem sobrepor o alvo. A câmera não deve disputar controle com o jogador nem causar saltos. Distinguir entrada, saída e direção por forma e texto além da cor. Adaptar textos e ícones ao dispositivo ativo.
 
 ### 4.1 Cutscene introdutória
-Precede o tutorial e apresenta o universo de forma discreta. Não revelar o Éter, a catástrofe, o papel do programador, senhas, pistas ou desfecho. É curta, feita dentro do motor 3D e pode ser ignorada (decisão 32). Duração, planos, comportamento quando o tutorial é ignorado e revisão têm proposta no documento 11, seção 3, a confirmar.
+Precede o tutorial e apresenta o universo de forma discreta. Não revelar o Éter, a catástrofe, o papel do programador, senhas, pistas ou desfecho. É curta, feita dentro do motor 3D e pode ser ignorada desde o início (decisão 32). Dura de 25 a 35 segundos, em quatro planos (P7). Detalhes no documento 11, seção 3.
 
 ## 5. Matriz inicial de competências
 A cobertura foi conferida no código e distribuída em capítulos no documento 11. A tabela é um mapa de cobertura, não uma sequência fechada. Cada competência pode exigir várias etapas.
@@ -95,4 +109,4 @@ Ensinar sistemas avançados quando surgirem: automação, fluidos, fabricação 
 - Nenhum bloqueio narrativo ou econômico permanente; nenhuma regressão em saves ou comércio.
 
 ## 11. Pendências e escopo
-O levantamento e o roteiro com cada microetapa estão no documento 11, à espera de aprovação. Decisões pendentes: documento 11, seção 12. A arquitetura é proposta; nenhuma implementação foi realizada. Não estabelecer quantidade máxima de passos.
+O levantamento e o roteiro com cada microetapa estão no documento 11. As decisões P1 a P10 foram aprovadas e não há decisão de roteiro em aberto. Falta validar a viabilidade econômica de C11, ainda não simulada (documento 11, seção 4.6). A arquitetura é proposta; nenhuma implementação foi realizada. Não estabelecer quantidade máxima de passos.

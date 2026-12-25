@@ -1,7 +1,7 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.0 | **Estado:** proposta, aguarda aprovação do proprietário | **Data:** 25/12/2026
-**Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões)
+**Versão:** 1.1 | **Estado:** decisões P1 a P10 aprovadas; aguarda aprovação do PR #78 | **Data:** 25/12/2026
+**Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
 Roteiro executável do treinamento da Fase 06. Nada aqui foi implementado: o tutorial em jogo continua sendo o de 20 etapas. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
@@ -43,18 +43,19 @@ Entre dois capítulos o jogador explora livremente e retoma quando quiser. Ao re
 2. **Câmera.** Enquadra o alvo com suavidade só na entrada da etapa, para assim que o jogador mexe na visão e não volta sozinha. Botão Localizar repete o enquadramento.
 3. **Transição.** Confirmação breve (✓ e som), depois a próxima instrução. Nenhuma etapa avança por tempo ou clique genérico. As etapas de leitura pedem um toque no campo certo ou o painel aberto.
 4. **Reconciliação.** Condição já satisfeita não é exigida de novo. Quantidades produzidas e vendidas contam a partir da entrada na etapa, ou do capítulo quando indicado.
-5. **Ajuda por inatividade.** Proposta: 8 s repete a indicação; 20 s mostra a ajuda contextual; 45 s oferece “Mostrar onde” e “Entender”. O tempo não corre com painel de leitura aberto nem durante esperas de produção.
+5. **Ajuda por inatividade (P8).** 8 s repete a indicação; 20 s mostra a ajuda contextual; 45 s oferece “Mostrar onde” e “Entender”. O tempo não corre com painel de leitura aberto nem durante esperas de produção.
 6. **Ações permitidas.** Tudo continua livre, salvo o que destrói a estrutura guiada em uso, que pede confirmação no próprio tutorial.
 7. **Recuperação.** Nenhuma etapa entrega dinheiro ou item. Remover uma estrutura devolve o equipamento, e a coleta manual sempre rende.
 8. **Tela.** Cartão compacto com capítulo, competência, instrução e contador, sem cobrir controles nem o alvo.
+9. **Pular (P5).** O jogador pode pular o capítulo atual. Pular não entrega dinheiro nem item; o capítulo fica disponível para revisão na Central, e o seguinte pede só o que faltar no mundo real.
 
 ### 2.1 Gestos por dispositivo
 | Código | Gesto | Toque | Mouse e teclado | Controle |
 |---|---|---|---|---|
 | G01 | Mover a visão | Arraste com um dedo | Arraste com o botão esquerdo | Analógico esquerdo |
 | G02 | Aproximar e afastar | Dois dedos, abrindo e fechando | Roda do mouse | RT aproxima, LT afasta |
-| G03 | Girar a visão | Gire com dois dedos | **Não existe hoje** (P1) | Analógico direito |
-| G04 | Tocar no alvo | Toque | Clique | Leve o alvo ao centro e pressione A |
+| G03 | Girar a visão | Gire com dois dedos | Botão direito e arraste, ou teclas Q/E (P1, a criar) | Analógico direito |
+| G04 | Tocar no alvo; na coleta, manter pressionado (P2, a criar) | Toque; segure para coletar | Clique; segure para coletar | Leve o alvo ao centro e pressione A; segure para coletar |
 | G05 | Escolher ferramenta, menu ou botão | Toque no botão | Clique no botão | Direcional e A; Y abre Construir, ← Coletar, ↓ Selecionar |
 | G06 | Fechar painel | Toque em × | Clique em × | B |
 | G07 | Entrar no Modo operacional | Engrenagem → Modo operacional | Engrenagem → Modo operacional | Select |
@@ -100,7 +101,7 @@ O dispositivo ativo é o último usado; ao trocar, o texto e o ícone mudam na m
 
 ## 3. Cutscene introdutória (decisões 21 e 32)
 
-- Dentro do motor 3D, sobre o mapa real da partida nova. Proposta: 25 a 35 s, em quatro planos: vale ao amanhecer; estrada e empresas; jazidas e Expedição parada; câmera desce até o ponto inicial de C01.
+- Dentro do motor 3D, sobre o mapa real da partida nova. Dura de 25 a 35 s, em quatro planos (P7): vale ao amanhecer; estrada e empresas; jazidas e Expedição parada; câmera desce até o ponto inicial de C01.
 - Texto curto, sem narração obrigatória. Não menciona Éter, catástrofe, senhas, pistas ou o papel do programador.
 - **Ignorar** visível desde o primeiro segundo, em todos os dispositivos. Vista uma vez, não se repete; pode ser revista na Central de treinamento.
 - Quem ignora o tutorial ainda vê a cutscene, que pode ser ignorada em separado. Saves existentes não a exibem ao carregar.
@@ -165,7 +166,8 @@ Um jogador automático percorreu C01 a C10 no núcleo real do jogo, em 200 mapas
 - O tempo simulado foi de 31 a 42 minutos, incluídos cerca de 13 minutos de medições que também renderam dinheiro. **Não é previsão para uma pessoa.**
 - Em 165 dos 186 mapas a montadora coube dentro da linha. Nos outros 21, o capítulo de Energia espera mais, até cerca de 17 min.
 - O plano B levou cerca de 43 min simulados e terminou com pelo menos R$ 330.
-- C11 e as etapas de interface não foram simulados.
+- As etapas de interface não foram simuladas.
+- **C11 não foi simulado.** A viabilidade econômica dele ainda precisa ser validada (seção 4.6).
 
 ### 4.5 Por que não há bloqueio permanente
 - As jazidas da região Inicial têm 13.500 unidades cada e aceitam coleta manual sem ferramenta nem custo.
@@ -173,6 +175,17 @@ Um jogador automático percorreu C01 a C10 no núcleo real do jogo, em 200 mapas
 - O pedido da TIMBER, o kit de emergência e o depósito usam só materiais coletáveis ou ferro fundido à mão.
 - A renda da linha pode ser refeita do zero com R$ 90, o mesmo caminho de C02.
 - Limite conhecido: esgotar as jazidas em partida muito longa continua pendente na economia (decisão pós-auditoria), fora do horizonte do tutorial.
+
+### 4.6 Validação econômica pendente: C11
+A garantia de caminho até o fim vale para C01 a C10. Antes de implementar C11, validar por simulação no núcleo:
+
+- **Saldos de partida:** o fim de C10 com e sem a região Florestal, já que ela é opcional, incluindo o menor saldo medido (R$ 129).
+- **Caminhos:** roteiro principal, plano B e gerador abastecido à mão.
+- **C11-01 e C11-02:** custo e retorno de uma segunda linha com produto novo, com espaço e jazida disponíveis.
+- **C11-03:** compra de outro consumidor elétrico sem sobrecarga.
+- **C11-04:** venda do produto novo, sem depender de região ou reputação que o jogador possa não ter.
+
+Critério: concluir C11 em todos os casos, sem dinheiro ou item concedido, com espera medida. Se falhar, ajustar a etapa e apresentar ao proprietário.
 
 ## 5. Posições guiadas
 
@@ -208,7 +221,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 |---|---|---|---|---|---|---|
 | C01-01 | Arraste para mover a visão | Câmera | Partida nova ou lição revisada | G01 | Chão ao redor da Expedição | Livre |
 | C01-02 | Aproxime e afaste | Câmera | C01-01 | G02 | Expedição | Livre |
-| C01-03 | Gire a visão | Câmera | C01-02; dispositivo com esse gesto | G03 | Expedição | Livre |
+| C01-03 | Gire a visão | Câmera | C01-02 | G03 | Expedição | Livre |
 | C01-04 | Toque na Expedição | Seleção | C01-02 | G04 com Interagir | Contorno da Expedição | Expedição inicial |
 | C01-05 | Abra o inventário | Interface | C01-04 | G05 | Inventário, na lateral | Livre |
 | C01-06 | Feche o painel | Interface | C01-05 | G06 | Botão × do painel | Livre |
@@ -220,7 +233,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 |---|---|---|---|---|---|
 | C01-01 | Deslocar a visão | Deslocamento do alvo da câmera acima do mínimo, feito por gesto do jogador | E19 | Mostrar o ícone de arrastar sobre o chão | Botão Fábrica devolve a câmera ao ponto inicial |
 | C01-02 | Aproximar e depois afastar | Distância da câmera variou nos dois sentidos | E19 | Mostrar o ícone do gesto do dispositivo ativo | Mesma lição; nenhum recurso envolvido |
-| C01-03 | Girar a câmera | Ângulo horizontal mudou além do mínimo | E19 | Mostrar o ícone de girar | Sem gesto no dispositivo (mouse): a etapa não é exibida e fica marcada como não aplicável |
+| C01-03 | Girar a câmera | Ângulo horizontal mudou além do mínimo | E19 | Mostrar o ícone de girar | Repetir; botão Fábrica devolve a câmera ao ponto inicial |
 | C01-04 | Selecionar a estrutura | Seleção igual ao índice da Expedição da região Inicial | E19 | Contorno pulsa uma vez; seta se estiver fora da tela | Localizar enquadra o alvo de novo |
 | C01-05 | Abrir o painel | Painel do inventário aberto | E19 | Contorno no botão | Repetir; nada é gasto |
 | C01-06 | Fechar o painel | Nenhum painel aberto | E19 | Contorno no × | Se já estiver fechado, a etapa é reconhecida |
@@ -235,7 +248,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | ID | Instrução | Competência | Pré-condições | Dispositivo | Alvo visual | Posição guiada |
 |---|---|---|---|---|---|---|
 | C02-01 | Escolha Coletar | Extração | C01 concluído | G05 | Coletar, na barra inferior | Livre |
-| C02-02 | Colete 35 minérios de ferro | Extração | C02-01 | G04 (1 toque = 1 unidade) | Jazida de ferro da região Inicial | Células livres da jazida |
+| C02-02 | Colete 35 minérios de ferro | Extração | C02-01 | G04 (segure; 1 unidade por vez) | Jazida de ferro da região Inicial | Células livres da jazida |
 | C02-03 | Colete 20 carvões | Extração | C02-02 | G04 | Jazida de carvão | Células livres da jazida |
 | C02-04 | Colete 10 madeiras | Extração | C02-03 | G04 | Pinheiros da jazida de madeira | Células livres da jazida |
 | C02-05 | Confira o que coletou | Inventário | C02-04 | G05 | Inventário → linha Min. ferro | Livre |
@@ -538,7 +551,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 
 ### C10 — Progressão e pesquisa
 
-**Objetivo:** Entender reputação, projetos, regiões e contratos regulares. **Depende de:** C09. A compra da região é uma meta recomendada; as etapas marcadas como opcionais não impedem C11 (P3).
+**Objetivo:** Entender reputação, projetos, regiões e contratos regulares. **Depende de:** C09. A compra da região é uma meta opcional (P3); as etapas marcadas como opcionais não impedem C11.
 
 | ID | Instrução | Competência | Pré-condições | Dispositivo | Alvo visual | Posição guiada |
 |---|---|---|---|---|---|---|
@@ -649,7 +662,7 @@ Projetos técnicos também liberam a fabricação dos equipamentos na fabricador
 ## 9. Central de treinamento (decisões 16 e 31)
 
 - Entrada pela engrenagem, no lugar da Escola industrial, cujas 17 lições e práticas em cópia são reaproveitadas.
-- Lista por capítulo e por microtutorial, com estados: não vista, em andamento, concluída, não aplicável.
+- Lista por capítulo e por microtutorial, com estados: não vista, em andamento, concluída, pulada, não aplicável.
 - Revisar não altera o progresso principal, a fábrica nem a economia: a prática ocorre em cópia no Modo Teste, descartada na saída, sem recompensa.
 - Tópicos ainda não desbloqueados aparecem só com o nome da tecnologia. Nenhum texto menciona o mistério.
 
@@ -676,7 +689,7 @@ Projetos técnicos também liberam a fabricação dos equipamentos na fabricador
 | ID | Necessidade | Critério |
 |---|---|---|
 | N01 | Roteiro como dados: ID, ordem, versão, textos por dispositivo, alvo, validação | Nenhum índice fixo na interface |
-| N02 | Máquina de estados: bloqueada, ativa, concluída, reconhecida, não aplicável | Validação idempotente; recarregar não perde nem duplica |
+| N02 | Máquina de estados: bloqueada, ativa, concluída, reconhecida, pulada, não aplicável | Validação idempotente; recarregar não perde nem duplica |
 | N03 | Eventos ou contadores do núcleo para construção, produção, venda, entrega, energia e serviço | Mesmo resultado com jogo acelerado ou recarregado |
 | N04 | Contagem inicial por etapa, gravada no save | Etapa com estoque prévio não trava nem avança errado |
 | N05 | Campo de save novo e opcional | Saves antigos abrem; formato validado; nada dentro de `core` |
@@ -687,13 +700,15 @@ Projetos técnicos também liberam a fabricação dos equipamentos na fabricador
 | N10 | Fantasma, percurso, setas 1 e 2, marca no chão, seta fora da tela | Forma e texto, além da cor |
 | N11 | “Ir até” genérico para as seis empresas, depósitos e máquinas | Reposiciona o jogador diante do alvo |
 | N12 | Ajuda por inatividade e por erro | Tempos centralizados |
-| N13 | Exploração livre e retomada entre capítulos | Botão Continuar treinamento sempre disponível |
+| N13 | Exploração livre e retomada entre capítulos | Botão Continuar treinamento sempre disponível; pular capítulo com revisão posterior (P5) |
 | N14 | Fim da exceção do depósito (decisão 26): remover `training` da interface e do núcleo | Fora do alcance, transferência recusada em qualquer fase |
 | N15 | Central de treinamento e cenários prontos no Modo Teste (CT-01, CT-02) | Campanha idêntica antes e depois |
 | N16 | Gatilhos dos microtutoriais, com adiar e não repetir | Um por vez, nunca durante crise ou outro tutorial |
 | N17 | Cutscene no motor, ignorável | Sem recurso externo pesado; quadro estável no celular |
 | N18 | Registro local de dúvidas para o teste com iniciantes | Sem envio de dados; exportação manual |
 | N19 | Preços, quantidades e receitas lidos do jogo dentro da instrução | Nenhum valor econômico copiado no roteiro |
+| N20 | Rotação da câmera no mapa por botão direito e Q/E (P1) | Só no mapa: no Modo operacional, E continua sendo Interagir |
+| N21 | Coleta contínua ao manter pressionado (P2) | Mesmo rendimento por unidade e mesma jazida; ritmo definido na implementação, sem vantagem econômica sobre os toques |
 
 ### 10.3 Migração do progresso atual
 | Etapa atual | Situação | Novo ponto de entrada |
@@ -703,7 +718,7 @@ Projetos técnicos também liberam a fabricação dos equipamentos na fabricador
 | 6–10 | Fornalha e primeiro ferro | C03 |
 | 11–18 | Reserva, engrenagem, mineradora, esteiras | C04 |
 | 19 | Entrega da TIMBER | C05 ou C06, conforme o pedido |
-| 20 (concluído) | Tutorial terminado | Concluído; capítulos novos oferecidos na Central, sem obrigar |
+| 20 (concluído) | Tutorial terminado | Conclusão preservada (P6); capítulos novos oferecidos na Central, sem obrigar |
 
 O índice só sugere o ponto; o estado real do mundo decide. Pedido da TIMBER aceito ou pago nunca é refeito.
 
@@ -714,31 +729,34 @@ Dependem do tutorial atual e precisarão ser adaptados, não removidos: em `test
 
 | ID | Risco | Tratamento proposto |
 |---|---|---|
-| R1 | **Defeito do jogo:** rota automática que vira exatamente na boca da subterrânea é aceita, mas os itens param. Reproduzido na 0.3.106 | Corrigir em tarefa própria; até lá, o calculador descarta essas rotas |
+| R1 | **Defeito do jogo:** rota automática que vira exatamente na boca da subterrânea é aceita, mas os itens param. Reproduzido na 0.3.106 | Corrigir em tarefa isolada, antes de implementar C04 (P9); o calculador também descarta essas rotas |
 | R2 | Mapas sem rota até a Expedição (13 de 200) | Plano B, testado |
 | R3 | Instrução invisível no Modo operacional | N08 antes de C02 |
-| R4 | Coleta manual repetitiva: cerca de 650 toques no total | Observar com iniciantes. Reduzir exige mudar a coleta (P2) |
+| R4 | Coleta manual repetitiva: cerca de 650 toques no total | Observar com iniciantes. Coleta contínua (P2) reduz o esforço sem mudar o balanceamento |
 | R5 | Esperas em C08 a C10 | Liberar exploração durante a espera e mostrar quanto falta |
 | R6 | Jogador vende ou gasta material reservado | Validação por contagem e retorno só à coleta necessária |
 | R7 | Oferta regular demora em C10 | Mostrar contagem; etapa opcional |
 | R8 | Regressão em saves no meio do tutorial antigo | N05 e N06, com cópias de saves reais |
 | R9 | Mudança de preços ou receitas invalida o texto | Ler valores do jogo e repetir a simulação a cada mudança de economia |
+| R10 | Viabilidade econômica de C11 não comprovada | Validar conforme a seção 4.6 antes de implementar C11 |
 
-## 12. Decisões pendentes do proprietário
+## 12. Decisões P1 a P10
 
-| ID | Questão | Recomendação |
-|---|---|---|
-| P1 | Mouse e teclado não giram a câmera no mapa | Criar o controle (botão direito e Q/E). Sem ele, C01-03 é omitida nesse dispositivo |
-| P2 | Segurar para coletar várias unidades | Decidir depois do teste com iniciantes |
-| P3 | Comprar a região Florestal em C10 | Meta recomendada, não obrigatória |
-| P4 | Pesquisa prática fora do treinamento base | Manter no MT-12 |
-| P5 | Destino de “Pular objetivo” | Trocar por “Pular capítulo”, reversível pela Central |
-| P6 | Saves com tutorial antigo concluído | Não reabrir; oferecer a Central |
-| P7 | Duração e planos da cutscene (seção 3) | 25 a 35 s |
-| P8 | Tempos de ajuda por inatividade | 8, 20 e 45 s, a calibrar |
-| P9 | Quando corrigir o defeito R1 | Antes da implementação de C04 |
-| P10 | Perfil e quantidade de testadores iniciantes | Ao menos 5 pessoas, com toque, mouse e controle representados |
+Aprovadas pelo proprietário em 25/12/2026, ainda não implementadas. Não há decisão de roteiro em aberto.
+
+| ID | Tema | Decisão aprovada | Onde se aplica |
+|---|---|---|---|
+| P1 | Câmera no mapa | Girar com o botão direito do mouse e com as teclas Q/E | G03, C01-03, N20 |
+| P2 | Coleta manual | Coleta contínua ao manter pressionado, preservando o balanceamento | G04, C02, N21 |
+| P3 | Região Florestal | Compra opcional | C10-06 a C10-12 |
+| P4 | Pesquisa prática | Fica no microtutorial MT-12 | C10-04, MT-12 |
+| P5 | Pular | Pular capítulo, com revisão posterior | Seção 2, regra 9; N13 |
+| P6 | Tutorial antigo concluído | Conclusão preservada; novas lições oferecidas na Central | Seção 10.3, N06 |
+| P7 | Cutscene | 25 a 35 segundos, quatro planos, ignorável desde o início | Seção 3, N17 |
+| P8 | Ajuda por inatividade | 8, 20 e 45 segundos | Seção 2, regra 5; N12 |
+| P9 | Defeito das subterrâneas (R1) | Corrigir em tarefa isolada, antes de implementar C04 | R1 |
+| P10 | Teste com iniciantes | Pelo menos cinco, representando toque, mouse e controle | Seção 13 |
 
 ## 13. Teste com iniciantes (decisão 33)
 
-Cada pessoa joga desde a cutscene, sem orientação externa. Registrar por etapa: tempo, ajudas abertas, erros por código e abandono. C11 é a prova de autonomia. Etapa que gerar a mesma dúvida em duas pessoas é revista e testada de novo. A aprovação definitiva depende desse resultado, não da simulação.
+Pelo menos cinco iniciantes, representando toque, mouse e controle (P10). Cada pessoa joga desde a cutscene, sem orientação externa. Registrar por etapa: tempo, ajudas abertas, erros por código e abandono. C11 é a prova de autonomia. Etapa que gerar a mesma dúvida em duas pessoas é revista e testada de novo. A aprovação definitiva depende desse resultado, não da simulação.

@@ -1,6 +1,6 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4 e 05.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Fase 06.1 (roteiro do tutorial, só documentação) aguarda aprovação.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4 e 05.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Fase 06.1 (roteiro do tutorial, só documentação) finalizada, aguarda aprovação do PR #78. Próxima: Fase 06.2.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
@@ -41,7 +41,8 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 05.4 — Armazenamento industrial | Aprovada e mesclada (PR #74) |
 | 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário, sem data |
 | 05.6 — Integração final da infraestrutura industrial | Aprovada e mesclada (PR #77) |
-| 06.1 — Mapeamento e roteiro do tutorial | Documentação concluída, aguarda aprovação |
+| 06.1 — Mapeamento e roteiro do tutorial | Documentação finalizada, aguarda aprovação (PR #78) |
+| 06.2 — Próxima etapa do tutorial | Próxima tarefa, não iniciada |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -362,11 +363,13 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 ### Fase 06.1 — Mapeamento e roteiro do tutorial (25/12/2026)
 - Branch: `claude/wizardly-newton-q8baid`; base `8dad9ea`; commits no pull request. Sem mudança de código nem de versão.
 - Decisões 22 a 33 registradas no documento 06. Roteiro no documento 11: 11 capítulos e 142 microetapas, 29 microtutoriais mapeados e requisitos do futuro motor.
-- Economia conferida por simulação no núcleo, em 200 mapas, a partir de R$ 0. Detalhes em `RELATORIO-FASE-06.1.md`.
+- Decisões P1 a P10 aprovadas pelo proprietário e registradas nos documentos 06 e 11.
+- Economia de C01 a C10 conferida por simulação no núcleo, em 200 mapas, a partir de R$ 0. C11 ainda não simulado. Detalhes em `RELATORIO-FASE-06.1.md`.
 
 ## Pendências
-- **Defeito encontrado na Fase 06.1:** rota automática de esteira que vira exatamente na boca da subterrânea é aceita e construída, mas os itens param. Não corrigido (fora do escopo).
-- Tutorial: o cartão do objetivo some no Modo operacional; mouse e teclado não giram a câmera no mapa. Decisões pendentes no documento 11, seção 12.
+- **Defeito encontrado na Fase 06.1:** rota automática de esteira que vira exatamente na boca da subterrânea é aceita e construída, mas os itens param. Correção em tarefa isolada, antes de implementar o capítulo C04 (decisão P9).
+- Tutorial: o cartão do objetivo some no Modo operacional; mouse e teclado não giram a câmera no mapa. Solução prevista no documento 11 (N08 e N20).
+- Tutorial: validar a viabilidade econômica do capítulo C11, ainda não simulada, antes de implementá-lo (documento 11, seção 4.6).
 - Ao reabrir um save, a contagem de religamento após sobrecarga de poste recomeça. A de falta de energia é preservada.
 - Armazenamento: volumes, capacidades, vazões, receitas e projetos provisórios, a calibrar em partida longa. Os preços dos armazéns foram aprovados.
 - Logística: evolução das esteiras e rebalanceamento da vazão dos armazéns adiados para uma etapa futura (documento 10, seção 17).
