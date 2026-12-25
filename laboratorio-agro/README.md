@@ -1,10 +1,10 @@
-# FABRIK Agro Sandbox · LAB 0.1.103
+# FABRIK Agro · LAB 0.1.104
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
 ## Jogar
 
-A partir da 0.1.80, a entrada única é o Sandbox completo. Links antigos inclusive os de Campanha, Rios e Cooperativo abrem o Sandbox e usam somente o save `fabrik.agro.lab.save.v1.sandbox` e seu backup. Os progressos legados são preservados sem migração ou sobrescrita. As seções de versões anteriores são histórico de desenvolvimento, não modos atualmente disponíveis.
+A partir da 0.1.104, a nova Carreira usa ?modo=carreira e save independente .career; o Sandbox permanece no endereço original. Links antigos inclusive os de Campanha, Rios e Cooperativo abrem o Sandbox e usam somente o save `fabrik.agro.lab.save.v1.sandbox` e seu backup. Os progressos legados são preservados sem migração ou sobrescrita. As seções de versões anteriores são histórico de desenvolvimento, não modos atualmente disponíveis.
 
 Abra `laboratorio-agro/index.html` por HTTP. **Meu campo** enquadra o campo inicial (8×8). Toque nele e use o trator para arar e semear. Depois da maturação, use a colheitadeira, leve o trigo à grade amarela e descarregue para ensacar no estoque. Use o volante e a barra no toque ou WASD/setas no teclado, Espaço para o implemento e E para descarregar. Em **Caminhar**, arraste para olhar e use o analógico para andar. **Empresas** localiza os oito pontos da malha rodoviária. **Demarcar** permite criar outros campos.
 
@@ -514,3 +514,7 @@ Menu → Equipar garra no MECA. Analógicos independentes elevam e orientam os d
 ### LAB 0.1.103 — Serra florestal SET7 S-01
 
 - Segundo implemento do MECA, alternado com a garra. Motor liga/desliga, disco de corte animado e proteção traseira. Corte por contato da parte exposta do disco com troncos, sem apagar árvores distantes ou afetar veículos. Estado do implemento salvo; motor sempre desligado na reabertura.
+
+### LAB 0.1.104 — Primeira Carreira
+
+Nova entrada ?modo=carreira. Começa sem veículos e R$ 0. Moenda, mercado agrícola e concessionária SET7 separados fisicamente, com missões e venda presencial. Trigo inicial; milho e canola após comprar o primeiro trator. Contratos adicionais por produto, sem substituir vendas comuns. Saves Sandbox e Campanha histórica preservados.

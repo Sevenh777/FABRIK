@@ -113,3 +113,13 @@ test('campaign truck loads real flour and credits delivery once through the shar
  assert(g.loadFlour(20));assert(!g.loadFlour(6));assert.equal(g.state().flour,4);
  assert.equal(g.receiveTruckFlour(20),160);assert.equal(g.state().cash,260);
 });
+test('career market sells raw crops and optional contracts consume exact products only once',()=>{
+ const bags={wheat:9,corn:30,canola:28},farm={baggedCrops:()=>bags,takeBags(k,n){if(n>bags[k])return false;bags[k]-=n;return true;}};
+ const locked=createCampaign();assert.equal(locked.sellRaw(farm,'wheat'),0);assert(!locked.acceptContract('corn1'));
+ const g=createCampaign({tractor:true,cash:20});
+ assert.equal(g.sellRaw(farm,'wheat'),36);assert.equal(g.sellRaw(farm,'wheat'),0);
+ assert(g.acceptContract('corn1'));assert(!g.acceptContract('corn1'));assert.equal(g.deliverContract('corn1'),0);
+ for(let i=0;i<5;i++)g.process(farm,'corn');
+ assert.equal(g.deliverContract('corn1'),432);assert.equal(g.state().goods.cornmeal,6);
+ const r=createCampaign(g.state());assert.equal(r.deliverContract('corn1'),0);assert.equal(r.state().contracts.corn1,'complete');assert.equal(r.state().cash,488);
+});

@@ -17,6 +17,12 @@ export const CAMP_CHAINS=Object.freeze({
  corn:{crop:'Milho',item:'cornmeal',name:'Fubá',price:13,seconds:1.25},
  canola:{crop:'Canola',item:'oil',name:'Óleo de canola',price:11,seconds:1.55},
 });
+export const RAW_PRICES=Object.freeze({wheat:4,corn:6,canola:5});
+export const CAREER_ORDERS=Object.freeze([
+ {id:'flour2',item:'flour',name:'Farinha para a vila',quantity:24,bonus:96},
+ {id:'corn1',item:'cornmeal',name:'Fubá para o mercado',quantity:24,bonus:120},
+ {id:'oil1',item:'oil',name:'Óleo para a cooperativa',quantity:24,bonus:110}
+]);
 export const campProcessable=(bags,state)=>Object.keys(CAMP_CHAINS).some(k=>(k==='wheat'||state.tractor)&&(bags[k]??0)>0);
 export const campGoods=state=>state.flour+(state.goods?.cornmeal??0)+(state.goods?.oil??0);
 const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max?n:0;
@@ -25,9 +31,10 @@ export function createCampaign(old){
  let cornmeal=count(old?.goods?.cornmeal,1e9),oil=count(old?.goods?.oil,1e9);
  const fleet=Object.fromEntries(Object.keys(CAMP_FLEET).filter(id=>owned&&old?.fleet?.[id]===true).map(id=>[id,true]));
  let combine=owned&&old?.combine===true;
+ const contracts=Object.fromEntries(CAREER_ORDERS.filter(o=>['active','complete'].includes(old?.contracts?.[o.id])).map(o=>[o.id,old.contracts[o.id]]));
  let order=sold>0&&old?.order==='complete'?'complete':sold>0&&old?.order==='active'?'active':'available';
  return {
-  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},fleet:{...fleet}}),
+  state:()=>({cash,flour,sold,tractor:owned,order,combine,goods:{cornmeal,oil},fleet:{...fleet},...Object.keys(contracts).length?{contracts:{...contracts}}:{}}),
   acceptOrder(){
    if(!sold||owned||order!=='available')return false;
    order='active';return true;
@@ -56,6 +63,25 @@ export function createCampaign(old){
    return proceeds;
   },
   sell(){return this.sellProduct('flour');},
+  sellRaw(farm,crop){
+   if(!owned||!Object.hasOwn(RAW_PRICES,crop))return 0;
+   const n=farm.baggedCrops()[crop]??0,paid=n*RAW_PRICES[crop];
+   if(!Number.isSafeInteger(n)||n<=0||cash+paid>1e12||!farm.takeBags(crop,n))return 0;
+   cash+=paid;return paid;
+  },
+  acceptContract(id){
+   if(!owned||contracts[id]||!CAREER_ORDERS.some(o=>o.id===id))return false;
+   contracts[id]='active';return true;
+  },
+  deliverContract(id){
+   const o=CAREER_ORDERS.find(o=>o.id===id);
+   if(!o||contracts[id]!=='active')return 0;
+   const n={flour,cornmeal,oil}[o.item],paid=o.quantity*Object.values(CAMP_CHAINS).find(r=>r.item===o.item).price+o.bonus;
+   if(n<o.quantity||cash+paid>1e12||o.item==='flour'&&sold+o.quantity>1e9)return 0;
+   if(o.item==='flour'){flour-=o.quantity;sold+=o.quantity;}
+   else if(o.item==='cornmeal')cornmeal-=o.quantity;else oil-=o.quantity;
+   contracts[id]='complete';cash+=paid;return paid;
+  },
   owns:id=>fleet[id]===true,
   buyVehicle(id,park){
    if(!Object.hasOwn(CAMP_FLEET,id)||!owned||fleet[id]||cash<CAMP_FLEET[id].price||!park())return false;
@@ -119,5 +145,7 @@ export function campaignSites(spawn,field,walkable,clear){
  const mill=points.filter(p=>distance(p,south)>1.6).sort((a,b)=>distance(a,south)-distance(b,south))[0];
  const shop=mill&&points.filter(p=>distance(p,spawn)>7&&distance(p,mill)>7)
   .sort((a,b)=>Math.abs(distance(a,spawn)-10)-Math.abs(distance(b,spawn)-10))[0];
- return mill&&shop?{mill,shop}:null;
+ const market=shop&&points.filter(p=>distance(p,spawn)>4&&distance(p,mill)>4.5&&distance(p,shop)>5)
+  .sort((a,b)=>Math.abs(distance(a,spawn)-7)-Math.abs(distance(b,spawn)-7))[0];
+ return mill&&shop&&market?{mill,shop,market}:null;
 }

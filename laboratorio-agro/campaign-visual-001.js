@@ -1,10 +1,10 @@
 import * as T from 'three';
 
 // Small roadside cooperative counter; the marked service area stays free.
-export function addCampaignCounter(scene,p){
- const group=new T.Group();group.name='Balcão da Loja de Veículos';
+export function addCampaignCounter(scene,p,kind="shop"){
+ const group=new T.Group();group.name=kind==='market'?'Mercado Agrícola':'Concessionária SET7';
  const wood=new T.MeshStandardMaterial({color:0x8b6342,roughness:.9});
- const steel=new T.MeshStandardMaterial({color:0x486348,roughness:.7});
+ const steel=new T.MeshStandardMaterial({color:kind==='market'?0x486348:0x2f4d63,roughness:.7});
  const canvas=new T.MeshStandardMaterial({color:0xd9b276,roughness:1});
  function box(m,x,y,z,w,h,d){
   const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);group.add(q);
@@ -14,7 +14,11 @@ export function addCampaignCounter(scene,p){
  box(wood,0,.83,0,.95,.10,.88);
  for(const x of [-.37,.37])box(steel,x,1.16,-.32,.055,.75,.055);
  box(steel,0,1.55,-.15,1.01,.06,.78);
- box(canvas,-.22,.95,0,.25,.16,.22);box(canvas,.12,.94,-.15,.22,.13,.27);
+ if(kind==='market'){
+  box(canvas,-.22,.95,0,.25,.16,.22);box(canvas,.12,.94,-.15,.22,.13,.27);
+ }else{
+  box(steel,-.22,.94,0,.26,.08,.22);box(canvas,.12,.91,-.15,.28,.025,.27);
+ }
  group.position.set(p.x,0,p.z);scene.add(group);
 }
 export function makeHandTools(camera){
