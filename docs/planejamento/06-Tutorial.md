@@ -1,12 +1,14 @@
 # FABRIK 3D — 06 · Tutorial
 
-**Versão 1.1 — 23/12/2026 — Diretrizes de design aprovadas**
+**Versão 1.2 — 25/12/2026 — Diretrizes de design aprovadas**
+
+Roteiro executável proposto na Fase 06.1: `11-Roteiro-do-Tutorial.md`.
 
 ## 1. Objetivo
 Ensinar qualquer iniciante a jogar FABRIK por meio de ações reais, com autonomia básica em construção, produção, energia e comércio. Ensinar fazendo, não lendo. O treinamento ocorre na partida real e preserva o que foi construído.
 
 ## 2. Regra fundamental: cobertura sem limite de etapas
-Não existe teto de passos. As vinte e uma decisões de design não representam vinte e uma etapas de treinamento. Se forem necessárias 50, 80, 100 ou mais interações, o roteiro deverá comportá-las. A quantidade decorre das competências necessárias e dos testes com iniciantes. Não condensar ações distintas em uma instrução longa para reduzir a contagem. Não confundir simplicidade visual com superficialidade pedagógica. Tecnologias avançadas recebem microtutoriais contextuais no primeiro contato.
+Não existe teto de passos. As trinta e três decisões de design não representam trinta e três etapas de treinamento. Se forem necessárias 50, 80, 100 ou mais interações, o roteiro deverá comportá-las. A quantidade decorre das competências necessárias e dos testes com iniciantes. Não condensar ações distintas em uma instrução longa para reduzir a contagem. Não confundir simplicidade visual com superficialidade pedagógica. Tecnologias avançadas recebem microtutoriais contextuais no primeiro contato.
 
 ## 3. Decisões aprovadas
 1. Interações guiadas, animações e instruções curtas.
@@ -31,14 +33,29 @@ Não existe teto de passos. As vinte e uma decisões de design não representam 
 20. Salvar cada etapa concluída e retomar exatamente de onde parou.
 21. Exibir uma cutscene introdutória antes do tutorial, sem revelar o mistério do Projeto Éter.
 
+Aprovadas em 25/12/2026 (Fase 06.1), ainda não implementadas:
+
+22. Treinamento contínuo dividido em capítulos.
+23. Permitir explorar entre capítulos e retomar.
+24. Começar sem dinheiro, ensinando extração e comércio.
+25. Tecnologias avançadas ensinadas no primeiro contato ou desbloqueio.
+26. Ensinar acesso presencial ao depósito e remover a exceção temporária durante a futura implementação.
+27. Ensinar inspeção, desgaste, fabricação de kits e manutenção manual; automação posteriormente.
+28. Ensinar diagnóstico e recuperação de falhas em situações controladas.
+29. Instruções compactas sobre o cenário, sem ocultar controles.
+30. Mostrar capítulo e competência atual.
+31. Central de treinamento acessível pelo Menu, com lições práticas revisáveis.
+32. Cutscene introdutória curta, dentro do motor 3D e ignorável.
+33. Testar com iniciantes sem orientação externa antes da aprovação definitiva.
+
 ## 4. Linguagem visual
 Usar contornos contextuais, setas, estruturas fantasma, ícones estáticos de entrada e confirmação breve. Uma instrução acionável, preferencialmente de três a oito palavras (proposta, não limite rígido). Não ocultar controles essenciais nem sobrepor o alvo. A câmera não deve disputar controle com o jogador nem causar saltos. Distinguir entrada, saída e direção por forma e texto além da cor. Adaptar textos e ícones ao dispositivo ativo.
 
 ### 4.1 Cutscene introdutória
-Precede o tutorial e apresenta o universo de forma discreta. Não revelar o Éter, a catástrofe, o papel do programador, senhas, pistas ou desfecho. Roteiro, duração, opção de pular, comportamento quando o tutorial é ignorado e possibilidade de revisão permanecem pendentes.
+Precede o tutorial e apresenta o universo de forma discreta. Não revelar o Éter, a catástrofe, o papel do programador, senhas, pistas ou desfecho. É curta, feita dentro do motor 3D e pode ser ignorada (decisão 32). Duração, planos, comportamento quando o tutorial é ignorado e revisão têm proposta no documento 11, seção 3, a confirmar.
 
-## 5. Matriz inicial de competências (proposta a validar no código)
-A tabela é um mapa de cobertura, não uma sequência fechada. Cada competência pode exigir várias etapas.
+## 5. Matriz inicial de competências
+A cobertura foi conferida no código e distribuída em capítulos no documento 11. A tabela é um mapa de cobertura, não uma sequência fechada. Cada competência pode exigir várias etapas.
 
 | Área | Competências |
 |---|---|
@@ -51,6 +68,9 @@ A tabela é um mapa de cobertura, não uma sequência fechada. Cada competência
 | Contratos | Consultar encomenda, interpretar quantidade e recompensa, aceitar, entregar conforme regras, conferir pagamento e reputação |
 | Energia | Identificar gerador, abastecer, posicionar distribuição, conectar consumidor, verificar capacidade e consumo, corrigir falta de energia |
 | Expansão | Comprar equipamentos, reconhecer dependências, fabricar componentes simples, ampliar produção, comparar custos e receitas |
+| Armazenamento | Aproximar-se do depósito, guardar, retirar, controlar a saída automática |
+| Manutenção | Inspecionar integridade, fabricar kits, pedir e acompanhar o serviço manual |
+| Diagnóstico | Ler o estado da máquina, encontrar a causa da parada, corrigir e confirmar |
 | Autonomia | Construir, alimentar, conectar e operar uma linha funcional; comercializar sua produção com auxílio reduzido |
 
 ## 6. Especificação de cada microetapa
@@ -75,4 +95,4 @@ Ensinar sistemas avançados quando surgirem: automação, fluidos, fabricação 
 - Nenhum bloqueio narrativo ou econômico permanente; nenhuma regressão em saves ou comércio.
 
 ## 11. Pendências e escopo
-Auditar catálogo, controles, receitas, preços, eventos, empresas e estado atual do tutorial antes de fechar o roteiro executável. Definir cada microetapa, posição, texto, duração de ajuda e teste de aceitação com base no jogo real. Definir os detalhes da cutscene introdutória (seção 4.1). A matriz e a arquitetura acima são propostas de planejamento; nenhuma implementação foi realizada. Não estabelecer quantidade máxima de passos.
+O levantamento e o roteiro com cada microetapa estão no documento 11, à espera de aprovação. Decisões pendentes: documento 11, seção 12. A arquitetura é proposta; nenhuma implementação foi realizada. Não estabelecer quantidade máxima de passos.

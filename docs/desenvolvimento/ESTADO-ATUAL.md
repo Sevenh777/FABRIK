@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Fase 05.6 (0.3.106) aprovada funcionalmente, aguarda autorização para mesclar.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4 e 05.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Fase 06.1 (roteiro do tutorial, só documentação) aguarda aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #76.
-- Versão do jogo: 0.3.105 na `main` (HUD e título da página); 0.3.106 proposta na Fase 05.6. O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #77 (`8dad9ea`).
+- Versão do jogo: 0.3.106 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -40,7 +40,8 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 05.3 — Manutenção industrial | Aprovada e mesclada (PR #73) |
 | 05.4 — Armazenamento industrial | Aprovada e mesclada (PR #74) |
 | 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário, sem data |
-| 05.6 — Integração final da infraestrutura industrial | Aprovada funcionalmente, aguarda mesclagem (PR #77) |
+| 05.6 — Integração final da infraestrutura industrial | Aprovada e mesclada (PR #77) |
+| 06.1 — Mapeamento e roteiro do tutorial | Documentação concluída, aguarda aprovação |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -356,9 +357,16 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Saves: campo opcional novo, `power.wait`, com a contagem para religar a rede. Os da 0.3.105 abrem com o mesmo conteúdo.
 - Testes: 65 de 65 aprovados. Detalhes em `RELATORIO-FASE-05.6.md`.
 - Correção pontual pedida na aprovação: pico de 55 a 62 ms com 300 estações reduzido para cerca de 9 ms; erro no cálculo de fluxo da rede corrigido.
-- Aprovação funcional em 25/12/2026. A mesclagem aguarda o proprietário (PR #77).
+- Aprovação funcional em 25/12/2026. Mesclada no PR #77.
+
+### Fase 06.1 — Mapeamento e roteiro do tutorial (25/12/2026)
+- Branch: `claude/wizardly-newton-q8baid`; base `8dad9ea`; commits no pull request. Sem mudança de código nem de versão.
+- Decisões 22 a 33 registradas no documento 06. Roteiro no documento 11: 11 capítulos e 142 microetapas, 29 microtutoriais mapeados e requisitos do futuro motor.
+- Economia conferida por simulação no núcleo, em 200 mapas, a partir de R$ 0. Detalhes em `RELATORIO-FASE-06.1.md`.
 
 ## Pendências
+- **Defeito encontrado na Fase 06.1:** rota automática de esteira que vira exatamente na boca da subterrânea é aceita e construída, mas os itens param. Não corrigido (fora do escopo).
+- Tutorial: o cartão do objetivo some no Modo operacional; mouse e teclado não giram a câmera no mapa. Decisões pendentes no documento 11, seção 12.
 - Ao reabrir um save, a contagem de religamento após sobrecarga de poste recomeça. A de falta de energia é preservada.
 - Armazenamento: volumes, capacidades, vazões, receitas e projetos provisórios, a calibrar em partida longa. Os preços dos armazéns foram aprovados.
 - Logística: evolução das esteiras e rebalanceamento da vazão dos armazéns adiados para uma etapa futura (documento 10, seção 17).
