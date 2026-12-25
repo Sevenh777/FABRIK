@@ -1,6 +1,6 @@
 # Relatório da Fase 06.4 — Capítulo C03, posições guiadas e contadores de construção
 
-**Estado:** concluída, aguarda aprovação para mesclar | **Versão:** LAB 0.3.109 → 0.3.110 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #85, `4ea30ac`) | **Versão:** LAB 0.3.109 → 0.3.110 | **Data:** 25/12/2026
 **Branch:** `claude/wizardly-newton-q8baid` | **Base:** `b02d9de` (merge do PR #83)
 
 ## O que muda para o jogador

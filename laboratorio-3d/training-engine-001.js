@@ -19,7 +19,8 @@ function readProgress(raw,steps,version){
  return {steps:{...raw.steps},active:raw.active??null,from:raw.from};
 }
 
-// steps: [{id,chapter,read(ctx),goal,since,applies(ctx),legacy,fresh}]
+// steps: [{id,chapter,read(ctx),goal,since,applies(ctx,status),legacy,fresh}]
+//  goal: número ou goal(ctx). status(id): resultado de uma etapa anterior.
 //  read: medida atual. since: conta só o que acontecer depois de a etapa começar.
 //  legacy: número equivalente nos saves até a 0.3.107. fresh: etapa que não existia neles.
 // legacyIndex: esse número, no save aberto. entry(n): posição correspondente no roteiro atual.
@@ -34,7 +35,8 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
  function start(state,position){
   const p=readProgress(upgrade(state),steps,version);
   // Uma versão anterior do jogo não conhece este campo; na divergência, vale o índice.
-  const agrees=p&&(position===undefined||legacyAt(Object.keys(p.steps).length)===position);
+  // Num roteiro anterior, o índice é o de lá: vale a etapa em que ele entra no atual.
+  const at=p&&Object.keys(p.steps).length,agrees=p&&(position===undefined||legacyAt(at)===position||state.script!==version&&entry(position)===at);
   if(agrees){results=p.steps;active=p.active;from=p.from;return;}
   const n=Math.max(0,Math.min(steps.length,Number.isInteger(position)?entry(Math.max(0,position)):0));
   results=Object.fromEntries(steps.slice(0,n).map(s=>[s.id,s.fresh?'off':'done']));active=null;from=undefined;
@@ -43,27 +45,29 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
 
  const current=()=>steps[index()]??null;
  const finish=result=>{results[current().id]=result;active=null;from=undefined;};
+ const status=id=>!known.has(id)?null:results[id]??(id===current()?.id?'active':'locked');
+ const goal=ctx=>{const g=current()?.goal??1;return typeof g==='function'?g(ctx):g;};
  function progress(ctx){
   const s=current();if(!s)return 0;
   const value=Number(s.read(ctx))||0;
-  return Math.max(0,Math.min(s.goal??1,s.since?value-(active===s.id?from??value:value):value));
+  return Math.max(0,Math.min(goal(ctx),s.since?value-(active===s.id?from??value:value):value));
  }
  // Avança todas as etapas cujo resultado já existe. Repetir a chamada não muda nada.
  function update(ctx){
   const changed=[];
   for(let s;(s=current());){
    const seen=active===s.id;
-   if(s.applies&&!s.applies(ctx)){changed.push([s.id,'off']);finish('off');continue;}
+   if(s.applies&&!s.applies(ctx,status)){changed.push([s.id,'off']);finish('off');continue;}
    if(!seen){active=s.id;from=s.since?Number(s.read(ctx))||0:undefined;}
    // O contador voltou atrás (outro mundo ou save restaurado): conta de novo a partir daqui.
    else if(s.since)from=Math.min(from??Infinity,Number(s.read(ctx))||0);
-   if(progress(ctx)<(s.goal??1))break;
+   if(progress(ctx)<goal(ctx))break;
    const result=seen?'done':'known';changed.push([s.id,result]);finish(result);
   }
   return changed;
  }
  return {
-  steps,update,progress,
+  steps,update,progress,goal,status,
   get index(){return index();},
   get legacy(){return legacyAt(index());},
   // Posição dentro do capítulo ativo.
@@ -80,7 +84,6 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
    if(!known.has(id))throw Error('Etapa desconhecida: '+id);
    return index()>=steps.findIndex(s=>s.id===id);
   },
-  status:id=>!known.has(id)?null:results[id]??(id===current()?.id?'active':'locked'),
   skip(id){if(!id||current()?.id!==id)return false;finish('skipped');return true;},
   // Pula o que falta do capítulo ativo. Não entrega dinheiro nem item.
   skipChapter(n){

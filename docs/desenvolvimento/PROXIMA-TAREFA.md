@@ -1,12 +1,12 @@
 # Próxima tarefa — a definir pelo proprietário
 
-**Estado: não iniciada.** A Fase 06.4 (C03, posições guiadas e contadores de construção, 0.3.110) aguarda aprovação para mesclar. A tarefa seguinte começa somente com autorização do proprietário, que confirma o escopo.
+**Estado: não iniciada.** A Fase 06.4 foi aprovada e mesclada (PR #85, `4ea30ac`). A Fase 06.5 (C04, automação logística, 0.3.111) aguarda aprovação para mesclar. A tarefa seguinte começa somente com autorização do proprietário, que confirma o escopo.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-06.4.md; documento 06; documento 11, seções 2, 5, 6 e 10.
+CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-06.5.md; documento 06; documento 11, seções 2, 5, 6 e 10.
 
 ## Sugestão, a confirmar
-Fase 06.5: capítulo C04 (Automação logística) no lugar das etapas atuais da mineradora e das esteiras, usando as posições já calculadas, com o percurso desenhado no mapa (restante de N10) e o plano B para mapas sem rota.
+Fase 06.6: capítulo C05 (Armazenamento) do documento 11. A entrega atual à TIMBER só é substituída em C06.
 
 ## Condições já aprovadas ou registradas
 - **C11:** validar a viabilidade econômica antes de implementar o capítulo (documento 11, seção 4.6).
