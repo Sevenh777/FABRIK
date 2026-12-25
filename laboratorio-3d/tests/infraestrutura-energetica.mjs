@@ -40,18 +40,41 @@ test('parâmetros: todo consumidor e componente existe, tem vendedor e consumo',
  assert(powerNodes.pole.capacity<powerNodes.steelpole.capacity&&powerNodes.steelpole.capacity<powerNodes.substation.capacity);
 });
 
-test('balanço único: trechos separados com fonte dividem a geração; poste sem fonte fica desconectado',()=>{
+// Fornalha elétrica pesada sempre com trabalho.
+const load=m=>{Object.assign(m.buf,{crushed:20,limestone:20,coal:20});m.out={};return m;};
+const grids=c=>c.getPowerStatus().grids;
+
+test('conexão física: redes separadas não dividem geração nem baterias; o apagão fica na rede em déficit',()=>{
  const s=site(26,6,NIGHT);
- fuelled(s.put('generator',0,0));s.put('battery',14,0);
- const far=s.put('electricfurnace',16,0),alone=s.put('electricfurnace',25,2);s.put('pole',25,0);
- busy(far);busy(alone);s.run(2);
- assert.equal(s.c.getPowerStatus().networks,3);
- assert(far.electricOn);assert.equal(alone.electricOn,false);assert.equal(alone.status,'Sem energia');
- assert.equal(s.node(25,0).state,'off');assert.equal(s.node(14,0).state,'normal');
- assert.equal(s.c.getPowerStatus().disconnected,1);assert.equal(s.c.getPowerStatus().blackout,false);
+ fuelled(s.put('generator',0,0));const ok=busy(s.put('electricfurnace',2,0));
+ const b=s.put('battery',14,0),far=busy(s.put('electricfurnace',16,0)),alone=busy(s.put('electricfurnace',25,2));s.put('pole',25,0);
+ s.run(3);
+ assert(ok.electricOn);assert.equal(b.charge,0,'a sobra não atravessa o vão');
+ assert.deepEqual([far.electricOn,far.status,alone.electricOn,alone.status],[false,'Sem energia',false,'Sem energia']);
+ const e=s.c.getPowerStatus();assert.equal(e.networks,3);assert.equal(e.disconnected,1);assert.equal(e.blackout,true);
+ assert.deepEqual(e.grids.map(g=>[g.blackout,g.supplied]),[[false,75],[true,0]]);near(e.deficit,75);
+ assert.equal(s.node(25,0).state,'off');assert.equal(s.node(14,0).state,'overload');assert.equal(s.node(0,0).state,'normal');
+ b.charge=50;s.run(1);assert(far.electricOn);near(b.charge,49);near(grids(s.c)[0].supplied,75);
 });
 
-test('déficit apaga tudo, sem prioridade; progresso e materiais ficam; religa após estabilidade',()=>{
+test('ligar e separar redes: a energia passa a fluir pelo cabo e deixa de fluir sem ele',()=>{
+ const s=site(26,6,NIGHT);
+ fuelled(s.put('advgenerator',0,0));s.put('pole',3,0);s.put('pole',15,0);
+ const b=s.put('battery',17,0);b.charge=20;const near1=busy(s.put('electricfurnace',4,2)),far=busy(s.put('electricfurnace',16,2));
+ const feed=()=>{busy(near1);busy(far);};
+ s.run(8,feed);assert(near1.electricOn&&far.electricOn);near(b.charge,12);assert.equal(grids(s.c).length,2);
+ s.put('pole',9,0);s.run(1,feed);
+ assert.equal(grids(s.c).length,1);near(b.charge,12+powerNodes.battery.charge/TICKS_PER_HOUR);near(grids(s.c)[0].supplied,150);
+ near(s.node(9,0).load,75+powerNodes.battery.charge,'o poste do meio conta o que passa por ele');
+ s.remove(9,0);const at=b.charge;s.run(1,feed);assert.equal(grids(s.c).length,2);near(b.charge,at-1);assert(far.electricOn&&near1.electricOn);
+ // Sem reserva, só o lado sem gerador apaga. Religado o cabo, volta sozinho após a estabilidade.
+ b.charge=0;s.run(3,feed);assert(near1.electricOn&&!far.electricOn);
+ const kept={t:far.t,out:{...far.out}};
+ s.put('pole',9,0);s.run(powerRules.reconnectTicks-1,feed);assert(near1.electricOn&&!far.electricOn);assert.deepEqual({t:far.t,out:far.out},kept);
+ s.run(1,feed);assert(far.electricOn);
+});
+
+test('déficit apaga a rede inteira, sem prioridade; progresso e materiais ficam; religa após estabilidade',()=>{
  const s=site(12,7,NIGHT);
  fuelled(s.put('generator',0,0));s.put('pole',2,0);s.put('pole',7,0);
  const a=busy(s.put('electricblast',3,2)),small=busy(s.put('electricfurnace',7,2));
@@ -72,22 +95,98 @@ test('déficit apaga tudo, sem prioridade; progresso e materiais ficam; religa a
 });
 
 test('sobrecarga desarma só o setor do poste, sem dano, e religa quando a carga cabe',()=>{
- const s=site(17,8,NIGHT),cap=powerNodes.pole.capacity;
- fuelled(s.put('advgenerator',0,0));
- fuelled(s.put('advgenerator',0,2));fuelled(s.put('advgenerator',0,4));
- s.put('pole',3,2);s.put('pole',9,2);s.put('pole',15,2);
- const heavy=[];
- for(const [x,z] of [[7,0],[8,0],[9,0],[10,0],[11,0]]){const m=s.put('electricblast',x,z);Object.assign(m.buf,{crushed:20,limestone:20,coal:20});heavy.push(m);}
- const other=busy(s.put('electricfurnace',15,4));s.run(3);
+ const s=site(17,10,NIGHT),cap=powerNodes.pole.capacity;
+ for(const z of [0,2,4])fuelled(s.put('advgenerator',0,z));
+ s.put('pole',3,2);s.put('pole',9,2);s.put('pole',3,7);
+ const heavy=[7,8,9,10,11].map(x=>load(s.put('electricblast',x,0))),other=busy(s.put('electricfurnace',3,9));s.run(3);
  assert(5*powerUse.electricblast>cap);
  assert(heavy.every(m=>!m.electricOn&&m.status==='Sobrecarga no poste'));assert(other.electricOn);
- assert.deepEqual([s.node(9,2).state,s.node(9,2).tripped,s.node(15,2).state],['overload',true,'normal']);
- assert.equal(s.c.getPowerStatus().overloads,1);near(s.c.getPowerStatus().demand,powerUse.electricfurnace);
+ assert.deepEqual([s.node(9,2).state,s.node(9,2).tripped,s.node(3,2).state,s.node(3,7).state],['overload',true,'normal','normal']);
+ near(s.node(9,2).load,1875);
+ assert.equal(s.c.getPowerStatus().overloads,1);assert.equal(s.c.getPowerStatus().blackout,false);near(s.c.getPowerStatus().demand,powerUse.electricfurnace);
  assert.deepEqual(heavy.map(m=>m.buf.crushed),[20,20,20,20,20]);
- // Um segundo poste divide as máquinas; nada foi destruído.
- s.put('pole',9,3);s.run(powerRules.reconnectTicks+1);
- assert(heavy.every(m=>m.electricOn));assert.equal(s.c.getPowerStatus().overloads,0);
- assert(s.node(9,2).load<=cap&&s.node(9,3).load<=cap);
+ // Um poste ao lado não basta: toda a potência ainda passa pelo primeiro.
+ s.put('pole',9,3);s.run(12);assert(heavy.every(m=>!m.electricOn));
+ // Com torres na linha inteira, cabe.
+ for(const [x,z] of [[9,3],[9,2],[3,2]])s.remove(x,z);s.put('steelpole',3,2);s.put('steelpole',9,2);s.run(powerRules.reconnectTicks+1);
+ assert(heavy.every(m=>m.electricOn));assert.equal(s.c.getPowerStatus().overloads,0);near(s.node(3,2).load,1875);
+});
+
+test('poste intermediário: conta o que transmite, desliga o que depende dele e volta após ampliar a linha',()=>{
+ const s=site(24,6,NIGHT);
+ fuelled(s.put('advgenerator',0,0));fuelled(s.put('advgenerator',0,2));
+ for(const x of [3,9,15,21])s.put('pole',x,2);
+ const first=busy(s.put('electricfurnace',4,4)),a=[13,14,15].map(x=>load(s.put('electricblast',x,0))),b=[20,21].map(x=>load(s.put('electricblast',x,0)));
+ const all=[first,...a,...b],feed=()=>{busy(first);[...a,...b].forEach(load);};s.run(3,feed);
+ // Nenhum setor passa do limite sozinho, mas 1.875 kW precisam cruzar 9 e 15.
+ assert(first.electricOn);assert(a.concat(b).every(m=>!m.electricOn));
+ const tripped=[3,9,15,21].filter(x=>s.node(x,2).tripped);assert.deepEqual(tripped,[15],'desliga o gargalo mais próximo da carga');
+ assert.equal(s.node(21,2).state,'off');assert.equal(a[0].status,'Sobrecarga no poste');assert.equal(b[0].status,'Sobrecarga na linha');
+ near(s.node(15,2).load,1875);assert.equal(s.node(9,2).state,'normal');
+ // Trocar só o do fim transfere o gargalo para o seguinte.
+ s.remove(15,2);s.put('steelpole',15,2);s.run(8,feed);assert(s.node(9,2).tripped&&!a[0].electricOn&&first.electricOn);
+ s.remove(9,2);s.put('steelpole',9,2);s.remove(3,2);s.put('steelpole',3,2);
+ s.run(powerRules.reconnectTicks+1,feed);
+ assert(all.every(m=>m.electricOn));near(s.node(3,2).load,1950);near(s.node(9,2).load,1875);near(s.node(21,2).load,750);
+});
+
+test('postes seguidos não são pulados: a linha não ganha capacidade com postes próximos',()=>{
+ const s=site(20,6,NIGHT);fuelled(s.put('advgenerator',0,0));fuelled(s.put('advgenerator',0,2));
+ for(let x=5;x<=15;x+=2)s.put('pole',x,2);s.put('pole',3,2);
+ const m=[13,14,15,16,17].map(x=>load(s.put('electricblast',x,0)));s.run(3,()=>m.forEach(load));
+ const net=s.c.powerNetworks();assert.equal(net.links.length,6);
+ assert(s.c.getPowerStatus().overloads>0&&m.every(q=>!q.electricOn));
+});
+
+test('caminhos redundantes e anel: a capacidade é a soma dos postes, e a energia nunca se multiplica',()=>{
+ const s=site(18,14,NIGHT);
+ for(const z of [4,6,8])fuelled(s.put('advgenerator',0,z));
+ // Dois ramos de postes comuns entre a torre de saída e a da carga: 2 × 1.500 kW.
+ s.put('steelpole',3,6);s.put('pole',5,3);s.put('pole',5,9);s.put('pole',11,3);s.put('pole',11,9);s.put('steelpole',14,6);
+ const m=[13,14,15,16,17].map(x=>load(s.put('electricblast',x,5))).concat([16,17].map(x=>load(s.put('electricblast',x,7))));
+ const feed=()=>{m.forEach(load);for(const z of [4,6,8])fuelled(s.at(0,z));};
+ s.run(3,feed);
+ const e=s.c.getPowerStatus();near(e.supplied,2625);near(e.generation,3600);near(e.wasted,975);assert(m.every(q=>q.electricOn));
+ // Conservação em cada corte do anel: os dois ramos somam o que chega, sem contar duas vezes.
+ near(s.node(5,3).load+s.node(5,9).load,2625);assert(s.node(5,3).load<=1500&&s.node(5,9).load<=1500);near(s.node(3,6).load,2625);
+ // Ramo rompido: sobra um caminho de 1.500 kW, menos que a carga.
+ s.remove(5,3);s.run(2,feed);assert(m.some(q=>!q.electricOn));assert(s.c.getPowerStatus().overloads>=1);assert.equal(s.c.getPowerStatus().blackout,false);
+ s.put('pole',5,3);s.run(powerRules.reconnectTicks+1,feed);assert(m.every(q=>q.electricOn));near(s.c.getPowerStatus().supplied,2625);
+});
+
+test('setor isolado por sobrecarga: geração local pequena não o segura, e a rede de origem segue ligada',()=>{
+ const s=site(24,6,NIGHT);
+ fuelled(s.put('advgenerator',0,0));fuelled(s.put('advgenerator',0,2));s.put('pole',3,2);s.put('pole',9,2);s.put('pole',15,2);
+ const g=fuelled(s.put('generator',17,3)),b=s.put('battery',18,3),m=[13,14,15,16,17,18].map(x=>load(s.put('electricblast',x,0))),home=busy(s.put('electricfurnace',4,4));
+ s.run(3,()=>{m.forEach(load);busy(home);});
+ assert(home.electricOn&&m.every(q=>!q.electricOn));assert(b.charge>0,'a geração local ainda carrega a bateria do setor');
+ assert.equal(g.status,'Gerando energia');assert.equal(s.c.getPowerStatus().blackout,false);
+});
+
+test('redes sorteadas: conservação e limites em cada trecho, com cabos, sobrecargas e saves',()=>{
+ let seed=11,trips=0,dark=0,on=0;const rnd=n=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)%n;
+ for(let r=0;r<10;r++){
+  const s=site(34,20,rnd(1800)),users=[];
+  const types=r%2?['advgenerator','advgenerator','pole','pole','pole','electricblast','electricblast','electricblast','battery']:['generator','advgenerator','solar','battery','advbattery','pole','pole','steelpole','substation','electricblast','electricfurnace'];
+  const add=()=>{const x=rnd(33),z=rnd(19),type=types[rnd(types.length)];if(s.c.build(type,s.o.x+x,s.o.z+z,0).ok&&powerUse[type])users.push(s.at(x,z));};
+  for(let n=0;n<130;n++)add();
+  for(let t=0;t<90;t++){
+   if(t%15===7){add();for(const i of s.c.powerNetworks().nodes)if(!rnd(25)){const p=s.c.coords(i);s.c.removeAt(p.x,p.z);}}
+   for(const i of s.c.powerNetworks().kinds.generator)if(!rnd(6))s.c.grid[i].buf=rnd(6)?{coal:3}:{};
+   for(const m of users)if(!rnd(8)){m.buf=rnd(4)?{iron:20,crushed:20,limestone:20,coal:20}:{};m.out={};}
+   const before=new Map(s.c.powerNetworks().kinds.battery.map(i=>[i,s.c.grid[i].charge]));
+   s.c.tick();const net=s.c.powerNetworks(),e=s.c.getPowerStatus();
+   for(const g of e.grids){
+    const nodes=net.byNode.get(g.id).nodes,delta=nodes.reduce((n,i)=>n+(before.has(i)?s.c.grid[i].charge-before.get(i):0),0);
+    near(g.generation,g.supplied+g.wasted+delta*TICKS_PER_HOUR,`rede ${r} tick ${t}`);
+    if(g.blackout)dark++;else on++;trips+=g.overloads;
+   }
+   for(const i of net.kinds.pole){const q=s.c.powerNodeState(i);if(!q.tripped&&net.byNode.get(i).source)assert(q.load<=q.capacity+1e-3,'poste acima do limite');}
+   for(const i of net.consumers){const m=s.c.grid[i],j=net.feeder.get(i);if(m.electricOn)assert(net.byNode.get(j).source&&!s.c.powerNodeState(j).tripped);}
+  }
+  const save=s.c.exportState();assert.deepEqual(make(structuredClone(save)).exportState().power,save.power);
+ }
+ assert(trips>20&&dark>50&&on>50,JSON.stringify({trips,dark,on}));
 });
 
 test('visualização: amarelo perto do limite, vermelho no desarme e cinza desconectado',()=>{
@@ -222,15 +321,17 @@ test('saves: anterior sem campos novos, componentes novos, apagão gravado e est
  s.put('advgenerator',8,0);s.put('advbattery',10,0);s.put('steelpole',12,0);s.put('substation',8,4);s.at(10,0).charge=599.5;
  for(const n of [6,7]){const m=s.put('electricblast',n,3);Object.assign(m.buf,{crushed:20,limestone:20,coal:20});}
  s.run(1);s.remove(0,0);s.remove(2,0);s.remove(10,0);s.run(2);assert(s.c.getPowerStatus().blackout);
- const dark=s.c.exportState();assert.deepEqual(dark.power,{blackout:true});
- const d=make(structuredClone(dark));fuelled(s.at(8,0,d));
+ const dark=s.c.exportState();assert(dark.power.blackout.length===1&&s.c.isPowerNode(dark.grid[dark.power.blackout[0]].type));
+ const d=make(structuredClone(dark));assert.deepEqual(d.exportState().power,dark.power);
+ // Primeira forma do campo, sem separar as redes.
+ const first=make({...structuredClone(dark),power:{blackout:true}});fuelled(s.at(8,0,first));first.tick();assert(first.getPowerStatus().blackout);fuelled(s.at(8,0,d));
  for(let n=1;n<powerRules.reconnectTicks;n++){d.tick();assert(d.getPowerStatus().blackout);}
  d.tick();assert.equal(d.getPowerStatus().blackout,false);assert(!('power' in d.exportState()));
  // Continuar e recarregar dá o mesmo resultado.
  const e=make(d.exportState());for(let n=0;n<60;n++){d.tick();e.tick();}assert.deepEqual(e.exportState(),d.exportState());
  const bad=change=>{const q=structuredClone(old);change(q,(x,z)=>q.grid[c.idx(s.o.x+x,s.o.z+z)]);assert.throws(()=>make(q),/Save da região inválido/);};
  bad((q,at)=>{at(2,0).charge=101;});bad((q,at)=>{at(0,0).heat=17;});bad((q,at)=>{at(0,0).on='sim';});
- bad((q,at)=>{at(0,0).buf.iron=1;});bad(q=>{q.power={blackout:1};});bad(q=>{q.power=null;});
+ bad((q,at)=>{at(0,0).buf.iron=1;});bad(q=>{q.power={blackout:1};});bad(q=>{q.power=null;});bad(q=>{q.power={blackout:[-1]};});bad(q=>{q.power={blackout:[1e9]};});
 });
 
 test('cópia e remoção não duplicam carga nem combustível',()=>{

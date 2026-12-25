@@ -15,7 +15,7 @@ import {itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,co
 import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=009';
 import {specialContracts} from './special-contracts-001.js?v=001';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=001';
-import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=001';
+import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=002';
 
 const I = {
   gasoline: ['Gasolina (1 L)', '#c6432d', itemPrices.gasoline],
@@ -2596,7 +2596,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
       new Set(s.scrap.map(p=>p[0])).size!==s.scrap.length)fail();
    scrap=new Map(s.scrap);
   }
-  if(s.power!==undefined&&(!obj(s.power)||typeof s.power.blackout!=='boolean'))fail();
+  if(s.power!==undefined&&(!obj(s.power)||typeof s.power.blackout!=='boolean'&&!(Array.isArray(s.power.blackout)&&s.power.blackout.length<=grid.length&&s.power.blackout.every(i=>Number.isSafeInteger(i)&&i>=0&&i<grid.length))))fail();
   power.restore(s.power);
   nextDockId=s.nextDockId??1;
   if(!Number.isSafeInteger(nextDockId)||nextDockId<1)fail();

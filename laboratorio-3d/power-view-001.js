@@ -82,11 +82,12 @@ export function createPowerOverlay(scene){
 
 // Situação geral em uma frase, com o estado que define a cor.
 export function powerSummary(core,s=core.getPowerStatus()){
+ const grids=s.grids??[],dark=grids.filter(g=>g.blackout).length,outage=grids.length>1?'Apagão em '+dark+' de '+grids.length+' redes':'Apagão geral';
  if(s.reconnectIn!==null)return {state:'overload',title:'Religando',text:'Energia estável. A rede religa em instantes.'};
- if(s.blackout&&!s.deficit&&s.demand>0)return {state:'overload',title:'Apagão geral',text:'As baterias estão formando reserva para religar com segurança.'};
- if(s.blackout)return {state:'overload',title:'Apagão geral',text:'Falta potência para a demanda ligada. O progresso das máquinas está preservado; amplie a geração ou reduza o consumo.'};
- if(s.overloads)return {state:'overload',title:'Setor em sobrecarga',text:'O restante da rede continua energizado.'};
- if(s.demand>0&&s.demand>=s.supply*core.powerRules.warnShare)return {state:'warning',title:'Próximo do limite',text:'Pouca margem para novas máquinas.'};
+ if(s.blackout&&!s.deficit&&s.demand>0)return {state:'overload',title:outage,text:'As baterias estão formando reserva para religar com segurança.'};
+ if(s.blackout)return {state:'overload',title:outage,text:'Falta potência para a demanda conectada. O progresso das máquinas está preservado; amplie a geração ou reduza o consumo.'};
+ if(s.overloads)return {state:'overload',title:'Setor em sobrecarga',text:'Só parou o que depende do poste no limite. Reforce esse trecho ou abra outro caminho.'};
+ if(grids.some(g=>g.demand>0&&g.demand>=g.supply*core.powerRules.warnShare))return {state:'warning',title:'Próximo do limite',text:'Pouca margem para novas máquinas.'};
  if(!s.demand&&!s.supply)return {state:'off',title:'Sem rede em operação',text:'Instale um gerador e leve energia às máquinas com postes.'};
  return {state:'normal',title:'Rede estável',text:'Geração e baterias cobrem o consumo.'};
 }
@@ -98,10 +99,10 @@ export function createPowerPanel(core,{element,button,names,locate,view,setView}
  const generation=tile('Geração'),demand=tile('Consumo'),storage=tile('Armazenamento'),deficit=tile('Déficit');
  const bar=element('progress');storage.e.append(bar);
  const toggle=button('',()=>{setView(!view());refresh();});toggle.className='powerViewToggle';
- const legend=powerLegend(element),sources=element('div','ui-card powerList'),sectors=element('div','ui-card powerList');
- root.append(head,tiles,toggle,legend,sources,sectors);
+ const legend=powerLegend(element),grids=element('div','ui-card powerList'),sources=element('div','ui-card powerList'),sectors=element('div','ui-card powerList');
+ root.append(head,tiles,toggle,legend,grids,sources,sectors);
  const set=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
- let sectorKey=null,sourceKey=null;
+ let sectorKey=null,sourceKey=null,gridKey=null;
  function refresh(){
   const net=core.powerNetworks(),s=core.getPowerStatus(),now=powerSummary(core,s);
   head.style.setProperty('--state',stateCss(now.state));set(title,now.title);set(text,now.text);
@@ -115,6 +116,15 @@ export function createPowerPanel(core,{element,button,names,locate,view,setView}
   set(deficit.v,formatPower(s.deficit));deficit.e.dataset.alert=String(s.deficit>0);
   set(deficit.n,s.deficit>0?'Potência que falta':'Sem déficit');
   set(toggle,view()?'Ocultar rede no mapa':'Ver rede no mapa');toggle.setAttribute('aria-pressed',String(view()));
+  // Redes sem ligação física não dividem energia: cada uma aparece com o próprio balanço.
+  const redes=s.grids.map((g,n)=>({id:g.id,state:g.blackout||g.overloads?'overload':g.demand>0&&g.demand>=g.supply*core.powerRules.warnShare?'warning':'normal',
+   text:'Rede '+(n+1)+' · '+(g.blackout?'apagada · faltam '+formatPower(g.deficit):formatRatio(g.supplied,g.supply)+(g.capacity?' · '+formatEnergy(g.charge):'')+(g.overloads?' · com sobrecarga':''))}));
+  const w=JSON.stringify(redes);grids.hidden=redes.length<2;
+  if(w!==gridKey){
+   gridKey=w;grids.replaceChildren(element('span','ui-caption','Redes separadas · consumo / disponível'));
+   for(const r of redes.slice(0,8)){const row=element('div','powerAlert');row.style.setProperty('--state',stateCss(r.state));row.append(element('span','',r.text),button('Ver',()=>locate(r.id)));grids.append(row);}
+   if(redes.length>8)grids.append(element('span','ui-caption','Mais '+(redes.length-8)+' redes'));
+  }
   const counts={};for(const i of net.nodes)if(core.powerNodes[core.grid[i].type].kind!=='pole')counts[core.grid[i].type]=(counts[core.grid[i].type]||0)+1;
   const rows=Object.entries(counts).map(([type,n])=>[n+' × '+(names[type]||type),s.sources[type]!==undefined?formatPower(s.sources[type]):'armazena '+formatEnergy(n*core.powerNodes[type].storage)]);
   const k=JSON.stringify(rows);

@@ -180,6 +180,7 @@ body{font-family:system-ui,-apple-system,sans-serif}
 .powerTiles strong{font-size:18px;font-variant-numeric:tabular-nums}
 .powerTiles [data-alert=true] strong{color:#ff9d8c}
 .powerTiles progress{width:100%}
+.powerList[hidden]{display:none!important}
 .powerList>div{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .powerAlert{border-left:4px solid var(--state);padding-left:8px}
 .powerViewToggle{min-height:44px}
@@ -527,7 +528,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=101","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=102","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -798,7 +799,7 @@ import {lessons,nextPractice} from './escola-industrial-001.js?v=015';
 import {guideConnection,guidePhase} from './training-belt-001.js?v=002';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=101';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=102';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {introTimberLesson} from './training-timber-intro-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
@@ -818,7 +819,7 @@ import {dressElectric,updateTrim} from './electric-family-001.js?v=001';
 import {makeCoalCrusher,updateCoalCrusher} from './coal-crusher-001.js?v=001';
 import {makeCoalGenerator,updateCoalGenerator} from './coal-generator-001.js?v=001';
 import {makeGridHardware,updateGridHardware,gridFar,poleLampLens,wireAnchors} from './grid-hardware-001.js?v=002';
-import {createPowerOverlay,createPowerPanel,powerLegend,nodeCells,formatPower,formatEnergy,formatRatio} from './power-view-001.js?v=001';
+import {createPowerOverlay,createPowerPanel,powerLegend,nodeCells,formatPower,formatEnergy,formatRatio} from './power-view-001.js?v=002';
 import {fluidFar} from './fluid-hardware-001.js?v=001';
 import {PACK_TYPES as BASE_PACK_TYPES,makeIndustrialVisual as makePackVisual,updateIndustrial} from './industrial-pack-023.js?v=027';
 import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
@@ -2294,7 +2295,7 @@ const usesPower=type=>formatPower(core.ELECTRIC_POWER[type]);
 // Características de um componente da rede, para o catálogo, o posicionamento e a inspeção.
 function powerNodeText(type){
  const n=core.powerNodes[type],size=n.coverage*2+(core.isWide(type)?2:1),cover='alcance '+size+' × '+size;
- return n.kind==='pole'?'até '+formatPower(n.capacity)+' no setor · '+cover+' · cabo até '+n.reach+' células':
+ return n.kind==='pole'?'até '+formatPower(n.capacity)+' de transmissão · '+cover+' · cabo até '+n.reach+' células':
   n.kind==='battery'?formatEnergy(n.storage)+' · carga '+formatPower(n.charge)+' · descarga '+formatPower(n.discharge)+' · '+cover:
   (n.kind==='solar'?'até ':'')+formatPower(n.output)+' · '+cover;
 }
@@ -3901,7 +3902,7 @@ function appendPowerNode(p,m){
   const on=m.on!==false;
   line(on?'Gerador ligado':'Gerador desligado',button(on?'Desligar':'Ligar',()=>{if(core.setGeneratorOn(p.x,p.z,!on)){saveGame();openMachine(p,core.inspectAt(p.x,p.z));}}));
  }
- if(n.kind==='pole'){const s=core.powerNodeState(m.index);if(s)line('Setor alimentado: '+formatRatio(s.load,s.capacity)+(s.tripped?' · desligado por sobrecarga':''));}
+ if(n.kind==='pole'){const s=core.powerNodeState(m.index);if(s)line('Potência transmitida: '+formatRatio(s.load,s.capacity)+(s.tripped?' · desligado por sobrecarga':''));}
  if(n.kind==='battery'){line('Carga: '+formatEnergy(m.charge).replace(' kWh','')+' / '+formatEnergy(n.storage));const bar=element('progress');bar.max=n.storage;bar.value=m.charge;bar.style.width='100%';body.append(bar);}
  line('Rede elétrica',button('Abrir painel',openPowerPanel));
 }
@@ -5057,7 +5058,7 @@ function openIndustrialGuide(initial=''){
     if(hasShop&&machines.length){const add=button('Adicionar máquinas da cadeia · '+machines.length,()=>addMachines(machines));add.classList.add('guideChainAdd');content.append(add,button('Ir para loja',()=>showShop('cart')));}
    }else if(core.C[k]){
     if(k===DOCK.type)content.append(element('p','tradeNote','2 × 2 · Ligue à rede elétrica e instale um DR-01 do inventário. Retirar o drone ou desmontar a estação devolve o item. Com energia e drone instalado, toque em Operação aérea.'));
-    if(powerNodeType(k))content.append(element('p','tradeNote',footprintDimensions(k)+' · '+powerNodeText(k)+'.'+(core.powerNodes[k].kind==='generator'?' Queima combustível enquanto estiver ligado, mesmo sem demanda.':core.powerNodes[k].kind==='solar'?' Rende mais perto do meio-dia e nada à noite.':core.powerNodes[k].kind==='battery'?' Carrega com a sobra e fornece quando falta geração.':' Acima do limite, só o setor deste equipamento desliga.')));
+    if(powerNodeType(k))content.append(element('p','tradeNote',footprintDimensions(k)+' · '+powerNodeText(k)+'.'+(core.powerNodes[k].kind==='generator'?' Queima combustível enquanto estiver ligado, mesmo sem demanda.':core.powerNodes[k].kind==='solar'?' Rende mais perto do meio-dia e nada à noite.':core.powerNodes[k].kind==='battery'?' Carrega com a sobra e fornece quando falta geração.':' O limite vale para tudo que passa por ele. Acima disso, desliga só o que depende dele.')));
     if(k==='workshop')content.append(element('p','tradeNote',footprintDimensions(k)+' · Montagem de veículos. Iluminação: '+usesPower('workshop')+'. Duas entradas traseiras para componentes. Forneça energia, entregue as peças e inicie a montagem. Retire o veículo na saída frontal.'+(hasShop?' Abasteça com gasolina da loja.':' Para abastecer, é preciso ter gasolina no inventário.')));
     if(k==='smartwarehouse')content.append(element('p','tradeNote','4 × 4 · 5.000 itens · '+usesPower('smartwarehouse')+' durante as transferências. Ligue as esteiras às entradas E1–E3. Na engrenagem, escolha o produto de cada saída S1–S3 e ative a chave. Sem energia, o estoque fica preservado e as transferências param.'));
     const {seller,reputation}=core.equipmentRoutes(k);
