@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.97 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.98 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -511,7 +511,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=096","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=097","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -546,7 +546,7 @@ body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){vis
 .controlMap kbd{display:inline-block;background:#16232b;border:1px solid #79725d;border-bottom-width:3px;color:#ffce72;font:700 12px/1.3 system-ui;padding:4px 7px;border-radius:6px}
 @media(max-width:400px){.controlMap kbd{padding:4px;font-size:11px}.controlMap td{font-size:12px}}
 .toolChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.toolChoices button{min-height:44px;white-space:normal}
+.toolChoices button{min-height:44px;white-space:normal}.beltPriority{grid-template-columns:repeat(3,minmax(0,1fr))}
 body.withPad dialog :is(button,input,select,summary):focus{outline:3px solid #ffbd43!important;outline-offset:-3px}
 body.withPad:not(.visitMode):not(:has(dialog[open])):after{
  content:"";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:11px;height:11px;
@@ -671,7 +671,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.97</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.98</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -778,11 +778,11 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {makeParts,minerLaneSign,minerOutputOffsets} from './machines-lab-047.js?v=047';
 import {makeCoalMiner,coalFinish,flywheelHub} from './coal-miner-001.js?v=002';
 import {createCoalMinerFX} from './coal-miner-fx-001.js?v=004';
-import {lessons,nextPractice} from './escola-industrial-001.js?v=013';
+import {lessons,nextPractice} from './escola-industrial-001.js?v=014';
 import {guideConnection,guidePhase} from './training-belt-001.js?v=002';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=096';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=097';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {introTimberLesson} from './training-timber-intro-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
@@ -808,7 +808,7 @@ import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
 import {addConveyor,addTerminal,curvePoint,treadTexture,distanceGeometry} from './conveyors-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {createItemCatalog,itemMaterial} from './industrial-items-024.js?v=059';
-import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=sucata-001';
+import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=contratos-001';
 import {createOperationalLighting} from './operational-lighting-001.js?v=001';
 import {createDayNight} from './day-night-028.js?v=031';
 import {makeBenchmarkFactory,summarizeBenchmark} from './benchmark-002.js?v=002';
@@ -3969,7 +3969,7 @@ function trainingAction(label,fn,primary=false){
 const orderBadge=document.querySelector('#orderBadge');
 orderBadge.onclick=()=>showTraining(true);
 let badgeTimeout,refreshOrderCard,introSavedCore,introSavedDelivered;
-const orderKey=o=>o?[o.serial,o.product,o.accepted,o.locked,o.completed,o.open,o.renew].join(':'):'';
+const orderKey=o=>o?[o.locked,o.completed,o.priority,o.offer?.serial,...o.contracts.map(a=>[a.serial,a.open,a.renew,a.cycle].join())].join(':'):'';
 const remainingOrderTime=end=>orderTime(end-core.getClock());
 function orderTime(ticks){
  const s=Math.max(0,Math.ceil(ticks*.4));
@@ -3987,6 +3987,11 @@ function eterCompanyAction(c){
  const ui=[roboticsUI,energyUI,nexusUI,atlasUI].find(ui=>ui.key===c.id);
  if(ui&&core.publicRoads?.[ui.key])showCompany(ui);
  else openRegions(c.region);
+}
+// Contrato que pode concluir o capítulo: o do próprio capítulo ou o primeiro da fila.
+function chapterOrder(c){
+ const list=companyOrders().find(o=>o.key===c.id)?.order()?.contracts??[];
+ return list.find(a=>!a.partial&&a.product===c.orderProduct)??list[0];
 }
 function locateEterTarget(){
  const c=core.eterStatus().current;if(!c)return;
@@ -4073,9 +4078,9 @@ function showEterJournal(view,recordId){
    const action=button(intro?'Continuar tutorial da TIMBER':open?c.kind==='shipment'?'Localizar Expedição da região Ferro':'Abrir '+c.company:'Ver região para desbloquear',()=>eterCompanyAction(c));
    action.classList.add('eterPrimary');card.append(action);
    if(open&&c.kind==='contract'){
-    const order=c.id==='timber'?core.lumberOrder():[roboticsUI,energyUI,nexusUI,atlasUI].find(ui=>ui.key===c.id)?.order();
-    if(order?.accepted)card.append(element('small','eterProgress','Em andamento · '+order.delivered+' / '+order.quantity+' '+uiName(order.product)));
-    else if(order)card.append(button('Aceitar encomenda do capítulo · 20 × '+uiName(c.orderProduct),()=>{
+    const order=chapterOrder(c);
+    if(order)card.append(element('small','eterProgress','Em andamento · '+order.delivered+' / '+order.quantity+' '+uiName(order.product)));
+    if(core.eterOrderAvailable())card.append(button('Aceitar encomenda do capítulo · 20 × '+uiName(c.orderProduct),()=>{
      if(core.acceptEterOrder()){saveGame();eterCompanyAction(c);renderHUD();}
     }));
    }
@@ -4084,8 +4089,8 @@ function showEterJournal(view,recordId){
    if(open&&c.kind!=='shipment')help.append(button('Localizar empresa',locateEterTarget));
    if(c.product)help.append(button('Como produzir '+uiName(c.product),()=>openIndustrialGuide(c.product)));
    if(c.kind==='contract'){
-    const order=c.id==='timber'?core.lumberOrder():[roboticsUI,energyUI,nexusUI,atlasUI].find(ui=>ui.key===c.id)?.order();
-    help.append(button('Como produzir '+uiName(order?.accepted?order.product:c.orderProduct),()=>openIndustrialGuide(order?.accepted?order.product:c.orderProduct)),
+    const order=chapterOrder(c);
+    help.append(button('Como produzir '+uiName(order?.product??c.orderProduct),()=>openIndustrialGuide(order?.product??c.orderProduct)),
      element('p','','Encomendas já aceitas contam ao terminar nesta etapa. Vendas avulsas não contam. O pagamento e a reputação são os da encomenda.'));
    }
    card.append(help);
@@ -4193,7 +4198,7 @@ function showCompany(ui){
  }
  else line('Modo Teste · Encomendas desativadas');
  tradePanels(ui.key,()=>showCompany(ui));
- line('Conecte as esteiras '+ui.location+'. Por elas, apenas o item da encomenda ativa será recebido.');
+ line('Conecte as esteiras '+ui.location+'. Por elas, apenas os itens das encomendas ativas serão recebidos.');
  for(const p of t.ports)line('Entrada '+p.id+' · Esteira em ('+p.connect.x+', '+p.connect.z+') '+icons[p.dir]+' ('+p.cell.x+', '+p.cell.z+')');
  body.append(trainingAction('Localizar entradas',()=>locateCompany(t),true));
  if(!dlg.open)dlg.showModal();
@@ -4209,12 +4214,12 @@ function tradeSection(name,title){
 function tradeCards(section,items,{min=()=>1,max,refresh,run,label,note,presets},reopen){
  const list=element('div','storeCards'),updates=[],name=Object.keys(section.dataset)[0];section.append(list);
  for(const item of items){
-  const k=item.product,card=element('article','storeCard'),art=element('div','storeArt'),price=element('div','storePrice'),change=element('small',''),total=element('small','ui-caption'),row=element('div','qtyRow'),qty=element('input');
+  const k=item.product,lo=()=>min(k,item),hi=()=>max(k,item),card=element('article','storeCard'),art=element('div','storeArt'),price=element('div','storePrice'),change=element('small',''),total=element('small','ui-caption'),row=element('div','qtyRow'),qty=element('input');
   art.append(buildThumb(k));
-  qty.type='number';qty.min=min(k);qty.max=max(k);qty.step=1;qty.value=min(k);qty.inputMode='numeric';qty.setAttribute('aria-label','Quantidade de '+uiName(k));
-  const amount=()=>Math.max(min(k),Math.min(max(k),Math.floor(Number(qty.value)||1)));
+  qty.type='number';qty.min=lo();qty.max=hi();qty.step=1;qty.value=lo();qty.inputMode='numeric';qty.setAttribute('aria-label','Quantidade de '+uiName(k));
+  const amount=()=>Math.max(lo(),Math.min(hi(),Math.floor(Number(qty.value)||1)));
   const act=button(label,()=>{
-   const message=run(k,amount());if(!message)return;
+   const message=run(k,amount(),item);if(!message)return;
    renderHUD();saveGame();
    const top=dlg.scrollTop;reopen();dlg.scrollTop=top;
    const feedback=element('div','tradeFeedback',message);feedback.setAttribute('role','status');
@@ -4224,8 +4229,8 @@ function tradeCards(section,items,{min=()=>1,max,refresh,run,label,note,presets}
   const set=n=>{qty.value=n;qty.value=amount();update();};
   row.append(button('−',()=>set(amount()-1)),qty,button('+',()=>set(amount()+1)));qty.onchange=()=>set(qty.value);
   card.append(art,element('b','',uiName(k)),element('small','','Estoque: '+numberBR.format(item.stock)+(core.I[k]?' un.':'')),price,change,total);
-  const extra=note?.(k);if(extra)card.append(element('small','ui-caption',extra));
-  card.append(row);if(presets)card.append(button('Tudo',()=>set(max(k))));
+  const extra=note?.(k,item);if(extra)card.append(element('small','ui-caption',extra));
+  card.append(row);if(item.presets??presets)card.append(button('Tudo',()=>set(hi())));
   card.append(act);list.append(card);updates.push(update);update();
  }
  tradeUpdates.push({list,updates});
@@ -4250,7 +4255,7 @@ function salePanel(key,reopen){
  }
  if(!stocked.length){section.append(...accepted);return;}
  tradeCards(section,stocked,{label:'Vender',presets:true,max:k=>core.inv[k],
-  note:k=>trade.ordered===k?'Esta venda não conta para a encomenda.':'',
+  note:k=>trade.ordered.includes(k)?'Esta venda não conta para a encomenda.':'',
   refresh:({product:k,base},n,{price,change,total})=>{
    const unit=core.sellPrice(k),e=core.saleEstimate(k,n);
    price.textContent=money(unit)+' / un.';marketDelta(change,100*(unit-base)/base);
@@ -4266,24 +4271,27 @@ function salePanel(key,reopen){
 // Na empresa, uma aba por operação evita rolar um catálogo para chegar ao outro.
 let tradeTab='sell';
 // Entrega do inventário para a encomenda ativa, separada da venda.
+// Um cartão por encomenda que o inventário já pode atender.
 function deliveryPanel(key,reopen){
- const d=core.companyDelivery(key,companyPosition());if(!d?.near)return;
- const section=tradeSection('delivery','Entregar para a encomenda'),name=uiName(d.product);
- section.append(element('p','',d.partial?'Cada entrega paga a parte dela. Não é uma venda: vale o preço da encomenda.':'Esta encomenda exige entregar de uma vez os '+d.remaining+' itens que faltam.'));
- if(d.max){
-  const live=()=>core.companyDelivery(key,companyPosition());
-  tradeCards(section,[{product:d.product,stock:d.stock}],{label:'Entregar',presets:d.partial,
-   min:()=>d.partial?1:Math.max(1,live()?.max||0),max:()=>live()?.max||0,
-   refresh:(_,n,{price,total,act})=>{
-    const now=live();act.disabled=!now?.max;if(!now?.max)return;
-    price.textContent='Faltam '+now.remaining;total.textContent='Você recebe: '+money(now.payment(n));
-   },
-   run:(k,n)=>{
-    const r=core.deliverToCompany(key,n,companyPosition());
-    if(!r.ok){notice(r.reason,true);return null;}
-    return 'Entregue: '+n+' × '+uiName(k)+(r.total?' · '+money(r.total):'')+(r.completed?' · Encomenda concluída':'');
-   }},reopen);
- }else section.append(element('p','','No inventário: '+d.stock+' × '+name+'. Faltam '+d.remaining+'.'));
+ const orders=companyOrders().find(c=>c.key===key)?.order()?.contracts??[];
+ const live=id=>core.companyDelivery(key,companyPosition(),id);
+ const items=orders.map(a=>({a,d:live(a.serial)})).filter(({d})=>d?.near).map(({a,d})=>({...d,presets:d.partial,
+  label:a.type==='urgent'?'Urgente':a.type==='recurring'?'Ciclo '+a.cycle:d.partial?'':'Lote completo'}));
+ if(!items.length)return;
+ const section=tradeSection('delivery',items.length>1?'Entregar para as encomendas':'Entregar para a encomenda'),ready=items.filter(d=>d.max);
+ section.append(element('p','','Não é uma venda: vale o preço da encomenda.'+(items.some(d=>!d.partial)?' O lote completo é entregue de uma vez.':'')));
+ if(ready.length)tradeCards(section,ready,{label:'Entregar',note:(k,d)=>d.label,
+  min:(k,d)=>d.partial?1:Math.max(1,live(d.id)?.max||0),max:(k,d)=>live(d.id)?.max||0,
+  refresh:(d,n,{price,total,act})=>{
+   const now=live(d.id);act.disabled=!now?.max;if(!now?.max)return;
+   price.textContent='Faltam '+now.remaining;total.textContent='Você recebe: '+money(now.payment(n));
+  },
+  run:(k,n,d)=>{
+   const r=core.deliverToCompany(key,n,companyPosition(),d.id);
+   if(!r.ok){notice(r.reason,true);return null;}
+   return 'Entregue: '+n+' × '+uiName(k)+(r.total?' · '+money(r.total):'')+(r.completed?' · Encomenda concluída':'');
+  }},reopen);
+ for(const d of items)if(!d.max)section.append(element('p','',uiName(d.product)+(d.label?' · '+d.label:'')+': faltam '+d.remaining+', no inventário '+d.stock+'.'));
  const tabs=dlg.dataset.screen==='training'&&body.querySelector('.tradeTabs');
  if(tabs)tabs.before(section);else body.prepend(section);
 }
@@ -4374,26 +4382,21 @@ function showFerrum(){
  }else line('Modo Teste · Comércio desativado');
  if(!dlg.open)dlg.showModal();
 }
-// Aviso de conclusão: o total do contrato, que pode ter sido pago em parcelas.
-const orderPaid=o=>money(o.reward+o.bonus)+(o.partial?' no total':' recebidos');
-// Conclusão ou fim de prazo desde a última leitura; true quando houve mudança a salvar.
-function orderOutcome(name,o,last,done='Encomenda concluída',level=''){
- if(o.completed>last.completed){
-  notice(name+(last.type==='recurring'?'Ciclo '+last.cycle+' concluído':done)+' · '+orderPaid(last)+' · +'+(o.rep-last.rep)+' de reputação'+level);
-  return true;
- }
- if(last.accepted&&!o.accepted&&last.deadline!==null){
-  notice(name+'Prazo encerrado. As entregas feitas foram pagas, sem bônus nem reputação.',true);return true;
- }
- return false;
+const companyOrders=()=>[{key:'timber',name:'TIMBER',order:()=>core.lumberOrder(),open:()=>showTraining(true)},
+ ...[roboticsUI,energyUI,nexusUI,atlasUI].map(ui=>({key:ui.key,name:ui.name,order:ui.order,open:()=>showCompany(ui)}))];
+// Avisa conclusões e fins de prazo registrados pela simulação e salva o jogo.
+function contractNotices(){
+ const events=core.takeContractEvents();if(!events.length)return;
+ const names=Object.fromEntries(companyOrders().map(c=>[c.key,c.name]));
+ const text=events.map(e=>names[e.key]+' · '+(e.kind==='late'?'Prazo encerrado. As entregas feitas foram pagas, sem bônus.'+(e.lost?' −'+e.lost+' de reputação':''):
+  (e.cycle?'Ciclo '+e.cycle+' concluído':e.key==='timber'&&e.completed===1?'Primeira entrega concluída!':'Encomenda concluída')+' · '+money(e.total)+(e.partial?' no total':' recebidos')+' · +'+e.gained+' de reputação'+(e.level?' · '+e.level:'')));
+ notice(text.join(' — '),events.some(e=>e.kind==='late'));saveGame();
 }
 const orderLate=o=>o.accepted&&o.open&&o.deadline!==null&&o.deadline-core.getClock()<o.duration*.2;
 // O urgente mais próximo do fim fica sempre à vista no mapa.
 const deadlineBadge=document.querySelector('#deadlineBadge');
 function updateDeadline(){
- const urgent=[{name:'TIMBER',order:()=>core.lumberOrder(),open:()=>showTraining(true)},
-  ...[roboticsUI,energyUI,nexusUI,atlasUI].map(ui=>({name:ui.name,order:ui.order,open:()=>showCompany(ui)}))]
-  .map(c=>({...c,o:c.order()})).filter(c=>c.o?.accepted&&c.o.type==='urgent').sort((a,b)=>a.o.deadline-b.o.deadline)[0];
+ const urgent=companyOrders().flatMap(c=>(c.order()?.contracts??[]).filter(o=>o.type==='urgent').map(o=>({...c,o}))).sort((a,b)=>a.o.deadline-b.o.deadline)[0];
  deadlineBadge.hidden=!urgent;if(!urgent)return;
  const {o,name}=urgent,s=Math.max(0,Math.ceil((o.deadline-core.getClock())*.4)),key=name+o.serial;
  if(deadlineBadge.dataset.key!==key){
@@ -4407,95 +4410,119 @@ function updateDeadline(){
 }
 function updateCompany(ui){
  const o=ui.order();
- if(o&&ui.core===core&&ui.last&&orderOutcome(ui.name+' · ',o,ui.last))saveGame();
- ui.last=o;ui.core=core;
  if(o&&dlg.open&&dlg.dataset.screen===ui.key){
-  if(ui.detail!==orderKey(o))showCompany(ui);
+  if(ui.detail!==orderKey(o)){const top=dlg.scrollTop;showCompany(ui);dlg.scrollTop=top;}
   else if(!o.locked)refreshOrderCard?.(o);
  }
 }
+// Um cartão por contrato, na ordem de prioridade, e a oferta por último.
 function orderPanel(ui=null){
  if(!ui)appendEterContext('timber');
- const o=ui?ui.order():core.lumberOrder();
+ const o=ui?ui.order():core.lumberOrder(),key=ui?ui.key:'timber';
  if(!o){line('Madeireira indisponível neste mapa. Você pode pular o objetivo.');return;}
- const region=core.regionAt(o.index),card=element('section','ui-card trainingCard');
- const caption=element('small','ui-caption'),meter=element('progress'),received=element('small','ui-caption');
- card.append(caption);
- if(o.product){
-  const row=element('div','ui-row');
-  row.append(buildThumb(o.product),element('strong','',o.quantity+' × '+uiName(o.product)));
-  card.append(row,element('span','yardPay',money(o.reward)+(o.partial?' pagos conforme a entrega':' ao entregar o lote completo')+(o.type==='recurring'?', por ciclo':'')));
-  card.append(element('span','',(o.type==='recurring'?'Ao concluir cada ciclo: ':'Ao concluir: ')+(o.bonus?'bônus de '+money(o.bonus)+' · ':'')+'+'+o.gain+' de reputação'));
-  if(o.accepted){
-   meter.max=o.quantity;meter.setAttribute('aria-label','Itens entregues');card.append(meter,received);
-   const saw=core.recipes.saw.includes(o.product);
-   if(!ui&&trainingStep!==trainingTasks.length-1)card.append(element('p','',(saw?'Abasteça a serraria com madeira e carvão.':'Confira os materiais da montadora no Guia industrial.')+' Selecione '+uiName(o.product)+' e ligue a saída por esteira a uma das três entradas marcadas da Madeireira.'));
-  }else if(o.locked){
-   card.append(element('p','','Desbloqueie a região '+region.name+' para aceitar a oferta. Continue vendendo ferro para juntar o valor necessário.'));
-  }else card.append(element('p','','Aceite antes que a oferta expire. Depois, entregue por esteira ou, no Modo operacional junto à empresa, do inventário.'+(o.type==='common'?' Sem prazo.':'')));
-  const time=o.duration&&orderTime(o.duration);
-  if(o.type==='urgent'&&!o.accepted)card.append(element('p','','Urgente: paga mais que uma encomenda comum. O prazo para entregar é de '+time+' após aceitar.'));
-  if(o.type==='urgent')card.append(element('p','','Se o prazo acabar, você fica com o que já recebeu, sem bônus nem reputação.'));
-  if(o.type==='recurring')card.append(element('p','','Fornecimento recorrente: '+o.quantity+' itens a cada '+time+'. Mantenha uma linha de produção só para ele. Se um ciclo não for completado no período, o contrato termina, e você fica com o que já recebeu.'));
- }
- refreshOrderCard=current=>{
-  if(current.accepted){
-   meter.value=current.delivered;received.textContent=current.partial?'Recebido até agora: '+money(current.paid):'';
-   const kind=current.type==='urgent'?'URGENTE':current.type==='recurring'?'CICLO '+current.cycle:'ENTREGA';
-   caption.textContent=current.open?kind+' · '+current.delivered+' / '+current.quantity+' · '+(current.deadline===null?'SEM PRAZO':'RESTAM '+remainingOrderTime(current.deadline)):
-    kind+' · COMEÇA EM '+remainingOrderTime(current.start);
-   caption.classList.toggle('orderLate',orderLate(current));
-  }else if(!current.product)caption.textContent='Próxima oferta em '+remainingOrderTime(current.next);
-  else caption.textContent=current.locked?'OFERTA · PRAZO PAUSADO':'OFERTA'+({urgent:' URGENTE',recurring:' RECORRENTE'}[current.type]||'')+' · EXPIRA EM '+remainingOrderTime(current.end);
- };
- refreshOrderCard(o);body.append(card);
- if(o.locked){
-  body.append(trainingAction('Ver região · '+money(core.regionPrice(region.id)),()=>openRegions(region.id),true));
- }else if(o.type==='recurring'&&o.accepted){
-  const label=!o.open?'Encerrar fornecimento':o.renew?'Desativar renovação automática':'Ativar renovação automática';
-  body.append(element('p','',!o.open?'Ciclo entregue. O próximo começa sozinho.':o.renew?'Renovação automática ativada: um novo ciclo começa ao fim de cada período concluído.':'Renovação automática desativada: o contrato termina neste ciclo.'),
-   button(label,()=>{
-    if(!core.setContractRenewal(ui?ui.key:'timber',o.open?!o.renew:false))return;
-    saveGame();
-    // Decisão do jogador, não fim de prazo.
-    if(ui){ui.last=ui.order();ui.core=core;showCompany(ui);}
-    else{lastOrder=core.lumberOrder();orderCore=core;renderTraining();}
-   }));
- }else if(o.product&&!o.accepted){
+ const region=core.regionAt(o.index),training=!ui&&trainingStep!==trainingTasks.length-1,refresh=[];
+ const redraw=()=>{saveGame();const top=dlg.scrollTop;if(ui)showCompany(ui);else renderTraining();dlg.scrollTop=top;};
+ if(o.contracts.length>1)body.append(element('strong','','Encomendas ativas · '+o.contracts.length),element('p','ui-caption','A de cima recebe primeiro.'));
+ o.contracts.forEach((a,i)=>{
+  const card=contractCard(a,true,refresh),actions=element('div','toolChoices');card.dataset.contract=a.serial;
+  if(i)actions.append(button('Priorizar',()=>{if(core.prioritizeContract(key,a.serial))redraw();}));
+  if(a.type==='recurring')actions.append(button(!a.open?'Encerrar fornecimento':a.renew?'Desativar renovação':'Ativar renovação',()=>{
+   if(core.setContractRenewal(key,a.open?!a.renew:false,a.serial))redraw();
+  }));
+  if(a.type!=='recurring'||a.open)actions.append(button('Cancelar',()=>cancelOrder(key,a.serial,redraw)));
+  card.append(actions);body.append(card);
+ });
+ if(o.contracts.length&&!ui)body.append(beltPriority(o,redraw));
+ const offer=contractCard(o.offer??{},false,refresh,o);body.append(offer);
+ if(o.locked)body.append(trainingAction('Ver região · '+money(core.regionPrice(region.id)),()=>openRegions(region.id),true));
+ else if(o.offer){
   const decide=accept=>{
-   const ok=ui?ui.submit(accept,o.serial):(accept?core.acceptLumberOrder:core.refuseLumberOrder)(o.serial);
-   if(ok)saveGame();
-   if(ui){ui.last=ui.order();ui.core=core;showCompany(ui);}
-   else renderTraining();
+   if(ui?ui.submit(accept,o.offer.serial):(accept?core.acceptLumberOrder:core.refuseLumberOrder)(o.offer.serial))redraw();
   };
   const actions=element('div','toolChoices');
   actions.append(trainingAction('Aceitar encomenda',()=>decide(true),true),button('Recusar',()=>decide(false)));
-  body.append(actions);
+  offer.append(actions);
  }
+ refreshOrderCard=current=>{for(const update of refresh)update(current);};refreshOrderCard(o);
  if(!ui&&!o.locked)body.append(trainingAction('Localizar entradas',()=>locateTraining('lumberyard'),o.accepted));
- if(o.product)body.append(button('Guia industrial · '+uiName(o.product),()=>openIndustrialGuide(o.product)));
- if(!ui&&o.accepted&&trainingStep!==trainingTasks.length-1)body.append(button(core.recipes.saw.includes(o.product)?'Construir serraria':'Construir montadora',()=>{buildMode='structures';buildCategory='production';openBuildCatalog();}));
- const rep=reputationCard(ui?ui.key:'timber',ui?ui.name:'Madeireira',o.completed+(o.completed===1?' encomenda concluída':' encomendas concluídas'));
+ for(const k of new Set([...o.contracts,...(o.offer?[o.offer]:[])].map(a=>a.product)))body.append(button('Guia industrial · '+uiName(k),()=>openIndustrialGuide(k)));
+ if(training&&o.accepted){
+  const saw=core.recipes.saw.includes(o.product);
+  body.append(element('p','ui-card',(saw?'Abasteça a serraria com madeira e carvão.':'Confira os materiais da montadora no Guia industrial.')+' Selecione '+uiName(o.product)+' e ligue a saída por esteira a uma das três entradas marcadas da Madeireira.'),
+   button(saw?'Construir serraria':'Construir montadora',()=>{buildMode='structures';buildCategory='production';openBuildCatalog();}));
+ }
+ const rep=reputationCard(key,ui?ui.name:'Madeireira',o.completed+(o.completed===1?' encomenda concluída':' encomendas concluídas'));
  rep.append(element('small','ui-caption','Fornecimento recorrente · '+(o.rep>=o.recurringReputation?'Disponível para o que você já fabrica':'Requer '+o.recurringReputation+' pontos')));
  if(ui){body.append(rep);return;}
  const buying=element('section','ui-card trainingCard'),products=element('div','yardProducts');
- buying.append(element('strong','','Compra permanente'),element('p','','Os itens abaixo e os excedentes da encomenda são vendidos pelo preço de mercado. Toque para ver a receita.'),products);
+ buying.append(element('strong','','Compra permanente'),element('p','','Os itens abaixo e os excedentes das encomendas são vendidos pelo preço de mercado. Toque para ver a receita.'),products);
  for(const k of o.buys){
   const chip=button('',()=>openIndustrialGuide(k));
   chip.append(buildThumb(k),element('span','',uiName(k)));products.append(chip);
  }
  body.append(rep,buying);
 }
-function updateOrder(o,stepChanged=false){
- const previous=orderCore===core?lastOrder:null;
- if(!o||!o.product||o.accepted)orderBadge.hidden=true;
- else if(!previous||previous.serial!==o.serial||previous.locked!==o.locked){
+// refresh recebe a função que atualiza contagem e prazo sem redesenhar o cartão.
+function contractCard(a,accepted,refresh,company=null){
+ const card=element('section','ui-card trainingCard'),caption=element('small','ui-caption');card.append(caption);
+ if(a.product){
+  const row=element('div','ui-row'),time=a.duration&&orderTime(a.duration);
+  row.append(buildThumb(a.product),element('strong','',a.quantity+' × '+uiName(a.product)));
+  card.append(row,element('span','yardPay',money(a.reward)+(a.partial?' pagos conforme a entrega':' ao entregar o lote completo')+(a.type==='recurring'?', por ciclo':'')),
+   element('span','',(a.type==='recurring'?'Ao concluir cada ciclo: ':'Ao concluir: ')+(a.bonus?'bônus de '+money(a.bonus)+' · ':'')+'+'+a.gain+' de reputação'));
+  if(accepted){
+   if(a.late)card.append(element('span','','Se atrasar: −'+a.late+' de reputação'));
+   if(a.type==='recurring')card.append(element('span','',!a.open?'Ciclo entregue. O próximo começa sozinho.':a.renew?'Renovação automática ativada':'Termina neste ciclo'));
+  }else if(company.locked)card.append(element('p','','Desbloqueie a região '+core.regionAt(company.index).name+' para aceitar a oferta. Continue vendendo ferro para juntar o valor necessário.'));
+  else card.append(element('p','',(a.type==='urgent'?'Urgente: paga mais que uma encomenda comum. Entregue em até '+time+' após aceitar. Se o prazo acabar, você fica com o que já recebeu, sem bônus'+(a.late?', e perde '+a.late+' de reputação.':' nem reputação.'):
+   a.type==='recurring'?'Fornecimento recorrente: '+a.quantity+' itens a cada '+time+'. Mantenha uma linha de produção só para ele. Se um ciclo não for completado no período, o contrato termina, e você fica com o que já recebeu.':
+   'Entregue por esteira ou, no Modo operacional junto à empresa, do inventário. Sem prazo.')+(a.cancelLoss?' Cancelar custa '+a.cancelLoss+' de reputação.':'')));
+ }
+ if(accepted){
+  const meter=element('progress'),received=element('small','ui-caption');meter.max=a.quantity;meter.setAttribute('aria-label','Itens entregues');card.append(meter,received);
+  refresh.push(current=>{
+   const now=current.contracts.find(b=>b.serial===a.serial);if(!now)return;
+   meter.value=now.delivered;received.textContent=now.partial?'Recebido até agora: '+money(now.paid):'';received.hidden=!now.partial;
+   const kind=now.type==='urgent'?'URGENTE':now.type==='recurring'?'CICLO '+now.cycle:'ENTREGA';
+   caption.textContent=now.open?kind+' · '+now.delivered+' / '+now.quantity+' · '+(now.deadline===null?'SEM PRAZO':'RESTAM '+remainingOrderTime(now.deadline)):
+    kind+' · COMEÇA EM '+remainingOrderTime(now.start);
+   caption.classList.toggle('orderLate',orderLate(now));
+  });
+ }else refresh.push(current=>{
+  caption.textContent=!current.offer?'Próxima oferta em '+remainingOrderTime(current.next):current.locked?'OFERTA · PRAZO PAUSADO':
+   'OFERTA'+({urgent:' URGENTE',recurring:' RECORRENTE'}[current.offer.type]||'')+' · EXPIRA EM '+remainingOrderTime(current.offer.end);
+ });
+ return card;
+}
+// Só a TIMBER vende pelas esteiras; nas outras empresas, elas só recebem encomendas.
+function beltPriority(o,redraw){
+ const card=element('section','ui-card trainingCard'),choices=element('div','toolChoices beltPriority');
+ card.append(element('strong','','Destino das esteiras'),choices,element('p','',{contracts:'As encomendas recebem primeiro. O excedente é vendido.',
+  balanced:'Os itens pedidos se dividem entre encomendas e venda.',market:'Tudo é vendido. Entregue as encomendas pelo inventário.'}[o.priority]));
+ for(const [id,label] of [['contracts','Encomendas'],['balanced','Dividir'],['market','Venda']]){
+  const b=button(label,()=>{if(core.setDeliveryPriority('timber',id))redraw();});
+  b.classList.toggle('primary',o.priority===id);b.setAttribute('aria-pressed',String(o.priority===id));choices.append(b);
+ }
+ return card;
+}
+async function cancelOrder(key,id,redraw){
+ const a=companyOrders().find(c=>c.key===key)?.order()?.contracts.find(a=>a.serial===id),owner=core;if(!a)return;
+ const text=['Cancelar '+a.quantity+' × '+uiName(a.product)+'?',a.partial?'Você fica com o que já recebeu: '+money(a.paid)+'.':a.delivered?'O que já foi entregue volta ao inventário.':'',
+  a.cancelLoss?'Você perde '+a.cancelLoss+' de reputação.':''].filter(Boolean).join('\n');
+ if(!await showFabrikDialog({title:'Cancelar encomenda',message:text,acceptLabel:'Cancelar encomenda',cancelLabel:'Voltar',danger:true})||owner!==core)return;
+ const r=core.cancelContract(key,id);
+ if(!r.ok){notice(r.reason,true);redraw();return;}
+ notice('Encomenda cancelada'+(r.lost?' · −'+r.lost+' de reputação':'')+(r.returned?' · '+r.returned+' × '+uiName(a.product)+' no inventário':''));redraw();
+}
+function updateOrder(o){
+ const previous=orderCore===core?lastOrder:null,offer=o?.offer;
+ if(!offer)orderBadge.hidden=true;
+ else if(!previous||previous.offer?.serial!==offer.serial||previous.locked!==o.locked){
   clearTimeout(badgeTimeout);
-  orderBadge.replaceChildren(buildThumb(o.product),element('b','','×'+o.quantity),element('span','','!'));
-  orderBadge.setAttribute('aria-label','Madeireira · '+o.quantity+' × '+uiName(o.product)+' · Ver oferta');
+  orderBadge.replaceChildren(buildThumb(offer.product),element('b','','×'+offer.quantity),element('span','','!'));
+  orderBadge.setAttribute('aria-label','Madeireira · '+offer.quantity+' × '+uiName(offer.product)+' · Ver oferta');
   orderBadge.hidden=false;badgeTimeout=setTimeout(()=>orderBadge.hidden=true,30000);
  }
- if(o&&previous&&orderOutcome('',o,previous,previous.completed===0?'Primeira entrega à TIMBER concluída!':'Encomenda concluída',o.tier>previous.tier?' · '+o.level:'')&&!stepChanged)saveGame();
  lastOrder=o;orderCore=core;
 }
 function syncOrderMarkers(o){
@@ -4783,7 +4810,7 @@ function renderTraining(){
   }
   return;
  }
- updateCompany(roboticsUI);updateCompany(energyUI);updateCompany(nexusUI);updateCompany(atlasUI);updateDeadline();
+ updateCompany(roboticsUI);updateCompany(energyUI);updateCompany(nexusUI);updateCompany(atlasUI);updateDeadline();contractNotices();
  const old=trainingStep;
  let t=trainingTasks[trainingStep],n=0;
  while(t&&(n=trainingProgress(t))>=(t[3]||1))t=trainingTasks[++trainingStep];
@@ -4802,11 +4829,11 @@ function renderTraining(){
  if(introSavedCore===core&&intro?.accepted&&introSavedDelivered!==intro.delivered)saveGame();
  introSavedCore=core;introSavedDelivered=intro?.delivered;
  const o=core.lumberOrder(),last=trainingStep===trainingTasks.length-1;
- syncOrderMarkers(o);updateOrder(o,old!==trainingStep);
+ syncOrderMarkers(o);updateOrder(o);
  const lesson=lessonFor(trainingStep);
  const detail=lessonKey(trainingStep,lesson,t?n:0,o);
  if(dlg.open&&dlg.dataset.screen==='training'&&trainingDetail!==detail)showTraining();
- else if(dlg.open&&dlg.dataset.screen==='yard'&&trainingDetail!==orderKey(o))showTraining(true);
+ else if(dlg.open&&dlg.dataset.screen==='yard'&&trainingDetail!==orderKey(o)){const top=dlg.scrollTop;showTraining(true);dlg.scrollTop=top;}
  else if(o&&dlg.open&&(dlg.dataset.screen==='yard'||dlg.dataset.screen==='training'&&last))refreshOrderCard?.(o);
  const phase=refreshBeltHelp();
  const prompt=phase?.text||schoolPrompt(trainingStep);

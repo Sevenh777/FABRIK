@@ -89,7 +89,7 @@ test('compra recusada não altera a partida',()=>{
 
 test('comprar na VÉRTICE não mexe na encomenda ativa',()=>{
  const c=load(s=>{s.cash=1e6;s.regions=s.regions.map(()=>true);
-  Object.assign(s.villageRoads.sites.find(p=>p.id===8).company,{last:'motor',serial:1,offer:null,active:{product:'motor',quantity:20,reward:10,delivered:3}});});
+  Object.assign(s.villageRoads.sites.find(p=>p.id===8).company,{last:'motor',serial:1,offer:null,contracts:undefined,active:{product:'motor',quantity:20,reward:10,delivered:3}});});
  const order=c.verticeOrder();
  assert(c.buyFromCompany('vertice','inserter',2,vertice(c)).ok);
  assert.deepEqual(c.verticeOrder(),order);
@@ -116,8 +116,8 @@ test('saves: FERRUM só ganha registro na primeira venda; registro inválido é 
  const s=c.exportState();assert(site(s).company.rep>0);
  const again=make(s);assert.deepEqual(again.exportState(),s);
  for(let i=0;i<1200;i++)again.tick();
- const {offer,active}=site(again.exportState()).company;assert.deepEqual([offer,active],[null,null]);
- for(const change of [{rep:101},{rep:-1},{saleRep:1},{active:{product:'steel',quantity:20,reward:1,delivered:0},last:'steel',serial:1}]){
+ const {offer,contracts}=site(again.exportState()).company;assert.deepEqual([offer,contracts],[null,[]]);
+ for(const change of [{rep:101},{rep:-1},{saleRep:1},{contracts:undefined,active:{product:'steel',quantity:20,reward:1,delivered:0},last:'steel',serial:1}]){
   const bad=structuredClone(s);Object.assign(site(bad).company,change);
   assert.throws(()=>make(bad),/inválid/i,JSON.stringify(change));
  }

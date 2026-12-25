@@ -429,9 +429,9 @@ export function createAtlas(scene,pose,site){
   pools.visible=night>.035&&settings.lights!==false&&distance<37;
   poolMaterial.opacity=.58*night;
   if(highlight)pose.highlight=Math.max(0,pose.highlight-dt);
-  const active=!!site?.company?.active;
+  const active=!!site?.company?.contracts?.length;
   let mask=(active?8:0)|(highlight?16:0);
-  if(site)for(const id of site.transit)mask|=1<<(id-1);
+  if(site)for(const {dock} of site.transit)mask|=1<<(dock-1);
   if(mask===last)return;
   last=mask;
   for(let i=0;i<3;i++){

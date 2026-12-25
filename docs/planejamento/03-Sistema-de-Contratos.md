@@ -1,6 +1,6 @@
 # FABRIK — 03 Sistema de Contratos
 
-**Versão:** 1.0 | **Data:** 22/12/2026 | **Estado:** decisões de game design aprovadas; implementação pendente.
+**Versão:** 1.1 | **Data:** 25/12/2026 | **Estado:** decisões de game design aprovadas; §§ 3 a 6 implementados nas Fases 04.1 a 04.3. Itens sem implementação: § 12.
 
 ## 1. Objetivo
 Contratos são oportunidades comerciais, não permissões para vender nem missões narrativas obrigatórias. Devem incentivar especialização, expansão, automação e planejamento industrial. A venda convencional permanece disponível independentemente de contratos.
@@ -14,15 +14,15 @@ Contratos são oportunidades comerciais, não permissões para vender nem missõ
 
 ## 3. Tipos de contrato
 - Comum: quantidade total definida, sem prazo obrigatório.
-- Urgente: prazo definido, recompensa superior, penalidade financeira e perda de reputação em caso de atraso.
-- Recorrente: fornecimento contínuo por período ou condições acordadas, coexistindo com encomendas de quantidade total definida.
+- Urgente: prazo definido, recompensa superior e pequena perda de reputação em caso de atraso, sem multa financeira. Frequência provisória: 25% das ofertas.
+- Recorrente: fornecimento contínuo por período ou condições acordadas, coexistindo com encomendas de quantidade total definida. Exige reputação mínima 75 na empresa. Frequência provisória: 35% das ofertas.
 - Especial: encomenda predefinida, podendo conter pistas do Projeto Éter.
 
 ## 4. Aceitação e cancelamento
-Não haverá limite artificial de contratos ativos. O jogador pode cancelar uma encomenda mediante pequena perda de reputação. As condições comerciais devem ser apresentadas antes da aceitação, incluindo prazo, recompensa, critérios de entrega e consequências do descumprimento.
+Não haverá limite artificial de contratos ativos. O jogador pode cancelar uma encomenda mediante pequena perda de reputação, preservando os pagamentos já realizados. As condições comerciais devem ser apresentadas antes da aceitação, incluindo prazo, recompensa, critérios de entrega e consequências do descumprimento.
 
 ## 5. Entregas e pagamento
-Entregas parciais dependem do tipo de contrato. Quando permitidas, o pagamento é proporcional às quantidades aceitas, acrescido de bônus ao concluir o contrato. Para contratos que exigem lote integral, o pagamento proporcional ocorre sobre o lote efetivamente aceito. Os critérios específicos por tipo ainda precisam de definição.
+Entregas parciais dependem do tipo de contrato: comuns, urgentes e recorrentes aceitam; as encomendas do Projeto Éter exigem o lote integral. Quando permitidas, o pagamento é proporcional às quantidades aceitas, acrescido de bônus de 10% da recompensa ao concluir o contrato. Para contratos que exigem lote integral, o pagamento proporcional ocorre sobre o lote efetivamente aceito.
 
 A entrega começa manualmente e evolui para esteiras e transporte automatizado. Preservar as entradas lógicas das empresas. O jogador configura a prioridade entre atendimento de contratos e venda convencional. Uma unidade entregue não pode ser contabilizada duas vezes.
 
@@ -40,7 +40,7 @@ Manter histórico completo por empresa, incluindo descrições das encomendas e 
 
 ## 10. Proteções propostas (a validar)
 - Contabilizar prazos pelo tempo de simulação, não pelo tempo com o jogo fechado.
-- Exibir multas e perda de reputação antes da aceitação.
+- Exibir a perda de reputação antes da aceitação.
 - Evitar bloqueios econômicos irreversíveis por multas, mantendo a possibilidade de extração manual e venda.
 - Impedir duplicação de pagamentos, bônus, entregas e penalidades ao recarregar saves.
 - Não alterar retroativamente as condições aceitas por causa de oscilações de mercado, salvo regra explícita de contrato recorrente previamente informada.
@@ -58,6 +58,6 @@ Manter histórico completo por empresa, incluindo descrições das encomendas e 
 - Histórico e estado comercial sobrevivem ao salvamento e carregamento.
 
 ## 12. Pendências e escopo
-Definir fórmulas de recompensa, bônus, multas, reputação, frequência de renovação, duração de urgências, critérios de capacidade industrial, regras de lotes e fornecimento recorrente, prioridades padrão e limites de demanda. Auditar código atual antes de implementar. Preservar saves, arquitetura modular e entradas comerciais existentes; FABRIK 2D fora do escopo. Nenhuma alteração de código ou validação técnica foi realizada nesta etapa.
+Sem implementação: histórico comercial (§ 9), encomendas narrativas misturadas às comuns (§ 8) e capacidade industrial como critério de oferta. Valores provisórios, a calibrar: frequência de urgentes e recorrentes, prazos, recompensas e perdas de reputação. A definir: limites de demanda. Preservar saves, arquitetura modular e entradas comerciais existentes; FABRIK 2D fora do escopo.
 
 **Referências de planejamento:** 00-Direcao-do-FABRIK.md; 01-Sistema-Economico.md; 02-Progressao-Tecnologica.md. Valores numéricos de exemplos discutidos não constituem balanceamento aprovado.

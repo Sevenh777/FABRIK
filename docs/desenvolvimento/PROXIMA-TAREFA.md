@@ -1,19 +1,20 @@
-# Tarefa 04.2 — Contratos urgentes e recorrentes
+# Tarefa 04.3 — Contratos simultâneos, prioridades e cancelamento
 
-**Estado: aprovada e mesclada (PR #66).** A próxima tarefa ainda não foi definida.
+**Estado: aprovada e mesclada (PR #67).** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
-Contratos urgentes, com prazo em tempo de simulação, e recorrentes, com ciclos renovados automaticamente.
+Vários contratos ativos por empresa, com fila de prioridade, distribuição correta das entregas e cancelamento voluntário.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.2.md; documento 03 (§§ 3, 5, 6 e 10).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.3.md; documento 03 (§§ 3 a 6).
 
 ## Fora do escopo
-Vários contratos por empresa, cancelamento, prioridades, histórico e multas. Também 2D e Agro.
+Histórico comercial, conteúdo narrativo, novas empresas e rebalanceamento geral. Também 2D e Agro.
 
 ## Aceitação
-- Urgente paga 30% a mais e, vencido, preserva parcelas sem bônus nem reputação.
-- Recorrente paga cada ciclo uma vez, sem acelerar períodos, e a renovação pode ser desligada.
-- Prazos, ciclos e pagamentos sobrevivem ao save.
-- Contratos comuns, especiais e antigos inalterados.
-- `npm test` sem falhas.
+- Contratos comuns, urgentes, recorrentes e do capítulo coexistem, sem limite.
+- Cada item entregue conta e é pago uma única vez, por esteira ou do inventário.
+- Prioridade configurável entre contratos e, na TIMBER, entre contratos e venda.
+- Cancelar custa pouca reputação e preserva os pagamentos.
+- Atraso de urgente custa reputação, sem multa.
+- Saves anteriores convertidos sem perda. `npm test` sem falhas.

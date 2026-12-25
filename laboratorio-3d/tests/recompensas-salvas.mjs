@@ -38,7 +38,7 @@ function world(){
 }
 function withOrder(company,product,extra){
  const s=world(),c=company.holder(s).company;
- Object.assign(c,{last:product,serial:1,completed:0,offer:null,active:null},extra);
+ Object.assign(c,{last:product,serial:1,completed:0,offer:null,contracts:undefined,active:null},extra);
  return s;
 }
 // A TIMBER compra mais produtos do que encomenda (buys); encomendas usam tábua.
@@ -68,7 +68,7 @@ for(const company of companies){
    assert(offer[company.accept](1));
    assert.equal(offer[company.order]().reward,reward);
 
-   const state=withOrder(company,product,{active:{product,quantity,reward,delivered:quantity-1}});
+   const state=withOrder(company,product,{contracts:undefined,active:{product,quantity,reward,delivered:quantity-1}});
    // Nas docas, a última unidade já está a caminho.
    if(company.docks)company.holder(state).transit=[1];
    const file=serializeSaveFile(buildSaveFile(envelope(state),{labVersion:'0.3.83',now:new Date(0)}));
@@ -88,7 +88,7 @@ for(const company of companies){
   make(withOrder(company,product,{offer:{product,quantity:20,reward:10,end:null}}));
   for(const reward of [0,-5,1.5,'100',null,undefined,2**53,NaN,Infinity]){
    for(const extra of [{offer:{product,quantity:20,reward,end:null}},
-                       {active:{product,quantity:20,reward,delivered:0}}]){
+                       {contracts:undefined,active:{product,quantity:20,reward,delivered:0}}]){
     assert.throws(()=>make(withOrder(company,product,extra)),/inválid/i,String(reward));
    }
   }
@@ -121,7 +121,7 @@ test('mudança real de preço-base e multiplicador não altera encomendas salvas
  assert.deepEqual(changed(activeState).exportState(),activeState,'save regravado sem alterações');
 
  const s=structuredClone(activeState);
- timber.holder(s).company.active.delivered=offered.quantity-1;
+ timber.holder(s).company.contracts[0].delivered=offered.quantity-1;
  // Do que já estava entregue, a parte dela foi paga; falta o restante e o bônus.
  const core=changed(s),cash=core.getCash(),{paid}=core.lumberOrder();
  deliverLast(core,timber,offered.product);
@@ -129,7 +129,7 @@ test('mudança real de preço-base e multiplicador não altera encomendas salvas
 
  // Encomenda nova, criada depois da mudança, usa a fórmula em vigor.
  const next=structuredClone(activeState);
- Object.assign(timber.holder(next).company,{offer:null,active:null,next:0});
+ Object.assign(timber.holder(next).company,{offer:null,contracts:undefined,active:null,next:0});
  const fresh=changed(next).lumberOrder();
  const price={plank:10,crate:30}[fresh.product];
  assert(price,fresh.product);

@@ -86,7 +86,7 @@ test('Save parcial, três linhas simultâneas e pagamento único com excedentes 
  assert.equal(r.getCash(),cash+o.reward+o.bonus);assert.equal(r.marketSales()[o.product].auto,o.quantity);
  assert.equal(r.verticeOrder().completed,1);assert.equal(r.verticeOrder().rep,o.gain);
  assert.deepEqual(r.lumberOrder(),timber);roundtrip(r);
- const corrupt=c.exportState();site(corrupt).company.active.delivered=o.quantity;
+ const corrupt=c.exportState();site(corrupt).company.contracts[0].delivered=o.quantity;
  assert.throws(()=>make(corrupt),/VÉRTICE/);
 });
 test('Quatro orientações · leitos, vãos livres, circulação e subida contínua',()=>{
