@@ -1,8 +1,8 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.7 | **Estado:** decisões de energia, desgaste, manutenção e armazenamento aprovadas | **Data:** 25/12/2026
+**Versão:** 1.8 | **Estado:** decisões de energia, desgaste, manutenção, armazenamento e integração aprovadas | **Data:** 25/12/2026
 
-Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8), da manutenção (05.3, seções 9 a 12) e do armazenamento (05.4, seções 13 a 16). A logística (05.5) foi adiada (seção 17). A expansão ainda não tem decisões registradas aqui.
+Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8), da manutenção (05.3, seções 9 a 12) e do armazenamento (05.4, seções 13 a 16). A logística (05.5) foi adiada (seção 17). A integração final (05.6) está nas seções 18 a 20. Jazidas finitas e expansão ficam para etapa própria (decisão 147).
 
 ## 1. Decisões aprovadas: energia
 | Nº | Tema | Decisão |
@@ -417,3 +417,26 @@ Logística avançada (05.5, adiada), deterioração, estoque compartilhado entre
 | 142 | Logística atual | Preservada integralmente. |
 | 143 | Vazão dos armazéns | Rebalanceamento adiado junto com a evolução das esteiras. Valem os valores da seção 15. |
 | 144 | Próxima etapa | Fase 05.6 — Integração final da infraestrutura industrial. |
+
+## 18. Decisões aprovadas: integração final (25/12/2026)
+| Nº | 05.6 | Tema | Decisão |
+|---|---|---|---|
+| 145 | 1 | Escopo | Integrar e corrigir energia, desgaste, manutenção e armazenamento. |
+| 146 | 2 | Parâmetros | Alterar somente diante de desequilíbrio comprovado, com justificativa documentada. |
+| 147 | 3 | Território | Jazidas finitas e expansão territorial ficam para etapa independente futura. |
+| 148 | 4 | Testes | Testar os quatro sistemas funcionando simultaneamente. |
+| 149 | 5 | Recuperação | Validar a volta após falência, apagão e desgaste crítico simultâneos. |
+| 150 | 6 | Painéis | Corrigir inconsistências nos painéis existentes, sem criar telas. |
+| 151 | 7 | Desempenho | Validar em fábricas pequenas, médias e grandes. |
+| 152 | 8 | Saves | Preservar integralmente os saves existentes. |
+
+## 19. Regras de integração implementadas (05.6)
+Estendem às estações a regra de folga que já valia para os geradores ("Geradores em estação"). Não mudam parâmetros.
+
+- Uma estação só começa um serviço se a rede aguentar o consumo dela, contando os limites dos postes e as baterias que sustentam a rede por algum tempo. Sem isso, a ordem espera com "Aguardando folga na rede elétrica" e a máquina segue trabalhando.
+- A estação pausa antes de a energia da rede acabar. O progresso e os kits já usados ficam preservados.
+- Ao voltar de um apagão, a estação pede folga de novo. A rede religa primeiro.
+- A ordem diz por que espera: estação sem energia, desligada ou parada por desgaste.
+
+## 20. Parâmetros alterados
+Nenhum. Os testes não apontaram desequilíbrio que exigisse mudar valores.

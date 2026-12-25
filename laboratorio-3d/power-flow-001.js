@@ -35,7 +35,8 @@ export function createFlow(caps,edges){
   reset(){left.fill(0);full.fill(0);for(const e of cables)set(e,Infinity);},
   // Infinity-Infinity não existe: limites infinitos só são definidos logo após reset().
   setThrough:(v,cap)=>set(through[v],cap),setSupply:(v,cap)=>set(supply[v],cap),setDrain:(v,cap)=>set(drain[v],cap),
-  run(){while(levels()){next.fill(0);push(S,Infinity);}},
+  // Devolve quanto passou a mais; goal: basta chegar a este tanto.
+  run(goal=Infinity){let sent=0;while(sent<goal&&levels()){next.fill(0);sent+=push(S,Infinity);}return sent;},
   throughput:v=>used(through[v]),supplied:v=>used(supply[v]),drained:v=>used(drain[v]),
   // Vértices que ainda poderiam levar energia a uma demanda não atendida: o menor setor que
   // precisa ser desligado. [entrada, saída]; só a saída marcada = é o gargalo.

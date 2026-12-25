@@ -99,6 +99,8 @@ export function createStoragePanel(core,{element,button,select,names,locate,conf
   e.style.setProperty('--state',color);bar.max=d.capacity;bar.value=Math.min(d.used,d.capacity);bar.setAttribute('aria-label','Ocupação');
   info.append(element('strong','',place(d)),element('br'),detail,bar);tools.append(button('Ver',()=>locate(d.position)),button('Configurar',()=>configure(d.position)));e.append(info,tools);return e;
  }
+ // Armazém Inteligente parado: o motivo já está no estado da máquina.
+ const stopped=d=>{const m=core.grid[d.index];return m?.type==='smartwarehouse'&&(!m.electricOn||m.status==='Em manutenção')?m.status:null;};
  const contentsText=d=>{const list=Object.entries(d.stock).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);return list.length?list.slice(0,3).map(([k,n])=>productName(core,d,k)+' '+number.format(n)+(d.kind==='fluid'?' L':'')).join(', ')+(list.length>3?' e mais '+(list.length-3):''):'Vazio';};
  // Não refaz a página enquanto o jogador usa um campo.
  const editing=()=>page.contains(document.activeElement)&&['SELECT','INPUT'].includes(document.activeElement.tagName);
@@ -107,8 +109,8 @@ export function createStoragePanel(core,{element,button,select,names,locate,conf
   filter.onchange=()=>{view.type=filter.value;key=null;refresh();};page.append(filter,list);
   return all=>{
    const rows=all.filter(d=>view.type==='all'||d.type===view.type).sort((a,b)=>Object.keys(LEVEL).indexOf(b.level)-Object.keys(LEVEL).indexOf(a.level)||b.used/b.capacity-a.used/a.capacity),shown=rows.slice(0,SHOWN);
-   const next=JSON.stringify([rows.length,shown.map(d=>[d.index,d.level,d.stock])]);if(next===key)return;key=next;
-   list.replaceChildren(...shown.map(d=>row(d,shareText(d)+' · '+number.format(d.used)+' / '+number.format(d.capacity)+' '+unitOf(d.type)+(d.level==='ok'?'':' · '+LEVEL[d.level].label)+' · '+contentsText(d))));
+   const next=JSON.stringify([rows.length,shown.map(d=>[d.index,d.level,stopped(d),d.stock])]);if(next===key)return;key=next;
+   list.replaceChildren(...shown.map(d=>row(d,shareText(d)+' · '+number.format(d.used)+' / '+number.format(d.capacity)+' '+unitOf(d.type)+(d.level==='ok'?'':' · '+LEVEL[d.level].label)+(stopped(d)?' · Parado: '+stopped(d).toLowerCase():'')+' · '+contentsText(d),d.level==='ok'&&stopped(d)?LEVEL.low.color:undefined)));
    if(!rows.length)list.append(element('span','ui-caption','Nenhuma estrutura nesta categoria.'));
    if(rows.length>SHOWN)list.append(element('span','ui-caption','Mais '+(rows.length-SHOWN)+'. Filtre por categoria.'));
   };
@@ -147,10 +149,11 @@ export function createStoragePanel(core,{element,button,select,names,locate,conf
   page.replaceChildren();draw=pages[id]();refresh();
  }
  function refresh(){
-  const all=core.storageOverview(),count={full:0,low:0,critical:0},worst=['critical','low','full'].find(l=>all.some(d=>d.level===l))??'ok';
+  const all=core.storageOverview(),count={full:0,low:0,critical:0},worst=['critical','low','full'].find(l=>all.some(d=>d.level===l))??'ok',idle=all.filter(stopped).length;
   for(const d of all)if(d.level in count)count[d.level]++;
-  head.style.setProperty('--state',LEVEL[worst].color);
+  head.style.setProperty('--state',LEVEL[worst==='ok'&&idle?'low':worst].color);
   title.textContent=!all.length?'Nenhuma estrutura de armazenamento':worst==='ok'?'Estoques em ordem':[count.critical&&count.critical+' em nível crítico',count.low&&count.low+' com estoque baixo',count.full&&plural(count.full,'cheia','cheias')].filter(Boolean).join(' · ');
+  if(idle)title.textContent+=' · '+plural(idle,'armazém parado','armazéns parados');
   const part=(list,unit)=>{const used=list.reduce((n,d)=>n+d.used,0),cap=list.reduce((n,d)=>n+d.capacity,0);return list.length?number.format(used)+' / '+number.format(cap)+' '+unit:null;};
   text.textContent=all.length?[plural(all.length,'estrutura','estruturas'),part(all.filter(d=>d.kind!=='fluid'),'UV'),part(all.filter(d=>d.kind==='fluid'),'L')].filter(Boolean).join(' · ')+'. Materiais só se movem por esteiras, braços, tubos ou à mão.':'Construa um Depósito para guardar materiais.';
   if(!editing())draw(all);
