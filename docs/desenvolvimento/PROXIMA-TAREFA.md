@@ -1,18 +1,20 @@
-# Tarefa 04.6 — Integração final do sistema de contratos
+# Tarefa 05.1 — Infraestrutura energética
 
-**Estado: aprovada e mesclada (PR #70).** Encerra a Fase 04. A próxima fase depende de autorização.
+**Estado: aprovada e mesclada (PR #71).** A próxima etapa da Fase 05 depende de autorização.
 
 ## Objetivo
-Validar a coexistência de todos os tipos de contrato e corrigir só as inconsistências encontradas.
+Transformar a energia em infraestrutura: redes por conexão física em kW, capacidade de transmissão por poste, baterias com limites, geradores avançados, apagão com religamento automático, painel central e visão no mapa.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.6.md; documento 03.
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-05.1.md; documento 10 (22 decisões aprovadas).
 
 ## Fora do escopo
-Auditoria geral, rebalanceamento, mapa, conteúdo narrativo e Fase 07. Também 2D e Agro.
+Narrativa, tutorial, animação das máquinas novas e as demais etapas da Fase 05. Também 2D e Agro.
 
 ## Aceitação
-- Comuns, urgentes, recorrentes, especiais e narrativos coexistem sem duplicar itens, pagamentos, reputação ou registros.
-- Primeiro pedido da TIMBER no histórico.
-- 500 registros convencionais por empresa; especiais e narrativos permanentes.
-- Pistas recuperáveis; saves e contratos preservados. `npm test` sem falhas.
+- As 22 decisões do documento 10 atendidas.
+- Energia conservada a cada tick; nenhum item ou combustível duplicado.
+- Apagão recuperável sem perda de progresso; sobrecarga limitada ao que depende do poste no limite.
+- Redes desconectadas não trocam energia; caminhos redundantes não duplicam capacidade.
+- Saves da 0.3.101 abrem sem perda. Topologia refeita só quando a rede muda.
+- `npm test` sem falhas.

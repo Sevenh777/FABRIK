@@ -25,7 +25,7 @@ export const companyCatalogs=Object.freeze({
  // Energia.
  infin:Object.freeze({
   buys:list('wire','terminal','coil','compactBattery','wiringKit','circuitBoard','controlModule'),
-  sells:list('generator','pole','battery','solar'),
+  sells:list('generator','pole','battery','solar','steelpole','substation','advgenerator','advbattery'),
  }),
  // Petroquímica e fluidos.
  nexus:Object.freeze({

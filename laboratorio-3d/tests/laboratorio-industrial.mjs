@@ -4,6 +4,7 @@ import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {exclusiveEquipment,laboratoryRules} from '../economy-001.js';
+import {powerUse,powerRules} from '../power-rules-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -13,7 +14,7 @@ function seeded(fn,seed=27){
 const make=(state,extra)=>seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,...extra}));
 const start=make().exportState();
 const load=change=>{const s=structuredClone(start);change?.(s);return make(s);};
-const {accepts,capacity,perItem,power}=laboratoryRules;
+const {accepts,capacity,perItem}=laboratoryRules;
 // Área livre de 11 × 9 com gerador e poste; o laboratório ocupa (0,0) a (1,1).
 function plant(dir=0){
  const c=load(s=>{for(const k in s.inv)s.inv[k]=999;for(const k in s.kit)s.kit[k]=20;});
@@ -40,13 +41,13 @@ test('compra só no local, na VÉRTICE, sem reputação; à mão e na fabricador
 test('parâmetros coerentes: componentes existentes, sem repetição',()=>{
  const c=load();
  assert.equal(new Set(accepts).size,accepts.length);for(const k of accepts)assert(c.I[k],k);
- assert(perItem<=capacity);assert.equal(c.ELECTRIC_POWER.laboratory,power);
+ assert(perItem<=capacity);assert.equal(c.ELECTRIC_POWER.laboratory,powerUse.laboratory);
 });
 
 test('energia: consome ligado, para desligado ou sem rede, e preserva o estoque',()=>{
  const {c,o,m,run}=plant();
  assert.equal(c.transferStorage(o.x,o.z,'gear',5),5);
- run(2);assert.equal(m.status,'Pronto');assert.equal(c.getPowerStatus().supplied,power);
+ run(2);assert.equal(m.status,'Pronto');assert.equal(c.getPowerStatus().supplied,powerUse.laboratory*powerRules.idleShare);
  assert(c.setLabPower(o.x+1,o.z+1,false));run(2);
  assert.equal(m.status,'Desligado');assert.equal(c.getPowerStatus().demand,0);
  assert.equal(c.canConnectInput(c.idx(o.x,o.z),0,'gear'),false);

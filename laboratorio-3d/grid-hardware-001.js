@@ -117,6 +117,159 @@ function pole(body,fine,signal){
  box(body,dark,0,1.535,.39,.23,.03,.205);
  for(let j=-2;j<=2;j++)box(fine,gun,j*.04,1.63,.39,.017,.018,.151);
 }
+function strut(a,color,r,p,q){
+ const u=new T.Vector3(...p),v=new T.Vector3(...q),d=v.clone().sub(u);
+ const g=new T.CylinderGeometry(r,r,d.length(),5);
+ g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));
+ coalParts.add(a,g.translate(...u.add(v).multiplyScalar(.5).toArray()),color);
+}
+function insulator(body,fine,x,y,z){
+ cyl(body,ivory,x,y,z,.05,.2,'y',8);
+ for(const j of [-.05,.01,.07])cyl(fine,ivory,x,y+j,z,.085,.026,'y',8,.064);
+ cyl(body,copper,x,y+.12,z,.055,.055,'y',8);
+}
+function fan(a,r){ // centrada na origem, eixo +Z
+ cyl(a,steel,0,0,0,r*.28,.06,'z',8);
+ for(let j=0;j<5;j++){
+  const g=new T.BoxGeometry(r*.34,r*.74,.014).rotateY(.5).translate(0,r*.58,0).rotateZ(j*Math.PI*.4);
+  coalParts.add(a,g,gold);
+ }
+}
+function handle(a){ // alavanca de disjuntor: pivô na base, eixo X
+ cyl(a,steel,0,0,0,.045,.16,'x',8);
+ box(a,gun,0,.12,.02,.045,.24,.035);
+ box(a,copper,0,.25,.02,.13,.05,.055);
+}
+// Peças móveis: malhas próprias, centradas no pivô, fora do corpo. Ainda não são animadas.
+function steelpole(body,fine,signal,move){
+ plinth(body,fine,.8,.8);
+ const w=y=>.29-.215*Math.min(1,(y-.16)/2.2),levels=[.16,.72,1.24,1.72,2.14,2.5];
+ for(const x of [-1,1])for(const z of [-1,1]){
+  strut(body,ivory,.032,[x*w(.16),.16,z*w(.16)],[x*w(2.6),2.6,z*w(2.6)]);
+  cyl(body,blue,x*w(.16),.22,z*w(.16),.075,.13,'y',6);
+ }
+ for(let n=1;n<levels.length;n++){
+  const a=levels[n-1],b=levels[n],u=w(a),v=w(b),up=n%2?1:-1;
+  for(const s of [-1,1]){
+   strut(body,gun,.017,[-u*up,a,s*u],[v*up,b,s*v]);
+   strut(body,gun,.017,[s*u,a,u*up],[s*v,b,-v*up]);
+   strut(fine,steel,.013,[-v,b,s*v],[v,b,s*v]);strut(fine,steel,.013,[s*v,b,-v],[s*v,b,v]);
+  }
+ }
+ slab(body,gun,0,2.56,0,1.02,.09,.13,.014);
+ slab(body,blue,0,2.1,0,.7,.07,.11,.012);
+ for(const s of [-1,1]){
+  strut(body,steel,.018,[s*.07,2.2,0],[s*.4,2.53,0]);
+  insulator(body,fine,s*.4,2.66,0);
+ }
+ slab(body,blue,0,.78,.24,.28,.4,.13,.018);
+ box(body,dark,0,.78,.31,.21,.3,.016);
+ box(signal,ice,0,.87,.322,.14,.035,.012);
+ for(const x of [-.045,.045])box(fine,gold,x,.71,.32,.04,.1,.008,-.4);
+ box(body,gun,0,1.36,.16,.3,.06,.12);
+ for(const x of [-.11,.11])cyl(body,ivory,x,1.43,.19,.032,.1,'y',6);
+ move('seccionadora',[0,1.49,.19],a=>{
+  cyl(a,steel,0,0,0,.028,.3,'x',6);
+  for(const x of [-.11,.11])box(a,copper,x,.15,0,.032,.3,.026);
+  box(a,gun,0,.29,0,.27,.035,.03);
+ });
+}
+function substation(body,fine,signal,move){
+ plinth(body,fine,1.88,1.88);
+ // Transformador com radiadores laterais.
+ slab(body,ivory,0,.6,-.16,.92,.84,.74,.045);
+ slab(body,blue,0,1.05,-.16,.98,.09,.8,.02);
+ for(const s of [-1,1]){
+  box(body,gun,s*.62,.6,-.16,.3,.72,.66);
+  for(let j=-4;j<=4;j++)box(fine,steel,s*.62,.6,-.16+j*.07,.33,.78,.018);
+  cyl(body,black,s*.79,.6,-.16,.235,.045,'x',14);
+  move(s<0?'ventilador-esquerdo':'ventilador-direito',[s*.835,.6,-.16],a=>fan(a,.21),[0,s*Math.PI/2,0]);
+ }
+ cyl(body,blue,0,1.32,-.42,.12,.66,'x',10);
+ for(const x of [-.24,.24])box(body,gun,x,1.15,-.42,.05,.15,.12);
+ for(const x of [-.3,0,.3])insulator(body,fine,x,1.2,-.02);
+ // Pórtico: os cabos aéreos chegam às duas buchas superiores.
+ for(const s of [-1,1]){
+  strut(body,steel,.04,[s*.86,.15,0],[s*.86,2.08,0]);
+  strut(body,gun,.024,[s*.86,1.7,0],[s*.5,2.04,0]);
+  cyl(body,blue,s*.86,.24,0,.085,.18,'y',8);
+  insulator(body,fine,s*.4,2.2,0);
+  pipe(fine,black,.014,[[s*.4,2.32,0],[s*.46,1.8,-.04],[s*.3,1.4,-.02]]);
+ }
+ slab(body,gun,0,2.07,0,1.84,.1,.13,.014);
+ // Painel de disjuntores na frente.
+ slab(body,blue,0,.5,.67,1.24,.62,.3,.025);
+ box(body,dark,0,.52,.825,1.12,.5,.016);
+ for(const x of [-.38,0,.38]){
+  box(signal,ice,x,.68,.838,.2,.045,.012);
+  box(fine,steel,x,.4,.838,.24,.012,.01);
+ }
+ for(const [n,x] of [-.38,0,.38].entries())move('disjuntor-'+(n+1),[x,.46,.86],handle);
+ for(let i=-4;i<=4;i++)box(fine,gold,i*.18,.157,.915,.07,.055,.01,-.42);
+}
+function advgenerator(body,fine,signal,move){
+ plinth(body,fine,1.9,1.9);
+ // Alternador à esquerda, bloco do motor ao centro e escape à direita.
+ slab(body,ivory,.1,.62,-.1,1.12,.84,.96,.045);
+ slab(body,blue,.1,1.08,-.1,1.18,.1,1.02,.02);
+ cyl(body,gun,-.62,.62,-.1,.33,.42,'x',14);
+ for(const x of [-.76,-.62,-.48])cyl(body,blue,x,.62,-.1,.35,.05,'x',14);
+ for(const z of [-.4,-.1,.2])cyl(body,steel,.1,1.2,z,.11,.16,'y',8);
+ pipe(body,copper,.045,[[.1,1.27,-.4],[.42,1.36,-.42],[.7,1.22,-.44],[.74,.9,-.45]]);
+ cyl(body,gun,.76,1.28,-.45,.12,1.3,'y',12);
+ for(const y of [.9,1.4,1.86])cyl(body,steel,.76,y,-.45,.14,.05,'y',12);
+ // Radiador frontal com dois ventiladores.
+ box(body,dark,.3,.62,.42,.86,.7,.1);
+ for(const x of [.09,.51]){
+  cyl(body,black,x,.64,.485,.2,.04,'z',14);
+  move(x<.3?'ventilador-esquerdo':'ventilador-direito',[x,.64,.53],a=>fan(a,.18));
+ }
+ for(let j=-3;j<=3;j++)box(fine,steel,.3,.62+j*.09,.476,.86,.012,.012);
+ // Bocas de combustível: fundo e laterais, nunca a frente.
+ for(const s of [-1,1])for(const [x,z,a] of [[s*.5,-.86,0],[-.86,s*.5,1],[.86,s*.5,1]]){
+  const w=a?.12:.42,d=a?.42:.12;
+  box(body,gold,x,.33,z,w,.34,d);
+  box(body,black,x+(a?Math.sign(x)*.062:0),.33,z-(a?0:.062),a?.01:.32,.22,a?.32:.01);
+ }
+ slab(body,blue,-.5,.42,.62,.5,.5,.3,.02);
+ box(body,dark,-.5,.45,.775,.42,.36,.016);
+ box(signal,ice,-.5,.55,.788,.28,.05,.012);
+ for(let j=0;j<4;j++)cyl(fine,j===1?copper:steel,-.65+j*.1,.4,.79,.026,.02,'z',8);
+ for(let i=-4;i<=4;i++)box(fine,gold,i*.18,.157,.92,.07,.055,.01,-.42);
+ move('volante',[-.88,.62,-.1],a=>{
+  cyl(a,gun,0,0,0,.29,.07,'x',16);cyl(a,steel,0,0,0,.08,.13,'x',8);
+  for(let j=0;j<4;j++)coalParts.add(a,new T.BoxGeometry(.085,.42,.06).rotateX(j*Math.PI/4),blue);
+ });
+ move('tampa-do-escape',[.76,1.95,-.58],a=>{
+  cyl(a,steel,0,.012,.13,.135,.024,'y',12);cyl(a,gun,0,0,0,.022,.16,'x',6);
+ });
+}
+function advbattery(body,fine,signal,move){
+ plinth(body,fine,1.9,1.8);
+ slab(body,dark,0,.7,0,1.74,1.1,1.5,.04);
+ for(const x of [-.64,-.215,.215,.64]){
+  slab(body,ivory,x,.7,0,.4,1.06,1.58,.03);
+  slab(body,blue,x,1.21,0,.41,.12,1.59,.022);
+  box(body,black,x,.72,.795,.25,.74,.022);
+  box(signal,ice,x,.315,.812,.17,.63,.012);
+  for(let j=1;j<9;j++)face(fine,dark,x,.415+j*.07,.822,.21,.014);
+  for(const s of [-1,1]){
+   cyl(body,black,x,1.3,s*.56,.085,.07,'y',8);
+   cyl(body,s===1?copper:steel,x,1.35,s*.56,.055,.06,'y',8);
+  }
+  box(fine,gun,x,.66,-.795,.28,.5,.016);
+ }
+ for(const s of [-1,1]){
+  box(body,s===1?copper:steel,0,1.38,s*.56,1.5,.05,.09);
+  box(body,blue,s*.885,.66,0,.05,.9,1.3);
+  for(let j=-5;j<=5;j++)face(fine,steel,s*.915,.66,j*.1,.03,.6,'x');
+  cyl(body,black,s*.42,1.3,0,.25,.05,'y',14);
+  move(s<0?'ventilador-esquerdo':'ventilador-direito',[s*.42,1.345,0],a=>fan(a,.22),[-Math.PI/2,0,0]);
+ }
+ slab(body,gun,0,1.36,.28,.26,.16,.2,.015);
+ move('disjuntor',[0,1.46,.28],handle);
+ for(let i=-4;i<=4;i++)box(fine,gold,i*.18,.157,.875,.07,.055,.01,-.42);
+}
 // À distância, conservar a silhueta, o visor e os pontos de conexão.
 function silhouette(type){
  const a=[];
@@ -135,6 +288,30 @@ function silhouette(type){
   box(a,blue,0,.847,0,.865,.106,.78);
   for(const x of [-.283,0,.283])box(a,black,x,.498,.391,.161,.474,.027);
   for(const s of [-1,1])box(a,s>0?copper:steel,0,.944,s*.241,.68,.099,.075);
+ }else if(type==='steelpole'){
+  box(a,blue,0,.12,0,.78,.24,.78);
+  cyl(a,ivory,0,1.35,0,.31,2.4,'y',4,.09);
+  box(a,gun,0,2.56,0,1.02,.09,.13);box(a,blue,0,2.1,0,.7,.07,.11);
+  box(a,blue,0,.78,.24,.28,.4,.13);
+  for(const x of [-.4,.4])box(a,ivory,x,2.69,0,.13,.21,.13);
+ }else if(type==='substation'){
+  box(a,dark,0,.08,0,1.88,.16,1.88);
+  box(a,ivory,0,.6,-.16,.92,.84,.74);box(a,gun,0,.6,-.16,1.58,.74,.66);
+  box(a,blue,0,1.05,-.16,.98,.09,.8);box(a,blue,0,1.32,-.42,.66,.22,.22);
+  box(a,blue,0,.5,.67,1.24,.62,.3);box(a,dark,0,.52,.825,1.12,.5,.016);
+  box(a,gun,0,2.07,0,1.84,.1,.13);
+  for(const s of [-1,1]){box(a,steel,s*.86,1.1,0,.08,1.95,.08);box(a,ivory,s*.4,2.23,0,.13,.22,.13);}
+ }else if(type==='advgenerator'){
+  box(a,dark,0,.08,0,1.9,.16,1.9);
+  box(a,ivory,.1,.62,-.1,1.12,.84,.96);box(a,blue,.1,1.08,-.1,1.18,.1,1.02);
+  box(a,gun,-.62,.62,-.1,.42,.62,.62);box(a,gun,.76,1.28,-.45,.23,1.3,.23);
+  box(a,dark,.3,.62,.42,.86,.7,.12);box(a,blue,-.5,.42,.62,.5,.5,.3);
+  for(const s of [-1,1])for(const [x,z,w,d] of [[s*.5,-.86,.42,.12],[-.86,s*.5,.12,.42],[.86,s*.5,.12,.42]])box(a,gold,x,.33,z,w,.34,d);
+ }else if(type==='advbattery'){
+  box(a,dark,0,.08,0,1.9,.16,1.8);
+  box(a,ivory,0,.7,0,1.7,1.06,1.58);box(a,blue,0,1.21,0,1.7,.12,1.59);
+  for(const x of [-.64,-.215,.215,.64])box(a,black,x,.72,.797,.25,.74,.022);
+  for(const s of [-1,1])box(a,s>0?copper:steel,0,1.35,s*.56,1.5,.1,.09);
  }else{
   box(a,steel,0,0,0,.953,.08,.93);
   box(a,0x234d92,0,.045,0,.897,.02,.876);
@@ -147,25 +324,46 @@ function silhouette(type){
  return bake(a);
 }
 function build(type){
- const body=[],fine=[],signal=[];
- ({solar,battery,pole})[type](body,fine,signal);
+ const body=[],fine=[],signal=[],moving=[];
+ ({solar,battery,pole,steelpole,substation,advgenerator,advbattery})[type](body,fine,signal,(name,pivot,draw,rotation)=>{
+  const parts=[];draw(parts);
+  const geometry=bake(parts);geometry.computeBoundingBox();
+  // De longe basta o volume da peça.
+  const size=geometry.boundingBox.getSize(new T.Vector3()),c=geometry.boundingBox.getCenter(new T.Vector3()),low=[];
+  box(low,gun,c.x,c.y,c.z,size.x,size.y,size.z);levels.set(geometry,bake(low));
+  moving.push({name,pivot,rotation,geometry});
+ });
  const far=silhouette(type),near=bake([...body,...fine]);
  levels.set(near,far);
  const lens=[];
  if(type==='pole')box(lens,ivory,0,1.51,.39,.193,.024,.173);
- return {near,far,indicator:bake(signal),lens:lens.length?bake(lens):null};
+ return {near,far,indicator:bake(signal),moving,lens:lens.length?bake(lens):null};
 }
+// Altura dos visores de carga; o preenchimento é a escala vertical do visor.
+const gauges={battery:.293,advbattery:.35};
+const wide=['substation','advgenerator','advbattery'];
+// Buchas dos cabos aéreos em relação à célula de origem. Estes modelos não giram com a direção.
+export const wireAnchors={pole:{x:.28,y:1.84,center:0},steelpole:{x:.4,y:2.79,center:0},substation:{x:.4,y:2.33,center:.5}};
+// a.moving: grupos nomeados, com pivô próprio. Quem vier a animá-los deve listá-los em a.arms,
+// para batchStaticMachines não os juntar às malhas estáticas.
 export function makeGridHardware(machine,index,preview){
  const base=machine.type;
  if(!cache.has(base))cache.set(base,build(base));
  const kit=cache.get(base),root=new T.Group(),body=new T.Mesh(kit.near,enamel);
- if(base!=='pole')root.rotation.y=(1-(machine.dir||0))*Math.PI/2;
+ // A raiz fica na célula de origem; o conjunto 2 × 2 gira em torno do próprio centro.
+ const mount=wide.includes(base)?new T.Group():root;
+ if(mount!==root){mount.position.set(.5,0,.5);root.add(mount);}
+ if(!wireAnchors[base])mount.rotation.y=(1-(machine.dir||0))*Math.PI/2;
  const led=new T.Mesh(kit.indicator,live);
- if(base==='battery')led.position.y=.293;
- root.add(body,led);
+ if(gauges[base])led.position.y=gauges[base];
+ mount.add(body,led);
  if(kit.lens)root.add(new T.Mesh(kit.lens,poleLampLens));
- const a={type:'industrial',base,root,machine,index,body,led,gridKit:kit,fx:[]};
- if(preview&&base==='battery')led.scale.y=.75;
+ const moving=kit.moving.map(({name,pivot,rotation,geometry})=>{
+  const g=new T.Group();g.name=name;g.position.set(...pivot);if(rotation)g.rotation.set(...rotation);
+  g.add(new T.Mesh(geometry,enamel));mount.add(g);return g;
+ });
+ const a={type:'industrial',base,root,machine,index,body,led,moving,gridKit:kit,fx:[]};
+ if(preview&&gauges[base])led.scale.y=.75;
  return a;
 }
 export function updateGridHardware(a,capacity,camera){
@@ -173,12 +371,15 @@ export function updateGridHardware(a,capacity,camera){
  // As peças instanciadas por setor trocam de nível em updateBeltDetail.
  if(body.parent){
   const d=camera.position.distanceToSquared(a.root.position);
-  if(d>24*24)body.geometry=kit.far;
-  else if(d<20*20)body.geometry=kit.near;
+  const near=d<20*20;
+  if(near||d>24*24){
+   body.geometry=near?kit.near:kit.far;
+   for(const [n,g] of a.moving.entries()){const mesh=g.children[0],full=kit.moving[n].geometry;if(mesh)mesh.geometry=near?full:levels.get(full);}
+  }
  }
- if(m.type==='battery'){
+ if(gauges[m.type]){
   const charge=T.MathUtils.clamp(m.charge/capacity,0,1);
   led.visible=charge>0;
   led.scale.y=charge;
- }else led.material=m.status===(m.type==='solar'?'Gerando energia':'Conectado')?live:idle;
+ }else led.material=m.status==='Gerando energia'||m.status==='Conectado'?live:idle;
 }
