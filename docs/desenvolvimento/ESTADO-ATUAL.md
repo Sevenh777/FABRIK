@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.3 concluídas e mescladas. Nenhuma tarefa em andamento.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.3 concluídas e mescladas. Fase 04.4 implementada, aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, no merge do PR #67.
-- Versão do jogo: 0.3.98 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`.
+- Versão do jogo: 0.3.98 na `main` e 0.3.99 na branch da Fase 04.4 (HUD e título da página). O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -31,6 +31,7 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.3 conclu�
 | 04.1 — Entregas parciais e pagamentos proporcionais | Aprovada e mesclada (PR #65) |
 | 04.2 — Contratos urgentes e recorrentes | Aprovada e mesclada (PR #66) |
 | 04.3 — Contratos simultâneos, prioridades e cancelamento | Aprovada e mesclada (PR #67) |
+| 04.4 — Vendas automatizadas e contratos especiais | Implementada, aguardando aprovação |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos (demais itens) e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -274,8 +275,17 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Decisão do proprietário (25/12/2026): manter as perdas de reputação de 1 ponto, ou 2 no urgente.
 - Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #67).
 
+### Fase 04.4 — Vendas automatizadas e contratos especiais (25/12/2026)
+- Branch: `claude/awesome-euler-cxg3zy`; base `c42c454`; código em `8a02375`. Versão 0.3.99.
+- VÉRTICE, INFIN, NEXUS e ATLAS compram por esteira o catálogo delas, com os modos da TIMBER. FERRUM e Posto Aurora não têm entradas físicas e ficaram de fora.
+- A venda por esteira passou a dar reputação, na proporção da venda manual (`companySaleRules.beltReputation`), inclusive na TIMBER.
+- Ofertas: produtos que o jogador tem tecnologia para fabricar; o acréscimo de lote por reputação depende das máquinas instaladas (`contractRules`).
+- Encomendas especiais predefinidas em `special-contracts-001.js`. As concluídas ficam em `company.done`, no save.
+- Suporte ao Éter: campo `clue` nas predefinidas e `contractClues()` no núcleo. Nenhuma encomenda usa o campo ainda. A história atual não mudou.
+- Testes: 57 de 57 aprovados. Detalhes em `RELATORIO-FASE-04.4.md`.
+
 ## Pendências
-- Venda por esteira nas empresas além da TIMBER: a decidir pelo proprietário.
+- Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.
 - Efeito de vários contratos recorrentes acumulados na renda: não medido.
 - Urgentes e recorrentes: chances, prazos, duração dos ciclos e reputação mínima são valores iniciais, a calibrar.
 - O documento 03 foi alinhado na Fase 04.3: atraso de urgentes custa reputação, sem multa.
