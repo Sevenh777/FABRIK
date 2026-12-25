@@ -2563,12 +2563,14 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
  for(let n=1;n<cells.length-1;n++){
   if(!blocked(n)||covered.has(n))continue;
   const a=n-1;if(grid[indices[a]]||ends.has(a))continue;
-  const d=dirs(cells[a],cells[n]);
+  const d=dirs(cells[a],cells[n]),turned=a>0&&dirs(cells[a-1],cells[a])!==d;
   for(let b=n+1;b<cells.length&&b-a<=TUNNEL_MAX;b++){
    if(dirs(cells[b-1],cells[b])!==d)break;
    if(grid[indices[b]]||blocked(b))continue;
    if(b+1<cells.length&&dirs(cells[b],cells[b+1])!==d)continue;
    const p=planTunnel(cells[a],cells[b]);if(!p.ok)continue;
+   // A boca só recebe itens vindos em linha reta: logo depois de uma curva, a linha pararia.
+   if(turned)return {ok:false,reason:'Deixe uma esteira reta entre a curva e a subterrânea'};
    tunnels.push({a:cells[a],b:cells[b],dir:d});ends.add(a);ends.add(b);
    for(let k=a;k<=b;k++)covered.add(k);
    break;

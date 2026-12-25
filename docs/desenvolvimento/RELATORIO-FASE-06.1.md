@@ -1,6 +1,6 @@
 # Fase 06.1 — Mapeamento e roteiro do tutorial
 
-**Estado:** documentação finalizada, aguarda aprovação do PR #78 | **Versão:** LAB 0.3.106, sem alteração | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #78) | **Versão:** LAB 0.3.106, sem alteração | **Data:** 25/12/2026
 **Branch:** `claude/wizardly-newton-q8baid` | **Base:** `8dad9ea`
 
 O roteiro está completo e fecha economicamente a partir de R$ 0: um jogador automático chegou ao fim do capítulo 10 nos 200 mapas testados, 14 deles por caminho alternativo. Nenhum código foi alterado.
@@ -73,7 +73,7 @@ P1 a P10 aprovadas em 25/12/2026 e registradas nos documentos 06 (seção 3.1) e
 A viabilidade econômica de C11 não foi simulada. Casos e critério estão no documento 11, seção 4.6; a validação deve vir antes da implementação do capítulo.
 
 ## Próxima tarefa
-Fase 06.2, após a aprovação do PR #78. O escopo sugerido está em `PROXIMA-TAREFA.md`, a confirmar.
+Fase 06.2, com autorização do proprietário. O escopo sugerido está em `PROXIMA-TAREFA.md`, a confirmar.
 
 ## Arquivos
 Novos: `docs/planejamento/11-Roteiro-do-Tutorial.md` e este relatório. Atualizados: documentos 06, 08 e 10, `ESTADO-ATUAL.md` e `PROXIMA-TAREFA.md`.
