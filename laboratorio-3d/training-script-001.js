@@ -7,6 +7,7 @@ import {logisticsSteps} from './training-logistics-001.js?v=003';
 import {storageSteps} from './training-storage-001.js?v=002';
 import {contractSteps} from './training-contracts-001.js?v=001';
 import {maintenanceSteps} from './training-maintenance-001.js?v=001';
+import {progressSteps} from './training-progress-001.js?v=001';
 import {energySteps} from './training-energy-001.js?v=001';
 import {fabricationSteps} from './training-fabrication-001.js?v=001';
 // 1: LAB 0.3.108, vinte etapas. 2: 0.3.109, C01 e C02 no lugar das seis primeiras.
@@ -22,7 +23,7 @@ export const chapterNames={1:'Primeiros passos',2:'Extração e primeiro dinheir
 // legacy: etapa equivalente na numeração de 0 a 20, que continua gravada para versões antigas.
 // buy: equipamento comprado antes. build: item do catálogo. tool: ferramenta da barra.
 // find: atalhos de busca no painel. belt: linha guiada. quick: instrução curta.
-export const trainingSteps=[...chapterSteps,...buildingSteps,...logisticsSteps,...storageSteps,...contractSteps,...maintenanceSteps,...fabricationSteps,...energySteps];
+export const trainingSteps=[...chapterSteps,...buildingSteps,...logisticsSteps,...storageSteps,...contractSteps,...maintenanceSteps,...fabricationSteps,...energySteps,...progressSteps];
 const FIRST=LEGACY_END-1; // entrega à TIMBER, a última etapa do tutorial anterior
 
 const at=id=>trainingSteps.findIndex(s=>s.id===id);

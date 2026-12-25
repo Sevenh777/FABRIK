@@ -41,7 +41,7 @@ const coalLeft=w=>Math.max(0,lesson.coal-stocked(w));
 const storing=w=>lostArm(w)??(has(w,'coal')?atDepot(w,arm(w).depot,'Carvão mineral → '+Math.min(has(w,'coal'),coalLeft(w))+' → Guardar quantidade'):gather(w,'coal',0,coalLeft(w)));
 
 // Carvão do gerador: pela mineradora própria ou, sem lugar para ela, à mão.
-const burning=w=>gen(w)?.heat>0;
+const burning=w=>!!gen(w)&&fuelOf(gen(w))>0;
 const fuelling=w=>{
  const lost=lostGen(w);if(lost)return lost;
  if(!fuelOf(gen(w))){
@@ -88,6 +88,7 @@ const armCause=w=>{
 const working=w=>!!armed(w)?.electricOn&&armed(w).transferTick>=0;
 const toggle=text=>w=>lostGen(w)??insideAt('generator',power(w).generator,text,'')(w);
 const kw=n=>Math.round(n)+' kW';
+const tapMeter=t=>({touch:'Toque no indicador ⚡, no topo'+t,mouse:'Clique no indicador ⚡, no topo'+t,pad:'Pressione Start e escolha Ver energia'+t});
 const status=w=>w.core.getPowerStatus();
 
 export const energySteps=[
@@ -139,11 +140,11 @@ export const energySteps=[
  c09({id:'C09-19',title:'Veja o braço trabalhar',action:'Acompanhe o braço levando carvão para a máquina.',help:'O abastecimento dessa máquina agora é automático, enquanto houver carvão no depósito.',item:'inserter',quick:'Acompanhe o braço',near:(l,x,w)=>armCause(w)?.near&&has(w,'coal')?arm(w).depot:null,
   target:w=>armCause(w)?.target??(arm(w).arm===null?spotAt(arm(w).armPlace):at(w,arm(w).arm)),build:w=>armCause(w)?.build??null,prompt:w=>armCause(w)?.text??(view(w).visiting&&!view(w).screen?leave:view(w).screen&&view(w).screen!=='machine'?lab:armed(w).status==='Saída bloqueada'?'A máquina está cheia de carvão: o braço age quando ela gastar um pouco':'O braço está ligado · aguarde ele pegar o carvão'),read:w=>+working(w)}),
  c09({id:'C09-20',skill:'Capacidade',title:'Compare geração e consumo',action:'Toque no indicador de energia, no topo da tela.',help:'Cada máquina soma ao consumo. Quando ele passa da geração, a rede inteira apaga.',open:'power',focus:['#energyReadout'],quick:'Toque no indicador de energia',
-  prompt:w=>{const s=status(w);return view(w).screen==='power'?'Painel aberto':view(w).screen?lab:view(w).visiting?leave:'Toque no indicador ⚡, no topo · '+kw(s.demand)+' de '+kw(s.generation)+' em uso';},read:w=>+(view(w).screen==='power')}),
+  prompt:w=>{const s=status(w);return view(w).screen==='power'?'Painel aberto':view(w).screen?lab:view(w).visiting?leave:tapMeter(' · '+kw(s.demand)+' de '+kw(s.generation)+' em uso');},read:w=>+(view(w).screen==='power')}),
  c09({id:'C09-21',skill:'Diagnóstico',title:'Desligue o gerador',action:'Abra o gerador e toque em Desligar.',help:'É só um teste: você vai ver um apagão e resolver em seguida.',quick:'Desligue o gerador',focus:['[data-power]'],target:w=>gen(w)?at(w,power(w).generator):'infin',
   prompt:toggle('Toque em Desligar: é um teste, você liga de novo já'),read:w=>+(!!gen(w)&&!on(w)&&!armed(w)?.electricOn)}),
  c09({id:'C09-22',skill:'Diagnóstico',title:'Encontre a causa do apagão',action:'Abra o painel da energia ou o braço e veja o que mudou.',help:'Siga da máquina parada até o gerador: máquina, poste, gerador, combustível.',open:'power',focus:['#energyReadout'],quick:'Abra o painel da energia durante o apagão',
-  target:undefined,prompt:w=>lostGen(w)??(on(w)?'O gerador já voltou: desligue de novo para ver o apagão':view(w).screen==='power'||view(w).open===arm(w).arm?'Sem geração, a rede apagou':view(w).screen?lab:view(w).visiting?leave:'O braço parou · toque no indicador ⚡ e procure a causa'),
+  target:undefined,prompt:w=>lostGen(w)??(on(w)?'O gerador já voltou: desligue de novo para ver o apagão':view(w).screen==='power'||view(w).open===arm(w).arm?'Sem geração, a rede apagou':view(w).screen?lab:view(w).visiting?leave:tapMeter(' · procure a causa')),
   read:w=>+(!!gen(w)&&(!on(w)&&(view(w).screen==='power'||view(w).screen==='machine'&&view(w).open===arm(w).arm)||on(w)&&!!armed(w)?.electricOn&&view(w).screen==='power'))}),
  c09({id:'C09-23',skill:'Recuperação',title:'Ligue o gerador e confira',action:'Abra o gerador, toque em Ligar e espere a rede voltar.',help:'A rede religa sozinha dois segundos depois de a geração voltar.',quick:'Ligue o gerador',focus:w=>on(w)?[]:['[data-power]'],
   target:w=>!gen(w)?'infin':on(w)?armCause(w)?.target??at(w,power(w).generator):at(w,power(w).generator),prompt:w=>!on(w)?toggle('Toque em Ligar')(w):armCause(w)?.text??'Aguarde a rede religar',read:w=>+(on(w)&&!!armed(w)?.electricOn)}),

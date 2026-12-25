@@ -48,7 +48,7 @@ export function factory({planB=false,tries=300,cash=0}={}){
 export function grant(c,cash){const s=c.exportState();s.cash+=cash;c.restoreState?.(s);if(!c.restoreState)throw Error('sem restore');}
 export const reload=(c,t)=>{
  const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save()};
- const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.116'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.117'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
  return state;
 };
 export function player(s){
@@ -148,6 +148,18 @@ export const actions={
  'C09-21':(s)=>{s.back();const q=s.c.coords(s.L().plant.power.generator);assert(s.c.setGeneratorOn(q.x,q.z,false));ticks(s.c,3);},
  'C09-22':(s)=>{s.v.screen='power';},
  'C09-23':(s)=>{s.back();const q=s.c.coords(s.L().plant.power.generator);assert(s.c.setGeneratorOn(q.x,q.z,true));ticks(s.c,12);},
+ 'C10-01':(s)=>{s.back();s.v.screen='yard';},
+ 'C10-02':(s)=>{s.v.read='reputation';},
+ 'C10-03':(s,p)=>{p.visit('atlas');s.v.read='industrialStorage';},
+ 'C10-04':(s)=>s.back()||Object.assign(s.v,{screen:'guide',item:'laboratory'}),
+ 'C10-05':(s)=>Object.assign(s.v,{screen:'regions',item:'4'}),
+ 'C10-06':(s)=>{s.v.item='3';},
+ 'C10-07':(s,p)=>p.earn(s.c.regionPrice(3)),
+ 'C10-08':(s)=>assert(s.c.unlockRegion(3).ok),
+ 'C10-09':(s)=>{const {c}=s;for(let g=0;!c.lumberOrder().offer;g++){assert(g<3000);c.tick();}s.v.screen='yard';assert(c.acceptLumberOrder(c.lumberOrder().offer.serial));},
+ 'C10-10':(s,p,t)=>{s.back();const n=t.goal(s.w),k=s.c.lumberOrder().contracts[0].product,crate=k==='crate';p.need('wood',crate?n*2:Math.ceil(n/2));for(let i=crate?n*2:Math.ceil(n/2);i--;)assert(s.c.craftCatalog('plank'));if(crate)for(let i=n;i--;)assert(s.c.craftCatalog('crate'));},
+ 'C10-11':(s,p)=>{const a=s.c.lumberOrder().contracts[0],cash=s.c.getCash();assert(s.c.deliverToCompany('timber',Math.min(s.c.inv[a.product],a.quantity-a.delivered),p.visit('timber')).ok);assert(s.c.getCash()>cash);},
+ 'C10-12':(s)=>{s.v.read='reward';},
 };
 // Joga até sair do capítulo. each: conferência extra a cada etapa.
 export function playChapter(s,t,n,each=()=>{}){

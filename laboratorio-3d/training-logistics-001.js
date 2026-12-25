@@ -28,7 +28,7 @@ const catalog=(group,name)=>w=>view(w).screen==='build'?group+' → '+name:{touc
 // O que falta antes de qualquer ação no mapa.
 const onMap=text=>w=>view(w).visiting?leave:typeof text==='function'?text(w):text;
 // Botão que abre o painel da etapa: fica no cartão da instrução ou, no Modo operacional, dentro dele.
-export const byButton=(label,w)=>view(w).screen?lab:view(w).visiting?'Toque neste cartão e em '+label:'Toque em '+label+', ao lado deste cartão';
+export const byButton=(label,w)=>view(w).screen?lab:view(w).visiting?{touch:'Toque neste cartão e em '+label,mouse:'Clique neste cartão e em '+label,pad:'Pressione Start e escolha '+label}:{touch:'Toque em '+label+', ao lado deste cartão',mouse:'Clique em '+label+', ao lado deste cartão',pad:'Pressione Start e escolha '+label};
 // A instrução da etapa já trata qualquer painel aberto.
 export const any=w=>view(w).screen;
 const names={iron:'minério de ferro',copper:'minério de cobre',coal:'carvão',wood:'madeira',stone:'pedra'};
