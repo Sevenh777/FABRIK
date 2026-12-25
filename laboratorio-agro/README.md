@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.105
+# FABRIK Agro · LAB 0.1.106
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -522,3 +522,8 @@ Nova entrada ?modo=carreira. Começa sem veículos e R$ 0. Moenda, mercado agrí
 ### LAB 0.1.105 — Cabana habitável e tutorial visual
 
 Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado com sementes; texturas procedurais de madeira e tecido compartilhadas. Ferramentas e sementes têm duas interações consecutivas com progresso salvo. Tutorial visível fora do Menu: toque no objetivo marcado ou no botão dourado quando estiver perto. Mantém saves antigos e a Carreira separada do Sandbox.
+
+### LAB 0.1.106 — Embarque por proximidade e sulcos em 3D
+
+- Botão de porta ao aproximar-se de veículos disponíveis; carrocerias bloqueiam a caminhada, sem interferir na condução.
+- Geometria compartilhada de sulcos arredondados para solo arado e linhas de semeadura; alterações apenas visuais.

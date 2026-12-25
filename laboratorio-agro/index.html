@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19281e">
-<title>FABRIK Agro Sandbox · LAB 0.1.105</title>
+<title>FABRIK Agro Sandbox · LAB 0.1.106</title>
 <link rel="manifest" href="./agro.webmanifest">
 <link rel="icon" href="./agro-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./agro.css?v=047">
+<link rel="stylesheet" href="./agro.css?v=048">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs"}}</script>
 </head>
 <body>
 <div id="view" aria-label="Mapa 3D"></div>
 <button id="quickMenu" aria-expanded="false" aria-controls="hud operationMenu" hidden>Menu</button>
 <header id="hud">
- <div class="mast"><div><strong>FABRIK <b id="gameModeName">AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.105 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
+ <div class="mast"><div><strong>FABRIK <b id="gameModeName">AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.106 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
  <nav aria-label="Explorar">
   <button id="flourOrder" class="helper-primary">Primeiro pedido</button><button id="homePlot">Meu campo</button><button id="helpersMenu" class="helper-primary">Ajudantes</button><button id="inventory">Inventário</button><button id="mark" aria-pressed="false">Demarcar</button><button id="earthMenu" aria-haspopup="dialog">Obras</button><button id="walk">Caminhar</button><button id="companies">Empresas</button><button id="vehicles" aria-haspopup="dialog">Veículos</button><button id="gameMenu" aria-haspopup="dialog">Nova partida</button>
  </nav>
@@ -30,6 +30,7 @@
  <aside id="careerGuide" hidden aria-live="polite"><span>OBJETIVO</span><strong id="careerStep"></strong><small id="careerInstruction"></small></aside>
  <button id="careerFocus" hidden aria-label="Interagir com objetivo"></button>
  <button id="careerAction" hidden></button>
+ <button id="boardVehicle" hidden aria-label="Entrar no veículo" title="Entrar no veículo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 27V17L12 5h11l4 12v10H5Z" fill="#26392d" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8 16 6-8h7l3 8H8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 20h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Entrar</span></button>
   <aside id="mecaVisor" hidden aria-label="Visor do MECA SET7">
     <div class="meca-left"><b>SET7 <span>M-01</span></b><span>ENERGIA <strong>100%</strong></span><i class="meca-battery" aria-hidden="true"></i></div>
     <div class="meca-right"><span>KM/H <strong id="mecaSpeed">00</strong></span><span id="mecaStep">ESTÁVEL</span><small>ENGATES LIVRES</small></div>
@@ -95,6 +96,6 @@
 </div>
 <dialog id="panel"><header><h2 id="panelTitle"></h2><button id="close" aria-label="Fechar">✕</button></header><div id="panelBody"></div></dialog>
 
-<script type="module" src="./agro.js?v=106"></script>
+<script type="module" src="./agro.js?v=107"></script>
 </body>
 </html>

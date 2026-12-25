@@ -13,6 +13,26 @@ export function vehicleCovers(kind,p,x,z,margin=.13){
  if(kind==='plane'&&((a<3.03+margin&&b>-.66-margin&&b<.82+margin)||(a<1.09+margin&&b< -1.97+margin&&b> -tail-margin)))return true;
  return a<width+margin&&b<nose+margin&&b> -tail-margin;
 }
+// Distance to the oriented physical outline, not the vehicle centre.
+export function vehicleDistance(kind,p,x,z){
+ const shape=VEHICLE_BODY[kind];if(!shape||!p||![p.x,p.z,x,z].every(Number.isFinite))return Infinity;
+ const c=Math.cos(angle(p)),s=Math.sin(angle(p)),dx=x-p.x,dz=z-p.z;
+ const a=Math.abs(dx*c-dz*s),b=dx*s+dz*c,[w,nose,tail]=shape;
+ const box=(lo,hi,front,back)=>Math.hypot(Math.max(lo-a,0,a-hi),Math.max(back-b,0,b-front));
+ let d=box(0,w,nose,-tail);
+ if(kind==='plane')d=Math.min(d,box(0,3.03,.82,-.66),box(0,1.09,-1.97,-tail));
+ if(kind==='backhoe'&&p.outriggers>.05){const u=.67+.69*p.outriggers;d=Math.min(d,box(u-.25,u+.25,-1.32,-1.84));}
+ return d;
+}
+export function nearbyBoardable(entries,x,z,reach=.85){
+ let best=null,dist=Infinity;
+ for(const v of entries){
+  if(!v.boardable)continue;
+  const d=vehicleDistance(v.id,v.pose,x,z);
+  if(d<=reach&&d<dist){best=v;dist=d;}
+ }
+ return best;
+}
 export function findVehicleExit(kind,pose,clear){
  const box=VEHICLE_BODY[kind];
  if(!box||!pose||![pose.x,pose.z,pose.yaw].every(Number.isFinite))return null;

@@ -349,3 +349,8 @@ body[data-menu-open] #mecaArms{visibility:hidden}
 #careerAction{position:absolute;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));max-width:calc(100vw - 160px);min-height:52px;background:#e1b951;color:#26301d;border:2px solid #fff0bc;box-shadow:0 0 0 4px #e1b95148,0 4px 14px #0009;font-size:15px;font-weight:800;touch-action:manipulation}
 #careerAction::before{content:'☛ ';font-size:18px}
 @media (orientation:landscape){#careerGuide{width:min(300px,40vw)}#careerAction{max-width:35vw}}
+
+/* Proximity interaction stays reachable even with all menus closed. */
+#boardVehicle{position:absolute;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:66px;height:66px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#213c2df2;color:#f2db8d;border:2px solid #e1b951;border-radius:14px;box-shadow:0 3px 12px #0008;font-size:12px;font-weight:800;pointer-events:auto;touch-action:manipulation}
+#boardVehicle[hidden],body[data-menu-open] #boardVehicle{display:none!important}
+#careerAction:not([hidden]) ~ #boardVehicle{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 70px)}

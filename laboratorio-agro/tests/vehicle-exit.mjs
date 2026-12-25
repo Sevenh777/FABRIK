@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findVehicleExit,vehicleCovers,VEHICLE_BODY} from '../vehicle-exit-001.js';
+import {findVehicleExit,vehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from '../vehicle-exit-001.js';
 
 test('every vehicle dismounts beside the actual pose, facing roughly toward its front',()=>{
  for(const kind of Object.keys(VEHICLE_BODY))for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2,.85]){
@@ -22,4 +22,15 @@ test('aircraft exit avoids the wings and not only the fuselage',()=>{
  assert(!vehicleCovers('plane',p,2,1.2));
  const q=findVehicleExit('plane',p,()=>true);
  assert(q.z>1&&!vehicleCovers('plane',p,q.x,q.z,.18));
+});
+
+test('boarding uses the actual rotated edge, not centre of a long machine; unavailable vehicles excluded',()=>{
+ for(const [id,[w,nose]] of Object.entries(VEHICLE_BODY))for(const yaw of [0,.7,Math.PI/2,Math.PI]){
+  const pose={x:30,z:10,yaw},x=pose.x+(w+.5)*Math.cos(yaw)+nose*.15*Math.sin(yaw),z=pose.z-(w+.5)*Math.sin(yaw)+nose*.15*Math.cos(yaw);
+  if(id!=='plane')assert(Math.abs(vehicleDistance(id,pose,x,z)-.5)<1e-8,id);
+  const v={id,pose,boardable:true};assert.equal(nearbyBoardable([v],x,z),v);
+  assert.equal(nearbyBoardable([{...v,boardable:false}],x,z),null);
+  assert.equal(nearbyBoardable([v],x+20,z+20),null);
+  assert(vehicleCovers(id,pose,pose.x,pose.z,.18));
+ }
 });

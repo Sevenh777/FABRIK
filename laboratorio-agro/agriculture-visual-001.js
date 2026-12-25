@@ -28,6 +28,20 @@ function makeSoil(kind){
  t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;
  t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;
 }
+// Shared three-dimensional soil relief. Three rounded ridges per tile, with
+// subtle clods along the rows. Periodic edges match neighbouring cells.
+export function makeSoilRelief(kind){
+ const tilled=kind==='tilled',rows=tilled?3:2,g=new T.PlaneGeometry(1,1,24,8).rotateX(-Math.PI/2);
+ const pos=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<pos.count;i++){
+  const u=uv.getX(i),v=uv.getY(i),phase=2*Math.PI*(u*rows+.027*Math.sin(v*2*Math.PI));
+  const ridge=Math.pow(.5+.5*Math.cos(phase),1.25);
+  const clod=Math.sin(2*Math.PI*(u*7+v*3))*Math.sin(2*Math.PI*(u*5-v*4));
+  pos.setY(i,.004+ridge*(tilled?.064:.030)+clod*(tilled?.006:.003)*ridge);
+  uv.setXY(i,u*.25,v*.25);
+ }
+ pos.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();return g;
+}
 const CROP_STYLE={
  sprout:{height:.225,spread:.78,leaf:0x8abd4e,ear:0xb3df70,form:'leaf'},
  medium:{height:.59,spread:.97,leaf:0x55913e,ear:0x8fb955,form:'leaf'},
@@ -38,6 +52,7 @@ const CROP_STYLE={
 export function createAgricultureVisual(scene,{height=()=>0}={}){
  const root=new T.Group(),views=new Map(),terrain=new Map(),forms=new Map();
  root.name='agricultura';scene.add(root);
+ const soilTiles=new Map();
  let driving=null,tile=null,plantMaterial=null,binGeometry=null,binMaterial=null,fillMaterial=null;
  const normal=new T.Vector3(),up=new T.Vector3(0,1,0),yawQuat=new T.Quaternion();
  const dummy=new T.Object3D(),leafColor=new T.Color(),earColor=new T.Color();
@@ -83,7 +98,8 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
     tile=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
     const uv=tile.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.25,uv.getY(i)*.25);
    }
-   m=new T.InstancedMesh(tile,material(kind),Math.min(view.p.area,2**Math.ceil(Math.log2(ids.length))));
+   if(kind!=='raw'&&!soilTiles.has(kind))soilTiles.set(kind,makeSoilRelief(kind));
+   m=new T.InstancedMesh(soilTiles.get(kind)??tile,material(kind),Math.min(view.p.area,2**Math.ceil(Math.log2(ids.length))));
    m.name='agro-soil-'+kind;m.receiveShadow=true;view.mesh.add(m);view.layers[kind]=m;
   }
   const p=view.p;m.count=ids.length;m.visible=true;
@@ -94,9 +110,12 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
     normal.set(height(wx-.5,wz)-height(wx+.5,wz),1,height(wx,wz-.5)-height(wx,wz+.5)).normalize();
     dummy.quaternion.setFromUnitVectors(up,normal).multiply(yawQuat.setFromAxisAngle(up,p.axis==='x'?Math.PI/2:0));
    }else dummy.rotation.set(0,p.axis==='x'?Math.PI/2:0,0);
-   dummy.scale.set(.999,1,.999);
+   dummy.scale.set(1,1,1);
    dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);
+   const tone=.91+(((Math.imul(p.x+x+17,73856093)^Math.imul(p.z+z+11,19349663))>>>0)%97)/970;
+   m.setColorAt(k,leafColor.setRGB(tone,tone,tone));
   }
+  m.instanceColor.needsUpdate=true;
   m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();
  }
  function updateSoil(view){
@@ -184,7 +203,7 @@ export function createAgricultureVisual(scene,{height=()=>0}={}){
  },dispose(){
   for(const id of views.keys())remove(id);
   for(const m of terrain.values()){m.map.dispose();m.dispose();}
-  for(const g of forms.values())g.dispose();tile?.dispose();plantMaterial?.dispose();
+  for(const g of forms.values())g.dispose();tile?.dispose();for(const g of soilTiles.values())g.dispose();plantMaterial?.dispose();
   binGeometry?.dispose();binMaterial?.dispose();fillMaterial?.dispose();root.removeFromParent();
  }};
 }
