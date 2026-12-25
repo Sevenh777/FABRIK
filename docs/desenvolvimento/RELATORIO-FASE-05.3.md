@@ -65,7 +65,7 @@ Medido neste ambiente. Há 400 ms entre ticks. Os tempos variaram bastante entre
 
 ## Limitações
 - Não testado: aparelho físico, controle, iniciantes, partida longa e taxa de quadros real.
-- A emergência depende de minério de ferro e cobre. Com essas jazidas esgotadas, restam a compra e a sucata.
+- A emergência depende de minério de ferro e cobre. Com essas jazidas esgotadas, resta comprar kits, com o dinheiro da venda de madeira ou sucata.
 - Uma máquina barata pode custar menos nova do que a manutenção com kits comprados: uma fornalha custa R$ 90 e quatro kits mecânicos, R$ 296. Fazer os kits (cerca de R$ 30 em peças cada) reduz a diferença.
 - Peças móveis das estações têm pivôs prontos, mas não são animadas.
 - Voltar um save novo para a 0.3.103 não é garantido. Exporte uma cópia antes.

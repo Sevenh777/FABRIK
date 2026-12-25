@@ -339,7 +339,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ## Pendências
 - Manutenção: kits, preços, tempos, alcances e projetos provisórios, a calibrar. `restore`, `capacity` e `perItem`, em `maintenance-rules-001.js`, também validam o save: reduzi-los pode fazer saves existentes serem recusados.
-- Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, restam a compra e a sucata.
+- Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, resta comprar kits, com o dinheiro da venda de madeira ou sucata.
 - Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.
 - Energia: valores provisórios, a calibrar. `storage` e `burnTicks`, em `power-rules-001.js`, também validam o save: reduzi-los faz saves existentes serem recusados.
 - Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.
