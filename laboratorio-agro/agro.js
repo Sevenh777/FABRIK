@@ -2,7 +2,7 @@ import {christmasSnow,seasonalSky,createSnowView} from './snow-agro-001.js?v=001
 import {holidayLayout,createHoliday} from './natal-001.js?v=001';
 import {createHolidayVisual,addHolidayMecaDecoration} from './natal-model-001.js?v=001';
 import {MECA,createMecaDrive,mecaFits,mecaAt} from './meca-001.js?v=003';
-import {createMeca} from './meca-model-001.js?v=004';
+import {createMeca} from './meca-model-001.js?v=005';
 import {MECA_GRIP,createMecaArms,closestGrip,nearestSegmentPoint} from './meca-grip-001.js?v=001';
 import {SET7_NAMES} from './set7-identity-001.js?v=002';
 import {recoveryPose} from './vehicle-recovery-001.js?v=001';
@@ -1096,12 +1096,12 @@ function mecaGripCandidates(v,p){
   if(q.held||q.age<1.15)continue;
   const y=earth.height(q.x,q.z)+.18*q.sx,tip={x:q.x+Math.sin(q.yaw)*q.length,z:q.z+Math.cos(q.yaw)*q.length};
   const point=nearestSegmentPoint(p,{x:q.x,y,z:q.z},{...tip,y:earth.height(tip.x,tip.z)+.18*q.sx});
-  a.push({kind:'tree',id:q.id,point,q,aperture:.25});
+  a.push({kind:'tree',id:q.id,point,q,aperture:Math.max(.01,Math.min(.30,(2*q.r-.15)/1.65))});
  }
  for(let z=Math.floor(p.z-r);z<=Math.ceil(p.z+r);z++)for(let x=Math.floor(p.x-r);x<=Math.ceil(p.x+r);x++){
   const q=sandboxTrees.standing.get(world.idx(x,z));if(!q||sandboxTrees.isFallen(q.id)||!env.treePresent(q))continue;
-  const y=earth.height(q.x,q.z),point=nearestSegmentPoint(p,{x:q.x,y:y+.2,z:q.z},{x:q.x,y:y+q.sy*1.7,z:q.z});
-  a.push({kind:'tree',id:q.id,point,q,aperture:.25});
+  const y=earth.height(q.x,q.z),point=nearestSegmentPoint(p,{x:q.x,y:y+.2,z:q.z},{x:q.x,y:y+q.sy*.74,z:q.z});
+  a.push({kind:'tree',id:q.id,point,q,aperture:Math.max(.01,Math.min(.30,(2*q.r-.15)/1.65))});
  }
  for(const q of env.nearbyStones(p.x,p.z,r))a.push({kind:'stone',id:q.id,point:q,q,aperture:Math.min(.65,q.sx*.85)});
  for(const t of fleetTargets('meca'))if(MECA_GRIP.lightVehicles.includes(t.id)&&t.root.visible&&!garage?.stored(t.id)&&Math.abs(t.pose.speed??0)<.05&&Math.hypot(p.x-t.pose.x,p.z-t.pose.z)<r){
@@ -1122,9 +1122,11 @@ function captureMecaGrip(v,p){
  else node=pick.q.root;
  if(!node)return false;
  node.updateWorldMatrix(true,true);node.getWorldPosition(mecaGripOrigin);
- const offset=mecaGripOrigin.clone().sub(p);
+ // Keep the actual selected surface in the center of the jaws, not
+ // the arbitrary offset at which the proximity search found it.
+ const offset=mecaGripOrigin.clone().sub(new T.Vector3(pick.point.x,pick.point.y,pick.point.z));
  const envelope=mecaGripBox.setFromObject(node);const bounds={min:envelope.min.clone().sub(mecaGripOrigin),max:envelope.max.clone().sub(mecaGripOrigin)};
- const h={...pick,node,record,offset,bounds,origin:mecaGripOrigin.clone(),yaw:pick.kind==='vehicle'?pick.q.pose.yaw:pick.kind==='tree'?record.q.yaw:0,drop:false,vy:0};
+ const h={...pick,node,record,offset,bounds,origin:mecaGripOrigin.clone(),yaw:pick.kind==='vehicle'?pick.q.pose.yaw:pick.kind==='tree'?record.q.yaw:0,drop:false,vy:0,settle:.22};
  v.grip.capture(h);save();return true;
 }
 function gripName(h){return h.kind==='tree'?'Árvore':h.kind==='stone'?'Pedra':h.q.name;}
@@ -1186,7 +1188,9 @@ function tickMecaGrip(v,dt){
  // Restrict the cargo to the ground and map boundary; hold if a solid is
  // in the way. The arm remains controllable so the player can lift away.
  if(world.idx(Math.round(goal.x),Math.round(goal.z))<0)return;
- goal.y=Math.max(goal.y,floor);setGripWorld(h,goal);
+ goal.y=Math.max(goal.y,floor);
+ if(h.settle>0){h.node.getWorldPosition(mecaGripOrigin);const alpha=Math.min(1,dt/Math.max(dt,h.settle));goal.lerpVectors(mecaGripOrigin,goal,alpha);h.settle=Math.max(0,h.settle-dt);}
+ setGripWorld(h,goal);
 }
 function toggleMecaEquip(){
  const v=aux;if(v?.id!=='meca'||v.controller.jumping||v.grip.held)return;
@@ -4112,7 +4116,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01100';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01101';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -4557,7 +4561,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.100 · SANDBOX':'LAB 0.1.100 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.101 · SANDBOX':'LAB 0.1.101 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a SET7 à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

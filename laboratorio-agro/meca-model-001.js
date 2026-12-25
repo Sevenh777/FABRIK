@@ -41,24 +41,46 @@ function piston(root,r=.08){
 }
 function setSegment(g,a,b){g.position.copy(a);g.quaternion.setFromUnitVectors(DOWN,b.clone().sub(a).normalize());}
 function hydraulicClaw(wrist){
- const groupRoot=group(wrist,0,-.41,0);groupRoot.name='Garra hidráulica SET7 · G-01';
- const hub=build(groupRoot);hub.bevel('gold',0,-.15,0,.76,.29,.61,.065);hub.bevel('dark',0,-.31,0,.68,.20,.52,.035);
- hub.pin('steel',0,-.24,0,.35,.85);hub.box('edge',0,-.04,.31,.32,.10,.04);hub.finish();
+ // Heavy-duty grapple: two mirror-image curved jaws and through-pins
+ // along the actual Z hinge axis. Wide front/rear cheek plates keep
+ // the implement readable underneath the MECA wrist.
+ const groupRoot=group(wrist,0,-.40,0);groupRoot.name='Garra hidráulica SET7 · G-01';
+ const hub=build(groupRoot);
+ hub.bevel('steel',0,-.07,0,.56,.17,.53,.035);
+ hub.bevel('yellow',0,-.23,0,.91,.27,.71,.065);
+ hub.bevel('dark',0,-.39,0,.83,.17,.64,.032);
+ for(const side of [-1,1]){
+  for(const z of [-.29,.29])hub.bevel('steel',side*.38,-.36,z,.23,.33,.11,.028);
+  hub.put(cyl,'rod',side*.38,-.38,0,.20,.78,.20,Math.PI/2);
+ }
+ hub.finish();
  const fingers=[];
  for(const side of [-1,1]){
-  const pivot=group(groupRoot,side*.36,-.29,0),b=build(pivot);
-  // Pair of reinforced tines on each jaw, connected by common crossbars.
-  for(const z of [-.19,.19]){
-   b.link('steel',[0,0,z],[side*.13,-.48,z],.15,.18);
-   b.link('gold',[side*.13,-.48,z],[side*.03,-.89,z],.15,.20);
-   b.link('dark',[side*.03,-.89,z],[-side*.25,-1.11,z],.12,.17);
-   b.bevel('edge',-side*.23,-1.11,z,.18,.15,.18,.035);
+  const pivot=group(groupRoot,side*.38,-.38,0),b=build(pivot);
+  // Continuous beveled C shape, not disconnected bars. Two tines per
+  // jaw have a common rigid bridge and point inward toward the cargo.
+  const profile=[[ -.10,.10],[.16,.10],[.29,-.16],[.32,-.43],[.22,-.70],[.04,-.92],[-.29,-1.03],[-.30,-.88],[-.12,-.73],[.025,-.50],[.06,-.25],[-.10,-.095]];
+  for(const z of [-.215,.215]){
+   const shape=new T.Shape();
+   profile.forEach(([x,y],i)=>i?shape.lineTo(side*x,y):shape.moveTo(side*x,y));shape.closePath();
+   const geo=new T.ExtrudeGeometry(shape,{depth:.125,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:1,steps:1,curveSegments:1});
+   geo.translate(0,0,-.0625);b.put(geo,'gold',0,0,z);geo.dispose();
+   b.bevel('dark',side*.24,-.37,z,.14,.39,.19,.022);
+   b.link('steel',[side*.02,-.88,z],[-side*.29,-.99,z],.13,.18);
+   b.put(cyl,'rod',0,0,z,.22,.18,.22,Math.PI/2);
   }
-  b.pin('edge',0,0,0,.20,.53);b.box('dark',side*.11,-.47,0,.22,.15,.47);b.box('steel',side*.03,-.89,0,.18,.13,.44);b.finish();
-  const jack=piston(groupRoot,.10);fingers.push({pivot,side,jack});
+  b.bevel('steel',side*.15,-.45,0,.23,.19,.55,.025);
+  b.bevel('steel',-side*.07,-.78,0,.22,.14,.54,.023);
+  b.finish();
+  const jack=piston(groupRoot,.12);fingers.push({pivot,side,jack});
  }
- const grip=group(groupRoot,0,-1.02,0);groupRoot.visible=false;
- function animate(opening){for(const {pivot,side,jack} of fingers){pivot.rotation.z=side*(-.12+.84*opening);pivot.updateMatrix();jack(V(side*.27,-.10,-.02),V(side*.09,-.47,0).applyMatrix4(pivot.matrix));}}
+ const grip=group(groupRoot,0,-1.05,0);groupRoot.visible=false;
+ function animate(opening){
+  for(const {pivot,side,jack} of fingers){
+   pivot.rotation.z=side*.92*Math.max(0,Math.min(1,opening));pivot.updateMatrix();
+   jack(V(side*.30,-.12,0),V(side*.20,-.33,0).applyMatrix4(pivot.matrix));
+  }
+ }
  animate(1);return {root:groupRoot,grip,fingers,animate};
 }
 export function createMeca(scene){

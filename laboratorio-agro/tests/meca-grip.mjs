@@ -21,3 +21,26 @@ test('árvore agarrada deixa índice de chão, mantém identidade e não expira;
  const q={id:w.idx(5,5),x:5,z:5,i:5,j:5,r:.16,sx:1,sy:1,sz:1,type:0,tint:1};trees.register(q);
  const carry=trees.take(q.id,0);assert(carry.upright);assert(trees.isFallen(q.id));assert(!trees.blocks(5,5));assert(!trees.take(q.id));trees.tick(TREE_LIFETIME+5);assert(trees.fallen.has(q.id));assert(Number.isFinite(trees.snapshot()[0][4]));assert(trees.drop(q.id,8,8,1,false));assert(trees.blocks(8,8));assert(!trees.blocks(5,5));const saved=trees.snapshot(),reloaded=createSandboxTrees(w,saved);reloaded.register(q);assert(reloaded.blocks(8,8));assert(!reloaded.blocks(5,5));reloaded.tick(TREE_LIFETIME+1);assert(!reloaded.blocks(8,8));
 });
+
+test('mandíbulas curvas mantêm o vão central, abrem de forma simétrica e não cruzam entre si',()=>{
+ const m=createMeca(new T.Scene()),p={x:0,z:0,yaw:0},d=createMecaDrive(p,()=>true,()=>0);
+ const arms=[{active:false},{active:true,lift:.75,yaw:-.5}];
+ let closedGap=0,last=-Infinity;
+ for(let i=0;i<=20;i++){
+  const opening=i/20;m.render(p,d.frame(),{equipped:true,opening,arms});
+  const [left,right]=m.claw.fingers.map(f=>{
+   const box=new T.Box3(),tips=new T.Box3();f.pivot.traverse(o=>{
+    if(o.isMesh){const pos=o.geometry.attributes.position;
+     for(let k=0;k<pos.count;k++){const world=new T.Vector3().fromBufferAttribute(pos,k).applyMatrix4(o.matrixWorld),local=m.claw.root.worldToLocal(world.clone());box.expandByPoint(local);if(f.pivot.worldToLocal(world).y<-.85)tips.expandByPoint(local); }
+    }
+   });assert(!box.isEmpty()&&!tips.isEmpty());return {box,tips};
+  });
+  assert(right.box.min.x>left.box.max.x);
+  const gap=right.tips.min.x-left.tips.max.x;
+  assert(gap>0,`jaw overlap at ${opening}: ${gap}`);
+  assert(Math.abs(left.tips.max.x+right.tips.min.x)<1e-5);
+  assert(gap>=last-1e-5);last=gap;
+  if(i===0)closedGap=gap;
+ }
+ assert(last>closedGap+.3);
+});

@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.100
+# FABRIK Agro Sandbox · LAB 0.1.101
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -501,3 +501,8 @@ Botão direto Superpulo (Espaço no teclado): preparo hidráulico com flexão e 
 ### LAB 0.1.100 — Garra hidráulica G-01
 
 Menu → Equipar garra no MECA. Analógicos independentes elevam e orientam os dois braços; botão Fechar/Abrir garra. O engate direito mantém identidade modular. A garra pega árvores/troncos, pedras soltas da vegetação e veículos leves estacionados (moto e UTV); objetos originais são transportados, não copiados. A queda usa gravidade simplificada; em voo ou carga suspensa, saves mantêm a posição anterior segura até o depósito. A posição final de árvores, pedras e veículos é persistida; rochas incorporadas fisicamente ao terreno não são objetos soltos.
+
+### LAB 0.1.101 — Refinamento da garra G-01
+
+- Mandíbulas curvas contínuas, eixos reais e reforços; contato de carga centralizado no ponto selecionado.
+- Mantém os dois analógicos, ciclo de carga e formato dos saves.
