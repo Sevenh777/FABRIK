@@ -60,7 +60,7 @@ Medido com 600 estruturas ligadas a esteiras, no mesmo save, em Node:
 Na 0.3.105, os 1.220.000 itens da simulação se conservaram. Parte da diferença vem de haver menos movimento por estrutura, já que a vazão agora é limitada. O painel central leva cerca de 2 ms para montar a lista.
 
 ## Decisões complementares do proprietário
-As três questões abaixo foram aprovadas; a primeira, temporariamente, até a Fase 06. A vazão do Armazém Inteligente será reavaliada na Fase 05.5 (documento 10, decisões 137 a 140).
+As três questões abaixo foram aprovadas; a primeira, temporariamente, até a Fase 06. A vazão do Armazém Inteligente seria reavaliada na Fase 05.5, depois adiada (documento 10, decisões 137 a 144).
 
 1. **Tutorial:** o Depósito básico ainda aceita transferência pelo mapa até o fim do tutorial, porque a etapa acontece no mapa e o tutorial não podia mudar. É a única exceção à decisão 32 na campanha.
 2. **Preços:** o Armazém Industrial caiu de R$ 5.400 para R$ 1.800 e o Inteligente de R$ 14.400 para R$ 8.400, para a evolução compensar.
