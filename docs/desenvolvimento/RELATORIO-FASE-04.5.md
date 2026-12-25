@@ -1,6 +1,6 @@
 # Fase 04.5 — Histórico comercial e ofertas personalizadas
 
-**Estado:** implementada, aguardando aprovação | **Versão:** LAB 0.3.99 → 0.3.100 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #69) | **Versão:** LAB 0.3.99 → 0.3.100 | **Data:** 25/12/2026
 **Branch:** `claude/awesome-euler-cxg3zy` | **Base:** `abad33a` | **Commit do código:** `550e528`
 
 ## Histórico
@@ -30,6 +30,6 @@ Parâmetros em `economy-001.js`: `offerRules` e `contractHistoryRules`.
 - Contratos já ativos são registrados sem a data do aceite. Nos recorrentes, também sem a reputação.
 - O primeiro pedido da TIMBER, do tutorial, não entra no histórico.
 
-## Decisões pendentes
-1. **Limite de 500 registros por empresa:** o documento 03 pede histórico completo; o limite protege o tamanho do save. Manter?
-2. **40% de ofertas de produtos novos:** valor inicial, a calibrar.
+## Decisões do proprietário
+1. **Limite:** 500 registros convencionais por empresa; especiais e narrativos são permanentes (Fase 04.6).
+2. **40% de ofertas de produtos novos:** mantidos provisoriamente.

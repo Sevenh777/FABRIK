@@ -1,6 +1,6 @@
 # Tarefa 04.5 — Histórico comercial e ofertas personalizadas
 
-**Estado: implementada, aguardando aprovação do proprietário.**
+**Estado: aprovada e mesclada (PR #69).**
 
 ## Objetivo
 Histórico persistente de encomendas por empresa e ofertas conforme o perfil industrial do jogador.
