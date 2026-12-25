@@ -1,6 +1,6 @@
 # Fase 05.1 — Infraestrutura energética
 
-**Estado:** aguardando aprovação | **Versão:** LAB 0.3.101 → 0.3.102 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #71) | **Versão:** LAB 0.3.101 → 0.3.102 | **Data:** 25/12/2026
 **Branch:** `claude/ecstatic-pasteur-ss8r59` | **Base:** `33ce693` | **Commits do código:** `ec3c184` e `a17a514`
 
 ## O que mudou no jogo
@@ -44,6 +44,5 @@
 - A 0.3.101 não abre saves gravados pela 0.3.102.
 
 ## Pendências
-- Aprovar as interpretações e os valores provisórios do documento 10.
 - Calibrar consumo, combustível e preços em partida longa.
 - Animar as peças móveis, quando autorizado.

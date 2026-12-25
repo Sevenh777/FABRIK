@@ -1,6 +1,6 @@
 # Tarefa 05.1 — Infraestrutura energética
 
-**Estado: implementada, aguardando revisão e aprovação do proprietário.** Não mesclada. A próxima etapa da Fase 05 depende de autorização.
+**Estado: aprovada e mesclada (PR #71).** A próxima etapa da Fase 05 depende de autorização.
 
 ## Objetivo
 Transformar a energia em infraestrutura: redes por conexão física em kW, capacidade de transmissão por poste, baterias com limites, geradores avançados, apagão com religamento automático, painel central e visão no mapa.
@@ -18,7 +18,3 @@ Narrativa, tutorial, animação das máquinas novas e as demais etapas da Fase 0
 - Redes desconectadas não trocam energia; caminhos redundantes não duplicam capacidade.
 - Saves da 0.3.101 abrem sem perda. Topologia refeita só quando a rede muda.
 - `npm test` sem falhas.
-
-## Para o proprietário decidir
-- As interpretações da seção 2 do documento 10.
-- Os valores provisórios da seção 3.
