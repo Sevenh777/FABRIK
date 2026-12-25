@@ -1,10 +1,8 @@
 // Etapas do treinamento que dependem de um equipamento comprado. Sem DOM.
 const owned=(c,k)=>(c.kit[k]||0)+(c.kit[c.ELECTRIC_UPGRADES[k]]||0)>0;
 const names={furnace:'fornalha',mine:'mineradora'};
-export const equipmentSteps={6:'furnace',13:'mine',14:'mine'};
-// null: o jogador já tem o equipamento, e a etapa segue com a construção.
-export function equipmentLesson(c,step){
- const k=equipmentSteps[step];
+// k: equipamento da etapa. null: o jogador já tem o equipamento, e a etapa segue com a construção.
+export function equipmentLesson(c,k){
  if(!k||owned(c,k))return null;
  const name=names[k];
  if(c.canHandBuild(k)){
