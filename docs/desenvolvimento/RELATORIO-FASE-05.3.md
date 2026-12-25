@@ -1,6 +1,6 @@
 # Fase 05.3 — Manutenção industrial
 
-**Estado:** implementada, aguarda aprovação | **Versão:** LAB 0.3.103 → 0.3.104 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #73) | **Versão:** LAB 0.3.103 → 0.3.104 | **Data:** 25/12/2026
 **Branch:** `claude/ecstatic-pasteur-ss8r59` | **Base:** `6bac4b2` | **Commits do código:** `a78cd30` e `2a127f6`
 
 ## O que mudou no jogo
