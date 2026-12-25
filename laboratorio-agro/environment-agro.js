@@ -206,24 +206,6 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  function treePresent(p){return !naturallyCleared(current,p,true);}
  function registerStructures(core){
   if(!demolition)return;
-  const villages=scene.getObjectByName('village_roads'),generic=villages?.children.filter(m=>m.isInstancedMesh&&!m.userData.terrain)??[];
-  const labels=villages?.children.filter(m=>m.isSprite)??[];
-  const regular=core.publicRoads.sites.filter(p=>p.id!==2&&p.id!==3);
-  for(const site of core.publicRoads.sites){
-   const k=regular.indexOf(site),model=site.id===2?scene.getObjectByName('ferrum_inc'):site.id===3?scene.getObjectByName('timber'):generic[k];
-   if(!model)continue;
-   const nodes=[model,...(site.id===2?[scene.getObjectByName('ferrum_apron')]:site.id===3?[]:[labels[k]])].filter(Boolean);
-   demolition.register({id:'empresa:'+site.id,nodes,onDestroy(o){
-    const plan=core.publicRoads;
-    if(site.id===3){
-     for(let i=0;i<core.grid.length;i++)if(core.grid[i]?.type==='lumberyard'||core.grid[i]?.type==='part')core.grid[i]=null;
-     plan.timber=null;
-    }
-    if(k>=0&&site.build)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
-     const i=core.idx(site.x+dx,site.z+4+dz);if(i>=0){plan.buildings[i]=0;if(!plan.mask[i])plan.clear[i]=0;}
-    }
-   }});
-  }
   for(const name of ['forest_relic','ether_project_office_ruins','eter_sign','eter_lab_entrance']){
    const model=root.getObjectByName(name);
    if(!model||!model.visible)continue;

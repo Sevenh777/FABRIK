@@ -43,7 +43,7 @@ import * as T from 'three';
 import {createSandboxRoads} from './sandbox-roads-001.js?v=001';
 import {createSandboxTrees} from './sandbox-trees-001.js?v=008';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=017';
+import {createEnvironment,updateVegetationWind,makeWoodDeposit,setSeasonalSnowCover} from './environment-agro.js?v=018';
 import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=015';
 import {makeGranularView} from './granular-visual-001.js?v=004';
@@ -61,14 +61,14 @@ import {canTractorOccupy,canCombineCross,canPlaneCrossGround} from './tractor-co
 import {bindWalkStick,walkKeyAxes} from './walk-stick-001.js?v=001';
 import {createAgroTractor} from './tractor-model-001.js?v=010';
 import {createTractorDrive} from './tractor-drive-001.js?v=004';
-import {createAgroWorld,companySites,AGRO_SAVE_KEY as LAB_SAVE_KEY} from './agro-world.js?v=002';
+import {createAgroWorld,AGRO_SAVE_KEY as LAB_SAVE_KEY} from './agro-world.js?v=003';
 
 import {createFarmHelpers,routeHelper,CROPS,MACHINES,HELPER_LABELS} from './farm-helpers-001.js?v=009';
 
 import {createAgroPlane} from './agro-plane-model-001.js?v=003';
 import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,canRecoverPlane,recoverPlane,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=003';
 
-import {MILL_TRIAL,createMillTrial,chooseTrialStops,findMillSpot} from './mill-trial-001.js?v=003';
+import {MILL_TRIAL,createMillTrial,chooseTrialStops,findMillSpot} from './mill-trial-001.js?v=004';
 import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=002';
 
 import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=006';
@@ -290,7 +290,7 @@ function showGameMenu(){
  lines('Seu progresso é salvo neste navegador.');
  const row=document.createElement('div');row.className='rows';
  row.append(button('Começar do zero',()=>confirmProgress()),button('Desempenho e temperatura',showPerformance));
- row.append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01108':'./?modo=carreira&v=01108';}));
+ row.append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01109':'./?modo=carreira&v=01109';}));
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  panelBody.append(row);
 }
@@ -1144,7 +1144,6 @@ function mecaClear(p,previous=null){
  },earth.height);
  for(const id of destroyed){
   const o=demolition.objects.get(id),b=o.bounds;env.refreshAgriculture({x:b.x0-2,z:b.z0-2,width:b.x1-b.x0+4,depth:b.z1-b.z0+4});
-  if(id.startsWith('empresa:')){const n=Number(id.slice(8));for(const t of trialStops.filter(t=>t.id===n))t.marker?.removeFromParent();}
  }
  if(destroyed.size)save();
  return clear;
@@ -1951,7 +1950,7 @@ function showEarthMenu(){
  isSandbox?'Escave margens e leitos, aterre trechos e abra novos canais. A água segue as conexões com as nascentes. Estradas antigas e solo das jazidas também podem ser alterados; escavar ou aterrar uma lavoura destrói o cultivo naquele ponto. Remova árvores e estruturas físicas antes de trabalhar.':isWaterMap?'Margens podem ser escavadas em todo o mapa. Leitos originais, estradas, jazidas, plantações e construções ficam protegidos.':
  'Estradas, rios, jazidas, plantações e construções ficam protegidos. A terra que cai sobre um piso protegido fica solta e pode ser recolhida.');
  if(isWaterMap){
-  if(isSandbox)lines('Demolição: conduza o trator de esteiras contra empresas e ruínas. Continue pressionando; o entulho permanece e pode ser empurrado.');
+  if(isSandbox)lines('Demolição: conduza o trator de esteiras contra estruturas e ruínas. Continue pressionando; o entulho permanece e pode ser empurrado.');
   if(isSandbox)lines('Floresta física: avance com o trator grande contra árvores finas, ou empurre com a concha da SET7. Com a pá ou concha abaixada, empurre os troncos para fora do terreno. Eles ficam onde você deixar, inclusive ao reabrir.');
   lines('Abra um canal abaixo da água e ligado ao rio para encher. Para regar, leve o canal até duas células do campo, sem um barranco alto no meio.',
    'Um solo úmido por parte da safra rende até 25% a mais. Ficar alagado por parte da safra pode cortar até metade da colheita. Aterre a entrada do canal para interromper a água. Esta partida tem save próprio.');
@@ -2803,9 +2802,6 @@ function trackedImpact(a,b,speed){
    const o=demolition.objects.get(id),q=o.bounds;
    env.refreshAgriculture({x:q.x0-2,z:q.z0-2,width:q.x1-q.x0+4,depth:q.z1-q.z0+4});
    syncAux('Estrutura demolida · entulho no solo');
-   if(id.startsWith('empresa:')){
-    const n=Number(id.slice(8));for(const t of trialStops.filter(t=>t.id===n))t.marker?.removeFromParent();
-   }
    save();
   }
  }
@@ -3361,7 +3357,7 @@ function updatePlane(dt){
 function trialPointAt(x,z,range){
  const mill=millTrial?.state().mill;
  if(mill&&Math.hypot(x-mill.x,z-mill.z)<=range)return {...mill,kind:'mill'};
- return trialStops.find(p=>!demolition?.isDestroyed('empresa:'+p.id)&&Math.hypot(x-p.x,z-p.z)<=range);
+ return trialStops.find(p=>Math.hypot(x-p.x,z-p.z)<=range);
 }
 function locateTrial(kind){
  const point=trialStops.find(p=>p.kind===kind);
@@ -3416,8 +3412,8 @@ function beginTrial(){
   trialCard('Próximo passo: a loja',ready?'Sua moenda está pronta para retirar.':'Sua encomenda está sendo feita.',
    'Ir à Loja agrícola',()=>openTrialCounter('shop'),!trialStops.some(p=>p.kind==='shop'),true);
  }else if(s.ore>=cfg.orePerOrder&&s.plates<cfg.platesPerOrder){
-  trialCard('Troque o minério por chapas','Vá à FERRUM e toque em Entregar 6 minérios. Você vai receber 3 chapas.',
-   'Ir à FERRUM',()=>openTrialCounter('ferrum'),!trialStops.some(p=>p.kind==='ferrum'),true);
+  trialCard('Troque o minério por chapas','Vá ao Posto de materiais e toque em Entregar 6 minérios. Você vai receber 3 chapas.',
+   'Ir ao Posto de materiais',()=>openTrialCounter('ferrum'),!trialStops.some(p=>p.kind==='ferrum'),true);
   lines('Quer pular a entrega? A loja também vende a moenda pronta.');
  }else{
   trialCard('Próximo passo: a loja',s.plates>=cfg.platesPerOrder?'Suas chapas já estão no inventário. Use-as para encomendar ou compre a moenda pronta.':'Confira o que falta para comprar a moenda.',
@@ -3496,7 +3492,7 @@ function syncFlourOrder(){
  lines(flourProgress()+'.');
  const toMill=()=>goTrialField(s),toShop=()=>openTrialCounter('shop');
  const steps={
-  buy:['Consiga uma moenda','Compre pronta na Loja Agrícola ou economize trocando minério por chapas na FERRUM.','Ver como conseguir',beginTrial],
+  buy:['Consiga uma moenda','Compre pronta na Loja Agrícola ou economize trocando minério por chapas no Posto de materiais.','Ver como conseguir',beginTrial],
   order:['Aguarde a encomenda','A Loja Agrícola está fabricando sua moenda.','Ver encomenda',toShop],
   pickup:['Retire a moenda','Sua encomenda está pronta na Loja Agrícola.','Ir à loja',toShop],
   install:['Instale a moenda','Escolha um campo e toque em Instalar moenda neste campo.','Abrir meu campo',openOrderField],
@@ -3517,11 +3513,11 @@ function syncFlourOrder(){
  trialCard(title,detail,label,action,false,true);
 }
 function showTrial(kind,message=''){
- const site=trialStops.find(p=>p.kind===kind);if(site&&demolition?.isDestroyed('empresa:'+site.id)){showPanel('Empresa demolida');lines('Este complexo foi demolido no Sandbox.');return;}
+
  if(millTrial.update()){millRunning=false;save();}
  const state=millTrial.state(),cfg=MILL_TRIAL,wheat=farm.baggedCrops().wheat??0;
  if(kind==='mill'&&!state.mill)return;
- showPanel(kind==='ferrum'?'FERRUM · Entrega de minério':kind==='shop'?'Loja agrícola · Teste':'Moenda · Campo '+state.mill.id);
+ showPanel(kind==='ferrum'?'Posto de materiais · Entrega de minério':kind==='shop'?'Loja agrícola · Teste':'Moenda · Campo '+state.mill.id);
  panel.dataset.trial=kind;
  if(message){const m=document.createElement('p');m.className='trial-reply';m.setAttribute('role','status');m.textContent=message;panelBody.append(m);}
  lines('Saldo de teste: '+trialMoney(state.cash)+' · Ferro bruto: '+state.ore+' · Chapas: '+state.plates);
@@ -3543,7 +3539,7 @@ function showTrial(kind,message=''){
   }else{
    trialCard('Comprar pronta',trialMoney(cfg.retail)+' · Leve agora.','Comprar moenda pronta',()=>trialReply(kind,millTrial.order('retail')),state.cash<cfg.retail);
    trialCard('Encomendar com chapas',trialMoney(cfg.commission)+' + 3 chapas de aço · Retire depois.','Encomendar moenda',()=>trialReply(kind,millTrial.order('commission')),state.cash<cfg.commission||state.plates<cfg.platesPerOrder,true);
-   if(state.plates<cfg.platesPerOrder)panelBody.append(button('Ir à FERRUM buscar chapas',()=>openTrialCounter('ferrum')));
+   if(state.plates<cfg.platesPerOrder)panelBody.append(button('Ir ao Posto de materiais buscar chapas',()=>openTrialCounter('ferrum')));
   }
   lines('Venda aqui, sem expedição. Trigo ensacado: '+wheat+' · Farinha: '+state.flour);
   const sales=document.createElement('div');sales.className='rows';
@@ -3612,7 +3608,7 @@ function startHaul(){
  refreshTruckGuide();syncTruckCab();
 }
 const truckMill=()=>isCampaign?campSites?.mill:millTrial.state().mill;
-const truckShop=()=>isCampaign?campSites?.market:trialStops.find(p=>p.kind==='shop'&&!demolition?.isDestroyed('empresa:'+p.id));
+const truckShop=()=>isCampaign?campSites?.market:trialStops.find(p=>p.kind==='shop');
 const truckStock=()=>isCampaign?campaign.flourStock():millTrial.flourStock();
 function refreshTruckGuide(){
  const m=truckMill(),s=truckShop();
@@ -4357,15 +4353,12 @@ function bind(){
  el('trialAccess').onclick=()=>{if(nearTrialFocus())showTrial(trialFocus.kind);};
  el('companies').onclick=()=>{
   if(isCampaign){showPanel('Comércio local');lines('Vá pessoalmente até cada estabelecimento.');panelBody.append(button('Mercado Agrícola · vender e missões',()=>campNear(campSites.market)?campaignMarket():campaignLocate('market')),button('Concessionária SET7 · comprar veículos',()=>campNear(campSites.shop)?campaignShop():campaignLocate('shop')),button('Moenda e prensa',()=>campNear(campSites.mill)?campaignMill():campaignLocate('mill')));return;}
-  setMark(false);inspectId=null;showPanel('Empresas do mapa');
-  lines('Dois balcões participam do teste da moenda. As outras empresas são só referências no mapa.');
+  setMark(false);inspectId=null;showPanel('Comércio de teste');
+  lines('Dois balcões independentes para testar trocas de materiais e vendas agrícolas.');
   const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
   const guide=button('Como conseguir a primeira moenda',beginTrial);guide.className='helper-primary';rows.append(guide);
   for(const p of trialStops)rows.append(button('Localizar '+p.title,()=>locateTrial(p.kind)));
-  for(const p of [...world.publicRoads.sites].sort((a,b)=>a.id-b.id)){
-   if(trialStops.some(t=>t.id===p.id))continue;
-   rows.append(button(companySites[p.id][0],()=>{closePanel();viewAt(p.x,p.z,12);uiText(hint,companySites[p.id][0]+' · referência no mapa');}));
-  }
+
  };
  window.addEventListener('resize',()=>{
   walkingTouch.reset();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
@@ -4410,7 +4403,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01108';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01109';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -4600,7 +4593,7 @@ async function boot(){
  flourContract=createFlourContract(saveLocked?null:saveData?.flourContract);
  syncOrderButton();
  raptorDeal=createRaptorDeal(saveLocked?null:saveData?.raptorDeal);
- trialStops=isCampaign?[]:chooseTrialStops(world,world.publicRoads.sites);
+ trialStops=isCampaign?[]:chooseTrialStops(world,world.agroTradeSites);
  haul=createHaul(heavyDriveWorld('truck'),{mill:truckMill,shop:truckShop,
   traction:truckTraction,
   stock:truckStock,take:n=>isCampaign?campaign.loadFlour(n):millTrial.loadFlour(n),allowAuto:()=>!flourContract.active,credit:(amount,manual)=>{
@@ -4610,7 +4603,7 @@ async function boot(){
    return value;
   }},saveLocked||!campOwned('truck')?null:saveData?.haul);
  if(!isCampaign&&haul.pose){truckMesh=createAgroTruck(scene);truckMesh.render(gradeTractor(haul.pose,'truck'),0,haul.cargo);}
- for(const stop of trialStops){if(!demolition?.isDestroyed('empresa:'+stop.id))stop.marker=addTrialMarker(scene,stop);}
+ for(const stop of trialStops){stop.marker=addTrialMarker(scene,stop);}
  const ownedMill=millTrial.state().mill;
  if(ownedMill){
   if(farm.get(ownedMill.id)&&farm.check({x:ownedMill.x,z:ownedMill.z,width:1,depth:1},true).ok)displayMill(ownedMill);
@@ -4840,7 +4833,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('mark'),'Demarcar campo');uiText(el('homePlot'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('companies'),'Comércio');uiText(el('labVersion'),'LAB 0.1.108 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('companies'),'Comércio');uiText(el('labVersion'),'LAB 0.1.109 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);uiText(el('mark'),'Campo retangular (opcional)');}
  if(!isCampaign){
@@ -4860,7 +4853,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.108 · SANDBOX':'LAB 0.1.108 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.109 · SANDBOX':'LAB 0.1.109 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a SET7 à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

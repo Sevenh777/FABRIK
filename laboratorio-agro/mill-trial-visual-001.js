@@ -9,7 +9,7 @@ export function addTrialMarker(scene,p){
  ctx.fillStyle='#192c23';ctx.fillRect(0,0,320,78);
  ctx.lineWidth=6;ctx.strokeStyle=p.kind==='ferrum'?'#dea762':'#abd28a';ctx.strokeRect(3,3,314,72);
  ctx.fillStyle='#fff4d8';ctx.font='bold 29px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText(p.sign??(p.kind==='ferrum'?'FERRUM · MINÉRIO':'LOJA AGRÍCOLA'),160,38);
+ ctx.fillText(p.sign??(p.kind==='ferrum'?'TROCA DE MINÉRIO':'LOJA AGRÍCOLA'),160,38);
  const tex=new T.CanvasTexture(board);tex.colorSpace=T.SRGBColorSpace;
  const sign=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
  sign.position.y=1.52;sign.scale.set(3.55,.86,1);root.add(sign);

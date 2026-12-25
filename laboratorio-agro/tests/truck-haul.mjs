@@ -11,7 +11,7 @@ test('caminhão inicia terreno livre junto à moenda; guia segue a estrada exist
  const w=createAgroWorld(map),f=createAgriculture(w),p=f.add(map.starter).plot;
  const mill=findMillSpot(p,q=>f.check({x:q.x,z:q.z,width:1,depth:1}).ok);
  w.agroSolids.add(w.idx(mill.x,mill.z));
- const shop=chooseTrialStops(w,w.publicRoads.sites).find(p=>p.kind==='shop'),start=findTruckStart(w,mill),guide=haulRoadGuide(w,mill,shop);
+ const shop=chooseTrialStops(w,w.agroTradeSites).find(p=>p.kind==='shop'),start=findTruckStart(w,mill),guide=haulRoadGuide(w,mill,shop);
  assert(start&&canHaulAt(w,start.x,start.z,start.yaw));assert.notDeepEqual(start,mill);
  assert(guide.length>35);assert.deepEqual(guide[0],mill);assert.deepEqual(guide.at(-1),shop);
  const road=new Set(w.publicRoads.spine);

@@ -41,7 +41,13 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.108 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.109 · SANDBOX');
+  assert.equal(g.world.publicRoads.sites.length,0);
+  assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
+  assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
+  assert(g.scene.getObjectByName('village_roads').children.every(m=>m.userData.terrain));
+  assert(![...(g.demolition?.objects.keys()??[])].some(id=>id.startsWith('empresa:')));
+
   if(i===0){
    const originalEarth=g.earth.revision,originalFarm=JSON.stringify(g.farm.snapshot());
    assert(g.snowView,'visual sazonal disponível sem modificar clima salvo');

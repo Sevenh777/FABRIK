@@ -1,8 +1,7 @@
-import {createVillageRoads,companySites} from '../laboratorio-3d/village-roads-001.js?v=007';
+import {createVillageRoads} from '../laboratorio-3d/village-roads-001.js?v=007';
 
 // This runtime reads a geographic export, never the FABRIK industrial core.
 export const AGRO_SAVE_KEY='fabrik.agro.lab.save.v1';
-export {companySites};
 export function createAgroWorld(map,initialClock=0){
  if(map?.version!==1||map.width!==192||map.height!==192||map.regions.length!==9)throw Error('Mapa do Agro incompatível.');
  if(!Number.isSafeInteger(initialClock)||initialClock<0)throw Error('Relógio agrícola inválido.');
@@ -11,9 +10,6 @@ export function createAgroWorld(map,initialClock=0){
  const coords=i=>({x:i%W,z:Math.floor(i/W)});
  for(const [i,count,v] of map.water)water.fill(v,i,i+count);
  const deposits=map.deposits.map((d,id)=>{for(const i of d.cells)land[i]=id;return {...d,cells:d.cells.slice()};});
- // The footprint is used by the existing TIMBER model, not by a factory tick.
- const owner=map.timberIndex,p=coords(owner);
- if(owner>=0)for(let z=0;z<5;z++)for(let x=0;x<5;x++){const i=idx(p.x+x,p.z+z);grid[i]=i===owner?{type:'lumberyard',dir:1}:{type:'part',owner};}
  const regions=map.regions.map(r=>({...r,owned:true}));
  const protectedCells=new Set();
  for(const q of map.protected)for(let z=Math.ceil(q.z-q.r);z<=Math.floor(q.z+q.r);z++)
@@ -23,6 +19,10 @@ export function createAgroWorld(map,initialClock=0){
  const world={W,H,grid,land,water,deposits,regions,regionSize:64,idx,coords,waterAt:i=>water[i]||0,unlocked:i=>i>=0&&i<W*H,
   regionAt:i=>i<0||i>=W*H?null:regions[Math.floor(i/W/64)*3+Math.floor(i%W/64)],
   protectedCells,agroSolids,agroBlockAt:i=>agroSolids.has(i),getClock:()=>clock,advance:()=>{clock++;}};
- world.publicRoads=createVillageRoads(world,map.roads,map.protected);
+ // Keep the public road alignment but do not instantiate industrial companies,
+ // their footprints, delivery docks, aprons or reservation masks in Agro.
+ // The two sandbox test counters retain geographically stable road anchors.
+ world.agroTradeSites=(map.roads?.sites??[]).filter(p=>p.id===2||p.id===3).map(({id,x,z})=>({id,x,z}));
+ world.publicRoads=createVillageRoads(world,{...map.roads,sites:[]},map.protected);
  return world;
 }

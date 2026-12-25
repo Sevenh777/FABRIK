@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.108
+# FABRIK Agro · LAB 0.1.109
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -538,3 +538,6 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Carreira: Menu → Demarcar campo, tocar dois cantos e confirmar. Menu → Meus campos para selecionar, consultar ou desmarcar inclusive o inicial.
 - Campo sem grãos armazenados pode ser desmarcado com confirmação; lavoura ainda plantada é descartada, mas estoque ensacado e dinheiro são preservados. O jogo permite ficar sem campo e criar outro depois.
 - A localização dos serviços e da cabana é persistida para respeitar campos novos; Sandbox mantém demarcação opcional e campos livres.
+
+### LAB 0.1.109 — Mundo agrícola sem empresas industriais herdadas
+- Retira as oito empresas antigas e seus bloqueios/demolições do Agro, mantendo o traçado viário, as jazidas e as estruturas próprias da Carreira. Os balcões de teste são independentes; os saves mantêm os mesmos identificadores.

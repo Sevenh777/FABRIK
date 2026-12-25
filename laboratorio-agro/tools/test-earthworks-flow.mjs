@@ -655,8 +655,9 @@ try{
   location.search='?modo=sandbox';
   const sand=await import(options.href+'?sandbox-trees');
   assert(sand.sandboxTrees&&sand.riverTrial.mapWide);
-  assert(sand.demolition.objects.size>=10,'todos os complexos e marcos devem ser registrados');
-  for(const site of sand.world.publicRoads.sites)assert(sand.demolition.objects.has('empresa:'+site.id),'empresa sem demolição '+site.id);
+  assert(sand.demolition.objects.size>=3,'marcos existentes devem ser registrados');
+  assert.equal(sand.world.publicRoads.sites.length,0);
+  assert(![...sand.demolition.objects.keys()].some(id=>id.startsWith('empresa:')));
 
   assert(sand.riverTrial.editableBed);
   const riverCells=[...sand.riverTrial.active().values()].filter(p=>sand.world.water[p.id]&&sand.earth.allowed(p.x,p.z));
@@ -801,18 +802,17 @@ try{
   assert(sand.farm.list().reduce((n,f)=>n+f.area,0)>countBefore+5,'arado cria células sem demarcação com trator real');
   for(let i=0;i<30;i++)sand.moveAux(1/60,new Set());
   els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
-  // Actual tracked-tractor driving, in the real map, into an existing building.
-  const target=sand.demolition.objects.get('empresa:0'),site=sand.world.publicRoads.sites.find(q=>q.id===0);
+  // Verify removed industrial buildings leave no registered collision
+  // and that the surviving world landmarks still use real demolition.
+  assert(sand.world.publicRoads.buildings.every(v=>v===0));
+  assert(!sand.scene.getObjectByName('ferrum_inc')&&!sand.scene.getObjectByName('timber'));
+  const target=sand.demolition.objects.get('eter_sign');
   assert(target&&!target.destroyed);
-  const face={x:site.x,z:site.z+0.2,yaw:0};
-  Object.assign(crawler.pose,face);
-  await sand.startAux('tracked');
-  for(let i=0;i<240&&!target.destroyed;i++)sand.moveAux(1/60,new Set(['up']));
-  assert(target.destroyed,'o trator de esteiras deve demolir a Atlas conduzindo: '+target.damage+' '+JSON.stringify(crawler.pose));
+  const hit=target.parts.find(p=>p.y0<1.7&&p.y1>.16);
+  assert(hit,'marco com contato físico');
+  for(let i=0;i<15&&!target.destroyed;i++)sand.demolition.hit({x:hit.x-.1,z:hit.z},{x:hit.x,z:hit.z},18,.35);
+  assert(target.destroyed,'marco restante continua destrutível');
   sand.gameFrames(180);assert(target.debris.length&&target.nodes.every(n=>!n.parent));
-  assert(!sand.world.publicRoads.buildings[sand.world.idx(site.x,site.z+4)]);
-  assert(!sand.demolition.blocks(site.x,site.z+4,.1,{rubble:false}),'não pode sobrar colisão invisível');
-  els.get('exit').onclick();assert.equal(sand.mode,'walk');els.get('exit').onclick();assert.equal(sand.mode,'map');
   const grader=sand.campAux.grader;
   assert(grader,'motoniveladora no Sandbox');
   const path=[];
@@ -846,9 +846,9 @@ try{
   assert(back.earth.height(roadPos.x,roadPos.z)<roadH-.14);
   assert(back.sandboxTrees.isFallen(pine.id));
   if(course){assert.equal(back.raptorCircuit.x,course.x);assert(back.earth.height(ramp.x,ramp.z)<ramp.h-.20);assert(back.demolition.isDestroyed('circuito:loop'));assert.equal(back.loopCourse(),null);}
-  assert(back.demolition.isDestroyed('empresa:0'));assert(back.demolition.objects.get('empresa:0').debris.length===target.debris.length);assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
+  assert(back.demolition.isDestroyed('eter_sign'));assert(back.demolition.objects.get('eter_sign').debris.length===target.debris.length);assert(back.riverTrial.depth(riverCell.x,riverCell.z)>depth+.20);assert(back.sandboxTrees.isFallen(t.id));assert.equal(back.sandboxTrees.fallen.get(t.id).x,start.x);assert(back.sandboxTrees.blocks(start.x,t.z+1,.18,back.env.treePresent));assert(!back.sandboxTrees.blocks(t.x,t.z+1,.18,back.env.treePresent));assert(back.farm.contains(t.id));assert.deepEqual(back.sandboxRoads.snapshot(),built);assert.equal(back.farm.get(freeId).cover,freeCover);assert.equal(back.farm.get(freeId).area,5);
   for(const [k,v] of copies)assert.equal(storage.get(k),v,k);
-  console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre, estrada, demolição Atlas pelo trator de esteiras, entulho e save validados.');
+  console.log('Sandbox: árvore derrubada, tronco deslocado, lavoura livre, estrada, demolição de marco existente e remoção das empresas antigas, entulho e save validados.');
  }
  // Fresh isolated Sandbox with a complete owned fleet. Nothing from the
  // user's campaign is touched; fixture unlocks existing game vehicles.

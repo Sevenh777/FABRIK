@@ -40,7 +40,13 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.108 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.109 · CARREIRA');
+  assert.equal(g.world.publicRoads.sites.length,0);
+  assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
+  assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
+  assert(g.scene.getObjectByName('village_roads').children.every(m=>m.userData.terrain));
+  assert(![...(g.demolition?.objects.keys()??[])].some(id=>id.startsWith('empresa:')));
+
  g.finishArrival();g.frames(4);
  assert.equal(g.campArrival,'house');
  console.log('Carreira: abertura, casa, três estabelecimentos, R$0 e frota vazia');

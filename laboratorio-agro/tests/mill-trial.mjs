@@ -12,15 +12,15 @@ function setup(saved=null,n=16){
  const trial=createMillTrial(deps,saved);
  return {trial,advance:dt=>{t+=dt;},wheat:()=>stock,reload:()=>createMillTrial(deps,JSON.parse(JSON.stringify(trial.state())))};
 }
-test('só FERRUM e TIMBER recebem balcões, na estrada existente e sem sobrepor estrutura ou jazida',()=>{
- const w=createAgroWorld(map),stops=chooseTrialStops(w,w.publicRoads.sites);
+test('balcões independentes do Agro, na estrada existente e sem sobrepor estrutura ou jazida',()=>{
+ const w=createAgroWorld(map),stops=chooseTrialStops(w,w.agroTradeSites);
  assert.deepEqual(stops.map(s=>[s.id,s.kind]),[[2,'ferrum'],[3,'shop']]);
  for(const stop of stops){
   const i=w.idx(stop.x,stop.z);
   assert(!w.grid[i]&&!w.waterAt(i)&&w.land[i]===null&&!w.publicRoads.buildings[i]);
   assert(w.publicRoads.mask[i]||[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>w.publicRoads.mask[w.idx(stop.x+a,stop.z+b)]));
  }
- assert.deepEqual(chooseTrialStops(w,[...w.publicRoads.sites].reverse()),stops);
+ assert.deepEqual(chooseTrialStops(w,[...w.agroTradeSites].reverse()),stops);
 });
 test('pedido de chapas e encomenda consomem itens uma vez e sobrevivem ao save',()=>{
  const {trial,advance,reload}=setup();

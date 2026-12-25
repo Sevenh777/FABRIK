@@ -25,7 +25,7 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
   if(mode!=='retail'&&mode!=='commission')return result(false,'Escolha uma forma de compra.');
   const custom=mode==='commission',price=custom?C.commission:C.retail;
   if(s.cash<price)return result(false,'Falta dinheiro.');
-  if(custom&&s.plates<C.platesPerOrder)return result(false,'Faltam chapas de aço. Passe na FERRUM primeiro.');
+  if(custom&&s.plates<C.platesPerOrder)return result(false,'Faltam chapas de aço. Passe no Posto de materiais primeiro.');
   s.cash-=price;s.source=mode;
   if(custom){s.plates-=C.platesPerOrder;s.orderAt=clock()+C.makeTicks;}
   else s.kit=true;
@@ -39,7 +39,7 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
   },
   deliver(){
    if(s.ore<C.orePerOrder)return result(false,'Você precisa de 6 minérios de ferro.');
-   s.ore-=C.orePerOrder;s.plates+=C.platesPerOrder;return result(true,'A FERRUM devolveu 3 chapas de aço.');
+   s.ore-=C.orePerOrder;s.plates+=C.platesPerOrder;return result(true,'O Posto de materiais entregou 3 chapas de aço.');
   },
   order,
   pickup(){
@@ -86,7 +86,7 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
 }
 export function chooseTrialStops(world,sites){
  const points=[];
- for(const [id,kind,title] of [[2,'ferrum','FERRUM'],[3,'shop','Loja agrícola']]){
+ for(const [id,kind,title] of [[2,'ferrum','Posto de materiais'],[3,'shop','Loja agrícola']]){
   const site=sites.find(s=>s.id===id);if(!site)continue;
   const {x,z}=site,candidates=[];
   for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){

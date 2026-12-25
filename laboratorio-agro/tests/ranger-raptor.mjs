@@ -67,7 +67,7 @@ test('preço, primeiro pedido, volume e viagens manuais são exigidos; compra de
 test('pátio perto da loja sem campo nem cenário; geometria inclui grade SET7, placa SET7 e quatro rodas',()=>{
  const s=new T.Scene(),floor=new T.Mesh(new T.PlaneGeometry(192,192)),grid=new T.GridHelper(192,192),env=createEnvironment(s,floor,grid);
  env.sync(w);const f=createAgriculture(w);assert(f.add(m.starter).ok);
- const shop=chooseTrialStops(w,w.publicRoads.sites).find(x=>x.kind==='shop');
+ const shop=chooseTrialStops(w,w.agroTradeSites).find(x=>x.kind==='shop');
  const yard=raptorDisplaySpot(w,shop,(i,x,z)=>!f.contains(i)&&!env.agricultureBlocked(i,x,z));
  assert(yard);assert(Math.hypot(yard.x-shop.x,yard.z-shop.z)<=9);
  assert(!createRaptorDeal().owned);
