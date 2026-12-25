@@ -1,5 +1,6 @@
-// Capítulos C01 e C02 do roteiro (documento 11). Só leitura do estado: não dão dinheiro nem item.
-// world: {core,pan,zoom,view}. view descreve a tela: {turn,selected,tool,screen,tab,visiting,near,mark}.
+// Capítulos C01 a C03 do roteiro (documento 11). Só leitura do estado: não dão dinheiro nem item.
+// world: {core,pan,zoom,view}. view descreve a tela: {turn,selected,tool,screen,tab,visiting,near,mark}
+// e, em C03, {selectedType,machine,stateRead,port,pending,spot}: spot é a posição marcada para a fornalha.
 const view=w=>w.view||{};
 const owned=c=>(c.kit.furnace||0)+(c.kit.electricfurnace||0)>0||c.grid.some(m=>m?.type==='furnace'||m?.type==='electricfurnace');
 export const furnacePrice=c=>c.companyPrice('ferrum','furnace',1);
@@ -90,6 +91,98 @@ export const chapterSteps=[
  c02({id:'C02-12',skill:'Modos',title:'Volte ao mapa',action:'Volte ao mapa para construir.',help:'As construções são feitas no mapa.',
   focus:['#visitExit'],quick:{touch:'Toque em Voltar ao mapa',mouse:'Pressione Esc para voltar ao mapa',pad:'Pressione Select para voltar ao mapa'},read:w=>+!view(w).visiting}),
 ];
+
+// C03: a fornalha que serve é qualquer uma do jogador; a posição marcada orienta, não obriga (5.2).
+const smelter=t=>t==='furnace'||t==='electricfurnace';
+const furnaces=c=>c.grid.filter((m,i)=>smelter(m?.type)&&c.unlocked(i));
+const placed=w=>furnaces(w.core).length>0;
+const smelted=w=>w.core.counters().produced.plate>0;
+const best=(c,f)=>Math.max(0,...furnaces(c).map(f));
+const ore=m=>m.buf?.iron||0;
+const fuel=m=>['coal','charcoal','wood'].reduce((n,k)=>n+(m.buf?.[k]||0),0)+(m.heat>0||m.electricOn?1:0);
+const picked=w=>Math.max(w.core.inv.plate||0,w.core.counters().collected.plate||0);
+const ORE=6,COALS=2,IRON=6;
+const pending=w=>smelter(view(w).pending?.type)?view(w).pending:null;
+const spotted=w=>{const p=pending(w),s=view(w).spot;return !!p&&(!s||p.x===s.x&&p.z===s.z);};
+const catalog={touch:'Construir → Produção → Fornalha',mouse:'Construir → Produção → Fornalha',pad:'Y → Produção → Fornalha'};
+// Enquanto a prévia não existe, a orientação volta ao passo que falta.
+const placing=text=>w=>{
+ const v=view(w);
+ if(!smelter(v.tool))return v.screen==='build'?'Produção → Fornalha':catalog;
+ if(!pending(w))return v.spot?{touch:'Toque na posição marcada',mouse:'Clique na posição marcada',pad:'Leve a mira até a marca e pressione A'}:'Toque em chão livre perto do ferro';
+ if(!spotted(w))return {touch:'Arraste a prévia até a marca, ou toque nela',mouse:'Arraste a prévia até a marca, ou clique nela',pad:'Leve a mira até a marca e pressione A'};
+ if(v.pending.reason)return v.pending.reason;
+ return typeof text==='function'?text(w):text;
+};
+// Etapas dentro do painel da fornalha.
+const inside=text=>w=>{
+ const v=view(w);
+ if(!placed(w))return owned(w.core)?catalog:'Falta uma fornalha · Compre na '+FERRUM;
+ if(v.screen==='machine'&&smelter(v.machine))return typeof text==='function'?text(w):text;
+ if(v.screen)return {touch:'Toque em × para continuar',mouse:'Clique em × para continuar',pad:'Pressione B para continuar'};
+ if(v.tool!=='inspect')return 'Toque em Interagir para sair da construção.';
+ return v.selectedType&&smelter(v.selectedType)?'Toque na engrenagem lateral para abrir o painel.':'Toque duas vezes na fornalha.';
+};
+const lacking=(w,k,name,n)=>(w.core.inv[k]||0)>0?null:'Falta '+name+' · Feche e colete '+n;
+const c03=s=>({chapter:3,lesson:2,skill:'Construção',fresh:true,guided:true,item:'furnace',...s});
+const site=s=>c03({legacy:6,buy:'furnace',spot:true,build:w=>smelter(view(w).tool)?null:'furnace',...s});
+const work=s=>c03({legacy:7,lesson:4,skill:'Produção',panel:'machine',target:'furnace',tool:'inspect',...s});
+
+export const buildingSteps=[
+ site({id:'C03-01',title:'Abra Construir',action:'Abra Construir.',help:'Ali ficam todas as estruturas, separadas por categoria.',focus:['#bar [data-tool=build]'],
+  quick:{touch:'Toque em Construir',mouse:'Clique em Construir',pad:'Y abre Construir'},read:w=>+(placed(w)||smelter(view(w).tool)||view(w).screen==='build')}),
+ site({id:'C03-02',title:'Escolha a fornalha',action:'Em Produção, escolha Fornalha.',help:'O cartão mostra quantos kits você tem. Quem comprou não gasta materiais ao construir.',panel:'build',
+  focus:['[data-build=furnace]','[data-category=production]:not(.active)','[data-mode=structures]:not(.active)','#bar [data-tool=build]'],
+  prompt:w=>view(w).screen==='build'?'Produção → Fornalha':catalog,quick:catalog,read:w=>+(placed(w)||smelter(view(w).tool))}),
+ site({id:'C03-03',skill:'Posicionamento',title:'Use a posição marcada',action:'Coloque a prévia da fornalha na marca amarela.',
+  help:'A marca deixa espaço para a mineradora e para as esteiras que virão. Ela só orienta: a fornalha funciona em qualquer chão livre, e dá para movê-la depois sem custo.',
+  prompt:placing('Prévia no lugar'),quick:'Coloque a fornalha na marca amarela',read:w=>+(placed(w)||spotted(w))}),
+ site({id:'C03-04',skill:'Portas',title:'Encontre a saída',action:'Mostre onde fica a saída da fornalha: selecione a seta laranja, SAÍDA.',
+  help:'A seta azul, ENTRADA, mostra por onde o minério chega. A laranja, SAÍDA, mostra por onde o ferro sai.',
+  prompt:placing(w=>view(w).port==='in'?{touch:'Essa é a ENTRADA. Toque na seta laranja, SAÍDA',mouse:'Essa é a ENTRADA. Clique na seta laranja, SAÍDA',pad:'Essa é a ENTRADA. Mire na seta laranja, SAÍDA, e pressione A'}
+   :{touch:'Toque na seta laranja, SAÍDA',mouse:'Clique na seta laranja, SAÍDA',pad:'Mire na seta laranja, SAÍDA, e pressione A'}),
+  quick:'Encontre a seta laranja, SAÍDA',read:w=>+(placed(w)||!!pending(w)&&view(w).port==='out')}),
+ site({id:'C03-05',skill:'Orientação',title:'Gire até a seta combinar',action:'Gire a prévia até a SAÍDA apontar para onde aponta a seta amarela.',
+  help:'O ferro sai por esse lado. Apontar para a Expedição deixa a esteira mais curta.',focus:['#previewRotate'],
+  prompt:placing({touch:'Toque em Girar até combinar com a seta amarela',mouse:'Clique em Girar até combinar com a seta amarela',pad:'Pressione LB até combinar com a seta amarela'}),
+  quick:'Gire até combinar com a seta amarela',read:w=>+(placed(w)||spotted(w)&&(!view(w).spot||view(w).pending.dir===view(w).spot.dir))}),
+ site({id:'C03-06',title:'Confirme a construção',action:'Confirme em ✓.',help:'Errou o lugar? Selecione a fornalha e use Mover ou Girar, sem custo.',focus:['#buildConfirm:not(:disabled)'],
+  prompt:placing({touch:'Toque em ✓ Construir',mouse:'Clique em ✓ Construir',pad:'Pressione RT para construir'}),quick:'Confirme a construção',read:w=>+placed(w)}),
+ work({id:'C03-07',skill:'Inspeção',title:'Abra a fornalha',action:'Use Interagir e toque duas vezes na fornalha.',help:'Também dá para tocar uma vez nela e depois na engrenagem lateral.',
+  prompt:inside('Fornalha aberta'),quick:'Toque duas vezes na fornalha.',read:w=>+(smelted(w)||smelter(view(w).machine)&&view(w).screen==='machine')}),
+ work({id:'C03-08',title:'Coloque 6 minérios',action:'No painel da fornalha, em Min. ferro, use +10 ou +1.',help:'O botão leva o minério do inventário para a entrada da máquina. +10 coloca até dez, conforme o que você tem.',item:'iron',
+  focus:['[data-feed=iron] [data-n="10"]'],target:w=>best(w.core,ore)+(w.core.inv.iron||0)<ORE?'iron':'furnace',
+  prompt:inside(w=>lacking(w,'iron','minério de ferro',ORE-best(w.core,ore))||'Min. ferro → +10'),quick:'Coloque 6 minérios na fornalha',goal:ORE,read:w=>smelted(w)?ORE:best(w.core,ore)}),
+ work({id:'C03-09',skill:'Diagnóstico',title:'Leia o estado da máquina',action:'No painel, encontre o Estado e selecione-o.',help:'O Estado diz por que uma máquina parou. Agora ela tem minério, mas falta o que queimar: Sem combustível.',
+  focus:['[data-state]'],prompt:inside({touch:'A fornalha parou. Toque no Estado para ver o motivo',mouse:'A fornalha parou. Clique no Estado para ver o motivo',pad:'A fornalha parou. Escolha o Estado e pressione A'}),
+  quick:'Veja no painel por que a fornalha parou',read:w=>+(smelted(w)||best(w.core,fuel)>0||view(w).stateRead)}),
+ work({id:'C03-10',legacy:8,skill:'Abastecimento',title:'Coloque 2 carvões',action:'Em Carvão mineral, use +1 duas vezes.',help:'Cada carvão funde quatro ferros. Sem combustível, a produção para. Madeira também serve.',item:'coal',
+  focus:['[data-feed=coal] [data-n="1"]'],target:w=>best(w.core,fuel)+(w.core.inv.coal||0)<COALS?'coal':'furnace',
+  prompt:inside(w=>lacking(w,'coal','carvão',COALS-best(w.core,fuel))||'Carvão mineral → +1, duas vezes'),quick:'Coloque 2 carvões na fornalha',goal:COALS,read:w=>smelted(w)?COALS:best(w.core,fuel)}),
+ work({id:'C03-11',legacy:9,title:'Aguarde o primeiro ferro',action:'Espere a fornalha transformar o minério.',help:'Um minério vira um ferro em poucos segundos. Se ela parar, o Estado diz o que falta.',item:'plate',focus:['[data-machine]'],
+  prompt:w=>trouble(w)||'Fundindo · 1 minério vira 1 ferro',quick:'Aguarde o primeiro ferro',read:w=>+smelted(w)}),
+ work({id:'C03-12',legacy:10,skill:'Interface',panel:undefined,title:'Escolha Coletar',action:'Feche o painel e escolha Coletar.',help:'Coletar também retira produtos prontos das máquinas.',item:'plate',tool:'hand',
+  quick:{touch:'Toque em Coletar',mouse:'Clique em Coletar',pad:'Direcional ← escolhe Coletar'},read:w=>+(picked(w)>=IRON||!view(w).screen&&view(w).tool==='hand')}),
+ work({id:'C03-13',legacy:10,skill:'Coleta de produção',panel:undefined,title:'Recolha 6 ferros',action:'Toque na fornalha para levar o ferro ao inventário.',help:'O produto fica na saída até você buscá-lo. Se vieram menos de seis, espere mais um pouco e recolha de novo.',item:'plate',tool:'hand',pickup:true,
+  prompt:w=>{
+   if(view(w).screen==='machine')return {touch:'Toque em × e recolha o ferro no mapa',mouse:'Clique em × e recolha o ferro no mapa',pad:'Pressione B e recolha o ferro no mapa'};
+   if(furnaces(w.core).some(m=>m.out?.plate>0))return view(w).tool==='hand'?{touch:'Toque na fornalha para recolher',mouse:'Clique na fornalha para recolher',pad:'Mire na fornalha e pressione A'}:{touch:'Escolha Coletar',mouse:'Escolha Coletar',pad:'Direcional ← escolhe Coletar'};
+   return trouble(w)||'Aguarde mais ferro';
+  },quick:'Recolha 6 ferros na fornalha',goal:IRON,read:picked}),
+];
+// Por que a fornalha não está produzindo. null: está tudo certo.
+function trouble(w){
+ const c=w.core;
+ if(!placed(w))return inside('')(w);
+ if(best(c,m=>Math.min(1,ore(m)||m.t)*Math.min(1,fuel(m)))>0)return null;
+ if(!best(c,m=>ore(m)||m.t))return (c.inv.iron||0)?'Falta minério: abra a fornalha e use +10':'Falta minério: colete mais na jazida de ferro';
+ return (c.inv.coal||0)?'Falta combustível: abra a fornalha e coloque carvão':'Falta combustível: colete mais carvão';
+}
+// Lado da prévia que o jogador apontou: 'out', 'in' ou null.
+export function portSide(p,at){
+ const [dx,dz]=[[1,0],[0,1],[-1,0],[0,-1]][p.dir],x=at.x-p.x,z=at.z-p.z,front=x*dx+z*dz,across=Math.abs(x*dz-z*dx);
+ return Math.abs(front)>across&&Math.abs(front)<=3?front>0?'out':'in':null;
+}
 
 // Célula a que se chega andando, a cerca de 8 células e de preferência à frente do jogador.
 // Um caminho direto vale mais que contornar uma construção.

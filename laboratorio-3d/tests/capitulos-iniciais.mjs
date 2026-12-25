@@ -49,14 +49,14 @@ test('C02 inteiro a partir de R$ 0: vende, compra a fornalha e sobra para o prim
  assert(c.sellToCompany('ferrum','iron',15,door(c)).ok);c.tick();now('C02-09');
  assert(c.sellToCompany('ferrum','coal',12,door(c)).ok);c.tick();assert(c.getCash()>=furnacePrice(c));now('C02-10');
  v.tab='buy';now('C02-11');assert(c.buyFromCompany('ferrum','furnace',1,door(c)).ok);now('C02-12');
- v.visiting=false;v.near=false;v.screen=null;now('montar-fornalha');
+ v.visiting=false;v.near=false;v.screen=null;now('C03-01');
  assert.equal(c.inv.iron,10);assert.equal(c.inv.coal,8);assert.equal(c.inv.wood,10);assert.equal(c.kit.furnace,1);assert(c.getCash()>=0);
 });
 
 test('quem já tem a fornalha não repete coleta nem vendas; o texto usa o preço do jogo',()=>{
  const c=make(),{w,v}=player(c);c.kit.furnace=1;take(c,'wood',10);
  const t=engine(undefined,2);t.update(w);
- assert.equal(t.id,'montar-fornalha');assert.equal(t.status('C02-08'),'known');
+ assert.equal(t.id,'C03-01');assert.equal(t.status('C02-08'),'known');
  const d=make(),{w:x,v:y}=player(d),buy=trainingScript.steps.find(s=>s.id==='C02-11');
  assert.match(buy.prompt(x),/Vá até/);y.near=true;assert.match(buy.prompt(x).touch,/Mire/);y.screen='ferrum';
  assert.equal(buy.prompt(x),'Faltam R$ '+furnacePrice(d)+' · Venda mais, ou colete e volte');
@@ -69,7 +69,7 @@ test('sem empresa no mapa, as etapas do balcão não se aplicam',()=>{
  const c=createFabrik3DCore({empty:true,size:192}),{w,v}=player(c),t=engine(undefined,2);
  assert(c.canHandBuild('furnace'));v.tool='hand';take(c,'iron',35);take(c,'coal',20);take(c,'wood',10);t.update(w);
  v.screen='inventory';t.update(w);
- assert.equal(t.id,'montar-fornalha');assert.equal(t.status('C02-08'),'off');
+ assert.equal(t.id,'C03-01');assert.equal(t.status('C02-08'),'off');
 });
 
 test('contadores: coleta, produção, venda e entrega, iguais após recarregar',()=>{
@@ -105,7 +105,11 @@ test('contadores inválidos no save são recusados; saves antigos abrem com zero
  const s=make().exportState();
  for(const bad of [null,[],{},{collected:{},delivered:{manual:{}}},{collected:{iron:-1},delivered:{manual:{},auto:{}}},{collected:{nada:1},delivered:{manual:{},auto:{}}}])
   assert.throws(()=>make({...JSON.parse(JSON.stringify(s)),activity:bad}),JSON.stringify(bad));
- assert.deepEqual(make(s).counters().delivered,{manual:{},auto:{}});
+ assert.deepEqual(make(s).counters().delivered,{manual:{},auto:{}});assert.deepEqual(make(s).counters().built,{});
+ // Save da 0.3.109: activity sem construção.
+ const old=make({...JSON.parse(JSON.stringify(s)),activity:{collected:{iron:4},delivered:{manual:{},auto:{}}}});
+ assert.equal(old.counters().collected.iron,4);assert.deepEqual(old.counters().built,{});
+ for(const built of [null,{nada:1},{furnace:-1},{furnace:'2'}])assert.throws(()=>make({...JSON.parse(JSON.stringify(s)),activity:{collected:{},delivered:{manual:{},auto:{}},built}}));
 });
 
 test('coleta contínua: rende o mesmo por unidade, para ao soltar e quando acaba',()=>{

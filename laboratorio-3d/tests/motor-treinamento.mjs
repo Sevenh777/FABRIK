@@ -1,4 +1,4 @@
-// Motor do treinamento (Fases 06.2 e 06.3): roteiro com IDs, validação, save, migração e dispositivo.
+// Motor do treinamento (Fases 06.2 a 06.4): roteiro com IDs, validação, save, migração e dispositivo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -21,9 +21,9 @@ test('roteiro: IDs únicos e permanentes, na ordem',()=>{
  assert.equal(new Set(trainingSteps.map(s=>s.id)).size,trainingSteps.length);
  const chapter=(c,n)=>Array.from({length:n},(_,i)=>c+'-'+String(i+1).padStart(2,'0'));
  // IDs gravados em saves: mudar esta lista quebra partidas.
- assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),'montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro','reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao','entrega-timber']);
+ assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),'reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao','entrega-timber']);
  for(const s of trainingSteps){assert(Number.isInteger(s.lesson)&&s.title&&s.action&&s.help&&s.skill,s.id);assert(s.quick||s.delivery,s.id);}
- assert.deepEqual(old.map(s=>s.legacy),Array.from({length:14},(_,i)=>i+6));
+ assert.deepEqual(old.map(s=>s.legacy),Array.from({length:9},(_,i)=>i+11));
  for(const s of old)assert.equal(s.title,trainingTasks[s.legacy][0]);
 });
 
@@ -76,7 +76,8 @@ const camera={position:[110,20,110],target:[96,0,96]};
 const oldState=n=>({schema:1,savedAt:1,core:createFabrik3DCore({empty:true,size:192}).exportState(),trainingStep:n,trainingPan:n>0,trainingZoom:n>1,camera});
 const parse=state=>parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.107'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});
 
-const entryId=n=>n===20?null:n>=6?old[n-6].id:n>=2?'C02-01':'C01-01';
+const smelting=['montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro'];
+const entryId=n=>n===20?null:n>=11?old[n-11].id:n>=6?['C03-01','C03-07','C03-10','C03-11','C03-12'][n-6]:n>=2?'C02-01':'C01-01';
 test('migração: cópias de saves antigos nas posições 0 a 20 entram no ponto certo',()=>{
  const base=oldState(0);
  for(let n=0;n<=20;n++){
@@ -97,15 +98,32 @@ test('migração: cópias de saves antigos nas posições 0 a 20 entram no ponto
 });
 
 test('migração: progresso da 0.3.108 mantém os resultados das etapas que continuam',()=>{
- const ids=['camera-mover','camera-zoom','coletar-madeira','coletar-pedra','coletar-ferro','coletar-carvao',...old.map(s=>s.id)];
+ const ids=['camera-mover','camera-zoom','coletar-madeira','coletar-pedra','coletar-ferro','coletar-carvao',...smelting,...old.map(s=>s.id)];
  for(let n=0;n<=20;n++){
   const raw={v:1,script:1,active:ids[n]??null,steps:Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,i%2?'skipped':'done']))},before=JSON.stringify(raw);
   const t=real(raw,n);
   assert.equal(t.id,entryId(n),String(n));
-  if(n>6){assert.equal(t.status('montar-fornalha'),'done');if(n>7)assert.equal(t.status('fornalha-minerio'),'skipped');}
+  if(n>11)assert.equal(t.status('reservar-ferro'),'skipped');if(n>12)assert.equal(t.status('engrenagem'),'done');
+  if(n>6)assert.equal(t.status('C03-01'),'off');
   assert.equal(JSON.stringify(raw),before);
  }
- for(const bad of [{v:1,script:1,steps:null},{v:1,script:1,steps:{x:'done'}},{v:1,script:1,steps:{'fornalha-minerio':'done'}}])assert.equal(real(bad,8).id,'fornalha-carvao');
+ for(const bad of [{v:1,script:1,steps:null},{v:1,script:1,steps:{x:'done'}},{v:1,script:1,steps:{'fornalha-minerio':'done'}}])assert.equal(real(bad,8).id,'C03-10');
+});
+
+test('migração: progresso da 0.3.109 mantém C01, C02 e a etapa em curso',()=>{
+ const news=trainingSteps.filter(s=>s.chapter<3).map(s=>s.id),ids=[...news,...smelting,...old.map(s=>s.id)];
+ const number=i=>i>=ids.length?20:i<21?trainingSteps[i].legacy:i-21+6;
+ for(let n=0;n<=ids.length;n++){
+  const raw={v:1,script:2,active:ids[n]??null,steps:Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,i%2?'known':'done']))},before=JSON.stringify(raw);
+  const t=real(raw,number(n));
+  assert.equal(t.id,n<21||n>=26?ids[n]??null:entryId(n-21+6),String(n));
+  for(const [i,k] of news.entries())if(i<n)assert.equal(t.status(k),i%2?'known':'done');
+  assert.equal(JSON.stringify(raw),before);
+  assert.deepEqual(real(copy(t.save()),t.legacy).save(),t.save(),'gravar e abrir de novo não muda nada');
+ }
+ // Versão 2 divergente ou incompleta: vale o número.
+ assert.equal(real({v:1,script:2,active:'C01-01',steps:{'C01-01':'done'}},7).id,'C03-07');
+ assert.equal(real({v:1,script:2,active:'primeiro-ferro',steps:{'montar-fornalha':'done'}},9).id,'C03-11');
 });
 
 test('número gravado para versões antigas nunca passa do que elas aceitam',()=>{
@@ -118,7 +136,7 @@ test('número gravado para versões antigas nunca passa do que elas aceitam',()=
 test('pular capítulo: só o ativo, e segue no próximo',()=>{
  const t=real(undefined,0);
  assert.deepEqual(t.chapter,{id:1,at:1,of:9});assert(!t.skipChapter(2)&&!t.skipChapter());
- assert(t.skipChapter(1));assert.equal(t.id,'C02-01');assert(t.skipChapter(2));assert.equal(t.id,'montar-fornalha');
+ assert(t.skipChapter(1));assert.equal(t.id,'C02-01');assert(t.skipChapter(2));assert.equal(t.id,'C03-01');assert(t.skipChapter(3));assert.equal(t.id,'reservar-ferro');
  assert.equal(t.status('C02-11'),'skipped');
 });
 
