@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.118 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.119 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -129,6 +129,8 @@ body{font-family:system-ui,-apple-system,sans-serif}
 #header .hudGlyph{width:21px;height:21px;display:block}
 #training{margin:10px auto 0;background:linear-gradient(120deg,#253b43f5,#182a32f5);border:1px solid #69808a!important;box-shadow:0 4px 12px #0005;border-radius:10px;padding:7px 10px!important}
 #trainingTask{font-size:12px;line-height:1.25}
+#trainingTask em{display:block;font-style:normal;font-weight:500;color:var(--ui-muted);margin-top:3px}@keyframes repeatCue{50%{filter:brightness(1.5);box-shadow:0 0 0 5px #ffcf5488}}body.repeatCue :is(#training,#visitTraining,.lessonFocus){animation:repeatCue .8s 2}@media(prefers-reduced-motion:reduce){body.repeatCue :is(#training,#visitTraining,.lessonFocus){animation:none;outline:3px solid #ffcf54}}
+#training #trainingWhy{font:700 12px system-ui;padding:6px 9px;min-height:40px;background:#2b4249;color:#f9d785}
 #trainingLocate{min-height:36px;min-width:36px;background:#2b4249;color:#f9d785}
 #bar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(9px + var(--safe-bottom));width:min(430px,calc(100% - 20px));padding:6px;gap:6px;background:linear-gradient(160deg,#30424a,#16262d);border:1px solid #607680;border-radius:17px;box-shadow:0 4px 0 #0c181d,0 9px 22px #0006}
 #bar button{position:relative;min-height:60px;background:linear-gradient(155deg,#394f59,#24353e);border:1px solid #4c626d;border-radius:12px;color:#dbe7eb;font-size:11px;font-weight:750;gap:3px;box-shadow:0 2px 0 #152229}
@@ -722,7 +724,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.118</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.119</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="button" tabindex="0" aria-label="Energia fornecida: 0 kW de 0 kW. Abrir a rede elétrica" id="energyReadout" title="Rede elétrica: potência fornecida / demanda">
@@ -731,7 +733,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
  </span>
 </div>
 <div id="powerHUD" hidden><button id="powerOverlay" aria-label="Ocultar rede no mapa">✕</button></div>
-<div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><button id="trainingTask" aria-live="polite" title="Primeiros passos"></button><button id="trainingLocate" hidden>Localizar</button></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
+<div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><button id="trainingTask" aria-live="polite" title="Primeiros passos"></button><button id="trainingWhy" hidden>Entender</button><button id="trainingLocate" hidden>Localizar</button></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="schoolOpen">Central de treinamento</button><button id="hudSettings">Interface</button><button id="graphicsSettings">Qualidade gráfica</button><button id="controlGuideButton">Controle</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button>
 <button id="industryStorage" type="button">Armazenamento</button><button id="industryCondition" type="button">Condição industrial</button><button id="eterJournal" type="button">Projeto Éter · Diário</button><button id="saveGame">Salvar partida</button><button id="exportSave">Exportar save</button><button id="importSave">Importar save</button><input type="file" id="importSaveFile" accept="application/json,.json" hidden><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="fleetMenu">Veículos</button><button id="testBike" hidden>Testar motocicleta</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
@@ -839,6 +841,7 @@ import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=114';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
 import {trainingTasks,trainingTarget} from './training-002.js?v=010';
+import {createHelp,createDoubtLog,isWaiting,readingScreens} from './training-help-001.js?v=001';
 import {createAutonomy} from './training-autonomy-001.js?v=001';
 import {startDrill,drillDone,drillHint,drillNames} from './training-drills-001.js?v=001';
 import {scriptFor,chapterNames,forDevice} from './training-script-001.js?v=006';
@@ -4198,6 +4201,22 @@ function noteWithdrawn(k,n){if(!core.sandbox)withdrawn[k]=(withdrawn[k]||0)+n;}
 const guide=createGuide(restoredSave?.training?.plan);
 // Fábrica no começo de C11, para reconhecer o que é novo.
 let autonomy=createAutonomy(restoredSave?.training?.auto);
+// Ajuda por inatividade e registro das dúvidas neste aparelho.
+const idleHelp=createHelp(),doubts=createDoubtLog((()=>{try{return localStorage;}catch{return null;}})());
+const doubt=(kind,step=training.id)=>doubts.add(step,kind,core.getClock()*.4/60,inputDevice.kind);
+for(const type of ['pointerdown','keydown','wheel'])window.addEventListener(type,()=>idleHelp.act(),{passive:true,capture:true});
+let helpAt=performance.now(),cueTimer=0;
+function repeatCue(){
+ clearTimeout(cueTimer);document.body.classList.remove('repeatCue');void trainingPanel.offsetWidth;
+ document.body.classList.add('repeatCue');cueTimer=setTimeout(()=>document.body.classList.remove('repeatCue'),1700);
+}
+function watchIdle(step,key,message){
+ const now=performance.now(),dt=(now-helpAt)/1000;helpAt=now;
+ const paused=!step||document.hidden||fabrikDialog.open||hudVisibility.hidden||!!ride?.active||dlg.open&&readingScreens.includes(dlg.dataset.screen)&&step.panel!==dlg.dataset.screen||isWaiting(message);
+ const event=idleHelp.tick(dt,key,paused);
+ if(event)repeatCue();
+ if(event==='text'||event==='offer')doubt(event);
+}
 const lines=createLines(guide);
 const hasFurnace=()=>core.grid.some((m,i)=>m&&baseType(m.type)==='furnace'&&core.unlocked(i));
 // Máquina que a etapa em curso manda posicionar.
@@ -5323,8 +5342,8 @@ function showTraining(yard=false){
  }
  if(step&&!yard){
   const skip=(label,fn)=>body.append(trainingAction(label,()=>{if(!fn())return;trainingRing.visible=false;renderTraining();saveGame();}));
-  skip('Pular etapa',()=>training.skip(step.id));
-  if(training.chapter.of>1)skip(step.optional?'Seguir sem '+(step.chapter===10&&step.skill==='Contratos'?'o contrato':'a região'):'Pular capítulo '+step.chapter,()=>training.skipChapter(step.chapter));
+  skip('Pular etapa',()=>{doubt('skip');return training.skip(step.id);});
+  if(training.chapter.of>1)skip(step.optional?'Seguir sem '+(step.chapter===10&&step.skill==='Contratos'?'o contrato':'a região'):'Pular capítulo '+step.chapter,()=>{doubt('skipChapter');return training.skipChapter(step.chapter);});
  }
  trainingDetail=yard?yardKey():lessonKey(step,lesson,training.progress(trainingWorld()));
  if(!dlg.open)dlg.showModal();
@@ -5383,7 +5402,7 @@ function renderTraining(){
 function refreshTraining(){
  if(core.sandbox&&beltHelp)stopBeltHelp();
  if(core.sandbox){
-  cueTool(null);cueFocus();panelHint();renderSpot(null);renderLessonRoute(null);updateOrder(null);deadlineBadge.hidden=true;trainingPanel.hidden=false;trainingRing.visible=false;trainingLocate.hidden=true;
+  trainingWhy.hidden=true;cueTool(null);cueFocus();panelHint();renderSpot(null);renderLessonRoute(null);updateOrder(null);deadlineBadge.hidden=true;trainingPanel.hidden=false;trainingRing.visible=false;trainingLocate.hidden=true;
   for(const a of orderArrows)a.visible=false;
   trainingLocate.classList.remove('lessonFocus');
   if(practice){renderPractice();return;}
@@ -5425,9 +5444,11 @@ function refreshTraining(){
  cueTool(guideStep()||tool===selected||guidedType(selected)?null:tool);
  trainingPanel.hidden=!step;
  const message=step&&say(prompt||step.quick||lesson.title);
+ watchIdle(step,step?step.id+'-'+n:null,message);
  syncState();syncFields();cueFocus(step?.fresh&&dlg.open&&step.panel!==dlg.dataset.screen?['#economyClose']:step?.focus);panelHint(step,message,lesson?.seller);renderSpot(lessonSpot());renderLessonRoute(step);
  if(walkTarget?.point){trainingRing.position.set(walkTarget.point.x,.09,walkTarget.point.z);trainingRing.scale.setScalar(walkTarget.scale);trainingRing.visible=true;}
  if(!step){
+  trainingWhy.hidden=true;
   const s=core.eterStatus();
   if(s.enabled){
    trainingPanel.hidden=false;trainingLocate.hidden=true;trainingTask.disabled=false;trainingTask.dataset.mode='eter';
@@ -5436,20 +5457,25 @@ function refreshTraining(){
   }
   return;
  }
- if(trainingTask.dataset.mode!=='normal'||trainingTask.dataset.message!==key){
-  trainingTask.disabled=false;trainingTask.dataset.mode='normal';trainingTask.dataset.message=key;
+ const helped=idleHelp.level,cardKey=key+'-'+helped;
+ if(trainingTask.dataset.mode!=='normal'||trainingTask.dataset.message!==cardKey){
+  trainingTask.disabled=false;trainingTask.dataset.mode='normal';trainingTask.dataset.message=cardKey;
   const progress=element('progress');progress.max=training.steps.length;progress.value=training.index;
   progress.setAttribute('aria-label','Progresso do tutorial');
   const goal=training.goal(trainingWorld()),counter=goal>1&&!message.includes('/'+goal)?' · '+n+'/'+goal:'';
-  trainingTask.replaceChildren(element('small','',chapterCaption(step)+'  ·  COMO FAZER ›'),element('span','',message+counter),progress);
-  trainingLocate.textContent=guideStep()?(phase?'Recentrar':'Guiar'):lesson.seller?'Ir à loja':lesson.open?lessonOpen[lesson.open][0]:'Localizar';
+  trainingTask.replaceChildren(element('small','',chapterCaption(step)+'  ·  COMO FAZER ›'),element('span','',message+counter),...(helped>1?[element('em','',say(lesson.help))]:[]),progress);
+  trainingLocate.textContent=guideStep()?(phase?'Recentrar':'Guiar'):lesson.seller?'Ir à loja':lesson.open?lessonOpen[lesson.open][0]:helped>2?'Mostrar onde':'Localizar';
+  trainingWhy.hidden=helped<3;
   trainingLocate.classList.toggle('lessonFocus',guideStep()&&!phase);
   trainingLocate.hidden=!lesson.target&&!lesson.open;
  }
 }
 trainingTask.onclick=()=>practice?practicePanel():trainingTask.dataset.mode==='eter'?showEterJournal():showTraining();
+const trainingWhy=document.querySelector('#trainingWhy');
+trainingWhy.onclick=()=>{doubt('why');showTraining();};
 trainingLocate.onclick=()=>{
  if(practice){practiceAction();return;}
+ if(idleHelp.level>2)doubt('where');
  const lesson=lessonFor(training.step);
  if(lesson?.seller)visitSeller(lesson.target);else if(lesson?.open)lessonOpen[lesson.open][1]();else locateTraining(lesson?.target);
 };
@@ -6564,7 +6590,7 @@ for(const id of ['hudSettings','visitHudSettings','rideHudSettings'])byId(id).on
 const pollPad=createGamepad({
  modal:()=>fabrikDialog.open?fabrikDialog:dlg.open?dlg:diaryBook.isOpen?diaryBook.element:null,
  back:()=>fabrikDialog.open?finishFabrikDialog(false):dlg.open?dlg.close():diaryBook.close(),
- motion:(...a)=>{inputDevice.use('pad');padMotion(...a);},action:id=>{inputDevice.use('pad');return padAction(id);},held:padHold,
+ motion:(...a)=>{idleHelp.act();inputDevice.use('pad');padMotion(...a);},action:id=>{idleHelp.act();inputDevice.use('pad');return padAction(id);},held:padHold,
  connected:(on,standard)=>{
   padActive=on;standardPad=!!standard;updateControlStatus();document.body.classList.toggle('withPad',on);
   if(on)notice(standard?'Controle conectado':'Controle genérico');
