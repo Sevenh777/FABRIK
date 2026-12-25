@@ -48,7 +48,7 @@ export function factory({planB=false,tries=300,cash=0}={}){
 export function grant(c,cash){const s=c.exportState();s.cash+=cash;c.restoreState?.(s);if(!c.restoreState)throw Error('sem restore');}
 export const reload=(c,t)=>{
  const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save()};
- const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.114'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.115'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
  return state;
 };
 export function player(s){
@@ -79,6 +79,10 @@ export function player(s){
   earn(goal){for(let g=0;c.getCash()<goal;g++){assert(g<400,'dinheiro parado em '+c.getCash()+' de '+goal);p.wait(150);const l=s.L();if(!l.sale?.linked&&l.store){p.plates(1);p.sell('ferrum','plate',c.inv.plate);}}s.back();},
   buy(key,k,n=1){p.earn(c.companyPrice(key,k,n));const r=c.buyFromCompany(key,k,n,p.visit(key));assert(r.ok,k+': '+r.reason);},
   store(i,k,n){const q=at(i);p.stand(i);return c.transferStorage(q.x,q.z,k,n,false,{position:q});},
+  load(i,list){const q=at(i);for(const [k,n] of Object.entries(list)){p.need(k,0);assert(c.feed(q.x,q.z,k,n),'abastecer '+k);}},
+  // Espera e recolhe da máquina até somar n produtos coletados (ou, com only, até ter um em mãos).
+  gather(i,k,n,only){const q=at(i),got=()=>only?c.inv[k]||0:c.counters().collected[k]||0;for(let g=0;got()<n;g++){assert(g<300,'sem '+k+': '+c.grid[i].status);ticks(c,2);if(c.grid[i].out?.[k])c.collect(q.x,q.z);}},
+  recipe(i,k){const q=at(i);assert(c.setRecipe(q.x,q.z,k));},
   build(type,q){const r=c.build(type,q.x,q.z,q.dir??0);assert(r.ok,type+': '+r.reason);return c.idx(q.x,q.z);},
  };
  return p;
@@ -107,6 +111,20 @@ export const actions={
  'C07-08':(s)=>{for(let g=0;s.c.maintenance.orders().length;g++){assert(g<800);s.c.tick();}},
  'C07-09':(s,p)=>{p.open(s.L().furnace);},
  'C07-10':(s,p)=>{s.c.maintenance.setWorker(null);s.back();p.refuel();ticks(s.c,30);},
+ 'C08-01':({c},p)=>{p.plates(2);assert(c.craftCatalog('gear'));},
+ 'C08-02':(s)=>Object.assign(s.v,{screen:'market',item:'gear'}),
+ 'C08-03':(s,p)=>{s.back();p.earn(s.c.companyPrice('vertice','assembler',1));},
+ 'C08-04':(s,p)=>p.buy('vertice','assembler'),
+ 'C08-05':(s,p)=>{s.back();p.build('assembler',s.L().plant.gear.place);},
+ 'C08-06':(s,p)=>{p.open(s.L().plant.gear.index);},
+ 'C08-07':(s,p)=>{s.back();p.plates(12);p.need('coal',3);p.load(s.L().plant.gear.index,{plate:12,coal:3});},
+ 'C08-08':(s,p)=>p.gather(s.L().plant.gear.index,'gear',6),
+ 'C08-09':(s,p)=>p.recipe(s.L().plant.gear.index,'mechanicalKit'),
+ 'C08-10':(s,p)=>{const i=s.L().plant.gear.index;p.plates(1);p.need('coal',1);p.load(i,{plate:1,gear:1,coal:1});p.gather(i,'mechanicalKit',10);},
+ 'C08-11':(s,p)=>p.recipe(s.L().plant.gear.index,'gear'),
+ 'C08-12':(s,p)=>{const {c}=s,l=s.L().plant.gear.line,i=s.L().plant.gear.index;assert.notEqual(l.belt,null);assert(c.removeAt(l.x,l.z).ok);assert.equal(s.L().plant.gear.line.belt,null);const r=c.moveAt?c.moveAt(i,l.x,l.z,l.dir,false):c.move(i,l.x,l.z,l.dir,false);assert(r.ok,r.reason);},
+ 'C08-13':(s,p)=>{const i=s.L().plant.gear.index;p.need('coal',20);p.load(i,{coal:20});},
+ 'C08-14':(s,p)=>{if(s.L().plant.gear.inLine){p.wait(300);return;}const i=s.L().plant.gear.index;s.back();p.plates(2);p.load(i,{plate:2});p.gather(i,'gear',1,true);assert(p.store(s.D().store,'gear',1));const q=s.c.coords(s.D().store);s.c.setStorageExport(q.x,q.z,true);ticks(s.c,80);},
 };
 // Joga até sair do capítulo. each: conferência extra a cada etapa.
 export function playChapter(s,t,n,each=()=>{}){

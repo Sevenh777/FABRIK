@@ -144,7 +144,7 @@ const lineTarget=kind=>w=>{
 const helpBelt='Cada célula custa uma madeira e um ferro. Errou? Remova o trecho: as esteiras voltam ao inventário.';
 
 // Usados também nos capítulos seguintes.
-export {enter,has,kits,lab,leave,onMap,gather,inside,placing,placeFocus,watching,watched,laying,belt,lineTarget,needs,missing,collectIron,catalog,machine,sold,autoSold};
+export {selling,stock,enter,has,kits,lab,leave,onMap,gather,inside,placing,placeFocus,watching,watched,laying,belt,lineTarget,needs,missing,collectIron,catalog,machine,sold,autoSold};
 export const logisticsSteps=[
  c04({id:'C04-01',legacy:11,lesson:1,skill:'Extração',title:'Colete 16 minérios e 4 carvões',action:'Junte 16 minérios de ferro e 4 carvões.',help:'É a carga de um lote de 16 ferros. Vender ferro pronto paga a mineradora mais depressa que vender minério.',
   item:'iron',tool:'hand',target:w=>oreOf(w)<lesson.ore?'iron':'coal',quick:'Colete 16 minérios e 4 carvões',

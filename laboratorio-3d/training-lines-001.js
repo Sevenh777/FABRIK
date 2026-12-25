@@ -1,6 +1,7 @@
 // Linhas dos capítulos C04 a C06: mineradora → fornalha → Expedição, ou → depósito no plano B. E o depósito de C05.
 // Só lê o núcleo: segue as esteiras construídas, calcula o trecho que falta e diz por que parou.
 import {introTimberLanes} from './training-timber-intro-001.js?v=002';
+import {readPlant} from './training-plant-001.js?v=001';
 import {beltPath,minePlace,storagePlace,positionRules} from './guide-positions-001.js?v=002';
 
 const steps=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -50,9 +51,15 @@ function tails(c,targets,used){
 
 // Linha de uma máquina até um dos destinos.
 // linked: chega lá. path: percurso inteiro, com o que já existe. bad: trecho a corrigir.
-function lineTo(c,source,targets){
+const isAssembler=m=>m?.type==='assembler'||m?.type==='electricassembler';
+function lineTo(c,source,targets,through=false,seen=[]){
  const line=follow(c,source);if(!line)return null;
  if(targets.includes(line.end))return {source,target:line.end,linked:true,path:line.cells};
+ // C08: a linha pode atravessar uma montadora. via: máquinas no meio do caminho, em ordem.
+ if(through&&isAssembler(c.grid[line.end])&&!seen.includes(line.end)){
+  const rest=lineTo(c,line.end,targets,true,[...seen,line.end]);
+  if(rest)return {...rest,source,path:rest.path&&[...line.cells,...rest.path.slice(1)],via:[line.end,...(rest.via||[])]};
+ }
  if(line.next){
   const nearest=targets.map(i=>{const p=c.coords(i);return {i,p,far:Math.abs(p.x-line.next.x)+Math.abs(p.z-line.next.z)};}).sort((a,b)=>a.far-b.far).slice(0,3);
   let best=null,cost=Infinity;
@@ -93,7 +100,7 @@ function read(c,guide){
  let feed=null;
  for(const i of furnaces.length?miners:[]){const line=lineTo(c,i,furnaces);if(line&&(!feed||line.linked&&!feed.linked||!feed.path&&line.path))feed=line;if(feed?.linked)break;}
  // A fornalha da linha: a que recebe da mineradora ou, na falta dela, a que já envia adiante.
- const sales=ship<0?[]:furnaces.map(i=>lineTo(c,i,[ship]));
+ const sales=ship<0?[]:furnaces.map(i=>lineTo(c,i,[ship],true));
  const furnace=feed?.target??sales.find(l=>l?.linked)?.source??furnaces[0]??null;
  let sale=sales.find(l=>l?.linked)??sales.find(l=>l?.source===furnace)??null;
  if(furnace!==null&&ship>=0&&!sale?.path){
@@ -103,14 +110,18 @@ function read(c,guide){
  // Sem fornalha ainda não dá para saber: o plano B só vale com a rota descartada de fato.
  const route=furnace===null||!!sale&&(!!sale.path||!!sale.clear);
  // O depósito só é procurado quando alguém pergunta.
- let depot,timber,delivery;
+ let depot,timber,delivery,plant;
  const plan=()=>depot??=storeLine(c,furnace);
  const spot=furnace!==null&&!miners.length?guide.mine(c,c.coords(furnace)):null;
  return {furnace,miner:feed?.source??miners[0]??null,ship,feed,sale,route,spot,get store(){return plan().store;},get place(){return plan().place;},
   // Um lugar recusado por um obstáculo de passagem é procurado de novo.
   get depot(){return timber=timber&&(timber.store!==null||timber.place)?timber:timberDepot(c,ship);},
   // C06: do depósito de C05 até a Expedição.
-  get timber(){const i=this.depot.store;return i===null||ship<0?null:delivery??=lineTo(c,i,[ship]);}};
+  get timber(){const i=this.depot.store;return i===null||ship<0?null:delivery??=lineTo(c,i,[ship]);},
+  // C08 e C09: montadora, braço, gerador e postes. coal: da mineradora de carvão até o gerador.
+  get storeTarget(){return this.route?null:plan().store?.target??null;},
+  get plant(){return plant??=readPlant(c,this,{own,follow,lineTo});},
+  get coal(){return this.plant.power.line;}};
 }
 // Depósito de C05, na faixa da TIMBER. Serve qualquer um cuja saída alcance a Expedição, menos o que já
 // recebe a produção: desligar a saída desse pararia as vendas do jogador.
@@ -155,6 +166,14 @@ export function lineTrouble(c,lines,kind){
   if(!line)return say('Falta o depósito perto da Expedição',null,'storage');
   return line.linked?null:say(line.bad?'Esteira virada ou solta: corrija o trecho marcado':'A linha não chega à Expedição: complete as esteiras',line.bad??place(line.source));
  }
+ if(kind==='coal'){
+  const line=lines.coal,p=lines.plant.power,m=c.grid[p.mine];
+  if(p.generator===null)return say('Falta o gerador',null,'generator');
+  if(p.byHand)return null;
+  if(!m)return say('Falta a mineradora de carvão',null,'mine');
+  if(!line?.linked)return say(line?.bad?'Esteira virada ou solta: corrija o trecho marcado':'A linha não chega ao gerador: complete as esteiras',line?.bad??place(p.mine));
+  return fuelOf(m)||m.out?.coal?null:say('Mineradora de carvão sem combustível: coloque 5 carvões',place(p.mine),'mine');
+ }
  const m=c.grid[lines.miner],f=c.grid[lines.furnace],line=lines[kind];
  if(!f)return say('Falta a fornalha: construa outra perto do ferro',null,'furnace');
  if(!m)return say('Falta a mineradora: construa outra na jazida',null,'mine');
@@ -170,6 +189,11 @@ export function lineTrouble(c,lines,kind){
  if(m.status==='Jazida esgotada')return say('Jazida esgotada: mova a mineradora para outra jazida de ferro',place(lines.miner),'mine');
  if(!fuelOf(m)&&!m.out?.iron)return say('Mineradora sem combustível: coloque carvão',place(lines.miner),'mine');
  if(!fuelOf(f)&&!f.out?.plate)return say('Fornalha sem combustível: coloque carvão',place(lines.furnace),'furnace');
+ for(const i of kind==='sale'&&line.via||[]){
+  const a=c.grid[i];
+  if(!fuelOf(a)&&!Object.keys(a.out||{}).length)return say('Montadora sem combustível: coloque carvão',place(i),'assembler');
+  if(a.recipe!=='gear')return say('Na montadora, escolha a receita Engrenagem',place(i),'assembler');
+ }
  if(f.recipe!=='plate')return say('Na fornalha, escolha a receita Ferro',place(lines.furnace),'furnace');
  return null;
 }

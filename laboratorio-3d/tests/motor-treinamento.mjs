@@ -22,7 +22,7 @@ test('roteiro: IDs únicos e permanentes, na ordem',()=>{
  assert.equal(new Set(trainingSteps.map(s=>s.id)).size,trainingSteps.length);
  const chapter=(c,n)=>Array.from({length:n},(_,i)=>c+'-'+String(i+1).padStart(2,'0'));
  // IDs gravados em saves: mudar esta lista quebra partidas.
- assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',17),'C04-19','C04-20','C04-21','C04-18',...chapter('C05',9),...chapter('C06',12),...chapter('C07',10)]);
+ assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',17),'C04-19','C04-20','C04-21','C04-18',...chapter('C05',9),...chapter('C06',12),...chapter('C07',10),...chapter('C08',14)]);
  assert(!trainingSteps.some(s=>retired.includes(s.id)),'ID aposentado não volta');
  for(const s of trainingSteps){assert(Number.isInteger(s.lesson)&&s.title&&s.action&&s.help&&s.skill,s.id);assert(s.quick,s.id);}
 });
