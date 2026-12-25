@@ -72,7 +72,7 @@ Dependências transversais: a auditoria precede mudanças; economia e tecnologia
 | 05.3 — Manutenção | Concluída |
 | 05.4 — Armazenamento | Concluída |
 | 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário para uma etapa futura, sem data |
-| 05.6 — Integração final da infraestrutura industrial | Implementada na LAB 0.3.106, aguarda aprovação |
+| 05.6 — Integração final da infraestrutura industrial | Concluída |
 
 A Fase 05 segue com a logística atual, preservada integralmente. O adiamento da 05.5 não bloqueia a 05.6. Jazidas finitas e expansão territorial ficam para uma etapa independente futura (documento 10, decisão 147).
 
