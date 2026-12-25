@@ -20,7 +20,7 @@ chassis 950 5700, dieselengine 1800 10800, truckcab 1200 7200, oil 8 32, rubber 
 motoFrame 728 4368, compactEngine 538 3228, tire 169 1014, wheel 203 1218, suspension 263 1578,
 gearbox 285 1710, fuelTank 242 1452, compactBattery 129 774, wiringKit 197 1182, dronePropeller 113 678,
 droneMotor 245 1470, droneFrame 303 1818, circuitBoard 130 780, controlModule 343 2058,
-cameraModule 244 1464, mechanicalKit 37 74, electricalKit 92 184, advancedKit 319 638, dr01 3064 18384, droneStation 2800 16800, mine 45 270, forest 45 270, belt 10 60,
+cameraModule 244 1464, mechanicalKit 4 24, electricalKit 46 460, advancedKit 80 800, dr01 3064 18384, droneStation 2800 16800, mine 45 270, forest 45 270, belt 10 60,
 split 35 210, merge 35 210, furnace 15 90, assembler 95 570, workshop 4800 28800, storage 10 60, saw 45 270,
 crusher 50 300, blast 240 1440, steelworks 260 1560, rolling 180 1080, drawing 150 900, forming 150 900,
 warehouse 900 5400, smartwarehouse 2400 14400, inserter 30 180, longinserter 55 330, generator 350 2100,

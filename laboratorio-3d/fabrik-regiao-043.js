@@ -11,14 +11,14 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=016';
-import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=010';
+import {itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=017';
+import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=011';
 import {specialContracts} from './special-contracts-001.js?v=001';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
 import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=004';
 import {createMachineWear} from './machine-wear-001.js?v=002';
-import {createMaintenance,serviceNeed} from './maintenance-001.js?v=001';
-import {maintenanceRules,serviceKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=001';
+import {createMaintenance,serviceNeed} from './maintenance-001.js?v=002';
+import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=002';
 
 const I = {
   gasoline: ['Gasolina (1 L)', '#c6432d', itemPrices.gasoline],
@@ -513,7 +513,7 @@ const SHOP_ADVANCED = new Set([
 ]);
 const shopMarkup = (k) =>
   serviceKits[k]
-    ? pricing.markup.serviceKit
+    ? serviceKits[k].tier === 'conventional' ? pricing.markup.machine : pricing.markup.electricMachine // como as máquinas que atendem
     : C[k]
     ? k.startsWith('electric') || ['solar', 'battery', 'advbattery', 'advgenerator', 'substation', 'electrolyzer', 'hydrogenfurnace', 'well', 'pump', 'fabricator', 'laboratory', ...Object.keys(stationRules)].includes(k)
       ? pricing.markup.electricMachine
@@ -545,9 +545,9 @@ for(const [key,[name,color,seconds,inputs]] of Object.entries(componentRecipes))
  SHOP_ADVANCED.add(key);
 }
 // Kits de manutenção: preço e fabricação como os dos demais componentes.
-for(const [key,{name,color,craftSeconds,inputs}] of Object.entries(serviceKits)){
- I[key]=[name,color,Math.ceil(Object.entries(inputs).reduce((n,[k,q])=>n+I[k][2]*q,0)*pricing.componentMargin)];
- R[key]=[inputs,1];componentTimes[key]=craftSeconds;
+for(const [key,{name,color,craftSeconds,batch,inputs}] of Object.entries(serviceKits)){
+ I[key]=[name,color,Math.ceil(Object.entries(inputs).reduce((n,[k,q])=>n+I[k][2]*q,0)*pricing.componentMargin/batch)];
+ R[key]=[inputs,batch];componentTimes[key]=craftSeconds;
  recipes.assembler.push(key);recipes.electricassembler.push(key);
 }
 I.dr01=[dr01.name,'#d8a745',Math.ceil(Object.entries(dr01.inputs).reduce((n,[k,q])=>n+I[k][2]*q,0)*pricing.componentMargin)];
@@ -1683,7 +1683,7 @@ function craftKit(k,n=1){
  const missing=Object.entries(req).filter(([a,q])=>inv[a]<q*n);
  if(missing.length)return {ok:false,reason:'Faltam: '+missing.map(([a,q])=>(q*n-inv[a])+' '+I[a][0]).join(' · ')};
  for(const [a,q] of Object.entries(req))inv[a]-=q*n;
- inv[k]+=n;return {ok:true,count:n};
+ const count=n*serviceKits[k].batch;inv[k]+=count;return {ok:true,count};
 }
 function buy(k,n){if(!Number.isInteger(n)||n<1||(!I[k]&&!TYPES.includes(k)))return false;return acquire(k,n,sandbox?0:market.purchase(k,n,costOf(k)));}
 function acquire(k,n,total){if(cash<total)return false;cash-=total;if(!sandbox)market.recordPurchase(k,n);if(I[k])inv[k]+=n;else kit[k]+=n;return true;}
@@ -2951,6 +2951,6 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
 
 return {conditionAt,machineConditions,maintenance:{order:orderMaintenance,cancel:cancelMaintenance,cancelAll:maintenance.cancelAll,setPriority:(i,p)=>maintenance.setPriority(anchor(i),p),setCategoryPriority:maintenance.setCategoryPriority,
   setAutomation:maintenance.setAutomation,settings:maintenance.settings,orders:maintenance.orders,size:maintenance.size,missing:maintenance.missing,hand:maintenance.hand,setWorker:maintenance.setWorker,hasTool:maintenance.hasTool,covered:maintenance.covered,
-  rules:maintenanceRules,kits:serviceKits,stations:stationRules,categories:maintenanceCategories,categoryOf:maintenanceCategory},
+  rules:maintenanceRules,kits:serviceKits,fullKits,kitFor,stations:stationRules,categories:maintenanceCategories,categoryOf:maintenanceCategory},
  craftKit,setStationPower,upgradeStation,usedKits:wear.used,wearsType:wear.wears,etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:power.status,powerNodeState:power.nodeState,powerConsumerState:power.consumerState,setGeneratorOn,isPowerNode:t=>isPowerNode({type:t}),powerNodes,powerRules,isWide,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

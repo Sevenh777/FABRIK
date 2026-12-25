@@ -541,7 +541,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=104","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=060","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=105","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=060","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -813,7 +813,7 @@ import {lessons,nextPractice} from './escola-industrial-001.js?v=015';
 import {guideConnection,guidePhase} from './training-belt-001.js?v=002';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=104';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=105';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {introTimberLesson} from './training-timber-intro-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
@@ -835,7 +835,7 @@ import {makeCoalGenerator,updateCoalGenerator} from './coal-generator-001.js?v=0
 import {makeGridHardware,updateGridHardware,gridFar,poleLampLens,wireAnchors} from './grid-hardware-001.js?v=003';
 import {createPowerOverlay,createPowerPanel,powerLegend,nodeCells,formatPower,formatEnergy,formatRatio} from './power-view-001.js?v=002';
 import {createConditionAlerts,conditionSummary,percent} from './condition-view-001.js?v=002';
-import {createConditionPanel,conditionCard,stationCard,createMaintenanceAlerts,presenceText} from './maintenance-view-001.js?v=001';
+import {createConditionPanel,conditionCard,stationCard,createMaintenanceAlerts,presenceText,fullText} from './maintenance-view-001.js?v=002';
 import {fluidFar} from './fluid-hardware-001.js?v=001';
 import {PACK_TYPES as BASE_PACK_TYPES,makeIndustrialVisual as makePackVisual,updateIndustrial} from './industrial-pack-023.js?v=027';
 import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
@@ -5113,7 +5113,7 @@ function openIndustrialGuide(initial=''){
     flow(k,dr01.inputs,1,'workshop');
     content.append(element('p','tradeNote','60 s na Oficina Mecânica. Retire o DR-01 do estoque e instale na Estação de Operação de Drones. Para o Módulo de Câmera: Pedra → Areia no Britador → Vidro na Fornalha.'+(hasShop?' O vidro também pode ser comprado.':'')));
    }else if(core.R[k]&&core.I[k]){
-    if(core.maintenance.kits[k]){const kit=core.maintenance.kits[k];content.append(element('p','tradeNote','Manutenção de máquinas '+{conventional:'convencionais',electric:'elétricas',advanced:'avançadas'}[kit.tier]+'. Cada unidade recupera '+Math.round(kit.restore*100)+'% da integridade. Em emergência, pode ser feito à mão em Condição industrial → Kits, com '+Object.entries(kit.emergency).map(([a,n])=>n+' × '+uiName(a)).join(' e ')+'.'));}
+    if(core.maintenance.kits[k]){const kit=core.maintenance.kits[k];content.append(element('p','tradeNote','Manutenção de máquinas '+{conventional:'convencionais',electric:'elétricas',advanced:'avançadas'}[kit.tier]+'. '+fullText(core,kit)+' Em emergência, '+kit.batch+' unidades podem ser feitas à mão em Condição industrial → Kits, com '+Object.entries(kit.emergency).map(([a,n])=>n+' × '+uiName(a)).join(' e ')+'.'));}
     if(core.canHandCraft(k))content.append(element('p','tradeNote','Também pode ser feito à mão, em Construir → Produtos.'));
     const stages=guideProductionStages(core,k);for(const st of stages)flow(st.key,st.inputs,st.out,st.machine);
     const machines=stages.map(st=>st.machine).filter(Boolean);

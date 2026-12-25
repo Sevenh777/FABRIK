@@ -8,12 +8,15 @@
 // operar: assim quem fabrica kits ou gera a energia da estação não fica preso à própria manutenção.
 import {wearRules} from './wear-rules-001.js?v=002';
 import {dayRules} from './power-rules-001.js?v=002';
-import {maintenanceRules as rules,serviceKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=001';
+import {maintenanceRules as rules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=002';
 
 export const SERVICE_STATUS='Em manutenção';
 const TICKS_PER_SECOND=2.5,EPS=1e-9,WHY=['corrective','preventive','predictive'];
-export const serviceNeed=(type,h,open=0)=>Math.max(0,Math.ceil((1-h-open)/serviceKits[kitFor(type)].restore-EPS));
-const perTick=type=>{const k=serviceKits[kitFor(type)];return k.restore/(k.seconds*TICKS_PER_SECOND);};
+// Ordens salvas antes da tabela por máquina: até 4 kits, cada um com até 25% de integridade.
+const LEGACY_KITS=4;
+const restoreOf=type=>1/fullKits[type]; // integridade por kit
+export const serviceNeed=(type,h,open=0)=>Math.max(0,Math.ceil((1-h-open)*fullKits[type]-EPS));
+const perTick=type=>1/(serviceKits[kitFor(type)].fullSeconds*TICKS_PER_SECOND);
 
 // sizeOf(m): lado da área. slack(i): {grid,ok} de um gerador; ok: a rede dele aguenta a sua falta.
 export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sandbox,slack}){
@@ -67,8 +70,8 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
  function stockTake(m,k,n){const got=Math.min(n,m.stock[k]||0);if(got){m.stock[k]-=got;if(!m.stock[k])delete m.stock[k];}return got;}
  const stationRoom=(m,k)=>{const r=stationRules[m.type];return Math.max(0,Math.min(r.perItem-(m.stock[k]||0),r.capacity-Object.values(m.stock).reduce((a,b)=>a+b,0)));};
  function giveBack(m,s){
-  const k=kitFor(m.type),full=serviceKits[k].restore;
-  let n=s.kits;if(s.open>=full-EPS){n++;s.open=0;} // aberto e ainda intacto
+  const k=kitFor(m.type),full=restoreOf(m.type);
+  let n=s.kits;if(Math.abs(s.open-full)<EPS){n++;s.open=0;} // aberto e ainda intacto
   s.kits=0;if(!n||s.mode==='manual'&&sandbox)return;
   const st=s.by===undefined?null:grid[s.by];
   if(isStation(st)){const back=Math.min(n,stationRoom(st,k));if(back)st.stock[k]=(st.stock[k]||0)+back;n-=back;}
@@ -81,9 +84,9 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   if(s.open>EPS)return true;
   if(!s.kits)reserve(m,s,take);
   if(!s.kits)return false;
-  s.kits--;s.open=serviceKits[kitFor(m.type)].restore;if(s.n!==undefined)s.n--;
-  return true;
+  openKit(m,s);return true;
  }
+ function openKit(m,s){s.kits--;s.open=restoreOf(m.type);if(s.n!==undefined)s.n--;}
  const fromStation=st=>(k,n)=>stockTake(st,k,n);
  const fromPocket=sandbox?(k,n)=>n:pocketTake;
 
@@ -93,8 +96,13 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
  function cancel(i){const m=grid[i];if(!m?.service)return false;giveBack(m,m.service);drop(i);dirty=true;return true;}
  // Um tick de serviço. Devolve true ao concluir.
  function advance(i,speed){
-  const m=grid[i],s=m.service,w=m.wear,gain=Math.min(perTick(m.type)*speed,s.open,1-w.h);
-  w.h+=gain;s.open-=gain;if(s.open<EPS)s.open=0;if(1-w.h<EPS)w.h=1;
+  const m=grid[i],s=m.service,w=m.wear;let left=perTick(m.type)*speed;
+  // Kits pequenos podem acabar no meio do tick: o seguinte, já reservado, é aberto na hora.
+  while(left>EPS&&w.h<1){
+   if(!s.open){if(!s.kits)break;openKit(m,s);}
+   const gain=Math.min(left,s.open,1-w.h);
+   w.h+=gain;s.open-=gain;left-=gain;if(s.open<EPS)s.open=0;if(1-w.h<EPS)w.h=1;
+  }
   if(w.trend){w.trend.h=w.h;w.trend.at=now;}
   if(w.h<1&&!(s.n===0&&!s.kits&&!s.open))return false;
   s.open=0; // o resto do último kit não volta: as peças são inteiras
@@ -221,7 +229,7 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
  }
  function describe(i){
   const m=grid[i],s=m.service,k=kitFor(m.type),st=s.by===undefined?null:grid[s.by],h=wear.integrity(m);
-  const goal=s.n===undefined?1:Math.min(1,h+s.open+(s.n)*serviceKits[k].restore);
+  const goal=s.n===undefined?1:Math.min(1,h+s.open+s.n*restoreOf(m.type));
   return {index:i,type:m.type,integrity:h,goal,mode:s.mode,why:s.why,priority:s.p,status:statusOf(i),kit:k,need:pending(m,s),reserved:s.kits,
    station:s.by??null,seconds:Math.ceil(Math.max(0,goal-h)/(perTick(m.type)*(st?stationRules[st.type].speed*wear.efficiency(st):1))/TICKS_PER_SECOND)};
  }
@@ -259,9 +267,9 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
  const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v),count=n=>Number.isSafeInteger(n)&&n>=0;
  function validService(m,cells){
   const s=m.service;if(!object(s)||!wear.wears(m))return false;
-  const {restore}=serviceKits[kitFor(m.type)],most=Math.ceil(1/restore);
+  const most=Math.max(LEGACY_KITS,fullKits[m.type]);
   return count(s.q)&&s.q>0&&[0,1,2].includes(s.p)&&['manual','station'].includes(s.mode)&&WHY.includes(s.why)&&count(s.kits)&&s.kits<=most&&
-   Number.isFinite(s.open)&&s.open>=0&&s.open<=restore&&(s.n===undefined||count(s.n)&&s.n<=most)&&
+   Number.isFinite(s.open)&&s.open>=0&&s.open<=Math.max(1/LEGACY_KITS,restoreOf(m.type))&&(s.n===undefined||count(s.n)&&s.n<=most)&&
    (s.by===undefined||s.mode==='station'&&Number.isInteger(s.by)&&isStation(cells[s.by]));
  }
  // Saves anteriores não têm o registro: a caixa de ferramentas já vem com a partida, uma vez só.

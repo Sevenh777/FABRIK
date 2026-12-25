@@ -35,8 +35,7 @@ export const pricing = Object.freeze({
   componentMargin: 1.25, // preço-base de componentes sobre o custo dos insumos
   inputCostMargin: 1.25, // compra nunca abaixo do custo dos insumos vezes este fator
   // Multiplicador de compra sobre o preço-base.
-  markup: Object.freeze({ raw: 2.5, gear: 2, standard: 4, advanced: 6, machine: 6, electricMachine: 10,
-    serviceKit: 2 }) // kits de manutenção
+  markup: Object.freeze({ raw: 2.5, gear: 2, standard: 4, advanced: 6, machine: 6, electricMachine: 10 })
 });
 
 // ATENÇÃO: floor, ceiling e retailMax também validam o save. Estreitar esses limites

@@ -18,6 +18,11 @@ export function orderText(o){
  return STATUS[o.status]+' · '+percent(o.integrity)+' → '+goal+(o.status==='service'?' · '+seconds(o.seconds):'');
 }
 const partsText=(core,needs)=>Object.entries(needs).map(([k,n])=>kitCount(core,k,n)).join(', ');
+// Quantos kits as máquinas da categoria pedem de 0 a 100%.
+export function fullText(core,kit){
+ const all=Object.entries(core.maintenance.fullKits).filter(([k])=>core.maintenance.kits[core.maintenance.kitFor(k)]===kit).map(([,n])=>n);
+ return 'Recuperação completa: de '+Math.min(...all)+' a '+Math.max(...all)+' unidades, conforme o porte da máquina.';
+}
 function kitsFor(core,list,part){
  const out={};for(const c of list){const k=core.conditionAt(...Object.values(core.coords(c.index)));out[k.kit]=(out[k.kit]||0)+(part?Math.min(part,k.need):k.need);}
  return out;
@@ -41,7 +46,7 @@ export function conditionCard(core,p,{element,button,act,openPanel}){
   actions.replaceChildren();
   if(c.integrity<1){
    if(o?.mode!=='manual')actions.append(run('Manutenção manual · '+need,()=>core.maintenance.order([c.index],{mode:'manual'})));
-   if(c.need>1&&!o)actions.append(run('Só 1 kit',()=>core.maintenance.order([c.index],{mode:'manual',kits:1})));
+   if(c.need>1&&!o)actions.append(run('Só 1 kit · +'+percent(1/core.maintenance.fullKits[c.type]),()=>core.maintenance.order([c.index],{mode:'manual',kits:1})));
    if(c.reachable&&o?.mode!=='station')actions.append(run('Enviar à estação',()=>core.maintenance.order([c.index],{mode:'station'})));
   }
   if(o)actions.append(run('Cancelar manutenção',()=>({ok:core.maintenance.cancel(c.index),text:'Manutenção cancelada. Os kits fechados voltaram.'})));
@@ -142,11 +147,11 @@ export function createConditionPanel(core,{element,button,select,names,locate,ac
   const card=element('div','ui-card powerList'),rows=[];
   card.append(element('strong','','Caixa de ferramentas'),element('span','powerNote','Permanente e reutilizável. Necessária na manutenção manual.'));page.append(card);
   for(const [k,kit] of Object.entries(m.kits)){
-   const box=element('div','ui-card powerList'),stock=element('strong'),recipe=element('span','powerNote'),make=button('Fazer 1 à mão',()=>{const r=core.craftKit(k);act(r.ok?{ok:true,text:'+1 '+core.I[k][0]}:r);refresh();});
+   const box=element('div','ui-card powerList'),stock=element('strong'),recipe=element('span','powerNote'),make=button('Fazer '+kit.batch+' à mão',()=>{const r=core.craftKit(k);act(r.ok?{ok:true,text:'+'+r.count+' '+core.I[k][0]}:r);refresh();});
    const inputs=o=>Object.entries(o).map(([a,n])=>n+' '+core.I[a][0]).join(', ');
-   box.append(stock,element('span','powerNote',{conventional:'Máquinas convencionais',electric:'Máquinas elétricas',advanced:'Máquinas avançadas'}[kit.tier]+'. Cada unidade recupera '+Math.round(kit.restore*100)+'%.'),
-    element('span','powerNote','Na Montadora: '+inputs(kit.inputs)+'. '+sellerText(k)),recipe,make);
-   recipe.textContent='Emergência, sem máquinas: '+inputs(kit.emergency)+'.';page.append(box);rows.push({k,kit,stock,make});
+   box.append(stock,element('span','powerNote',{conventional:'Máquinas convencionais',electric:'Máquinas elétricas',advanced:'Máquinas avançadas'}[kit.tier]+'. '+fullText(core,kit)),
+    element('span','powerNote','Na Montadora: '+inputs(kit.inputs)+', para '+kit.batch+' unidades. '+sellerText(k)),recipe,make);
+   recipe.textContent='Emergência, sem máquinas: '+inputs(kit.emergency)+', para '+kit.batch+' unidades.';page.append(box);rows.push({k,kit,stock,make});
   }
   return ()=>{for(const {k,kit,stock,make} of rows){stock.textContent=core.I[k][0]+' · '+core.inv[k];make.disabled=Object.entries(kit.emergency).some(([a,n])=>core.inv[a]<n);}};
  }

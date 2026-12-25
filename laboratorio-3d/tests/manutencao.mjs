@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
-import {maintenanceRules as rules,serviceKits,kitFor,stationRules,maintenanceCategory} from '../maintenance-rules-001.js';
+import {maintenanceRules as rules,serviceKits,fullKits,repairShare,kitFor,stationRules,maintenanceCategory} from '../maintenance-rules-001.js';
 import {serviceNeed} from '../maintenance-001.js';
 import {powerUse,powerRules,dayRules} from '../power-rules-001.js';
 import {projectRules,fabricatorRules} from '../economy-001.js';
@@ -17,7 +17,7 @@ function seeded(fn,seed=27){
 }
 const make=(state,sandbox=false,size=64)=>seeded(()=>createFabrik3DCore({size,sandbox,empty:true,decorativeCompanies:false,state}));
 const near=(a,b,eps=1e-9,text='')=>assert(Math.abs(a-b)<=eps,`${text} ${a} ≠ ${b}`);
-const KITS=Object.keys(serviceKits),ticks=(k,part=1)=>Math.ceil(serviceKits[k].seconds*2.5*part-1e-9);
+const KITS=Object.keys(serviceKits),ticks=(k,part=1)=>Math.ceil(serviceKits[k].fullSeconds*2.5*part/4-1e-9); // part: quartos da integridade
 function site(w=16,h=10,{sandbox=false,stock=50}={}){
  const s=make(undefined,sandbox).exportState();for(const k in s.kit)s.kit[k]=30;for(const k of KITS)s.inv[k]=stock;
  const c=make(s,sandbox);
@@ -44,10 +44,10 @@ const reload=(s,sandbox=false)=>make(JSON.parse(JSON.stringify(s.c.exportState()
 test('parâmetros: um kit por categoria, estações cada vez melhores e nenhum lucro na emergência',()=>{
  const c=make();
  assert.deepEqual(['furnace','electricfurnace','reactor'].map(kitFor),KITS);
- for(const [k,{inputs,emergency,restore}] of Object.entries(serviceKits)){
+ for(const [k,{inputs,emergency,batch}] of Object.entries(serviceKits)){
   const cost=o=>Object.entries(o).reduce((n,[a,q])=>n+q*c.I[a][2],0);
-  assert(c.recipes.assembler.includes(k)&&c.recipes.electricassembler.includes(k),k);assert.deepEqual(c.R[k],[inputs,1]);
-  assert(cost(emergency)>c.I[k][2],k+': emergência não dá lucro');assert(cost(emergency)>cost(inputs),k);assert(Number.isInteger(1/restore),k);
+  assert(c.recipes.assembler.includes(k)&&c.recipes.electricassembler.includes(k),k);assert.deepEqual(c.R[k],[inputs,batch]);
+  assert(cost(emergency)>batch*c.I[k][2],k+': emergência não dá lucro');assert(cost(emergency)>cost(inputs),k);
  }
  const list=Object.values(stationRules);
  for(let i=1;i<list.length;i++)for(const k of ['reach','slots','speed','capacity','perItem'])assert(list[i][k]>list[i-1][k],k);
@@ -58,7 +58,7 @@ test('parâmetros: um kit por categoria, estações cada vez melhores e nenhum l
  assert.deepEqual(projectRules.maintenanceIndustrial.requires,['maintenanceAdvanced']);
  assert(companyCatalogs.ferrum.sells.includes('mechanicalKit'));for(const k of ['electricalKit','advancedKit'])assert(companyCatalogs.vertice.sells.includes(k));
  assert.deepEqual(['generator','electricmine','refinery','furnace','maintenance2'].map(maintenanceCategory),['energy','extraction','fluids','production','stations']);
- assert.deepEqual([serviceNeed('furnace',.99),serviceNeed('furnace',.75),serviceNeed('furnace',.7499),serviceNeed('furnace',0),serviceNeed('furnace',1)],[1,1,2,4,0]);
+ assert.deepEqual([serviceNeed('furnace',.99),serviceNeed('furnace',.5),serviceNeed('furnace',.4999),serviceNeed('furnace',0),serviceNeed('furnace',1),serviceNeed('generator',0)],[1,1,2,2,0,44]);
 });
 
 test('manual: exige presença, para a máquina, preserva tudo e gasta só peças',()=>{
@@ -78,17 +78,17 @@ test('manual: exige presença, para a máquina, preserva tudo e gasta só peças
 });
 
 test('kits inteiros: recuperação parcial, completa e sem ganho por arredondamento',()=>{
- for(const [type,k] of [['furnace','mechanicalKit'],['electricfurnace','electricalKit'],['reactor','advancedKit']]){
-  const s=site(),{c}=s,m=s.put(type,0,0,.3),before=c.inv[k];s.go(0,0);
-  assert(order(s,0,0,{kits:1}).ok);s.run(ticks(k)-1);assert(h(m)<.55-1e-6);s.run(1);near(h(m),.55,1e-9,type);
+ for(const [type,k,from] of [['furnace','mechanicalKit',.3],['electricfurnace','electricalKit',.2],['reactor','advancedKit',.2]]){
+  const s=site(),{c}=s,m=s.put(type,0,0,from),before=c.inv[k],n=fullKits[type],one=from+1/n;s.go(0,0);
+  assert(order(s,0,0,{kits:1}).ok);s.run(Math.ceil(ticks(k,4)/n-1e-9)-1);assert(h(m)<one-1e-6);s.run(1);near(h(m),one,1e-9,type);
   assert.equal(c.inv[k],before-1);assert.equal(m.service,undefined);
-  assert(order(s,0,0).ok);s.run(ticks(k,2));assert.equal(h(m),1);assert.equal(c.inv[k],before-3,'0,45 gasta dois kits');
+  assert(order(s,0,0).ok);const need=Math.ceil((1-one)*n-1e-9);s.run(ticks(k,4));assert.equal(h(m),1);assert.equal(c.inv[k],before-1-need,'só unidades inteiras');
  }
  const s=site(),m=s.put('furnace',0,0,.9999);s.go(0,0);order(s,0,0);s.run(2);assert.equal(h(m),1);assert.equal(s.c.inv.mechanicalKit,49);
  // Abrir e cancelar aos poucos nunca rende mais que o kit inteiro.
  const t=site(),n=t.put('furnace',0,0,.1);t.go(0,0);let guard=0;
  while(h(n)<.99&&guard++<200){order(t,0,0);t.run(3);t.c.maintenance.cancel(t.id(0,0));}
- assert(50-t.c.inv.mechanicalKit>=(h(n)-.1)/.25);
+ assert(50-t.c.inv.mechanicalKit>=(h(n)-.1)*fullKits.furnace);
 });
 
 test('duração proporcional ao desgaste e à complexidade; ferramenta permanente',()=>{
@@ -113,20 +113,20 @@ test('fila presencial: um serviço por vez, por prioridade e ordem, em cada luga
 });
 
 test('sem peças: não para a máquina, avisa uma vez e retoma ao receber',()=>{
- const s=site(16,10,{stock:0}),{c}=s,m=s.put('furnace',0,0,.6),n=s.put('furnace',1,0,.6),alert=createMaintenanceAlerts();
+ const s=site(16,10,{stock:0}),{c}=s,m=s.put('furnace',0,0,.3),n=s.put('furnace',1,0,.3),alert=createMaintenanceAlerts();
  Object.assign(m.buf,{iron:20,coal:20});assert.equal(alert(c),null);
  c.maintenance.order([s.id(0,0),s.id(1,0)]);s.go(0,0);s.run(3);
  assert.equal(m.status,'Operando');assert.equal(c.maintenance.orders()[0].status,'parts');assert.deepEqual(c.maintenance.missing(),{mechanicalKit:2});
  assert.match(alert(c).text,/2 manutenções aguardam peças: kit mecânico/);assert.equal(alert(c),null);
- c.inv.mechanicalKit=1;s.run(ticks('mechanicalKit')+2);near(h(m),.85,.001);assert.equal(c.inv.mechanicalKit,0);
- assert(m.service,'a ordem continua até completar');c.inv.mechanicalKit=9;s.run(ticks('mechanicalKit',4));assert(h(m)>.999);assert(h(n)>.999);
+ c.inv.mechanicalKit=1;s.run(ticks('mechanicalKit',2)+2);near(h(m),.8,.001);assert.equal(c.inv.mechanicalKit,0);
+ assert(m.service,'a ordem continua até completar');c.inv.mechanicalKit=9;s.run(ticks('mechanicalKit',4)+4);assert(h(m)>.999);assert(h(n)>.999);
 });
 
 test('cancelar, remover, mover e converter: nenhum kit some nem se multiplica',()=>{
  const s=powered(),{c}=s,m=s.put('electricfurnace',4,0,.2),st=s.put('maintenance1',4,3);
  st.stock.electricalKit=10;const k='electricalKit',all=total(c,k);
  assert(order(s,4,0,{mode:'station'}).ok);s.run(12);assert.equal(m.status,'Em manutenção');
- assert.equal(total(c,k),all-1,'só o kit aberto foi gasto');assert.equal(m.service.kits,3);
+ assert.equal(total(c,k),all-1,'só o kit aberto foi gasto');assert.equal(m.service.kits,2);
  assert(c.maintenance.cancel(s.id(4,0)));assert.equal(st.stock[k],9,'voltam à estação');assert.equal(m.service,undefined);
  // Mover leva a ordem junto; fora do alcance, espera.
  order(s,4,0,{mode:'station'});s.run(10);const spent=total(c,k);
@@ -141,8 +141,8 @@ test('cancelar, remover, mover e converter: nenhum kit some nem se multiplica',(
  assert.equal(again.service.kits,held);assert.equal(total(c,k),sum);assert.equal(c.maintenance.orders()[0].status,'range');
  assert.equal(c.maintenance.cancelAll(),1);assert.equal(c.inv[k],sum);
  // Conversão elétrica: o kit convencional reservado volta.
- const f=s.put('furnace',9,0,.2);s.go(9,0);order(s,9,0);s.run(5);assert.equal(f.service.kits,3);const mec=c.inv.mechanicalKit;
- c.projects.unlock('electrification');Object.assign(c.inv,{motor:9,wire:99,gear:9});assert(c.upgradeAt(...s.pos(9,0)).ok);assert.equal(c.inv.mechanicalKit,mec+3);assert.equal(f.service,undefined);
+ const f=s.put('furnace',9,0,.2);s.go(9,0);order(s,9,0);s.run(5);assert.equal(f.service.kits,1);const mec=c.inv.mechanicalKit;
+ c.projects.unlock('electrification');Object.assign(c.inv,{motor:9,wire:99,gear:9});assert(c.upgradeAt(...s.pos(9,0)).ok);assert.equal(c.inv.mechanicalKit,mec+1);assert.equal(f.service,undefined);
  // Em grupo.
  const g=s.put('furnace',10,0,.2);s.go(10,0);order(s,10,0);s.run(5);const w=total(c,'mechanicalKit');assert(c.removeGroup([s.id(10,0)]).ok);assert.equal(total(c,'mechanicalKit'),w);assert.equal(g.service,undefined);
 });
@@ -185,7 +185,7 @@ test('sobreposição: divide as ordens, nunca duas estações na mesma máquina,
   assert(by.filter(i=>i===s.id(4,3)).length<=1&&by.filter(i=>i===s.id(8,3)).length<=2);
  });
  assert.equal(most,3);assert.equal(c.maintenance.size(),0);for(let i=0;i<8;i++)assert.equal(h(s.at(4+i,0)),1);
- assert.equal(total(c,'mechanicalKit'),all-16,'dois kits por máquina, sem atendimento duplicado');assert(A.wear.h<1&&B.wear.h<1);
+ assert.equal(total(c,'mechanicalKit'),all-8,'um kit por máquina, sem atendimento duplicado');assert(A.wear.h<1&&B.wear.h<1);
 });
 
 test('prioridades: por ordem e por categoria',()=>{
@@ -211,7 +211,7 @@ test('gerador na estação: só com folga na rede, um por vez, sem provocar apag
  const s=powered(),{c}=s,a=s.at(0,0),b=s.at(0,1),st=s.put('maintenance1',3,3);st.stock.mechanicalKit=20;a.wear={h:.3};b.wear={h:.3};
  s.put('electricfurnace',5,0);s.run(5);
  assert(c.maintenance.order([s.id(0,0),s.id(0,1)],{mode:'station'}).ok);
- s.run(ticks('mechanicalKit',7)+20,()=>{assert(!c.getPowerStatus().blackout);assert(!(a.status==='Em manutenção'&&b.status==='Em manutenção'));});
+ s.run(ticks('mechanicalKit',7)+20,()=>{st.stock.mechanicalKit=20;assert(!c.getPowerStatus().blackout);assert(!(a.status==='Em manutenção'&&b.status==='Em manutenção'));});
  assert(h(a)>.95&&h(b)>.95);assert.equal(c.maintenance.size(),0);
  // Com um só gerador, a estação espera e a fábrica segue ligada.
  c.removeAt(...s.pos(0,1));a.wear.h=.3;order(s,0,0,{mode:'station'});
@@ -277,12 +277,55 @@ test('emergência: fábrica toda parada, sem dinheiro nem kits, volta com recurs
  const gather=(k,n)=>{while(c.inv[k]<n){const i=c.deposits.filter(d=>d.k===k&&d.n).flatMap(d=>d.cells).find(i=>!c.grid[i]),p=c.coords(i);assert(c.collect(p.x,p.z).ok,k);clicks++;}};
  function kit(k){for(const [a,n] of Object.entries(serviceKits[k].emergency)){if(c.I[a]&&serviceKits[a]){while(c.inv[a]<n)kit(a);}else gather(a,n);}assert(c.craftKit(k).ok,k);}
  for(const type of types){
-  const i=c.grid.findIndex(m=>m?.type===type),p=c.coords(i);while(c.inv[kitFor(type)]<1)kit(kitFor(type));
-  assert(c.maintenance.order([i],{kits:1}).ok);c.maintenance.setWorker(p);for(let n=0;n<ticks(kitFor(type))+1;n++)c.tick();
-  assert(c.grid[i].wear.h>.24,type);assert.notEqual(c.conditionAt(p.x,p.z).level,'stopped');
+  const i=c.grid.findIndex(m=>m?.type===type),p=c.coords(i);const k=kitFor(type),n=Math.min(serviceKits[k].batch,fullKits[type]);while(c.inv[k]<n)kit(k);
+  assert(c.maintenance.order([i],{kits:n}).ok);c.maintenance.setWorker(p);for(let t=0;t<ticks(k,4)+1;t++)c.tick();
+  assert(['good','worn'].includes(c.conditionAt(p.x,p.z).level),type+': sai da condição crítica');
  }
  assert(clicks<700,clicks+' coletas');console.log('coletas à mão para reativar as cinco máquinas:',clicks);
  assert.equal(c.craftKit('gear').ok,false);assert.match(c.craftKit('advancedKit').reason,/Faltam/);assert.equal(c.craftKit('mechanicalKit',0).ok,false);
+});
+
+test('balanceamento: cada máquina na faixa de custo, e fabricar os kits compensa sempre',()=>{
+ const c=seeded(()=>createFabrik3DCore({size:192,empty:true,roadPlanner:createVillageRoads})),[low,high]=repairShare;
+ const cost=o=>Object.entries(o).reduce((n,[a,q])=>n+q*c.I[a][2],0),types=c.TYPES.filter(type=>c.wearsType({type}));
+ assert.deepEqual(Object.keys(fullKits).sort(),[...types].sort(),'toda máquina que desgasta tem a sua quantidade');
+ for(const type of types){
+  const k=kitFor(type),{batch,inputs}=serviceKits[k],n=fullKits[type],bought=n*c.buyPrice(k,1),share=bought/c.buyPrice(type,1);
+  assert(Number.isInteger(n)&&n>=2,type+': recuperação parcial possível');
+  assert(share>=low&&share<=high,type+': '+share.toFixed(2));
+  const own=n*cost(inputs)/batch,made=cost(c.C[type]);
+  assert(own<bought*.25,type+': fabricar os kits custa bem menos que comprar');
+  assert(own<made*.7,type+': com kits próprios, recuperar custa menos que fabricar outra '+own+'/'+made);
+ }
+ // Uma linha de máquinas só fica mais cara de recuperar à medida que ela própria vale mais.
+ for(const k of KITS){const list=types.filter(t=>kitFor(t)===k).sort((a,b)=>c.buyPrice(a,1)-c.buyPrice(b,1));for(let i=1;i<list.length;i++)assert(fullKits[list[i]]>=fullKits[list[i-1]],list[i]);}
+});
+
+test('exploração: nenhum caminho entre comprar, fazer, usar e vender kits dá lucro indevido',()=>{
+ const c=make(),cost=o=>Object.entries(o).reduce((n,[a,q])=>n+q*c.I[a][2],0);
+ for(const [k,kit] of Object.entries(serviceKits)){
+  assert(c.buyPrice(k,1)>c.sellPrice(k,1),k+': comprar para revender');
+  assert(cost(kit.emergency)>=kit.batch*c.I[k][2],k+': fazer à mão para vender');
+  // A margem da fabricação é a de qualquer componente, salvo o arredondamento do preço para cima.
+  assert(kit.batch*c.I[k][2]<=cost(kit.inputs)*1.25+kit.batch,k+': fabricar para vender');
+  assert(Object.values(companyCatalogs).every(s=>!s.buys.includes(k)),k+': nenhuma empresa compra');
+ }
+ for(const type of Object.keys(fullKits))assert(Object.values(companyCatalogs).every(s=>!s.buys.includes(type)),type+': recuperar para vender');
+ // Pedir, cancelar e trocar de responsável, sem trabalho feito, não muda o estoque.
+ const s=site(),m=s.put('generator',0,0,.5);s.go(null);
+ for(let i=0;i<20;i++){order(s,0,0,{kits:1+i%3});s.run(1);s.c.maintenance.cancel(s.id(0,0));}
+ assert.equal(s.c.inv.mechanicalKit,50);assert.equal(h(m),.5);
+});
+
+test('ordens salvas com a regra anterior: reservas e kit aberto continuam valendo',()=>{
+ const s=site();s.put('generator',0,0,.3);s.put('furnace',4,0,.1);order(s,0,0);order(s,4,0);
+ const raw=JSON.parse(JSON.stringify(s.c.exportState())),at=type=>raw.grid.find(m=>m?.type===type);
+ Object.assign(at('generator').service,{kits:2,open:.2});Object.assign(at('furnace').service,{kits:3,open:.25});
+ const c=make(raw),before=c.inv.mechanicalKit;assert.equal(c.maintenance.size(),2);
+ const g=s.at(0,0,c),f=s.at(4,0,c),walk=(x,n)=>{c.maintenance.setWorker({x:s.o.x+x,z:s.o.z});for(let i=0;i<n;i++)c.tick();};
+ walk(4,ticks('mechanicalKit',4));assert.equal(h(f),1);assert.equal(c.inv.mechanicalKit,before+1,'dos 3 reservados, 2 usados');
+ walk(0,20);assert(h(g)>.42&&g.service.open>0,'o kit aberto rende o que ainda tinha');assert.equal(g.service.kits,2);
+ walk(0,ticks('mechanicalKit',4));assert(h(g)>.999);assert.equal(before+1-c.inv.mechanicalKit,22-2,'0,5 do gerador são 22 kits, 2 já reservados');
 });
 
 test('compra: FERRUM vende o mecânico, VÉRTICE o elétrico e o avançado, com o dinheiro da partida',()=>{
