@@ -44,3 +44,23 @@ test('mandíbulas curvas mantêm o vão central, abrem de forma simétrica e nã
  }
  assert(last>closedGap+.3);
 });
+
+test('alcance baixo flexiona os joelhos sem mover os pés; punho gira e inclina de forma independente',()=>{
+ const g=createMecaArms(),m=createMeca(new T.Scene()),p={x:0,z:0,yaw:0},d=createMecaDrive(p,()=>true,()=>0);g.equip(true);
+ g.arms[1].lift=1;m.render(p,d.frame(),g,()=>0);
+ const height=m.body.position.y,feet=m.legs.map(l=>l.foot.position.clone()),knee=m.legs[0].shin.position.clone(),raised=m.claw.grip.getWorldPosition(new T.Vector3());
+ g.arms[1].lift=0;m.render(p,d.frame(),g,()=>0);
+ const low=m.claw.grip.getWorldPosition(new T.Vector3());
+ assert(height-m.body.position.y>.35);assert(m.legs[0].shin.position.distanceTo(knee)>.2);
+ assert(m.legs.every((l,i)=>l.foot.position.distanceTo(feet[i])<1e-5));assert(low.y<.45&&raised.y-low.y>1.4);assert(low.z>.8);
+ const before={...g.arms[1]},q=m.claw.root.getWorldQuaternion(new T.Quaternion());
+ assert(g.toggleWrist());for(let i=0;i<10;i++)g.update(.05,[{}, {forward:1,x:1}]);
+ assert.deepEqual(g.arms[1],before);assert(g.wrist.pitch>.5&&Math.abs(g.wrist.roll)>.5);
+ m.render(p,d.frame(),g,()=>0);assert(q.angleTo(m.claw.root.getWorldQuaternion(new T.Quaternion()))>.4);
+ assert(g.toggleWrist());g.update(.1,[{}, {forward:1}]);assert(g.arms[1].lift>before.lift);
+ for(const pitch of [-.95,0,.95])for(const roll of [0,Math.PI/2,Math.PI])for(const opening of [0,1]){
+  g.wrist.pitch=pitch;g.wrist.roll=roll;g.arms[1].lift=0;
+  m.render(p,d.frame(),{...g,equipped:true,opening},()=>0);
+  const box=new T.Box3().setFromObject(m.claw.root,true);assert(box.min.y>=-.025,`floor penetration ${pitch},${roll},${opening}: ${box.min.y}`);
+ }
+});

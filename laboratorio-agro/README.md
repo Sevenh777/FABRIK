@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.101
+# FABRIK Agro Sandbox · LAB 0.1.102
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -506,3 +506,7 @@ Menu → Equipar garra no MECA. Analógicos independentes elevam e orientam os d
 
 - Mandíbulas curvas contínuas, eixos reais e reforços; contato de carga centralizado no ponto selecionado.
 - Mantém os dois analógicos, ciclo de carga e formato dos saves.
+
+### LAB 0.1.102 — Alcance articulado do MECA
+
+- Alcance baixo com flexão dos joelhos por IK, apoio dos pés e inclinação do tronco. Punho articulado e rotativo, opção Girar punho alterna o analógico direito.

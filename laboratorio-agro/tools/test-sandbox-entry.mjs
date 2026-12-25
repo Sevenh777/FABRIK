@@ -27,7 +27,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.101 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.102 · SANDBOX');
   if(i===0){
    const originalEarth=g.earth.revision,originalFarm=JSON.stringify(g.farm.snapshot());
    assert(g.snowView,'visual sazonal disponível sem modificar clima salvo');
@@ -394,6 +394,8 @@ try{
    els.get('mecaGrip').onclick();g.frames(75);
    assert.equal(m.grip.held?.id,'bike','captura da moto real no jogo');
    const carried=bike.visual.root.getWorldPosition(new T.Vector3());
+   const bq=bike.visual.root.getWorldQuaternion(new T.Quaternion()),armBefore={...m.grip.arms[1]};els.get('mecaWrist').onclick();assert(m.grip.wristMode);poke(mr,976,360,195);g.frames(25);up(mr,976);assert.equal(m.grip.arms[1].lift,armBefore.lift);assert(Math.abs(m.grip.wrist.roll)>.2);assert(bq.angleTo(bike.visual.root.getWorldQuaternion(new T.Quaternion()))>.15);
+   els.get('mecaWrist').onclick();assert(!m.grip.wristMode);m.grip.wrist.roll=0;m.grip.wrist.pitch=0;g.frames(2);
    poke(mr,962,360,195);g.frames(125);up(mr,962);
    const raised=bike.visual.root.getWorldPosition(new T.Vector3());
    assert(raised.y>carried.y+.55&&Math.abs(raised.x-carried.x)>.5,'elevação e giro de carga no analógico direito');
@@ -401,7 +403,13 @@ try{
    // The original pose is a test fixture; use an actually free drop point,
    // because an irregular tree can still obstruct a corner of the bike.
    let dropFree=false;
-   for(const dz of [0,1,-1,2,-2,3,-3,4,-4,6,-6]){m.controller.relocate({...gripLane,z:gripLane.z+dz});g.frames(2);const pos=bike.visual.root.getWorldPosition(new T.Vector3());if(g.gripFree(m,m.grip.held,pos.x,pos.z)){dropFree=true;break;}}
+   const offset=bike.visual.root.getWorldPosition(new T.Vector3()).sub(new T.Vector3(m.pose.x,0,m.pose.z));
+   const checks={...m.grip.held,yaw:g.releaseGripYaw(m.grip.held)};
+   for(let radius=0;radius<=24&&!dropFree;radius+=2)for(let dz=-radius;dz<=radius&&!dropFree;dz+=2)for(let dx=-radius;dx<=radius&&!dropFree;dx+=2){
+    if(Math.max(Math.abs(dx),Math.abs(dz))!==radius)continue;const q={...gripLane,x:gripLane.x+dx,z:gripLane.z+dz};
+    if(!g.mecaClear(q)||!g.gripFree(m,checks,q.x+offset.x,q.z+offset.z))continue;
+    m.controller.relocate(q);g.frames(2);const pos=bike.visual.root.getWorldPosition(new T.Vector3());dropFree=g.gripFree(m,{...m.grip.held,yaw:g.releaseGripYaw(m.grip.held)},pos.x,pos.z);
+   }
    assert(dropFree,'local livre para os quatro cantos da moto');
    els.get('mecaGrip').onclick();g.frames(140);
    assert(!m.grip.held,'descarga da moto em espaço livre');assert(Math.hypot(bike.pose.x-bikeOld.x,bike.pose.z-bikeOld.z)>.5);assert.equal(bike.visual.root.parent,g.scene);
@@ -409,20 +417,20 @@ try{
    const stones=g.env.nearbyStones(96,96,138);assert(stones.length,'pedras físicas naturais disponíveis');
    let stone=null;
    for(const candidate of stones){
-    m.grip.arms[1].lift=0;m.grip.arms[1].yaw=0;m.controller.relocate({x:candidate.x+1.45,z:candidate.z,yaw:0});g.frames(2);
+    m.grip.arms[1].lift=0;m.grip.arms[1].yaw=0;m.controller.relocate({x:candidate.x+1.50,z:candidate.z-1.23,yaw:0});g.frames(2);
     const anchor=m.visual.claw.grip.getWorldPosition(new T.Vector3());
     if(Math.hypot(anchor.x-candidate.x,anchor.y-candidate.y,anchor.z-candidate.z)<.63){stone=candidate;break;}
    }
    assert(stone);els.get('mecaGrip').onclick();g.frames(75);assert.equal(m.grip.held?.kind,'stone');const stId=m.grip.held.id;
    poke(mr,963,360,195);g.frames(100);up(mr,963);
    const stNode=m.grip.held.node.getWorldPosition(new T.Vector3());assert(stNode.y>g.earth.height(stNode.x,stNode.z)+.3);
-   if(!g.gripFree(m,m.grip.held,stNode.x,stNode.z))m.controller.relocate(gripLane);
+   if(!g.gripFree(m,{...m.grip.held,yaw:g.releaseGripYaw(m.grip.held)},stNode.x,stNode.z))m.controller.relocate(gripLane);
    g.frames(4);els.get('mecaGrip').onclick();g.frames(140);assert(!m.grip.held);assert(g.env.stoneSnapshot().some(r=>r[0]===stId));
    // Tree pickup retains the exact same tree ID and does not leave a ground collider.
    let targetTree;
    for(const t of g.sandboxTrees.standing.values()){
     if(g.sandboxTrees.isFallen(t.id)||!g.env.treePresent(t)||t.x<5||t.x>186||t.z<5||t.z>186)continue;
-    m.grip.arms[1].lift=0;m.grip.arms[1].yaw=0;m.controller.relocate({x:t.x+1.45,z:t.z,yaw:0});g.frames(2);
+    m.grip.arms[1].lift=0;m.grip.arms[1].yaw=0;m.controller.relocate({x:t.x+1.50,z:t.z-1.23,yaw:0});g.frames(2);
     const a=m.visual.claw.grip.getWorldPosition(new T.Vector3());
     if(Math.hypot(a.x-t.x,a.z-t.z)<.34&&a.y>g.earth.height(t.x,t.z)&&a.y<g.earth.height(t.x,t.z)+t.sy*1.7){targetTree=t;break;}
    }

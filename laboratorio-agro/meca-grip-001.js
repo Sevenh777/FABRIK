@@ -6,10 +6,12 @@ export const MECA_GRIP=Object.freeze({reach:.83,speed:1.65,lightVehicles:['bike'
 export function createMecaArms(saved={}){
  const arm=()=>({lift:.22,yaw:0,active:false});
  const arms=[arm(),arm()];let equipped=saved?.equipped===true,opening=1,target=1,held=null;
+ const wrist={pitch:0,roll:0};let wristMode=false;
  function update(dt,inputs,jumping=false){
   const d=clamp(dt,0,.1);
   if(!jumping)for(let i=0;i<2;i++){
    const a=arms[i],s=inputs[i]??{};
+   if(i===1&&equipped&&wristMode){wrist.pitch=clamp(wrist.pitch+(s.forward||0)*d*1.22,-.95,.95);wrist.roll=Math.atan2(Math.sin(wrist.roll-(s.x||0)*d*1.45),Math.cos(wrist.roll-(s.x||0)*d*1.45));continue;}
    if(Math.abs(s.forward||0)+Math.abs(s.x||0)>.01)a.active=true;
    a.lift=clamp(a.lift+(s.forward||0)*d*.86,0,1);
    a.yaw=clamp(a.yaw-(s.x||0)*d*.86,-1.38,1.38);
@@ -17,8 +19,8 @@ export function createMecaArms(saved={}){
   opening=approach(opening,target===0?(held?.aperture??0):1,d*MECA_GRIP.speed);
  }
  function toggle(){if(!equipped||held?.drop)return false;target=target===1?0:1;return true;}
- function equip(on){if(held)return false;equipped=!!on;target=opening=1;return true;}
- return {arms,update,toggle,equip,get equipped(){return equipped;},get opening(){return opening;},get target(){return target;},get held(){return held;},capture(q){if(!equipped||held||target!==0||!q)return false;held=q;return true;},release(){const q=held;held=null;return q;},snapshot:()=>({equipped})};
+ function equip(on){if(held)return false;equipped=!!on;wristMode=false;wrist.pitch=wrist.roll=0;target=opening=1;return true;}
+ return {arms,wrist,update,toggle,equip,get wristMode(){return wristMode;},toggleWrist(){if(!equipped)return false;wristMode=!wristMode;return true;},get equipped(){return equipped;},get opening(){return opening;},get target(){return target;},get held(){return held;},capture(q){if(!equipped||held||target!==0||!q)return false;held=q;return true;},release(){const q=held;held=null;return q;},snapshot:()=>({equipped})};
 }
 export function closestGrip(point,candidates,reach=MECA_GRIP.reach){
  let best=null,d=reach;

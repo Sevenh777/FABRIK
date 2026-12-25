@@ -332,3 +332,8 @@ body[data-menu-open] #mecaJump{visibility:hidden}
 #mecaGrip{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 82px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 65px);min-height:48px;width:82px;font-size:12px;border-color:#c6ab65;background:#473c23e8}
 body[data-menu-open] #mecaArms{visibility:hidden}
 @media (max-width:350px) and (orientation:portrait){#mecaGrip,#operate[data-mode=meca] #mecaJump{right:calc(max(12px,env(safe-area-inset-right)) + 76px);width:73px;min-width:73px}}
+
+/* Zonas independentes: punho acima do analógico direito, sem cobrir o pedal. */
+#mecaWrist{position:absolute;pointer-events:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + clamp(82px,23vmin,118px) + 20px);min-height:36px;width:clamp(82px,23vmin,118px);font-size:12px;border-color:#c6ab65;background:#473c23e8}
+#mecaWrist[hidden]{display:none!important}
+@media (orientation:landscape){#mecaWrist{right:calc(max(12px,env(safe-area-inset-right)) + clamp(82px,23vmin,118px) + 10px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 12px);width:82px}}

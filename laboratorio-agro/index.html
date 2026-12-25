@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19281e">
-<title>FABRIK Agro Sandbox · LAB 0.1.101</title>
+<title>FABRIK Agro Sandbox · LAB 0.1.102</title>
 <link rel="manifest" href="./agro.webmanifest">
 <link rel="icon" href="./agro-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./agro.css?v=045">
+<link rel="stylesheet" href="./agro.css?v=046">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs"}}</script>
 </head>
 <body>
 <div id="view" aria-label="Mapa 3D"></div>
 <button id="quickMenu" aria-expanded="false" aria-controls="hud operationMenu" hidden>Menu</button>
 <header id="hud">
- <div class="mast"><div><strong>FABRIK <b>AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.101 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
+ <div class="mast"><div><strong>FABRIK <b>AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.102 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
  <nav aria-label="Explorar">
   <button id="flourOrder" class="helper-primary">Primeiro pedido</button><button id="homePlot">Meu campo</button><button id="helpersMenu" class="helper-primary">Ajudantes</button><button id="inventory">Inventário</button><button id="mark" aria-pressed="false">Demarcar</button><button id="earthMenu" aria-haspopup="dialog">Obras</button><button id="walk">Caminhar</button><button id="companies">Empresas</button><button id="vehicles" aria-haspopup="dialog">Veículos</button><button id="gameMenu" aria-haspopup="dialog">Nova partida</button>
  </nav>
@@ -33,7 +33,8 @@
   </aside>
   <section id="mecaArms" hidden aria-label="Controles dos braços do MECA">
     <div id="mecaLeft" class="meca-pad" role="group" aria-label="Braço esquerdo"><span id="mecaLeftKnob"></span><small>Braço E</small></div>
-    <div id="mecaRight" class="meca-pad" role="group" aria-label="Braço direito"><span id="mecaRightKnob"></span><small>Braço D</small></div>
+    <div id="mecaRight" class="meca-pad" role="group" aria-label="Braço direito"><span id="mecaRightKnob"></span><small id="mecaRightLabel">Braço D</small></div>
+    <button id="mecaWrist" hidden>Girar punho</button>
     <button id="mecaGrip" hidden>Fechar garra</button>
   </section>
   <button id="mecaJump" hidden aria-label="Superpulo do MECA"><span aria-hidden="true">⇧</span><strong id="mecaJumpLabel">Superpulo</strong></button>
@@ -91,6 +92,6 @@
 </div>
 <dialog id="panel"><header><h2 id="panelTitle"></h2><button id="close" aria-label="Fechar">✕</button></header><div id="panelBody"></div></dialog>
 
-<script type="module" src="./agro.js?v=102"></script>
+<script type="module" src="./agro.js?v=103"></script>
 </body>
 </html>

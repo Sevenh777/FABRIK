@@ -2,7 +2,7 @@
  "id":"./",
  "name":"FABRIK Agro Sandbox",
  "short_name":"Agro Sandbox",
- "start_url":"./?v=01101",
+ "start_url":"./?v=01102",
  "scope":"./",
  "display":"fullscreen",
  "background_color":"#19281e",

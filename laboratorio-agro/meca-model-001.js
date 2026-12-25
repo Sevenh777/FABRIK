@@ -184,12 +184,14 @@ export function createMeca(scene){
   lb.tube('black',[[side*.18,-.02,-.16],[side*.24,-.28,-.24],[side*.18,-.65,-.11]],.033);
   lb.pin('dark',0,-.76,0,.30,.42);lb.finish();
   const wrist=group(lower,0,-.76,0),wb=build(wrist);
+  wb.pin('edge',0,0,0,.29,.52);wb.bevel('dark',0,-.075,0,.34,.23,.36,.04);
   wb.bevel('steel',0,-.14,0,.43,.28,.43,.045);wb.bevel('dark',0,-.30,0,.53,.10,.47,.022);
   for(const s of [-1,1]){wb.pin('edge',s*.22,-.31,0,.12,.07);wb.box('edge',s*.16,-.36,.13,.09,.08,.09);}
   wb.bevel('dark',0,-.36,0,.25,.04,.20,.006);wb.finish();
+  const swivel=group(wrist,0,-.37,0),sw=build(swivel);sw.put(cyl,'steel',0,-.04,0,.43,.16,.43);sw.put(cyl,'rod',0,-.12,0,.32,.09,.32);sw.finish();swivel.visible=false;
   wrist.name=side<0?'Engate vazio direito':'Engate vazio esquerdo';wrist.userData.implements=[];connections.push(wrist);
   const elbowPiston=piston(upper,.085);
-  arms.push({side,shoulder,upper,lower,wrist,elbowPiston});
+  arms.push({side,shoulder,upper,lower,wrist,swivel,elbowPiston});
   const thigh=group(root),tb=build(thigh),shin=group(root),nb=build(shin),foot=group(root),fb=build(foot);
   tb.pin('dark',0,0,0,.67,.68);tb.pin('edge',side*.36,0,0,.49,.08);
   tb.bevel('gold',0,-.49,.015,.59,.89,.64,.08);
@@ -211,12 +213,50 @@ export function createMeca(scene){
   const kneeJack=piston(root,.11),ankleJack=piston(root,.085);
   legs.push({side,thigh,shin,foot,kneeJack,ankleJack});
  }
- const claw=hydraulicClaw(connections[0]);
+ const claw=hydraulicClaw(arms[0].swivel);claw.root.position.y=-.165;
  const h=V(),a=V(),k=V(),base=V(),tip=V(),dir=V();
- function render(p,frame,tools=null){
+ function render(p,frame,tools=null,surface=null){
   root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
-  body.position.set(frame.sway,frame.bodyY+MECA.hip,0);body.rotation.set(frame.pitch,0,frame.rock);
+  const equipped=!!tools?.equipped,control=tools?.arms[1],reach=equipped&&!frame.jump;
+  const lift=control?.lift??.22;
+  const low=reach?Math.max(0,1-lift/.58):0;
+  const crouch=.68*low*low*(1-.40*frame.blend);
+  const lean=.18*low;
+  body.position.set(frame.sway,frame.bodyY+MECA.hip-crouch,-.11*low);
+  body.rotation.set(frame.pitch+lean,0,frame.rock+(reach?.045*low:0));
+  for(const [i,arm] of arms.entries()){
+   const wave=Math.sin(frame.phase)*frame.blend*arm.side,flex=frame.jumpFlex??0;
+   arm.shoulder.rotation.z=arm.side*.19;arm.shoulder.rotation.y=0;
+   arm.upper.rotation.x=.10+wave*.36+.32*flex;arm.lower.rotation.x=-.46-wave*.18-.36*flex;arm.wrist.rotation.set(-.09+wave*.08,0,0);
+   const c=tools?.arms[1-i];
+   if(c&&(c.active||i===0&&equipped)&&!frame.jump){
+    arm.shoulder.rotation.z=arm.side*.10;arm.shoulder.rotation.y=arm.side<0?Math.max(-1.38,Math.min(.22,c.yaw)):Math.min(1.38,Math.max(-.22,c.yaw));
+    const low=i===0&&equipped?Math.max(0,1-c.lift/.58):0;
+    // At the lowest reach the shoulder projects forward, so the
+    // gripper is away from the knee and foot instead of beside them.
+    arm.upper.rotation.x=-.78*low-1.24*c.lift;arm.lower.rotation.x=-.10-.18*low-.44*c.lift;
+    arm.wrist.rotation.x=-(body.rotation.x+arm.upper.rotation.x+arm.lower.rotation.x)+(i===0&&equipped?(tools.wrist?.pitch??0):0);
+   }
+   arm.swivel.visible=i===0&&equipped;arm.swivel.rotation.y=i===0&&equipped?(tools.wrist?.roll??0):0;
+   arm.lower.updateMatrix();
+   arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
+  }
+  claw.root.visible=equipped;claw.animate(tools?.opening??1);
+  const mount=connections[0];mount.userData.implements=equipped?['grapple']:[];mount.name=equipped?'Engate direito · Garra G-01':'Engate vazio direito';
   root.updateMatrixWorld(true);
+  if(reach){
+   // Actual jaw corners, not the center of the hand, limit the descent.
+   // Compensate inside the knee crouch first; on uneven terrain keep
+   // sufficient tool clearance without moving either planted sole.
+   const ground=surface??(()=>Math.min(frame.feet[0].y,frame.feet[1].y));
+   let correction=0;
+   for(const f of claw.fingers)for(const z of [-.30,.30])for(const [x,y] of [[-.29,-1.04],[.22,-.70],[.32,-.43]]){
+    f.pivot.localToWorld(tip.set(f.side*x,y,z));
+    correction=Math.max(correction,ground(tip.x,tip.z)+.065-tip.y);
+   }
+   body.position.y+=Math.min(correction,crouch);
+   root.updateMatrixWorld(true);
+  }
   for(let i=0;i<2;i++){
    const leg=legs[i],f=frame.feet[i];
    root.worldToLocal(a.set(f.x,f.y+MECA.ankle,f.z));
@@ -227,26 +267,9 @@ export function createMeca(scene){
    const solePitch=frame.swing===i&&frame.walking&&f.y>(frame.feet[1-i].y+.045)?Math.sin(frame.phase*2)*.10*frame.blend:0;
    leg.foot.rotation.set(solePitch,f.yaw-p.yaw,0,'YXZ');
    leg.foot.position.copy(a).sub(base.set(0,MECA.ankle,0).applyQuaternion(leg.foot.quaternion));
-   // The hydraulic endpoints are fixed points on their corresponding
-   // segments and follow the actual joint rotations, not independent axes.
    leg.kneeJack(base.set(leg.side*.26,-.16,-.24).applyQuaternion(leg.thigh.quaternion).add(h),tip.set(leg.side*.24,-.36,-.21).applyQuaternion(leg.shin.quaternion).add(k));
    leg.ankleJack(base.set(leg.side*.20,-.48,-.19).applyQuaternion(leg.shin.quaternion).add(k),tip.copy(a).add(V(leg.side*.19,-.10,-.30)));
   }
-  for(const [i,arm] of arms.entries()){
-   const wave=Math.sin(frame.phase)*frame.blend*arm.side;
-   arm.shoulder.rotation.z=arm.side*.19;const flex=frame.jumpFlex??0;arm.upper.rotation.x=.10+wave*.36+.32*flex;arm.lower.rotation.x=-.46-wave*.18-.36*flex;arm.wrist.rotation.x=-.09+wave*.08;
-   const control=tools?.arms[1-i];
-   if(control&&(control.active||i===0&&tools.equipped)){
-    // Lowered arm extends vertically; upward input raises shoulder and curls elbow.
-    const lift=control.lift;arm.shoulder.rotation.z=arm.side*.10;arm.shoulder.rotation.y=arm.side<0?Math.max(-1.38,Math.min(.22,control.yaw)):Math.min(1.38,Math.max(-.22,control.yaw));
-    arm.upper.rotation.x=-1.12*lift;arm.lower.rotation.x=-.06-.40*lift;
-    arm.wrist.rotation.x=-(arm.upper.rotation.x+arm.lower.rotation.x)*.86;
-   }else arm.shoulder.rotation.y=0;
-   arm.lower.updateMatrix();
-   arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
-  }
-  claw.root.visible=!!tools?.equipped;claw.animate(tools?.opening??1);
-  const mount=connections[0];mount.userData.implements=tools?.equipped?['grapple']:[];mount.name=tools?.equipped?'Engate direito · Garra G-01':'Engate vazio direito';
   root.updateMatrixWorld(true);
  }
  const initial={x:0,z:0,yaw:0};render(initial,createMecaDrive(initial,()=>true,()=>0).frame());
