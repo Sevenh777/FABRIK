@@ -9,7 +9,7 @@ Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes
 |---|---|---|
 | Viabilidade econômica de C11 | Simulada antes do capítulo; registro em 11, seção 4.6 | documento 11 |
 | C06 — Contratos (12 etapas), roteiro versão 6 | feito (0.3.113) | `training-contracts-001.js`, `tests/capitulo-contratos.mjs` |
-| C07 — Manutenção (10) | pendente | `training-maintenance-001.js` |
+| C07 — Manutenção (10) | feito (0.3.114) | `training-maintenance-001.js`, `tests/capitulo-manutencao.mjs` |
 | C08 — Fabricação (14) | pendente | `training-fabrication-001.js` |
 | C09 — Energia (23) | pendente | `training-energy-001.js` |
 | C10 — Progressão e pesquisa (12) | pendente | `training-progress-001.js` |

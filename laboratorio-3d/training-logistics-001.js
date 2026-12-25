@@ -46,7 +46,7 @@ const inside=(k,text)=>onMap(w=>{
  return types[k](v.selectedType)?'Toque na engrenagem lateral para abrir o painel.':'Toque duas vezes '+art(k)+' '+called[k]+'.';
 });
 // O mesmo, para uma máquina determinada: outra do mesmo tipo não serve.
-export const insideAt=(k,i,text,where='')=>w=>{const v=view(w),j=typeof i==='function'?i(w):i;return v.screen==='machine'&&types[k](v.machine)&&v.open!==j?{touch:'Este é outro equipamento. Toque em × e abra o marcado',mouse:'Este é outro equipamento. Clique em × e abra o marcado',pad:'Este é outro equipamento. Pressione B e abra o marcado'}
+export const insideAt=(k,i,text,where='')=>w=>{const v=view(w),j=typeof i==='function'?i(w):i;return v.screen==='machine'&&v.open!==j?{touch:'Este é outro equipamento. Toque em × e abra o marcado',mouse:'Este é outro equipamento. Clique em × e abra o marcado',pad:'Este é outro equipamento. Pressione B e abra o marcado'}
  :v.screen!=='machine'&&where&&!v.visiting&&!v.screen&&v.selectedType===null?{touch:'Toque duas vezes '+art(k)+' '+called[k]+' '+where,mouse:'Clique duas vezes '+art(k)+' '+called[k]+' '+where,pad:'Pressione A duas vezes '+art(k)+' '+called[k]+' '+where}:inside(k,text)(w);};
 // O jogador está ao alcance da transferência manual, no Modo operacional?
 export const within=(w,i)=>{const {x,z}=w.core.coords(i),position=view(w).position;return !!view(w).visiting&&!!position&&w.core.manualAccess(x,z,{position}).ok;};
@@ -144,7 +144,7 @@ const lineTarget=kind=>w=>{
 const helpBelt='Cada célula custa uma madeira e um ferro. Errou? Remova o trecho: as esteiras voltam ao inventário.';
 
 // Usados também nos capítulos seguintes.
-export {has,kits,lab,leave,onMap,gather,inside,placing,placeFocus,watching,watched,laying,belt,lineTarget,needs,missing,collectIron,catalog,machine,sold,autoSold};
+export {enter,has,kits,lab,leave,onMap,gather,inside,placing,placeFocus,watching,watched,laying,belt,lineTarget,needs,missing,collectIron,catalog,machine,sold,autoSold};
 export const logisticsSteps=[
  c04({id:'C04-01',legacy:11,lesson:1,skill:'Extração',title:'Colete 16 minérios e 4 carvões',action:'Junte 16 minérios de ferro e 4 carvões.',help:'É a carga de um lote de 16 ferros. Vender ferro pronto paga a mineradora mais depressa que vender minério.',
   item:'iron',tool:'hand',target:w=>oreOf(w)<lesson.ore?'iron':'coal',quick:'Colete 16 minérios e 4 carvões',

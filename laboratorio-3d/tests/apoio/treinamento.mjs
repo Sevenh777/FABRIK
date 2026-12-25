@@ -18,7 +18,7 @@ export const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
 export const ticks=(c,n)=>{while(n--)c.tick();};
 export const engine=(c,saved,n=19)=>createTraining({...scriptFor(c),saved,legacyIndex:n});
 export const said=(s,w,d='touch')=>forDevice(typeof s.prompt==='function'?s.prompt(w):s.quick,d);
-const idle=()=>({tool:'inspect',screen:null,open:null,machine:null,visiting:false,position:null,mark:null,pending:null,selectedType:null,selected:null,withdrawn:{},exportOff:null,read:null,item:null,company:null,stateRead:false,tab:'sell',saved:0,located:null});
+const idle=()=>({tool:'inspect',screen:null,open:null,machine:null,visiting:false,position:null,mark:null,pending:null,selectedType:null,selected:null,withdrawn:{},exportOff:null,read:null,item:null,below:.9,company:null,stateRead:false,tab:'sell',saved:0,located:null});
 
 // Mundo com a visão que a interface entrega ao roteiro.
 export function world(c=make(),guide=createGuide()){
@@ -48,7 +48,7 @@ export function factory({planB=false,tries=300,cash=0}={}){
 export function grant(c,cash){const s=c.exportState();s.cash+=cash;c.restoreState?.(s);if(!c.restoreState)throw Error('sem restore');}
 export const reload=(c,t)=>{
  const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save()};
- const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.113'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.114'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
  return state;
 };
 export function player(s){
@@ -97,6 +97,16 @@ export const actions={
  'C06-10':(s,p)=>{s.back();p.wait(300);},
  'C06-11':(s)=>Object.assign(s.v,{screen:'contractHistory',item:'timber'}),
  'C06-12':(s,p)=>{s.back();p.plates(5);assert(p.store(s.D().store,'plate',5));p.wait(100);},
+ 'C07-01':(s)=>{s.v.screen='condition';},
+ 'C07-02':(s,p,t)=>{s.v.below=1;assert.match(said(t.step,s.w),/Ver/);s.back();p.open(s.L().furnace);},
+ 'C07-03':(s)=>{s.v.read='kits';},
+ 'C07-04':(s,p)=>{s.back();p.need('iron',12);p.need('wood',4);},
+ 'C07-05':({c})=>assert(c.craftKit('mechanicalKit').ok),
+ 'C07-06':(s,p)=>{p.open(s.L().furnace);assert(s.c.maintenance.order([s.L().furnace],{mode:'manual'}).ok);},
+ 'C07-07':(s,p)=>{s.back();p.stand(s.L().furnace);s.c.maintenance.setWorker(s.v.position);s.c.tick();},
+ 'C07-08':(s)=>{for(let g=0;s.c.maintenance.orders().length;g++){assert(g<800);s.c.tick();}},
+ 'C07-09':(s,p)=>{p.open(s.L().furnace);},
+ 'C07-10':(s,p)=>{s.c.maintenance.setWorker(null);s.back();p.refuel();ticks(s.c,30);},
 };
 // Joga até sair do capítulo. each: conferência extra a cada etapa.
 export function playChapter(s,t,n,each=()=>{}){
