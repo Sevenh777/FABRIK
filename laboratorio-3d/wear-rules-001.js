@@ -22,7 +22,7 @@ export const wearTiers=Object.freeze({
  advanced:Object.freeze({name:'Avançada',days:160,loss:.3,use:.25}),
 });
 const electric=['pump','well','oilrig','refinery','maintenance1'];
-const advanced=['advgenerator','fabricator','electrolyzer','reactor','hydrogenfurnace','maintenance2','maintenance3'];
+const advanced=['advgenerator','fabricator','electrolyzer','reactor','hydrogenfurnace','smartwarehouse','maintenance2','maintenance3'];
 export const wearTier=type=>advanced.includes(type)?'advanced':electric.includes(type)||type.startsWith('electric')?'electric':'conventional';
 export const lifeTicks=type=>wearTiers[wearTier(type)].days*dayRules.ticks;
 

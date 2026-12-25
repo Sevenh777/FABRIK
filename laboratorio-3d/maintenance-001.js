@@ -6,9 +6,9 @@
 // n: kits ainda por abrir numa recuperação parcial (ausente na completa); by: estação que atende.
 // A máquina só para enquanto o serviço está de fato em andamento. Faltando peças ou energia, volta a
 // operar: assim quem fabrica kits ou gera a energia da estação não fica preso à própria manutenção.
-import {wearRules} from './wear-rules-001.js?v=002';
+import {wearRules} from './wear-rules-001.js?v=003';
 import {dayRules} from './power-rules-001.js?v=002';
-import {maintenanceRules as rules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=002';
+import {maintenanceRules as rules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=003';
 
 export const SERVICE_STATUS='Em manutenção';
 const TICKS_PER_SECOND=2.5,EPS=1e-9,WHY=['corrective','preventive','predictive'];

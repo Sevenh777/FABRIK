@@ -46,8 +46,8 @@ test('parâmetros: perda e consumo crescem sem saltos, e a tecnologia avançada 
 
 test('todo tipo que produz, extrai ou gera desgasta; painéis, baterias e logística, não',()=>{
  const c=make(),wears=new Set(c.TYPES.filter(k=>{const s={type:k};return c.wearsType(s);}));
- for(const k of ['mine','forest','furnace','generator','advgenerator','pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','fabricator',...Object.keys(c.recipes).filter(k=>c.TYPES.includes(k)),...Object.values(c.ELECTRIC_UPGRADES)])assert(wears.has(k),k);
- for(const k of ['solar','battery','advbattery','pole','substation','belt','inserter','storage','smartwarehouse','laboratory','workshop'])assert(!wears.has(k),k);
+ for(const k of ['mine','forest','furnace','generator','advgenerator','pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','fabricator','smartwarehouse',...Object.keys(c.recipes).filter(k=>c.TYPES.includes(k)),...Object.values(c.ELECTRIC_UPGRADES)])assert(wears.has(k),k);
+ for(const k of ['solar','battery','advbattery','pole','substation','belt','inserter','storage','warehouse','silo','tank','industrialtank','laboratory','workshop'])assert(!wears.has(k),k);
 });
 
 test('trabalho desgasta devagar e na conta certa; ociosidade não desgasta',()=>{

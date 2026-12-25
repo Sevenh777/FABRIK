@@ -4,7 +4,7 @@ import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {companyCatalogs} from '../company-catalogs-001.js';
-import {reputationLevels as levels,exclusiveEquipment as exclusive,contractRules} from '../economy-001.js';
+import {storageProjects,reputationLevels as levels,exclusiveEquipment as exclusive,contractRules} from '../economy-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -53,7 +53,7 @@ test('exclusivos: recusados até um ponto antes do requisito e vendidos a partir
   const key=seller(k),low=withRep(key,rep-1,1e6),before=low.exportState();
   assert.equal(low.buyFromCompany(key,k,1,at(low,key)).reason,'Requer '+rep+' de reputação na empresa');
   assert.deepEqual(low.exportState(),before);
-  const high=withRep(key,rep,1e6);
+  const high=withRep(key,rep,1e6);if(k==='smartwarehouse')high.projects.unlock('smartStorage');
   assert(high.buyFromCompany(key,k,1,at(high,key)).ok,k);assert.equal(high.kit[k],1);
  }
  // Quem já tem o equipamento continua podendo usá-lo.
@@ -108,6 +108,7 @@ test('só com vendas, sem encomendas, cada empresa chega a 100 e libera tudo',()
   const c=load(s=>{s.cash=1e6;}),p=at(c,key),k=companyCatalogs[key].buys[0];
   c.inv[k]=20000;let sold=0;
   while(c.companyReputation(key).rep<100){assert(sold<20000,key);assert(c.sellToCompany(key,k,500,p).ok);sold+=500;}
+  for(const id of storageProjects)c.projects.unlock(id);
   const s=c.companyTrade(key,p);
   assert(s.equipment.every(e=>!e.locked),key);
   assert.equal(c.companyReputation(key).next,null);
