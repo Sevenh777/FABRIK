@@ -35,7 +35,7 @@ test('cada equipamento do jogo tem exatamente um vendedor, e todo produto existe
  // As estações de manutenção só saem da fabricadora, por pesquisa.
  for(const k of c.TYPES)assert.equal(seller(k).length,c.maintenance.stations[k]?0:1,k+': '+seller(k));
  const sold=keys.flatMap(key=>companyCatalogs[key].sells);
- assert.deepEqual(sold.filter(k=>!c.TYPES.includes(k)),['mechanicalKit','electricalKit','advancedKit','gasoline']);
+ assert.deepEqual(sold.filter(k=>!c.TYPES.includes(k)),['mechanicalKit','circuitBoard','controlModule','electricalKit','advancedKit','gasoline']);
  for(const key of keys){
   const {buys,sells,orders=[]}=companyCatalogs[key];
   for(const k of [...buys,...orders])assert(c.I[k],key+' '+k);
@@ -47,12 +47,12 @@ test('cada equipamento do jogo tem exatamente um vendedor, e todo produto existe
 test('tudo é comprado no local, sem possuir a região, e pode ser construído',()=>{
  const c=load(s=>{s.cash=1e7;});
  assert.equal(c.regions.filter(r=>r.owned).length,1);
- for(const k of [...Object.keys(exclusiveEquipment),...Object.keys(c.maintenance.stations)])c.kit[k]=1; // cobertos em reputacao-comercial.mjs
+ for(const k of [...Object.keys(exclusiveEquipment),...Object.keys(c.maintenance.stations),'warehouse','silo','industrialtank'])c.kit[k]=1; // cobertos em reputacao-comercial.mjs e armazenamento.mjs
  for(const key of keys){
   const p=at(c,key),trade=c.companyTrade(key,p);
   assert(trade.near,key);assert.equal(trade.rep,0);
-  for(const {product:k,base,locked} of trade.equipment){
-   assert.equal(locked,Object.hasOwn(exclusiveEquipment,k),k);if(locked)continue;
+  for(const {product:k,base,locked,project} of trade.equipment){
+   assert.equal(locked,Object.hasOwn(exclusiveEquipment,k)||!!project,k);if(locked)continue;
    const n=PAIRS.includes(k)?2:1,stock=()=>(c.I[k]?c.inv:c.kit)[k],before=stock(),cash=c.getCash(),price=c.buyPrice(k,n);
    assert.equal(base,c.buyPrice(k,1),k+': mercado parado');
    assert.equal(c.buyFromCompany(key,k,n,null).ok,false,k);

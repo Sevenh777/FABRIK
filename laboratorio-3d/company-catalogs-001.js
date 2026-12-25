@@ -20,7 +20,7 @@ export const companyCatalogs=Object.freeze({
  // Automação e montagem.
  vertice:Object.freeze({
   buys:list('coil','motor','terminal','bearing','circuitBoard','droneMotor','controlModule'),
-  sells:list('belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','fabricator','laboratory','workshop','droneStation','electricalKit','advancedKit'),
+  sells:list('circuitBoard','controlModule','belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','fabricator','laboratory','workshop','droneStation','electricalKit','advancedKit'),
  }),
  // Energia.
  infin:Object.freeze({
@@ -35,7 +35,7 @@ export const companyCatalogs=Object.freeze({
  // Construção e armazenamento.
  atlas:Object.freeze({
   buys:list('brick','quicklime','bolt','steelsheet','steelpipe','beam','structure','nut','washer','pallet','industrialcrate'),
-  sells:list('storage','warehouse','smartwarehouse'),
+  sells:list('storage','warehouse','silo','smartwarehouse','industrialtank'),
  }),
  // Combustíveis. O diesel é fluido, sem preço cadastrado, e fica fora.
  aurora:Object.freeze({buys:list(),sells:list('gasoline')}),

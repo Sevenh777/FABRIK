@@ -1,8 +1,8 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.4 | **Estado:** decisões de energia, desgaste e manutenção aprovadas | **Data:** 25/12/2026
+**Versão:** 1.8 | **Estado:** decisões de energia, desgaste, manutenção, armazenamento e integração aprovadas | **Data:** 25/12/2026
 
-Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8) e da manutenção (05.3, seções 9 a 12). Armazenamento, logística e expansão ainda não têm decisões registradas aqui.
+Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8), da manutenção (05.3, seções 9 a 12) e do armazenamento (05.4, seções 13 a 16). A logística (05.5) foi adiada (seção 17). A integração final (05.6) está nas seções 18 a 20. Jazidas finitas e expansão ficam para etapa própria (decisão 147).
 
 ## 1. Decisões aprovadas: energia
 | Nº | Tema | Decisão |
@@ -289,3 +289,155 @@ Revisado em 25/12/2026, ainda na Fase 05.3. Referência provisória: a recupera�
 
 ## 12. Fora da etapa de manutenção
 Drones de manutenção, serviço contratado de terceiros, animações e desgaste de painéis, baterias e logística.
+
+## 13. Decisões aprovadas: armazenamento (Fase 05.4)
+A coluna "05.4" traz o número usado na aprovação.
+
+| Nº | 05.4 | Tema | Decisão |
+|---|---|---|---|
+| 89 | 1 | Capacidade | Limitada por estrutura e categoria. |
+| 90 | 2 | Sólidos | Capacidade pelo volume individual dos produtos. |
+| 91 | 3 | Estruturas | Armazéns gerais, silos para granéis e reservatórios para fluidos. |
+| 92 | 4 | Armazéns | Vários produtos compartilham a capacidade. |
+| 93 | 5 | Silos | Um produto por vez. |
+| 94 | 6 | Reservatórios | Um fluido por vez. |
+| 95 | 7 | Categorias | Progressivas, com mais capacidade e funcionalidades. |
+| 96 | 8 | Evolução | No lugar, preservando o estoque. |
+| 97 | 9 | Cheio | Bloqueia entradas sem perder materiais. |
+| 98 | 10 | Energia | Depósitos passivos não consomem; sistemas automatizados consomem. |
+| 99 | 11 | Apagão | Para os mecanismos energizados e preserva estoque e acesso manual. |
+| 100 | 12 | Portas | Físicas e configuráveis conforme a categoria. |
+| 101 | 13 | Entrada | Filtros de entrada. |
+| 102 | 14 | Saída | Filtros individuais por saída. |
+| 103 | 15 | Reserva | Mínimo protegido contra saídas automáticas. |
+| 104 | 16 | Limite | Máximo configurável por produto. |
+| 105 | 17 | Distribuição | Equilibrada ou por prioridades configuráveis. |
+| 106 | 18 | Transferências | Só físicas ou manuais. |
+| 107 | 19 | Estoques | Individuais, separados do inventário do jogador. |
+| 108 | 20 | Painel central | Estoques, ocupação e localização. |
+| 109 | 21 | Alertas | Configuráveis: estoque baixo, cheio ou crítico. |
+| 110 | 22 | Remoção | Bloqueada em estruturas com conteúdo. |
+| 111 | 23 | Desgaste | Só nos mecanismos ativos do armazenamento automatizado. |
+| 112 | 24 | Deterioração | Materiais não se deterioram nesta fase. |
+| 113 | 25 | Migração | Preserva todo o excedente e bloqueia novas entradas enquanto necessário. |
+| 114 | 26 | Indicadores | Na interface, com representação física simplificada. |
+| 115 | 27 | Jogo fechado | Nenhuma movimentação. |
+| 116 | 28 | Contratos | Continuam exigindo entregas físicas ou manuais. |
+| 117 | 29 | Unidade dos sólidos | Unidades de volume industrial abstratas (UV). |
+| 118 | 30 | Unidade dos fluidos | Litros, com conversão compatível com o sistema existente. |
+| 119 | 31 | Estruturas existentes | Adaptadas, com modelos, IDs e estoques preservados. |
+| 120 | 32 | Acesso manual | Exige proximidade física no Modo operacional. |
+| 121 | 33 | Uso do painel | Consulta, localização e configuração remota, sem transferir materiais. |
+| 122 | 34 | Troca de produto | Silos e reservatórios precisam estar vazios. |
+| 123 | 35 | Filtros | Aceitam todos os produtos compatíveis por padrão. |
+| 124 | 36 | Retirada da reserva | Permitida à mão, de forma consciente. |
+| 125 | 37 | Redução de limites | Preserva excedentes e bloqueia novas entradas. |
+| 126 | 38 | Desbloqueio | Depósito básico disponível no início; demais categorias por pesquisa. |
+| 127 | 39 | Fornecedores | ATLAS: estruturas e projetos. VÉRTICE: componentes de automação. |
+| 128 | 40 | Efeito do desgaste | Reduz a velocidade dos mecanismos e os para em 0%, sem impedir o acesso manual. |
+| 129 | 41 | Manutenção | Mecanismos ativos integrados à Fase 05.3. |
+| 130 | 42 | Agrupamento | Alertas agrupados, configuráveis por estrutura ou categoria. |
+| 131 | 43 | Vazão | Limitada conforme a categoria, sem antecipar a Fase 05.5. |
+| 132 | 44 | Representação | Indicadores e modelos simplificados compartilhados, sem desenhar cada item. |
+| 133 | 45 | Mudança de portas | Preserva materiais em trânsito. |
+| 134 | 46 | Esvaziamento | Reservatórios exigem transferência ou drenagem controlada, com confirmação explícita, antes da remoção. |
+| 135 | 47 | Fabricação | Consome materiais recebidos fisicamente, nunca estoques remotos. |
+| 136 | 48 | Depósito básico | Feito à mão, sem energia. |
+| 137 | 49 | Exceção de acesso | Transferência pelo mapa no Depósito aprovada temporariamente, até a Fase 06 (ver 120). |
+| 138 | 50 | Preços | Novos preços dos armazéns aprovados: Industrial R$ 1.800 e Inteligente R$ 8.400. |
+| 139 | 51 | Pesquisa | Obrigatória para desbloquear o Armazém Industrial. |
+| 140 | 52 | Vazão do Inteligente | Reavaliar na Fase 05.5, considerando a evolução das esteiras. **Adiada** pela decisão 143. |
+
+As decisões 137 a 140 são complementares, registradas na aprovação da fase.
+
+## 14. Interpretação técnica do armazenamento
+Escolhas de implementação, sujeitas a revisão do proprietário.
+
+- **Números:** volumes, capacidades, estoques e litros são inteiros. A vazão usa milésimos de unidade por ciclo. O jogo não abre se um produto não tiver volume.
+- **Litro:** 1 unidade do sistema de fluidos anterior equivale a 1 L. Reservatórios antigos não mudam.
+- **Portas:** o Depósito tem uma saída na frente e três entradas. Armazém e silo têm oito portas, cada uma como entrada, saída ou desligada, com filtro e prioridade. O Inteligente mantém E1 a E3 e S1 a S3, que podem ser desligadas e filtradas. Braços usam qualquer porta que não esteja desligada.
+- **Reserva e limite:** só nas categorias acima da básica. A retirada manual da reserva pede confirmação. "Retirar tudo" deixa a reserva.
+- **Distribuição:** equilibrada reveza as portas. Por prioridade, a mais alta é atendida primeiro e as iguais revezam.
+- **Vazão:** quando a procura passa do limite, atende quem espera há mais tempo. Nenhuma porta fica parada. Um item que chega por braço só sai no ciclo seguinte, mas não segura mais o que já estava guardado.
+- **Acesso manual:** o jogador precisa estar a até 3 células da borda, no Modo operacional. Exceção: o Depósito básico aceita transferência pelo mapa até o fim do tutorial, que acontece no mapa e não podia mudar. Essa exceção vale até a Fase 06 (decisão 137); a retirada foi aprovada para a implementação do novo tutorial (documento 06, decisão 26). O Modo Teste também dispensa a proximidade.
+- **Remoção:** estruturas com conteúdo não saem. Mover continua permitido e leva tudo junto.
+- **Esvaziamento:** transferir envia o fluido a outros reservatórios da mesma tubulação. Drenar descarta, com confirmação, e pode ser cancelado no meio. As duas ordens podem ser dadas à distância, pela ficha da estrutura.
+- **Evolução:** Depósito → Armazém Industrial → Armazém Inteligente; Reservatório → Reservatório Industrial. Usa o kit da próxima categoria e devolve o atual. A estrutura cresce para os espaços livres em volta e absorve só trechos de esteira ou tubo ligados a ela, que voltam ao estoque com a carga preservada. É recusada quando alguma ligação existente se perderia ou quando juntaria tubulações diferentes.
+- **Desgaste:** só o Armazém Inteligente, e só nos ciclos em que move material. O ritmo de cada porta cai com a eficiência.
+- **Alertas:** verificados a cada 10 s de jogo, numa só mensagem. O mesmo aviso só volta depois de três verificações normais. Produto abaixo da reserva conta como estoque baixo, e zerado, como crítico.
+- **Saves:** formato mantido, com campos opcionais. O excedente antigo fica guardado. Quem já tinha o projeto Armazenamento inteligente recebe também o Armazenamento industrial. Armazéns e kits que o jogador já tinha continuam funcionando.
+
+## 15. Parâmetros provisórios do armazenamento
+Fonte: `laboratorio-3d/storage-rules-001.js`. Preços e projetos em `economy-001.js`.
+
+| Estrutura | Tamanho | Capacidade | Entrada / saída por minuto | Energia | Preço | Receita |
+|---|---|---|---|---|---|---|
+| Depósito | 1 × 1 | 400 UV | 150 / 150 | — | R$ 60 | 4 madeira |
+| Armazém Industrial | 2 × 2 | 16.000 UV | 225 / 200 | — | R$ 1.800 | 1 estrutura metálica, 10 tábua |
+| Silo Industrial | 2 × 2 | 40.000 UV | 225 / 200 | — | R$ 3.000 | 1 estrutura metálica, 6 chapa de aço |
+| Armazém Inteligente | 4 × 4 | 120.000 UV | 75 por porta (225 / 225) | 300 kW, 30 kW parado | R$ 8.400 | 3 estrutura metálica, 8 chapa de aço, 2 motor, 2 placa de circuito, 1 módulo de controle |
+| Reservatório | 1 × 1 | 100 L | 3.000 L / 3.000 L | — | R$ 600 | 8 placa de ferro |
+| Reservatório Industrial | 2 × 2 | 5.000 L | 9.000 L / 9.000 L | — | R$ 3.600 | 1 estrutura metálica, 8 chapa de aço, 1 válvula, 2 tubo de aço |
+
+Uma esteira cheia leva 75 unidades por minuto, o mesmo limite de cada porta do Armazém Inteligente, mantido até a evolução das esteiras (decisões 140 e 143). O Armazém Industrial custava R$ 5.400 e guardava 1.000 itens; o Inteligente custava R$ 14.400 e guardava 5.000. Os preços caíram para que cada categoria guarde mais por real e por material que a anterior. A drenagem retira 20 L por ciclo do Reservatório e 100 L do Industrial (vazio em cerca de 20 s). Recuperar o Inteligente de 0 a 100% usa 5 kits avançados.
+
+| Projeto | Complexidade | Exige | ATLAS | Libera |
+|---|---|---|---|---|
+| Armazenamento industrial | 1 | — | R$ 2.500 | Armazém Industrial |
+| Armazenamento a granel | 2 | Armazenamento industrial | R$ 8.000, reputação 25 | Silo e Reservatório Industrial |
+| Armazenamento inteligente | 3 | Eletrificação e Armazenamento industrial | R$ 18.000, reputação 50 | Armazém Inteligente |
+
+A ATLAS vende as estruturas depois do projeto. O Reservatório básico segue na NEXUS. A VÉRTICE passa a vender placa de circuito e módulo de controle. Alertas de fábrica: cheio a partir de 95%; baixo e crítico desligados.
+
+### Volume por produto
+| UV | Produtos |
+|---|---|
+| 1 | Fio de cobre, Fio de aço, Parafuso, Porca, Arruela, Prego, Grampo, Rebite, Mola, Terminal elétrico, Bobina elétrica, Gasolina (1 L), Circuito eletrônico, Hélice |
+| 2 | Ferro, Cobre refinado, Chapa de ferro, Chapa de cobre, Chapa de aço, Barra de aço, Vidro, Tábua, Engrenagem, Borracha sintética, Plástico, Tubo de cobre, Rolamento, Módulo de controle, Módulo de câmera, Motor elétrico leve, Kit mecânico, Kit elétrico, Kit avançado |
+| 4 | Madeira, Pedra, Carvão mineral, Carvão vegetal, Min. cobre, Min. ferro, Calcário, Brita, Min. ferro britado, Escória, Areia, Calcário moído, Cal virgem, Sucata industrial, Ferro reduzido, Tijolo, Ferro-gusa, Aço, Petróleo bruto, Motor elétrico, Eixo de transmissão, Pistão, Válvula industrial, Carcaça metálica, Tubo de aço, Viga de madeira, Compensado, Painel de madeira, Bateria compacta, Sistema elétrico |
+| 6 | Caixa de transmissão, Carretel de madeira, Suspensão, Chassi leve |
+| 8 | Caixa, Palete, Pneu, Roda, Tanque de combustível |
+| 10 | Viga de aço, Caixa reforçada, Motor compacto a combustão |
+| 12 | Caixa industrial, Chassi de motocicleta, DR-01 · Drone de Reconhecimento Industrial |
+| 16 | Kit · Fornalha, Kit · Serraria, Kit · Britador, Kit · Montadora, Kit · Laminadora, Kit · Trefiladora, Kit · Conformadora, Kit · Alto-forno, Kit · Aciaria, Kit · Braço mecânico, Kit · Braço mecânico longo, Kit · Gerador a carvão, Kit · Fornalha elétrica, Kit · Serraria elétrica, Kit · Britador elétrica, Kit · Montadora elétrica, Kit · Laminadora elétrica, Kit · Trefiladora elétrica, Kit · Conformadora elétrica, Kit · Alto-forno elétrica, Kit · Aciaria elétrica, Kit · Bomba de água, Kit · Reservatório, Kit · Válvula de descarte, Kit · Refinaria de petróleo, Kit · Reator químico, Kit · Painel solar, Kit · Bateria industrial, Kit · Torre de transmissão, Kit · Eletrolisador, Kit · Forno de redução H₂ |
+| 20 | Estrutura metálica |
+| 24 | Kit · Divisor, Kit · Combinador |
+| 40 | Chassi, Cabine de caminhão, Motor a diesel, Kit · Mineradora, Kit · Extratora, Kit · Mineradora elétrica, Kit · Extratora elétrica, Kit · Extratora de petróleo, Kit · Banco de baterias, Kit · Gerador avançado, Kit · Subestação, Kit · Armazém Industrial, Kit · Silo Industrial, Kit · Reservatório Industrial, Kit · Estação de Manutenção MK1, Kit · Estação de Manutenção MK2, Kit · Estação de Manutenção MK3 |
+| 120 | Kit · Armazém Inteligente |
+
+O silo aceita: pedra, carvões, minérios, calcário, brita, material britado, pó de calcário, cal, escória, areia e ferro-esponja.
+
+## 16. Fora da etapa de armazenamento
+Logística avançada (05.5, adiada), deterioração, estoque compartilhado entre estruturas, animações das comportas e válvulas, narrativa e tutorial.
+
+## 17. Decisões aprovadas: adiamento da logística (25/12/2026)
+| Nº | Tema | Decisão |
+|---|---|---|
+| 141 | Fase 05.5 | Logística e evolução das esteiras adiada para uma etapa futura, sem data. |
+| 142 | Logística atual | Preservada integralmente. |
+| 143 | Vazão dos armazéns | Rebalanceamento adiado junto com a evolução das esteiras. Valem os valores da seção 15. |
+| 144 | Próxima etapa | Fase 05.6 — Integração final da infraestrutura industrial. |
+
+## 18. Decisões aprovadas: integração final (25/12/2026)
+| Nº | 05.6 | Tema | Decisão |
+|---|---|---|---|
+| 145 | 1 | Escopo | Integrar e corrigir energia, desgaste, manutenção e armazenamento. |
+| 146 | 2 | Parâmetros | Alterar somente diante de desequilíbrio comprovado, com justificativa documentada. |
+| 147 | 3 | Território | Jazidas finitas e expansão territorial ficam para etapa independente futura. |
+| 148 | 4 | Testes | Testar os quatro sistemas funcionando simultaneamente. |
+| 149 | 5 | Recuperação | Validar a volta após falência, apagão e desgaste crítico simultâneos. |
+| 150 | 6 | Painéis | Corrigir inconsistências nos painéis existentes, sem criar telas. |
+| 151 | 7 | Desempenho | Validar em fábricas pequenas, médias e grandes. |
+| 152 | 8 | Saves | Preservar integralmente os saves existentes. |
+
+## 19. Regras de integração implementadas (05.6)
+Estendem às estações a regra de folga que já valia para os geradores ("Geradores em estação"). Não mudam parâmetros.
+
+- Uma estação só começa um serviço se a rede aguentar o consumo dela, contando os limites dos postes e as baterias que sustentam a rede por algum tempo. Sem isso, a ordem espera com "Aguardando folga na rede elétrica" e a máquina segue trabalhando.
+- A estação pausa antes de a energia da rede acabar. O progresso e os kits já usados ficam preservados.
+- Ao voltar de um apagão, a estação pede folga de novo. A rede religa primeiro.
+- Ao abrir um save durante uma falta de energia, a contagem para religar continua de onde parou.
+- A ordem diz por que espera: estação sem energia, desligada ou parada por desgaste.
+
+## 20. Parâmetros alterados
+Nenhum. Os testes não apontaram desequilíbrio que exigisse mudar valores.

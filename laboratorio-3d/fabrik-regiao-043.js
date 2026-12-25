@@ -1,7 +1,7 @@
 import {createEterStory} from './eter-story-001.js?v=001';
 import {createEtherSafe} from './ether-safe-001.js?v=001';
 import {AURORA_ID,AURORA_NAME} from './aurora-site-001.js?v=001';
-import {companyCatalogs,handmade} from './company-catalogs-001.js?v=007';
+import {companyCatalogs,handmade} from './company-catalogs-001.js?v=008';
 import {FERRUM_ID,FERRUM_NAME,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';
 import {ATLAS_ID,ATLAS_NAME} from './atlas-site-001.js?v=001';
 import {NEXUS_ID,NEXUS_NAME} from './nexus-site-001.js?v=001';
@@ -11,14 +11,17 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=017';
-import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=011';
+import {storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=018';
+import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=012';
 import {specialContracts} from './special-contracts-001.js?v=001';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
-import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=004';
-import {createMachineWear} from './machine-wear-001.js?v=002';
-import {createMaintenance,serviceNeed} from './maintenance-001.js?v=002';
-import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=002';
+import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=006';
+import {createMachineWear} from './machine-wear-001.js?v=003';
+import {createMaintenance,serviceNeed} from './maintenance-001.js?v=005';
+import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=003';
+import {depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
+import {isDepot,isTank,isPassive,contents,depotUsed,depotRoom,heldProduct,storable,reserveOf,releasable,portCell,portAt,portCount,portState,createFlow,passiveAccepts,passiveReleases,passiveOutputs,rotate,alertLevel,validLimits,createAlertSettings,setRule,setPassivePort,validDepot,depotSettings} from './storage-001.js?v=001';
+import {createEvolution} from './storage-evolution-001.js?v=001';
 
 const I = {
   gasoline: ['Gasolina (1 L)', '#c6432d', itemPrices.gasoline],
@@ -46,6 +49,7 @@ const N = {
   assembler: 'Montadora',
   workshop: 'Oficina Mecânica',
   storage: 'Depósito',
+  silo: 'Silo Industrial',
   warehouse: 'Armazém Industrial',
   smartwarehouse: 'Armazém Inteligente',
   split: 'Divisor',
@@ -64,8 +68,9 @@ const C = {
   assembler: { plate: 5, gear: 2 },
   workshop: { structure: 24, steelsheet: 32, motor: 4, wire: 20, gear: 8 },
   storage: { wood: 4 },
-  warehouse: { structure: 8, steelsheet: 12, reinforcedcrate: 4, pallet: 4 },
-  smartwarehouse: { structure: 16, steelsheet: 24, reinforcedcrate: 8, pallet: 8, motor: 3, wire: 12 },
+  warehouse: { structure: 1, plank: 10 },
+  silo: { structure: 1, steelsheet: 6 },
+  smartwarehouse: { structure: 3, steelsheet: 8, motor: 2, circuitBoard: 2, controlModule: 1 },
   split: { plate: 3, gear: 1 },
   merge: { plate: 3, gear: 1 },
   saw: { stone: 3, plate: 3, gear: 1 },
@@ -561,6 +566,8 @@ Object.assign(C,{
  maintenance2:{structure:2,steelsheet:10,motor:4,bearing:6,circuitBoard:4,wire:20},
  maintenance3:{structure:4,steelsheet:16,motor:6,gearbox:4,controlModule:4,circuitBoard:6},
 });
+N.industrialtank='Reservatório Industrial';
+C.industrialtank={structure:1,steelsheet:8,industrialvalve:1,steelpipe:2};
 // Fabricadora: a receita de cada kit é o próprio custo da estrutura.
 N.fabricator='Fabricadora de Equipamentos';
 C.fabricator={steelsheet:6,gear:8,motor:2,wire:12};
@@ -577,11 +584,12 @@ C.laboratory={structure:2,steelsheet:8,glass:8,circuitBoard:4,controlModule:2,wi
 const cargoKeys=[...Object.keys(I),...recipes.fabricator];
 const isCargo=k=>Object.hasOwn(I,k)||recipes.fabricator.includes(k);
 const cargoName=k=>I[k]?.[0]||'Kit · '+N[k];
-const TYPES=[DOCK.type,'mine','forest','belt','split','merge','furnace','assembler','workshop','storage','saw','crusher','blast','steelworks','rolling','drawing','forming','warehouse','smartwarehouse','inserter','longinserter','generator','pole','battery','solar','steelpole','substation','advgenerator','advbattery','tunnel','pump','pipe','tank','oilrig','refinery','reactor','underpipe','electrolyzer','hydrogenfurnace','vent','fabricator','laboratory',...Object.keys(stationRules),...Object.values(ELECTRIC_UPGRADES)];
+const TYPES=[DOCK.type,'mine','forest','belt','split','merge','furnace','assembler','workshop','storage','saw','crusher','blast','steelworks','rolling','drawing','forming','warehouse','silo','smartwarehouse','inserter','longinserter','generator','pole','battery','solar','steelpole','substation','advgenerator','advbattery','tunnel','pump','pipe','tank','industrialtank','oilrig','refinery','reactor','underpipe','electrolyzer','hydrogenfurnace','vent','fabricator','laboratory',...Object.keys(stationRules),...Object.values(ELECTRIC_UPGRADES)];
+// Nenhum produto entra em depósito sem volume definido.
+for(const k of cargoKeys)if(!(Number.isSafeInteger(itemVolume[k])&&itemVolume[k]>0))throw Error('Produto sem volume de armazenamento: '+k);
 // Port coordinates are relative to the top-left cell of the 4x4 footprint.
 // d is the direction of travel, including at entrances. The preview, model,
 // connection tests and simulation all read the same rotated layout.
-export const SMART_CAPACITY=5000;
 const smartLayouts=Array.from({length:8},(_,key)=>{
  const dir=key%4,opposite=key>=4;
  const port=(x,z,d)=>{
@@ -604,21 +612,22 @@ const newStation=(type,dir,on=true,filter='all')=>({type,dir,on,stock:{},filter,
 const isIntake=m=>isLab(m)||isStation(m);
 const serviceKitKeys=Object.keys(serviceKits);
 const intakeAccepts=m=>isLab(m)?laboratoryRules.accepts:serviceKitKeys;
-const hasStorage=m=>isWorkshop(m)||isIntake(m)||isSmart(m)||m?.type==='warehouse'||m?.type==='storage';
-const capacity=m=>isSmart(m)?SMART_CAPACITY:isLab(m)?laboratoryRules.capacity:isStation(m)?stationRules[m.type].capacity:m.type==='warehouse'?1000:100;
+const hasStorage=m=>isWorkshop(m)||isIntake(m)||isDepot(m)&&!isTank(m);
+// Depósitos medem em UV; laboratório, estações e oficina, em itens.
+const capacity=m=>isDepot(m)?depots[m.type].capacity:isLab(m)?laboratoryRules.capacity:isStation(m)?stationRules[m.type].capacity:100;
 function newWorkshop(dir,lights=true,stock={},exportDrone=false){
  return {type:'workshop',dir,lights,stock,export:exportDrone,filter:'all',electricOn:false,status:lights?'Sem conexão':'Desligada'};
 }
 // Os componentes reservados para a pesquisa ocupam espaço: ao cancelar, sempre cabem de volta.
-const storageUsed=m=>[m.stock,m.research?.left??{}].flatMap(Object.values).reduce((a,b)=>a+b,0);
+const storageUsed=m=>isDepot(m)?depotUsed(m):[m.stock,m.research?.left??{}].flatMap(Object.values).reduce((a,b)=>a+b,0);
 // Espaço livre para um material: o laboratório também limita cada componente.
-const storageRoom=(m,k)=>Math.max(0,Math.min(capacity(m)-storageUsed(m),isLab(m)?laboratoryRules.perItem-(m.stock[k]||0)-(m.research?.left[k]||0):isStation(m)?stationRules[m.type].perItem-(m.stock[k]||0):Infinity));
+const storageRoom=(m,k)=>isDepot(m)?depotRoom(m,k):Math.max(0,Math.min(capacity(m)-storageUsed(m),isLab(m)?laboratoryRules.perItem-(m.stock[k]||0)-(m.research?.left[k]||0):isStation(m)?stationRules[m.type].perItem-(m.stock[k]||0):Infinity));
 const newLaboratory=(dir,on=true,filter='all')=>({type:'laboratory',dir,on,stock:{},filter,electricOn:false,status:on?'Sem conexão':'Desligado'});
 function newSmartWarehouse(dir,flip,source){
  return {type:'smartwarehouse',dir,flip:!!flip,stock:{},filter:source?.filter||'all',
-  outputs:source?source.outputs.map(({enabled,filter})=>({enabled,filter})):
+  outputs:source?source.outputs.map(o=>({...o})):
     Array.from({length:3},()=>({enabled:false,filter:'all'})),
-  nextOutput:0,outputState:['off','off','off'],electricOn:false,status:'Sem conexão'};
+  nextOutput:0,outputState:['off','off','off'],electricOn:false,status:'Sem conexão',...(source?depotSettings(source):{})};
 }
 export function createFabrik3DCore(options={}){
 const sandbox=options.sandbox===true;
@@ -648,20 +657,23 @@ const sceneryReserved=options.sceneryReserved instanceof Set?options.sceneryRese
 const power=createPowerGrid({grid,coords:i=>coords(i),idx:(x,z)=>idx(x,z),use:ELECTRIC_POWER,fuel,
  sizeOf:m=>isWorkshop(m)?WORKSHOP_SIZE:isSmart(m)?4:isWide(m.type)?2:1,
  generation:{blocked:m=>maintenance.halted(m),yieldOf:m=>wear.efficiency(m),worked:(i,load)=>wear.work(grid[i],i,clock,load)}});
-const machineRoots=new Set();
+const machineRoots=new Set(),depotRoots=new Set(); // depotRoots: depósitos e reservatórios
 let activeRoots=null;
 function writeGrid(i,m){
  const had=machineRoots.has(i),has=!!m&&m.type!=='part';
  if(affectsPower(grid[i])||affectsPower(m))power.invalidate();
  const old=grid[i];grid[i]=m;maintenance.placed(i,old,m);
+ if(isDepot(m))depotRoots.add(i);else depotRoots.delete(i);
  if(had===has)return;
  if(has)machineRoots.add(i);else machineRoots.delete(i);
  activeRoots=null;
 }
 const inv=Object.fromEntries(Object.keys(I).map(k=>[k,0])),kit=Object.fromEntries(TYPES.map(k=>[k,0])),produced={},selfUse={},coalUseNotice=new Map();
-const wear=createMachineWear({kit,wears:m=>productive(m)||fluidMachine(m)||isGenerator(m)||isStation(m)});
-const maintenance=createMaintenance({grid,coords:i=>coords(i),idx:(x,z)=>idx(x,z),sizeOf:m=>isWide(m.type)?2:1,unlocked:i=>unlocked(i),
- inv,wear,sandbox,slack:i=>power.slack(i)});
+const wear=createMachineWear({kit,wears:m=>productive(m)||fluidMachine(m)||isGenerator(m)||isStation(m)||isSmart(m)});
+const flow=createFlow(m=>isSmart(m)?wear.efficiency(m):1),storageAlerts=createAlertSettings();
+let ticking=false; // a vazão só é gasta pela simulação, nunca pelas consultas da interface
+const maintenance=createMaintenance({grid,coords:i=>coords(i),idx:(x,z)=>idx(x,z),sizeOf:m=>isSmart(m)?4:isWide(m.type)?2:1,unlocked:i=>unlocked(i),
+ inv,wear,sandbox,power:{ready:()=>power.ready(),slack:i=>power.slack(i),claim:p=>power.claim(p),claimed:i=>power.claimed(i),sustains:i=>power.sustains(i),asked:i=>power.asked(i),load:(m,on)=>isElectricConsumer(m)?electricLoad(m,on):null}});
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
 function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*marketRules.ceiling)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*pricing.inputCostMargin)+1:0);}
 const tutorialSales={manual:{},auto:{}},salesByProduct={},marketHistory=[];
@@ -775,7 +787,7 @@ function activeMachineIndices(){
 function sum(o){return Object.values(o||{}).reduce((a,b)=>a+(b||0),0)}
 const baseType=t=>ELECTRIC_BASE[t]||t;
 const isExtractor=t=>['mine','forest'].includes(baseType(t));
-const isWide=t=>isExtractor(t)||['warehouse','substation','advgenerator','advbattery'].includes(t)||t==='oilrig'||t==='laboratory'||isStationType(t)||t===DOCK.type;
+const isWide=t=>isExtractor(t)||['warehouse','silo','industrialtank','substation','advgenerator','advbattery'].includes(t)||t==='oilrig'||t==='laboratory'||isStationType(t)||t===DOCK.type;
 const flippable=t=>['smartwarehouse','split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(t));
 function extract(m){return isExtractor(m?.type)}
 function fluidMachine(m){return ['pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m?.type)}
@@ -865,10 +877,20 @@ function outputPorts(i,m=grid[i]){
   const p=coords(i);
   return smartLayout(m.dir,m.flip).outputs.map(q=>near(idx(p.x+q.x,p.z+q.z),q.d)).filter(j=>j>=0);
  }
- if(m.type==='warehouse')return minePorts(i,m.dir);
+ if(isPassive(m))return depotLinks(i,m).map(l=>l.target);
  if(m.type==='split')return [near(i,m.dir),near(side(i,m.dir,m.flip),m.dir)].filter(j=>j>=0);
- if(['belt','merge','storage'].includes(m.type)||recipes[m.type]?.length)return [near(i,m.dir)].filter(j=>j>=0);
+ if(['belt','merge'].includes(m.type)||recipes[m.type]?.length)return [near(i,m.dir)].filter(j=>j>=0);
  return [];
+}
+// Saídas com a direção de cada uma: um depósito pode ter saída em mais de um lado.
+function depotLinks(i,m){
+ const p=coords(i);
+ return passiveOutputs(m).map(q=>{const cell=idx(p.x+q.x,p.z+q.z);return {...q,cell,target:near(cell,q.d)};}).filter(l=>l.target>=0);
+}
+function outputLinks(i,m=grid[i]){
+ if(isPassive(m))return depotLinks(i,m);
+ if(isSmart(m)){const p=coords(i);return smartLayout(m.dir,m.flip).outputs.map(q=>({d:q.d,target:near(idx(p.x+q.x,p.z+q.z),q.d)})).filter(l=>l.target>=0);}
+ return outputPorts(i,m).map(target=>({target,d:m.dir}));
 }
 // Junction filters belong to physical output lanes, not to incoming items.
 const junctionAllows=(m,j,k)=>m.filters[j]==='all'||m.filters[j]===k;
@@ -1367,7 +1389,9 @@ const canHandBuild=(k,free=sandbox)=>TYPES.includes(k)&&(free||handmade.structur
 const canHandCraft=k=>I[k]?handmade.items.includes(k):canHandBuild(k);
 // Kits que faltam para n unidades que só existem à venda; 0 quando dá para fazer à mão.
 const kitsMissing=(k,n)=>canHandBuild(k)?0:Math.max(0,n-(kit[k]||0));
-const buyReason=(k,n=1)=>isStationType(k)?'Faça '+(n>1?n+' kits de ':'o kit de ')+N[k]+' na fabricadora'+(fabricationUnlocked(k)?'':', com o projeto '+projectOf(k).name):'Compre '+(n>1?n+' × ':'')+(N[k]||k)+' na '+sellerOf(k).name+
+// Categorias de armazenamento só são vendidas com o projeto técnico já desbloqueado.
+const sellProject=k=>isDepotType(k)&&storageProjects.includes(projectOf(k)?.id)&&!fabricationUnlocked(k)?projectOf(k):null;
+const buyReason=(k,n=1)=>sellProject(k)?'Exige o projeto '+sellProject(k).name:isStationType(k)?'Faça '+(n>1?n+' kits de ':'o kit de ')+N[k]+' na fabricadora'+(fabricationUnlocked(k)?'':', com o projeto '+projectOf(k).name):'Compre '+(n>1?n+' × ':'')+(N[k]||k)+' na '+sellerOf(k).name+
  (fabricationUnlocked(k)&&grid.some(m=>m?.type==='fabricator')?' ou faça o kit na fabricadora':'');
 // Todas as formas de obter uma estrutura, para as telas mostrarem o mesmo caminho.
 // reputation: o que ainda falta alcançar na empresa, ou 0. project: null nos kits básicos.
@@ -1396,7 +1420,7 @@ function companyTrade(key,position=null){
  return {near,rep,tier,level:reputationLevels[tier].name,saleRep,ordered:contracts.map(a=>a.product),products:site.buys.map(k=>({product:k,stock:inv[k]||0,
   price:market.quote(k).unitPrice,base:I[k][2]})),
   equipment:site.sells.map(k=>({product:k,stock:(I[k]?inv:kit)[k]||0,base:costOf(k),
-   required:exclusiveEquipment[k]||0,locked:rep<(exclusiveEquipment[k]||0)}))};
+   required:exclusiveEquipment[k]||0,project:sellProject(k)?.name??null,locked:rep<(exclusiveEquipment[k]||0)||!!sellProject(k)}))};
 }
 // Centro do lote, para a câmera e o treinamento.
 function companySpot(key){
@@ -1424,7 +1448,8 @@ function buyFromCompany(key,k,n,position){
  if(!trade.near)return {ok:false,reason:'Vá até a empresa para comprar'};
  const item=trade.equipment.find(p=>p.product===k);
  if(!item)return {ok:false,reason:'A empresa não vende este produto'};
- if(item.locked)return {ok:false,reason:'Requer '+item.required+' de reputação na empresa'};
+ if(trade.rep<item.required)return {ok:false,reason:'Requer '+item.required+' de reputação na empresa'};
+ if(item.project)return {ok:false,reason:'Requer o projeto '+item.project};
  if(!Number.isSafeInteger(n)||n<1)return {ok:false,reason:'Quantidade inválida'};
  const total=companyPrice(key,k,n);
  return acquire(k,n,total)?{ok:true,total}:{ok:false,reason:'Saldo insuficiente'};
@@ -1523,16 +1548,17 @@ function inputPort(raw,travel,k=null,fromArm=false){
  if(fluidMachine(m)||m.type==='vent')return false;
  if(['split','merge'].includes(m.type))return travel===m.dir&&(raw===i||raw===side(i,m.dir,m.flip))&&(m.type!=='merge'||k===null||junctionAllows(m,0,k));
  if(isSmart(m)){
-  if(smartPortIndex(i,m,raw,travel,'inputs')<0)return false;
-  return k===null||(planning||m.electricOn)&&(m.filter==='all'||m.filter===k);
+  const j=smartPortIndex(i,m,raw,travel,'inputs'),port=m.inputs?.[j];
+  if(j<0)return false;
+  return k===null||smartRuns(m)&&(!port||port.enabled&&(port.filter==='all'||port.filter===k))&&(m.filter==='all'||m.filter===k);
  }
- if(m.type==='warehouse'||m.type==='advgenerator'||isIntake(m)){
+ if(isPassive(m)){const p=coords(raw),q=coords(i);return passiveAccepts(m,p.x-q.x,p.z-q.z,travel,k,fromArm);}
+ if(m.type==='advgenerator'||isIntake(m)){
   const p=coords(raw),q=coords(i),x=p.x-q.x,z=p.z-q.z;
   if(!((travel===0&&x===0)||(travel===2&&x===1)||(travel===1&&z===0)||(travel===3&&z===1)))return false;
  }
  if((!fromArm||isIntake(m))&&travel===(m.dir+2)%4)return false;
  if(isIntake(m))return k===null||(planning||m.electricOn)&&intakeAccepts(m).includes(k)&&(m.filter==='all'||m.filter===k);
- if(['storage','warehouse'].includes(m.type))return k===null||!m.filter||m.filter==='all'||m.filter===k;
  if(m.type==='belt')return true;
  if(isGenerator(m))return k===null||Object.prototype.hasOwnProperty.call(fuel,k);
  if(!productive(m))return false;
@@ -1552,7 +1578,7 @@ function inputPort(raw,travel,k=null,fromArm=false){
 }
 function canConnectOutput(raw,d){
  const i=anchor(raw),m=grid[i],target=near(raw,d);
- return !!m&&m.dir===d&&target>=0&&outputPorts(i,m).includes(target);
+ return !!m&&target>=0&&outputLinks(i,m).some(l=>l.target===target&&l.d===d);
 }
 function canConnectInput(raw,d,item=null){return raw>=0&&inputPort(raw,d,item);}
 function accept(i,k,travel,fromArm=false,dry=false){
@@ -1584,7 +1610,11 @@ function accept(i,k,travel,fromArm=false,dry=false){
   if(!dry){market.enqueue(k,1,'auto',i);if(regionAt(i).id===2)eterStory.record('shipment','ferrum',k);}
   return true;
  }
- if(hasStorage(m)){if(storageRoom(m,k)<1)return false;if(!dry)m.stock[k]=(m.stock[k]||0)+1;return true;}
+ if(hasStorage(m)){
+  if(storageRoom(m,k)<1)return false;
+  if(ticking&&!planning&&isDepot(m)){const port=raw*4+travel;if(!flow.ready(m,0,port,clock))return false;if(!dry)flow.use(m,0,port,clock);}
+  if(!dry)m.stock[k]=(m.stock[k]||0)+1;return true;
+ }
  if(m.type==='merge'){if(m.item)return false;if(!dry){m.item=k;m.turn=raw===i?1:0;}return true;}
  if(m.type==='split'||m.type==='belt'||m.type==='tunnel'){if(m.item)return false;if(!dry)m.item=k;return true;}
  if((m.buf[k]||0)<bufferLimit(m,k)){if(!dry)m.buf[k]=(m.buf[k]||0)+1;return true;}return false;
@@ -1593,7 +1623,23 @@ const pocket=k=>I[k]?inv:kit;
 // Entrada por insumo: 20, ou o que o kit da fabricadora exigir a mais.
 const bufferLimit=(m,k)=>Math.max(20,m.type==='fabricator'?R[m.recipe]?.[0][k]||0:0);
 function take(o){for(const [k,n] of Object.entries(o||{})){const p=pocket(k);p[k]=(p[k]||0)+n;o[k]=0;}}
-function collect(x,z){const i=idx(x,z),m=grid[anchor(i)],d=deposits[land[i]];if(!unlocked(i))return {ok:false,reason:'Região bloqueada'};if(isSmart(m)&&!m.electricOn)return {ok:false,reason:'Armazém sem energia'};if(m?.item){const k=m.item;pocket(k)[k]++;m.item=null;return {ok:true,reason:'+1 '+cargoName(k)};}if(m&&(sum(m.out)||sum(m.stock))){take(m.out);take(m.stock);return {ok:true,reason:'Produtos recolhidos'};}if(!m&&d?.n&&d.k!=='oil'){d.n--;inv[d.k]++;return {ok:true,reason:'+1 '+I[d.k][0]};}return {ok:false,reason:!m&&d?.k==='wood'?'Madeira em regeneração. Volte em instantes.':'Nada para coletar'};}
+// Distância do jogador até a borda de uma estrutura quadrada.
+function edgeDistance(i,p){const a=coords(i),s=depots[grid[i].type].size-1;return Math.hypot(Math.max(0,a.x-.5-p.x,p.x-a.x-s-.5),Math.max(0,a.z-.5-p.z,p.z-a.z-s-.5));}
+// Transferência manual: exige o jogador perto, no Modo operacional. training libera só o Depósito, para
+// o tutorial, que acontece no mapa. position ausente: chamada interna, sem jogador.
+function manualAccess(x,z,{position,training=false}={}){
+ const i=anchor(idx(x,z)),m=grid[i];
+ if(sandbox||position===undefined||!isDepot(m)||training&&m.type==='storage')return {ok:true};
+ if(!position)return {ok:false,reason:'Entre no Modo operacional e chegue perto para transferir materiais'};
+ return edgeDistance(i,position)<=storageRules.reach?{ok:true}:{ok:false,reason:'Chegue mais perto da estrutura para transferir materiais'};
+}
+// Recolhe tudo que está acima das reservas mínimas.
+function collectDepot(x,z,m,access){
+ const near=manualAccess(x,z,access);if(!near.ok)return near;
+ let moved=0;for(const k of Object.keys(m.stock))moved+=transferStorage(x,z,k,Infinity,true);
+ return moved?{ok:true,reason:'Produtos recolhidos'}:{ok:false,reason:sum(m.stock)?'Só resta a reserva mínima. Use Transferência manual para retirar':'Nada para coletar'};
+}
+function collect(x,z,access){const i=idx(x,z),m=grid[anchor(i)],d=deposits[land[i]];if(!unlocked(i))return {ok:false,reason:'Região bloqueada'};if(isDepot(m)&&!isTank(m))return collectDepot(x,z,m,access);if(m?.item){const k=m.item;pocket(k)[k]++;m.item=null;return {ok:true,reason:'+1 '+cargoName(k)};}if(m&&(sum(m.out)||sum(m.stock))){take(m.out);take(m.stock);return {ok:true,reason:'Produtos recolhidos'};}if(!m&&d?.n&&d.k!=='oil'){d.n--;inv[d.k]++;return {ok:true,reason:'+1 '+I[d.k][0]};}return {ok:false,reason:!m&&d?.k==='wood'?'Madeira em regeneração. Volte em instantes.':'Nada para coletar'};}
 // Pontos de sucata: célula -> unidades (0 = já coletado). null: partida ainda sem sorteio.
 // Uma estrutura sobre o ponto só o esconde; nada no grid muda.
 let scrap=null;
@@ -1622,7 +1668,7 @@ function collectScrap(x,z,position){
 function storageAt(x,z){const m=grid[anchor(idx(x,z))];return hasStorage(m)?m:null;}
 function storageInfo(x,z){
  const m=storageAt(x,z);if(!m)return null;
- const info={capacity:capacity(m),used:storageUsed(m),filter:m.filter||'all',export:!!m.export,stock:{...m.stock}};
+ const info={type:m.type,capacity:capacity(m),used:storageUsed(m),filter:m.filter||'all',export:!!m.export,stock:{...m.stock}};
  if(isLab(m))Object.assign(info,{on:m.on,electricOn:m.electricOn,status:m.status,perItem:laboratoryRules.perItem,
   research:m.research?{id:m.research.id,t:m.research.t,ticks:technicalProjects[m.research.id].ticks,left:{...m.research.left}}:null});
  if(isStation(m)){
@@ -1632,32 +1678,85 @@ function storageInfo(x,z){
  }
  if(isSmart(m))Object.assign(info,{electricOn:m.electricOn,status:m.status,opposite:m.flip,
   outputs:m.outputs.map((o,j)=>({...o,state:m.outputState[j]}))});
+ if(isDepot(m))Object.assign(info,depotInfo(anchor(idx(x,z)),m));
  return info;
 }
 function setSmartOutput(x,z,j,enabled,filter){
  const m=storageAt(x,z);
  if(!isSmart(m)||!Number.isInteger(j)||j<0||j>=3||typeof enabled!=='boolean'||
     typeof filter!=='string'||(filter!=='all'&&!isCargo(filter)))return false;
- m.outputs[j]={enabled,filter};m.outputState[j]=enabled?'waiting':'off';return true;
+ m.outputs[j]={...m.outputs[j],enabled,filter};m.outputState[j]=enabled?'waiting':'off';return true;
 }
 function setJunctionFilter(x,z,j,k){
  const i=anchor(idx(x,z)),m=grid[i];
  if(!m||!['split','merge'].includes(m.type)||!unlocked(i)||!Number.isInteger(j)||j<0||j>=(m.type==='split'?2:1)||(k!=='all'&&!isCargo(k)))return false;
  m.filters[j]=k;return true;
 }
-function setStorageFilter(x,z,k){const m=storageAt(x,z);if(!m||isWorkshop(m)||(k!=='all'&&!(isIntake(m)?intakeAccepts(m).includes(k):isCargo(k))))return false;m.filter=k;return true;}
+function setStorageFilter(x,z,k){const m=storageAt(x,z);if(!m||isWorkshop(m)||(k!=='all'&&!(isIntake(m)?intakeAccepts(m).includes(k):m.type==='silo'?bulkProducts.includes(k):isCargo(k))))return false;
+ if(m.type==='silo'&&k!=='all'&&!storable(m,k))return false; // só troca de produto vazio
+ m.filter=k;return true;}
 function setStorageExport(x,z,on){const m=storageAt(x,z);if(!m||isSmart(m)||isIntake(m)||typeof on!=='boolean')return false;m.export=on;return true;}
-function transferStorage(x,z,k,n,withdraw=false){
- const m=storageAt(x,z);if(!m||(isSmart(m)&&!m.electricOn)||!isCargo(k)||!(n===Infinity||Number.isSafeInteger(n)&&n>0))return 0;
+// Depósitos: withReserve autoriza passar da reserva mínima; access informa onde está o jogador.
+function transferStorage(x,z,k,n,withdraw=false,{withReserve=false,...access}={}){
+ const m=storageAt(x,z);if(!m||!isCargo(k)||!(n===Infinity||Number.isSafeInteger(n)&&n>0))return 0;
+ if(isDepot(m)&&(!manualAccess(x,z,access).ok||!withdraw&&!storable(m,k)))return 0;
  if(isWorkshop(m)&&!workshopMaterials.has(k)&&!(withdraw&&k===dr01.product))return 0;
  if(isIntake(m)&&!withdraw&&!intakeAccepts(m).includes(k))return 0;
  if(!withdraw&&m.filter!=='all'&&m.filter!==k)return 0;
- const own=pocket(k),moved=Math.min(n,withdraw?(m.stock[k]||0):Math.min(own===kit?wear.fresh(k):own[k]||0,storageRoom(m,k)));
+ const own=pocket(k),stored=isDepot(m)&&!withReserve?releasable(m,k):m.stock[k]||0;
+ const moved=Math.min(n,withdraw?stored:Math.min(own===kit?wear.fresh(k):own[k]||0,storageRoom(m,k)));
  if(moved<=0)return 0;
  if(withdraw){m.stock[k]-=moved;if(!m.stock[k])delete m.stock[k];own[k]=(own[k]||0)+moved;}
  else{own[k]-=moved;m.stock[k]=(m.stock[k]||0)+moved;}
  return moved;
 }
+// Configuração dos depósitos. É remota: não move materiais nem mexe no que já está nas esteiras.
+const depotAt=(x,z)=>{const m=grid[anchor(idx(x,z))];return isDepot(m)?m:null;};
+const storesKey=m=>k=>isTank(m)?Object.hasOwn(FLUID_NAMES,k):m.type==='silo'?bulkProducts.includes(k):isCargo(k);
+function setStorageRule(x,z,k,rule={}){const m=depotAt(x,z);return !!m&&setRule(m,k,rule,storesKey(m));}
+function setStorageMode(x,z,mode){
+ const m=depotAt(x,z);if(!m||isTank(m)||!depots[m.type].configurable||!['balanced','priority'].includes(mode))return false;
+ if(mode==='priority')m.mode=mode;else delete m.mode;return true;
+}
+function setStorageAlert(x,z,limits){
+ const m=depotAt(x,z);if(!m||limits!==null&&!validLimits(limits))return false;
+ if(limits)m.alert={...limits};else delete m.alert;return true;
+}
+// Portas numeradas: nas passivas, em volta da estrutura; no inteligente, E1 a E3 e S1 a S3.
+function storagePorts(x,z){
+ const i=anchor(idx(x,z)),m=grid[i];if(!isDepot(m)||isTank(m))return [];
+ const p=coords(i),list=isSmart(m)?['inputs','outputs'].flatMap((group,g)=>smartLayout(m.dir,m.flip)[group].map((q,j)=>{
+  const own=m[group]?.[j]??{enabled:true,filter:'all'};
+  return {p:g*3+j,label:(g?'S':'E')+(j+1),modes:[g?'out':'in','off'],mode:own.enabled?g?'out':'in':'off',filter:own.filter,priority:own.priority??storageRules.defaultPriority,x:q.x,z:q.z,d:g?q.d:(q.d+2)%4};
+ })):Array.from({length:portCount(m)},(_,n)=>({p:n,label:'P'+(n+1),modes:['in','out','off'],...portState(m,n),...portCell(m,n)}));
+ return list.map(q=>{
+  const cell=idx(p.x+q.x,p.z+q.z),c=near(cell,q.d),e=anchor(c),back=(q.d+2)%4;
+  const linked=q.mode==='out'?canConnectInput(c,q.d):q.mode==='in'&&e>=0&&!!grid[e]&&outputLinks(e).some(l=>l.target===cell&&l.d===back);
+  return {...q,x:p.x+q.x,z:p.z+q.z,linked};
+ });
+}
+function setStoragePort(x,z,p,change){
+ const m=depotAt(x,z);if(!m||!change||typeof change!=='object')return false;
+ if(!isSmart(m))return setPassivePort(m,p,change,storesKey(m));
+ const {mode,filter,priority}=change;
+ if(!Number.isInteger(p)||p<0||p>5||mode!==undefined&&!['off',p<3?'in':'out'].includes(mode)||filter!==undefined&&filter!=='all'&&!isCargo(filter)||
+  priority!==undefined&&(p<3||!storageRules.priorities.includes(priority)))return false;
+ if(p<3)m.inputs??=Array.from({length:3},()=>({enabled:true,filter:'all'}));
+ const own=(p<3?m.inputs:m.outputs)[p%3];
+ if(mode!==undefined)own.enabled=mode!=='off';
+ if(filter!==undefined)own.filter=filter;
+ if(priority!==undefined){if(priority===storageRules.defaultPriority)delete own.priority;else own.priority=priority;}
+ if(p>2)m.outputState[p-3]=own.enabled?'waiting':'off';
+ return true;
+}
+function depotInfo(i,m){
+ const rule=depots[m.type],limits=storageAlerts.of(m);
+ return {index:i,type:m.type,kind:rule.kind,capacity:rule.capacity,used:depotUsed(m),stock:{...contents(m)},flow:rule.flow,configurable:rule.configurable,
+  rules:structuredClone(m.rules??{}),mode:m.mode??'balanced',alert:limits,ownAlert:!!m.alert,...alertLevel(m,limits),next:rule.next,drain:m.drain??null,product:rule.kind==='general'?null:heldProduct(m)};
+}
+const depotState=(x,z)=>{const i=anchor(idx(x,z));return isDepot(grid[i])?{...depotInfo(i,grid[i]),position:coords(i)}:null;};
+// Painel central: só consulta, por meio do registro de depósitos, sem percorrer o mapa.
+const storageOverview=()=>[...depotRoots].filter(unlocked).sort((a,b)=>a-b).map(i=>({...depotInfo(i,grid[i]),position:coords(i)}));
 function setRecipe(x,z,k){const m=grid[anchor(idx(x,z))];if(!m||!recipes[m.type]?.includes(k)||(m.type==='fabricator'&&!fabricationUnlocked(k)))return false;if(m.recipe!==k){
  // As duas receitas recebem a mesma nafta. Nada é debitado até concluir o lote;
  // a saída sólida conserva os lotes anteriores e escoa pela mesma porta.
@@ -1795,10 +1894,11 @@ const powerNetworks=(active=activeMachineIndices())=>power.networks(active);
 // Durante o planejamento, armazéns e laboratórios contam como energizados: a demanda num
 // apagão é a mesma que haverá ao religar.
 let planning=false;
+const electricLoad=(m,on)=>ELECTRIC_POWER[m.type]*(on?wear.consumption(m):powerRules.idleShare); // kW
 // Decide a energia do tick antes da produção. Quem vai trabalhar pede o consumo nominal; quem
 // está ocioso, o residual. Todos têm a mesma prioridade.
 function electricTick(active){
- const demand=new Map(),working=(i,on)=>demand.set(i,ELECTRIC_POWER[grid[i].type]*(on?wear.consumption(grid[i]):powerRules.idleShare));
+ const demand=new Map(),working=(i,on)=>demand.set(i,electricLoad(grid[i],on));
  const arms=new Map(),consumers=powerNetworks(active).consumers;
  for(const i of consumers)if(isSmart(grid[i]))grid[i].outputState=grid[i].outputs.map(o=>o.enabled?'waiting':'off');
  const fluids=fluidPlan(active);
@@ -1806,7 +1906,7 @@ function electricTick(active){
  for(const i of consumers){
   const m=grid[i],stop=maintenance.halted(m);
   // Em falha, a máquina só gasta o residual; com a integridade esgotada, nada.
-  if(stop){if(isStation(m))m.status=stop;if(wear.integrity(m)>0)working(i,false);else demand.set(i,0);continue;}
+  if(stop){if(isStation(m)||isSmart(m))m.status=stop;if(wear.integrity(m)>0)working(i,false);else demand.set(i,0);continue;}
   if(isArm(m)){const job=armJob(i,m);if(job.key)arms.set(i,job.key);working(i,!!job.key);}
   else if(fluidMachine(m))working(i,!fluids.jobs.get(i).status);
   else if(m.type===DOCK.type)working(i,!!m.drone);
@@ -1816,7 +1916,7 @@ function electricTick(active){
    if(m.on)working(i,!!m.research);else{m.status='Desligado';demand.set(i,0);}
   }
   else if(isStation(m)){if(m.on)working(i,maintenance.serving(i)>0);else{m.status='Desligada';demand.set(i,0);}}
-  else if(isSmart(m))working(i,m.outputs.some(o=>o.enabled&&(o.filter==='all'?sum(m.stock):m.stock[o.filter])>0));
+  else if(isSmart(m))working(i,smartWorks(i,m));
   else{
    const rec=recipeInputs(m),p=extract(m)?extractionDeposit(i,m):null;
    const amount=extract(m)?Math.min(p?.n||0,2):(R[m.recipe]?.[1]||0);
@@ -1830,7 +1930,7 @@ function electricTick(active){
   if(isWorkshop(m)){if(m.electricOn)m.status='Iluminada';fleet.advance(i,m);}
   if(!m.electricOn)continue;
   if(m.type===DOCK.type)m.status='Energizada';
-  else if(isSmart(m))m.status='Operando';
+  else if(isSmart(m)){if(!maintenance.halted(m))m.status='Operando';}
   else if(isStation(m)){if(!maintenance.halted(m)){const n=maintenance.serving(i);m.status=n?'Em serviço · '+n+' de '+stationRules[m.type].slots:'Pronta';}}
   else if(isLab(m)){
    // Sem energia ou desligado, a pesquisa para e guarda o progresso.
@@ -1840,6 +1940,18 @@ function electricTick(active){
  }
  return {arms,fluids};
 }
+// O armazém inteligente funciona com energia e integridade; no planejamento, conta como energizado.
+const smartRuns=m=>(planning||m.electricOn)&&!maintenance.halted(m);
+// Terá o que mover neste tick: saída com estoque liberado ou material esperando em uma entrada.
+function smartWorks(i,m){
+ if(m.outputs.some(o=>o.enabled&&(o.filter==='all'?Object.keys(m.stock).some(k=>releasable(m,k)>0):releasable(m,o.filter)>0)))return true;
+ const p=coords(i);
+ return smartLayout(m.dir,m.flip).inputs.some(q=>{
+  const cell=idx(p.x+q.x,p.z+q.z),e=anchor(near(cell,(q.d+2)%4)),from=grid[e];
+  return !!from&&('item' in from?!!from.item&&outputLinks(e).some(l=>l.target===cell)&&accept(cell,from.item,q.d,false,true):
+   outputLinks(e).some(l=>l.target===cell)&&[from.out,isPassive(from)&&!from.export?null:from.stock].some(o=>o&&Object.keys(o).some(k=>o[k]>0&&accept(cell,k,q.d,false,true))));
+ });
+}
 // O que o braço faria agora: {status} sem trabalho ou {key,...} com a transferência possível.
 function armJob(i,arm,received){
  const reach=arm.type==='longinserter'?2:1;
@@ -1848,33 +1960,40 @@ function armJob(i,arm,received){
  // Laboratório e estações não têm saída logística: o que guardam fica reservado.
  if(!source||isIntake(source)||isWorkshop(source)&&(source.dir!==arm.dir||rawSource!==workshopOutputCell(si,source))||!target||si===ti||isArm(source)||isArm(target))return {status:'Aguardando origem e destino'};
  if(['crusher','rolling','drawing','forming','saw'].includes(baseType(source.type))&&arm.dir!==source.dir)return {status:'Aguardando saída da máquina'};
- if(received?.has(si)||(source.type==='tunnel'&&source.role==='in'))return {status:'Aguardando item'};
+ // Um depósito só não repassa o que chegou neste tick; o que já estava guardado pode sair.
+ const fresh=isDepot(source)?received?.get(si):null;
+ if(!fresh&&received?.has(si)||(source.type==='tunnel'&&source.role==='in'))return {status:'Aguardando item'};
  const smart=isSmart(source),lane=smart?smartPortIndex(si,source,rawSource,arm.dir,'outputs'):-1;
- if(smart&&(!(planning||source.electricOn)||lane<0||!source.outputs[lane].enabled||source.outputState[lane]==='sending'))return {status:'Aguardando saída do armazém'};
- const kind=['belt','split','merge','tunnel'].includes(source.type)?'item':hasStorage(source)?'stock':'out';
- const candidates=(kind==='item'?(source.item?[source.item]:[]):Object.keys(source[kind]||{}).filter(k=>source[kind][k]>0)).filter(k=>arm.filter==='all'||arm.filter===k);
+ if(smart&&(!smartRuns(source)||lane<0||!source.outputs[lane].enabled||source.outputState[lane]==='sending'))return {status:'Aguardando saída do armazém'};
+ const kind=['belt','split','merge','tunnel'].includes(source.type)?'item':hasStorage(source)?'stock':'out',depot=isDepot(source);
+ const from=coords(rawSource),origin=coords(si),lanePort=rawSource*4+arm.dir;
+ const lanePriority=!depot?0:smart?source.outputs[lane]?.priority??storageRules.defaultPriority:isPassive(source)?portState(source,portAt(source,from.x-origin.x,from.z-origin.z,arm.dir)).priority:0;
+ const candidates=(kind==='item'?(source.item?[source.item]:[]):Object.keys(source[kind]||{}).filter(k=>(depot?releasable(source,k)-(fresh?.[k]||0):source[kind][k])>0)).filter(k=>arm.filter==='all'||arm.filter===k);
  if(!candidates.length)return {status:'Aguardando item'};
  const key=candidates.find(k=>{
   if(isWorkshop(source)&&k!==dr01.product)return false;
+  if(isPassive(source)&&!passiveReleases(source,from.x-origin.x,from.z-origin.z,arm.dir,k))return false;
   if(smart&&source.outputs[lane].filter!=='all'&&source.outputs[lane].filter!==k)return false;
   if(source.type==='merge'&&!junctionAllows(source,0,k))return false;
   if(source.type==='split'&&arm.dir===source.dir&&!junctionAllows(source,rawSource===si?0:1,k))return false;
-  return accept(rawTarget,k,arm.dir,true,true);
+  return accept(rawTarget,k,arm.dir,true,true)&&(!depot||planning||flow.ready(source,1,lanePort,clock,source.mode==='priority'?lanePriority:0,true));
  });
- return key?{key,source,ti,rawTarget,kind,smart,lane}:{status:'Saída bloqueada'};
+ return key?{key,source,ti,rawTarget,kind,smart,lane,...(depot?{lanePort}:{})}:{status:'Saída bloqueada'};
 }
 function inserterTick(active,energy){
- const received=new Set();
+ const received=new Map(); // célula de origem → produtos recebidos neste tick
  for(const i of active){
   const arm=grid[i];if(!isArm(arm)||!arm.electricOn)continue;
   const job=armJob(i,arm,received);
   // Um item que apareceu neste tick espera o próximo: a energia da transferência é pedida antes.
   if(!job.key||!energy.arms.has(i)){arm.status=job.status??'Aguardando item';continue;}
-  const {key,source,ti,rawTarget,kind,smart,lane}=job;
+  const {key,source,ti,rawTarget,kind,smart,lane,lanePort}=job;
   if(!accept(rawTarget,key,arm.dir,true))throw Error('Transferência inconsistente');
   if(kind==='item')source.item=null;else source[kind][key]--;
+  if(lanePort!==undefined)flow.use(source,1,lanePort,clock);
   if(smart)source.outputState[lane]='sending';
-  arm.transferTick=clock;arm.status='Operando';received.add(ti);
+  arm.transferTick=clock;arm.status='Operando';
+  const got=received.get(ti)??{};got[key]=(got[key]||0)+1;received.set(ti,got);
  }
  return received;
 }
@@ -1882,8 +2001,10 @@ function inserterTick(active,energy){
 // no instant forwarding through a row of adjacent warehouses.
 function dispatchSmart(i,m,available,occupied){
  const ports=smartLayout(m.dir,m.flip).outputs,p=coords(i),first=m.nextOutput;
- const order=[first,(first+1)%3,(first+2)%3];
- order.sort((a,b)=>Number(m.outputs[a].filter==='all')-Number(m.outputs[b].filter==='all'));
+ let order=[first,(first+1)%3,(first+2)%3];
+ // Os filtros específicos vão antes; entre os iguais, vale o rodízio.
+ if(m.mode==='priority')order.sort((a,b)=>(m.outputs[b].priority??storageRules.defaultPriority)-(m.outputs[a].priority??storageRules.defaultPriority));
+ else order.sort((a,b)=>Number(m.outputs[a].filter==='all')-Number(m.outputs[b].filter==='all'));
  for(const j of order){
   const o=m.outputs[j];if(!o.enabled||m.outputState[j]==='sending')continue;
   const q=ports[j],cell=idx(p.x+q.x,p.z+q.z),target=near(cell,q.d);
@@ -1891,14 +2012,28 @@ function dispatchSmart(i,m,available,occupied){
   for(const k of choices){
    if(!(available[k]>0))continue;
    m.outputState[j]='blocked';
-   if(occupied.has(anchor(target))||!accept(target,k,q.d))continue;
+   if(occupied.has(anchor(target))||!accept(target,k,q.d,false,true)||!flow.ready(m,1,cell*4+q.d,clock,m.mode==='priority'?m.outputs[j].priority??storageRules.defaultPriority:0)||!accept(target,k,q.d))continue;
+   flow.use(m,1,cell*4+q.d,clock);
    available[k]--;m.stock[k]--;m.nextOutput=(j+1)%3;m.outputState[j]='sending';
    if(['belt','tunnel'].includes(grid[target]?.type))beltVisualMoves.set(target,{from:cell,item:k});
    break;
   }
  }
 }
-function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
+// Docas de empresas ficam fora do mapa de estruturas.
+const outsideDock=i=>!!(infin?.inputs.has(i)||nexus?.inputs.has(i)||atlas?.inputs.has(i)||vertice?.inputs.has(i));
+function dispatchDepot(i,m,keys,link,turns,occupied){
+ if(occupied.has(anchor(link.target)))return;
+ const port=link.cell*4+link.d;
+ for(const k of keys){
+  if(link.filter!=='all'&&link.filter!==k||!(releasable(m,k)>0)||!accept(link.target,k,link.d,false,true))continue;
+  if(!flow.ready(m,1,port,clock,m.mode==='priority'?link.priority:0)||!accept(link.target,k,link.d))return;
+  flow.use(m,1,port,clock);m.stock[k]--;if(turns)m.nextPort=link.p+1;
+  if(['belt','tunnel'].includes(grid[link.target]?.type))beltVisualMoves.set(link.target,{from:link.cell,item:k});
+  return;
+ }
+}
+function transportTick(active = activeMachineIndices(),armReceived=new Map()) {
   beltVisualMoves = new Map();
   // A carga percorre o último trecho durante um tick. Reserva a quantidade
   // ao sair da esteira e credita apenas na chegada ao centro da doca.
@@ -1912,7 +2047,7 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
     const m = grid[i];
     if (!m) return;
     if(isSmart(m)){
-      if(m.electricOn&&m.outputs.some(o=>o.enabled))smartJobs.push([i,m,{...m.stock}]);
+      if(m.electricOn&&smartRuns(m)&&m.outputs.some(o=>o.enabled))smartJobs.push([i,m,Object.fromEntries(Object.keys(m.stock).map(k=>[k,releasable(m,k)]))]);
       return;
     }
     if (m.type === 'dock') {
@@ -1931,9 +2066,14 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
       if (k) occupied.add(i);
     } else if (isWorkshop(m)&&m.export) {
       k=m.stock[dr01.product]>0?dr01.product:null;s='stock';
-    } else if (['storage', 'warehouse'].includes(m.type) && m.export) {
-      k = Object.keys(m.stock).find((k) => m.stock[k] > 0);
-      s = 'stock';
+    } else if (isPassive(m)) {
+      // Uma saída por porta ligada; os produtos são os que havia no início do transporte.
+      if (!m.export) return;
+      const fresh = armReceived.get(i), keys = Object.keys(m.stock).filter((k) => releasable(m, k) - (fresh?.[k] || 0) > 0);
+      if (!keys.length) return;
+      const links = depotLinks(i, m).filter((l) => grid[anchor(l.target)] || outsideDock(l.target));
+      for (const link of rotate(links, m.nextPort ?? 0, m)) moves.push([i, keys, 'depot', link, links.length > 1]);
+      return;
     } else if (m.out) {
       k = Object.keys(m.out).find((k) => m.out[k] > 0);
       s = 'out';
@@ -1944,10 +2084,10 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
   moves.sort((a, b) => {
     const ma = grid[a[0]],
       mb = grid[b[0]];
-    const targetA = isWorkshop(ma)?outputPorts(a[0],ma)[0]:['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(ma?.type)
+    const targetA = a[3]?a[3].target:isWorkshop(ma)?outputPorts(a[0],ma)[0]:['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(ma?.type)
         ? minePort(a[0], ma.dir)
         : near(a[0], ma.dir),
-      targetB = isWorkshop(mb)?outputPorts(b[0],mb)[0]:['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(mb?.type)
+      targetB = b[3]?b[3].target:isWorkshop(mb)?outputPorts(b[0],mb)[0]:['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(mb?.type)
         ? minePort(b[0], mb.dir)
         : near(b[0], mb.dir);
     const ia = targetA >= 0 ? anchor(targetA) : -1,
@@ -1960,8 +2100,9 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
     }
     return 0;
   });
-  for (let [i, k, s] of moves) {
+  for (let [i, k, s, link, turns] of moves) {
     let m = grid[i];
+    if (link) { dispatchDepot(i, m, k, link, turns, occupied); continue; }
     if (!m || (s === 'item' ? m.item !== k : !(m[s]?.[k] > 0))) continue;
     if (m.type === 'tunnel' && m.role === 'in') {
       let t = grid[m.link];
@@ -1973,12 +2114,10 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
       continue;
     }
     let ports =
-      m.type === 'warehouse'
-        ? minePorts(i, m.dir).map((j) => ({ i: j, j: 0 }))
-        : ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(m.type)
+      ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest'].includes(m.type)
           ? activeMinePorts(i, m).map((j) => ({ i: j, j: 0 }))
           : [{ i: near(i, m.dir), j: 0 }];
-    if (m.type !== 'split' && m.type !== 'warehouse' && !['oilrig','mine','electricmine','forest','electricforest','dock','tunnel'].includes(m.type)) ports=outputPorts(i,m).map(j=>({i:j,j:0}));
+    if (m.type !== 'split' && !['oilrig','mine','electricmine','forest','electricforest','dock','tunnel'].includes(m.type)) ports=outputPorts(i,m).map(j=>({i:j,j:0}));
     // A combiner has one output; a material already buffered when changing a
     // filter waits until it is collected or permitted again, without item loss.
     if (m.type === 'merge'&&!junctionAllows(m,0,k)) continue;
@@ -2007,7 +2146,7 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
                 ? port.j
                   ? side(i, m.dir, m.flip)
                   : i
-                : ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest', 'dock', 'warehouse','workshop'].includes(m.type)
+                : ['oilrig', 'mine', 'electricmine', 'forest', 'electricforest', 'dock', 'workshop'].includes(m.type)
                   ? near(port.i, (m.dir + 2) % 4)
                   : i,
             item: k
@@ -2018,11 +2157,17 @@ function transportTick(active = activeMachineIndices(),armReceived=new Set()) {
         if (!['electricmine', 'electricforest'].includes(m.type) || !m.out[k]) break;
       }
   }
+  // O armazém inteligente só desgasta quando os mecanismos movem material.
+  for(const i of depotRoots){const m=grid[i];if(isSmart(m)&&flow.moved(m,clock))wear.work(m,i,clock);}
 }
 // Tubos e reservatórios formam uma rede bidirecional. A bomba tem somente uma saída.
 const FLUID_NAMES={water:'Água',oil:'Petróleo',diesel:'Diesel',naphtha:'Nafta',residue:'Resíduo',hydrogen:'Hidrogênio',oxygen:'Oxigênio'};
-const TANK_CAPACITY=100,PUMP_CAPACITY=20,PUMP_CYCLE=4,PUMP_AMOUNT=2;
-const isFluidNode=m=>['pipe','tank','underpipe'].includes(m?.type);
+const TANK_CAPACITY=depots.tank.capacity,PUMP_CAPACITY=20,PUMP_CYCLE=4,PUMP_AMOUNT=2;
+const isFluidNode=m=>['pipe','underpipe'].includes(m?.type)||isTank(m);
+// Litros que o reservatório recebe ou entrega agora. A reserva não sai para as máquinas; em
+// esvaziamento, nada entra nem sai pela rede.
+const tankRoom=(m,k)=>m.drain||!storable(m,k)||m.filter&&m.filter!=='all'&&m.filter!==k?0:depotRoom(m,k);
+const tankSpare=(m,k)=>m.drain?0:releasable(m,k);
 const fluidInfo=new Map();
 function fluidPorts(i,m=grid[i]){
  if(!m)return [];
@@ -2049,24 +2194,29 @@ function fluidLinks(i){
   return (isFluidNode(n)&&fluidNodeSide(n,(d+2)%4))||fluidPorts(root,n).some(p=>p.target===i&&p.cell===j);
  });
 }
+// Células de um reservatório ou a do próprio tubo.
+function nodeCells(i){
+ const p=coords(i),s=isTank(grid[i])?depots[grid[i].type].size:1;
+ return Array.from({length:s*s},(_,n)=>idx(p.x+n%s,p.z+Math.floor(n/s)));
+}
 function fluidNetworks(active=activeMachineIndices()){
  const seen=new Set(),networks=[],byNode=new Map(),byPort=new Map();
  for(const i of active){
   if(!isFluidNode(grid[i])||seen.has(i))continue;
   const nodes=[i],tanks=[],ports=[];seen.add(i);
   for(let n=0;n<nodes.length;n++){
-   const j=nodes[n],m=grid[j];if(m.type==='tank')tanks.push(j);
-   const neighbors=fluidLinks(j).map(d=>near(j,d));
+   const j=nodes[n],m=grid[j];if(isTank(m))tanks.push(j);
+   const neighbors=nodeCells(j).flatMap(c=>fluidLinks(c).map(d=>anchor(near(c,d))));
    if(m.type==='underpipe')neighbors.push(m.link);
    for(const k of neighbors){
     if(isFluidNode(grid[k])&&!seen.has(k)){seen.add(k);nodes.push(k);}
    }
   }
-  const g={nodes,tanks,ports};networks.push(g);for(const j of nodes)byNode.set(j,g);
+  const g={nodes,tanks,ports};networks.push(g);for(const j of nodes)for(const c of nodeCells(j))byNode.set(c,g);
  }
  for(const i of active)for(const p of fluidPorts(i)){
   const g=byNode.get(p.target);
-  if(g&&fluidNodeSide(grid[p.target],(p.d+2)%4)){const q={...p,i};g.ports.push(q);byPort.set(i+':'+p.k+':'+p.mode,g);}
+  if(g&&fluidNodeSide(grid[anchor(p.target)],(p.d+2)%4)){const q={...p,i};g.ports.push(q);byPort.set(i+':'+p.k+':'+p.mode,g);}
  }
  return {networks,byNode,byPort};
 }
@@ -2093,7 +2243,7 @@ function fluidJob(net,i,m){
  for(const [k,n] of Object.entries(outputs)){
   const g=net.byPort.get(i+':'+k+':out');
   if(!g||(!g.tanks.length&&!g.ports.some(p=>['in','vent'].includes(p.mode)&&p.k===k)))return {status:'Sem destino para '+FLUID_NAMES[k]};
-  const room=g.tanks.some(j=>sum(grid[j].fluids)<TANK_CAPACITY)||g.ports.some(p=>p.k===k&&(p.mode==='vent'||(p.mode==='in'&&sum(grid[p.i].fluids)<PUMP_CAPACITY)));
+  const room=g.tanks.some(j=>tankRoom(grid[j],k)>0)||g.ports.some(p=>p.k===k&&(p.mode==='vent'||(p.mode==='in'&&sum(grid[p.i].fluids)<PUMP_CAPACITY)));
   if(!room||(m.fluidOut[k]||0)>PUMP_CAPACITY-n)return {status:'Saída bloqueada'};
  }
  return {inputs,outputs};
@@ -2127,22 +2277,52 @@ function fluidTick(active,{fluids:{net,jobs}}){
    const tanks=g.tanks.map(i=>grid[i]);
    const sources=g.ports.filter(p=>p.mode==='out'&&p.k===k);
    const transfer=(from,to,cap)=>{const q=Math.min(from[k]||0,cap-sum(to));if(q>0){from[k]-=q;to[k]=(to[k]||0)+q;moved+=q;return q;}return 0;};
-   for(const p of sources){const m=grid[p.i];let sent=0;for(const target of sinks)sent+=transfer(m.fluidOut,target.fluids,PUMP_CAPACITY);for(const target of tanks)sent+=transfer(m.fluidOut,target.fluids,TANK_CAPACITY);const prev=fluidInfo.get(p.i);fluidInfo.set(p.i,{fluid:k,flow:(prev?.flow||0)+sent,volume:sum(m.fluidOut),capacity:PUMP_CAPACITY,conflict:false});}
-   for(const tank of tanks)for(const target of sinks)transfer(tank.fluids,target.fluids,PUMP_CAPACITY);
-   if(k==='oxygen')for(const p of g.ports.filter(p=>p.mode==='vent')){const v=grid[p.i],limit=v.ventLimit||0;let left=4;if(tanks.some(t=>(t.fluids.oxygen||0)<limit)){v.status='Preservando reserva';continue;}for(const q of sources){const m=grid[q.i],n=Math.min(left,m.fluidOut.oxygen||0);m.fluidOut.oxygen=(m.fluidOut.oxygen||0)-n;left-=n;moved+=n;}for(const tank of tanks){const n=Math.min(left,Math.max(0,(tank.fluids.oxygen||0)-limit));tank.fluids.oxygen=(tank.fluids.oxygen||0)-n;left-=n;moved+=n;}v.status=left<4?'Descartando oxigênio':'Aguardando oxigênio';fluidInfo.set(p.i,{fluid:'oxygen',flow:4-left,volume:0,capacity:0,conflict:false});}
+   // Reservatórios: tudo em litros inteiros, dentro da vazão de cada um.
+   const store=(from,tank)=>{const q=Math.min(from[k]||0,tankRoom(tank,k),flow.amount(tank,0,0,clock));if(q>0){from[k]-=q;tank.fluids[k]=(tank.fluids[k]||0)+q;flow.use(tank,0,0,clock,q);moved+=q;return q;}return 0;};
+   const supply=(tank,to)=>{const q=Math.min(tankSpare(tank,k),PUMP_CAPACITY-sum(to),flow.amount(tank,1,0,clock));if(q>0){tank.fluids[k]-=q;to[k]=(to[k]||0)+q;flow.use(tank,1,0,clock,q);moved+=q;}};
+   for(const p of sources){const m=grid[p.i];let sent=0;for(const target of sinks)sent+=transfer(m.fluidOut,target.fluids,PUMP_CAPACITY);for(const target of tanks)sent+=store(m.fluidOut,target);const prev=fluidInfo.get(p.i);fluidInfo.set(p.i,{fluid:k,flow:(prev?.flow||0)+sent,volume:sum(m.fluidOut),capacity:PUMP_CAPACITY,conflict:false});}
+   for(const tank of tanks)for(const target of sinks)supply(tank,target.fluids);
+   if(k==='oxygen')for(const p of g.ports.filter(p=>p.mode==='vent')){const v=grid[p.i],limit=v.ventLimit||0;let left=4;if(tanks.some(t=>!t.drain&&(t.fluids.oxygen||0)<limit)){v.status='Preservando reserva';continue;}for(const q of sources){const m=grid[q.i],n=Math.min(left,m.fluidOut.oxygen||0);m.fluidOut.oxygen=(m.fluidOut.oxygen||0)-n;left-=n;moved+=n;}for(const tank of tanks){const n=Math.min(left,Math.max(0,(tank.fluids.oxygen||0)-limit),tankSpare(tank,'oxygen'));tank.fluids.oxygen=(tank.fluids.oxygen||0)-n;left-=n;moved+=n;}v.status=left<4?'Descartando oxigênio':'Aguardando oxigênio';fluidInfo.set(p.i,{fluid:'oxygen',flow:4-left,volume:0,capacity:0,conflict:false});}
   }
+  for(const i of g.tanks)if(grid[i].drain)moved+=drainTick(grid[i],g);
   const status=conflict?'Conflito de fluidos':k?FLUID_NAMES[k]:'Vazio';
-  for(const j of g.nodes){const m=grid[j];m.status=status;fluidInfo.set(j,{fluid:k,flow:moved,volume:m.type==='tank'?sum(m.fluids):g.tanks.reduce((n,i)=>n+sum(grid[i].fluids),0),capacity:m.type==='tank'?TANK_CAPACITY:g.tanks.length*TANK_CAPACITY,conflict});}
+  for(const j of g.nodes){const m=grid[j];if(!m.drain||conflict)m.status=status;fluidInfo.set(j,{fluid:k,flow:moved,volume:isTank(m)?sum(m.fluids):g.tanks.reduce((n,i)=>n+sum(grid[i].fluids),0),capacity:isTank(m)?depots[m.type].capacity:g.tanks.reduce((n,i)=>n+depots[grid[i].type].capacity,0),conflict});}
  }
 }
 function getFluidInfo(i){
- const m=grid[i];if(!m)return null;const cached=fluidInfo.get(i);
- if(m.type==='tank')return {...cached,volume:sum(m.fluids),capacity:TANK_CAPACITY,fluid:Object.keys(m.fluids).find(k=>m.fluids[k]>0)||cached?.fluid||null,flow:cached?.flow||0};
+ i=anchor(i);const m=grid[i];if(!m)return null;const cached=fluidInfo.get(i);
+ if(isTank(m))return {...cached,volume:sum(m.fluids),capacity:depots[m.type].capacity,fluid:Object.keys(m.fluids).find(k=>m.fluids[k]>0)||cached?.fluid||null,flow:cached?.flow||0};
  if(fluidMachine(m))return {...cached,volume:sum(m.fluidOut),capacity:PUMP_CAPACITY,fluid:m.type==='pump'?'water':m.type==='oilrig'?'oil':cached?.fluid||null,flow:cached?.flow||0};
  return cached||{fluid:null,volume:0,capacity:0,flow:0,conflict:false};
 }
 function setVentLimit(x,z,n){const m=grid[anchor(idx(x,z))];if(m?.type!=='vent'||!Number.isInteger(n)||n<0||n>100)return false;m.ventLimit=n;return true;}
-function drainTank(x,z){const m=grid[anchor(idx(x,z))];if(m?.type!=='tank')return false;m.fluids={};m.status='Vazio';fluidInfo.clear();return true;}
+// Esvaziamento controlado, em litros por tick. transfer: para outros reservatórios da mesma tubulação;
+// drain: descarte definitivo. Termina sozinho quando esvazia e pode ser cancelado.
+function drainTick(m,g){
+ const k=heldProduct(m);if(!k){delete m.drain;return 0;}
+ let left=Math.min(depots[m.type].drain,m.fluids[k]),moved=0;
+ if(m.drain==='drain'){m.fluids[k]-=left;moved=left;m.status='Drenando';}
+ else{
+  const kinds=fluidKinds(g);
+  if(kinds.size===1)for(const i of g.tanks){
+   const to=grid[i];if(to===m)continue;
+   const q=Math.min(left,tankRoom(to,k));if(q>0){m.fluids[k]-=q;to.fluids[k]=(to.fluids[k]||0)+q;left-=q;moved+=q;}
+  }
+  m.status=moved?'Transferindo':'Sem espaço em outro reservatório da rede';
+ }
+ if(!m.fluids[k]){delete m.fluids[k];delete m.drain;}
+ return moved;
+}
+function drainTank(x,z,mode='drain'){
+ const m=grid[anchor(idx(x,z))];
+ if(!isTank(m)||!['drain','transfer',null].includes(mode)||mode&&!heldProduct(m))return false;
+ if(mode)m.drain=mode;else delete m.drain;return true;
+}
+function setTankFilter(x,z,k){
+ const m=grid[anchor(idx(x,z))];
+ if(m?.type!=='industrialtank'||k!=='all'&&(!Object.hasOwn(FLUID_NAMES,k)||!storable(m,k)))return false;
+ if(k==='all')delete m.filter;else m.filter=k;return true;
+}
 function buildPipePath(points,previewOnly=false){
  if(!Array.isArray(points)||!points.length||points.length>256)return {ok:false,reason:'Percurso inválido'};
  const seen=new Set(),jobs=[];let reused=0;
@@ -2154,7 +2334,7 @@ function buildPipePath(points,previewOnly=false){
   seen.add(i);const m=grid[anchor(i)];
   if(m){
    if(m.type==='pipe'){reused++;continue;}
-   if((m.type==='tank'||m.type==='underpipe'||m.type==='vent'||fluidMachine(m))&&(n===0||n===points.length-1)){
+   if((isTank(m)||m.type==='underpipe'||m.type==='vent'||fluidMachine(m))&&(n===0||n===points.length-1)){
     if(points.length>1){const q=points[n===0?1:n-1],j=idx(q.x,q.z);
      if((fluidMachine(m)||m.type==='vent')&&!fluidPorts(anchor(i),m).some(p=>p.cell===i&&p.target===j))return {ok:false,reason:'Conecte à porta de fluido correta'};
      if(m.type==='underpipe'&&!fluidNodeSide(m,[0,1,2,3].find(d=>near(i,d)===j)))return {ok:false,reason:'Conecte ao lado externo do tubo subterrâneo'};
@@ -2187,7 +2367,8 @@ function regrowForest(){
   d.n=Math.min(d.max,d.n+forestRegrowth.woodPerTree*d.cells.filter(i=>!grid[i]).length);
 }
 const forestStage=d=>forestRegrowth.stages.filter(s=>d.n>=s*d.max).length;
-function tick(){clock++;contractDeadlines();regrowForest();lumberTick();verticeTick();infinTick();nexusTick();atlasTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales)sales[o.product]=(sales[o.product]||0)+o.quantity;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();wear.advance(active,grid);maintenance.begin(active,clock);const energy=electricTick(active);maintenance.end(clock);productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
+function tick(){ticking=true;try{step();}finally{ticking=false;}}
+function step(){clock++;contractDeadlines();regrowForest();lumberTick();verticeTick();infinTick();nexusTick();atlasTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales)sales[o.product]=(sales[o.product]||0)+o.quantity;if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();wear.advance(active,grid);maintenance.begin(active,clock);const energy=electricTick(active);maintenance.end(clock);productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
 function sampleMarketHistory(){
  const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice];}
  if(marketHistory.at(-1)?.clock===clock)marketHistory.pop();
@@ -2310,14 +2491,14 @@ function build(type,x,z,dir=0,flip=false){
  ['pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace'].includes(type)?{type,dir:check.dir,fluidOut:{},fluids:{},buf:{},out:{},t:0,heat:0,recipe:type==='hydrogenfurnace'?'dri':type==='reactor'?recipes.reactor[0]:null,depositId:check.depositId,electricOn:false,status:'Sem conexão'}:
  type==='vent'?{type,dir:check.dir,ventLimit:0,status:'Aguardando oxigênio'}:
  type==='pipe'?{type,dir:check.dir,status:'Vazio'}:
- type==='tank'?{type,dir:check.dir,fluids:{},status:'Vazio'}:
+ isTankType(type)?{type,dir:check.dir,fluids:{},status:'Vazio'}:
  ['split','merge'].includes(type)?{type,dir:check.dir,flip,filters:['all','all'],turn:0,item:null}:
  type===DOCK.type?createDock(check.dir,nextDockId++):
  type==='workshop'?newWorkshop(check.dir):
  type==='smartwarehouse'?newSmartWarehouse(check.dir,flip):
  type==='laboratory'?newLaboratory(check.dir):
  isStationType(type)?newStation(type,check.dir):
- ['storage','warehouse'].includes(type)?{type,dir:check.dir,stock:{},filter:'all',export:false}:
+ isPassive({type})?{type,dir:check.dir,stock:{},filter:'all',export:false}:
  {type,dir:check.dir,flip,buf:{},out:{},t:0,heat:0,status:'Aguardando',
   depositId:check.depositId,recipe:recipes[type]?.[0]||null};
  const worn=pay(type);if(worn)m.wear=worn;
@@ -2382,12 +2563,14 @@ function buildBeltPath(points,defaultDir=0,previewOnly=false){
  for(let n=1;n<cells.length-1;n++){
   if(!blocked(n)||covered.has(n))continue;
   const a=n-1;if(grid[indices[a]]||ends.has(a))continue;
-  const d=dirs(cells[a],cells[n]);
+  const d=dirs(cells[a],cells[n]),turned=a>0&&dirs(cells[a-1],cells[a])!==d;
   for(let b=n+1;b<cells.length&&b-a<=TUNNEL_MAX;b++){
    if(dirs(cells[b-1],cells[b])!==d)break;
    if(grid[indices[b]]||blocked(b))continue;
    if(b+1<cells.length&&dirs(cells[b],cells[b+1])!==d)continue;
    const p=planTunnel(cells[a],cells[b]);if(!p.ok)continue;
+   // A boca só recebe itens vindos em linha reta: logo depois de uma curva, a linha pararia.
+   if(turned)return {ok:false,reason:'Deixe uma esteira reta entre a curva e a subterrânea'};
    tunnels.push({a:cells[a],b:cells[b],dir:d});ends.add(a);ends.add(b);
    for(let k=a;k<=b;k++)covered.add(k);
    break;
@@ -2546,14 +2729,14 @@ function copyGroup(sources,dx,dz){
   if(['pump','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace'].includes(type))return {type,dir:j.dir,fluidOut:{},fluids:{},buf:{},out:{},t:0,heat:0,recipe:type==='hydrogenfurnace'?'dri':type==='reactor'?m.recipe:null,depositId:j.depositId,electricOn:false,status:'Sem conexão'};
   if(type==='vent')return {type,dir:j.dir,ventLimit:m.ventLimit,status:'Aguardando oxigênio'};
   if(type==='pipe')return {type,dir:j.dir,status:'Vazio'};
-  if(type==='tank')return {type,dir:j.dir,fluids:{},status:'Vazio'};
+  if(isTankType(type))return {type,dir:j.dir,fluids:{},...(m.filter?{filter:m.filter}:{}),status:'Vazio',...depotSettings(m)};
   if(['split','merge'].includes(type))return {type,dir:j.dir,flip:j.flip,filters:[...m.filters],turn:0,item:null};
   if(type===DOCK.type)return createDock(j.dir,nextDockId++);
   if(type==='workshop')return newWorkshop(j.dir,m.lights,{},m.export);
   if(isSmart(m))return newSmartWarehouse(j.dir,j.flip,m);
   if(isLab(m))return newLaboratory(j.dir,m.on,m.filter);
   if(isStation(m))return newStation(type,j.dir,m.on,m.filter);
-  if(['storage','warehouse'].includes(type))return {type,dir:j.dir,stock:{},filter:m.filter||'all',export:!!m.export};
+  if(isPassive(m))return {type,dir:j.dir,stock:{},filter:m.filter||'all',export:!!m.export,...depotSettings(m)};
   return {type,dir:j.dir,flip:j.flip,buf:{},out:{},t:0,heat:0,status:'Aguardando',depositId:j.depositId,recipe:m.recipe};
  });
  if(!sandbox){
@@ -2576,8 +2759,14 @@ function workshopOccupied(i){
  return workshopIndices(x,z).some(fleet.collision.occupied);
 }
 const workshopBusy=i=>!!grid[i].assembly||workshopOccupied(i);
+// Depósito com conteúdo não sai do lugar: primeiro é preciso retirar, transferir ou drenar.
+const filledReason=i=>{
+ const m=grid[i];if(!isDepot(m)||!depotUsed(m))return null;
+ return N[m.type]+' com conteúdo. '+(isTank(m)?'Transfira ou drene o fluido antes de remover':'Retire os materiais antes de remover');
+};
 function removeGroup(sources){
  const roots=groupRoots(sources);if(!roots)return {ok:false,reason:'Seleção inválida'};
+ const filled=roots.map(filledReason).find(Boolean);if(filled)return {ok:false,reason:filled};
  if(roots.some(workshopBusy))return {ok:false,reason:'Conclua a montagem e retire o veículo da oficina'};
  const docked=roots.filter(i=>grid[i].type===DOCK.type&&grid[i].drone).length;
  if(docked&&!Number.isSafeInteger(inv.dr01+docked))return {ok:false,reason:'Inventário cheio'};
@@ -2618,6 +2807,32 @@ function upgradeStation(x,z){
  m.type=next;m.electricOn=false;m.status=m.on?'Sem conexão':'Desligada';power.invalidate();maintenance.invalidate();
  return {ok:true,type:next,index:i};
 }
+// Evolução de um depósito no lugar: usa o kit da próxima categoria e devolve o atual. Conteúdo,
+// filtros, regras e alertas ficam. Trechos absorvidos voltam ao estoque e a carga deles entra no depósito.
+const planEvolution=createEvolution({grid,coords,idx,near,anchor,plan,outputLinks,canConnectInput,smartLayout,isArm,fluidLinks,fluidPorts,isFluidNode});
+function evolutionPlan(x,z){
+ const i=anchor(idx(x,z)),m=grid[i];if(!isDepot(m)||!depots[m.type].next)return {ok:false,reason:'Não há categoria superior'};
+ const {next}=depots[m.type];
+ if(m.drain)return {ok:false,type:next,reason:'Aguarde o fim do esvaziamento'};
+ if(!sandbox&&!kit[next])return {ok:false,type:next,reason:buyReason(next)};
+ return {type:next,...planEvolution(i)};
+}
+function evolveStorage(x,z){
+ const p=evolutionPlan(x,z);if(!p.ok)return p;
+ const i=anchor(idx(x,z)),m=grid[i],{size}=depots[p.type],at=coords(p.index),line=isTank(m)?'pipe':'belt';
+ if(!sandbox){kit[p.type]--;const worn=wear.fetch(p.type);if(worn)m.wear=worn;kit[m.type]++;}
+ const cargo=p.absorbed.map(j=>grid[j].item).filter(Boolean);
+ for(const j of depotCells(i))writeGrid(j,null);
+ for(const j of p.absorbed){writeGrid(j,null);if(!sandbox)kit[line]++;}
+ delete m.ports;delete m.nextPort;m.type=p.type;m.dir=p.dir;Object.assign(m,p.config);
+ if(isSmart(m)){delete m.export;Object.assign(m,{flip:p.flip,nextOutput:0,outputState:m.outputs.map(o=>o.enabled?'waiting':'off'),electricOn:false,status:'Sem conexão'});}
+ writeGrid(p.index,m);
+ for(let n=1;n<size*size;n++)writeGrid(idx(at.x+n%size,at.z+Math.floor(n/size)),{type:'part',owner:p.index});
+ for(const k of cargo)if(storable(m,k)&&depotRoom(m,k)>0)m.stock[k]=(m.stock[k]||0)+1;else pocket(k)[k]++;
+ beltVisualMoves=new Map();fluidInfo.clear();
+ return {ok:true,type:p.type,index:p.index,absorbed:p.absorbed.length};
+}
+function depotCells(i){const p=coords(i),{size}=depots[grid[i].type];return Array.from({length:size*size},(_,n)=>idx(p.x+n%size,p.z+Math.floor(n/size)));}
 function upgradeCost(type){return ELECTRIC_UPGRADES[type]?{motor:1,wire:4,...(type==='furnace'?{gear:2}:{})}:null;}
 function upgradeAt(x,z){
  const i=anchor(idx(x,z)),m=grid[i],cost=upgradeCost(m?.type);
@@ -2637,6 +2852,7 @@ function removeAt(x,z){
  if(!m||m.type==='part')return {ok:false,reason:'Não há estrutura aqui'};
  if(['shiplarge','lumberyard'].includes(m.type))return {ok:false,reason:'Estrutura regional permanente'};
  if(workshopBusy(root))return {ok:false,reason:'Conclua a montagem e retire o veículo da oficina'};
+ const filled=filledReason(root);if(filled)return {ok:false,reason:filled};
  if(['tunnel','underpipe'].includes(m.type))return removeGroup([root]);
  if(m.type===DOCK.type&&m.drone&&!removeDockDrone(m,inv))return {ok:false,reason:'Inventário cheio'};
  maintenance.cancel(root);
@@ -2674,7 +2890,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const cloneSave=o=>JSON.parse(JSON.stringify(o));
  let publicRoads=null,roadSave=null,deferredVehicles=null;
  function exportState(){
-  return cloneSave({schema:1,W,H,eterStory:eterStory.snapshot(),...(etherSafe.snapshot()?{etherSafe:etherSafe.snapshot()}:{}),vehicles:fleet.snapshot(),...(nextDockId>1?{nextDockId}:{}),...(scrap?{scrap:[...scrap]}:{}),...(projects.snapshot()?{projects:projects.snapshot()}:{}),...(power.snapshot()?{power:power.snapshot()}:{}),...(wear.snapshot()?{usedKits:wear.snapshot()}:{}),maintenance:maintenance.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
+  return cloneSave({schema:1,W,H,eterStory:eterStory.snapshot(),...(etherSafe.snapshot()?{etherSafe:etherSafe.snapshot()}:{}),vehicles:fleet.snapshot(),...(nextDockId>1?{nextDockId}:{}),...(scrap?{scrap:[...scrap]}:{}),...(projects.snapshot()?{projects:projects.snapshot()}:{}),...(power.snapshot()?{power:power.snapshot()}:{}),...(wear.snapshot()?{usedKits:wear.snapshot()}:{}),...(storageAlerts.snapshot()?{storage:storageAlerts.snapshot()}:{}),maintenance:maintenance.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
    tutorialIronProduced,tutorialIronDelivered,...(timberIntro?{timberIntro}:{}),tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(publicRoads?{villageRoads:publicRoads.snapshot()}: {})});
  }
  function restoreState(raw){
@@ -2700,8 +2916,10 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
       new Set(s.scrap.map(p=>p[0])).size!==s.scrap.length)fail();
    scrap=new Map(s.scrap);
   }
-  if(s.power!==undefined&&(!obj(s.power)||typeof s.power.blackout!=='boolean'&&!(Array.isArray(s.power.blackout)&&s.power.blackout.length<=grid.length&&s.power.blackout.every(i=>Number.isSafeInteger(i)&&i>=0&&i<grid.length))))fail();
+  if(s.power!==undefined&&(!obj(s.power)||typeof s.power.blackout!=='boolean'&&!(Array.isArray(s.power.blackout)&&s.power.blackout.length<=grid.length&&s.power.blackout.every(i=>Number.isSafeInteger(i)&&i>=0&&i<grid.length))||
+   s.power.wait!==undefined&&!(Array.isArray(s.power.wait)&&s.power.wait.length<=grid.length&&s.power.wait.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isSafeInteger(n)&&n>=0)&&p[0]<grid.length))))fail();
   power.restore(s.power);
+  if(!storageAlerts.restore(s.storage))fail();
   if(!wear.restore(s.usedKits,s.kit,TYPES)||!maintenance.restore(s.maintenance))fail();
   nextDockId=s.nextDockId??1;
   if(!Number.isSafeInteger(nextDockId)||nextDockId<1)fail();
@@ -2761,12 +2979,13 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
     if((dx&&dz)||dist<TUNNEL_MIN||dist>TUNNEL_MAX||(dx>0?0:dz>0?1:dx<0?2:3)!==m.dir)fail();
    }
    if(hasStorage(m)){
-    if(!counts(m.stock,items)||sum(m.stock)>capacity(m))fail();
+    // Depósitos podem trazer mais do que a capacidade: o excedente fica e só bloqueia entradas.
+    if(!counts(m.stock,items)||!isDepot(m)&&sum(m.stock)>capacity(m)||isDepot(m)&&!validDepot(m,storesKey(m)))fail();
     m.filter??='all';
     if(typeof m.filter!=='string'||(m.filter!=='all'&&!isCargo(m.filter)))fail();
     if(isSmart(m)){
      if(typeof m.flip!=='boolean'||!Array.isArray(m.outputs)||m.outputs.length!==3||
-       m.outputs.some(o=>!obj(o)||typeof o.enabled!=='boolean'||typeof o.filter!=='string'||(o.filter!=='all'&&!isCargo(o.filter)))||
+       m.outputs.some(o=>!obj(o)||typeof o.enabled!=='boolean'||typeof o.filter!=='string'||(o.filter!=='all'&&!isCargo(o.filter))||o.priority!==undefined&&!storageRules.priorities.includes(o.priority))||
        ![0,1,2].includes(m.nextOutput))fail();
      m.outputState=m.outputs.map(o=>o.enabled?'waiting':'off');m.status='Sem conexão';
     }else if(isLab(m)){
@@ -2777,7 +2996,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
     else{m.export??=false;if(typeof m.export!=='boolean')fail();}
    }
    if(isPowerNode(m)&&!validPowerNode(m,fuel))fail();
-   if(m.type==='tank'&&(!counts(m.fluids,Object.keys(FLUID_NAMES))||sum(m.fluids)>TANK_CAPACITY||Object.values(m.fluids).filter(n=>n>0).length>1))fail();
+   if(isTank(m)&&(!counts(m.fluids,Object.keys(FLUID_NAMES))||!validDepot(m,storesKey(m))||m.filter!==undefined&&(m.type!=='industrialtank'||m.filter!=='all'&&!Object.hasOwn(FLUID_NAMES,m.filter))))fail();
    if(fluidMachine(m)){
     if(!counts(m.fluidOut,Object.keys(FLUID_NAMES))||Object.values(m.fluidOut).some(n=>n>PUMP_CAPACITY)||!Number.isFinite(m.t)||m.t<0||m.t>=fluidTicks(m))fail();
     m.fluids??={};m.out??={};if(!counts(m.fluids,Object.keys(FLUID_NAMES))||sum(m.fluids)>PUMP_CAPACITY||!counts(m.out,items))fail();
@@ -2786,7 +3005,8 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
    }
    if(m.type==='vent'&&(!count(m.ventLimit)||m.ventLimit>100))fail();
    if(m.type==='hydrogenfurnace'&&(!counts(m.buf,['crushed'])||sum(m.buf)>20||m.recipe!=='dri'))fail();
-   if(isElectricConsumer(m))m.electricOn=false;
+   // As estações guardam a situação: assim o serviço salvo continua ou pausa do mesmo jeito.
+   if(isElectricConsumer(m))m.electricOn=isStation(m)&&m.electricOn===true;
    if(isArm(m)&&((m.filter!=='all'&&!isCargo(m.filter))||!Number.isSafeInteger(m.transferTick)||m.transferTick< -1||m.transferTick>s.clock))fail();
    if(productive(m)){
     if(!counts(m.buf,items)||!counts(m.out,items)||!Number.isFinite(m.t)||m.t<0||!count(m.heat))fail();
@@ -2887,14 +3107,14 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   const store=station.auroraFuel;
   let other=inv;
   if(k==='diesel'){
-   const i=idx(aurora.inlet.x,aurora.inlet.z),m=grid[i];
-   if(m?.type!=='tank'||Object.entries(m.fluids).some(([key,n])=>key!==k&&n>0))return false;
+   const i=anchor(idx(aurora.inlet.x,aurora.inlet.z)),m=grid[i];
+   if(!isTank(m)||m.drain||Object.entries(m.fluids).some(([key,n])=>key!==k&&n>0))return false;
    const network=fluidNetworks().byNode.get(i);
    if(!network||[...fluidKinds(network)].some(key=>key!==k))return false;
    other=m.fluids;
   }
   const from=deposit?other:store,to=deposit?store:other;
-  if(!(from[k]>=1)||(to!==inv&&(to[k]||0)>=TANK_CAPACITY))return false;
+  if(!(from[k]>=1)||(deposit?(to[k]||0)>=TANK_CAPACITY:k==='diesel'&&!tankRoom(grid[anchor(idx(aurora.inlet.x,aurora.inlet.z))],k)))return false;
   from[k]--;to[k]=(to[k]||0)+1;
   if(k==='diesel')fluidInfo.clear();
   return true;
@@ -2940,9 +3160,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
    if(d===m.dir)continue;
    const j=near(i,d);if(j<0)continue;
    const a=anchor(j),n=grid[a];
-   if(!n||n.dir!==(d+2)%4)continue;
-   const outputs=outputPorts(a,n);
-   if(outputs.includes(i))inputs.push(d);
+   if(n&&outputLinks(a,n).some(l=>l.target===i&&l.d===(d+2)%4))inputs.push(d);
   }
   if(inputs.length!==1)return 0;
   const r=(inputs[0]-m.dir+4)%4;
@@ -2952,5 +3170,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
 return {conditionAt,machineConditions,maintenance:{order:orderMaintenance,cancel:cancelMaintenance,cancelAll:maintenance.cancelAll,setPriority:(i,p)=>maintenance.setPriority(anchor(i),p),setCategoryPriority:maintenance.setCategoryPriority,
   setAutomation:maintenance.setAutomation,settings:maintenance.settings,orders:maintenance.orders,size:maintenance.size,missing:maintenance.missing,hand:maintenance.hand,setWorker:maintenance.setWorker,hasTool:maintenance.hasTool,covered:maintenance.covered,
   rules:maintenanceRules,kits:serviceKits,fullKits,kitFor,stations:stationRules,categories:maintenanceCategories,categoryOf:maintenanceCategory},
- craftKit,setStationPower,upgradeStation,usedKits:wear.used,wearsType:wear.wears,etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:power.status,powerNodeState:power.nodeState,powerConsumerState:power.consumerState,setGeneratorOn,isPowerNode:t=>isPowerNode({type:t}),powerNodes,powerRules,isWide,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+ craftKit,setStationPower,upgradeStation,usedKits:wear.used,wearsType:wear.wears,etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:power.status,powerNodeState:power.nodeState,powerConsumerState:power.consumerState,setGeneratorOn,isPowerNode:t=>isPowerNode({type:t}),powerNodes,powerRules,isWide,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts,manualAccess,depotState,storageOverview,storagePorts,setStoragePort,setStorageRule,setStorageMode,setStorageAlert,setAlertCategory:storageAlerts.setCategory,alertCategory:storageAlerts.category,setTankFilter,evolutionPlan,evolveStorage,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

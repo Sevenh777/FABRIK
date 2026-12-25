@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1, 05.2 e 05.3 concluídas e mescladas. Fase 04 (contratos) encerrada. Nenhuma tarefa em andamento.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06.2 (0.3.108) concluída, aguarda aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #73.
-- Versão do jogo: 0.3.104 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`.
+- Branch oficial: `main`, no merge do PR #79 (`bbc004f`).
+- Versão do jogo: 0.3.107 na `main` (HUD e título da página); 0.3.108 proposta na Fase 06.2. O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -38,7 +38,13 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1, 
 | 05.1 — Infraestrutura energética | Aprovada e mesclada (PR #71) |
 | 05.2 — Desgaste e eficiência das máquinas | Aprovada e mesclada (PR #72) |
 | 05.3 — Manutenção industrial | Aprovada e mesclada (PR #73) |
-| Infraestrutura (demais etapas da Fase 05) | Pendente |
+| 05.4 — Armazenamento industrial | Aprovada e mesclada (PR #74) |
+| 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário, sem data |
+| 05.6 — Integração final da infraestrutura industrial | Aprovada e mesclada (PR #77) |
+| 06.1 — Mapeamento e roteiro do tutorial | Aprovada e mesclada (PR #78) |
+| Correção das esteiras subterrâneas (P9) | Aprovada e mesclada (PR #79) |
+| 06.2 — Base do motor de treinamento | Concluída, aguarda aprovação |
+| Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
 | Refinamento final | Pendente |
@@ -338,7 +344,51 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 63 de 63 aprovados. Detalhes em `RELATORIO-FASE-05.3.md`.
 - Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #73).
 
+### Fase 05.4 — Armazenamento industrial (25/12/2026)
+- Branch: `claude/friendly-mccarthy-xv5gtp`; base `0fb5efa`; commits no pull request. Versão 0.3.105.
+- 48 decisões e 4 complementares registradas no documento 10, seções 13 a 16. Parâmetros em `storage-rules-001.js`.
+- Depósito, Armazém Industrial, Armazém Inteligente e Reservatório adaptados; Silo Industrial e Reservatório Industrial novos.
+- Saves: campos novos e opcionais nas estruturas e nos alertas. Os da 0.3.104 abrem com o mesmo conteúdo, excedentes incluídos. A volta para a 0.3.104 não é garantida.
+- Testes: 64 de 64 aprovados. Detalhes em `RELATORIO-FASE-05.4.md`.
+- Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #74).
+
+### Fase 05.6 — Integração final da infraestrutura industrial (25/12/2026)
+- Branch: `claude/friendly-mccarthy-xv5gtp`; base `56138ce`; commits no pull request. Versão proposta: 0.3.106.
+- Oito decisões registradas no documento 10, seção 18; regras implementadas na seção 19. Nenhum parâmetro alterado.
+- Correções: estação que derrubava a rede em ciclo, andamento ao reabrir em crise, situação da ordem de manutenção e aviso de armazém parado.
+- Saves: campo opcional novo, `power.wait`, com a contagem para religar a rede. Os da 0.3.105 abrem com o mesmo conteúdo.
+- Testes: 65 de 65 aprovados. Detalhes em `RELATORIO-FASE-05.6.md`.
+- Correção pontual pedida na aprovação: pico de 55 a 62 ms com 300 estações reduzido para cerca de 9 ms; erro no cálculo de fluxo da rede corrigido.
+- Aprovação funcional em 25/12/2026. Mesclada no PR #77.
+
+### Fase 06.1 — Mapeamento e roteiro do tutorial (25/12/2026)
+- Branch: `claude/wizardly-newton-q8baid`; base `8dad9ea`; commits no pull request. Sem mudança de código nem de versão.
+- Decisões 22 a 33 registradas no documento 06. Roteiro no documento 11: 11 capítulos e 142 microetapas, 29 microtutoriais mapeados e requisitos do futuro motor.
+- Decisões P1 a P10 aprovadas pelo proprietário e registradas nos documentos 06 e 11.
+- Economia de C01 a C10 conferida por simulação no núcleo, em 200 mapas, a partir de R$ 0. C11 ainda não simulado. Detalhes em `RELATORIO-FASE-06.1.md`.
+- Aprovada e mesclada no PR #78.
+
+### Correção das esteiras subterrâneas (25/12/2026)
+- Branch: `claude/wizardly-newton-q8baid`; base `4245397`. Versão proposta: 0.3.107.
+- A rota que faz curva na boca da subterrânea agora é recusada, com o motivo; a rota automática procura outro caminho. Saves sem mudança de formato.
+- Testes: 66 de 66 aprovados. Detalhes em `RELATORIO-CORRECAO-SUBTERRANEAS.md`.
+- Aprovada e mesclada no PR #79.
+
+### Fase 06.2 — Base do motor de treinamento (25/12/2026)
+- Branch: `claude/wizardly-newton-q8baid`; base `bbc004f`. Versão proposta: 0.3.108.
+- Etapas com IDs permanentes, estados, dispositivo ativo e cartão do objetivo no Modo operacional. As 20 etapas do tutorial em jogo não mudaram.
+- Save: campo opcional `training`, fora de `core`; `trainingStep` continua gravado. Saves antigos são migrados ao abrir.
+- Testes: 67 de 67 aprovados. Detalhes em `RELATORIO-FASE-06.2.md`.
+
 ## Pendências
+- Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
+- Tutorial: mouse e teclado não giram a câmera no mapa. Solução prevista no documento 11 (N20).
+- Tutorial: faltam eventos e contadores do núcleo (documento 11, N03), necessários aos capítulos novos.
+- Tutorial: validar a viabilidade econômica do capítulo C11, ainda não simulada, antes de implementá-lo (documento 11, seção 4.6).
+- Ao reabrir um save, a contagem de religamento após sobrecarga de poste recomeça. A de falta de energia é preservada.
+- Armazenamento: volumes, capacidades, vazões, receitas e projetos provisórios, a calibrar em partida longa. Os preços dos armazéns foram aprovados.
+- Logística: evolução das esteiras e rebalanceamento da vazão dos armazéns adiados para uma etapa futura (documento 10, seção 17).
+- Armazenamento: o Depósito básico aceita transferência pelo mapa até o fim do tutorial. Exceção aprovada temporariamente, até a Fase 06.
 - Manutenção: kits, preços, tempos, alcances e projetos provisórios, a calibrar. `capacity` e `perItem`, em `maintenance-rules-001.js`, também validam o save: reduzi-los pode fazer saves existentes serem recusados.
 - Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, resta comprar kits, com o dinheiro da venda de madeira ou sucata.
 - Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.

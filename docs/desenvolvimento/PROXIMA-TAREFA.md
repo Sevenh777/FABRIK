@@ -1,22 +1,17 @@
-# Tarefa 05.3 — Manutenção industrial
+# Próxima tarefa — a definir pelo proprietário
 
-**Estado: aprovada e mesclada (PR #73).** A etapa seguinte depende de autorização.
-
-## Objetivo
-Trocar o reparo provisório pago por manutenção com peças: manual e presencial desde o início, e automática por estações físicas.
+**Estado: não iniciada.** A Fase 06.2 (base do motor de treinamento, 0.3.108) aguarda aprovação para mesclar. A tarefa seguinte começa somente com autorização do proprietário, que confirma o escopo.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-05.3.md; documento 10, seções 9 a 12 (40 decisões aprovadas).
+CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-06.2.md; documento 06; documento 11, seções 2, 5, 6 e 10.
 
-## Fora do escopo
-Drones de manutenção, animações, narrativa, tutorial e as demais etapas da Fase 05. Também 2D e Agro.
+## Sugestão, a confirmar
+Fase 06.3: eventos e contadores do núcleo (documento 11, N03) e capítulos C01 e C02, com a rotação da câmera (N20) e a coleta contínua (N21) aprovadas em P1 e P2.
 
-## Aceitação
-- As 40 decisões do documento 10 atendidas.
-- Nenhum kit criado ou perdido ao cancelar, mover, remover, converter ou recarregar.
-- Recuperação integral com kits comprados entre 40% e 70% do preço de compra de cada máquina; com kits próprios, sempre mais barata que comprar kits ou fabricar outra máquina.
-- Nunca dois serviços na mesma máquina, nem espera circular entre estações.
-- Fábrica parada, sem dinheiro nem kits, volta a funcionar com recursos coletados à mão.
-- Saves da 0.3.103 abrem com o mesmo conteúdo e recebem uma caixa de ferramentas.
-- Aparência das máquinas sem alteração.
-- `npm test` sem falhas.
+## Condições já aprovadas ou registradas
+- **C11:** validar a viabilidade econômica antes de implementar o capítulo (documento 11, seção 4.6).
+- Saves existentes e a conclusão do tutorial antigo são preservados (P6). IDs de etapas já gravados em saves não mudam.
+
+## Registrados para o futuro, sem data
+- Fase 05.5 — Logística e evolução das esteiras (documento 10, seção 17).
+- Jazidas finitas e expansão territorial, em etapa independente (documento 10, decisão 147).
