@@ -177,7 +177,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,coverCleared=()=>false,onTreesExpired=()=>{},sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,coverCleared=()=>false,onTreesExpired=()=>{},sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false,movedStones=[]}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -189,6 +189,10 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  // Logical obstacles use the same deterministic samples and clearance as
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
+ const stoneRecords=new Map(),stoneMoves=new Map(),stoneMeshes=new Map(),stoneHeld=new Set();
+ if(Array.isArray(movedStones))for(const row of movedStones.slice(0,4096))if(Array.isArray(row)&&Number.isInteger(row[0])&&[row[1],row[2]].every(Number.isFinite))stoneMoves.set(row[0],{x:row[1],z:row[2]});
+ function suppressStone(id){return stoneHeld.has(id)||stoneMoves.has(id);}
+
  function naturallyCleared(core,p,tree){
   if(sandboxTrees&&p.resource)return false;
   if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
@@ -243,7 +247,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   if(!demolition&&(eterLab.blocks(x,z)||eterLab.blocks(x-r,z)||eterLab.blocks(x+r,z)||eterLab.blocks(x,z-r)||eterLab.blocks(x,z+r)))return true;
   for(let j=Math.round(z)-1;j<=Math.round(z)+1;j++)for(let i=Math.round(x)-1;i<=Math.round(x)+1;i++){
    const p=obstacles.get(current.idx(i,j));
-   if(p&&(x-p.x)**2+(z-p.z)**2<(p.r+r)**2&&!cleared(current,p,p.tree))return true;
+   if(p&&!(p.tree===false&&suppressStone(p.id))&&(x-p.x)**2+(z-p.z)**2<(p.r+r)**2&&!cleared(current,p,p.tree))return true;
   }
   return false;
  }
@@ -570,6 +574,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
    shade.setHex(tint).multiplyScalar(.68+hash(i,j,408)*.54);
    if(id>=0&&(type<2||type===4&&sx>.24))obstacles.set(id,{id,i,j,x,z,tree:type<2,r:type<2?.095*sx:.45*sx});
    groups[type].push({id,i,j,m:dummy.matrix.clone(),color:shade.clone()});
+   if(sandboxTrees&&id>=0&&type===4)stoneRecords.set(id,{id,i,j,x,z,y,sx,sy,sz,yaw:dummy.rotation.y,tint:shade.getHex()});
    if(id>=0&&type<2&&sandboxTrees)sandboxTrees.register({id,i,j,x,z,r:.095*sx,sx,sy,sz,type,tint:shade.getHex()});
   }
   groups.forEach((items,k)=>{
@@ -583,7 +588,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   for(const {mesh,items,k} of chunk.batches){
    let n=0;
    for(const p of items){
-    if(cleared(core,p,k<2)||(sandboxTrees&&(k===2||k===3)&&p.id>=0&&coverCleared(p.m.elements[12],p.m.elements[14])))continue;
+    if(k===4&&suppressStone(p.id)||cleared(core,p,k<2)||(sandboxTrees&&(k===2||k===3)&&p.id>=0&&coverCleared(p.m.elements[12],p.m.elements[14])))continue;
     // Every surviving plant/rock follows the same surface, even on
     // fractional terrain changes. Cuts also remove the low cover.
     if(sandboxTrees&&p.id>=0){
@@ -601,6 +606,30 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  const pools=[],totals=new Uint32Array(12);
  const closeLeaf=snowTopMaterial(windMaterial(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'grass'),.32,true);
  const detailRock=new T.MeshStandardMaterial({roughness:1,flatShading:true,vertexColors:true});
+ const looseStoneMaterial=new T.MeshStandardMaterial({flatShading:true,roughness:1});
+ function stoneMesh(q){
+  let m=stoneMeshes.get(q.id);if(!m){m=new T.Mesh(shapes[4],looseStoneMaterial.clone());m.material.color.setHex(q.tint);m.scale.set(q.sx,q.sy,q.sz);m.rotation.y=q.yaw;root.add(m);stoneMeshes.set(q.id,m);}return m;
+ }
+ function stonePose(q){const at=stoneMoves.get(q.id)??q;return {x:at.x,z:at.z,y:treeHeight(at.x,at.z)+(stoneMoves.has(q.id)?q.sy:q.y)};}
+ let stoneRevision=0;
+ function movedStoneObstacles(x,z,r){
+  const out=[];for(const [id,p] of stoneMoves){if(stoneHeld.has(id))continue;
+   const q=stoneRecords.get(id);if(!q||Math.hypot(x-p.x,z-p.z)>r+Math.max(q.sx,q.sz))continue;
+   const a={x:p.x,y:treeHeight(p.x,p.z)+q.sy,z:p.z};out.push({id:'stone:'+id,a,b:a,radius:Math.max(q.sy,Math.min(q.sx,q.sz))});
+  }return out;
+ }
+ function drawMovedStones(){for(const [id] of stoneMoves){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id))continue;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);}}
+ function nearbyStones(x,z,r){
+  const out=[],seen=new Set();
+  function add(q){if(!q||seen.has(q.id)||stoneHeld.has(q.id)||!stoneMoves.has(q.id)&&naturallyCleared(current,q,false))return;seen.add(q.id);const p=stonePose(q);if(Math.hypot(p.x-x,p.z-z)<=r)out.push({...q,...p});}
+  for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++)add(stoneRecords.get(current.idx(i,j)));
+  for(const [id,p] of stoneMoves)if(Math.hypot(p.x-x,p.z-z)<=r)add(stoneRecords.get(id));
+  return out;
+ }
+ function takeStone(id){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id))return null;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);stoneHeld.add(id);stoneRevision++;refreshAgricultureStone(q);return m;}
+ function refreshAgricultureStone(q){for(const ch of chunks)if(ch.X<=q.i&&ch.X+32>q.i&&ch.Z<=q.j&&ch.Z+32>q.j){ch.dirty=true;dirty=true;}}
+ function dropStone(id,x,z){const q=stoneRecords.get(id);if(!q||!stoneHeld.has(id)||current.idx(Math.round(x),Math.round(z))<0)return false;stoneMoves.set(id,{x,z});stoneHeld.delete(id);stoneRevision++;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);return true;}
+ function treeCarryModel(q,upright){const m=new T.InstancedMesh(models[q.type+6],fallMaterial,1);dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.set(q.sx,q.sy,q.sz);dummy.updateMatrix();m.setMatrixAt(0,dummy.matrix);m.setColorAt(0,shade.setHex(q.tint));const g=new T.Group();g.add(m);root.add(g);g.position.set(q.x,treeHeight(q.x,q.z)+(upright?0:.18*q.sx),q.z);g.rotation.set(upright?0:Math.PI/2,q.yaw,0,'YXZ');return g;}
  const contact=new T.MeshBasicMaterial({color:0x17251a,transparent:true,opacity:.61,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  contact.onBeforeCompile=s=>{
   s.vertexShader='varying vec2 patchUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npatchUV=uv*2.0-1.0;');
@@ -817,10 +846,10 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
    fx=x;fz=z;closeRange=close;midRange=mid;farRange=far;dirty=true;
   }
   if(dirty)upload();
-  updateFallen(focus,villageFrame?.dt);
+  updateFallen(focus,villageFrame?.dt);drawMovedStones();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,setVehicleSight,treePresent,groundCoverAt(i){
+ return {sync,update,configure,setVehicleSight,treePresent,nearbyStones,takeStone,dropStone,treeCarryModel,movedStoneObstacles,get stoneRevision(){return stoneRevision;},stoneSnapshot:()=>[...stoneMoves].map(([id,p])=>[id,p.x,p.z]),groundCoverAt(i){
   if(!current||i<0)return null;const p=current.coords(i),ch=chunks.find(c=>c.X===32*Math.floor(p.x/32)&&c.Z===32*Math.floor(p.z/32));
   for(const b of ch?.batches??[])if(b.k===2||b.k===3){const item=b.items.find(t=>t.id===i);if(item)return {x:item.m.elements[12],z:item.m.elements[14],visible:!cleared(current,item,false)&&!(sandboxTrees&&coverCleared(item.m.elements[12],item.m.elements[14]))};}return null;
  },agricultureBlocked(i,x,z){

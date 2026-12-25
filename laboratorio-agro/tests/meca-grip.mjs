@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {createMecaArms,closestGrip,nearestSegmentPoint} from '../meca-grip-001.js';
+import {createMecaDrive} from '../meca-001.js';
+import {createMeca} from '../meca-model-001.js';
+import {createSandboxTrees,TREE_LIFETIME} from '../sandbox-trees-001.js';
+test('dois analógicos independentes, engate modular, abertura hidráulica e ciclos de pegar/soltar',()=>{
+ const g=createMecaArms(),m=createMeca(new T.Scene()),p={x:0,z:0,yaw:0},d=createMecaDrive(p,()=>true,()=>0);
+ assert(!g.equipped);assert(g.equip(true));g.update(.1,[{forward:1,x:1},{forward:-1,x:-1}]);assert(g.arms[0].lift>g.arms[1].lift);assert(g.arms[0].yaw<g.arms[1].yaw);
+ m.render(p,d.frame(),g);assert(m.claw.root.visible);assert(m.connections[0].userData.implements.includes('grapple'));assert.equal(m.connections[1].userData.implements.length,0);
+ const open=m.claw.fingers.map(f=>f.pivot.rotation.z);g.toggle();for(let i=0;i<25;i++)g.update(.03,[]);m.render(p,d.frame(),g);
+ assert(open.every((a,i)=>Math.abs(a-m.claw.fingers[i].pivot.rotation.z)>.5));
+ const cargo={id:'bike',aperture:.36};assert(g.capture(cargo));assert(!g.capture({id:'tree'}));assert(!g.equip(false));g.toggle();assert.equal(g.release(),cargo);assert(g.equip(false));assert.equal(g.snapshot().equipped,false);
+});
+test('garra seleciona contato tridimensional próximo, não apenas a célula',()=>{
+ const p={x:0,y:1,z:0},a={id:'far above',point:{x:0,y:5,z:0}},b={id:'near',point:{x:.2,y:1,z:0}};assert.equal(closestGrip(p,[a,b]),b);assert.equal(closestGrip(p,[a]),null);assert.deepEqual(nearestSegmentPoint(p,{x:0,y:0,z:0},{x:0,y:2,z:0}),p);
+});
+test('árvore agarrada deixa índice de chão, mantém identidade e não expira; depósito e save',()=>{
+ const w={W:32,H:32,idx:(x,z)=>x>=0&&z>=0&&x<32&&z<32?z*32+x:-1},trees=createSandboxTrees(w);
+ const q={id:w.idx(5,5),x:5,z:5,i:5,j:5,r:.16,sx:1,sy:1,sz:1,type:0,tint:1};trees.register(q);
+ const carry=trees.take(q.id,0);assert(carry.upright);assert(trees.isFallen(q.id));assert(!trees.blocks(5,5));assert(!trees.take(q.id));trees.tick(TREE_LIFETIME+5);assert(trees.fallen.has(q.id));assert(Number.isFinite(trees.snapshot()[0][4]));assert(trees.drop(q.id,8,8,1,false));assert(trees.blocks(8,8));assert(!trees.blocks(5,5));const saved=trees.snapshot(),reloaded=createSandboxTrees(w,saved);reloaded.register(q);assert(reloaded.blocks(8,8));assert(!reloaded.blocks(5,5));reloaded.tick(TREE_LIFETIME+1);assert(!reloaded.blocks(8,8));
+});

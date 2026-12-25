@@ -318,3 +318,17 @@ body[data-ready]:not([data-menu-open]) #earthJoystick>:is(span,small,output){dis
 #mecaJump span{font-size:23px;line-height:1;font-weight:bold}
 #mecaJump:disabled{opacity:.85}
 body[data-menu-open] #mecaJump{visibility:hidden}
+
+/* Two independent industrial arm joysticks, above the original driving controls. */
+#mecaArms{position:absolute;inset:0;pointer-events:none}
+#mecaArms[hidden]{display:none!important}
+.meca-pad{position:absolute;pointer-events:auto;touch-action:none;user-select:none;width:clamp(82px,23vmin,118px);height:clamp(82px,23vmin,118px);border:1px solid #9ba78b;border-radius:50%;background:#20342ad9;box-shadow:0 3px 12px #0006;display:grid;place-items:center}
+.meca-pad::before{content:'';position:absolute;inset:15%;border:1px dashed #a0af8880;border-radius:50%}
+.meca-pad span{position:absolute;width:37%;height:37%;background:#9caa90;border:2px solid #d9e3c6;border-radius:50%;transform:translate(var(--stick-x,0px),var(--stick-y,0px));pointer-events:none}
+.meca-pad small{position:absolute;bottom:3px;font-size:10px;pointer-events:none}
+#mecaLeft{left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--wheel-size) + 10px)}
+#mecaRight{right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 10px)}
+#operate[data-mode=meca] #mecaJump{right:calc(max(12px,env(safe-area-inset-right)) + 82px);bottom:max(12px,env(safe-area-inset-bottom));min-width:74px}
+#mecaGrip{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 82px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 65px);min-height:48px;width:82px;font-size:12px;border-color:#c6ab65;background:#473c23e8}
+body[data-menu-open] #mecaArms{visibility:hidden}
+@media (max-width:350px) and (orientation:portrait){#mecaGrip,#operate[data-mode=meca] #mecaJump{right:calc(max(12px,env(safe-area-inset-right)) + 76px);width:73px;min-width:73px}}

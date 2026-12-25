@@ -93,6 +93,20 @@ export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
   }
   return false;
  }
+ // Remove the suspended original from all ground collision indices; its
+ // identity remains the same. Expiration pauses while it is held.
+ function take(id,yaw=0){
+  let q=fallen.get(id),upright=false;
+  if(!q){const p=standing.get(id);if(!p||isFallen(id)||!topple(p,yaw,true))return null;q=fallen.get(id);upright=true;}
+  if(q.held||q.age<1.15)return null;
+  q.held=true;q.remaining=Math.max(1,q.expires-clock);active.delete(q);unindex(q);q.expires=Infinity;revision++;
+  return {q,upright};
+ }
+ function drop(id,x,z,yaw,upright=false){
+  const q=fallen.get(id);if(!q?.held||key(x,z)<0||!Number.isFinite(yaw))return false;
+  q.held=false;q.x=x;q.z=z;q.yaw=yaw;q.age=upright?0:2;q.expires=clock+q.remaining;delete q.remaining;
+  nextExpiry=Math.min(nextExpiry,q.expires);index(q);if(upright)active.add(q);revision++;return true;
+ }
  function query(x,z,r){
   const set=new Set();
   for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++)
@@ -150,7 +164,7 @@ export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
  // Move one selected, settled log through the same collision/index path as the bucket.
  function towLog(id,dx,dz,{enabled=()=>true,free=()=>true}={}){
   const q=fallen.get(id);
-  if(!q||q.age<1.15||!Number.isFinite(dx)||!Number.isFinite(dz)||Math.hypot(dx,dz)>.35)return false;
+  if(!q||q.held||q.age<1.15||!Number.isFinite(dx)||!Number.isFinite(dz)||Math.hypot(dx,dz)>.35)return false;
   const x=q.x+dx,z=q.z+dz;
   if(!canPlace(q,x,z,enabled,free))return false;
   unindex(q);q.x=x;q.z=z;index(q);revision++;return true;
@@ -191,5 +205,5 @@ export function createSandboxTrees(world,saved=[],height=()=>0,removed=[]){
   }
   return gone;
  }
- return {register,hit,hitBody,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z,Math.round(Math.max(0,q.expires-clock)*1000)/1000]),removedSnapshot:()=>[...expired].sort((a,b)=>a-b),isFallen};
+ return {register,hit,hitBody,take,drop,blocks,fallingBlocks,pushLogs,towLog,query,wheelObstacles,tick,fallen,active,standing,get revision(){return revision;},snapshot:()=>[...fallen.values()].map(q=>[q.id,q.yaw,q.x,q.z,Math.round((q.held?q.remaining:Math.max(0,q.expires-clock))*1000)/1000]),removedSnapshot:()=>[...expired].sort((a,b)=>a-b),isFallen};
 }

@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.99
+# FABRIK Agro Sandbox · LAB 0.1.100
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -497,3 +497,7 @@ Neve visual automática no Sandbox de 24 a 26 de dezembro, conforme o calendári
 ### LAB 0.1.99 — Superpulo do MECA
 
 Botão direto Superpulo (Espaço no teclado): preparo hidráulico com flexão e vibração, impulso balístico para frente e para cima, pouso com amortecimento. Durante o salto, a marcha fica bloqueada; a câmera acompanha o corpo. Saves permanecem no formato anterior e um autosave em voo registra o último ponto de apoio. A trajetória respeita o limite do mapa e conservadoramente não atravessa estruturas sólidas. A neve natalina continua independente.
+
+### LAB 0.1.100 — Garra hidráulica G-01
+
+Menu → Equipar garra no MECA. Analógicos independentes elevam e orientam os dois braços; botão Fechar/Abrir garra. O engate direito mantém identidade modular. A garra pega árvores/troncos, pedras soltas da vegetação e veículos leves estacionados (moto e UTV); objetos originais são transportados, não copiados. A queda usa gravidade simplificada; em voo ou carga suspensa, saves mantêm a posição anterior segura até o depósito. A posição final de árvores, pedras e veículos é persistida; rochas incorporadas fisicamente ao terreno não são objetos soltos.

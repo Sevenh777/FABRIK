@@ -40,6 +40,27 @@ function piston(root,r=.08){
  return (a,b)=>{m.copy(a).lerp(b,.58);span(barrel,a,m,r);span(rod,m,b,r*.56);};
 }
 function setSegment(g,a,b){g.position.copy(a);g.quaternion.setFromUnitVectors(DOWN,b.clone().sub(a).normalize());}
+function hydraulicClaw(wrist){
+ const groupRoot=group(wrist,0,-.41,0);groupRoot.name='Garra hidráulica SET7 · G-01';
+ const hub=build(groupRoot);hub.bevel('gold',0,-.15,0,.76,.29,.61,.065);hub.bevel('dark',0,-.31,0,.68,.20,.52,.035);
+ hub.pin('steel',0,-.24,0,.35,.85);hub.box('edge',0,-.04,.31,.32,.10,.04);hub.finish();
+ const fingers=[];
+ for(const side of [-1,1]){
+  const pivot=group(groupRoot,side*.36,-.29,0),b=build(pivot);
+  // Pair of reinforced tines on each jaw, connected by common crossbars.
+  for(const z of [-.19,.19]){
+   b.link('steel',[0,0,z],[side*.13,-.48,z],.15,.18);
+   b.link('gold',[side*.13,-.48,z],[side*.03,-.89,z],.15,.20);
+   b.link('dark',[side*.03,-.89,z],[-side*.25,-1.11,z],.12,.17);
+   b.bevel('edge',-side*.23,-1.11,z,.18,.15,.18,.035);
+  }
+  b.pin('edge',0,0,0,.20,.53);b.box('dark',side*.11,-.47,0,.22,.15,.47);b.box('steel',side*.03,-.89,0,.18,.13,.44);b.finish();
+  const jack=piston(groupRoot,.10);fingers.push({pivot,side,jack});
+ }
+ const grip=group(groupRoot,0,-1.02,0);groupRoot.visible=false;
+ function animate(opening){for(const {pivot,side,jack} of fingers){pivot.rotation.z=side*(-.12+.84*opening);pivot.updateMatrix();jack(V(side*.27,-.10,-.02),V(side*.09,-.47,0).applyMatrix4(pivot.matrix));}}
+ animate(1);return {root:groupRoot,grip,fingers,animate};
+}
 export function createMeca(scene){
  const root=group(scene);root.name=MECA.name;root.userData.brand=MECA.brand;root.userData.vehicleName=MECA.name;root.userData.damagePolicy='shell-only';root.rotation.order='YXZ';
  const body=group(root),frame=build(body),skin=build(body,true),glassGroup=group(body),gl=build(glassGroup);
@@ -144,7 +165,7 @@ export function createMeca(scene){
   wb.bevel('steel',0,-.14,0,.43,.28,.43,.045);wb.bevel('dark',0,-.30,0,.53,.10,.47,.022);
   for(const s of [-1,1]){wb.pin('edge',s*.22,-.31,0,.12,.07);wb.box('edge',s*.16,-.36,.13,.09,.08,.09);}
   wb.bevel('dark',0,-.36,0,.25,.04,.20,.006);wb.finish();
-  wrist.name=side<0?'Engate vazio esquerdo':'Engate vazio direito';wrist.userData.implements=[];connections.push(wrist);
+  wrist.name=side<0?'Engate vazio direito':'Engate vazio esquerdo';wrist.userData.implements=[];connections.push(wrist);
   const elbowPiston=piston(upper,.085);
   arms.push({side,shoulder,upper,lower,wrist,elbowPiston});
   const thigh=group(root),tb=build(thigh),shin=group(root),nb=build(shin),foot=group(root),fb=build(foot);
@@ -168,8 +189,9 @@ export function createMeca(scene){
   const kneeJack=piston(root,.11),ankleJack=piston(root,.085);
   legs.push({side,thigh,shin,foot,kneeJack,ankleJack});
  }
+ const claw=hydraulicClaw(connections[0]);
  const h=V(),a=V(),k=V(),base=V(),tip=V(),dir=V();
- function render(p,frame){
+ function render(p,frame,tools=null){
   root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
   body.position.set(frame.sway,frame.bodyY+MECA.hip,0);body.rotation.set(frame.pitch,0,frame.rock);
   root.updateMatrixWorld(true);
@@ -188,14 +210,23 @@ export function createMeca(scene){
    leg.kneeJack(base.set(leg.side*.26,-.16,-.24).applyQuaternion(leg.thigh.quaternion).add(h),tip.set(leg.side*.24,-.36,-.21).applyQuaternion(leg.shin.quaternion).add(k));
    leg.ankleJack(base.set(leg.side*.20,-.48,-.19).applyQuaternion(leg.shin.quaternion).add(k),tip.copy(a).add(V(leg.side*.19,-.10,-.30)));
   }
-  for(const arm of arms){
+  for(const [i,arm] of arms.entries()){
    const wave=Math.sin(frame.phase)*frame.blend*arm.side;
    arm.shoulder.rotation.z=arm.side*.19;const flex=frame.jumpFlex??0;arm.upper.rotation.x=.10+wave*.36+.32*flex;arm.lower.rotation.x=-.46-wave*.18-.36*flex;arm.wrist.rotation.x=-.09+wave*.08;
+   const control=tools?.arms[1-i];
+   if(control&&(control.active||i===0&&tools.equipped)){
+    // Lowered arm extends vertically; upward input raises shoulder and curls elbow.
+    const lift=control.lift;arm.shoulder.rotation.z=arm.side*.10;arm.shoulder.rotation.y=arm.side<0?Math.max(-1.38,Math.min(.22,control.yaw)):Math.min(1.38,Math.max(-.22,control.yaw));
+    arm.upper.rotation.x=-1.12*lift;arm.lower.rotation.x=-.06-.40*lift;
+    arm.wrist.rotation.x=-(arm.upper.rotation.x+arm.lower.rotation.x)*.86;
+   }else arm.shoulder.rotation.y=0;
    arm.lower.updateMatrix();
    arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
   }
+  claw.root.visible=!!tools?.equipped;claw.animate(tools?.opening??1);
+  const mount=connections[0];mount.userData.implements=tools?.equipped?['grapple']:[];mount.name=tools?.equipped?'Engate direito · Garra G-01':'Engate vazio direito';
   root.updateMatrixWorld(true);
  }
  const initial={x:0,z:0,yaw:0};render(initial,createMecaDrive(initial,()=>true,()=>0).frame());
- return {root,body,cockpit,arms,legs,connections,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
+ return {root,body,cockpit,arms,legs,connections,claw,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
 }
