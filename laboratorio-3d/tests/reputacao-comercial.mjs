@@ -39,7 +39,7 @@ test('desconto progressivo, só na empresa da reputação, sem ficar abaixo dos 
   for(const {product:k} of c.companyTrade(key,p).equipment){
    const price=Math.ceil(c.buyPrice(k,n)*(1-l.discount));
    assert.equal(c.companyPrice(key,k,n),price);
-   const inputs=Object.entries(c.C[k]).reduce((s,[a,q])=>s+q*c.I[a][2],0);
+   const inputs=Object.entries(c.C[k]??c.R[k][0]).reduce((s,[a,q])=>s+q*c.I[a][2],0)/(c.C[k]?1:c.R[k][1]); // por unidade
    assert(c.companyPrice(key,k,1)>inputs,k);
   }
   const k=companyCatalogs[key].sells[0],cash=c.getCash(),price=c.companyPrice(key,k,n);

@@ -66,9 +66,10 @@ test('compra: preço da loja, demanda, saldo e kit de cada equipamento',()=>{
   assert.equal(base,c.buyPrice(k,1),'mercado parado');
   const r=c.buyFromCompany('vertice',k,3,vertice(c));
   assert.deepEqual(r,{ok:true,total:price});
-  assert.equal(c.getCash(),1e6-price);assert.equal(c.kit[k],3);
+  assert.equal(c.getCash(),1e6-price);assert.equal((c.I[k]?c.inv:c.kit)[k],3);
   assert(c.buyPrice(k,3)>=price);
   assert.equal(c.companyTrade('vertice').rep,0,'comprar não dá reputação');
+  if(c.I[k])continue; // kits de manutenção são itens
   const inv={...c.inv};place(c,k);
   assert.equal(c.kit[k],k==='tunnel'?1:2);assert.deepEqual(c.inv,inv);
  }

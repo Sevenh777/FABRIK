@@ -39,7 +39,7 @@ test('equipamentos: nem catálogo nem materiais; com kit, constrói sem gastar',
   const {x,z}=spot(c,k),inv=structuredClone(c.inv),r=c.build(k,x,z,0);
   assert.equal(r.ok,simple,k);
   if(simple)continue;
-  assert.equal(r.reason,'Compre '+c.N[k]+' na '+c.sellerOf(k).name);
+  assert.equal(r.reason,c.maintenance.stations[k]?'Faça o kit de '+c.N[k]+' na fabricadora, com o projeto '+c.projectOf(k).name:'Compre '+c.N[k]+' na '+c.sellerOf(k).name);
   assert.equal(c.craftCatalog(k),false,k);assert.equal(c.kit[k],0);
   c.kit[k]=1;assert(c.build(k,x,z,0).ok,k);
   assert.equal(c.kit[k],0);assert.deepEqual({...c.inv},inv,k);
@@ -48,7 +48,7 @@ test('equipamentos: nem catálogo nem materiais; com kit, constrói sem gastar',
 
 test('todo equipamento restrito tem vendedor, e os exclusivos aceitam reputação',()=>{
  const c=load(s=>{s.cash=1e6;});
- for(const k of c.TYPES.filter(k=>!c.canHandBuild(k))){
+ for(const k of c.TYPES.filter(k=>!c.canHandBuild(k)&&!c.maintenance.stations[k])){
   const {key}=c.sellerOf(k),r=c.buyFromCompany(key,k,1,c.companySpot(key));
   if(exclusiveEquipment[k])assert.match(r.reason,/reputação/,k);else assert(r.ok,k+': '+r.reason);
  }

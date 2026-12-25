@@ -1,8 +1,9 @@
 // Integridade individual das máquinas de produção, extração e geração.
-// O registro fica em m.wear={h,extra?,fail?} e só existe depois do primeiro desgaste:
-// h: integridade; extra: fração acumulada de combustível a mais; fail: ticks até a falha acabar.
+// O registro fica em m.wear={h,extra?,fail?,trend?} e só existe depois do primeiro desgaste:
+// h: integridade; extra: fração acumulada de combustível a mais; fail: ticks até a falha acabar;
+// trend: histórico para a previsão, {at,h,r?}: última medida e desgaste médio por tick.
 // Recolhida, a máquina leva o registro para used[type]; reinstalada, volta com ele.
-import {wearRules,efficiency,consumption,wearPerTick,effortOf,failChance,conditionOf} from './wear-rules-001.js?v=001';
+import {wearRules,efficiency,consumption,wearPerTick,effortOf,failChance,conditionOf} from './wear-rules-001.js?v=002';
 
 export const WEAR_STATUS=Object.freeze({fail:'Falha temporária',stopped:'Integridade esgotada'});
 export const integrity=m=>m.wear?.h??1;
@@ -15,10 +16,12 @@ function roll(clock,i){
 // wears(m): se a máquina desgasta. kit: máquinas guardadas por tipo.
 export function createMachineWear({wears,kit}){
  const used={};
+ const validTrend=t=>!!t&&typeof t==='object'&&Number.isSafeInteger(t.at)&&t.at>=0&&Number.isFinite(t.h)&&t.h>=0&&t.h<=1&&(t.r===undefined||Number.isFinite(t.r)&&t.r>=0);
  function validRecord(w){
   return !!w&&typeof w==='object'&&!Array.isArray(w)&&Number.isFinite(w.h)&&w.h>=0&&w.h<=1&&
    (w.extra===undefined||Number.isFinite(w.extra)&&w.extra>=0&&w.extra<2)&&
-   (w.fail===undefined||Number.isSafeInteger(w.fail)&&w.fail>0&&w.fail<=wearRules.failTicks);
+   (w.fail===undefined||Number.isSafeInteger(w.fail)&&w.fail>0&&w.fail<=wearRules.failTicks)&&
+   (w.trend===undefined||validTrend(w.trend));
  }
  return {
   wears,integrity,validRecord,
@@ -40,7 +43,8 @@ export function createMachineWear({wears,kit}){
    const n=(m.wear.extra||0)+consumption(m.type,m.wear.h)-1,whole=Math.min(Math.floor(n),m.heat);
    m.wear.extra=Math.min(1,n-whole);return whole;
   },
-  store(m){if(m.wear)(used[m.type]??=[]).push(m.wear);},
+  // Recuperada a 100%, a máquina guardada volta a ser nova. O histórico vale só onde ela trabalhou.
+  store(m){if(!m.wear||m.wear.h>=1)return;const {trend,...w}=m.wear;(used[m.type]??=[]).push(w);},
   // A última guardada sai primeiro. Só máquinas usadas têm registro; as novas começam em 100%.
   fetch(type){const list=used[type],w=list?.pop();if(list&&!list.length)delete used[type];return w;},
   used:type=>(used[type]||[]).map(w=>w.h),

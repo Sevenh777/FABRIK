@@ -15,12 +15,12 @@ export const companyCatalogs=Object.freeze({
  ferrum:Object.freeze({
   buys:list('iron','copper','coal','stone','limestone','crushed','plate','cuplate','sheet','cusheet','dri','pig','steel','bar','steelsheet','steelwire','scrap'),
   sells:list('mine','furnace','crusher','blast','steelworks','rolling','drawing','forming',
-   'electricmine','electricfurnace','electriccrusher','electricblast','electricsteelworks','electricrolling','electricdrawing','electricforming','hydrogenfurnace'),
+   'electricmine','electricfurnace','electriccrusher','electricblast','electricsteelworks','electricrolling','electricdrawing','electricforming','hydrogenfurnace','mechanicalKit'),
  }),
  // Automação e montagem.
  vertice:Object.freeze({
   buys:list('coil','motor','terminal','bearing','circuitBoard','droneMotor','controlModule'),
-  sells:list('belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','fabricator','laboratory','workshop','droneStation'),
+  sells:list('belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','fabricator','laboratory','workshop','droneStation','electricalKit','advancedKit'),
  }),
  // Energia.
  infin:Object.freeze({

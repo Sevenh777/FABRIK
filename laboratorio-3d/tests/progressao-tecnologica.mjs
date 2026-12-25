@@ -47,7 +47,8 @@ test('catálogos, receitas e projetos concordam entre si',()=>{
  const c=load();
  for(const k of c.TYPES){
   const r=c.equipmentRoutes(k);
-  assert.equal(sold.filter(q=>q===k).length,1,k+' tem um vendedor');assert(r.seller,k);
+  const made=!!c.maintenance.stations[k]; // estações: só por pesquisa, na fabricadora
+  assert.equal(sold.filter(q=>q===k).length,made?0:1,k+' tem um vendedor');assert.equal(!r.seller,made,k);
   assert.equal(!!r.fabricator,Object.hasOwn(EQUIPMENT,k),k);assert(!(r.handmade&&r.fabricator),k+' à mão e na fabricadora');
   assert.equal(r.reputation,exclusiveEquipment[k]||0,k);
  }
@@ -112,7 +113,7 @@ test('caminho comercial: vendas dão a reputação dos exclusivos e dos projetos
  for(const [id,{offer}] of Object.entries(projectRules))if(offer)assert(c.buyProject(offer.company,id,c.companySpot(offer.company)).ok,id);
  for(const k of Object.keys(exclusiveEquipment)){const {seller,reputation}=c.equipmentRoutes(k);assert.equal(reputation,0,k);assert(c.buyFromCompany(seller.key,k,1,c.companySpot(seller.key)).ok,k);}
  // O que só se pesquisa continua acessível pela compra da máquina pronta.
- for(const [k,id] of Object.entries(EQUIPMENT))if(id&&!projectRules[id].offer)assert(c.kit[k]>0,k);
+ for(const [k,id] of Object.entries(EQUIPMENT))if(id&&!projectRules[id].offer&&!c.maintenance.stations[k])assert(c.kit[k]>0,k);
 });
 
 test('avisos: o próximo nível anuncia os projetos, e a falta de kit indica a fabricadora',()=>{

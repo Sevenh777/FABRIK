@@ -184,21 +184,6 @@ test('conversão elétrica preserva a condição',()=>{
  assert.equal(m.type,'electricfurnace');assert.equal(m.wear.h,.4);
 });
 
-test('reparo: cobra uma vez, na proporção do dano, e não cria nem perde nada',()=>{
- const s=site(12,6,{sandbox:false,cash:5000}),{c}=s,p=s.pos(0,0),m=s.put('electricfurnace',0,0,{h:.05,fail:9});
- Object.assign(m.buf,{iron:7});m.t=1.25;
- const cost=c.conditionAt(...p).repair,items=JSON.stringify([c.inv,c.kit,m.buf,m.out]);
- assert(cost>0);assert.deepEqual(c.repairAt(...p),{ok:true,total:cost});
- assert.equal(c.getCash(),5000-cost);assert.equal(c.conditionAt(...p).integrity,1);assert.equal(m.t,1.25);
- assert.equal(c.repairAt(...p).ok,false);assert.equal(c.getCash(),5000-cost,'segunda vez não cobra');
- assert.equal(JSON.stringify([c.inv,c.kit,m.buf,m.out]),items);
- m.wear={h:.5};assert(c.conditionAt(...p).repair<cost);
- const saved=reload(s,false);assert.equal(saved.getCash(),5000-cost);
- const poor=site(12,6,{sandbox:false,cash:0}),n=poor.put('electricfurnace',0,0,.5);
- assert.equal(poor.c.repairAt(...poor.pos(0,0)).ok,false);assert.deepEqual([n.wear.h,poor.c.getCash()],[.5,0]);
- assert.equal(c.repairAt(...s.pos(5,5)).ok,false);
-});
-
 test('saves: os anteriores abrem com tudo em 100%, e registros impossíveis são recusados',()=>{
  const s=site(12,6,{sandbox:false});s.put('furnace',0,0);s.put('generator',2,0);
  const raw=JSON.stringify(s.c.exportState());assert(!/"wear"|usedKits/.test(raw),'fábrica nova não muda o save');
@@ -213,7 +198,7 @@ test('alertas: uma mensagem por piora, agrupada, sem repetir',()=>{
  assert.equal(check(s.c),null,'ao abrir, só registra');
  a.wear.h=b.wear.h=.05;d.wear.h=0;const r=check(s.c);assert.match(r.text,/1 máquina parou.*2 máquinas entraram/);assert(r.severe);
  for(let i=0;i<5;i++)assert.equal(check(s.c),null);
- s.c.repairAt(...s.pos(0,0));assert.equal(check(s.c),null);a.wear={h:.05};assert.match(check(s.c).text,/1 máquina entrou/);
+ delete a.wear;assert.equal(check(s.c),null);a.wear={h:.05};assert.match(check(s.c).text,/1 máquina entrou/);
  const sum=conditionSummary(s.c.machineConditions());assert.deepEqual(sum.count,{stopped:1,critical:2,worn:0,good:0});
  assert.deepEqual([percent(.001),percent(.999),percent(0),percent(1)],['1%','99%','0%','100%']);
 });

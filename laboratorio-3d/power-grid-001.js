@@ -1,7 +1,7 @@
 // Rede elétrica. Só o que está ligado por cabos ou por equipamentos vizinhos divide geração e
 // armazenamento. Todo poste conta o consumo do próprio setor e a potência que passa por ele.
 // A topologia só é refeita quando invalidate() é chamado; o fluxo é resolvido uma vez por tick.
-import {TICKS_PER_HOUR,solarFactor,powerRules,powerNodes} from './power-rules-001.js?v=001';
+import {TICKS_PER_HOUR,solarFactor,powerRules,powerNodes} from './power-rules-001.js?v=002';
 import {createFlow} from './power-flow-001.js?v=001';
 
 const EPS=1e-6;
@@ -339,6 +339,12 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
  }
  return {
   networks,tick,nodeState,consumerState,
+  // Um gerador pode parar? ok: a geração que sobra na rede atende à demanda, sem contar baterias.
+  slack(i){
+   const m=grid[i];if(!isGenerator(m))return null;
+   const g=topology?.byNode.get(i),e=g&&sound.get(g),made=powerNodes[m.type].output*(generation?.yieldOf(m)??1);
+   return {grid:g?g.nodes[0]:i,ok:m.status!=='Gerando energia'||!e||e.generation-made>=e.demand-EPS};
+  },
   invalidate(){topology=null;},
   status:()=>({...status,sources:{...status.sources},grids:status.grids.map(g=>({...g}))}),
   // Um componente por trecho em apagão. undefined fora dele: o save só ganha o campo se precisar.

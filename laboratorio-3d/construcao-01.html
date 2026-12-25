@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.103 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.104 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -189,6 +189,12 @@ body{font-family:system-ui,-apple-system,sans-serif}
 .conditionActions{display:flex;flex-wrap:wrap;gap:6px}
 .conditionActions button{min-height:44px}
 .conditionGroups{display:grid;gap:9px}
+.conditionTabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.conditionTabs button{min-height:44px;padding:6px 2px}
+.conditionPanel button[aria-pressed=true]{border-color:#ffd468;color:#ffd468}
+.conditionFields{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.conditionFields>strong{grid-column:1/-1}
+.conditionField{display:grid;gap:4px}.conditionField select{min-height:44px;width:100%}
+#economyBody .conditionRow input{appearance:auto;width:24px;height:24px;min-height:0;padding:0;margin:0;flex:none;accent-color:#ffd468;color-scheme:dark}label.conditionRow{display:flex!important;align-items:center;gap:10px}.conditionChips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:5px}.conditionChips button{min-height:40px;padding:4px 2px;font-size:12px}.conditionRow>span{flex:1 1 150px;min-width:0}#economyBody .conditionRow select{min-height:44px;width:auto}
+.orderLine{color:#ffd468;font-size:13px}.orderLine[hidden]{display:none}
 .conditionPanel .powerAlert{flex-wrap:wrap}.conditionPanel .powerAlert .conditionActions{flex-wrap:nowrap;margin-left:auto}
 #powerHUD[hidden],#training[hidden]{display:none!important}
 
@@ -361,6 +367,7 @@ body.visitMode :is(#top,#bar,#commerceRail,#powerHUD,#directionDock,#hint){displ
 #visitUI.hasTarget #visitAim:after{inset:5px;background:#ffc447}
 #visitFocus{display:none;top:calc(50% + 22px);background:#101820e8;border:1px solid #677580;border-bottom:3px solid #edb442;border-radius:6px;max-width:min(76vw,270px);padding:6px 13px;font:600 12px/1.35 system-ui}
 #visitUI.hasTarget #visitFocus{display:grid}
+#servicePresence{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 62px);max-width:min(80vw,340px);padding:7px 13px;border-radius:6px;background:#101820e8;border:1px solid #677580;border-bottom:3px solid #4fd873;font:600 12px/1.35 system-ui;text-align:center}#servicePresence[hidden]{display:none}
 #visitName{font-size:14px;color:#ffce69}
 #visitActions{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:10px}
 #visitActions button{display:flex;align-items:center;justify-content:center;gap:6px;color:#f8fbff;background:linear-gradient(#3e4955,#20262f);border:1px solid #84919b;box-shadow:inset 0 0 0 2px #172027,0 3px 6px #0007;border-radius:10px;padding:9px 13px}
@@ -534,7 +541,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=103","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=105","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=060","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -694,7 +701,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.103</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.104</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="button" tabindex="0" aria-label="Energia fornecida: 0 kW de 0 kW. Abrir a rede elétrica" id="energyReadout" title="Rede elétrica: potência fornecida / demanda">
@@ -731,6 +738,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
  <div id="visitHeader"><span>OPERACIONAL <span id="visitFpsHud" class="fpsReadout">— FPS</span></span><button id="visitBuild">Construir</button><button id="visitExit" aria-label="Voltar à visão isométrica">Voltar ao mapa</button><button type="button" id="visitHudSettings" title="Configurações de interface" aria-label="Configurações de interface">⚙</button></div>
  <div id="visitAim" aria-hidden="true"></div>
  <div id="visitFocus"><strong id="visitName"></strong><span id="visitStatus"></span></div>
+ <div id="servicePresence" role="status" hidden></div>
  <div id="visitStick" aria-label="Controle de movimento"><div id="visitKnob"></div></div>
  <div id="visitActions">
   <button id="visitRun" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m5 10 3-3 5 1 3 4h5M13 8l-3 6 5 2-1 6M10 14l-3 4H2"/></svg>Correr</button>
@@ -805,7 +813,7 @@ import {lessons,nextPractice} from './escola-industrial-001.js?v=015';
 import {guideConnection,guidePhase} from './training-belt-001.js?v=002';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=103';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=105';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {introTimberLesson} from './training-timber-intro-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
@@ -824,15 +832,16 @@ import {dressCoal,bindCoal,runCoal} from './coal-family-001.js?v=001';
 import {dressElectric,updateTrim} from './electric-family-001.js?v=001';
 import {makeCoalCrusher,updateCoalCrusher} from './coal-crusher-001.js?v=001';
 import {makeCoalGenerator,updateCoalGenerator} from './coal-generator-001.js?v=001';
-import {makeGridHardware,updateGridHardware,gridFar,poleLampLens,wireAnchors} from './grid-hardware-001.js?v=002';
+import {makeGridHardware,updateGridHardware,gridFar,poleLampLens,wireAnchors} from './grid-hardware-001.js?v=003';
 import {createPowerOverlay,createPowerPanel,powerLegend,nodeCells,formatPower,formatEnergy,formatRatio} from './power-view-001.js?v=002';
-import {createConditionPanel,createConditionAlerts,conditionCard,conditionSummary,percent} from './condition-view-001.js?v=001';
+import {createConditionAlerts,conditionSummary,percent} from './condition-view-001.js?v=002';
+import {createConditionPanel,conditionCard,stationCard,createMaintenanceAlerts,presenceText,fullText} from './maintenance-view-001.js?v=002';
 import {fluidFar} from './fluid-hardware-001.js?v=001';
 import {PACK_TYPES as BASE_PACK_TYPES,makeIndustrialVisual as makePackVisual,updateIndustrial} from './industrial-pack-023.js?v=027';
 import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
 import {addConveyor,addTerminal,curvePoint,treadTexture,distanceGeometry} from './conveyors-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
-import {createItemCatalog,itemMaterial} from './industrial-items-024.js?v=059';
+import {createItemCatalog,itemMaterial} from './industrial-items-024.js?v=060';
 import {createEnvironment,makeWoodDeposit,updateVegetationWind,environmentMath} from './environment-037.js?v=contratos-001';
 import {createOperationalLighting} from './operational-lighting-001.js?v=001';
 import {createDayNight} from './day-night-028.js?v=031';
@@ -1207,7 +1216,7 @@ const logisticsFrame=material(0x35434a,.55,.65),logisticsSteel=material(0x88979e
 function conveyor(x,z,dir,parent=machineGroup,curve=0){
  return addConveyor(parent,x,z,dir,curve,beltMat);
 }
-const GRID_HARDWARE=['solar','battery','pole','steelpole','substation','advgenerator','advbattery'],PACK_TYPES=[...BASE_PACK_TYPES,...GRID_HARDWARE];
+const GRID_HARDWARE=['solar','battery','pole','steelpole','substation','advgenerator','advbattery',...Object.keys(core.maintenance.stations)],PACK_TYPES=[...BASE_PACK_TYPES,...GRID_HARDWARE];
 // Use the same generator for the map, placement ghost and catalog.
 function makeIndustrialVisual(core,m,i,preview=false){
  if(GRID_HARDWARE.includes(m.type))return makeGridHardware(m,i,preview);
@@ -1595,10 +1604,11 @@ function syncPowerCoverage(){
  const p=pendingPlacement,mode=!visitCamera?.active&&showPowerOverlay;
  const visible=mode||electricalType(selected)||electricalType(p?.type)||electricalType(inspectedPowerType);
  powerView.sync(core,{visible,detailed:mode,source:p?.source});
- coveragePreview.visible=!!(visible&&p&&powerNodeType(p.type));
+ const station=core.maintenance.stations[p?.type];
+ coveragePreview.visible=!!(station||visible&&p&&powerNodeType(p.type));
  if(!coveragePreview.visible)return;
  const k=p.type+'|'+p.x+','+p.z+'|'+core.W;
- if(k!==previewCoverageKey){previewCoverageKey=k;const cells=new Set();nodeCells(core,p.type,p.x,p.z,c=>cells.add(c));paintCoverage(coveragePreview,cells,previewCoverageMat,.049);}
+ if(k!==previewCoverageKey){previewCoverageKey=k;const cells=new Set();if(station)for(let z=p.z-station.reach;z<=p.z+1+station.reach;z++)for(let x=p.x-station.reach;x<=p.x+1+station.reach;x++){const c=core.idx(x,z);if(c>=0)cells.add(c);}else nodeCells(core,p.type,p.x,p.z,c=>cells.add(c));paintCoverage(coveragePreview,cells,previewCoverageMat,.049);}
 }
 // Visual-only overhead cables, attached to the actual pole insulators.
 // Network links already form a sparse spanning forest; do not invent extra connections.
@@ -1966,10 +1976,10 @@ function batchStaticMachines(){
  }
  for(const o of remove)o.removeFromParent();
 }
-const conditionAlerts=createConditionAlerts();
+const conditionAlerts=createConditionAlerts(),maintenanceAlerts=createMaintenanceAlerts();
 // A cada 10 s de jogo: no máximo um aviso, com tudo o que piorou desde o anterior.
 function watchCondition(){
- const alert=conditionAlerts(core),{count}=conditionSummary(core.machineConditions()),n=count.stopped+count.critical;
+ const worse=conditionAlerts(core),lack=maintenanceAlerts(core),alert=worse&&lack?{text:worse.text+' '+lack.text,severe:worse.severe}:worse||lack,{count}=conditionSummary(core.machineConditions()),n=count.stopped+count.critical;
  document.querySelector('#industryCondition').textContent='Condição industrial'+(n?' · '+n+(n===1?' alerta':' alertas'):'');
  if(alert)notice(alert.text+' Veja em Condição industrial.',alert.severe);
 }
@@ -2461,14 +2471,14 @@ function renderPlacement(){
   previewInput.visible=inputLabel.visible=true;
   previewInput.position.set(p.x+.5-dx*1.3,.51,p.z+.5-dz*1.3);inputLabel.position.set(p.x+.5-dx*1.75,1.02,p.z+.5-dz*1.75);
  }
- if(p.type==='laboratory'){
+ if(p.type==='laboratory'||core.maintenance.stations[p.type]){
   previewOutput.visible=outputLabel.visible=false;
   previewInput.position.set(p.x+.5-dx*1.3,.51,p.z+.5-dz*1.3);inputLabel.position.set(p.x+.5-dx*1.75,1.02,p.z+.5-dz*1.75);
  }
  showSmartPreview(p,valid);
  if(smart)previewInput.visible=inputLabel.visible=previewOutput.visible=outputLabel.visible=false;
  const dims=footprintDimensions(p.type,p.dir,p.flip);
- const statusText=(moving?'Mover · ':'')+(names[p.type]||p.type)+' · '+dims+(energy?' · '+powerNodeText(p.type)+(p.type==='advgenerator'?' · Frente '+icons[p.dir]+' · Combustível nos outros três lados':''):p.type==='laboratory'?' · Frente '+icons[p.dir]+' · ⚡ '+usesPower('laboratory')+' · Entradas nos outros três lados':' · Saída '+icons[p.dir])+
+ const statusText=(moving?'Mover · ':'')+(names[p.type]||p.type)+' · '+dims+(energy?' · '+powerNodeText(p.type)+(p.type==='advgenerator'?' · Frente '+icons[p.dir]+' · Combustível nos outros três lados':''):core.maintenance.stations[p.type]?' · Alcance '+core.maintenance.stations[p.type].reach+' · Frente '+icons[p.dir]+' · ⚡ '+usesPower(p.type)+' · Entradas nos outros três lados':p.type==='laboratory'?' · Frente '+icons[p.dir]+' · ⚡ '+usesPower('laboratory')+' · Entradas nos outros três lados':' · Saída '+icons[p.dir])+
  (p.type==='workshop'?' · ⚡ '+usesPower('workshop'):smart?' · ⚡ '+usesPower('smartwarehouse')+' · Entradas '+(p.flip?'opostas':'laterais'):core.ELECTRIC_BASE[p.type]?' · ⚡ '+usesPower(p.type)+(mining?' · 2 saídas':''):arm?' · Alcance '+reach+' célula(s)':p.type==='furnace'?' · Minério/carvão pela entrada':p.type==='assembler'?' · Insumo + combustível':p.type==='fabricator'?' · ⚡ '+usesPower('fabricator')+' · 3 entradas':'');
  document.querySelector('#placementInfo').textContent=valid?statusText:statusText+' · '+check.reason;
  document.querySelector('#placementInfo').style.color=valid?'#ffebc2':'#ffb0a0';
@@ -3278,21 +3288,31 @@ function renderHUD(){
  }
  if(dlg.open&&dlg.dataset.screen==='power')refreshPowerPanel?.();
  if(dlg.open&&dlg.dataset.screen==='condition')refreshConditionPanel?.();
+ if(refreshMachineCondition){if(dlg.open&&refreshMachineCondition.isConnected)refreshMachineCondition.refresh();else refreshMachineCondition=null;}
 }
 document.querySelector('#powerHUD').prepend(powerLegend(element));
 function setPowerView(on){showPowerOverlay=on;document.querySelector('#powerHUD').hidden=!on;powerView.invalidate();}
 document.querySelector('#powerOverlay').onclick=()=>setPowerView(false);
 let refreshPowerPanel=null;
 let refreshConditionPanel=null;
-function repaired(result){
- notice(result.ok?'Máquina reparada'+(result.total?' · '+money(result.total):'')+'.':result.reason,!result.ok);
- if(result.ok){watchCondition();renderHUD();saveGame();}
+// Resultado de uma ação de manutenção: avisa, salva e atualiza a interface.
+function maintained(result,rebuildMap=false){
+ if(!result.ok)notice(result.reason,true);
+ else{notice(result.text||(result.type?names[result.type]+' instalada.':result.count?'Ordem de manutenção criada.':'Ajuste salvo.'));if(rebuildMap)rebuild();watchCondition();renderHUD();saveGame();}
+ return result;
 }
+function updatePresence(){
+ const chip=byId('servicePresence'),text=presenceText(core,names,companyPosition());
+ if(chip.textContent!==text)chip.textContent=text;chip.hidden=!text;
+}
+const locateMachine=p=>{moveViewTo(p);dlg.close();};
 function openConditionPanel(){
  panelStart('condition','Condição industrial');
- const panel=createConditionPanel(core,{element,button,names,money,onRepair:repaired,locate:p=>{moveViewTo(p);dlg.close();}});
+ const panel=createConditionPanel(core,{element,button,select:uiSelect,names,act:maintained,locate:locateMachine,
+  sellerText:k=>{const seller=core.sellerOf(k);return seller?'À venda na '+seller.name+'.':'';}});
  refreshConditionPanel=panel.refresh;body.append(panel.root);if(!dlg.open)dlg.showModal();
 }
+let refreshMachineCondition=null;
 document.querySelector('#industryCondition').onclick=openConditionPanel;
 function moveViewTo(p){const dx=p.x-orbit.target.x,dz=p.z-orbit.target.z;orbit.target.x+=dx;orbit.target.z+=dz;camera.position.x+=dx;camera.position.z+=dz;}
 function openPowerPanel(){
@@ -3306,8 +3326,8 @@ function openPowerPanel(){
  const meter=document.querySelector('#energyReadout');meter.onclick=openPowerPanel;
  meter.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPowerPanel();}};
 }
-const itemCategories=[['raw','Recursos','wood stone coal charcoal copper iron limestone oil'],['metal','Metalurgia','gravel crushed limepowder quicklime slag dri brick plate cuplate pig steel bar sheet cusheet steelsheet beam steelpipe copperpipe scrap'],['materials','Matérias-primas industriais','plastic sand glass'],['parts','Componentes','gear bolt nut washer nail staple rivet spring bearing shaft piston gearbox industrialvalve structure housing'],['electric','Elétrica','wire steelwire terminal coil motor'],['automation','Automação','dronePropeller droneMotor droneFrame circuitBoard controlModule cameraModule dr01'],['wood','Madeira e embalagens','plank woodbeam plywood woodpanel woodspool crate reinforcedcrate industrialcrate pallet'],['auto','Automotivo','gasoline chassis tire dieselengine truckcab rubber motoFrame compactEngine wheel suspension fuelTank wiringKit compactBattery']];
-const machineCategories=[['extract','Extração',['mine','forest','oilrig']],['logistics','Logística',['belt','tunnel','storage','split','merge','warehouse','smartwarehouse','inserter','longinserter']],['production','Produção',['furnace','assembler','fabricator','laboratory','workshop',DOCK.type,'saw','crusher','blast','steelworks','rolling','drawing','forming']],['energy','Energia',Object.keys(core.powerNodes)],['fluids','Fluidos',['pump','well','pipe','underpipe','tank','refinery','reactor','electrolyzer','vent','hydrogenfurnace']],['electrical','Máquinas elétricas',Object.values(core.ELECTRIC_UPGRADES)]];
+const itemCategories=[['raw','Recursos','wood stone coal charcoal copper iron limestone oil'],['metal','Metalurgia','gravel crushed limepowder quicklime slag dri brick plate cuplate pig steel bar sheet cusheet steelsheet beam steelpipe copperpipe scrap'],['materials','Matérias-primas industriais','plastic sand glass'],['parts','Componentes','gear bolt nut washer nail staple rivet spring bearing shaft piston gearbox industrialvalve structure housing mechanicalKit'],['electric','Elétrica','wire steelwire terminal coil motor electricalKit'],['automation','Automação','dronePropeller droneMotor droneFrame circuitBoard controlModule cameraModule dr01 advancedKit'],['wood','Madeira e embalagens','plank woodbeam plywood woodpanel woodspool crate reinforcedcrate industrialcrate pallet'],['auto','Automotivo','gasoline chassis tire dieselengine truckcab rubber motoFrame compactEngine wheel suspension fuelTank wiringKit compactBattery']];
+const machineCategories=[['extract','Extração',['mine','forest','oilrig']],['logistics','Logística',['belt','tunnel','storage','split','merge','warehouse','smartwarehouse','inserter','longinserter']],['production','Produção',['furnace','assembler','fabricator','laboratory',...Object.keys(core.maintenance.stations),'workshop',DOCK.type,'saw','crusher','blast','steelworks','rolling','drawing','forming']],['energy','Energia',Object.keys(core.powerNodes)],['fluids','Fluidos',['pump','well','pipe','underpipe','tank','refinery','reactor','electrolyzer','vent','hydrogenfurnace']],['electrical','Máquinas elétricas',Object.values(core.ELECTRIC_UPGRADES)]];
 const uiNorm=s=>String(s||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const uiName=k=>core.I[k]?.[0]||names[k]||core.N[k]||core.FLUID_NAMES[k]||k;
 const itemCategory=k=>itemCategories.find(g=>g[2].split(' ').includes(k))?.[0]||'other';
@@ -3463,6 +3483,10 @@ function openShop(){
  const hero=element('div','storeHero'),heading=element('div'),wallet=element('div');
  heading.append(element('b','',inventory?'Materiais armazenados':'FABRIK • Suprimentos'),element('small','',inventory?numberBR.format(stockCount())+' unidades':'Catálogo industrial'));
  const walletValue=element('strong','',inventory?numberBR.format(stockCount()):core.sandbox?'TESTE':money(core.getCash()));wallet.append(element('small','',inventory?'Estoque':'Saldo disponível'),walletValue);hero.append(heading,wallet);body.append(hero);
+ if(inventory&&core.maintenance.hasTool('toolbox')){
+  const tool=element('section','ui-card');tool.id='toolboxItem';
+  tool.append(element('small','ui-caption','FERRAMENTA PERMANENTE'),element('strong','','Caixa de ferramentas'),element('span','ui-caption','Usada na manutenção manual. Não é gasta.'),button('Condição industrial',()=>openConditionPanel()));body.append(tool);
+ }
  if(inventory&&core.etherSafeStatus().diary){
   const special=element('section','ui-card');special.id='diarySpecial';
   const read=button('Ler diário',()=>{dlg.close();diaryBook.open();});read.id='readDiary';
@@ -3819,18 +3843,28 @@ function appendResearch(x,z,data,changed){
   }
  };
 }
+function appendCondition(p){
+ refreshMachineCondition=conditionCard(core,p,{element,button,act:maintained,openPanel:openConditionPanel});
+ if(refreshMachineCondition)body.append(refreshMachineCondition);
+}
+// Laboratório e estações de manutenção: a mesma ficha de energia, filtro e estoque.
 function appendLaboratoryPanel(m){
+ const station=core.maintenance.stations[m.type];
  const {x,z}=m.position,data=()=>core.storageInfo(x,z);
  const header=element('div','ui-card machineStatus'),state=element('strong','statusValue');
  const icon=element('span','itemIcon'),thumb=buildThumb(m.type);
  thumb.style.cssText='width:100%;height:100%;object-fit:contain';icon.append(thumb);
  header.append(icon,element('span','ui-caption','Estado'),state);body.append(header);
  const changed=()=>{saveGame();renderHUD();refresh();};
- const toggle=button('',()=>{if(core.setLabPower(x,z,!data().on))changed();});
- line('⚡ '+usesPower('laboratory')+' · Frente '+icons[m.dir],toggle);
- const refreshResearch=appendResearch(x,z,data,changed);
- const {accepts}=core.laboratoryRules;
- const filter=uiSelect([['all','Todos os componentes'],...accepts.map(k=>[k,uiName(k)])],'Componente recebido');filter.value=data().filter;
+ const toggle=button('',()=>{if((station?core.setStationPower:core.setLabPower)(x,z,!data().on))changed();});
+ line('⚡ '+usesPower(m.type)+' · Frente '+icons[m.dir],toggle);
+ let refreshResearch=()=>{};
+ if(station){
+  const work=stationCard(core,m.position,{element,button,names,locate:locateMachine,act:(result,rebuildMap)=>{if(maintained(result,rebuildMap).ok)openMachine(m.position,core.inspectAt(x,z));}});
+  body.append(work);appendCondition(m.position);refreshResearch=work.refresh;
+ }else refreshResearch=appendResearch(x,z,data,changed);
+ const accepts=station?Object.keys(core.maintenance.kits):core.laboratoryRules.accepts;
+ const filter=uiSelect([['all',station?'Todos os kits':'Todos os componentes'],...accepts.map(k=>[k,uiName(k)])],'Componente recebido');filter.value=data().filter;
  filter.onchange=()=>{core.setStorageFilter(x,z,filter.value);changed();};line('Receber',filter);
  const panel=element('section','ui-card workshopCatalog'),used=element('strong'),bar=element('progress'),rows=[];
  bar.style.cssText='width:100%;height:12px;accent-color:#d5a43c';
@@ -3846,7 +3880,7 @@ function appendLaboratoryPanel(m){
   const d=header.isConnected&&data();if(!d)return false;
   state.textContent=d.status;header.classList.toggle('operating',d.electricOn);refreshResearch(d);
   toggle.textContent=d.on?'Desligar':'Ligar';toggle.setAttribute('aria-pressed',String(d.on));
-  used.textContent='Componentes · '+numberBR.format(d.used)+' / '+numberBR.format(d.capacity);bar.max=d.capacity;bar.value=d.used;
+  used.textContent=(station?'Kits · ':'Componentes · ')+numberBR.format(d.used)+' / '+numberBR.format(d.capacity);bar.max=d.capacity;bar.value=d.used;
   for(const {k,counts,minus,plus} of rows){
    const n=d.stock[k]||0;counts.textContent=n+' / '+d.perItem+' · Inventário '+numberBR.format(core.inv[k]);
    minus.disabled=!n;plus.disabled=!accepts.includes(k)||d.filter!=='all'&&d.filter!==k||!core.inv[k]||n>=d.perItem||d.used>=d.capacity||n+(d.research?.left[k]||0)>=d.perItem;
@@ -3937,9 +3971,9 @@ function openMachine(p,m){if(practice&&m)practice.open=core.grid[m.index];if(m?.
  const focusFeed=guideMachine(m);
  if(m.type===DOCK.type){appendDroneStation(m);if(!dlg.open)dlg.showModal();return;}
  if(m.type==='workshop'){appendWorkshopPanel(m);if(!dlg.open)dlg.showModal();return;}
- if(m.type==='laboratory'){appendLaboratoryPanel(m);if(!dlg.open)dlg.showModal();return;}
+ if(m.type==='laboratory'||core.maintenance.stations[m.type]){appendLaboratoryPanel(m);if(!dlg.open)dlg.showModal();return;}
  if(m.type==='smartwarehouse'){appendStoragePanel(m.position,true);if(!dlg.open)dlg.showModal();return;}
- const card=element('div','ui-card machineStatus'+(m.status==='Operando'?' operating':''));card.append(m.type==='solar'?buildThumb(m.type):uiItemIcon(m.type),element('span','ui-caption','Estado'),element('strong','statusValue',m.status||'Pronta'));if(m.type==='reactor')card.dataset.reactor=m.index;body.append(card);{const c=conditionCard(core,p,{element,button,money,openPanel:openConditionPanel,onRepair:result=>{repaired(result);openMachine(p,core.inspectAt(p.x,p.z));}});if(c)body.append(c);}if(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(m.type)))line('Orientação',button('Espelhar',()=>{const r=core.flipAt(p.x,p.z);notice(r.reason||'Estrutura espelhada',!r.ok);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));saveGame();}}));if(['split','merge'].includes(m.type))appendJunctionFilters(p,m);if(['storage','warehouse'].includes(m.type)){appendStoragePanel(p);if(!dlg.open)dlg.showModal();return;}if(m.type==='tunnel'){const p2=core.coords(m.link),s=core.tunnelStatus(m.index);line((m.role==='in'?'Entrada':'Saída')+' '+icons[m.dir]+' · Terminal vinculado: '+p2.x+', '+p2.z);line(s.input?'Entrada conectada':s.inputPresent?'Entrada: esteira em sentido incorreto':'Entrada: sem alimentação');line(s.output?'Saída conectada':s.outputPresent?'Saída: direção incompatível':'Saída: sem esteira');if(s.blocked)line('Saída bloqueada');line('Entrada: '+(s.entryItem?core.cargoName(s.entryItem):'vazia')+' · Saída: '+(s.exitItem?core.cargoName(s.exitItem):'vazia'));line('Sentido',button('⇄ Inverter par',()=>{const r=core.reverseTunnel(p.x,p.z);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Sentido da subterrânea invertido.');}}));}if(core.ELECTRIC_UPGRADES[m.type]&&!core.conversionUnlocked(m.type)){const project=core.conversionProject(m.type);line('Conversão elétrica · Exige o projeto '+project.name+'. '+projectRoutes(project));}else if(core.ELECTRIC_UPGRADES[m.type]){const cost=core.upgradeCost(m.type),label=Object.entries(cost).map(([k,n])=>n+' '+core.I[k][0]).join(' · ');line('Conversão elétrica'+(core.sandbox?' · Grátis':' · '+label),button('⚡ Converter',async()=>{if(!await showFabrikDialog({title:'Conversão elétrica',message:'Converter para '+names[core.ELECTRIC_UPGRADES[m.type]]+'?',acceptLabel:'Converter'}))return;const r=core.upgradeAt(p.x,p.z);if(!r.ok){await showFabrikDialog({title:'Conversão indisponível',message:r.reason,acceptLabel:'Fechar',cancelLabel:null});return;}rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Máquina convertida para elétrica.');}));}if(['pump','pipe','tank','underpipe','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'].includes(m.type)){const f=core.getFluidInfo(m.index);line(f.conflict?'Conflito de fluidos':f.fluid?core.FLUID_NAMES[f.fluid]:'Vazio');line('Volume: '+f.volume+' / '+f.capacity+' u · Vazão: '+f.flow+' u/tick');if(m.type==='tank'){const bar=document.createElement('progress');bar.max=core.TANK_CAPACITY;bar.value=f.volume;bar.style.width='100%';body.append(bar);line('Reservatório',button('Esvaziar',async()=>{if(await showFabrikDialog({title:'Esvaziar reservatório',message:'Descartar todo o fluido armazenado?',acceptLabel:'Esvaziar',danger:true})){core.drainTank(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}}));}if(m.type==='pump')line('Captação provisória · 2 unidades a cada 4 ticks');if(m.type==='oilrig')line('Jazida: '+core.deposits[m.depositId].n+' unidades');if(['refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m.type)){for(const p of core.fluidPorts(m.index))line(icons[p.d]+' '+(p.mode==='in'?'Entrada ':'Saída ')+core.FLUID_NAMES[p.k]+' · '+((p.mode==='in'?m.fluids:m.fluidOut)[p.k]||0));}if(m.type==='vent'){const v=document.createElement('input');v.type='number';v.min=0;v.max=100;v.step=1;v.value=m.ventLimit;line('Reserva de oxigênio (0–100)',v,button('Aplicar',()=>{if(core.setVentLimit(p.x,p.z,Number(v.value)))openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.type==='underpipe')line('Terminal conectado: '+core.coords(m.link).x+', '+core.coords(m.link).z);}if(m.type==='shiplarge'){line('Receita '+money(m.revenue||0));line('Vendas automáticas',button(m.salesPaused?'Ativar':'Desativar',()=>{core.setSalesPaused(!m.salesPaused,m.index);saveGame();openMachine(p,core.inspectAt(p.x,p.z));}));line('Análise comercial',button('Mercado industrial',()=>openMarket()));}if(powerNodeType(m.type))appendPowerNode(p,m);if(core.ELECTRIC_POWER[m.type])line('Consumo: '+usesPower(m.type)+' trabalhando · '+formatPower(core.ELECTRIC_POWER[m.type]*core.powerRules.idleShare)+' ociosa');if(['inserter','longinserter'].includes(m.type)){const filter=document.createElement('select');filter.setAttribute('aria-label','Material transportado');for(const k of ['all',...core.cargoKeys]){const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'Qualquer material':core.cargoName(k);filter.append(o);}filter.value=m.filter;filter.onchange=()=>{core.setArmFilter(p.x,p.z,filter.value);};line('Filtro',filter);line('Alcance: '+(m.type==='longinserter'?2:1)+' célula(s) · '+icons[m.dir]);}const fabricator=m.type==='fabricator',rs=(core.recipes[m.type]||[]).filter(k=>!fabricator||core.fabricationUnlocked(k));if(rs.length){const s=document.createElement('select');s.setAttribute('aria-label','Receita');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||core.N[k]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{if(core.setRecipe(p.x,p.z,s.value)&&m.type==='reactor')saveGame();openMachine(p,core.inspectAt(p.x,p.z));};line(fabricator?'Kit a fabricar':'Receita',s);if(m.type==='reactor'){
+ const card=element('div','ui-card machineStatus'+(m.status==='Operando'?' operating':''));card.append(m.type==='solar'?buildThumb(m.type):uiItemIcon(m.type),element('span','ui-caption','Estado'),element('strong','statusValue',m.status||'Pronta'));if(m.type==='reactor')card.dataset.reactor=m.index;body.append(card);appendCondition(p);if(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(m.type)))line('Orientação',button('Espelhar',()=>{const r=core.flipAt(p.x,p.z);notice(r.reason||'Estrutura espelhada',!r.ok);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));saveGame();}}));if(['split','merge'].includes(m.type))appendJunctionFilters(p,m);if(['storage','warehouse'].includes(m.type)){appendStoragePanel(p);if(!dlg.open)dlg.showModal();return;}if(m.type==='tunnel'){const p2=core.coords(m.link),s=core.tunnelStatus(m.index);line((m.role==='in'?'Entrada':'Saída')+' '+icons[m.dir]+' · Terminal vinculado: '+p2.x+', '+p2.z);line(s.input?'Entrada conectada':s.inputPresent?'Entrada: esteira em sentido incorreto':'Entrada: sem alimentação');line(s.output?'Saída conectada':s.outputPresent?'Saída: direção incompatível':'Saída: sem esteira');if(s.blocked)line('Saída bloqueada');line('Entrada: '+(s.entryItem?core.cargoName(s.entryItem):'vazia')+' · Saída: '+(s.exitItem?core.cargoName(s.exitItem):'vazia'));line('Sentido',button('⇄ Inverter par',()=>{const r=core.reverseTunnel(p.x,p.z);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Sentido da subterrânea invertido.');}}));}if(core.ELECTRIC_UPGRADES[m.type]&&!core.conversionUnlocked(m.type)){const project=core.conversionProject(m.type);line('Conversão elétrica · Exige o projeto '+project.name+'. '+projectRoutes(project));}else if(core.ELECTRIC_UPGRADES[m.type]){const cost=core.upgradeCost(m.type),label=Object.entries(cost).map(([k,n])=>n+' '+core.I[k][0]).join(' · ');line('Conversão elétrica'+(core.sandbox?' · Grátis':' · '+label),button('⚡ Converter',async()=>{if(!await showFabrikDialog({title:'Conversão elétrica',message:'Converter para '+names[core.ELECTRIC_UPGRADES[m.type]]+'?',acceptLabel:'Converter'}))return;const r=core.upgradeAt(p.x,p.z);if(!r.ok){await showFabrikDialog({title:'Conversão indisponível',message:r.reason,acceptLabel:'Fechar',cancelLabel:null});return;}rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Máquina convertida para elétrica.');}));}if(['pump','pipe','tank','underpipe','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'].includes(m.type)){const f=core.getFluidInfo(m.index);line(f.conflict?'Conflito de fluidos':f.fluid?core.FLUID_NAMES[f.fluid]:'Vazio');line('Volume: '+f.volume+' / '+f.capacity+' u · Vazão: '+f.flow+' u/tick');if(m.type==='tank'){const bar=document.createElement('progress');bar.max=core.TANK_CAPACITY;bar.value=f.volume;bar.style.width='100%';body.append(bar);line('Reservatório',button('Esvaziar',async()=>{if(await showFabrikDialog({title:'Esvaziar reservatório',message:'Descartar todo o fluido armazenado?',acceptLabel:'Esvaziar',danger:true})){core.drainTank(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}}));}if(m.type==='pump')line('Captação provisória · 2 unidades a cada 4 ticks');if(m.type==='oilrig')line('Jazida: '+core.deposits[m.depositId].n+' unidades');if(['refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m.type)){for(const p of core.fluidPorts(m.index))line(icons[p.d]+' '+(p.mode==='in'?'Entrada ':'Saída ')+core.FLUID_NAMES[p.k]+' · '+((p.mode==='in'?m.fluids:m.fluidOut)[p.k]||0));}if(m.type==='vent'){const v=document.createElement('input');v.type='number';v.min=0;v.max=100;v.step=1;v.value=m.ventLimit;line('Reserva de oxigênio (0–100)',v,button('Aplicar',()=>{if(core.setVentLimit(p.x,p.z,Number(v.value)))openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.type==='underpipe')line('Terminal conectado: '+core.coords(m.link).x+', '+core.coords(m.link).z);}if(m.type==='shiplarge'){line('Receita '+money(m.revenue||0));line('Vendas automáticas',button(m.salesPaused?'Ativar':'Desativar',()=>{core.setSalesPaused(!m.salesPaused,m.index);saveGame();openMachine(p,core.inspectAt(p.x,p.z));}));line('Análise comercial',button('Mercado industrial',()=>openMarket()));}if(powerNodeType(m.type))appendPowerNode(p,m);if(core.ELECTRIC_POWER[m.type])line('Consumo: '+usesPower(m.type)+' trabalhando · '+formatPower(core.ELECTRIC_POWER[m.type]*core.powerRules.idleShare)+' ociosa');if(['inserter','longinserter'].includes(m.type)){const filter=document.createElement('select');filter.setAttribute('aria-label','Material transportado');for(const k of ['all',...core.cargoKeys]){const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'Qualquer material':core.cargoName(k);filter.append(o);}filter.value=m.filter;filter.onchange=()=>{core.setArmFilter(p.x,p.z,filter.value);};line('Filtro',filter);line('Alcance: '+(m.type==='longinserter'?2:1)+' célula(s) · '+icons[m.dir]);}const fabricator=m.type==='fabricator',rs=(core.recipes[m.type]||[]).filter(k=>!fabricator||core.fabricationUnlocked(k));if(rs.length){const s=document.createElement('select');s.setAttribute('aria-label','Receita');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||core.N[k]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{if(core.setRecipe(p.x,p.z,s.value)&&m.type==='reactor')saveGame();openMachine(p,core.inspectAt(p.x,p.z));};line(fabricator?'Kit a fabricar':'Receita',s);if(m.type==='reactor'){
  const [inputs,qty]=core.R[m.recipe],flow=element('div','recipeFlow');
  flow.append(uiItemIcon('naphtha'),element('span','',inputs.naphtha+' × Nafta'),element('span','recipeArrow','→'),uiItemIcon(m.recipe),element('span','',qty+' × '+uiName(m.recipe)));
  line('4 s · alimentação por tubo',flow);
@@ -5079,6 +5113,7 @@ function openIndustrialGuide(initial=''){
     flow(k,dr01.inputs,1,'workshop');
     content.append(element('p','tradeNote','60 s na Oficina Mecânica. Retire o DR-01 do estoque e instale na Estação de Operação de Drones. Para o Módulo de Câmera: Pedra → Areia no Britador → Vidro na Fornalha.'+(hasShop?' O vidro também pode ser comprado.':'')));
    }else if(core.R[k]&&core.I[k]){
+    if(core.maintenance.kits[k]){const kit=core.maintenance.kits[k];content.append(element('p','tradeNote','Manutenção de máquinas '+{conventional:'convencionais',electric:'elétricas',advanced:'avançadas'}[kit.tier]+'. '+fullText(core,kit)+' Em emergência, '+kit.batch+' unidades podem ser feitas à mão em Condição industrial → Kits, com '+Object.entries(kit.emergency).map(([a,n])=>n+' × '+uiName(a)).join(' e ')+'.'));}
     if(core.canHandCraft(k))content.append(element('p','tradeNote','Também pode ser feito à mão, em Construir → Produtos.'));
     const stages=guideProductionStages(core,k);for(const st of stages)flow(st.key,st.inputs,st.out,st.machine);
     const machines=stages.map(st=>st.machine).filter(Boolean);
@@ -5091,6 +5126,7 @@ function openIndustrialGuide(initial=''){
     const {seller,reputation}=core.equipmentRoutes(k);
     if(seller)content.append(element('p','tradeNote','À venda na '+seller.name+', no Modo operacional'+(reputation?', com '+reputation+' de reputação':'')+'.'));
     if(k==='laboratory')content.append(element('p','tradeNote','2 × 2 · '+usesPower('laboratory')+' durante a pesquisa. Pesquisa um projeto técnico por vez, com componentes industriais. Guarda '+core.laboratoryRules.capacity+' no total e até '+core.laboratoryRules.perItem+' de cada componente. Entregue por esteira ou braço em qualquer lado menos a frente, ou pelo inventário. Sem energia, as entradas e a pesquisa param, e o progresso fica preservado.'));
+    if(core.maintenance.stations[k]){const s=core.maintenance.stations[k];content.append(element('p','tradeNote','2 × 2 · '+usesPower(k)+' durante os serviços. Atende máquinas a até '+s.reach+' células, '+s.slots+(s.slots===1?' por vez':' ao mesmo tempo')+', no ritmo '+s.speed.toLocaleString('pt-BR')+'×. Guarda '+s.capacity+' kits, até '+s.perItem+' de cada. Entregue os kits por esteira ou braço em qualquer lado menos a frente, ou pelo inventário. Peça os serviços em Condição industrial. Sem energia, eles pausam sem perder peças nem progresso. A estação também desgasta.'));}
     if(k==='fabricator')content.append(element('p','tradeNote','Transforma componentes em kits de equipamentos. Os básicos já vêm liberados; os demais exigem projetos técnicos. Ligue à rede elétrica, escolha o kit em Interagir e entregue os componentes por esteira, braço ou inventário, em qualquer lado menos a saída. O kit sai pela frente e pode seguir por esteira até um depósito.'));
     if(core.recipes.fabricator.includes(k)){const project=core.projectOf(k);if(project)content.append(element('p','tradeNote',(core.projects.has(project.id)?'Projeto desbloqueado: ':'Na fabricadora, exige o projeto ')+project.name+'.'+(core.projects.has(project.id)?'':' '+projectRoutes(project))));flow(k,core.C[k],1,'fabricator');}
     if(core.canHandBuild(k,false))flow(k,core.C[k],1,null,true);if(hasShop&&core.TYPES.includes(k))content.append(button('+ Carrinho',()=>addMachines([k])));
@@ -5744,7 +5780,7 @@ function loop(){
  safeView.update(dt);
  if(benchmark)benchmarkCamera(performance.now());
  const simulationStart=measured?performance.now():0;let tickCount=0;
- if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();watchResearch();if(core.getClock()%25===0)watchCondition();if(practice?.i===5)renderPractice();for(const [i,view] of dockVisuals)syncDroneDock(view,core.grid[i]);moves=core.getMoves();tickCount++;}}
+ if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.maintenance.setWorker(companyPosition());core.tick();updatePresence();watchResearch();if(core.getClock()%25===0)watchCondition();if(practice?.i===5)renderPractice();for(const [i,view] of dockVisuals)syncDroneDock(view,core.grid[i]);moves=core.getMoves();tickCount++;}}
  if(tickCount&&core.getClock()%5<tickCount)syncDepositVisuals(); // crescimento das árvores
  const simulationMs=measured?performance.now()-simulationStart:0;
  if(droneFlight?.active)droneFlight.update(dt);
@@ -5774,7 +5810,7 @@ function loop(){
   if(a.type==='mine')animateMiner(a,dt,playing);
   if(a.type==='workshop')updateWorkshop(a,camera.position.distanceTo(a.root.position),furnaceNightFactor);
   if(a.type==='smartwarehouse')updateSmartWarehouse(a,dt,playing,camera.position.distanceTo(a.root.position));
-  if(a.gridKit)updateGridHardware(a,core.powerNodes[a.base].storage,camera);
+  if(a.gridKit)updateGridHardware(a,core.powerNodes[a.base]?.storage,camera);
   else if(a.base==='generator')updateCoalGenerator(a,dt,playing,camera,visualFrustum,coalMinerFX);
   else if(a.crush)updateCoalCrusher(a,core,itemCatalog,dt,playing,camera,visualFrustum,coalMinerFX,blend);
   else if(a.type==='industrial')updateIndustrial(a,core,dt,playing,camera.position.distanceTo(a.root.position),blend,tickNow);

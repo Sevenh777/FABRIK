@@ -28,6 +28,7 @@ export const powerUse=Object.freeze({
  electricrolling:225,electricmine:225,oilrig:225,laboratory:225,
  electricsteelworks:300,smartwarehouse:300,electrolyzer:300,reactor:300,fabricator:300,
  electricblast:375,hydrogenfurnace:375,refinery:450,
+ maintenance1:150,maintenance2:300,maintenance3:600, // durante os serviços
 });
 
 // Componentes da rede. coverage: alcance até as máquinas e entre equipamentos vizinhos;
