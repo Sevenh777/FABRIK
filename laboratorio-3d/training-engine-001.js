@@ -19,22 +19,25 @@ function readProgress(raw,steps,version){
  return {steps:{...raw.steps},active:raw.active??null,from:raw.from};
 }
 
-// steps: [{id,chapter,read(ctx),goal,since,applies(ctx)}]
+// steps: [{id,chapter,read(ctx),goal,since,applies(ctx),legacy,fresh}]
 //  read: medida atual. since: conta só o que acontecer depois de a etapa começar.
-// legacyIndex: progresso dos saves até a 0.3.107 (quantas etapas ficaram para trás).
-export function createTraining({steps,version,saved,legacyIndex=0}){
+//  legacy: número equivalente nos saves até a 0.3.107. fresh: etapa que não existia neles.
+// legacyIndex: esse número, no save aberto. entry(n): posição correspondente no roteiro atual.
+// end: número de quem terminou. upgrade(saved): traz o progresso de um roteiro anterior.
+export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end=steps.length,upgrade=x=>x}){
  const known=new Set(steps.map(s=>s.id));
  if(known.size!==steps.length)throw Error('ID de etapa repetido');
  let results={},active=null,from;
  const index=()=>Object.keys(results).length;
+ const legacyAt=i=>i>=steps.length?end:steps[i].legacy??i;
 
  function start(state,position){
-  const p=readProgress(state,steps,version);
+  const p=readProgress(upgrade(state),steps,version);
   // Uma versão anterior do jogo não conhece este campo; na divergência, vale o índice.
-  const agrees=p&&(position===undefined||Object.keys(p.steps).length===position);
+  const agrees=p&&(position===undefined||legacyAt(Object.keys(p.steps).length)===position);
   if(agrees){results=p.steps;active=p.active;from=p.from;return;}
-  const n=Math.max(0,Math.min(steps.length,Number.isInteger(position)?position:0));
-  results=Object.fromEntries(steps.slice(0,n).map(s=>[s.id,'done']));active=null;from=undefined;
+  const n=Math.max(0,Math.min(steps.length,Number.isInteger(position)?entry(Math.max(0,position)):0));
+  results=Object.fromEntries(steps.slice(0,n).map(s=>[s.id,s.fresh?'off':'done']));active=null;from=undefined;
  }
  start(saved,legacyIndex);
 
@@ -62,6 +65,12 @@ export function createTraining({steps,version,saved,legacyIndex=0}){
  return {
   steps,update,progress,
   get index(){return index();},
+  get legacy(){return legacyAt(index());},
+  // Posição dentro do capítulo ativo.
+  get chapter(){
+   const n=current()?.chapter,list=steps.filter(s=>s.chapter===n);
+   return current()?{id:n,at:list.indexOf(current())+1,of:list.length}:null;
+  },
   get step(){return current();},
   get id(){return current()?.id??null;},
   get finished(){return !current();},
@@ -73,6 +82,12 @@ export function createTraining({steps,version,saved,legacyIndex=0}){
   },
   status:id=>!known.has(id)?null:results[id]??(id===current()?.id?'active':'locked'),
   skip(id){if(!id||current()?.id!==id)return false;finish('skipped');return true;},
+  // Pula o que falta do capítulo ativo. Não entrega dinheiro nem item.
+  skipChapter(n){
+   if(n===undefined||current()?.chapter!==n)return false;
+   while(current()?.chapter===n)finish('skipped');
+   return true;
+  },
   reset(){start(null,0);},
   restore(state){start(state,undefined);},
   save:()=>({v:TRAINING_SAVE,script:version,active,steps:{...results},...(from===undefined?{}:{from})}),

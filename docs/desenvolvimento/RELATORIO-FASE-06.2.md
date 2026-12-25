@@ -1,6 +1,6 @@
 # Relatório da Fase 06.2 — Base do motor de treinamento
 
-**Estado:** concluída, aguarda aprovação para mesclar | **Versão:** LAB 0.3.107 → 0.3.108 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #80, `a84da60`) | **Versão:** LAB 0.3.107 → 0.3.108 | **Data:** 25/12/2026
 **Branch:** `claude/wizardly-newton-q8baid` | **Base:** `bbc004f` (merge do PR #79)
 
 ## O que muda para o jogador

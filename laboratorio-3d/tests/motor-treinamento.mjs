@@ -1,34 +1,30 @@
-// Motor do treinamento (Fase 06.2): roteiro com IDs, validação, save, migração e dispositivo.
+// Motor do treinamento (Fases 06.2 e 06.3): roteiro com IDs, validação, save, migração e dispositivo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {trainingTasks} from '../training-002.js';
-import {trainingSteps,SCRIPT_VERSION,forDevice} from '../training-script-001.js';
+import {trainingSteps,trainingScript,forDevice} from '../training-script-001.js';
 import {createTraining,entryChapter} from '../training-engine-001.js';
 import {createInputDevice} from '../input-device-001.js';
 import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../save-transfer-001.js';
 
 const copy=x=>JSON.parse(JSON.stringify(x));
-const real=(saved,legacyIndex)=>createTraining({version:SCRIPT_VERSION,saved,legacyIndex,
- steps:trainingSteps.map((s,i)=>({...s,goal:trainingTasks[i][3]||1,read:x=>trainingTasks[i][2](x.core,x.pan,x.zoom)}))});
+const real=(saved,legacyIndex)=>createTraining({...trainingScript,saved,legacyIndex});
+const old=trainingSteps.filter(s=>!s.fresh);
 // Roteiro curto e controlado para as regras do motor.
 const short=(saved,legacyIndex,extra={})=>createTraining({version:1,saved,legacyIndex,steps:[
  {id:'a',read:w=>w.a},{id:'b',goal:3,since:true,read:w=>w.b},{id:'c',read:w=>w.c,applies:w=>!w.noC},{id:'d',read:w=>w.d}],...extra});
 const zero=extra=>({a:0,b:0,c:0,d:0,...extra});
 
-test('roteiro: um ID único e uma aula por etapa, na ordem das leituras',()=>{
- assert.equal(trainingSteps.length,trainingTasks.length);
+test('roteiro: IDs únicos e permanentes, na ordem',()=>{
  assert.equal(new Set(trainingSteps.map(s=>s.id)).size,trainingSteps.length);
+ const chapter=(c,n)=>Array.from({length:n},(_,i)=>c+'-'+String(i+1).padStart(2,'0'));
  // IDs gravados em saves: mudar esta lista quebra partidas.
- assert.deepEqual(trainingSteps.map(s=>s.id),['camera-mover','camera-zoom','coletar-madeira','coletar-pedra','coletar-ferro','coletar-carvao','montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro','reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao','entrega-timber']);
- for(const s of trainingSteps){assert(Number.isInteger(s.lesson),s.id);assert(s.quick||s.delivery,s.id);}
- const gear=createFabrik3DCore({empty:true,size:192});
- for(const [id,k,n] of [['coletar-madeira','wood',10],['coletar-pedra','stone',10],['coletar-ferro','iron',25],['coletar-carvao','coal',20]]){
-  gear.inv[k]=n;
-  const i=trainingSteps.findIndex(s=>s.id===id);
-  assert(trainingTasks[i][2](gear)>=trainingTasks[i][3],id+' lê o recurso certo');
- }
+ assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),'montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro','reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao','entrega-timber']);
+ for(const s of trainingSteps){assert(Number.isInteger(s.lesson)&&s.title&&s.action&&s.help&&s.skill,s.id);assert(s.quick||s.delivery,s.id);}
+ assert.deepEqual(old.map(s=>s.legacy),Array.from({length:14},(_,i)=>i+6));
+ for(const s of old)assert.equal(s.title,trainingTasks[s.legacy][0]);
 });
 
 test('interface: nenhuma etapa é identificada por número',()=>{
@@ -36,7 +32,7 @@ test('interface: nenhuma etapa é identificada por número',()=>{
  assert.doesNotMatch(html,/training\.index\s*[<>=!]/);
  assert.doesNotMatch(html,/trainingTasks\[\d/);
  const ids=new Set(trainingSteps.map(s=>s.id)),used=[...html.matchAll(/training\.(?:is|reached)\('([^']+)'/g)].map(m=>m[1]);
- assert(used.length>8);for(const id of used)assert(ids.has(id),id);
+ assert(used.length>6);for(const id of used)assert(ids.has(id),id);
 });
 
 test('validação é idempotente e separa concluída, reconhecida, pulada e não aplicável',()=>{
@@ -80,31 +76,50 @@ const camera={position:[110,20,110],target:[96,0,96]};
 const oldState=n=>({schema:1,savedAt:1,core:createFabrik3DCore({empty:true,size:192}).exportState(),trainingStep:n,trainingPan:n>0,trainingZoom:n>1,camera});
 const parse=state=>parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.107'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});
 
-test('migração: cópias de saves antigos nas posições 0 a 20 continuam na mesma etapa',()=>{
+const entryId=n=>n===20?null:n>=6?old[n-6].id:n>=2?'C02-01':'C01-01';
+test('migração: cópias de saves antigos nas posições 0 a 20 entram no ponto certo',()=>{
  const base=oldState(0);
  for(let n=0;n<=20;n++){
   const original={...copy(base),trainingStep:n},before=JSON.stringify(original);
   const s=parse(original);assert(s.ok,s.error);
   const state=s.file.state,t=real(state.training,state.trainingStep);
-  assert.equal(t.index,n);assert.equal(t.id,trainingSteps[n]?.id??null);assert.equal(t.finished,n===20);
+  assert.equal(t.id,entryId(n));assert.equal(t.finished,n===20);
   assert.equal(JSON.stringify(original),before,'a cópia não é alterada');
-  // Grava no formato novo, exporta, importa e abre de novo.
-  const next={...state,trainingStep:t.index,training:t.save()},again=parse(next);
+  if(n>=6)assert.equal(t.legacy,n);
+  // Lição nova que o jogador não viu fica como não aplicável, e não como feita.
+  if(n>=2)assert.equal(t.status('C01-03'),'off');
+  const next={...state,trainingStep:t.legacy,training:t.save()},again=parse(next);
   assert(again.ok,again.error);
   const r=real(again.file.state.training,again.file.state.trainingStep);
   assert.equal(r.id,t.id);assert.deepEqual(r.save(),t.save());
   assert.deepEqual(again.file.state.core,state.core,'a fábrica não muda');
-  // A 0.3.107 só exige o índice, que segue válido.
-  assert(Number.isInteger(next.trainingStep)&&next.trainingStep===n);
  }
 });
 
-test('migração: o mundo real decide o que já está feito e nada é refeito',()=>{
- const s=oldState(2);s.core.inv.wood=10;s.core.inv.stone=10;
- const core=createFabrik3DCore({empty:true,size:192,state:s.core}),t=real(undefined,2),before=JSON.stringify(core.exportState());
- assert.deepEqual(t.update({core,pan:true,zoom:true}),[['coletar-madeira','known'],['coletar-pedra','known']]);
- assert.equal(t.id,'coletar-ferro');
- assert.equal(JSON.stringify(core.exportState()),before,'validar não altera a partida');
+test('migração: progresso da 0.3.108 mantém os resultados das etapas que continuam',()=>{
+ const ids=['camera-mover','camera-zoom','coletar-madeira','coletar-pedra','coletar-ferro','coletar-carvao',...old.map(s=>s.id)];
+ for(let n=0;n<=20;n++){
+  const raw={v:1,script:1,active:ids[n]??null,steps:Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,i%2?'skipped':'done']))},before=JSON.stringify(raw);
+  const t=real(raw,n);
+  assert.equal(t.id,entryId(n),String(n));
+  if(n>6){assert.equal(t.status('montar-fornalha'),'done');if(n>7)assert.equal(t.status('fornalha-minerio'),'skipped');}
+  assert.equal(JSON.stringify(raw),before);
+ }
+ for(const bad of [{v:1,script:1,steps:null},{v:1,script:1,steps:{x:'done'}},{v:1,script:1,steps:{'fornalha-minerio':'done'}}])assert.equal(real(bad,8).id,'fornalha-carvao');
+});
+
+test('número gravado para versões antigas nunca passa do que elas aceitam',()=>{
+ const t=real(undefined,0),seen=[];
+ while(!t.finished){seen.push(t.legacy);assert(t.skip(t.id));}
+ assert.equal(t.legacy,20);
+ assert(seen.every((n,i)=>n>=0&&n<20&&(!i||n>=seen[i-1])));
+});
+
+test('pular capítulo: só o ativo, e segue no próximo',()=>{
+ const t=real(undefined,0);
+ assert.deepEqual(t.chapter,{id:1,at:1,of:9});assert(!t.skipChapter(2)&&!t.skipChapter());
+ assert(t.skipChapter(1));assert.equal(t.id,'C02-01');assert(t.skipChapter(2));assert.equal(t.id,'montar-fornalha');
+ assert.equal(t.status('C02-11'),'skipped');
 });
 
 test('capítulo de entrada segue a tabela aprovada; quem concluiu continua concluído',()=>{
@@ -131,7 +146,7 @@ test('textos: só o gesto muda, e nenhum gesto de toque sobra no mouse ou no con
   if(d!=='touch')assert.doesNotMatch(text,/\btoques?\b|\bdedos?\b/i,s.id+' '+d);
   if(d==='pad')assert.doesNotMatch(text,/\bcliques?\b|mouse/i,s.id);
  }
- for(const [,text] of trainingTasks)for(const d of ['mouse','pad'])assert.doesNotMatch(forDevice(text,d),/\btoques? (?!uma)|cada pressione|um pressione/i);
+ for(const text of trainingSteps.flatMap(s=>[s.action,s.help]))for(const d of ['mouse','pad'])assert.doesNotMatch(forDevice(text,d),/\btoques? (?!uma)|cada pressione|um pressione/i);
  assert.equal(forDevice('Toque duas vezes na fornalha.','pad'),'Pressione A duas vezes na fornalha.');
  assert.equal(forDevice('Deixe a jazida livre e confirme em ✓.','pad'),'Deixe a jazida livre e confirme com RT.');
  assert.equal(forDevice('Toque nas pedras'),'Toque nas pedras');assert.equal(forDevice(undefined,'pad'),'');

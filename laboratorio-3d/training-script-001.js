@@ -1,18 +1,18 @@
-// Roteiro do treinamento como dados. O texto longo e a leitura de cada etapa ficam em training-002.js,
-// na mesma ordem. O save identifica a etapa pelo ID: nunca reaproveite nem renomeie um.
-export const SCRIPT_VERSION=1;
+// Roteiro do treinamento como dados. C01 e C02 vêm de training-chapters-001.js. As etapas seguintes
+// ainda são as do tutorial anterior, com texto e leitura em training-002.js.
+// O save identifica a etapa pelo ID: nunca reaproveite nem renomeie um.
+import {trainingTasks} from './training-002.js?v=009';
+import {chapterSteps} from './training-chapters-001.js?v=001';
+// 1: LAB 0.3.108, vinte etapas. 2: C01 e C02 no lugar das seis primeiras.
+export const SCRIPT_VERSION=2;
+export const LEGACY_END=trainingTasks.length;
+export const chapterNames={1:'Primeiros passos',2:'Extração e primeiro dinheiro',3:'Construção',4:'Automação logística',5:'Primeira encomenda'};
 
-// chapter: capítulo do roteiro novo (documento 11) por onde o jogador entra ao migrar.
-// lesson: aula da Escola. buy: equipamento comprado antes. build: item do catálogo.
-// tool: ferramenta da barra. find: atalhos de busca no painel. belt: ligação guiada.
-// quick: instrução curta. Um texto vale para todos os dispositivos, com o verbo adaptado.
-export const trainingSteps=[
- {id:'camera-mover',chapter:1,lesson:0,quick:{touch:'Arraste o mapa para explorar',mouse:'Arraste com o botão esquerdo para explorar',pad:'Mova o analógico esquerdo para explorar'}},
- {id:'camera-zoom',chapter:1,lesson:0,quick:{touch:'Abra e feche dois dedos para aproximar',mouse:'Use a roda do mouse para aproximar',pad:'Use RT e LT para aproximar e afastar'}},
- {id:'coletar-madeira',chapter:2,lesson:1,tool:'hand',collect:'madeira',quick:'Toque nos pinheiros'},
- {id:'coletar-pedra',chapter:2,lesson:1,tool:'hand',collect:'pedra',quick:'Toque nas pedras'},
- {id:'coletar-ferro',chapter:2,lesson:1,tool:'hand',collect:'ferro',quick:'Toque no minério de ferro'},
- {id:'coletar-carvao',chapter:2,lesson:1,tool:'hand',collect:'carvão',quick:'Toque no carvão'},
+// chapter e skill: capítulo e competência mostrados. lesson: aula da Escola.
+// legacy: etapa equivalente na numeração de 0 a 20, que continua gravada para versões antigas.
+// buy: equipamento comprado antes. build: item do catálogo. tool: ferramenta da barra.
+// find: atalhos de busca no painel. belt: ligação guiada. quick: instrução curta.
+const previous=[
  {id:'montar-fornalha',chapter:3,lesson:2,buy:'furnace',build:'furnace',quick:'Construir → Produção → Fornalha'},
  {id:'fornalha-minerio',chapter:3,lesson:4,tool:'inspect',open:'furnace',find:['coal','iron'],quick:'Interagir → 2 toques na fornalha → Min. ferro +10'},
  {id:'fornalha-carvao',chapter:3,lesson:4,tool:'inspect',open:'furnace',find:['coal'],quick:'Carvão mineral → toque 3 vezes em +1'},
@@ -28,6 +28,23 @@ export const trainingSteps=[
  {id:'esteira-expedicao',chapter:4,lesson:12,build:'belt',belt:'sale',find:['wood','furnace','coal'],quick:{touch:'Toque em Guiar para ligar a fornalha à Expedição',mouse:'Clique em Guiar para ligar a fornalha à Expedição',pad:'Y → Logística → Esteira, da fornalha à Expedição'}},
  {id:'entrega-timber',chapter:5,lesson:13,delivery:true},
 ];
+const FIRST=LEGACY_END-previous.length,skills={3:'Construção',4:'Automação',5:'Contratos'};
+export const trainingSteps=[...chapterSteps,...previous.map((s,i)=>{
+ const [title,text,read,goal=1,target,item]=trainingTasks[FIRST+i],[action,help]=text.split('\n');
+ return {...s,skill:skills[s.chapter],legacy:FIRST+i,title,action,help,goal,target,item,read:w=>read(w.core)};
+})];
+
+const at=id=>trainingSteps.findIndex(s=>s.id===id);
+// Posição no roteiro para quem vem só com o número de 0 a 20 (documento 11, seção 10.3).
+export const legacyEntry=n=>n>=LEGACY_END?trainingSteps.length:n>=FIRST?at(previous[n-FIRST].id):at(n>=2?'C02-01':'C01-01');
+// Progresso gravado pela versão 1. Daqui saem os resultados das etapas que continuam existindo.
+export function upgradeProgress(raw){
+ if(raw?.script!==1||!raw.steps||typeof raw.steps!=='object')return raw;
+ const kept=previous.filter(s=>Object.hasOwn(raw.steps,s.id));
+ if(!kept.length&&raw.active!==previous[0].id)return null; // câmera ou coleta: vale o número gravado
+ return {...raw,script:SCRIPT_VERSION,steps:Object.fromEntries([...chapterSteps.map(s=>[s.id,'off']),...kept.map(s=>[s.id,raw.steps[s.id]])])};
+}
+export const trainingScript={steps:trainingSteps,version:SCRIPT_VERSION,entry:legacyEntry,end:LEGACY_END,upgrade:upgradeProgress};
 
 const swap=(find,replace)=>text=>text.replace(find,replace);
 // As instruções são escritas para toque. Aqui muda só o gesto.
@@ -42,6 +59,7 @@ const verbs={
   swap(/^Toque na engrenagem lateral/,'Pressione A de novo na máquina'),
   swap(/^Coletar → toque/,'Direcional ← → pressione A'),
   swap(/^Localizar → colete/,'Direcional ← para coletar'),
+  swap(/Toque e segure/g,'Segure A'),swap(/toque em Inspecionar/g,'pressione A'),
   swap(/Toque duas vezes/g,'Pressione A duas vezes'),
   swap(/toque em ✓/g,'pressione RT'),swap(/confirme em ✓/g,'confirme com RT'),
   swap(/\bToque\b/g,'Pressione A'),swap(/\btoque\b/g,'pressione A')],
