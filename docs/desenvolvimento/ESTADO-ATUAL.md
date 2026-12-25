@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 e 05.1 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.2 implementada, aguardando aprovação.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 e 05.2 concluídas e mescladas. Fase 04 (contratos) encerrada. Nenhuma tarefa em andamento.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #71.
-- Versão do jogo: 0.3.102 na `main`; 0.3.103 na branch da Fase 05.2 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #72.
+- Versão do jogo: 0.3.103 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -36,7 +36,7 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 e 05.1 
 | 04.6 — Integração final dos contratos | Aprovada e mesclada (PR #70) |
 | Economia e progressão (demais itens) | Pendente |
 | 05.1 — Infraestrutura energética | Aprovada e mesclada (PR #71) |
-| 05.2 — Desgaste e eficiência das máquinas | Implementada, aguardando aprovação |
+| 05.2 — Desgaste e eficiência das máquinas | Aprovada e mesclada (PR #72) |
 | Infraestrutura (demais etapas da Fase 05) | Pendente |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -326,7 +326,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Reparo provisório pago, a ser trocado pela manutenção da Fase 05.3 (`repairAt`, no núcleo).
 - Saves: campos opcionais `wear` em cada máquina e `usedKits` nas guardadas. Os da 0.3.102 abrem em 100%. A volta para a 0.3.102 não é garantida.
 - Testes: 62 de 62 aprovados. Detalhes em `RELATORIO-FASE-05.2.md`.
-- Aprovação e mesclagem: pendentes.
+- Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #72).
 
 ## Pendências
 - Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.

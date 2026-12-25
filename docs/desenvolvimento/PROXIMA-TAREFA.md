@@ -1,6 +1,6 @@
 # Tarefa 05.2 — Desgaste e eficiência das máquinas
 
-**Estado: implementada, aguardando revisão e aprovação do proprietário.** Não mesclada. A Fase 05.3 (manutenção) depende de autorização.
+**Estado: aprovada e mesclada (PR #72).** A Fase 05.3 (manutenção) depende de autorização.
 
 ## Objetivo
 Dar a cada máquina uma integridade própria, que cai com o trabalho e reduz a eficiência, com falhas temporárias, painel de condição e reparo provisório. A condição é comunicada só pela interface.
@@ -19,7 +19,3 @@ Representação visual do desgaste, manutenção definitiva, narrativa, tutorial
 - Saves da 0.3.102 abrem com tudo em 100%.
 - Desgaste calculado por tick; modelos e custo de renderização iguais com máquinas novas ou gastas.
 - `npm test` sem falhas.
-
-## Para o proprietário decidir
-- As interpretações da seção 6 do documento 10.
-- Os valores provisórios da seção 7.

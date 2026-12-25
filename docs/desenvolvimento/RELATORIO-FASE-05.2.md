@@ -1,6 +1,6 @@
 # Fase 05.2 — Desgaste e eficiência das máquinas
 
-**Estado:** aguardando aprovação | **Versão:** LAB 0.3.102 → 0.3.103 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #72) | **Versão:** LAB 0.3.102 → 0.3.103 | **Data:** 25/12/2026
 **Branch:** `claude/ecstatic-pasteur-ss8r59` | **Base:** `617f902` | **Commits do código:** `8600c04` e `2eb6e41`
 
 ## O que mudou no jogo
@@ -74,6 +74,5 @@ Medido de novo após a remoção, neste ambiente, com 2.609 estruturas e 2.388 m
 - O reparo é individual, sem opção em lote, para não antecipar a manutenção.
 
 ## Pendências
-- Aprovar as interpretações e os valores provisórios do documento 10.
 - Calibrar vida útil, perdas e preço do reparo em partida longa.
 - Trocar o reparo provisório pela manutenção, na Fase 05.3, quando autorizada.
