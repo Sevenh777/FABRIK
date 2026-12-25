@@ -80,7 +80,7 @@ test('recorrente: um registro por contrato, com o total dos ciclos e sem crescer
  assert.equal(c.contractHistory('atlas').earlier,0);
 });
 
-const record=(id,extra)=>({id,product:id%2?'plank':'crate',quantity:20,reward:200,delivered:20,at:1,end:2,rep:3,result:id%5?'done':'cancelled',...extra});
+const record=(id,extra)=>({id,product:id%2?'plank':'crate',quantity:20,reward:200,partial:true,delivered:20,at:1,end:2,rep:3,result:id%5?'done':'cancelled',...extra});
 test('consulta: filtros, páginas do mais novo ao mais antigo e conclusões sem registro',()=>{
  const history=Array.from({length:25},(_,i)=>record(i+1)),c=world('timber',{serial:30,history,completed:23}),seen=[];
  for(let offset=0;;offset+=contractHistoryRules.page){
@@ -98,11 +98,11 @@ test('consulta: filtros, páginas do mais novo ao mais antigo e conclusões sem 
 
 test('limite: o registro novo entra, sai o comum mais antigo e a especial fica',()=>{
  const {limit}=contractHistoryRules,id=limit+5;
- const history=Array.from({length:limit},(_,i)=>record(i+1,i?{}:{order:'a',description:'Texto original'}));
+ const history=Array.from({length:limit+1},(_,i)=>record(i+1,i?{}:{order:'a',description:'Texto original'}));
  const c=world('timber',{serial:id,history,contracts:[{...offer('plank'),end:undefined,id,delivered:19}]});c.inv.plank=1;
  assert(c.deliverToCompany('timber',1,c.coords([...c.publicRoads.timber.lot][0]),id).completed);
  const list=holder(c.exportState(),'timber').company.history;
- assert.equal(list.length,limit);assert.deepEqual([list[0].id,list[1].id,list.at(-1).id],[1,3,id]);
+ assert.equal(list.length,limit+1);assert.deepEqual([list[0].id,list[1].id,list.at(-1).id],[1,3,id]);
  assert(JSON.stringify(list).length<100000,'menos de 100 kB por empresa cheia');
 });
 
