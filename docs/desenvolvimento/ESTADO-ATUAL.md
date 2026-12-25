@@ -330,7 +330,8 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #72).
 
 ### Fase 05.3 — Manutenção industrial (25/12/2026)
-- Branch: `claude/ecstatic-pasteur-ss8r59`; base `6bac4b2`; código em `a78cd30`. Versão 0.3.104.
+- Branch: `claude/ecstatic-pasteur-ss8r59`; base `6bac4b2`; código em `a78cd30` e `2a127f6`. Versão 0.3.104.
+- Custos rebalanceados antes da mesclagem: kits por máquina, com a recuperação integral entre 40% e 70% do preço de compra.
 - 40 decisões registradas no documento 10, seções 9 a 12. Parâmetros em `maintenance-rules-001.js`.
 - O reparo provisório pago da Fase 05.2 foi removido.
 - Saves: campo novo `maintenance` (caixa de ferramentas e ajustes) e, nas máquinas, `service` e o histórico em `wear.trend`. Os da 0.3.103 abrem com o mesmo conteúdo. A volta para a 0.3.103 não é garantida.
@@ -338,7 +339,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Aprovação e mesclagem: pendente.
 
 ## Pendências
-- Manutenção: kits, preços, tempos, alcances e projetos provisórios, a calibrar. `restore`, `capacity` e `perItem`, em `maintenance-rules-001.js`, também validam o save: reduzi-los pode fazer saves existentes serem recusados.
+- Manutenção: kits, preços, tempos, alcances e projetos provisórios, a calibrar. `capacity` e `perItem`, em `maintenance-rules-001.js`, também validam o save: reduzi-los pode fazer saves existentes serem recusados.
 - Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, resta comprar kits, com o dinheiro da venda de madeira ou sucata.
 - Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.
 - Energia: valores provisórios, a calibrar. `storage` e `burnTicks`, em `power-rules-001.js`, também validam o save: reduzi-los faz saves existentes serem recusados.

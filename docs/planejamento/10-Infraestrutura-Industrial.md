@@ -188,6 +188,7 @@ A coluna "05.3" traz o número usado na aprovação.
 ## 10. Interpretação técnica da manutenção
 - **Ordem (14):** pertence à máquina, uma por vez. Acompanha a máquina quando ela é movida e fica no save. Por isso, duas estações nunca atendem a mesma.
 - **Quando a máquina para (10 e 21):** só enquanto o serviço é executado. Sem peças, sem energia na estação ou sem o jogador por perto, ela volta a produzir. Assim, a máquina que faz os kits não fica presa à própria manutenção.
+- **Kits por máquina (5, 7 e 8):** cada máquina tem a sua quantidade para a recuperação integral, conforme o porte e a complexidade. Uma fornalha pede 2 kits mecânicos; um gerador a carvão, 44. O mínimo é 2, para a recuperação parcial ser sempre possível.
 - **Consumo de kits (7 e 34):** o kit é gasto ao ser aberto. A sobra de um kit aberto não volta. O custo segue a integridade perdida, arredondada para cima.
 - **Cancelar, remover ou converter (11):** devolve os kits reservados ainda fechados. A integridade já recuperada fica.
 - **Tipos (2):** corretiva, abaixo de 10%; preventiva, acima disso; preditiva, criada pela previsão. O serviço é o mesmo.
@@ -204,11 +205,11 @@ A coluna "05.3" traz o número usado na aprovação.
 ## 11. Parâmetros provisórios da manutenção
 Fonte única: `laboratorio-3d/maintenance-rules-001.js`. Preços e projetos ficam em `economy-001.js`; a energia, em `power-rules-001.js`.
 
-| Kit | Máquinas | Recupera | Tempo à mão | Receita (montadoras) | Emergência, à mão | Compra |
+| Kit | Máquinas | Kits de 0 a 100% | Tempo à mão, de 0 a 100% | Receita (montadoras) | Emergência, à mão | Unidades por fabricação | Compra, por unidade |
 |---|---|---|---|---|---|---|
-| Mecânico | Convencionais | 25% | 15 s | 1 engrenagem, 1 ferro | 12 minérios de ferro, 4 madeiras | R$ 74 na FERRUM |
-| Elétrico | Elétricas | 25% | 24 s | 4 fios de cobre, 2 terminais, 1 bobina | 18 minérios de cobre, 6 de ferro, 4 madeiras | R$ 184 na VÉRTICE |
-| Avançado | Avançadas | 25% | 36 s | 1 circuito, 1 rolamento, 1 bobina | 2 kits mecânicos, 3 elétricos | R$ 638 na VÉRTICE |
+| Mecânico | Convencionais | 2 a 44 | 60 s | 1 engrenagem, 1 ferro | 12 minérios de ferro, 4 madeiras | 10 | R$ 24 na FERRUM |
+| Elétrico | Elétricas | 2 a 29 | 96 s | 4 fios de cobre, 2 terminais, 1 bobina | 18 minérios de cobre, 6 de ferro, 4 madeiras | 2 | R$ 460 na VÉRTICE |
+| Avançado | Avançadas | 2 a 31 | 144 s | 1 circuito, 1 rolamento, 1 bobina | 10 kits mecânicos, 8 elétricos | 4 | R$ 800 na VÉRTICE |
 
 | Estação (2 × 2) | Alcance | Simultâneos | Ritmo | Energia | Kits (por tipo) | Projeto |
 |---|---|---|---|---|---|---|
@@ -227,6 +228,64 @@ Fonte única: `laboratorio-3d/maintenance-rules-001.js`. Preços e projetos fica
 - Preventiva: de 20% a 90%. Preditiva: de 1 a 30 dias antes da condição crítica.
 - Distribuição das ordens a cada 2 s; verificação automática a cada 10 s; amostra do histórico a cada 450 ticks (3 min).
 - Prioridade alta, normal ou baixa, por ordem e por categoria.
+
+### Balanceamento dos custos
+Revisado em 25/12/2026, ainda na Fase 05.3. Referência provisória: a recuperação integral com kits comprados custa de 40% a 70% do preço de compra da máquina.
+
+- As quantidades ficam em `fullKits` e a faixa em `repairShare`, no mesmo arquivo.
+- O preço do kit usa o multiplicador de compra das máquinas que ele atende: 6 no mecânico, 10 no elétrico e no avançado.
+- Com kits próprios, a recuperação integral custa de 18% a 58% da fabricação da máquina, e no máximo 13% do gasto com kits comprados.
+- Preços de tabela, sem o desconto de reputação. A fabricação é medida pelo preço-base dos materiais. As estações não têm vendedor; o valor delas é só o de referência.
+- Exceção à proporção: `perItem` das estações não mudou. Uma máquina grande pode pedir mais kits do que a estação guarda, e o serviço continua conforme o abastecimento.
+
+**Kit mecânico**
+
+| Máquina | Compra (R$) | Fabricação | Kits comprados, antes (4) | Kits agora | Kits comprados, agora | Kits próprios, antes | Kits próprios, agora |
+|---|---|---|---|---|---|---|---|
+| Fornalha | 90 | 10 | 296 (329%) | 2 | **48 (53%)** | 116 (1160%) | 6 (58%) |
+| Mineradora | 270 | 58 | 296 (110%) | 6 | **144 (53%)** | 116 (200%) | 17 (30%) |
+| Extratora | 270 | 58 | 296 (110%) | 6 | **144 (53%)** | 116 (200%) | 17 (30%) |
+| Serraria | 270 | 49 | 296 (110%) | 6 | **144 (53%)** | 116 (237%) | 17 (36%) |
+| Britador | 300 | 53 | 296 (99%) | 6 | **144 (48%)** | 116 (219%) | 17 (33%) |
+| Montadora | 570 | 79 | 296 (52%) | 12 | **288 (51%)** | 116 (147%) | 35 (44%) |
+| Trefiladora | 900 | 136 | 296 (33%) | 19 | **456 (51%)** | 116 (85%) | 55 (41%) |
+| Conformadora | 900 | 136 | 296 (33%) | 19 | **456 (51%)** | 116 (85%) | 55 (41%) |
+| Laminadora | 1.080 | 172 | 296 (27%) | 22 | **528 (49%)** | 116 (67%) | 64 (37%) |
+| Alto-forno | 1.440 | 212 | 296 (21%) | 30 | **720 (50%)** | 116 (55%) | 87 (41%) |
+| Aciaria | 1.560 | 245 | 296 (19%) | 32 | **768 (49%)** | 116 (47%) | 93 (38%) |
+| Gerador a carvão | 2.100 | 297 | 296 (14%) | 44 | **1.056 (50%)** | 116 (39%) | 128 (43%) |
+
+**Kit elétrico**
+
+| Máquina | Compra (R$) | Fabricação | Kits comprados, antes (4) | Kits agora | Kits comprados, agora | Kits próprios, antes | Kits próprios, agora |
+|---|---|---|---|---|---|---|---|
+| Serraria elétrica | 1.850 | 202 | 736 (40%) | 2 | **920 (50%)** | 292 (145%) | 73 (36%) |
+| Mineradora elétrica | 1.850 | 211 | 736 (40%) | 2 | **920 (50%)** | 292 (138%) | 73 (35%) |
+| Extratora elétrica | 1.850 | 211 | 736 (40%) | 2 | **920 (50%)** | 292 (138%) | 73 (35%) |
+| Britador elétrico | 1.900 | 206 | 736 (39%) | 2 | **920 (48%)** | 292 (142%) | 73 (35%) |
+| Bomba de água | 2.200 | 181 | 736 (33%) | 2 | **920 (42%)** | 292 (161%) | 73 (40%) |
+| Montadora elétrica | 2.350 | 232 | 736 (31%) | 3 | **1.380 (59%)** | 292 (126%) | 110 (47%) |
+| Fornalha elétrica | 2.600 | 247 | 736 (28%) | 3 | **1.380 (53%)** | 292 (118%) | 110 (44%) |
+| Trefiladora elétrica | 2.900 | 289 | 736 (25%) | 3 | **1.380 (48%)** | 292 (101%) | 110 (38%) |
+| Conformadora elétrica | 2.900 | 289 | 736 (25%) | 3 | **1.380 (48%)** | 292 (101%) | 110 (38%) |
+| Laminadora elétrica | 3.200 | 325 | 736 (23%) | 3 | **1.380 (43%)** | 292 (90%) | 110 (34%) |
+| Alto-forno elétrico | 3.800 | 365 | 736 (19%) | 4 | **1.840 (48%)** | 292 (80%) | 146 (40%) |
+| Aciaria elétrica | 4.000 | 398 | 736 (18%) | 4 | **1.840 (46%)** | 292 (73%) | 146 (37%) |
+| Extratora de petróleo | 10.800 | 1.800 | 736 (7%) | 12 | **5.520 (51%)** | 292 (16%) | 438 (24%) |
+| Estação de Manutenção MK1 | 12.000 | 1.064 | 736 (6%) | 13 | **5.980 (50%)** | 292 (27%) | 475 (45%) |
+| Refinaria de petróleo | 27.000 | 2.978 | 736 (3%) | 29 | **13.340 (49%)** | 292 (10%) | 1.059 (36%) |
+
+**Kit avançado**
+
+| Máquina | Compra (R$) | Fabricação | Kits comprados, antes (4) | Kits agora | Kits comprados, agora | Kits próprios, antes | Kits próprios, agora |
+|---|---|---|---|---|---|---|---|
+| Fabricadora de Equipamentos | 3.000 | 726 | 2.552 (85%) | 2 | **1.600 (53%)** | 1.020 (140%) | 128 (18%) |
+| Eletrolisador | 6.500 | 490 | 2.552 (39%) | 4 | **3.200 (49%)** | 1.020 (208%) | 255 (52%) |
+| Reator químico | 7.200 | 989 | 2.552 (35%) | 4 | **3.200 (44%)** | 1.020 (103%) | 255 (26%) |
+| Forno de redução H₂ | 8.500 | 688 | 2.552 (30%) | 5 | **4.000 (47%)** | 1.020 (148%) | 319 (46%) |
+| Gerador avançado | 17.000 | 1.618 | 2.552 (15%) | 11 | **8.800 (52%)** | 1.020 (63%) | 701 (43%) |
+| Estação de Manutenção MK2 | 36.000 | 2.560 | 2.552 (7%) | 22 | **17.600 (49%)** | 1.020 (40%) | 1.403 (55%) |
+| Estação de Manutenção MK3 | 50.000 | 5.618 | 2.552 (5%) | 31 | **24.800 (50%)** | 1.020 (18%) | 1.976 (35%) |
 
 ## 12. Fora da etapa de manutenção
 Drones de manutenção, serviço contratado de terceiros, animações e desgaste de painéis, baterias e logística.
