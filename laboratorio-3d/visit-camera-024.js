@@ -1,6 +1,7 @@
 // Modo operacional. Só a câmera colide, sem ocupar células da simulação.
 import {workshopBlocked} from './workshop-data-003.js?v=003';
 import {Raycaster,Vector2} from 'three';
+import {createHold} from './hold-collect-001.js?v=001';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const VISIT_EYE_Y=.92;
 const reach=3.6,radius=.165;
@@ -108,7 +109,7 @@ function inspectionRay(camera,machines,getCore,pickSite){
  return {refresh,pick,clear(){byCell.clear();hits.length=0;seen.clear();}};
 }
 
-export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,siteAt,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,onEnter,onExit,special}){
+export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pickSite,siteAt,blocks:blocksFn,walkable,floorAt=()=>0,viewFloor,blocked,tool,apply,highlight,hold,gather=()=>false,onEnter,onExit,special}){
  let feet=0;
  const blocks=Object.assign((x,z)=>{
   if(blocksFn?.(x,z))return true;
@@ -128,7 +129,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  function orient(){camera.rotation.set(pitch,yaw,0,'YXZ');camera.updateMatrixWorld();}
  function snapshot(){return saved?{position:[...saved.position],target:[...saved.target]}:{position:camera.position.toArray(),target:orbit.target.toArray()};}
  function resetStick(){stickId=null;moveX=moveZ=0;knob.style.transform='translate(-50%,-50%)';}
- function reset(){padX=padZ=0;padRun=false;keys.clear();look=null;resetStick();scan=0;}
+ function reset(){padX=padZ=0;padRun=false;keys.clear();look=null;resetStick();scan=0;gathering.stop();}
  function setRun(on){sprint=on;run.setAttribute('aria-pressed',String(on));}
  // Keep mesh picking for machines. Ground placement uses a bounded plane ray.
  const ground=new Raycaster(),uv=new Vector2();
@@ -182,6 +183,9 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
   apply(p);
   if(blocked())reset();
  }
+ // Manter pressionado repete a coleta da jazida sob a mira ou sob o dedo.
+ const gathering=createHold({act:([u,v])=>!!saved&&!blocked()&&!extra(u,v)&&gather(point(u,v))});
+ const holdAim=down=>down?saved&&!gathering.active&&gathering.start([0,0]):gathering.stop();
  function drive(dt,x,y,rx,ry,run){
   if(!saved||blocked())return;
   yaw-=rx*dt*2.5;pitch=clamp(pitch-ry*dt*1.9,-Math.PI/2+.04,Math.PI/2-.04);
@@ -254,6 +258,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  canvas.addEventListener('pointerdown',e=>{
   if(!saved||blocked()||look||e.button!==0)return;
   look={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,drag:false};
+  {const r=canvas.getBoundingClientRect();gathering.start([(e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height]);}
   if(tool()==='inspect'){
    const contact=look,r=canvas.getBoundingClientRect();
    const u=(e.clientX-r.left)*2/r.width-1,v=1-(e.clientY-r.top)*2/r.height;
@@ -269,6 +274,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  canvas.addEventListener('pointermove',e=>{
   if(!saved||look?.id!==e.pointerId||blocked())return;
   if(!look.drag&&Math.hypot(e.clientX-look.ox,e.clientY-look.oy)<5)return;
+  if(!look.drag)gathering.stop();
   look.drag=true;
   const gain=e.pointerType==='mouse'?.004:.006;
   yaw-=(e.clientX-look.x)*gain;pitch=clamp(pitch-(e.clientY-look.y)*gain,-Math.PI/2+.04,Math.PI/2-.04);
@@ -276,28 +282,30 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
  });
  canvas.addEventListener('pointerup',e=>{
   if(look?.id!==e.pointerId)return;
-  const tap=!look.drag&&Math.hypot(e.clientX-look.ox,e.clientY-look.oy)<6;look=null;
+  const tap=!gathering.take()&&!look.drag&&Math.hypot(e.clientX-look.ox,e.clientY-look.oy)<6;look=null;
   if(tap){
    const r=canvas.getBoundingClientRect();
    interact((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height);
   }
  });
- for(const n of ['pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>{if(look?.id===e.pointerId)look=null;});
+ for(const n of ['pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>{if(look?.id===e.pointerId){look=null;gathering.stop();}});
  window.addEventListener('keydown',e=>{
   if(!saved||blocked()||!keyNames.has(e.code)||e.ctrlKey||e.metaKey||e.altKey)return;
   e.preventDefault();
   if(e.code==='Escape'){if(!e.repeat)stop();return;}
-  if(e.code==='KeyE'){if(!e.repeat)interact();return;}
+  if(e.code==='KeyE'){if(!e.repeat){interact();holdAim(true);}return;}
   keys.add(e.code);
  });
- window.addEventListener('keyup',e=>keys.delete(e.code));
+ window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyE')gathering.stop();});
  window.addEventListener('blur',reset);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
- el('Exit').onclick=stop;run.onclick=()=>setRun(!sprint);use.onclick=()=>interact();
+ el('Exit').onclick=stop;run.onclick=()=>setRun(!sprint);use.onclick=()=>{if(!gathering.take())interact();};
+ use.addEventListener('pointerdown',()=>holdAim(true));
+ for(const n of ['pointerup','pointercancel','pointerleave'])use.addEventListener(n,()=>gathering.stop());
  function resumeAt(x,z,heading){
   if(!saved)return;
   reset();setRun(false);phase=bob=0;yaw=heading;pitch=-.36;
   feet=floorAt(x,z,0);camera.position.set(x,feet+VISIT_EYE_Y,z);orient();refresh();
  }
- return {resumeAt,start,stop,update,snapshot,refresh,interact,drive,point,get active(){return saved!==null;}};
+ return {holdAim,clear:(x,z)=>free(getCore(),x,z,blocks),resumeAt,start,stop,update,snapshot,refresh,interact,drive,point,get active(){return saved!==null;}};
 }
