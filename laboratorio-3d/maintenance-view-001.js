@@ -2,9 +2,9 @@
 import {conditionLevels,conditionText,conditionSummary,percent,plural} from './condition-view-001.js?v=002';
 
 const WHY={corrective:'Corretiva',preventive:'Preventiva',predictive:'Preditiva'},MODE={manual:'Manual',station:'Estação'};
-const STATUS={service:'Em serviço',parts:'Aguardando peças',power:'Estação sem energia',range:'Fora do alcance das estações',queue:'Na fila',
+const STATUS={service:'Em serviço',parts:'Aguardando peças',power:'Estação sem energia',off:'Estação desligada',worn:'Estação parada por desgaste',range:'Fora do alcance das estações',queue:'Na fila',
  walk:'Aguardando sua presença',slack:'Aguardando folga na rede elétrica'};
-const PAUSED=['parts','power','range','slack'];
+const PAUSED=['parts','power','off','worn','range','slack'];
 const seconds=n=>n<90?n+' s':Math.round(n/60)+' min';
 const kitName=(core,k,n)=>core.I[k][0].replace(/^Kit/,n===1?'kit':'kits').replace(/ (\S+)$/,(a,w)=>' '+(n===1?w:w+'s'));
 export const kitCount=(core,k,n)=>n+' '+kitName(core,k,n);

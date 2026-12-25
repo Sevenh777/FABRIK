@@ -6,6 +6,8 @@
 // n: kits ainda por abrir numa recuperação parcial (ausente na completa); by: estação que atende.
 // A máquina só para enquanto o serviço está de fato em andamento. Faltando peças ou energia, volta a
 // operar: assim quem fabrica kits ou gera a energia da estação não fica preso à própria manutenção.
+// Uma estação só começa com folga na rede e pausa antes de a energia acabar: o serviço nunca provoca
+// um apagão nem impede a fábrica de religar.
 import {wearRules} from './wear-rules-001.js?v=003';
 import {dayRules} from './power-rules-001.js?v=002';
 import {maintenanceRules as rules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=003';
@@ -18,11 +20,14 @@ const restoreOf=type=>1/fullKits[type]; // integridade por kit
 export const serviceNeed=(type,h,open=0)=>Math.max(0,Math.ceil((1-h-open)*fullKits[type]-EPS));
 const perTick=type=>1/(serviceKits[kitFor(type)].fullSeconds*TICKS_PER_SECOND);
 
-// sizeOf(m): lado da área. slack(i): {grid,ok} de um gerador; ok: a rede dele aguenta a sua falta.
-export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sandbox,slack}){
+// sizeOf(m): lado da área. power: slack(i): {grid,ok} de um gerador; ok: a rede dele aguenta a sua falta;
+// claim(plano), claimed(i) e sustains(i): folga da rede; load(m,on): consumo em kW trabalhando ou ocioso.
+export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sandbox,power}){
+ const {slack}=power;
  const jobs=new Set(),running=new Set(),stations=new Set(),busy=new Set(),serves=new Map(),coverage=new Map(),waiting=new Map();
  const settings={preventive:null,predictive:null,kits:null,priorities:{}},tools=new Set(['toolbox']);
  let serial=1,dirty=true,resumed=false,worker=null,hand=-1,now=0;
+ let denied=new Map(),active=new Set(); // recusas e estações em serviço
  const isStation=m=>!!m&&isStationType(m.type);
  const place=i=>{const p=coords(i),n=sizeOf(grid[i])-1;return {x:p.x,z:p.z,x2:p.x+n,z2:p.z+n};};
  const gap=(a,b)=>Math.max(0,a.x-b.x2,b.x-a.x2,a.z-b.z2,b.z-a.z2);
@@ -110,6 +115,15 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   return true;
  }
 
+ // Compromete a energia do serviço, se a rede aguentar. Quem é atendido passa a gastar só o residual.
+ function grant(s,i){
+  const m=grid[i],plan=[],off=power.load(m,false),freed=off===null?0:power.load(m,true);
+  if(freed<=(denied.get(s)??-1)&&!slack(i))return false;
+  plan.push([s,power.load(grid[s],true)]);
+  if(slack(i))plan.push([i,0]);else if(off!==null&&!power.claimed(i))plan.push([i,Math.min(off,power.asked(i))]);
+  if(!power.claim(plan)){if(!slack(i))denied.set(s,freed);return false;}
+  active.add(s);return true;
+ }
  const idle=st=>st.on&&st.electricOn&&!wear.blocked(st)&&st.service?.by===undefined;
  const byQueue=(a,b)=>grid[b].service.p-grid[a].service.p||grid[a].service.q-grid[b].service.q;
  function dispatch(){
@@ -126,18 +140,21 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   const queue=[...jobs].filter(i=>grid[i].service.mode==='station'&&!running.has(i)).sort(byQueue);
   for(const i of queue){
    if(!free.size)break;
-   const m=grid[i],s=m.service,k=kitFor(m.type);let best=-1,score=null,near=false;
+   const m=grid[i],s=m.service,k=kitFor(m.type),able=[];let near=false;
    for(const st of stationsNear(i)){
     const n=free.get(st);
     // Quem está sendo atendido não atende: assim duas estações nunca se bloqueiam.
     if(!n||grid[st].service?.by!==undefined)continue;
     near=true;if(!s.kits&&!s.open&&!(grid[st].stock[k]>0))continue;
     const r=stationRules[grid[st].type],v=[n/r.slots,r.speed,-st];
-    if(!score||v[0]>score[0]||v[0]===score[0]&&(v[1]>score[1]||v[1]===score[1]&&v[2]>score[2])){best=st;score=v;}
+    able.push([st,v]);
    }
-   if(best<0){if(near)waiting.set(i,'parts');continue;}
-   const power=slack(i);
-   if(power){if(!power.ok||grids.has(power.grid)){waiting.set(i,'slack');continue;}grids.add(power.grid);}
+   if(!able.length){if(near)waiting.set(i,'parts');continue;}
+   const spare=slack(i);
+   able.sort(([,a],[,b])=>b[0]-a[0]||b[1]-a[1]||b[2]-a[2]);
+   const best=spare&&(!spare.ok||grids.has(spare.grid))?undefined:able.find(([st])=>grant(st,i))?.[0];
+   if(best===undefined){waiting.set(i,'slack');continue;}
+   if(spare)grids.add(spare.grid);
    s.by=best;running.add(i);reserve(m,s,fromStation(grid[best]));
    if(isStation(m)){releaseStation(i);free.delete(i);}
    const n=free.get(best)-1;if(n)free.set(best,n);else free.delete(best);
@@ -180,9 +197,13 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
  }
 
  // Antes da energia e da produção: decide quem está em serviço neste tick.
- function begin(active,clock){
-  now=clock;sample(active,clock);automate(clock);
-  if(dirty||clock%rules.dispatchTicks===0)dispatch();
+ function begin(machines,clock){
+  now=clock;sample(machines,clock);automate(clock);
+  // Ao abrir o save, quem estava ligado e atendendo continua.
+  active=new Set(resumed?[...running].map(i=>grid[i].service.by).filter(s=>grid[s]?.electricOn):serves.keys());resumed=false;
+  const known=power.ready();denied=new Map();
+  // Sem a leitura da rede (save recém-aberto ou rede refeita), a distribuição espera um tick.
+  if(dirty||clock%rules.dispatchTicks===0){if(known)dispatch();else dirty=true;}
   busy.clear();serves.clear();hand=-1;
   if(worker&&tools.has('toolbox')&&jobs.size){
    const near=[...jobs].filter(i=>grid[i].service.mode==='manual'&&unlocked(i)&&distance(i)<=rules.manualReach).sort(byQueue);
@@ -191,16 +212,16 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
     waiting.delete(i);hand=i;busy.add(grid[i]);if(isStation(grid[i]))releaseStation(i);break;
    }
   }
-  // No primeiro tick depois de abrir o save, a energia ainda não foi calculada: vale a ordem salva.
-  const wake=resumed;resumed=false;
   for(const i of sorted(running)){
    const m=grid[i],s=m.service,st=grid[s.by];
    if(!isStation(st)){release(i);continue;}
-   if(!(st.electricOn||wake&&st.on)||wear.blocked(st)){
+   if(!st.electricOn||wear.blocked(st)){
     // Sem a energia da estação, o gerador volta a trabalhar e espera outra oportunidade.
     if(slack(i))release(i,'slack');
     continue;
    }
+   // Quem volta de um apagão pede folga de novo.
+   if(!active.has(s.by)&&(!known||!grant(s.by,i))){if(known)release(i,'slack');continue;}
    if(load(m,s,fromStation(st))){busy.add(m);serves.set(s.by,(serves.get(s.by)||0)+1);}else release(i,'parts');
   }
  }
@@ -215,17 +236,24 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
    worked.add(s);advance(i,stationRules[st.type].speed*wear.efficiency(st));
   }
   for(const s of worked)wear.work(grid[s],s,clock);
+  // Pausa antes de a energia faltar.
+  for(const s of worked)if(!power.sustains(s))for(const i of [...running])if(grid[i].service.by===s)release(i,'slack');
  }
  const distance=i=>{const a=place(i);return Math.hypot(Math.max(0,a.x-.5-worker.x,worker.x-a.x2-.5),Math.max(0,a.z-.5-worker.z,worker.z-a.z2-.5));};
 
  function statusOf(i){
   const m=grid[i],s=m.service;
-  if(busy.has(m))return 'service';
+  if(busy.has(m)&&(s.by===undefined||grid[s.by].electricOn))return 'service';
   if(s.mode==='manual')return waiting.get(i)??'walk';
-  if(s.by!==undefined)return !grid[s.by].electricOn||wear.blocked(grid[s.by])?'power':'service';
+  if(s.by!==undefined)return stationStatus([s.by])??(resumed?'service':'queue');
   if(waiting.has(i))return waiting.get(i);
   const near=stationsNear(i);
-  return !near.length?'range':near.some(st=>idle(grid[st]))?'queue':near.some(st=>grid[st].electricOn&&grid[st].on)?'queue':'power';
+  return near.length?stationStatus(near)??'queue':'range';
+ }
+ // Por que nenhuma destas estações atende agora; null se alguma está pronta.
+ function stationStatus(list){
+  const on=list.map(st=>grid[st]).filter(st=>st.on),sound=on.filter(st=>!wear.blocked(st));
+  return !on.length?'off':!sound.length?'worn':sound.some(st=>st.electricOn)?null:'power';
  }
  function describe(i){
   const m=grid[i],s=m.service,k=kitFor(m.type),st=s.by===undefined?null:grid[s.by],h=wear.integrity(m);

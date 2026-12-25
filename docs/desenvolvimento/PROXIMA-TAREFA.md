@@ -1,25 +1,15 @@
 # Tarefa 05.6 — Integração final da infraestrutura industrial
 
-**Estado: não iniciada.** Depende das decisões de design e da autorização do proprietário.
-
-## Objetivo
-Fechar a Fase 05 fazendo energia, desgaste, manutenção e armazenamento funcionarem bem em conjunto, a partir da `main` LAB 0.3.105, em branch própria.
+**Estado: aprovada funcionalmente na LAB 0.3.106, com a correção de desempenho concluída.** Não mesclar sem aprovação explícita (PR #77).
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; relatórios das Fases 05.1 a 05.4; documento 10; roadmap, seção 4.
+CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-05.6.md; documento 10, seções 18 a 20.
 
-## Já decidido
-- A Fase 05.5 (logística e evolução das esteiras) está adiada, sem data.
-- A logística atual fica preservada integralmente: esteiras, braços, divisores, combinadores, túneis e tubos.
-- A vazão dos armazéns não muda nesta etapa (documento 10, decisões 141 a 144).
+## Pendente
+- Autorizar a mesclagem do PR #77.
+- Conferir em aparelho real os painéis de energia, condição e armazenamento durante um apagão.
 
-## A definir pelo proprietário
-- O que a integração deve entregar: só correções e ajustes entre os sistemas ou também interface comum, como um painel único da infraestrutura.
-- Quais parâmetros provisórios das Fases 05.1 a 05.4 podem ser recalibrados.
-- Se jazidas finitas e expansão, previstas no roadmap para a Fase 05, entram na 05.6 ou ficam para outra etapa.
-
-## Fora do escopo
-Evolução das esteiras, vazão dos armazéns, retirada da exceção de acesso ao Depósito pelo mapa (Fase 06), narrativa e tutorial. Também 2D e Agro.
-
-## Aceitação
-A definir com as decisões da etapa. Permanentes: logística com o mesmo comportamento, saves da 0.3.105 abrem com o mesmo conteúdo, materiais se conservam e `npm test` termina sem falhas.
+## Depois da aprovação
+A próxima etapa será definida pelo proprietário. Não iniciar automaticamente. Já registrados para o futuro, sem data:
+- Fase 05.5 — Logística e evolução das esteiras (documento 10, seção 17).
+- Jazidas finitas e expansão territorial, em etapa independente (documento 10, decisão 147).
