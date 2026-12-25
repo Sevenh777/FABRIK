@@ -1,6 +1,6 @@
 # Tarefa 04.6 — Integração final do sistema de contratos
 
-**Estado: implementada, aguardando aprovação do proprietário.** Encerra a Fase 04. A próxima fase depende de autorização.
+**Estado: aprovada e mesclada (PR #70).** Encerra a Fase 04. A próxima fase depende de autorização.
 
 ## Objetivo
 Validar a coexistência de todos os tipos de contrato e corrigir só as inconsistências encontradas.

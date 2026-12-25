@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.5 concluídas e mescladas. Fase 04.6 implementada, aguardando aprovação; com ela, a Fase 04 (contratos) se encerra.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Nenhuma tarefa em andamento.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #69.
-- Versão do jogo: 0.3.100 na `main` e 0.3.101 na branch da Fase 04.6 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #70.
+- Versão do jogo: 0.3.101 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -33,7 +33,7 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.5 conclu�
 | 04.3 — Contratos simultâneos, prioridades e cancelamento | Aprovada e mesclada (PR #67) |
 | 04.4 — Vendas automatizadas e contratos especiais | Aprovada e mesclada (PR #68) |
 | 04.5 — Histórico comercial e ofertas personalizadas | Aprovada e mesclada (PR #69) |
-| 04.6 — Integração final dos contratos | Implementada, aguardando aprovação |
+| 04.6 — Integração final dos contratos | Aprovada e mesclada (PR #70) |
 | Economia e progressão (demais itens) | Pendente |
 | Infraestrutura (Fase 05) | Pendente |
 | Tutorial | Pendente |
@@ -305,6 +305,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Correção: cancelar um recorrente no instante em que a carga fechava o ciclo registrava "Cancelada"; agora consta como concluído.
 - Teste de integração com todos os tipos: `contratos-integracao.mjs`.
 - Testes: 60 de 60 aprovados. Detalhes em `RELATORIO-FASE-04.6.md`.
+- Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #70).
 
 ## Pendências
 - Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.
