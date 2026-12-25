@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.3 concluídas e mescladas. Fase 04.4 implementada, aguardando aprovação.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.4 concluídas e mescladas.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #67.
-- Versão do jogo: 0.3.98 na `main` e 0.3.99 na branch da Fase 04.4 (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #68.
+- Versão do jogo: 0.3.99 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -31,7 +31,7 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.3 conclu�
 | 04.1 — Entregas parciais e pagamentos proporcionais | Aprovada e mesclada (PR #65) |
 | 04.2 — Contratos urgentes e recorrentes | Aprovada e mesclada (PR #66) |
 | 04.3 — Contratos simultâneos, prioridades e cancelamento | Aprovada e mesclada (PR #67) |
-| 04.4 — Vendas automatizadas e contratos especiais | Implementada, aguardando aprovação |
+| 04.4 — Vendas automatizadas e contratos especiais | Aprovada e mesclada (PR #68) |
 | Economia e progressão (demais itens) | Pendente |
 | Contratos (demais itens) e infraestrutura | Pendente |
 | Tutorial | Pendente |
@@ -283,6 +283,8 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Encomendas especiais predefinidas em `special-contracts-001.js`. As concluídas ficam em `company.done`, no save.
 - Suporte ao Éter: campo `clue` nas predefinidas e `contractClues()` no núcleo. Nenhuma encomenda usa o campo ainda. A história atual não mudou.
 - Testes: 57 de 57 aprovados. Detalhes em `RELATORIO-FASE-04.4.md`.
+- Decisões do proprietário (25/12/2026): reputação por esteira igual à manual; cinco encomendas especiais e bônus de 25% mantidos provisoriamente.
+- Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #68).
 
 ## Pendências
 - Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.

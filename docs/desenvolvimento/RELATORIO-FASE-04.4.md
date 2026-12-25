@@ -1,6 +1,6 @@
 # Fase 04.4 — Vendas automatizadas e contratos especiais
 
-**Estado:** implementada, aguardando aprovação | **Versão:** LAB 0.3.98 → 0.3.99 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #68) | **Versão:** LAB 0.3.98 → 0.3.99 | **Data:** 25/12/2026
 **Branch:** `claude/awesome-euler-cxg3zy` | **Base:** `c42c454` | **Commit do código:** `8a02375`
 
 ## Vendas por esteira
@@ -31,6 +31,6 @@
 - **Fábricas existentes:** esteiras que ficavam paradas nas quatro empresas, à espera de encomenda ou do próximo ciclo, passam a vender o que chega.
 - **Voltar à 0.3.98:** ela abre saves novos, mas os recusa se houver uma carga de venda entrando na doca naquele instante.
 
-## Decisões pendentes
-1. **Reputação na venda por esteira:** manter igual à venda manual? `beltReputation` ajusta ou desliga.
-2. **As cinco encomendas especiais:** produtos, textos e o acréscimo de 25% são propostas minhas. Aprovar?
+## Decisões do proprietário
+1. **Reputação na venda por esteira:** igual à venda manual.
+2. **As cinco encomendas especiais e o acréscimo de 25%:** mantidos provisoriamente.

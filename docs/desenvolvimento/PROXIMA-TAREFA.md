@@ -1,6 +1,6 @@
 # Tarefa 04.4 — Vendas automatizadas e contratos especiais
 
-**Estado: implementada, aguardando aprovação do proprietário.**
+**Estado: aprovada e mesclada (PR #68).**
 
 ## Objetivo
 Venda por esteira nas empresas com entradas físicas e geração de contratos procedurais e especiais.
