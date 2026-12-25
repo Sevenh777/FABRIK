@@ -117,14 +117,14 @@ export function campaignLesson(farm,p,state){
  if(state.order==='active'&&state.flour>=FIRST_ORDER_FLOUR)return 'deliver';
  if(!state.tractor&&state.cash>=FIRST_TRACTOR_PRICE)return 'buy';
  if(!state.tractor&&state.sold&&state.order==='available')return 'offer';
- if(state.tractor&&!state.combine&&state.cash>=FIRST_COMBINE_PRICE)return 'buyCombine';
- if(state.combine&&p.stock)return 'collect';
- if(state.combine&&p.tank)return 'driveCombine';
+ if(p&&state.tractor&&!state.combine&&state.cash>=FIRST_COMBINE_PRICE)return 'buyCombine';
+ if(state.combine&&p?.stock)return 'collect';
+ if(state.combine&&p?.tank)return 'driveCombine';
  if(work==='harvest'&&(!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
  if(campProcessable(bags,state))return 'mill';
  if(campGoods(state)-(state.order==='active'?state.flour:0))return 'sell';
  if(work)return work==='harvest'&&state.combine?'driveCombine':work;
- return 'grow';
+ return p?'grow':'createField';
 }
 // Locate a mill and cooperative desk off the field, on the same walkable patch.
 export function campaignSites(spawn,field,walkable,clear){

@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.107
+# FABRIK Agro · LAB 0.1.108
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -532,3 +532,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 
 - A porta se torna Sair durante a condução; o desembarque seguro existente permanece.
 - Atalhos de desengate para carretinha, arado, semeadeira, pá e ferramentas do MECA, respeitando as condições físicas atuais; mensagens aparecem no HUD sem abrir Menu.
+
+### LAB 0.1.108 — Demarcar, escolher e desmarcar campos
+
+- Carreira: Menu → Demarcar campo, tocar dois cantos e confirmar. Menu → Meus campos para selecionar, consultar ou desmarcar inclusive o inicial.
+- Campo sem grãos armazenados pode ser desmarcado com confirmação; lavoura ainda plantada é descartada, mas estoque ensacado e dinheiro são preservados. O jogo permite ficar sem campo e criar outro depois.
+- A localização dos serviços e da cabana é persistida para respeitar campos novos; Sandbox mantém demarcação opcional e campos livres.

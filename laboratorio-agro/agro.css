@@ -364,3 +364,7 @@ body[data-menu-open] #mecaArms{visibility:hidden}
 #operate[data-mode="meca"] #mecaVisor .meca-right{top:calc(max(10px,env(safe-area-inset-top)) + 59px);right:max(12px,env(safe-area-inset-right))}
 #operate[data-mode="meca"] #vehicleQuickNotice{top:calc(max(10px,env(safe-area-inset-top)) + 142px)}
 @media(max-width:330px){.vehicle-quick-detach{width:78px}.vehicle-quick-detach.second{right:calc(max(10px,env(safe-area-inset-right)) + 224px);width:44px}}
+
+#fieldMarkGuide{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:5;max-width:calc(100vw - 106px);display:flex;align-items:center;gap:8px;padding:6px 8px;background:#1b3027ee;border-radius:10px;border:1px solid #b8ae6d;color:#ffe4a1;box-shadow:0 3px 10px #0006;font-size:13px}
+#fieldMarkGuide button{min-height:44px;font-size:12px;padding:5px 7px}
+body[data-menu-open] #fieldMarkGuide{display:none}
