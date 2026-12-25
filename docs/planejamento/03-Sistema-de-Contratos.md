@@ -1,6 +1,6 @@
 # FABRIK — 03 Sistema de Contratos
 
-**Versão:** 1.2 | **Data:** 25/12/2026 | **Estado:** decisões de game design aprovadas; §§ 2 a 6 implementados nas Fases 04.1 a 04.4. Itens sem implementação: § 12.
+**Versão:** 1.3 | **Data:** 25/12/2026 | **Estado:** decisões de game design aprovadas; §§ 2 a 6 e 9 implementados nas Fases 04.1 a 04.5. Itens sem implementação: § 12.
 
 ## 1. Objetivo
 Contratos são oportunidades comerciais, não permissões para vender nem missões narrativas obrigatórias. Devem incentivar especialização, expansão, automação e planejamento industrial. A venda convencional permanece disponível independentemente de contratos.
@@ -36,7 +36,7 @@ A reputação influencia a complexidade e qualidade das ofertas, em conjunto com
 Encomendas narrativas surgem conforme reputação e capacidade industrial, misturadas aos contratos comerciais comuns, sem sequência narrativa obrigatória nem identificação visual especial. Descrições específicas e recompensas financeiras diferenciadas despertam curiosidade. Não tornar tais contratos necessários à progressão econômica ou tecnológica. Pistas ignoradas devem permanecer recuperáveis por novos contratos ou registros comerciais. O jogador pode ignorar completamente o mistério e continuar jogando.
 
 ## 9. Histórico comercial
-Manter histórico completo por empresa, incluindo descrições das encomendas e registros suficientes para recuperar pistas. Proposta técnica: registrar identificador, condições aceitas, entregas, pagamentos, estado e desfecho, preservando os registros em saves. A interface deve permitir consulta sem sobrecarregar o HUD.
+Manter histórico completo por empresa, incluindo descrições das encomendas e registros suficientes para recuperar pistas. Proposta técnica: registrar identificador, condições aceitas, entregas, pagamentos, estado e desfecho, preservando os registros em saves. A interface deve permitir consulta sem sobrecarregar o HUD. Implementado: um registro por contrato encerrado (o recorrente soma os ciclos), até 500 por empresa; além disso saem os mais antigos, exceto as encomendas especiais.
 
 ## 10. Proteções propostas (a validar)
 - Contabilizar prazos pelo tempo de simulação, não pelo tempo com o jogo fechado.
@@ -58,6 +58,6 @@ Manter histórico completo por empresa, incluindo descrições das encomendas e 
 - Histórico e estado comercial sobrevivem ao salvamento e carregamento.
 
 ## 12. Pendências e escopo
-Sem implementação: histórico comercial (§ 9) e o conteúdo das encomendas narrativas (§ 8), cujo suporte já existe. Valores provisórios, a calibrar: frequência de urgentes, recorrentes e especiais, capacidade industrial exigida, prazos, recompensas e perdas de reputação. A definir: limites de demanda. Preservar saves, arquitetura modular e entradas comerciais existentes; FABRIK 2D fora do escopo.
+Sem implementação: o conteúdo das encomendas narrativas (§ 8), cujo suporte já existe. Valores provisórios, a calibrar: frequência de urgentes, recorrentes e especiais, capacidade industrial exigida, personalização das ofertas, limite do histórico, prazos, recompensas e perdas de reputação. A definir: limites de demanda. Preservar saves, arquitetura modular e entradas comerciais existentes; FABRIK 2D fora do escopo.
 
 **Referências de planejamento:** 00-Direcao-do-FABRIK.md; 01-Sistema-Economico.md; 02-Progressao-Tecnologica.md. Valores numéricos de exemplos discutidos não constituem balanceamento aprovado.

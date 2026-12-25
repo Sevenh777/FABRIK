@@ -11,8 +11,8 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {itemPrices,machinePrices,pricing,marketRules,contractRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=012';
-import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=006';
+import {itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=013';
+import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=007';
 import {specialContracts} from './special-contracts-001.js?v=001';
 
 const I = {
@@ -869,11 +869,18 @@ function contractDuration(type,k,n){
 }
 // O jogador consegue fabricar o produto: já fabricou, ou tem uma máquina para ele (própria, sem
 // projeto exigido ou com o projeto desbloqueado) e para cada insumo. Recursos naturais passam.
-function producible(){
+// buying: vale também a máquina que alguma empresa já vende para a reputação do jogador.
+const fluidSources={oil:['oilrig'],naphtha:['refinery','oil'],water:['pump'],hydrogen:['electrolyzer','water']};
+function producible(buying=false){
  const owned=new Set([...machineRoots].map(i=>grid[i].type)),known=new Map();
+ const sold=type=>{
+  const seller=sellerOf(type);
+  return !!seller&&(companyEntity(seller.key).company?.rep??0)>=(exclusiveEquipment[type]||0);
+ };
  const machine=type=>owned.has(type)||kit[type]>0||
-  (Object.hasOwn(fabricatorRules.equipment,type)?fabricationUnlocked(type):!exclusiveEquipment[type]);
+  (Object.hasOwn(fabricatorRules.equipment,type)?fabricationUnlocked(type):!exclusiveEquipment[type])||(buying&&sold(type));
  return function ready(k){
+  if(fluidSources[k]){const [type,input]=fluidSources[k];return machine(type)&&(!input||ready(input));}
   if(!R[k]||produced[k]>0||handmade.items.includes(k))return true;
   if(!known.has(k)){
    known.set(k,false); // receitas em ciclo não se sustentam sozinhas
@@ -938,13 +945,15 @@ function validCompany(c,products=lumberProducts){
     (c.mix!==undefined&&!(Number.isFinite(c.mix)&&c.mix>=0&&c.mix<1))||
     (c.done!==undefined&&(!Array.isArray(c.done)||new Set(c.done).size!==c.done.length||!c.done.every(id=>typeof id==='string'&&id)))||
     (c.saleRep!==undefined&&!(Number.isFinite(c.saleRep)&&c.saleRep>=0&&c.saleRep<1)))return false;
+ if(!validHistory(c,count))return false;
  for(const a of [c.offer,...c.contracts]){
   const accepted=a!==c.offer;
   if(a===null&&!accepted)continue;
   if(!a||!count(a.id)||a.id>c.serial||!products.includes(a.product)||(!accepted&&a.product!==c.last)||(a.special!==undefined&&a.special!==true)||
      (a.order!==undefined&&(typeof a.order!=='string'||!a.order||!a.special))||!count(a.quantity)||
      a.quantity<20||a.quantity>180||a.quantity%5!==0||!count(a.reward)||a.reward===0||
-     (a.partial!==undefined&&typeof a.partial!=='boolean')||
+     (a.partial!==undefined&&typeof a.partial!=='boolean')||[a.at,a.gained].some(n=>n!==undefined&&!count(n))||
+     (a.description!==undefined&&(typeof a.description!=='string'||!a.description))||
      (a.bonus!==undefined&&(!count(a.bonus)||!count(a.reward+a.bonus))))return false;
   if(!accepted&&a.end!==null&&!count(a.end))return false;
   if(accepted&&(!count(a.delivered)||a.delivered>=a.quantity))return false;
@@ -1005,8 +1014,51 @@ function settleArriving(m,a){
 }
 // Sem outro contrato, uma oferta já aberta aparece no lugar da mensagem, como na próxima atualização.
 const closedStatus=(m,text)=>{m.status=!m.company.contracts.length&&m.company.offer?'Encomenda disponível':text;};
+// Guarda o contrato encerrado: as condições aceitas e o desfecho. O que foi pago sai delas. Um
+// recorrente gera um registro só, com o total de ciclos entregues.
+function recordContract(c,a,result,lost=0){
+ const {id,product,quantity,reward,partial,bonus,type,order,at}=a,recurring=type==='recurring',done=a.delivered===quantity;
+ const text=contractText(a),list=c.history??=[];
+ // Dos recorrentes aceitos antes do histórico, a reputação dos ciclos anteriores é desconhecida.
+ const rep=recurring&&at===undefined?undefined:(a.gained||0)-lost;
+ list.push({id,product,quantity,reward,...(partial?{partial}:{}),...(bonus?{bonus}:{}),...(type?{type}:{}),...(order?{order}:{}),
+  ...(text?{description:text}:{}),delivered:recurring&&done||!partial&&!done?0:a.delivered,
+  ...(recurring?{cycles:a.cycle-(done?0:1)}:{}),...(rep===undefined?{}:{rep}),...(at===undefined?{}:{at}),end:clock,result});
+ while(list.length>contractHistoryRules.limit){
+  const old=list.findIndex((r,i)=>!r.order||list.some((o,j)=>j>i&&o.order===r.order&&o.result===r.result));
+  if(old<0)break;
+  list.splice(old,1);
+ }
+}
+// Texto original da encomenda. As aceitas antes do histórico não o têm no save.
+const contractText=a=>a?.description??(a?.order&&specialOrders.find(d=>d.id===a.order)?.description)??'';
+// Registros da empresa, do mais novo ao mais antigo. Não expõe a origem da encomenda.
+// earlier: conclusões sem registro, de versões anteriores ou já descartadas.
+function contractHistory(key,{result,product,offset=0,limit=contractHistoryRules.page}={}){
+ const c=!sandbox&&companySite(key)?.m?.company;if(!c)return null;
+ const all=c.history??[],found=all.filter(r=>(!result||r.result===result)&&(!product||r.product===product)).reverse();
+ const count=r=>r.cycles??(r.result==='done'?1:0);
+ return {total:found.length,products:[...new Set(all.map(r=>r.product))],
+  earlier:Math.max(0,c.completed-[...all.map(count),...c.contracts.map(a=>(a.cycle||1)-1)].reduce((a,b)=>a+b,0)),
+  records:found.slice(offset,offset+limit).map(r=>({serial:r.id,product:r.product,quantity:r.quantity,reward:r.reward,
+   type:r.type??'common',description:r.description??'',result:r.result,cycles:r.cycles??null,
+   delivered:(r.cycles||0)*r.quantity+r.delivered,paid:(r.cycles||0)*(r.reward+(r.bonus||0))+contractPaid(r,r.delivered),
+   bonus:count(r)*(r.bonus||0),rep:r.rep??null,accepted:r.at??null,ended:r.end}))};
+}
+const contractResults=['done','cancelled','late'];
+function validHistory(c,count){
+ if(c.history===undefined)return true;
+ const list=c.history,text=t=>t===undefined||typeof t==='string'&&t!=='';
+ return Array.isArray(list)&&new Set([...list,...c.contracts,c.offer].filter(Boolean).map(r=>r.id)).size===list.length+c.contracts.length+(c.offer?1:0)&&
+  list.every(r=>r&&count(r.id)&&r.id<=c.serial&&Object.hasOwn(I,r.product)&&count(r.quantity)&&r.quantity>0&&count(r.reward)&&
+   count(r.delivered)&&r.delivered<=r.quantity&&(r.partial===undefined||r.partial===true)&&(r.bonus===undefined||count(r.bonus))&&
+   (r.type===undefined||['urgent','recurring'].includes(r.type))&&(r.type==='recurring'?count(r.cycles):r.cycles===undefined)&&
+   text(r.order)&&text(r.description)&&(r.rep===undefined||Number.isSafeInteger(r.rep))&&
+   (r.at===undefined||count(r.at))&&count(r.end)&&contractResults.includes(r.result));
+}
 // Retira o contrato da lista. No lote integral, o que foi entregue e não pago volta ao inventário.
-function closeContract(m,a,text){
+function closeContract(m,a,text,result,lost=0){
+ recordContract(m.company,a,result,lost);
  m.company.contracts=m.company.contracts.filter(b=>b!==a);
  const returned=a.partial?0:a.delivered;
  inv[a.product]+=returned;closedStatus(m,text);return returned;
@@ -1022,8 +1074,9 @@ function contractDeadlines(){
   if(a.end===undefined||clock<a.end)continue;
   settleArriving(m,a); // saiu da esteira antes do fim do prazo
   if(!m.company.contracts.includes(a)||clock<a.end)continue;
-  closeContract(m,a,'Prazo encerrado');
-  contractEvent(m,{kind:'late',product:a.product,lost:loseReputation(m.company,a.late||0)});
+  const lost=loseReputation(m.company,a.late||0);
+  closeContract(m,a,'Prazo encerrado','late',lost);
+  contractEvent(m,{kind:'late',product:a.product,lost});
  }
 }
 // Contrato aceito pelo identificador; sem ele, o primeiro da fila.
@@ -1036,7 +1089,7 @@ function setContractRenewal(key,renew,id){
  const {m,a}=findContract(key,id);
  if(a?.type!=='recurring'||typeof renew!=='boolean')return false;
  a.renew=renew;
- if(!renew&&!contractOpen(a))closeContract(m,a,'Fornecimento encerrado');
+ if(!renew&&!contractOpen(a))closeContract(m,a,'Fornecimento encerrado','done');
  return true;
 }
 // Leva o contrato ao início da fila de entregas.
@@ -1051,7 +1104,7 @@ function cancelContract(key,id){
  const {m,a}=findContract(key,id);if(id===undefined||!a)return {ok:false,reason:'Encomenda não encontrada'};
  settleArriving(m,a);
  if(!m.company.contracts.includes(a))return {ok:false,reason:'A encomenda acabou de ser concluída'};
- const lost=loseReputation(m.company,cancelLoss(a)),returned=closeContract(m,a,'Encomenda cancelada');
+ const lost=loseReputation(m.company,cancelLoss(a)),returned=closeContract(m,a,'Encomenda cancelada','cancelled',lost);
  return {ok:true,lost,returned};
 }
 function setDeliveryPriority(key,priority){
@@ -1077,18 +1130,39 @@ function companyTick(m,index,products){
  }
  if(!c.offer&&clock>=c.next){
   c.offer=specialOffer(m,products,tier)??generatedOffer(c,products,tier);
-  c.last=c.offer.product;c.offer.end=open?offerEnd(tier):null;
+  if(c.offer){c.last=c.offer.product;c.offer.end=open?offerEnd(tier):null;}
+  else scheduleCompany(c); // nada ao alcance do jogador ainda
  }
  if(!c.contracts.length)m.status=c.offer?'Encomenda disponível':(m===robotics||m===powerSite||m===petro||m===builder)?'Aguardando encomenda':'Compra permanente';
 }
-// Oferta procedural: comum, urgente ou recorrente.
+// Sorteio entre produtos habituais, com mais chance para o que o jogador mais fabrica e para o
+// que tem mais máquinas instaladas.
+function usualProduct(list){
+ if(list.length<2)return list[0];
+ const {productionWeight,capacityWeight}=offerRules,share=values=>{const top=Math.max(...values);return values.map(n=>top?n/top:0);};
+ const made=share(list.map(k=>produced[k]||0)),lots=share(list.map(capacityLot));
+ const weights=list.map((k,i)=>1+productionWeight*made[i]+capacityWeight*lots[i]);
+ let draw=Math.random()*weights.reduce((a,b)=>a+b,0);
+ return list.find((k,i)=>(draw-=weights[i])<0)??list.at(-1);
+}
+// Oferta procedural: comum, urgente ou recorrente. Só pede o que está ao alcance: primeiro o que
+// o jogador já consegue fabricar; sem nada assim, o que faria com máquinas já à venda para ele.
 function generatedOffer(c,products,tier){
   const {basePool,poolPerTier,minLot,lotStep,lotSteps,lotPerTier}=contractRules;
-  const ready=products.filter(producible()),listed=ready.length?ready:products;
-  const pool=listed.slice(0,Math.max(basePool+Math.ceil(tier*poolPerTier),basePool+c.completed));
-  const i=pool.indexOf(c.last),others=pool.slice(i+1).concat(pool.slice(0,i));
-  const made=[...others,...(i<0?[]:[pool[i]])].filter(k=>produced[k]>0),type=offerType(c.rep,made);
-  const product=type!=='common'?made[0]:i<0?pool[0]:others.find(k=>!(produced[k]>0))||others[0]||pool[i];
+  let ready=products.filter(producible());
+  if(!ready.length)ready=products.filter(producible(true));
+  if(!ready.length)return null;
+  // Os produtos novos se abrem com a reputação e as conclusões; os habituais valem sempre.
+  const pool=ready.slice(0,Math.max(basePool+Math.ceil(tier*poolPerTier),basePool+c.completed));
+  const i=pool.indexOf(c.last),others=pool.slice(i+1).concat(pool.slice(0,Math.max(0,i)));
+  const usual=ready.filter(k=>produced[k]>0||capacityLot(k)>0),made=usual.filter(k=>produced[k]>0);
+  const known=usual.filter(k=>k!==c.last),fresh=others.filter(k=>!usual.includes(k)),type=offerType(c.rep,made);
+  let product;
+  if(type!=='common')product=usualProduct(made.length>1?made.filter(k=>k!==c.last):made);
+  else if(!usual.length)product=others[0]??pool[i]; // nada fabricado ainda: segue o catálogo
+  else if(fresh.length&&(!known.length||Math.random()<offerRules.exploreChance))
+   product=fresh[fresh.length>1?Math.floor(Math.random()*fresh.length):0];
+  else product=usualProduct(known.length?known:usual);
   const quantity=minLot+lotStep*Math.floor(Math.random()*lotSteps)+Math.min(tier*lotPerTier,capacityLot(product));
   const timed=type!=='common',reward=Math.round(companyPay(product,quantity,tier)*(1+(contractTypes[type].rewardBonus||0)));
   const late=contractTypes[type].lateReputation;
@@ -1102,9 +1176,9 @@ function specialOffer(m,products,tier){
   company===key&&products.includes(product)&&(repeat||!c.done?.includes(id))&&!c.contracts.some(a=>a.order===id)&&
   c.rep>=reputation&&c.completed>=completed&&needs.every(p=>projects.has(p))&&Object.entries(made).every(([k,n])=>produced[k]>=n)&&ready(product));
  if(!open.length||Math.random()>=contractTypes.special.chance)return null;
- const {id:order,product,quantity,rewardBonus=0,partial,completionBonus}=open[Math.floor(Math.random()*open.length)];
+ const {id:order,product,quantity,description,rewardBonus=0,partial,completionBonus}=open[Math.floor(Math.random()*open.length)];
  const reward=Math.round(companyPay(product,quantity,tier)*(1+rewardBonus));
- return {id:++c.serial,product,quantity,reward,special:true,order,
+ return {id:++c.serial,product,quantity,reward,special:true,order,description,
   ...contractTerms('special',reward,{...(partial===undefined?{}:{partial}),...(completionBonus===undefined?{}:{completionBonus})})};
 }
 // Pistas das encomendas predefinidas já concluídas, para uso futuro da investigação. Sai do que
@@ -1150,7 +1224,8 @@ function contractView(c,a,accepted){
   delivered:accepted?a.delivered:0,gain:a?Math.min(100-c.rep,companyGain(a)):0,
   type:a?.type??'common',duration:a?.duration??null,deadline:accepted?a.end??null:null,
   open:!accepted||contractOpen(a),start:accepted?a.start??null:null,cycle:accepted?a.cycle??1:1,renew:accepted&&!!a.renew,
-  description:a?.order&&specialOrders.find(d=>d.id===a.order)?.description||'',
+  description:contractText(a),
+  cycles:accepted&&a.type==='recurring'?a.cycle-1:0,
   late:a?.late||0,cancelLoss:a?Math.min(c.rep,cancelLoss(a)):0,end:accepted?null:a?.end??null};
 }
 // Os campos do topo descrevem o primeiro contrato da fila ou, sem nenhum, a oferta.
@@ -1175,7 +1250,7 @@ function eterRequest(){
 function acceptEterOrder(){
  const request=eterRequest();if(!request)return false;
  const {m,product}=request,c=m.company,quantity=20,reward=companyPay(product,quantity,companyTier(c.rep));
- c.contracts.push({id:++c.serial,product,quantity,reward,...contractTerms('special',reward),special:true,delivered:0});
+ c.contracts.push({id:++c.serial,product,quantity,reward,...contractTerms('special',reward),special:true,delivered:0,at:clock});
  m.status='Aguardando entrega';return true;
 }
 function decideCompany(m,index,serial,accept){
@@ -1183,7 +1258,7 @@ function decideCompany(m,index,serial,accept){
  const c=m.company,a=c.offer;
  if(!a||(serial!==undefined&&serial!==a.id)||(a.end!=null&&clock>=a.end))return false;
  if(accept){
-  const {end,...terms}=a,contract={...terms,delivered:0};
+  const {end,...terms}=a,contract={...terms,delivered:0,at:clock};
   if(a.type)contract.end=clock+a.duration;
   if(a.type==='recurring')Object.assign(contract,{start:clock,cycle:1,renew:true});
   // Urgentes entram depois dos urgentes do início da fila; os demais, no fim.
@@ -1226,10 +1301,11 @@ function creditDelivery(m,a,n,source){
  eterStory.record('contract',companyKey(m));
  contractEvent(m,{kind:'done',product:k,cycle:a.type==='recurring'?a.cycle:0,total:a.reward+(a.bonus||0),partial:!!a.partial,
   gained:c.rep-rep,completed:c.completed,level:companyTier(c.rep)>tier?reputationLevels[companyTier(c.rep)].name:''});
+ a.gained=(a.gained||0)+c.rep-rep;
  if(a.type==='recurring'&&a.renew){
   // O próximo ciclo espera o fim deste período: adiantar o lote não acelera os pagamentos.
   a.cycle++;a.delivered=0;a.start=a.end;a.end+=a.duration;m.status='Ciclo concluído';
- }else{c.contracts=c.contracts.filter(b=>b!==a);closedStatus(m,'Encomenda concluída');}
+ }else{recordContract(c,a,'done');c.contracts=c.contracts.filter(b=>b!==a);closedStatus(m,'Encomenda concluída');}
  return total;
 }
 // O pátio da FERRUM se ajusta às construções em volta; este é o mesmo cálculo do cenário.
@@ -2847,5 +2923,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   return r===1?1:r===3?-1:0;
  }
 
-return {etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+return {etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:()=>({...powerStatus}),POWER_RADIUS,POLE_REACH,BATTERY_CAPACITY,GENERATOR_OUTPUT,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,SMART_CAPACITY,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

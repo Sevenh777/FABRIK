@@ -82,6 +82,17 @@ export const contractRules = Object.freeze({
   minLot: 20, lotStep: 5, lotSteps: 17, lotPerTier: 20, capacityTicks: 4500,
 });
 
+// Personalização das ofertas. Entre o que o jogador já fabrica (ou tem máquina para fabricar),
+// a chance de cada produto é proporcional a 1 + productionWeight × parte já fabricada +
+// capacityWeight × parte da capacidade instalada; as partes vão de 0 a 1, em relação ao maior
+// do grupo. exploreChance: probabilidade de a oferta comum pedir algo que ele ainda não
+// fabrica, para outros caminhos continuarem abertos.
+export const offerRules = Object.freeze({ productionWeight: 2, capacityWeight: 2, exploreChance: 0.4 });
+
+// Histórico de encomendas. limit: registros guardados por empresa; além dele saem os mais
+// antigos, menos as encomendas especiais predefinidas. page: registros por página na interface.
+export const contractHistoryRules = Object.freeze({ limit: 500, page: 10 });
+
 // Condições de pagamento por tipo de contrato.
 // partial: true paga a parte da recompensa correspondente a cada entrega; false exige o lote
 // integral e paga tudo no último item. completionBonus: acréscimo pago só na conclusão, em

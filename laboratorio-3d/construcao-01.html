@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.99 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.100 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -201,6 +201,7 @@ body{font-variant-numeric:tabular-nums}
 .shopHeader>div{background:var(--ui-card);padding:10px;display:grid;gap:3px}
 .shopHeader strong{font-size:clamp(18px,5vw,26px);color:var(--ui-accent);font-weight:800}.shopHeader>div+div strong{color:var(--ui-text)}
 #economy .shopTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#economy .shopTabs button{font-size:12px;padding:7px 2px;min-width:0}
+.historyList{display:grid;gap:8px}.historyCard>summary{display:grid;grid-template-columns:48px minmax(0,1fr) auto 10px;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none}.historyCard>summary::-webkit-details-marker{display:none}.historyCard>summary>div{display:grid}#economy .historyCard>summary>:first-child{width:48px;height:48px;min-width:0;object-fit:contain}.historyCard>summary::after{content:'▾';color:var(--ui-muted)}.historyCard[open]>summary::after{content:'▴'}.historyCard[open]>summary{margin-bottom:8px}.historyPay{color:#ffdc99}
 .shopFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,.65fr);gap:7px}.shopFilters input,.shopFilters select{height:44px}
 .shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #economyBody .shopItem{display:grid;grid-template-columns:38px minmax(0,1fr);text-align:left;gap:8px;padding:8px;align-items:center;min-height:70px;white-space:normal;background:var(--ui-card)}
@@ -511,7 +512,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=098","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=099","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -671,7 +672,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.99</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.100</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="img" aria-label="Energia fornecida: 0 de 0 por ciclo" id="energyReadout" title="Energia fornecida / demanda por ciclo">
@@ -782,7 +783,7 @@ import {lessons,nextPractice} from './escola-industrial-001.js?v=015';
 import {guideConnection,guidePhase} from './training-belt-001.js?v=002';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=098';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=099';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {introTimberLesson} from './training-timber-intro-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
@@ -3969,6 +3970,55 @@ function trainingAction(label,fn,primary=false){
 const orderBadge=document.querySelector('#orderBadge');
 orderBadge.onclick=()=>showTraining(true);
 let badgeTimeout,refreshOrderCard,introSavedCore,introSavedDelivered;
+// Data no tempo do jogo: um tick vale 0,4 s.
+function gameTime(ticks){
+ const min=Math.floor(ticks*.4/60),h=Math.floor(min/60);
+ return (h?h+' h ':'')+min%60+' min';
+}
+const contractResults={done:'Concluída',cancelled:'Cancelada',late:'Vencida'};
+let historyFilter={key:'',result:'',product:''};
+function historyCard(r){
+ const card=element('details','ui-card historyCard'),head=element('summary'),name=element('div');
+ name.append(element('strong','',r.quantity+' × '+uiName(r.product)),element('small','ui-caption',contractResults[r.result]+' · '+gameTime(r.ended)+' de jogo'));
+ head.append(buildThumb(r.product),name,element('strong','historyPay',money(r.paid)));card.append(head);
+ if(r.description)card.append(element('p','',r.description));
+ const row=(label,value)=>{const e=element('div','ui-row');e.append(element('span','',label),element('strong','',value));card.append(e);};
+ if(r.type!=='common')row('Tipo',r.type==='urgent'?'Urgente':'Fornecimento recorrente');
+ if(r.cycles!==null)row('Ciclos concluídos',String(r.cycles));
+ row('Entregue',r.delivered+(r.cycles===null?' de '+r.quantity:' itens'));
+ row('Valor combinado',money(r.reward)+(r.cycles===null?'':' por ciclo'));
+ row('Bônus recebido',money(r.bonus));
+ if(r.rep!==null)row('Reputação',(r.rep>0?'+':r.rep<0?'−':'')+Math.abs(r.rep));
+ if(r.accepted!==null)row('Aceita com',gameTime(r.accepted)+' de jogo');
+ row('Encerrada com',gameTime(r.ended)+' de jogo');
+ return card;
+}
+function showContractHistory(key,name,back){
+ if(historyFilter.key!==key)historyFilter={key,result:'',product:''};
+ const first=core.contractHistory(key);if(!first)return;
+ panelStart('contractHistory','Histórico');
+ line('Encomendas encerradas · '+name);
+ const filters=element('div','shopFilters'),list=element('div','historyList'),more=button('Mostrar mais',()=>load());
+ const result=uiSelect([['','Todas'],...Object.entries(contractResults).map(([id,label])=>[id,label+'s'])],'Situação');
+ const product=uiSelect([['','Todos os produtos'],...first.products.map(k=>[k,uiName(k)]).sort((a,b)=>a[1].localeCompare(b[1]))],'Produto');
+ result.value=historyFilter.result;product.value=historyFilter.product;filters.append(result,product);
+ // Só os registros da página pedida são montados.
+ let shown=0;
+ const load=()=>{
+  const page=core.contractHistory(key,{...historyFilter,offset:shown});
+  for(const r of page.records)list.append(historyCard(r));
+  shown+=page.records.length;more.hidden=shown>=page.total;
+  if(!shown)list.append(element('p','ui-card',first.total?'Nenhuma encomenda com estes filtros.':'As encomendas encerradas aparecerão aqui.'));
+ };
+ for(const select of [result,product])select.onchange=()=>{
+  historyFilter={key,result:result.value,product:product.value};list.replaceChildren();shown=0;load();
+ };
+ if(first.total)body.append(filters);
+ body.append(list,more);load();
+ if(first.earlier)body.append(element('p','ui-caption',first.earlier+(first.earlier===1?' conclusão antiga':' conclusões antigas')+' sem detalhes registrados.'));
+ body.append(trainingAction('Voltar à empresa',back,true));
+ if(!dlg.open)dlg.showModal();
+}
 const orderKey=o=>o?[o.locked,o.completed,o.priority,o.offer?.serial,...o.contracts.map(a=>[a.serial,a.open,a.renew,a.cycle].join())].join(':'):'';
 const remainingOrderTime=end=>orderTime(end-core.getClock());
 function orderTime(ticks){
@@ -4453,6 +4503,7 @@ function orderPanel(ui=null){
  }
  const rep=reputationCard(key,ui?ui.name:'Madeireira',o.completed+(o.completed===1?' encomenda concluída':' encomendas concluídas'));
  rep.append(element('small','ui-caption','Fornecimento recorrente · '+(o.rep>=o.recurringReputation?'Disponível para o que você já fabrica':'Requer '+o.recurringReputation+' pontos')));
+ if(!training||dlg.dataset.screen==='yard')rep.append(button('Histórico de encomendas',()=>showContractHistory(key,ui?ui.name:'Madeireira',()=>ui?showCompany(ui):showTraining(true))));
  if(ui){body.append(rep);return;}
  const buying=element('section','ui-card trainingCard'),products=element('div','yardProducts');
  buying.append(element('strong','','Compra permanente'),element('p','','Os itens abaixo e os excedentes das encomendas são vendidos pelo preço de mercado. Toque para ver a receita.'),products);
@@ -4473,6 +4524,7 @@ function contractCard(a,accepted,refresh,company=null){
    element('span','',(a.type==='recurring'?'Ao concluir cada ciclo: ':'Ao concluir: ')+(a.bonus?'bônus de '+money(a.bonus)+' · ':'')+'+'+a.gain+' de reputação'));
   if(accepted){
    if(a.late)card.append(element('span','','Se atrasar: −'+a.late+' de reputação'));
+   if(a.cycles)card.append(element('span','','Ciclos concluídos: '+a.cycles));
    if(a.type==='recurring')card.append(element('span','',!a.open?'Ciclo entregue. O próximo começa sozinho.':a.renew?'Renovação automática ativada':'Termina neste ciclo'));
   }else if(company.locked)card.append(element('p','','Desbloqueie a região '+core.regionAt(company.index).name+' para aceitar a oferta. Continue vendendo ferro para juntar o valor necessário.'));
   else card.append(element('p','',(a.type==='urgent'?'Urgente: paga mais que uma encomenda comum. Entregue em até '+time+' após aceitar. Se o prazo acabar, você fica com o que já recebeu, sem bônus'+(a.late?', e perde '+a.late+' de reputação.':' nem reputação.'):

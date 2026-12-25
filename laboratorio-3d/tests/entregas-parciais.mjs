@@ -82,7 +82,7 @@ test('contrato e oferta de saves anteriores mantêm o lote integral e o valor pr
  c=load(s=>Object.assign(holder(s,'timber').company,{last:'plank',serial:1,contracts:undefined,active:null,offer:{product:'plank',quantity:20,reward:77,end:null}}));
  assert(c.acceptLumberOrder(1));
  const a=holder(c.exportState(),'timber').company.contracts[0];
- assert.deepEqual(a,{id:1,product:'plank',quantity:20,reward:77,delivered:0});
+ assert.deepEqual(a,{id:1,product:'plank',quantity:20,reward:77,delivered:0,at:c.getClock()});
 });
 
 test('carga em trânsito nas docas não é contada duas vezes',()=>{
