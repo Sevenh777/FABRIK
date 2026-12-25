@@ -1,8 +1,8 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.3 | **Estado:** decisões de energia e de desgaste aprovadas | **Data:** 25/12/2026
+**Versão:** 1.4 | **Estado:** decisões de energia, desgaste e manutenção aprovadas | **Data:** 25/12/2026
 
-Trata da energia (05.1, seções 1 a 4) e do desgaste das máquinas (05.2, seções 5 a 7). Manutenção definitiva, armazenamento, logística e expansão ainda não têm decisões registradas aqui.
+Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8) e da manutenção (05.3, seções 9 a 12). Armazenamento, logística e expansão ainda não têm decisões registradas aqui.
 
 ## 1. Decisões aprovadas: energia
 | Nº | Tema | Decisão |
@@ -97,7 +97,7 @@ A numeração continua a da energia. A coluna "05.2" traz o número usado na apr
 | 45 | 23 | Durante a falha | Materiais e progresso produtivo preservados. |
 | 46 | 24 | Exceções | Painéis solares e baterias não desgastam nesta fase. |
 | 47 | 25 | Detalhes visuais | **Revisada em 25/12/2026.** Sem ferrugem, peças danificadas ou detalhes geométricos. Modelos, materiais, componentes móveis e pivôs originais são preservados. |
-| 48 | 26 | Reparo | Provisório e pago, a ser substituído pela manutenção da Fase 05.3. |
+| 48 | 26 | Reparo | **Substituída em 25/12/2026** pela decisão 75. O reparo provisório e pago foi removido na Fase 05.3. |
 
 **Mudança de direção visual (17 e 25).** O texto original pedia representação visual progressiva, com ferrugem, peças danificadas e detalhes geométricos. Ela chegou a ser implementada na Fase 05.2 e foi retirada por decisão do proprietário, antes da mesclagem.
 
@@ -112,7 +112,7 @@ A numeração continua a da energia. A coluna "05.2" traz o número usado na apr
 - **Máquinas guardadas (20):** a última recolhida é a primeira reinstalada, antes das novas. Uma unidade usada não pode ir para armazém como carga, porque perderia o registro.
 - **Conversão elétrica:** preserva o percentual.
 - **Interface (17 e 25):** a condição aparece na ficha da máquina, no painel central, nos alertas, no contador do menu e no inventário, para as unidades usadas.
-- **Reparo (26):** devolve 100% e encerra a falha. O preço é proporcional ao dano.
+- **Reparo (26):** substituído pela manutenção (seção 9).
 
 ## 7. Parâmetros provisórios do desgaste
 Fonte única: `laboratorio-3d/wear-rules-001.js`.
@@ -120,8 +120,8 @@ Fonte única: `laboratorio-3d/wear-rules-001.js`.
 | Categoria | Máquinas | De 100% a 0, sem parar | Perda máxima | Consumo máximo |
 |---|---|---|---|---|
 | Convencional | A combustível, inclusive o gerador a carvão | 80 dias de jogo (16 h reais) | 50% | +40% |
-| Elétrica | Versões elétricas, bomba, extratora de petróleo e refinaria | 120 dias (24 h) | 40% | +35% |
-| Avançada | Gerador avançado, fabricadora, eletrolisador, reator e forno a hidrogênio | 160 dias (32 h) | 30% | +25% |
+| Elétrica | Versões elétricas, bomba, extratora de petróleo, refinaria e estação MK1 | 120 dias (24 h) | 40% | +35% |
+| Avançada | Gerador avançado, fabricadora, eletrolisador, reator, forno a hidrogênio e estações MK2 e MK3 | 160 dias (32 h) | 30% | +25% |
 
 Os geradores não aumentam o consumo: a perda deles é só de potência.
 
@@ -134,8 +134,99 @@ Os geradores não aumentam o consumo: a perda deles é só de potência.
 
 - Esforço do gerador: acima de 70% da potência, o trabalho pesa mais, até 1,5 vez a plena carga.
 - Falhas: em média a cada 450 ticks de trabalho (3 min) com 10% e a cada 150 (1 min) perto de zero. Cada uma dura 50 ticks (20 s).
-- Reparo provisório: 40% do preço da máquina, vezes a integridade perdida.
 - Faixas do painel: crítica abaixo de 10%, desgaste avançado abaixo de 50%.
 
 ## 8. Fora da etapa de desgaste
-Representação visual do desgaste nos modelos, manutenção definitiva, peças de reposição, reparo em lote, desgaste de painéis, baterias e logística, e animações.
+Representação visual do desgaste nos modelos, desgaste de painéis, baterias e logística, e animações.
+
+## 9. Decisões aprovadas: manutenção (Fase 05.3)
+A coluna "05.3" traz o número usado na aprovação.
+
+| Nº | 05.3 | Tema | Decisão |
+|---|---|---|---|
+| 49 | 1 | Custo | Manutenção exige peças e custos de serviço, quando aplicável. |
+| 50 | 2 | Tipos | Preventiva, corretiva e preditiva. |
+| 51 | 3 | Manual | Disponível desde o início. |
+| 52 | 4 | Ferramentas | Reutilizáveis e obrigatórias na manutenção manual. |
+| 53 | 5 | Kits | Específicos por categoria de máquina. |
+| 54 | 6 | Origem dos kits | Compráveis ou fabricáveis. |
+| 55 | 7 | Consumo | Proporcional à integridade recuperada. |
+| 56 | 8 | Recuperação | Parcial ou completa. |
+| 57 | 9 | Duração | Proporcional ao desgaste recuperado e à complexidade. |
+| 58 | 10 | Produção | Interrompida durante o serviço. |
+| 59 | 11 | Preservação | Materiais e progresso produtivo preservados integralmente. |
+| 60 | 12 | Preventiva automática | Percentual configurável. |
+| 61 | 13 | Previsão | Tempo até a condição crítica, pelo histórico operacional. |
+| 62 | 14 | Ordens | No painel de condição industrial. |
+| 63 | 15 | Lote | Seleção de máquinas e de categorias. |
+| 64 | 16 | Automação | Desbloqueada por pesquisa tecnológica. |
+| 65 | 17 | Estações | Físicas, com cobertura limitada. |
+| 66 | 18 | Abastecimento | Manual ou por esteiras funcionais. |
+| 67 | 19 | Simultâneos | Capacidade limitada de atendimentos. |
+| 68 | 20 | Prioridades | Configuráveis pelo jogador. |
+| 69 | 21 | Falta de peças | Pausa o atendimento e gera alerta agrupado. |
+| 70 | 22 | Energia | Consumo durante os serviços e residual na ociosidade. |
+| 71 | 23 | Geradores | Manutenção manual possível durante apagões. |
+| 72 | 24 | Vida útil | Máquinas recuperáveis indefinidamente. |
+| 73 | 25 | Evolução | Estações superiores têm maior alcance, velocidade e capacidade. |
+| 74 | 26 | Aparência | Original preservada. Condição só pela interface. |
+| 75 | 27 | Reparo provisório | Removido completamente. |
+| 76 | 28 | Jogo fechado | Nenhuma manutenção. |
+| 77 | 29 | Caixa de ferramentas | Gratuita no inventário inicial e na migração dos saves, sem duplicação. |
+| 78 | 30 | Proximidade | A manutenção manual exige presença física no Modo operacional. |
+| 79 | 31 | Lote manual | Cria fila de serviços presenciais. |
+| 80 | 32 | Dinheiro | Manutenção própria consome peças, sem cobrança. Dinheiro só na compra de recursos ou contratação de serviços. |
+| 81 | 33 | Fornecedores | FERRUM: kits mecânicos. VÉRTICE: kits elétricos e avançados. |
+| 82 | 34 | Unidades | Kits inteiros, sem recuperação gratuita por arredondamento. |
+| 83 | 35 | Sobreposição | Estações dividem os serviços conforme a disponibilidade, sem atendimento duplicado. |
+| 84 | 36 | Apagão | Pausa os serviços automáticos, com peças e progresso preservados. |
+| 85 | 37 | Desgaste das estações | Também desgastam. Manutenção manual ou por outra estação. |
+| 86 | 38 | Drones | Não nesta fase. Só estações e indicadores na interface. |
+| 87 | 39 | Emergência | Kits básicos feitos à mão, sem máquinas energizadas. |
+| 88 | 40 | Padrão | Preventiva automática desativada. |
+
+## 10. Interpretação técnica da manutenção
+- **Ordem (14):** pertence à máquina, uma por vez. Acompanha a máquina quando ela é movida e fica no save. Por isso, duas estações nunca atendem a mesma.
+- **Quando a máquina para (10 e 21):** só enquanto o serviço é executado. Sem peças, sem energia na estação ou sem o jogador por perto, ela volta a produzir. Assim, a máquina que faz os kits não fica presa à própria manutenção.
+- **Consumo de kits (7 e 34):** o kit é gasto ao ser aberto. A sobra de um kit aberto não volta. O custo segue a integridade perdida, arredondada para cima.
+- **Cancelar, remover ou converter (11):** devolve os kits reservados ainda fechados. A integridade já recuperada fica.
+- **Tipos (2):** corretiva, abaixo de 10%; preventiva, acima disso; preditiva, criada pela previsão. O serviço é o mesmo.
+- **Previsão (13):** média do ritmo de desgaste de cada máquina, com mais peso no período recente. Sem histórico, não há previsão.
+- **Automação (12, 16 e 40):** vale para as máquinas ao alcance de uma estação. As estações só são obtidas por pesquisa; a preventiva e a preditiva vêm desativadas.
+- **Caixa de ferramentas (4 e 29):** é um registro permanente da partida, não uma carga. Não pode ser vendida, perdida, guardada nem duplicada.
+- **Fila presencial (30 e 31):** o jogador faz um serviço por vez, o de maior prioridade entre os que estão ao alcance. Afastar-se pausa.
+- **Geradores em estação (22, 23 e 36):** a estação só começa se a rede aguentar sem aquele gerador, e atende um por rede. Para a manutenção não provocar um apagão. À mão, não há essa restrição.
+- **Estações (35 e 37):** uma estação em serviço não atende outras e nunca atende a si mesma. Não há espera circular.
+- **Dinheiro (1 e 32):** o custo do serviço são as peças e a energia da estação. Não há serviço contratado de terceiros nesta fase.
+- **Emergência (39):** os três kits podem ser feitos à mão. O avançado usa kits dos outros dois, para que nenhuma máquina avançada fique sem saída. Custa mais que a receita normal.
+- **Evolução (25):** no lugar, com o kit da versão seguinte. O kit anterior volta ao inventário, com o próprio desgaste.
+
+## 11. Parâmetros provisórios da manutenção
+Fonte única: `laboratorio-3d/maintenance-rules-001.js`. Preços e projetos ficam em `economy-001.js`; a energia, em `power-rules-001.js`.
+
+| Kit | Máquinas | Recupera | Tempo à mão | Receita (montadoras) | Emergência, à mão | Compra |
+|---|---|---|---|---|---|---|
+| Mecânico | Convencionais | 25% | 15 s | 1 engrenagem, 1 ferro | 12 minérios de ferro, 4 madeiras | R$ 74 na FERRUM |
+| Elétrico | Elétricas | 25% | 24 s | 4 fios de cobre, 2 terminais, 1 bobina | 18 minérios de cobre, 6 de ferro, 4 madeiras | R$ 184 na VÉRTICE |
+| Avançado | Avançadas | 25% | 36 s | 1 circuito, 1 rolamento, 1 bobina | 2 kits mecânicos, 3 elétricos | R$ 638 na VÉRTICE |
+
+| Estação (2 × 2) | Alcance | Simultâneos | Ritmo | Energia | Kits (por tipo) | Projeto |
+|---|---|---|---|---|---|---|
+| MK1 | 8 células | 1 | 1× | 150 kW | 60 (20) | Manutenção automatizada, exige Eletrificação |
+| MK2 | 14 | 2 | 1,5× | 300 kW | 120 (40) | Manutenção avançada |
+| MK3 | 22 | 4 | 2,25× | 600 kW | 240 (80) | Manutenção industrial |
+
+| Kit de instalação | Receita na fabricadora |
+|---|---|
+| MK1 | 1 estrutura, 6 chapas de aço, 12 engrenagens, 2 motores, 12 fios |
+| MK2 | 2 estruturas, 10 chapas de aço, 4 motores, 6 rolamentos, 4 circuitos, 20 fios |
+| MK3 | 4 estruturas, 16 chapas de aço, 6 motores, 4 caixas de transmissão, 4 módulos de controle, 6 circuitos |
+
+- Consumo ocioso da estação: 10%. Desgastada, ela atende mais devagar.
+- Alcance da manutenção manual: 2,5 células da borda da máquina.
+- Preventiva: de 20% a 90%. Preditiva: de 1 a 30 dias antes da condição crítica.
+- Distribuição das ordens a cada 2 s; verificação automática a cada 10 s; amostra do histórico a cada 450 ticks (3 min).
+- Prioridade alta, normal ou baixa, por ordem e por categoria.
+
+## 12. Fora da etapa de manutenção
+Drones de manutenção, serviço contratado de terceiros, animações e desgaste de painéis, baterias e logística.

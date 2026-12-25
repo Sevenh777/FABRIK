@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 e 05.2 concluídas e mescladas. Fase 04 (contratos) encerrada. Nenhuma tarefa em andamento.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 e 05.2 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.3 implementada, aguarda aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, no merge do PR #72.
-- Versão do jogo: 0.3.103 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`.
+- Versão do jogo: 0.3.103 na `main` e 0.3.104 proposta (HUD e título da página). O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -37,6 +37,7 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 e
 | Economia e progressão (demais itens) | Pendente |
 | 05.1 — Infraestrutura energética | Aprovada e mesclada (PR #71) |
 | 05.2 — Desgaste e eficiência das máquinas | Aprovada e mesclada (PR #72) |
+| 05.3 — Manutenção industrial | Implementada, aguarda aprovação |
 | Infraestrutura (demais etapas da Fase 05) | Pendente |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -328,7 +329,17 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 62 de 62 aprovados. Detalhes em `RELATORIO-FASE-05.2.md`.
 - Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #72).
 
+### Fase 05.3 — Manutenção industrial (25/12/2026)
+- Branch: `claude/ecstatic-pasteur-ss8r59`; base `6bac4b2`; código em `a78cd30`. Versão 0.3.104.
+- 40 decisões registradas no documento 10, seções 9 a 12. Parâmetros em `maintenance-rules-001.js`.
+- O reparo provisório pago da Fase 05.2 foi removido.
+- Saves: campo novo `maintenance` (caixa de ferramentas e ajustes) e, nas máquinas, `service` e o histórico em `wear.trend`. Os da 0.3.103 abrem com o mesmo conteúdo. A volta para a 0.3.103 não é garantida.
+- Testes: 63 de 63 aprovados. Detalhes em `RELATORIO-FASE-05.3.md`.
+- Aprovação e mesclagem: pendente.
+
 ## Pendências
+- Manutenção: kits, preços, tempos, alcances e projetos provisórios, a calibrar. `restore`, `capacity` e `perItem`, em `maintenance-rules-001.js`, também validam o save: reduzi-los pode fazer saves existentes serem recusados.
+- Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, restam a compra e a sucata.
 - Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.
 - Energia: valores provisórios, a calibrar. `storage` e `burnTicks`, em `power-rules-001.js`, também validam o save: reduzi-los faz saves existentes serem recusados.
 - Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.
