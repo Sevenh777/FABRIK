@@ -1,12 +1,12 @@
 # Tarefa 05.6 — Integração final da infraestrutura industrial
 
-**Estado: implementada na LAB 0.3.106, aguarda aprovação do proprietário.** Não mesclar sem aprovação explícita.
+**Estado: aprovada funcionalmente na LAB 0.3.106, com a correção de desempenho concluída.** Não mesclar sem aprovação explícita (PR #77).
 
 ## Referências
 CLAUDE.md; ESTADO-ATUAL.md; RELATORIO-FASE-05.6.md; documento 10, seções 18 a 20.
 
-## Para a aprovação
-- Confirmar a regra nova: a estação de manutenção espera folga na rede elétrica em vez de provocar um apagão.
+## Pendente
+- Autorizar a mesclagem do PR #77.
 - Conferir em aparelho real os painéis de energia, condição e armazenamento durante um apagão.
 
 ## Depois da aprovação

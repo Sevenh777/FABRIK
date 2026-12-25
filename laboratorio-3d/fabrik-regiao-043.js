@@ -15,9 +15,9 @@ import {storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRul
 import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=012';
 import {specialContracts} from './special-contracts-001.js?v=001';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
-import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=005';
+import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=006';
 import {createMachineWear} from './machine-wear-001.js?v=003';
-import {createMaintenance,serviceNeed} from './maintenance-001.js?v=004';
+import {createMaintenance,serviceNeed} from './maintenance-001.js?v=005';
 import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=003';
 import {depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
 import {isDepot,isTank,isPassive,contents,depotUsed,depotRoom,heldProduct,storable,reserveOf,releasable,portCell,portAt,portCount,portState,createFlow,passiveAccepts,passiveReleases,passiveOutputs,rotate,alertLevel,validLimits,createAlertSettings,setRule,setPassivePort,validDepot,depotSettings} from './storage-001.js?v=001';
@@ -673,7 +673,7 @@ const wear=createMachineWear({kit,wears:m=>productive(m)||fluidMachine(m)||isGen
 const flow=createFlow(m=>isSmart(m)?wear.efficiency(m):1),storageAlerts=createAlertSettings();
 let ticking=false; // a vazão só é gasta pela simulação, nunca pelas consultas da interface
 const maintenance=createMaintenance({grid,coords:i=>coords(i),idx:(x,z)=>idx(x,z),sizeOf:m=>isSmart(m)?4:isWide(m.type)?2:1,unlocked:i=>unlocked(i),
- inv,wear,sandbox,power:{ready:()=>power.ready(),slack:i=>power.slack(i),affords:p=>power.affords(p),sustains:i=>power.sustains(i),asked:i=>power.asked(i),load:(m,on)=>isElectricConsumer(m)?electricLoad(m,on):null}});
+ inv,wear,sandbox,power:{ready:()=>power.ready(),slack:i=>power.slack(i),claim:p=>power.claim(p),claimed:i=>power.claimed(i),sustains:i=>power.sustains(i),asked:i=>power.asked(i),load:(m,on)=>isElectricConsumer(m)?electricLoad(m,on):null}});
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
 function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*marketRules.ceiling)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*pricing.inputCostMargin)+1:0);}
 const tutorialSales={manual:{},auto:{}},salesByProduct={},marketHistory=[];
@@ -2914,7 +2914,8 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
       new Set(s.scrap.map(p=>p[0])).size!==s.scrap.length)fail();
    scrap=new Map(s.scrap);
   }
-  if(s.power!==undefined&&(!obj(s.power)||typeof s.power.blackout!=='boolean'&&!(Array.isArray(s.power.blackout)&&s.power.blackout.length<=grid.length&&s.power.blackout.every(i=>Number.isSafeInteger(i)&&i>=0&&i<grid.length))))fail();
+  if(s.power!==undefined&&(!obj(s.power)||typeof s.power.blackout!=='boolean'&&!(Array.isArray(s.power.blackout)&&s.power.blackout.length<=grid.length&&s.power.blackout.every(i=>Number.isSafeInteger(i)&&i>=0&&i<grid.length))||
+   s.power.wait!==undefined&&!(Array.isArray(s.power.wait)&&s.power.wait.length<=grid.length&&s.power.wait.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>Number.isSafeInteger(n)&&n>=0)&&p[0]<grid.length))))fail();
   power.restore(s.power);
   if(!storageAlerts.restore(s.storage))fail();
   if(!wear.restore(s.usedKits,s.kit,TYPES)||!maintenance.restore(s.maintenance))fail();

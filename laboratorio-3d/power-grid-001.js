@@ -2,7 +2,7 @@
 // armazenamento. Todo poste conta o consumo do próprio setor e a potência que passa por ele.
 // A topologia só é refeita quando invalidate() é chamado; o fluxo é resolvido uma vez por tick.
 import {TICKS_PER_HOUR,solarFactor,powerRules,powerNodes} from './power-rules-001.js?v=002';
-import {createFlow} from './power-flow-001.js?v=002';
+import {createFlow} from './power-flow-001.js?v=003';
 
 const EPS=1e-6;
 export const isPowerNode=m=>!!m&&Object.hasOwn(powerNodes,m.type);
@@ -32,7 +32,7 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
  // Componentes desligados: {count: ticks viáveis seguidos, reason, cut: é o poste no limite}.
  const held=new Map();
  let loads=new Map(),sound=new Map(),asked=new Map();
- const probes=new Map(),steady=new Map(); // folga já calculada neste tick, por trecho
+ const probes=new Map(),steady=new Map(),claimed=new Map(); // folga já calculada neste tick, por trecho
  const blank=()=>({generation:0,demand:0,supplied:0,supply:0,deficit:0,wasted:0,charge:0,capacity:0,chargePower:0,dischargePower:0,overloads:0,blackout:false,reconnectIn:null});
  let status={...blank(),networks:0,unpowered:0,disconnected:0,sources:{},grids:[]};
 
@@ -116,7 +116,14 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
    feeder.set(i,best.j);planned.set(best.j,(planned.get(best.j)||0)+need);
    byNode.get(best.j).consumers.push(i);byNode.set(i,byNode.get(best.j));
   }
-  if(restored){for(const g of groups)if(g.source&&(restored===true||g.nodes.some(i=>restored.has(i))))for(const i of g.nodes){held.set(i,{count:0,reason:'deficit',cut:false});live.add(i);}restored=null;}
+  if(restored){
+   const {all,dark,wait}=restored;
+   for(const g of groups){
+    const was=all||g.nodes.some(i=>dark.has(i)),at=g.nodes.find(i=>wait.has(i));
+    if(g.source&&(was||at!==undefined))for(const i of g.nodes){held.set(i,{count:Math.min(wait.get(at)??0,powerRules.reconnectTicks-1),reason:'deficit',cut:false});if(was)live.add(i);}
+   }
+   restored=null;
+  }
   for(const i of held.keys())if(!set.has(i))held.delete(i);
   for(const i of live)if(!set.has(i))live.delete(i);
   revision++;
@@ -297,7 +304,7 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
  function tick(active,demand,clock){
   const net=networks(active),{kinds}=net,sources={},add=(i,kw)=>{sources[grid[i].type]=(sources[grid[i].type]||0)+kw;net.vertex.get(i).power+=kw;};
   for(const v of net.vertex.values())v.power=0;
-  probes.clear();steady.clear();
+  probes.clear();steady.clear();claimed.clear();
   const sun=solarFactor(clock),wanted=new Map();loads=new Map();sound=new Map();
   for(const i of kinds.generator)add(i,burn(grid[i]));
   for(const i of kinds.solar){add(i,powerNodes[grid[i].type].output*sun);grid[i].status=sun>0?'Gerando energia':'Sem luz solar';}
@@ -340,54 +347,75 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
   if(j===undefined||grid[i]?.status==='Desligado'||grid[i]?.status==='Desligada')return {state:'off',feeder:j??null};
   return {state:nodeState(j)?.state??'off',feeder:j};
  }
- // Um trecho aguenta as mudanças c (vértice -> {want,power})? probes guarda a última conta aceita no
- // tick, montada no fluxo do trecho: em geral basta somar o acréscimo, sem refazer a rede inteira.
- function bears(g,c){
-  const {verts,flow}=g,supply=v=>v.power+sum(v.battery,i=>lasting(grid[i]));
+ // Folga de um trecho neste tick: o último tick mais o que já foi comprometido, montado no fluxo dele.
+ // added: vértice -> {want,power} comprometidos; drain: o que o fluxo atende, nunca menos que o pedido.
+ function probeOf(g){
   let p=probes.get(g);
-  if(!p)probes.set(g,p={limit:null,want:sum(verts,v=>v.want),supply:new Map(verts.map(v=>[v,supply(v)])),total:sum(verts,supply),drain:new Map(),power:new Map(),lack:0,ready:false});
-  const drainOf=v=>Math.max(0,v.want+(c.get(v)?.want??0)),powerOf=v=>Math.max(0,p.supply.get(v)+(c.get(v)?.power??0));
-  const full=(want,power)=>{
-   flow.reset();let all=0;
-   for(const v of verts){const w=want(v);all+=w;flow.setThrough(v.id,v.cap);flow.setSupply(v.id,power(v));flow.setDrain(v.id,w);}
-   return all-flow.run();
-  };
-  if(p.limit===null){p.lack=full(v=>v.want,v=>p.supply.get(v));p.limit=p.lack+1e-3;p.ready=true;}
-  // Falta potência na soma: nem é preciso olhar os postes.
-  let want=p.want,made=p.total;
-  for(const v of c.keys()){want+=drainOf(v)-v.want;made+=powerOf(v)-p.supply.get(v);}
-  if(want-made>p.limit)return false;
-  const drained=v=>p.drain.get(v)??v.want,powered=v=>p.power.get(v)??p.supply.get(v);
-  if([...c.keys(),...p.power.keys()].every(v=>powered(v)===powerOf(v))){
-   if(!p.ready){full(drained,powered);p.ready=true;}
-   // Conta a favor da segurança: ignora o que alguém deixou de pedir.
-   let more=0;const rise=[];
-   for(const v of c.keys()){const w=drainOf(v),d=w-drained(v);if(d>0){more+=d;rise.push([v,w]);flow.setDrain(v.id,w);}}
-   const lack=more>0?p.lack+more-flow.run(more-1e-9):p.lack;
-   if(lack<=p.limit){for(const [v,w] of rise)p.drain.set(v,w);p.lack=lack;return true;}
+  if(!p){
+   const {verts}=g,supply=new Map(verts.map(v=>[v,v.power+sum(v.battery,i=>lasting(grid[i]))]));
+   probes.set(g,p={supply,added:new Map(),drain:new Map(verts.map(v=>[v,v.want])),want:sum(verts,v=>v.want),made:sum(verts,v=>supply.get(v)),lack:0,limit:0});
+   p.lack=refill(g,p.drain,v=>supply.get(v));p.limit=p.lack+1e-3;
   }
-  const lack=full(drainOf,powerOf);
-  p.ready=lack<=p.limit;
-  if(!p.ready)return false;
-  p.lack=lack;p.drain=new Map();p.power=new Map();
-  for(const v of c.keys()){p.drain.set(v,drainOf(v));if(powerOf(v)!==p.supply.get(v))p.power.set(v,powerOf(v));}
-  return true;
+  return p;
  }
- // A rede aguenta esta mudança? plan: índice -> kW que o consumidor passará a pedir ou, num gerador, a
- // produzir. Compara com o último tick: não pode aumentar a falta de energia em nenhum trecho, com os
- // limites dos postes. As baterias só contam pelo que sustentam por algum tempo.
- function affords(plan){
+ function refill({verts,flow},drain,power){
+  flow.reset();
+  for(const v of verts){flow.setThrough(v.id,v.cap);flow.setSupply(v.id,power(v));flow.setDrain(v.id,drain.get(v));}
+  return sum(verts,v=>drain.get(v))-flow.run();
+ }
+ // Soma as mudanças (vértice -> {want,power}) ao trecho. Devolve como desfazer, ou null se não aguenta.
+ function commit(g,changes){
+  const p=probeOf(g),{flow}=g,none={want:0,power:0},past={...p},added=[],drains=[];
+  const wantOf=(v,a)=>Math.max(0,v.want+a.want),powerOf=(v,a)=>Math.max(0,p.supply.get(v)+a.power);
+  let want=p.want,made=p.made,same=true;
+  for(const [v,d] of changes){
+   const a=p.added.get(v)??none,b={want:a.want+d.want,power:a.power+d.power};
+   want+=wantOf(v,b)-wantOf(v,a);made+=powerOf(v,b)-powerOf(v,a);
+   if(b.power!==a.power)same=false;
+   added.push([v,b]);
+  }
+  // Falta potência na soma: nem é preciso olhar os postes.
+  if(want-made>p.limit)return null;
+  let state=null;const before=added.map(([v])=>[v,p.added.get(v),p.drain.get(v)]);
+  const undo=()=>{
+   if(state)flow.restore(state);else flow.rollback();
+   Object.assign(p,past);
+   for(const [v,a,d] of before){if(a)p.added.set(v,a);else p.added.delete(v);p.drain.set(v,d);}
+  };
+  flow.begin();for(const [v,b] of added)p.added.set(v,b);
+  if(same){
+   // Conta a favor da segurança: ignora o que alguém deixou de pedir.
+   for(const [v,b] of added){const more=wantOf(v,b)-p.drain.get(v);if(more>0){p.lack+=more-flow.raise(v.id,more);p.drain.set(v,p.drain.get(v)+more);}}
+   if(p.lack<=p.limit){p.want=want;p.made=made;return undo;}
+  }
+  // Conta exata do trecho inteiro, só quando a rápida não basta.
+  flow.rollback();state=flow.save();
+  const drain=new Map(g.verts.map(v=>[v,wantOf(v,p.added.get(v)??none)]));
+  const lack=refill(g,drain,v=>powerOf(v,p.added.get(v)??none));
+  if(lack>p.limit){undo();return null;}
+  Object.assign(p,{want,made,lack,drain});
+  return undo;
+ }
+ // Compromete a mudança, se a rede aguentar. plan: [índice, kW] que o consumidor passará a pedir ou, num
+ // gerador, a produzir. Compara com o último tick: não pode aumentar a falta de energia em nenhum trecho,
+ // com os limites dos postes. As baterias só contam pelo que sustentam por algum tempo. O que foi aceito
+ // vale para os pedidos seguintes do mesmo tick, sem refazer a conta de quem já entrou.
+ function claim(plan){
   if(!topology)return false;
-  const changes=new Map();
+  const groups=new Map(),undo=[];
   for(const [i,kw] of plan){
    const node=isPowerNode(grid[i]),j=node?i:topology.feeder.get(i),g=topology.byNode.get(j);
    if(!g?.source)continue;
-   const v=topology.vertex.get(j),c=changes.get(g)??changes.set(g,new Map()).get(g),d=c.get(v)??{want:0,power:0};
-   if(node)d.power+=kw-(grid[i].status==='Gerando energia'?powerNodes[grid[i].type].output*(generation?.yieldOf(grid[i])??1):0);
-   else d.want+=kw-(asked.get(i)??0);
-   c.set(v,d);
+   const now=claimed.get(i)??(node?grid[i].status==='Gerando energia'?powerNodes[grid[i].type].output*(generation?.yieldOf(grid[i])??1):0:asked.get(i)??0);
+   const v=topology.vertex.get(j),c=groups.get(g)??groups.set(g,new Map()).get(g),d=c.get(v)??c.set(v,{want:0,power:0}).get(v);
+   d[node?'power':'want']+=kw-now;
   }
-  for(const [g,c] of changes)if(!bears(g,c))return false;
+  for(const [g,c] of groups){
+   const back=commit(g,c);
+   if(!back){for(const f of undo.reverse())f();return false;}
+   undo.push(back);
+  }
+  for(const [i,kw] of plan)claimed.set(i,kw);
   return true;
  }
  // Geração e baterias ainda sustentam a rede desta máquina por algum tempo?
@@ -398,7 +426,7 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
   return steady.get(g);
  }
  return {
-  networks,tick,nodeState,consumerState,affords,sustains,
+  networks,tick,nodeState,consumerState,claim,claimed:i=>claimed.has(i),sustains,
   ready:()=>!!topology&&topology.groups.every(g=>!g.source||sound.has(g)), // há leitura do último tick
   asked:i=>asked.get(i)??0,
   // Um gerador pode parar? ok: a geração que sobra na rede atende à demanda, sem contar baterias.
@@ -409,15 +437,23 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
   },
   invalidate(){topology=null;},
   status:()=>({...status,sources:{...status.sources},grids:status.grids.map(g=>({...g}))}),
-  // Um componente por trecho em apagão. undefined fora dele: o save só ganha o campo se precisar.
+  // Um componente por trecho em apagão e, em wait, a contagem para religar (também de quem nunca ligou).
+  // undefined fora dele: o save só ganha o campo se precisar.
   snapshot(){
-   if(restored)return {blackout:restored===true||[...restored]};
-   const dark=i=>live.has(i)&&held.get(i)?.reason==='deficit';
-   const out=topology?topology.groups.flatMap(g=>g.nodes.find(dark)??[]):[...held.keys()].filter(dark).sort((a,b)=>a-b);
-   return out.length?{blackout:out}:undefined;
+   if(restored){const {all,dark,wait}=restored;return {blackout:all||[...dark],...(wait.size?{wait:[...wait]}:{})};}
+   const off=i=>held.get(i)?.reason==='deficit',dark=i=>live.has(i)&&off(i),out=[],wait=[];
+   for(const nodes of topology?topology.groups.map(g=>g.nodes):[...held.keys()].sort((a,b)=>a-b).map(i=>[i])){
+    const was=nodes.find(dark),at=was??nodes.find(off);
+    if(was!==undefined)out.push(was);
+    if(at!==undefined&&(was===undefined||held.get(at).count))wait.push([at,held.get(at).count]);
+   }
+   return out.length||wait.length?{blackout:out,...(wait.length?{wait}:{})}:undefined;
   },
   // true: save que não separava os trechos; o apagão vale para todos.
-  restore(s){live.clear();held.clear();restored=s?.blackout===true?true:Array.isArray(s?.blackout)&&s.blackout.length?new Set(s.blackout):null;},
+  restore(s){
+   live.clear();held.clear();const dark=new Set(Array.isArray(s?.blackout)?s.blackout:[]),wait=new Map(s?.wait),all=s?.blackout===true;
+   restored=all||dark.size||wait.size?{all,dark,wait}:null;
+  },
  };
 }
 export {isGenerator};

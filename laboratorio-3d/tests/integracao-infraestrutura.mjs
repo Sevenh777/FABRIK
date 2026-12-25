@@ -10,6 +10,7 @@ import {createConditionAlerts,conditionSummary} from '../condition-view-001.js';
 import {createStorageAlerts} from '../storage-view-001.js';
 import {createMaintenanceAlerts,orderText} from '../maintenance-view-001.js';
 import {powerSummary} from '../power-view-001.js';
+import {createFlow} from '../power-flow-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -213,4 +214,39 @@ test('fábricas sorteadas em crise: a energia, os kits e os materiais fecham, e 
   assert.doesNotThrow(()=>small(copy(c.exportState())));
  }
  assert(served>500&&dark>0,'houve crise e serviço: '+served+' '+dark);
+});
+
+test('religamento: reabrir o save em qualquer ponto da contagem religa no mesmo ciclo',()=>{
+ const lit=c=>!c.getPowerStatus().blackout&&c.getPowerStatus().supplied>0;
+ for(let wait=0;wait<=powerRules.reconnectTicks+1;wait++){
+  const s=site(),{c}=s,g=s.put('generator',0,0);s.put('pole',2,0);s.put('electricsaw',3,1);g.buf.coal=9;s.run(5);
+  Object.assign(g,{buf:{},heat:0});s.run(4);assert(c.getPowerStatus().blackout);g.buf.coal=50;s.run(wait);
+  const d=small(copy(c.exportState())),e=small(copy(d.exportState()));
+  assert.deepEqual(d.exportState().power,c.exportState().power);
+  for(let i=0;i<12;i++){for(const q of [c,d,e])q.tick();assert.deepEqual([lit(d),lit(e)],[lit(c),lit(c)],'salvo após '+wait+', ciclo '+i);assert.equal(d.getPowerStatus().reconnectIn,c.getPowerStatus().reconnectIn);}
+  assert(lit(c));
+ }
+ // Rede que nunca ligou e só tem pouca bateria: continua formando reserva, em vez de ligar por carregar o save.
+ const s=site(),{c}=s,b=s.put('battery',0,0);s.put('pole',2,0);const m=s.put('electricblast',3,0);b.charge=4;for(const k in c.R[m.recipe][0])m.buf[k]=20;s.run(3);
+ const d=small(copy(c.exportState()));for(let i=0;i<20;i++){c.tick();d.tick();assert.equal(lit(d),lit(c),'ciclo '+i);}
+ // Saves sem a contagem continuam válidos; contagens inválidas são recusadas.
+ const old=copy(c.exportState());old.power={blackout:[]};assert.doesNotThrow(()=>small(copy(old)));
+ for(const wait of [1,[1],[[1]],[[-1,0]],[[1,-1]],[[1e9,0]]])assert.throws(()=>small({...copy(old),power:{blackout:[],wait}}));
+});
+
+test('fluxo da rede: a conta por acréscimo, a refeita em etapas e a completa dão o mesmo resultado',()=>{
+ let sd=5;const r=n=>{sd=(Math.imul(sd,1103515245)+12345)>>>0;return Math.floor(sd/65536)%n;};
+ for(let t=0;t<4000;t++){
+  const n=4+r(16),caps=Array.from({length:n},()=>r(5)?100*(1+r(15)):Infinity),cables=[];
+  for(let i=1;i<n;i++)cables.push([r(i),i]);for(let i=r(8);i>0;i--){const a=r(n),b=r(n);if(a!==b)cables.push([a,b]);}
+  const has=caps.map(c=>c===Infinity?r(6)*300:0),want=caps.map(c=>c===Infinity?0:r(8)*37.5);
+  const make=(share,cap=1)=>{const f=createFlow(caps,cables);f.reset();caps.forEach((c,v)=>{f.setThrough(v,c===Infinity?c:c*cap);f.setSupply(v,has[v]);f.setDrain(v,want[v]*share);});return f;};
+  const total=f=>want.reduce((s,_,v)=>s+f.drained(v),0),near=(a,b)=>assert(Math.abs(a-b)<1e-6,'rede '+t+': '+a+' / '+b);
+  const whole=make(1);whole.run();
+  const steps=make(.5,.7);steps.run();want.forEach((k,v)=>steps.setDrain(v,k));steps.run();caps.forEach((c,v)=>{if(c!==Infinity)steps.setThrough(v,c);});steps.run();near(total(steps),total(whole));
+  const grow=make(0),v=r(n);grow.run();want.forEach((k,w)=>{if(w!==v)grow.raise(w,k);});
+  const before=want.map((_,w)=>grow.drained(w));grow.begin();grow.raise(v,want[v]);near(total(grow),total(whole));
+  grow.rollback();want.forEach((_,w)=>near(grow.drained(w),before[w]));grow.raise(v,want[v]);near(total(grow),total(whole));
+  caps.forEach((c,w)=>assert(grow.throughput(w)<=c+1e-6&&grow.supplied(w)<=has[w]+1e-6));
+ }
 });

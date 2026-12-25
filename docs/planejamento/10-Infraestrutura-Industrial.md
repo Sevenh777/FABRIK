@@ -436,6 +436,7 @@ Estendem às estações a regra de folga que já valia para os geradores ("Gerad
 - Uma estação só começa um serviço se a rede aguentar o consumo dela, contando os limites dos postes e as baterias que sustentam a rede por algum tempo. Sem isso, a ordem espera com "Aguardando folga na rede elétrica" e a máquina segue trabalhando.
 - A estação pausa antes de a energia da rede acabar. O progresso e os kits já usados ficam preservados.
 - Ao voltar de um apagão, a estação pede folga de novo. A rede religa primeiro.
+- Ao abrir um save durante uma falta de energia, a contagem para religar continua de onde parou.
 - A ordem diz por que espera: estação sem energia, desligada ou parada por desgaste.
 
 ## 20. Parâmetros alterados

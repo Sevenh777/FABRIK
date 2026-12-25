@@ -21,13 +21,13 @@ export const serviceNeed=(type,h,open=0)=>Math.max(0,Math.ceil((1-h-open)*fullKi
 const perTick=type=>1/(serviceKits[kitFor(type)].fullSeconds*TICKS_PER_SECOND);
 
 // sizeOf(m): lado da área. power: slack(i): {grid,ok} de um gerador; ok: a rede dele aguenta a sua falta;
-// affords(plano) e sustains(i): folga da rede; load(m,on): consumo em kW trabalhando ou ocioso.
+// claim(plano), claimed(i) e sustains(i): folga da rede; load(m,on): consumo em kW trabalhando ou ocioso.
 export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sandbox,power}){
  const {slack}=power;
  const jobs=new Set(),running=new Set(),stations=new Set(),busy=new Set(),serves=new Map(),coverage=new Map(),waiting=new Map();
  const settings={preventive:null,predictive:null,kits:null,priorities:{}},tools=new Set(['toolbox']);
  let serial=1,dirty=true,resumed=false,worker=null,hand=-1,now=0;
- let plan=new Map(),denied=new Map(),active=new Set(); // folga já comprometida, recusas e estações em serviço
+ let denied=new Map(),active=new Set(); // recusas e estações em serviço
  const isStation=m=>!!m&&isStationType(m.type);
  const place=i=>{const p=coords(i),n=sizeOf(grid[i])-1;return {x:p.x,z:p.z,x2:p.x+n,z2:p.z+n};};
  const gap=(a,b)=>Math.max(0,a.x-b.x2,b.x-a.x2,a.z-b.z2,b.z-a.z2);
@@ -117,12 +117,12 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
 
  // Compromete a energia do serviço, se a rede aguentar. Quem é atendido passa a gastar só o residual.
  function grant(s,i){
-  const m=grid[i],next=new Map(plan),off=power.load(m,false),freed=off===null?0:power.load(m,true);
+  const m=grid[i],plan=[],off=power.load(m,false),freed=off===null?0:power.load(m,true);
   if(freed<=(denied.get(s)??-1)&&!slack(i))return false;
-  next.set(s,power.load(grid[s],true));
-  if(slack(i))next.set(i,0);else if(off!==null&&!next.has(i))next.set(i,Math.min(off,power.asked(i)));
-  if(!power.affords(next)){if(!slack(i))denied.set(s,freed);return false;}
-  plan=next;active.add(s);return true;
+  plan.push([s,power.load(grid[s],true)]);
+  if(slack(i))plan.push([i,0]);else if(off!==null&&!power.claimed(i))plan.push([i,Math.min(off,power.asked(i))]);
+  if(!power.claim(plan)){if(!slack(i))denied.set(s,freed);return false;}
+  active.add(s);return true;
  }
  const idle=st=>st.on&&st.electricOn&&!wear.blocked(st)&&st.service?.by===undefined;
  const byQueue=(a,b)=>grid[b].service.p-grid[a].service.p||grid[a].service.q-grid[b].service.q;
@@ -201,7 +201,7 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   now=clock;sample(machines,clock);automate(clock);
   // Ao abrir o save, quem estava ligado e atendendo continua.
   active=new Set(resumed?[...running].map(i=>grid[i].service.by).filter(s=>grid[s]?.electricOn):serves.keys());resumed=false;
-  const known=power.ready();plan=new Map();denied=new Map();
+  const known=power.ready();denied=new Map();
   // Sem a leitura da rede (save recém-aberto ou rede refeita), a distribuição espera um tick.
   if(dirty||clock%rules.dispatchTicks===0){if(known)dispatch();else dirty=true;}
   busy.clear();serves.clear();hand=-1;
