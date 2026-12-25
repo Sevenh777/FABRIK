@@ -1,6 +1,6 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.1 | **Estado:** decisões P1 a P10 aprovadas; aguarda aprovação do PR #78 | **Data:** 25/12/2026
+**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; não implementado | **Data:** 25/12/2026
 **Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
 Roteiro executável do treinamento da Fase 06. Nada aqui foi implementado: o tutorial em jogo continua sendo o de 20 etapas. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
@@ -84,7 +84,7 @@ O dispositivo ativo é o último usado; ao trocar, o texto e o ícone mudam na m
 | E06 | Sem combustível | Contorno em Combustível | Coletar carvão; madeira também serve |
 | E07 | Sem matéria-prima | Contorno na entrada vazia | Coletar ou religar a linha |
 | E08 | Saída bloqueada | Produto pronto e destino ausente ou cheio | Recolher o produto ou ligar a saída |
-| E09 | Esteira invertida, incompleta ou solta | Primeiro trecho errado, com o sentido esperado | Inverter ou remover; o material volta ao inventário |
+| E09 | Esteira invertida, incompleta ou solta | Primeiro trecho errado, com o sentido esperado | Inverter ou remover; as esteiras voltam ao inventário |
 | E10 | Material insuficiente | Item e quantidade que faltam, com a origem | Voltar só à coleta ou fabricação do que falta |
 | E11 | Item gasto ou vendido antes da hora | Quantidade a reservar | Produzir de novo; a linha e a coleta manual continuam |
 | E12 | Sem conexão | Alcance do poste mais próximo | Colocar poste ao alcance |
@@ -350,13 +350,13 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C04-07 | Abastecer | Carvão ou calor na mineradora | E06 E10 | Explicar que a máquina sem carvão para | Coletar mais carvão |
 | C04-08 | Selecionar | Estrutura selecionada = esteira | E10 | Mostrar custo: 1 madeira e 1 ferro por célula | Faltou material: coletar madeira ou fundir |
 | C04-09 | Iniciar o traçado | Início do percurso na saída correta | E09 | Seta e texto Saída | Desfazer o ponto e tocar na seta 1 |
-| C04-10 | Traçar e confirmar | Ligação completa e no sentido certo entre mineradora e fornalha | E09 | Percurso guiado e sentido da esteira | Inverter ou remover o trecho; o material é devolvido |
+| C04-10 | Traçar e confirmar | Ligação completa e no sentido certo entre mineradora e fornalha | E09 | Percurso guiado e sentido da esteira | Inverter ou remover o trecho; as esteiras voltam ao inventário |
 | C04-11 | Abastecer | Carvão ou calor na fornalha | E06 E10 | Contorno na entrada | Coletar mais carvão |
 | C04-12 | Acompanhar o fluxo | tutorialStatus().ironDelivered > 0 | E06 E09 E07 | Lupa no primeiro trecho parado | O destaque aponta a causa: carvão, sentido ou falha na linha |
 | C04-13 | Observar a parada por falta de saída | Estado Saída bloqueada visto, ou fornalha já ligada adiante | E08 | Explicar: produto pronto sem ter para onde ir | Recolher ou conectar libera a máquina |
 | C04-14 | Juntar 1 ferro por célula | Ferro ≥ células que faltam | E11 | Mostrar quantas células a rota tem (2 a 54 nos mapas testados) | A linha repõe 25 ferros por minuto |
 | C04-15 | Juntar 1 madeira por célula | Madeira ≥ células que faltam | E01 E11 | Contador | Outro pinheiro livre |
-| C04-16 | Traçar e confirmar | Percurso completo, sem ponta solta e com sentido correto | E09 E10 E21 | Seguir a prévia; aceitar em trechos | Trecho errado: remover e refazer; o material volta |
+| C04-16 | Traçar e confirmar | Percurso completo, sem ponta solta e com sentido correto | E09 E10 E21 | Seguir a prévia; aceitar em trechos | Trecho errado: remover e refazer; as esteiras voltam ao inventário |
 | C04-17 | Acompanhar o ferro | Venda automática de ferro registrada | E06 E09 | Mostrar +R$ da venda | A linha parou: destacar o primeiro trecho parado |
 | C04-18 | Abastecer até 20 | Combustível nas duas e linha em operação | E06 | Explicar que o abastecimento ainda é manual | A linha volta sozinha quando há carvão |
 | C04-19 | Construir (4 madeiras) | Depósito alinhado à saída da fornalha | E04 E10 | Explicar que o ferro ficará guardado aqui | Mover ou remover |
@@ -729,7 +729,7 @@ Dependem do tutorial atual e precisarão ser adaptados, não removidos: em `test
 
 | ID | Risco | Tratamento proposto |
 |---|---|---|
-| R1 | **Defeito do jogo:** rota automática que vira exatamente na boca da subterrânea é aceita, mas os itens param. Reproduzido na 0.3.106 | Corrigir em tarefa isolada, antes de implementar C04 (P9); o calculador também descarta essas rotas |
+| R1 | **Defeito do jogo:** rota automática que vira exatamente na boca da subterrânea é aceita, mas os itens param. Reproduzido na 0.3.106 | Corrigido na 0.3.107, em tarefa isolada (P9): a rota é recusada e o planejador procura outra |
 | R2 | Mapas sem rota até a Expedição (13 de 200) | Plano B, testado |
 | R3 | Instrução invisível no Modo operacional | N08 antes de C02 |
 | R4 | Coleta manual repetitiva: cerca de 650 toques no total | Observar com iniciantes. Coleta contínua (P2) reduz o esforço sem mudar o balanceamento |

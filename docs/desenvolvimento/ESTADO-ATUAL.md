@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4 e 05.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Fase 06.1 (roteiro do tutorial, só documentação) finalizada, aguarda aprovação do PR #78. Próxima: Fase 06.2.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) aguarda aprovação. Próxima: Fase 06.2.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #77 (`8dad9ea`).
-- Versão do jogo: 0.3.106 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #78 (`4245397`).
+- Versão do jogo: 0.3.106 na `main` (HUD e título da página); 0.3.107 proposta na correção das subterrâneas. O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -41,7 +41,8 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 05.4 — Armazenamento industrial | Aprovada e mesclada (PR #74) |
 | 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário, sem data |
 | 05.6 — Integração final da infraestrutura industrial | Aprovada e mesclada (PR #77) |
-| 06.1 — Mapeamento e roteiro do tutorial | Documentação finalizada, aguarda aprovação (PR #78) |
+| 06.1 — Mapeamento e roteiro do tutorial | Aprovada e mesclada (PR #78) |
+| Correção das esteiras subterrâneas (P9) | Concluída, aguarda aprovação |
 | 06.2 — Próxima etapa do tutorial | Próxima tarefa, não iniciada |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial | Pendente |
@@ -365,9 +366,15 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Decisões 22 a 33 registradas no documento 06. Roteiro no documento 11: 11 capítulos e 142 microetapas, 29 microtutoriais mapeados e requisitos do futuro motor.
 - Decisões P1 a P10 aprovadas pelo proprietário e registradas nos documentos 06 e 11.
 - Economia de C01 a C10 conferida por simulação no núcleo, em 200 mapas, a partir de R$ 0. C11 ainda não simulado. Detalhes em `RELATORIO-FASE-06.1.md`.
+- Aprovada e mesclada no PR #78.
+
+### Correção das esteiras subterrâneas (25/12/2026)
+- Branch: `claude/wizardly-newton-q8baid`; base `4245397`. Versão proposta: 0.3.107.
+- A rota que faz curva na boca da subterrânea agora é recusada, com o motivo; a rota automática procura outro caminho. Saves sem mudança de formato.
+- Testes: 66 de 66 aprovados. Detalhes em `RELATORIO-CORRECAO-SUBTERRANEAS.md`.
 
 ## Pendências
-- **Defeito encontrado na Fase 06.1:** rota automática de esteira que vira exatamente na boca da subterrânea é aceita e construída, mas os itens param. Correção em tarefa isolada, antes de implementar o capítulo C04 (decisão P9).
+- Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
 - Tutorial: o cartão do objetivo some no Modo operacional; mouse e teclado não giram a câmera no mapa. Solução prevista no documento 11 (N08 e N20).
 - Tutorial: validar a viabilidade econômica do capítulo C11, ainda não simulada, antes de implementá-lo (documento 11, seção 4.6).
 - Ao reabrir um save, a contagem de religamento após sobrecarga de poste recomeça. A de falta de energia é preservada.
