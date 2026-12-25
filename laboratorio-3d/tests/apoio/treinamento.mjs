@@ -48,7 +48,7 @@ export function factory({planB=false,tries=300,cash=0}={}){
 export function grant(c,cash){const s=c.exportState();s.cash+=cash;c.restoreState?.(s);if(!c.restoreState)throw Error('sem restore');}
 export const reload=(c,t)=>{
  const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save()};
- const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.115'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.116'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
  return state;
 };
 export function player(s){
@@ -125,6 +125,29 @@ export const actions={
  'C08-12':(s,p)=>{const {c}=s,l=s.L().plant.gear.line,i=s.L().plant.gear.index;assert.notEqual(l.belt,null);assert(c.removeAt(l.x,l.z).ok);assert.equal(s.L().plant.gear.line.belt,null);const r=c.moveAt?c.moveAt(i,l.x,l.z,l.dir,false):c.move(i,l.x,l.z,l.dir,false);assert(r.ok,r.reason);},
  'C08-13':(s,p)=>{const i=s.L().plant.gear.index;p.need('coal',20);p.load(i,{coal:20});},
  'C08-14':(s,p)=>{if(s.L().plant.gear.inLine){p.wait(300);return;}const i=s.L().plant.gear.index;s.back();p.plates(2);p.load(i,{plate:2});p.gather(i,'gear',1,true);assert(p.store(s.D().store,'gear',1));const q=s.c.coords(s.D().store);s.c.setStorageExport(q.x,q.z,true);ticks(s.c,80);},
+ 'C09-01':(s,p)=>p.earn(s.c.companyPrice('infin','generator',1)),
+ 'C09-02':(s,p)=>p.buy('infin','generator'),
+ 'C09-03':(s,p)=>p.buy('vertice','inserter'),
+ 'C09-04':(s,p)=>{if(!s.L().plant.power.byHand)p.buy('ferrum','mine');p.buy('ferrum','furnace');},
+ 'C09-05':(s,p)=>{s.back();p.need('wood',4);p.build('storage',s.L().plant.arm.depotPlace);},
+ 'C09-06':(s,p)=>p.build('inserter',s.L().plant.arm.armPlace),
+ 'C09-07':(s,p)=>{p.need('coal',40);assert.equal(p.store(s.L().plant.arm.depot,'coal',40),40);},
+ 'C09-08':(s,p)=>{s.back();const i=s.L().plant.arm.arm;assert.equal(s.c.grid[i].status,'Sem conexão');p.open(i);s.v.stateRead=true;},
+ 'C09-09':(s,p)=>{s.back();p.build('generator',s.L().plant.power.place);},
+ 'C09-10':(s,p)=>{const i=p.build('mine',s.L().plant.power.minePlace);p.need('coal',5);p.load(i,{coal:5});},
+ 'C09-11':(s,p)=>{const {c}=s,n=s.L().coal.path.filter(q=>!c.grid[c.idx(q.x,q.z)]).length;p.plates(n);p.need('wood',n);assert(c.buildBeltPath(s.L().coal.path,0).ok);},
+ 'C09-12':(s,p)=>{const P=s.L().plant.power;if(P.byHand){p.need('coal',20);p.load(P.generator,{coal:20});}p.wait(100);p.open(P.generator);},
+ 'C09-13':(s)=>{s.back();const q=s.L().plant.poles.list[0];s.v.pending={type:'pole',x:q.x,z:q.z,dir:0,reason:'Materiais insuficientes'};},
+ 'C09-14':(s,p)=>{s.back();const i=p.build('furnace',s.L().plant.copper.place);p.recipe(i,'cuplate');},
+ 'C09-15':(s,p)=>{const i=s.L().plant.copper.index,n=s.L().plant.poles.list.length;for(let done=0;done<n;done+=6){const k=Math.min(6,n-done);p.need('copper',k);p.need('coal',2);p.load(i,{copper:k,coal:2});p.gather(i,'cuplate',(s.c.counters().collected.cuplate||0)+k);}},
+ 'C09-16':(s)=>{for(let n=s.L().plant.poles.list.length;n--;)assert(s.c.craftCatalog('wire'));},
+ 'C09-17':(s,p)=>p.plates(2*s.L().plant.poles.list.length),
+ 'C09-18':(s,p)=>{for(let g=0;!s.L().plant.poles.linked;g++){assert(g<12);p.build('pole',s.L().plant.poles.list[0]);}},
+ 'C09-19':(s,p)=>{for(let g=0;!(s.c.grid[s.L().plant.arm.arm].transferTick>=0);g++){assert(g<40,s.c.grid[s.L().plant.arm.arm].status);const P=s.L().plant.power,m=s.c.grid[P.mine??P.generator];if(!m.buf.coal){p.need('coal',5);p.load(P.mine??P.generator,{coal:5});}ticks(s.c,30);}},
+ 'C09-20':(s)=>{s.v.screen='power';},
+ 'C09-21':(s)=>{s.back();const q=s.c.coords(s.L().plant.power.generator);assert(s.c.setGeneratorOn(q.x,q.z,false));ticks(s.c,3);},
+ 'C09-22':(s)=>{s.v.screen='power';},
+ 'C09-23':(s)=>{s.back();const q=s.c.coords(s.L().plant.power.generator);assert(s.c.setGeneratorOn(q.x,q.z,true));ticks(s.c,12);},
 };
 // Joga até sair do capítulo. each: conferência extra a cada etapa.
 export function playChapter(s,t,n,each=()=>{}){

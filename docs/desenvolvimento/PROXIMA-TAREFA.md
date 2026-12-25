@@ -11,7 +11,7 @@ Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes
 | C06 — Contratos (12 etapas), roteiro versão 6 | feito (0.3.113) | `training-contracts-001.js`, `tests/capitulo-contratos.mjs` |
 | C07 — Manutenção (10) | feito (0.3.114) | `training-maintenance-001.js`, `tests/capitulo-manutencao.mjs` |
 | C08 — Fabricação (14) | feito (0.3.115) | `training-fabrication-001.js`, `training-plant-001.js` (posições de C08 e C09), `tests/capitulo-fabricacao.mjs` |
-| C09 — Energia (23) | pendente | `training-energy-001.js` |
+| C09 — Energia (23) | feito (0.3.116) | `training-energy-001.js`, `tests/capitulo-energia.mjs` |
 | C10 — Progressão e pesquisa (12) | pendente | `training-progress-001.js` |
 | C11 — Operação independente (7) | pendente | `training-autonomy-001.js` |
 | Ajuda por inatividade | pendente | |

@@ -22,7 +22,7 @@ export const price=(w,key,k)=>w.core.companyPrice(key,k,1);
 const planB=w=>!L(w).sale?.linked&&!!L(w).store;
 const fromStore=w=>planB(w)&&stock(w)>0;
 export const ironNear=l=>!l.sale?.linked&&l.store?l.store.target:null;
-export const ironTarget=w=>fromStore(w)?at(w,L(w).store.target):lineTrouble(w.core,L(w),planB(w)?'store':'sale')?.machine==='mine'?'mine':'furnace';
+export const ironTarget=w=>fromStore(w)?at(w,L(w).store.target):lineTrouble(w.core,L(w),planB(w)?'store':'sale')?.machine==='mine'?'mine':L(w).furnace==null?'furnace':{...at(w,L(w).furnace),collect:true};
 export const ironTool=w=>fromStore(w)?'inspect':'hand';
 export const fetchIron=(w,n)=>{
  if(fromStore(w))return atDepot(w,L(w).store.target,'Transferência manual → Ferro → Retirar material');
@@ -118,7 +118,7 @@ export const fabricationSteps=[
   seller:savingSeller,near:l=>ironNear(l),target:savingTarget,prompt:w=>saving(w,Math.max(0,price(w,'vertice','assembler')-w.core.getCash())),read:w=>+(owns(w)||w.core.getCash()>=price(w,'vertice','assembler'))}),
  c08(purchase('vertice',VERTICE,'assembler','Montadora',{id:'C08-04',title:'Compre a montadora',action:'Na '+VERTICE+', compre uma montadora.',help:'A '+VERTICE+' vende máquinas de montagem e braços. O botão ao lado da instrução leva você até ela.',quick:'Compre a montadora na '+VERTICE,read:w=>+owns(w)})),
  c08({id:'C08-05',skill:'Posicionamento',title:'Coloque a montadora',action:'Coloque a montadora na marca amarela.',help:'Por enquanto ela fica solta, com espaço em volta, para você testar receitas.',panel:'build',spot:'assembler',mark:w=>gear(w).place,frame:true,build:w=>view(w).tool==='assembler'?null:'assembler',
-  focus:placeFocus('assembler','production'),quick:'Coloque a montadora na marca',target:'shiplarge',prompt:w=>owns(w)?place(w):lost(w),read:w=>+have(w)}),
+  focus:placeFocus('assembler','production'),quick:'Coloque a montadora na marca',prompt:w=>owns(w)?place(w):lost(w),read:w=>+have(w)}),
  work(null,{id:'C08-06',skill:'Receitas',title:'Confira a receita Engrenagem',action:'Abra a montadora e deixe a receita em Engrenagem.',help:'A receita define o que entra e o que sai. Trocar devolve ao inventário o que estava dentro.',quick:'Montadora → Receita → Engrenagem',
   prompt:w=>unit(w)?.recipe==='gear'?inUnit(w,'Receita: Engrenagem'):recipe('gear','Engrenagem')(w),read:w=>+(unit(w)?.recipe==='gear'&&(view(w).open===gear(w).index||loaded(w)>0))}),
  work(gearNeed,{id:'C08-07',lesson:4,skill:'Produção',title:'Coloque 12 ferros e 3 carvões',action:'No painel da montadora, coloque 12 ferros e 3 carvões.',help:'Recolha o ferro na fornalha ou na esteira. Pode levar em partes: a conta soma tudo o que ela recebeu.',item:'plate',goal:lesson.plate,quick:'Coloque 12 ferros e 3 carvões',
