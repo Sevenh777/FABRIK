@@ -337,3 +337,15 @@ body[data-menu-open] #mecaArms{visibility:hidden}
 #mecaWrist{position:absolute;pointer-events:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + clamp(82px,23vmin,118px) + 20px);min-height:36px;width:clamp(82px,23vmin,118px);font-size:12px;border-color:#c6ab65;background:#473c23e8}
 #mecaWrist[hidden]{display:none!important}
 @media (orientation:landscape){#mecaWrist{right:calc(max(12px,env(safe-area-inset-right)) + clamp(82px,23vmin,118px) + 10px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 12px);width:82px}}
+
+/* The career tutorial is independent of the collapsed vehicle menu. */
+#careerGuide{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:min(310px,calc(100vw - 108px));padding:9px 12px;background:#182b24eb;border:1px solid #bd9b5d;border-radius:10px;box-shadow:0 3px 12px #0006;pointer-events:none}
+#careerGuide>span{display:block;color:#ffe09b;font-size:10px;letter-spacing:.13em;font-weight:800}
+#careerStep{display:block;font-size:15px;line-height:1.25;margin:3px 0}
+#careerInstruction{font-size:12px;color:#e3e6d5}
+#careerFocus{position:absolute;z-index:4;transform:translate(-50%,-50%);min-height:44px;white-space:nowrap;background:#342b19e8;color:#ffe2a1;border:2px solid #ffd477;box-shadow:0 0 0 4px #ffe2a12b,0 3px 12px #0008;font-size:13px;padding:8px 12px}
+#careerFocus::before{content:'◆ ';color:#ffe096}
+#careerFocus:disabled{opacity:.92;pointer-events:none}
+#careerAction{position:absolute;z-index:5;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));max-width:calc(100vw - 160px);min-height:52px;background:#e1b951;color:#26301d;border:2px solid #fff0bc;box-shadow:0 0 0 4px #e1b95148,0 4px 14px #0009;font-size:15px;font-weight:800;touch-action:manipulation}
+#careerAction::before{content:'☛ ';font-size:18px}
+@media (orientation:landscape){#careerGuide{width:min(300px,40vw)}#careerAction{max-width:35vw}}

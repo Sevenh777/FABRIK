@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,openHouseMural,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.104 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.105 · CARREIRA');
  g.finishArrival();g.frames(4);
  assert.equal(g.campArrival,'house');
  console.log('Carreira: abertura, casa, três estabelecimentos, R$0 e frota vazia');
@@ -48,8 +48,18 @@ try {
  const find=(root,rx)=>root.children.flatMap(c=>[c,...desc(c)]).find(c=>c.tag==='button'&&rx.test(c.textContent??''));
  function desc(node){return node.children.flatMap(c=>[c,...desc(c)]);}
  const click=rx=>{const b=find(els.get('panelBody'),rx);assert(b&&!b.disabled,'botão habilitado: '+rx);b.onclick();};
- const {localPoint,muralPoint}=await import('../campaign-arrival-001.js');
- move(localPoint(g.campHome,muralPoint.x,muralPoint.z));g.openHouseMural();click(/Pegar enxada/);
+ const {localPoint}=await import('../campaign-arrival-001.js');
+ assert.equal(els.get('careerGuide').hidden,false);
+ assert.match(els.get('careerStep').textContent,/Entre na cabana/);
+ assert(els.get('careerAction').hidden);
+ move(localPoint(g.campHome,.10,-.68));g.campaignWalkStatus();
+ assert.equal(els.get('careerAction').textContent,'Pegar ferramentas');assert(!els.get('careerAction').hidden);
+ els.get('careerAction').onclick();assert(g.campKit.tools);assert.equal(g.campArrival,'house');
+ assert.equal(g.campHomeVisual.getObjectByName('Ferramentas no suporte').visible,false);
+ move(localPoint(g.campHome,.54,.78));g.campaignWalkStatus();
+ assert.equal(els.get('careerAction').textContent,'Abrir baú e pegar sementes');els.get('careerAction').onclick();
+ assert(g.campKit.seeds);assert(g.campHomeVisual.getObjectByName('Tampa articulada').rotation.x< -1);
+ assert.equal(g.campHomeVisual.getObjectByName('Sementes de trigo').visible,false);
  assert.equal(g.campArrival,'farm');
  const p=g.farm.get(g.starterId);
  for(let n=0;n<2;n++){

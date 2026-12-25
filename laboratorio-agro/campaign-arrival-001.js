@@ -9,6 +9,13 @@ export const freshArrival=(saved,locked=false)=>locked?null:!saved?'cinematic':
 export const doorstep={x:-.52,z:3.7};
 export const doorCenter={x:0,z:1.72};
 export const muralPoint={x:.34,z:-.87};
+export const HOME_INTERACTIONS=Object.freeze({tools:{x:.10,z:-1.53,y:1.14,r:1.10},seeds:{x:1.30,z:.88,y:.51,r:1.02}});
+export function introKit(saved,stage){return {tools:stage==='farm'||saved?.tools===true,seeds:stage==='farm'||saved?.tools===true&&saved?.seeds===true};}
+export function introTarget(site,pose,kit){
+ if(!insideHouse(site,pose.x,pose.z))return {id:'door',point:localPoint(site,doorCenter.x,doorCenter.z),y:1.22,ready:false};
+ const id=kit.tools?'seeds':'tools',o=HOME_INTERACTIONS[id],point=localPoint(site,o.x,o.z);
+ return {id,point,y:o.y,ready:Math.hypot(point.x-pose.x,point.z-pose.z)<=o.r};
+}
 export function localPoint(site,x,z){
  return {x:site.x+x*site.c+z*site.s,z:site.z-x*site.s+z*site.c};
 }
@@ -25,7 +32,7 @@ export function houseBlocks(site,x,z,vehicles=false){
  const wreck=p.x> -4.45&&p.x< -1.06&&p.z>1.85&&p.z<3.41;
  if(vehicles)return exterior||wreck;
  return wreck||(Math.abs(a-1.21)<.14&&Math.abs(p.z-2.52)<.15)||(a<2.03&&p.z> -1.94&&p.z<1.94&&
- (a>1.73||p.z< -1.56||(p.z>1.48&&a>.43)||(p.x< -1&&p.z< -.12)||(p.x>.8&&p.z< -.89)));
+ (a>1.73||p.z< -1.56||(p.z>1.48&&a>.43)||(p.x< -1&&p.z< -.12)||(p.x>.8&&p.z< -.89)||(p.x>1.02&&p.x<1.61&&p.z>-.88&&p.z<-.26)||(p.x>.91&&p.z>.48&&p.z<1.35)));
 }
 export function chooseHome(spawn,road,available,walkable){
  const out=[];

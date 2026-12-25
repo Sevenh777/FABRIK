@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.104
+# FABRIK Agro · LAB 0.1.105
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -518,3 +518,7 @@ Menu → Equipar garra no MECA. Analógicos independentes elevam e orientam os d
 ### LAB 0.1.104 — Primeira Carreira
 
 Nova entrada ?modo=carreira. Começa sem veículos e R$ 0. Moenda, mercado agrícola e concessionária SET7 separados fisicamente, com missões e venda presencial. Trigo inicial; milho e canola após comprar o primeiro trator. Contratos adicionais por produto, sem substituir vendas comuns. Saves Sandbox e Campanha histórica preservados.
+
+### LAB 0.1.105 — Cabana habitável e tutorial visual
+
+Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado com sementes; texturas procedurais de madeira e tecido compartilhadas. Ferramentas e sementes têm duas interações consecutivas com progresso salvo. Tutorial visível fora do Menu: toque no objetivo marcado ou no botão dourado quando estiver perto. Mantém saves antigos e a Carreira separada do Sandbox.

@@ -50,3 +50,25 @@ test('only new games start the cutscene and existing arrival stages resume indep
  assert.equal(freshArrival({campaign:{cash:100}}),null);
  for(const stage of ['cinematic','house','farm'])assert.equal(freshArrival({arrival:stage}),stage);
 });
+test('cabin guides tools and seed chest from four orientations, with clear approach and solid furnishings',async()=>{
+ const {introKit,introTarget}=await import('../campaign-arrival-001.js');
+ for(const [c,s] of [[1,0],[0,1],[-1,0],[0,-1]]){
+  const h={x:20,z:29,c,s},at=(x,z)=>localPoint(h,x,z),kit=introKit(null,'house');
+  assert.equal(introTarget(h,at(0,2.2),kit).id,'door');
+  assert(!introTarget(h,at(0,2.2),kit).ready);
+  assert.equal(introTarget(h,at(.10,-.68),kit).id,'tools');
+  assert(introTarget(h,at(.10,-.68),kit).ready);
+  assert(!houseBlocks(h,...Object.values(at(.10,-.68))));
+  kit.tools=true;
+  assert.equal(introTarget(h,at(.1,-.68),kit).id,'seeds');
+  assert(!introTarget(h,at(.1,-.68),kit).ready);
+  assert(introTarget(h,at(.54,.78),kit).ready);
+  assert(!houseBlocks(h,...Object.values(at(.54,.78))));
+  assert(houseBlocks(h,...Object.values(at(1.30,.88))));
+  assert(houseBlocks(h,...Object.values(at(1.33,-.60))));
+  for(let z=-1.3;z<=2;z+=.1)assert(!houseBlocks(h,...Object.values(at(0,z))));
+ }
+ assert.deepEqual(introKit({tools:true},'house'),{tools:true,seeds:false});
+ assert.deepEqual(introKit(null,'farm'),{tools:true,seeds:true});
+ assert.deepEqual(introKit({seeds:true},'house'),{tools:false,seeds:false});
+});
