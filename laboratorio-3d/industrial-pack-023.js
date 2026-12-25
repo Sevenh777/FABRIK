@@ -1,5 +1,7 @@
 import {addHardware,moveJack,fluidFar} from './fluid-hardware-001.js?v=001';
 import * as T from 'three';
+import {isDepot,depotUsed} from './storage-001.js?v=001';
+import {depots} from './storage-rules-001.js?v=001';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const PACK_TYPES=['fabricator','laboratory','saw','crusher','rolling','drawing','forming','blast','steelworks','storage','warehouse','shiplarge','generator','battery','pole','solar','inserter','longinserter','pump','pipe','underpipe','tank','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'];
@@ -163,12 +165,13 @@ export function solidPorts(t,e,d,flip){
   if(['fabricator','steelworks','blast','storage','generator'].includes(t))for(const s of [(d+1)%4,(d+3)%4])add(0,0,s,'in');
   else if(['saw','crusher','rolling','drawing','forming'].includes(t)&&!e)add(0,0,(d+(flip?3:1))%4,'fuel');
  }
- if(t==='warehouse'||t==='laboratory'||t==='shiplarge'){
+ // As portas do armazém são as comportas de storage-models-001.js.
+ if(t==='laboratory'||t==='shiplarge'){
   const W=t==='shiplarge'?3:2;
   for(let z=0;z<2;z++)for(let x=0;x<W;x++)for(let s=0;s<4;s++){
    const [dx,dz]=dirs[s];if(x+dx>=0&&x+dx<W&&z+dz>=0&&z+dz<2)continue;
    if(t==='laboratory'){if(s!==d)add(x,z,s,'in');}
-   else if(t==='warehouse')add(x,z,s,s===d?'out':'in');else if(s===0&&x===2||s===2&&x===0||((s===1&&z===1||s===3&&z===0)&&x!==1))add(x,z,s,'in');
+   else if(s===0&&x===2||s===2&&x===0||((s===1&&z===1||s===3&&z===0)&&x!==1))add(x,z,s,'in');
   }
  }
  return out;
@@ -220,7 +223,7 @@ export function makeIndustrialVisual(core,m,i,preview=false){
   processState:hardware?{tick:-1,info:emptyInfo,fill:0}:null,readNetwork:['pipe','underpipe','tank'].includes(t),electric:e,mechanicalPhase:0,mechanicalSpeed:0};
 }
 export function industrialLOD(d){return d<=26?2:d<=52?1:0;}
-export function industrialState(m,e,playing,info={}){const clamp=x=>Math.max(0,Math.min(1,x));return {active:!!(playing&&(m.type==='laboratory'?['Pronto','Pesquisando']:['Operando','Gerando energia','Descartando oxigênio']).includes(m.status)&&(!e||m.electricOn)),flow:!!(playing&&info.flow>0&&!info.conflict),fill:clamp((info.volume||0)/Math.max(1,info.capacity||100)),charge:clamp((m.charge||0)/100),stock:clamp(Object.values(m.stock||{}).reduce((a,b)=>a+b,0)/(m.type==='warehouse'?1000:100))};}
+export function industrialState(m,e,playing,info={}){const clamp=x=>Math.max(0,Math.min(1,x));return {active:!!(playing&&(m.type==='laboratory'?['Pronto','Pesquisando']:['Operando','Gerando energia','Descartando oxigênio']).includes(m.status)&&(!e||m.electricOn)),flow:!!(playing&&info.flow>0&&!info.conflict),fill:clamp((info.volume||0)/Math.max(1,info.capacity||100)),charge:clamp((m.charge||0)/100),stock:isDepot(m)?clamp(depotUsed(m)/depots[m.type].capacity):0};}
 // Leituras da rede só mudam a cada tick. Reutilizar o estado visual por peça.
 const emptyInfo={};
 function processState(a,core,playing,tick){

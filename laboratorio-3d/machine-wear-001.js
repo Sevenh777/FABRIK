@@ -3,7 +3,7 @@
 // h: integridade; extra: fração acumulada de combustível a mais; fail: ticks até a falha acabar;
 // trend: histórico para a previsão, {at,h,r?}: última medida e desgaste médio por tick.
 // Recolhida, a máquina leva o registro para used[type]; reinstalada, volta com ele.
-import {wearRules,efficiency,consumption,wearPerTick,effortOf,failChance,conditionOf} from './wear-rules-001.js?v=002';
+import {wearRules,efficiency,consumption,wearPerTick,effortOf,failChance,conditionOf} from './wear-rules-001.js?v=003';
 
 export const WEAR_STATUS=Object.freeze({fail:'Falha temporária',stopped:'Integridade esgotada'});
 export const integrity=m=>m.wear?.h??1;

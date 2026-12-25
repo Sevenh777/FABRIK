@@ -2,10 +2,10 @@
 // Custos, complexidade, pré-requisitos e venda ficam em projectRules, no economy-001.js. O que
 // cada projeto libera fica em fabricatorRules.equipment, na mesma tabela da fabricadora.
 // ATENÇÃO: os identificadores vão ao save. Retirar um faz saves que o têm serem recusados.
-import {projectRules,laboratoryRules} from './economy-001.js?v=017';
+import {projectRules,laboratoryRules} from './economy-001.js?v=018';
 const names={
  electrification:'Eletrificação',metallurgy:'Metalurgia elétrica',fluids:'Sistemas de fluidos',
- renewable:'Energia renovável',smartStorage:'Armazenamento inteligente',hydrogenReduction:'Redução por hidrogênio',
+ renewable:'Energia renovável',industrialStorage:'Armazenamento industrial',bulkStorage:'Armazenamento a granel',smartStorage:'Armazenamento inteligente',hydrogenReduction:'Redução por hidrogênio',
  maintenance:'Manutenção automatizada',maintenanceAdvanced:'Manutenção avançada',maintenanceIndustrial:'Manutenção industrial',
 };
 const TICKS_PER_SECOND=2.5;
@@ -16,6 +16,8 @@ export function createProjects(saved=[],catalog=technicalProjects){
  const known=id=>typeof id==='string'&&Object.hasOwn(catalog,id);
  if(!Array.isArray(saved)||!saved.every(known)||new Set(saved).size!==saved.length)throw Error('Projetos técnicos inválidos');
  const unlocked=new Set(saved);
+ // Saves anteriores à divisão dos projetos de armazenamento.
+ if(unlocked.has('smartStorage')&&known('industrialStorage'))unlocked.add('industrialStorage');
  return {
   known,
   has:id=>unlocked.has(id),

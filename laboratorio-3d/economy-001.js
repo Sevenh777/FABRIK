@@ -20,11 +20,11 @@ export const itemPrices = Object.freeze({
 // pricing.electricSurcharge; só a fornalha elétrica tem preço próprio.
 export const machinePrices = Object.freeze({
   mine: 45, forest: 45, belt: 10, furnace: 15, assembler: 95, workshop: 4800, storage: 10,
-  warehouse: 900, smartwarehouse: 2400, split: 35, merge: 35, saw: 45, tunnel: 20, crusher: 50,
+  warehouse: 300, silo: 500, smartwarehouse: 1400, split: 35, merge: 35, saw: 45, tunnel: 20, crusher: 50,
   inserter: 30, longinserter: 55, blast: 240, steelworks: 260, rolling: 180, drawing: 150,
   forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400,
   steelpole: 420, substation: 1100, advgenerator: 1700, advbattery: 1500, pump: 220,
-  well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
+  well: 300, pipe: 12, underpipe: 24, tank: 100, industrialtank: 600, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
   oilrig: 1800, refinery: 4500, reactor: 1200, droneStation: 2800,
   fabricator: 300, laboratory: 900, maintenance1: 1200, maintenance2: 3600, maintenance3: 5000,
 });
@@ -178,7 +178,7 @@ export const fabricatorRules = Object.freeze({
     pump: 'fluids', tank: 'fluids', vent: 'fluids', oilrig: 'fluids', refinery: 'fluids', reactor: 'fluids',
     solar: 'renewable', battery: 'renewable', advbattery: 'renewable',
     advgenerator: 'electrification', steelpole: 'electrification', substation: 'electrification',
-    warehouse: 'smartStorage', smartwarehouse: 'smartStorage',
+    warehouse: 'industrialStorage', silo: 'bulkStorage', industrialtank: 'bulkStorage', smartwarehouse: 'smartStorage',
     electrolyzer: 'hydrogenReduction', hydrogenfurnace: 'hydrogenReduction',
     maintenance1: 'maintenance', maintenance2: 'maintenanceAdvanced', maintenance3: 'maintenanceIndustrial',
   }),
@@ -224,8 +224,19 @@ export const projectRules = Object.freeze({
     cost: { glass: 24, wire: 40, coil: 12, motor: 6, terminal: 16 },
     offer: { company: 'infin', price: 15000, reputation: 50 },
   },
+  // Armazenamento: a ATLAS vende os projetos e, com eles, as estruturas (storageProjects).
+  industrialStorage: {
+    complexity: 1, requires: [],
+    cost: { steelsheet: 8, gear: 8, housing: 4 },
+    offer: { company: 'atlas', price: 2500, reputation: 0 },
+  },
+  bulkStorage: {
+    complexity: 2, requires: ['industrialStorage'],
+    cost: { steelsheet: 16, housing: 6, piston: 4, industrialvalve: 3 },
+    offer: { company: 'atlas', price: 8000, reputation: 25 },
+  },
   smartStorage: {
-    complexity: 3, requires: ['electrification'],
+    complexity: 3, requires: ['electrification', 'industrialStorage'],
     cost: { controlModule: 3, circuitBoard: 6, cameraModule: 2, motor: 6, gearbox: 2 },
     offer: { company: 'atlas', price: 18000, reputation: 50 },
   },
@@ -247,6 +258,9 @@ export const projectRules = Object.freeze({
     cost: { controlModule: 6, gearbox: 4, industrialvalve: 4, motor: 10, bearing: 10 },
   },
 });
+
+// As estruturas destes projetos só são vendidas depois do desbloqueio.
+export const storageProjects = Object.freeze(['industrialStorage', 'bulkStorage', 'smartStorage']);
 
 // Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores
 // altera pedidos já aceitos, e reduzir quantity pode invalidar saves.

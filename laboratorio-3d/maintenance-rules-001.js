@@ -2,7 +2,7 @@
 // Os preços dos kits saem do custo das receitas (pricing, em economy-001.js), com o mesmo
 // multiplicador de compra das máquinas que atendem; o das estações, de machinePrices. Projetos ficam em projectRules e a energia, em power-rules-001.js.
 // ATENÇÃO: capacity e perItem também validam o save. Reduzir faz saves serem recusados.
-import {wearTier} from './wear-rules-001.js?v=002';
+import {wearTier} from './wear-rules-001.js?v=003';
 
 export const maintenanceRules=Object.freeze({
  manualReach:2.5, // distância máxima do jogador até a borda da máquina, em células
@@ -38,7 +38,7 @@ export const fullKits=Object.freeze({
  electricrolling:3,electricdrawing:3,electricforming:3,electricassembler:3,electricsaw:2,
  electriccrusher:2,electricmine:2,electricforest:2,
  // Avançado
- advgenerator:11,reactor:4,electrolyzer:4,hydrogenfurnace:5,fabricator:2,maintenance2:22,maintenance3:31,
+ advgenerator:11,reactor:4,electrolyzer:4,hydrogenfurnace:5,fabricator:2,smartwarehouse:5,maintenance2:22,maintenance3:31,
 });
 for(const kit of Object.values(serviceKits)){Object.freeze(kit.inputs);Object.freeze(kit.emergency);Object.freeze(kit);}
 const kitByTier=Object.fromEntries(Object.entries(serviceKits).map(([k,v])=>[v.tier,k]));
@@ -55,10 +55,10 @@ export const isStationType=type=>Object.hasOwn(stationRules,type);
 
 // Categorias da seleção em lote e das prioridades.
 export const maintenanceCategories=Object.freeze({
- energy:'Energia',extraction:'Extração',production:'Produção',fluids:'Fluidos',stations:'Estações',
+ energy:'Energia',extraction:'Extração',production:'Produção',fluids:'Fluidos',storage:'Armazenamento',stations:'Estações',
 });
 const fluids=['refinery','reactor','electrolyzer','hydrogenfurnace'];
 const extraction=['mine','forest','electricmine','electricforest','oilrig','pump','well'];
 export const maintenanceCategory=type=>isStationType(type)?'stations':['generator','advgenerator'].includes(type)?'energy':
- extraction.includes(type)?'extraction':fluids.includes(type)?'fluids':'production';
+ extraction.includes(type)?'extraction':fluids.includes(type)?'fluids':type==='smartwarehouse'?'storage':'production';
 export const priorityNames=Object.freeze(['Baixa','Normal','Alta']);

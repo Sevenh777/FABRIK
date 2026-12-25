@@ -2,6 +2,9 @@
 import * as T from 'three';
 import {coalParts} from './coal-miner-001.js?v=002';
 import {stationModels,stationSilhouette} from './maintenance-models-001.js?v=001';
+import {storageModels,storageSilhouette,storageGauges} from './storage-models-001.js?v=001';
+import {isDepot,depotUsed} from './storage-001.js?v=001';
+import {depots} from './storage-rules-001.js?v=001';
 const {box,slab,cyl,pipe,bake}=coalParts;
 const ivory=0xe7e7d9,blue=0x4058b5,gun=0x465162,dark=0x232935,black=0x10151f,
  steel=0xbdcad6,copper=0xe47a39,ice=0x49edff,gold=0xffad35;
@@ -275,6 +278,7 @@ function advbattery(body,fine,signal,move){
 function silhouette(type){
  const a=[];
  if(stationModels[type])stationSilhouette(type,a);
+ else if(storageModels[type])storageSilhouette(type,a);
  else if(type==='pole'){
   box(a,blue,0,.15,0,.336,.3,.336);
   box(a,ivory,0,.956,0,.125,1.42,.125);
@@ -327,7 +331,7 @@ function silhouette(type){
 }
 function build(type){
  const body=[],fine=[],signal=[],moving=[];
- ({solar,battery,pole,steelpole,substation,advgenerator,advbattery,...stationModels})[type](body,fine,signal,(name,pivot,draw,rotation,parent)=>{
+ ({solar,battery,pole,steelpole,substation,advgenerator,advbattery,...stationModels,...storageModels})[type](body,fine,signal,(name,pivot,draw,rotation,parent)=>{
   const parts=[];draw(parts);
   const geometry=bake(parts);geometry.computeBoundingBox();
   // De longe basta o volume da peça.
@@ -342,8 +346,8 @@ function build(type){
  return {near,far,indicator:bake(signal),moving,lens:lens.length?bake(lens):null};
 }
 // Altura dos visores de carga; o preenchimento é a escala vertical do visor.
-const gauges={battery:.293,advbattery:.35};
-const wide=['substation','advgenerator','advbattery',...Object.keys(stationModels)];
+const gauges={battery:.293,advbattery:.35,...storageGauges};
+const wide=['substation','advgenerator','advbattery',...Object.keys(stationModels),...Object.keys(storageModels)];
 // Buchas dos cabos aéreos em relação à célula de origem. Estes modelos não giram com a direção.
 export const wireAnchors={pole:{x:.28,y:1.84,center:0},steelpole:{x:.4,y:2.79,center:0},substation:{x:.4,y:2.33,center:.5}};
 // a.moving: grupos nomeados, com pivô próprio. parent: peça a que está articulado, já criada. Quem vier a animá-los deve listá-los em a.arms,
@@ -380,7 +384,7 @@ export function updateGridHardware(a,capacity,camera){
   }
  }
  if(gauges[m.type]){
-  const charge=T.MathUtils.clamp(m.charge/capacity,0,1);
+  const charge=T.MathUtils.clamp(isDepot(m)?depotUsed(m)/depots[m.type].capacity:m.charge/capacity,0,1);
   led.visible=charge>0;
   led.scale.y=charge;
  }else led.material=m.status==='Gerando energia'||m.status==='Conectado'||stationModels[m.type]&&m.electricOn?live:idle;

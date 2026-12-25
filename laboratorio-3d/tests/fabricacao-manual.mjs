@@ -31,6 +31,7 @@ test('à mão, só componentes simples; a recusa não gasta nada',()=>{
  for(const k of handmade.items){const n=c.inv[k];assert(c.craftCatalog(k),k);assert.equal(c.inv[k],n+c.R[k][1]);}
 });
 
+const STORAGE=['warehouse','silo','smartwarehouse','industrialtank']; // vendidos só com o projeto
 test('equipamentos: nem catálogo nem materiais; com kit, constrói sem gastar',()=>{
  for(const k of make().TYPES){
   const c=load(rich),simple=handmade.structures.includes(k);
@@ -39,7 +40,7 @@ test('equipamentos: nem catálogo nem materiais; com kit, constrói sem gastar',
   const {x,z}=spot(c,k),inv=structuredClone(c.inv),r=c.build(k,x,z,0);
   assert.equal(r.ok,simple,k);
   if(simple)continue;
-  assert.equal(r.reason,c.maintenance.stations[k]?'Faça o kit de '+c.N[k]+' na fabricadora, com o projeto '+c.projectOf(k).name:'Compre '+c.N[k]+' na '+c.sellerOf(k).name);
+  assert.equal(r.reason,c.maintenance.stations[k]?'Faça o kit de '+c.N[k]+' na fabricadora, com o projeto '+c.projectOf(k).name:STORAGE.includes(k)?'Exige o projeto '+c.projectOf(k).name:'Compre '+c.N[k]+' na '+c.sellerOf(k).name);
   assert.equal(c.craftCatalog(k),false,k);assert.equal(c.kit[k],0);
   c.kit[k]=1;assert(c.build(k,x,z,0).ok,k);
   assert.equal(c.kit[k],0);assert.deepEqual({...c.inv},inv,k);
@@ -50,7 +51,7 @@ test('todo equipamento restrito tem vendedor, e os exclusivos aceitam reputaçã
  const c=load(s=>{s.cash=1e6;});
  for(const k of c.TYPES.filter(k=>!c.canHandBuild(k)&&!c.maintenance.stations[k])){
   const {key}=c.sellerOf(k),r=c.buyFromCompany(key,k,1,c.companySpot(key));
-  if(exclusiveEquipment[k])assert.match(r.reason,/reputação/,k);else assert(r.ok,k+': '+r.reason);
+  if(exclusiveEquipment[k])assert.match(r.reason,/reputação/,k);else if(STORAGE.includes(k))assert.match(r.reason,/Requer o projeto/,k);else assert(r.ok,k+': '+r.reason);
  }
 });
 
