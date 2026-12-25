@@ -47,7 +47,7 @@ test('C03 inteiro: cada etapa espera o resultado e termina com 6 ferros',()=>{
   c.inv.plate=0;t.update(w);assert.equal(t.progress(w),n,'gastar o ferro não volta a contagem');
   for(let i=0;i<60;i++)c.tick();assert(c.collect(spot.x,spot.z).ok);
  });
- t.update(w);assert.equal(t.id,'reservar-ferro');assert.equal(t.status('C03-13'),'done');
+ t.update(w);assert.equal(t.id,'C04-01');assert.equal(t.status('C03-13'),'done');
  assert.equal(c.counters().collected.plate,6);assert.equal(c.counters().built.furnace,1);
  assert.equal(c.inv.iron,4);assert.equal(c.inv.coal,6);assert.equal(c.getCash(),0,'nenhum dinheiro concedido');
 });
@@ -79,7 +79,7 @@ test('quem já fundiu e recolheu ferro passa direto por C03',()=>{
  const c=ready(),{w,guide}=screen(c),s=guide.get(c).furnace;
  c.build('furnace',s.x,s.z,s.dir);c.feed(s.x,s.z,'iron',10);c.feed(s.x,s.z,'coal',4);
  for(let i=0;i<150;i++){c.tick();c.collect(s.x,s.z);}
- const t=engine(undefined,6);t.update(w);assert.equal(t.id,'engrenagem');
+ const t=engine(undefined,6);t.update(w);assert.equal(t.id,'C04-01');
 });
 
 test('textos de C03: as instruções variáveis também respeitam o dispositivo',()=>{

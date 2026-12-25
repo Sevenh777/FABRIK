@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 a 06.3 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06.4 (0.3.110) concluída, aguarda aprovação.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 a 06.4 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06.5 (0.3.111) concluída, aguarda aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #83 (`b02d9de`).
-- Versão do jogo: 0.3.109 na `main` (HUD e título da página); 0.3.110 proposta na Fase 06.4. O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #85 (`4ea30ac`).
+- Versão do jogo: 0.3.110 na `main` (HUD e título da página); 0.3.111 proposta na Fase 06.5. O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -45,7 +45,8 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | Correção das esteiras subterrâneas (P9) | Aprovada e mesclada (PR #79) |
 | 06.2 — Base do motor de treinamento | Aprovada e mesclada (PR #80) |
 | 06.3 — Contadores e capítulos C01 e C02 | Aprovada e mesclada (PR #83) |
-| 06.4 — Capítulo C03, posições guiadas e contadores de construção | Concluída, aguarda aprovação |
+| 06.4 — Capítulo C03, posições guiadas e contadores de construção | Aprovada e mesclada (PR #85) |
+| 06.5 — Capítulo C04, automação logística | Concluída, aguarda aprovação |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
@@ -398,6 +399,16 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - O painel da fornalha mostra o estado e o progresso ao vivo.
 - Corrigido: no toque, o clique gerado pelo navegador podia acertar um botão do painel recém-aberto.
 - Testes: 69 de 69 aprovados. Detalhes em `RELATORIO-FASE-06.4.md`.
+- Pendente: teste em aparelhos reais e com iniciantes.
+- Aprovada e mesclada no PR #85 (`4ea30ac`).
+
+### Fase 06.5 — Capítulo C04, automação logística (25/12/2026)
+- C04 (21 etapas, com o plano B) substitui as oito etapas da mineradora e das esteiras. O roteiro passa à versão 4, com 56 etapas; progressos das versões 1 a 3 são convertidos.
+- `training-lines-001.js` segue as esteiras construídas, calcula o trecho que falta e diz por que a linha parou. `training-logistics-001.js` contém as etapas.
+- O percurso aparece no chão antes da construção: uma seta por célula, no sentido da carga; trechos errados recebem um anel vermelho.
+- Plano B, quando o terreno não deixa a esteira chegar à Expedição: depósito, retirada e venda na FERRUM.INC.
+- Sem mudança de preços, receitas, esteiras ou formato do save em `core`.
+- Testes: 70 de 70 aprovados. Detalhes em `RELATORIO-FASE-06.5.md`.
 - Pendente: teste em aparelhos reais e com iniciantes.
 
 ## Pendências

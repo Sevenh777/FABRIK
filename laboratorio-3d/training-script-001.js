@@ -1,31 +1,25 @@
-// Roteiro do treinamento como dados. C01 a C03 vêm de training-chapters-001.js. As etapas seguintes
-// ainda são as do tutorial anterior, com texto e leitura em training-002.js.
+// Roteiro do treinamento como dados. C01 a C03 vêm de training-chapters-001.js e C04, de
+// training-logistics-001.js. A entrega à TIMBER ainda é a do tutorial anterior (training-002.js).
 // O save identifica a etapa pelo ID: nunca reaproveite nem renomeie um.
 import {trainingTasks} from './training-002.js?v=009';
-import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=002';
+import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=003';
+import {logisticsSteps} from './training-logistics-001.js?v=001';
 // 1: LAB 0.3.108, vinte etapas. 2: 0.3.109, C01 e C02 no lugar das seis primeiras.
 // 3: 0.3.110, C03 no lugar das cinco da fornalha.
-export const SCRIPT_VERSION=3;
+// 4: 0.3.111, C04 no lugar das oito da mineradora e das esteiras.
+export const SCRIPT_VERSION=4;
 export const LEGACY_END=trainingTasks.length;
 export const chapterNames={1:'Primeiros passos',2:'Extração e primeiro dinheiro',3:'Construção',4:'Automação logística',5:'Primeira encomenda'};
 
 // chapter e skill: capítulo e competência mostrados. lesson: aula da Escola.
 // legacy: etapa equivalente na numeração de 0 a 20, que continua gravada para versões antigas.
 // buy: equipamento comprado antes. build: item do catálogo. tool: ferramenta da barra.
-// find: atalhos de busca no painel. belt: ligação guiada. quick: instrução curta.
+// find: atalhos de busca no painel. belt: linha guiada. quick: instrução curta.
 const previous=[
- {id:'reservar-ferro',chapter:4,lesson:4,tool:'hand',pickup:true,find:['iron'],quick:'Recolha mais ferro na fornalha'},
- {id:'engrenagem',chapter:4,lesson:9,build:'gear',quick:'Construir → Produtos → Engrenagem'},
- {id:'comprar-mineradora',chapter:4,lesson:5,buy:'mine',quick:'Compre a mineradora na FERRUM.INC'},
- {id:'montar-mineradora',chapter:4,lesson:5,buy:'mine',build:'mine',quick:'Construir → Extração → Mineradora'},
- {id:'ligar-mineradora',chapter:4,lesson:5,tool:'inspect',open:'mine',find:['coal'],quick:'Interagir → 2 toques na mineradora → Carvão +10'},
- {id:'esteira-fornalha',chapter:4,lesson:5,build:'belt',belt:'feed',find:['wood','furnace','coal'],quick:{touch:'Toque em Guiar para ligar a mineradora à fornalha por esteira',mouse:'Clique em Guiar para ligar a mineradora à fornalha por esteira',pad:'Y → Logística → Esteira, da mineradora à fornalha'}},
- {id:'conferir-linha',chapter:4,lesson:5,find:['coal'],quick:'Minério recebido! Aguarde a produção de ferro.'},
- {id:'esteira-expedicao',chapter:4,lesson:12,build:'belt',belt:'sale',find:['wood','furnace','coal'],quick:{touch:'Toque em Guiar para ligar a fornalha à Expedição',mouse:'Clique em Guiar para ligar a fornalha à Expedição',pad:'Y → Logística → Esteira, da fornalha à Expedição'}},
  {id:'entrega-timber',chapter:5,lesson:13,delivery:true},
 ];
-const FIRST=LEGACY_END-previous.length,skills={3:'Construção',4:'Automação',5:'Contratos'};
-export const trainingSteps=[...chapterSteps,...buildingSteps,...previous.map((s,i)=>{
+const FIRST=LEGACY_END-previous.length,skills={5:'Contratos'};
+export const trainingSteps=[...chapterSteps,...buildingSteps,...logisticsSteps,...previous.map((s,i)=>{
  const [title,text,read,goal=1,target,item]=trainingTasks[FIRST+i],[action,help]=text.split('\n');
  return {...s,skill:skills[s.chapter],legacy:FIRST+i,title,action,help,goal,target,item,read:w=>read(w.core)};
 })];
@@ -34,17 +28,17 @@ const at=id=>trainingSteps.findIndex(s=>s.id===id);
 // Etapas retiradas do roteiro e o número de cada uma. Os IDs continuam reservados.
 const camera=['camera-mover','camera-zoom','coletar-madeira','coletar-pedra','coletar-ferro','coletar-carvao'];
 const smelting=['montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro'];
-const smeltingEntry=['C03-01','C03-07','C03-10','C03-11','C03-12'];
+const mining=['reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao'];
+const removed=[...camera,...smelting,...mining];
+const entries=[...camera.map((_,n)=>n>=2?'C02-01':'C01-01'),'C03-01','C03-07','C03-10','C03-11','C03-12','C04-01','C04-01','C04-04','C04-06','C04-07','C04-08','C04-12','C04-14'];
 // Posição no roteiro para quem vem só com o número de 0 a 20 (documento 11, seção 10.3).
 export function legacyEntry(n){
  if(n>=LEGACY_END)return trainingSteps.length;
- if(n>=FIRST)return at(previous[n-FIRST].id);
- if(n>=camera.length)return at(smeltingEntry[n-camera.length]);
- return at(n>=2?'C02-01':'C01-01');
+ return at(n>=FIRST?previous[n-FIRST].id:entries[n]);
 }
 // Ordem das etapas nas versões anteriores do roteiro.
-const kept=previous.map(s=>s.id);
-const orders={1:[...camera,...smelting,...kept],2:[...chapterSteps.map(s=>s.id),...smelting,...kept]};
+const ids=list=>list.map(s=>s.id),kept=ids(previous);
+const orders={1:[...removed,...kept],2:[...ids(chapterSteps),...smelting,...mining,...kept],3:[...ids(chapterSteps),...ids(buildingSteps),...mining,...kept]};
 // Traz o progresso de uma versão anterior: a posição equivalente e os resultados das etapas que
 // continuam existindo. As lições novas que ficaram para trás constam como não aplicáveis.
 export function upgradeProgress(raw){
@@ -53,7 +47,7 @@ export function upgradeProgress(raw){
  const n=Object.keys(raw.steps).length;
  if(n>order.length||!order.slice(0,n).every(id=>Object.hasOwn(raw.steps,id))||(raw.active??order[n]??null)!==(order[n]??null))return null;
  const id=order[n],same=at(id);
- const index=id===undefined?trainingSteps.length:same>=0?same:smelting.includes(id)?legacyEntry(camera.length+smelting.indexOf(id)):-1;
+ const index=id===undefined?trainingSteps.length:same>=0?same:camera.includes(id)?-1:legacyEntry(removed.indexOf(id));
  if(index<0)return null; // câmera ou coleta da versão 1: vale o número gravado
  const {from,...rest}=raw;
  return {...rest,script:SCRIPT_VERSION,active:same>=0?raw.active??null:null,...(same>=0&&from!==undefined?{from}:{}),

@@ -1,9 +1,9 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110, aguardando aprovação | **Data:** 25/12/2026
+**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111, aguardando aprovação | **Data:** 25/12/2026
 **Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
-Roteiro executável do treinamento da Fase 06. C01 e C02 estão implementados. De C03 em diante, o tutorial em jogo ainda usa 14 etapas do roteiro antigo. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
+Roteiro executável do treinamento da Fase 06. C01 a C04 estão implementados. De C05 em diante, o tutorial em jogo ainda usa uma etapa do roteiro antigo, a entrega à TIMBER. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
 ## 1. Visão geral
 
@@ -362,6 +362,8 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C04-19 | Construir (4 madeiras) | Depósito alinhado à saída da fornalha | E04 E10 | Explicar que o ferro ficará guardado aqui | Mover ou remover |
 | C04-20 | Traçar e confirmar | Ferro chegando ao depósito | E09 | Seta e texto | Refazer o trecho |
 | C04-21 | Retirar e vender | Venda de ferro registrada depois da retirada | E14 E03 | A venda automática será feita em C06, pela faixa da Expedição | Depósito cheio só pausa a linha; retirar libera |
+
+**Na implementação (0.3.111):** C04-18 é a última etapa dos dois caminhos: no plano B, vem depois de C04-21. O plano B só é escolhido quando nem girar a fornalha abre caminho até a Expedição e, uma vez iniciado, vale até o fim do capítulo.
 
 ### C05 — Armazenamento
 
