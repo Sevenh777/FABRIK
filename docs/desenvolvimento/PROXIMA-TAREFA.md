@@ -1,20 +1,21 @@
-# Tarefa 05.1 — Infraestrutura energética
+# Tarefa 05.2 — Desgaste e eficiência das máquinas
 
-**Estado: aprovada e mesclada (PR #71).** A próxima etapa da Fase 05 depende de autorização.
+**Estado: aprovada e mesclada (PR #72).** A Fase 05.3 (manutenção) depende de autorização.
 
 ## Objetivo
-Transformar a energia em infraestrutura: redes por conexão física em kW, capacidade de transmissão por poste, baterias com limites, geradores avançados, apagão com religamento automático, painel central e visão no mapa.
+Dar a cada máquina uma integridade própria, que cai com o trabalho e reduz a eficiência, com falhas temporárias, painel de condição e reparo provisório. A condição é comunicada só pela interface.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-05.1.md; documento 10 (22 decisões aprovadas).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-05.2.md; documento 10, seções 5 a 8 (26 decisões aprovadas).
 
 ## Fora do escopo
-Narrativa, tutorial, animação das máquinas novas e as demais etapas da Fase 05. Também 2D e Agro.
+Representação visual do desgaste, manutenção definitiva, narrativa, tutorial, animações e as demais etapas da Fase 05. Também 2D e Agro.
 
 ## Aceitação
-- As 22 decisões do documento 10 atendidas.
-- Energia conservada a cada tick; nenhum item ou combustível duplicado.
-- Apagão recuperável sem perda de progresso; sobrecarga limitada ao que depende do poste no limite.
-- Redes desconectadas não trocam energia; caminhos redundantes não duplicam capacidade.
-- Saves da 0.3.101 abrem sem perda. Topologia refeita só quando a rede muda.
+- As 26 decisões do documento 10 atendidas, sem alterar as 22 de energia.
+- Nenhum desgaste em ociosidade, apagão ou com o jogo fechado.
+- Desmontar, reinstalar, copiar, converter ou recarregar não recupera a máquina.
+- Falhas preservam materiais e progresso; o reparo cobra uma vez.
+- Saves da 0.3.102 abrem com tudo em 100%.
+- Desgaste calculado por tick; modelos e custo de renderização iguais com máquinas novas ou gastas.
 - `npm test` sem falhas.
