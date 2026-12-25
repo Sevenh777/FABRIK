@@ -1,6 +1,6 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.2 | **Estado:** decisões de energia e de desgaste aprovadas | **Data:** 25/12/2026
+**Versão:** 1.3 | **Estado:** decisões de energia e de desgaste aprovadas | **Data:** 25/12/2026
 
 Trata da energia (05.1, seções 1 a 4) e do desgaste das máquinas (05.2, seções 5 a 7). Manutenção definitiva, armazenamento, logística e expansão ainda não têm decisões registradas aqui.
 
@@ -88,7 +88,7 @@ A numeração continua a da energia. A coluna "05.2" traz o número usado na apr
 | 36 | 14 | Esforço | Esforço operacional elevado aumenta o desgaste, quando aplicável. |
 | 37 | 15 | Informação | Inspeção individual e painel central de condição industrial. |
 | 38 | 16 | Alertas | Agrupados por gravidade, sem notificações repetitivas. |
-| 39 | 17 | Aparência | Representação visual progressiva. |
+| 39 | 17 | Aparência | **Revisada em 25/12/2026.** O desgaste não altera a aparência das máquinas. A condição é comunicada só pela interface. |
 | 40 | 18 | Máquina nova | Começa com 100%. |
 | 41 | 19 | Saves anteriores | As máquinas começam com 100%. |
 | 42 | 20 | Remoção e reinstalação | Preservam a integridade individual. |
@@ -96,8 +96,10 @@ A numeração continua a da energia. A coluna "05.2" traz o número usado na apr
 | 44 | 22 | Fim da falha | Recuperação automática após intervalo. |
 | 45 | 23 | Durante a falha | Materiais e progresso produtivo preservados. |
 | 46 | 24 | Exceções | Painéis solares e baterias não desgastam nesta fase. |
-| 47 | 25 | Detalhes visuais | Ferrugem, peças danificadas e detalhes geométricos. |
+| 47 | 25 | Detalhes visuais | **Revisada em 25/12/2026.** Sem ferrugem, peças danificadas ou detalhes geométricos. Modelos, materiais, componentes móveis e pivôs originais são preservados. |
 | 48 | 26 | Reparo | Provisório e pago, a ser substituído pela manutenção da Fase 05.3. |
+
+**Mudança de direção visual (17 e 25).** O texto original pedia representação visual progressiva, com ferrugem, peças danificadas e detalhes geométricos. Ela chegou a ser implementada na Fase 05.2 e foi retirada por decisão do proprietário, antes da mesclagem.
 
 ## 6. Interpretação técnica do desgaste
 - **Trabalho efetivo (2 e 3):** só conta o tick em que a máquina está "Operando". Esperar material, energia ou espaço na saída é ociosidade.
@@ -109,6 +111,7 @@ A numeração continua a da energia. A coluna "05.2" traz o número usado na apr
 - **Integridade zero (11):** a máquina não consome energia nem combustível.
 - **Máquinas guardadas (20):** a última recolhida é a primeira reinstalada, antes das novas. Uma unidade usada não pode ir para armazém como carga, porque perderia o registro.
 - **Conversão elétrica:** preserva o percentual.
+- **Interface (17 e 25):** a condição aparece na ficha da máquina, no painel central, nos alertas, no contador do menu e no inventário, para as unidades usadas.
 - **Reparo (26):** devolve 100% e encerra a falha. O preço é proporcional ao dano.
 
 ## 7. Parâmetros provisórios do desgaste
@@ -133,7 +136,6 @@ Os geradores não aumentam o consumo: a perda deles é só de potência.
 - Falhas: em média a cada 450 ticks de trabalho (3 min) com 10% e a cada 150 (1 min) perto de zero. Cada uma dura 50 ticks (20 s).
 - Reparo provisório: 40% do preço da máquina, vezes a integridade perdida.
 - Faixas do painel: crítica abaixo de 10%, desgaste avançado abaixo de 50%.
-- Aparência: muda em 85%, 65%, 45%, 25% e 10%.
 
 ## 8. Fora da etapa de desgaste
-Manutenção definitiva, peças de reposição, reparo em lote, desgaste de painéis, baterias e logística, e animações.
+Representação visual do desgaste nos modelos, manutenção definitiva, peças de reposição, reparo em lote, desgaste de painéis, baterias e logística, e animações.

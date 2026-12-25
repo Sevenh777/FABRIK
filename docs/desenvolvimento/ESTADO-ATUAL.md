@@ -320,8 +320,9 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ### Fase 05.2 — Desgaste e eficiência das máquinas (25/12/2026)
 - Branch: `claude/ecstatic-pasteur-ss8r59`; base `617f902`; código em `8600c04`. Versão 0.3.103.
-- Decisões, interpretações e valores no documento 10, seções 5 a 8. Regras em `wear-rules-001.js`, estado em `machine-wear-001.js`, painel em `condition-view-001.js` e aparência em `wear-model-001.js`.
+- Decisões, interpretações e valores no documento 10, seções 5 a 8. Regras em `wear-rules-001.js`, estado em `machine-wear-001.js` e painel em `condition-view-001.js`.
 - Integridade própria por máquina, que cai só com trabalho efetivo e reduz o ritmo, aumenta o consumo e, abaixo de 10%, causa falhas temporárias. Zero interrompe a operação.
+- A condição é comunicada só pela interface. A representação visual do desgaste foi retirada em `2eb6e41`, por decisão do proprietário (17 e 25 revisadas).
 - Reparo provisório pago, a ser trocado pela manutenção da Fase 05.3 (`repairAt`, no núcleo).
 - Saves: campos opcionais `wear` em cada máquina e `usedKits` nas guardadas. Os da 0.3.102 abrem em 100%. A volta para a 0.3.102 não é garantida.
 - Testes: 62 de 62 aprovados. Detalhes em `RELATORIO-FASE-05.2.md`.
