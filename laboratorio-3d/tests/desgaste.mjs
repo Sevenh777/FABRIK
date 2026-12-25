@@ -1,7 +1,6 @@
 // Desgaste e eficiência das máquinas (Fase 05.2).
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as THREE from 'three';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {wearRules,wearTiers,wearTier,lifeTicks,efficiency,consumption,wearPerTick,effortOf,failChance} from '../wear-rules-001.js';
 import {powerNodes,powerUse,powerRules} from '../power-rules-001.js';
@@ -217,21 +216,4 @@ test('alertas: uma mensagem por piora, agrupada, sem repetir',()=>{
  s.c.repairAt(...s.pos(0,0));assert.equal(check(s.c),null);a.wear={h:.05};assert.match(check(s.c).text,/1 máquina entrou/);
  const sum=conditionSummary(s.c.machineConditions());assert.deepEqual(sum.count,{stopped:1,critical:2,worn:0,good:0});
  assert.deepEqual([percent(.001),percent(.999),percent(0),percent(1)],['1%','99%','0%','100%']);
-});
-
-test('visual: acompanha o estágio, só refaz quando muda e some com o reparo',async()=>{
- const {createWearOverlay,wearStage,findSpots}=await import('../wear-model-001.js');
- assert.deepEqual([1,.8,.6,.4,.2,.05,0].map(wearStage),[-1,0,1,2,3,4,4]);
- const s=site(),m=s.put('furnace',0,0,.8),scene=new THREE.Scene();s.put('furnace',2,0,.8);let models=0;
- const view=createWearOverlay(scene,{model(i){
-  models++;const p=s.c.coords(i),root=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(.9,1,.9),new THREE.MeshStandardMaterial());
-  root.position.set(p.x,0,p.z);body.position.y=.5;root.add(body);root.userData.wearOrigin=new THREE.Vector3(p.x,0,p.z);return {root,fixed:[body]};
- }});
- const at={target:{x:s.o.x,z:s.o.z},distance:20},frame=()=>{for(let i=0;i<30;i++)view.sync(s.c,at);return view.stats();};
- const one=frame();assert.equal(one.rebuilds,1,'um só cálculo em 30 quadros');assert.equal(models,1,'um modelo por variante');assert(one.instances.rust>0&&one.instances.plate===0);
- m.wear.h=.05;s.run(25);const two=frame();assert.equal(two.rebuilds,2);assert(two.instances.rust>one.instances.rust&&two.instances.plate>0&&two.instances.gash>0&&two.instances.debris>0);
- s.c.repairAt(...s.pos(0,0));view.invalidate();assert(frame().instances.rust<two.instances.rust);
- view.sync(s.c,{...at,distance:500});assert.equal(view.group.visible,false);
- const box=new THREE.Mesh(new THREE.BoxGeometry(1,1,1));box.position.y=.5;
- for(const q of findSpots(box,[box],3)){const d=Math.max(Math.abs(q.p.x),Math.abs(q.p.z),Math.abs(q.p.y-.5));near(d,.5,1e-6,'na superfície');}
 });

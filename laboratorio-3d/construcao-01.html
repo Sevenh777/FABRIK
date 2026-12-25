@@ -826,7 +826,6 @@ import {makeCoalCrusher,updateCoalCrusher} from './coal-crusher-001.js?v=001';
 import {makeCoalGenerator,updateCoalGenerator} from './coal-generator-001.js?v=001';
 import {makeGridHardware,updateGridHardware,gridFar,poleLampLens,wireAnchors} from './grid-hardware-001.js?v=002';
 import {createPowerOverlay,createPowerPanel,powerLegend,nodeCells,formatPower,formatEnergy,formatRatio} from './power-view-001.js?v=002';
-import {createWearOverlay} from './wear-model-001.js?v=001';
 import {createConditionPanel,createConditionAlerts,conditionCard,conditionSummary,percent} from './condition-view-001.js?v=001';
 import {fluidFar} from './fluid-hardware-001.js?v=001';
 import {PACK_TYPES as BASE_PACK_TYPES,makeIndustrialVisual as makePackVisual,updateIndustrial} from './industrial-pack-023.js?v=027';
@@ -1938,7 +1937,6 @@ function syncConveyorSectors(next,force){
   if(moving)movingTracks.push(mesh);
  }
 }
-const movingParts=a=>new Set([a.drill,a.head,a.engine,a.light,a.detail,a.rotor,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
 // Static machine parts: same sector/geometry/material buckets as belts.
 function batchStaticMachines(){
  const buckets=new Map(),remove=[];
@@ -1946,7 +1944,7 @@ function batchStaticMachines(){
   if(!a.root||!['mine','forest','furnace','assembler','industrial'].includes(a.type))continue;
   const root=a.root,id=root.userData.machineIndex;if(!Number.isInteger(id))continue;
   const p=core.coords(id),sector=Math.floor(p.x/8)+':'+Math.floor(p.z/8);
-  const dynamic=movingParts(a);
+  const dynamic=new Set([a.drill,a.head,a.engine,a.light,a.detail,a.rotor,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
   root.updateMatrixWorld(true);
   root.traverse(o=>{
    if(!o.isMesh||!o.visible||Array.isArray(o.material)||!o.material?.isMeshStandardMaterial||o.material.transparent||(o.material!==poleLampLens&&o.material.emissive?.getHex()))return;
@@ -1968,21 +1966,6 @@ function batchStaticMachines(){
  }
  for(const o of remove)o.removeFromParent();
 }
-// Modelo avulso de uma máquina, para achar onde o desgaste aparece. As partes móveis ficam de fora.
-const wearView=createWearOverlay(scene,{model(i){
- const m=core.grid[i],p=core.coords(i),base=baseType(m.type);
- const a=base==='mine'?makeMiner(m,p.x,p.z):base==='forest'?makeForest(m,p.x,p.z):base==='furnace'?makeFurnace(m,p.x,p.z):base==='assembler'?makeAssembler(m,p.x,p.z):makeIndustrialVisual(core,m,i);
- const root=a.root,fixed=[],moving=movingParts(a);
- if(!['mine','forest','furnace','assembler'].includes(base))root.position.set(p.x,0,p.z);
- root.removeFromParent();root.userData.wearOrigin=new THREE.Vector3(p.x,0,p.z);
- root.traverse(o=>{
-  if(!o.isMesh||!o.visible||Array.isArray(o.material)||o.material.transparent)return;
-  for(let q=o;q&&q!==root;q=q.parent)if(moving.has(q)||!q.visible||q.name.startsWith('fx:'))return;
-  fixed.push(o);
- });
- for(const extra of [a.glow,a.molten,a.ready])if(base==='furnace')extra.dispose();
- return {root,fixed};
-}});
 const conditionAlerts=createConditionAlerts();
 // A cada 10 s de jogo: no máximo um aviso, com tudo o que piorou desde o anterior.
 function watchCondition(){
@@ -1992,7 +1975,7 @@ function watchCondition(){
 }
 const dockVisuals=new Map();
 function rebuild(forceFull=false){
- dockVisuals.clear();wearView.invalidate();
+ dockVisuals.clear();
  syncWorldSize();clearBeltBatches();const conveyorPlan=new Map(),sectorColumns=Math.ceil(core.W/8);
  for(const a of animated)if(a.type==='furnace'){a.glow.dispose();a.molten.dispose();a.ready.dispose();}
  machineGroup.clear();animated.length=0;poleLamps.length=0;beltIndices.length=0;beltCurves.clear();
@@ -3303,7 +3286,7 @@ let refreshPowerPanel=null;
 let refreshConditionPanel=null;
 function repaired(result){
  notice(result.ok?'Máquina reparada'+(result.total?' · '+money(result.total):'')+'.':result.reason,!result.ok);
- if(result.ok){wearView.invalidate();watchCondition();renderHUD();saveGame();}
+ if(result.ok){watchCondition();renderHUD();saveGame();}
 }
 function openConditionPanel(){
  panelStart('condition','Condição industrial');
@@ -5804,7 +5787,6 @@ function loop(){
  updateFurnaceFX(dt);
  updateSelectiveGlow();
  updateBeltDetail();
- {const near=visitCamera?.active||droneFlight?.active;wearView.sync(core,{target:near?camera.position:orbit.target,distance:near?0:camera.position.distanceTo(orbit.target),detail:detailRange[gfx.detail]});}
  if(tickCount)syncTrackMotion();
  if(playing){beltTexture.offset.y=blend;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
  resetCargoBatches();let n=0;
