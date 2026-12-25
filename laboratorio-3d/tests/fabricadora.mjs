@@ -37,7 +37,7 @@ test('lista: básicos liberados, exclusivos só com projeto, todos com vendedor'
  for(const k of KITS){
   assert(c.TYPES.includes(k),k);assert.equal(c.fabricationUnlocked(k),BASIC.includes(k),k);
   assert(!BASIC.includes(k)||!Object.hasOwn(exclusiveEquipment,k),k);
-  assert(!handmade.structures.includes(k),k);assert(c.sellerOf(k),k);
+  assert(!handmade.structures.includes(k),k);assert.equal(!c.sellerOf(k),!!c.maintenance.stations[k],k);
   assert.equal(c.R[k][0],c.C[k],k+' usa a receita existente');
   for(const [a,n] of Object.entries(c.C[k]))assert(c.I[a],k+' '+a);
   assert.equal(c.canHandCraft(k),false,k);

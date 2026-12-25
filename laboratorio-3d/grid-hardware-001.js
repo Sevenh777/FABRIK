@@ -1,6 +1,7 @@
-// Infraestrutura elétrica. Eixo local +Z na frente do equipamento.
+// Infraestrutura elétrica e estações de manutenção. Eixo local +Z na frente do equipamento.
 import * as T from 'three';
 import {coalParts} from './coal-miner-001.js?v=002';
+import {stationModels,stationSilhouette} from './maintenance-models-001.js?v=001';
 const {box,slab,cyl,pipe,bake}=coalParts;
 const ivory=0xe7e7d9,blue=0x4058b5,gun=0x465162,dark=0x232935,black=0x10151f,
  steel=0xbdcad6,copper=0xe47a39,ice=0x49edff,gold=0xffad35;
@@ -273,7 +274,8 @@ function advbattery(body,fine,signal,move){
 // À distância, conservar a silhueta, o visor e os pontos de conexão.
 function silhouette(type){
  const a=[];
- if(type==='pole'){
+ if(stationModels[type])stationSilhouette(type,a);
+ else if(type==='pole'){
   box(a,blue,0,.15,0,.336,.3,.336);
   box(a,ivory,0,.956,0,.125,1.42,.125);
   box(a,gun,0,1.238,-.177,.24,.354,.239);
@@ -325,13 +327,13 @@ function silhouette(type){
 }
 function build(type){
  const body=[],fine=[],signal=[],moving=[];
- ({solar,battery,pole,steelpole,substation,advgenerator,advbattery})[type](body,fine,signal,(name,pivot,draw,rotation)=>{
+ ({solar,battery,pole,steelpole,substation,advgenerator,advbattery,...stationModels})[type](body,fine,signal,(name,pivot,draw,rotation,parent)=>{
   const parts=[];draw(parts);
   const geometry=bake(parts);geometry.computeBoundingBox();
   // De longe basta o volume da peça.
   const size=geometry.boundingBox.getSize(new T.Vector3()),c=geometry.boundingBox.getCenter(new T.Vector3()),low=[];
   box(low,gun,c.x,c.y,c.z,size.x,size.y,size.z);levels.set(geometry,bake(low));
-  moving.push({name,pivot,rotation,geometry});
+  moving.push({name,pivot,rotation,geometry,parent});
  });
  const far=silhouette(type),near=bake([...body,...fine]);
  levels.set(near,far);
@@ -341,10 +343,10 @@ function build(type){
 }
 // Altura dos visores de carga; o preenchimento é a escala vertical do visor.
 const gauges={battery:.293,advbattery:.35};
-const wide=['substation','advgenerator','advbattery'];
+const wide=['substation','advgenerator','advbattery',...Object.keys(stationModels)];
 // Buchas dos cabos aéreos em relação à célula de origem. Estes modelos não giram com a direção.
 export const wireAnchors={pole:{x:.28,y:1.84,center:0},steelpole:{x:.4,y:2.79,center:0},substation:{x:.4,y:2.33,center:.5}};
-// a.moving: grupos nomeados, com pivô próprio. Quem vier a animá-los deve listá-los em a.arms,
+// a.moving: grupos nomeados, com pivô próprio. parent: peça a que está articulado, já criada. Quem vier a animá-los deve listá-los em a.arms,
 // para batchStaticMachines não os juntar às malhas estáticas.
 export function makeGridHardware(machine,index,preview){
  const base=machine.type;
@@ -358,9 +360,9 @@ export function makeGridHardware(machine,index,preview){
  if(gauges[base])led.position.y=gauges[base];
  mount.add(body,led);
  if(kit.lens)root.add(new T.Mesh(kit.lens,poleLampLens));
- const moving=kit.moving.map(({name,pivot,rotation,geometry})=>{
+ const parts=new Map(),moving=kit.moving.map(({name,pivot,rotation,geometry,parent})=>{
   const g=new T.Group();g.name=name;g.position.set(...pivot);if(rotation)g.rotation.set(...rotation);
-  g.add(new T.Mesh(geometry,enamel));mount.add(g);return g;
+  g.add(new T.Mesh(geometry,enamel));(parts.get(parent)??mount).add(g);parts.set(name,g);return g;
  });
  const a={type:'industrial',base,root,machine,index,body,led,moving,gridKit:kit,fx:[]};
  if(preview&&gauges[base])led.scale.y=.75;
@@ -374,12 +376,12 @@ export function updateGridHardware(a,capacity,camera){
   const near=d<20*20;
   if(near||d>24*24){
    body.geometry=near?kit.near:kit.far;
-   for(const [n,g] of a.moving.entries()){const mesh=g.children[0],full=kit.moving[n].geometry;if(mesh)mesh.geometry=near?full:levels.get(full);}
+   for(const [n,g] of a.moving.entries()){const mesh=g.children[0],full=kit.moving[n].geometry;if(mesh?.isMesh)mesh.geometry=near?full:levels.get(full);}
   }
  }
  if(gauges[m.type]){
   const charge=T.MathUtils.clamp(m.charge/capacity,0,1);
   led.visible=charge>0;
   led.scale.y=charge;
- }else led.material=m.status==='Gerando energia'||m.status==='Conectado'?live:idle;
+ }else led.material=m.status==='Gerando energia'||m.status==='Conectado'||stationModels[m.type]&&m.electricOn?live:idle;
 }

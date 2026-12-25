@@ -60,7 +60,7 @@ test('sem bloqueio: cada projeto é pesquisável só com compras sem reputação
  }
  for(const id of IDS)for(const k of Object.keys(projectRules[id].cost))assert(have.has(k),id+' exige '+k);
  // Tudo o que passou a exigir projeto na fabricadora continua à venda pronto.
- for(const k of Object.keys(EQUIPMENT)){assert(c.sellerOf(k),k);assert(!handmade.structures.includes(k),k);}
+ for(const k of Object.keys(EQUIPMENT)){assert(c.sellerOf(k)||c.maintenance.stations[k],k);assert(!handmade.structures.includes(k),k);}
 });
 
 test('pesquisa completa: consome tudo, no tempo previsto, e libera kits e conversão',()=>{

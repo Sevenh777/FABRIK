@@ -26,7 +26,7 @@ export const machinePrices = Object.freeze({
   steelpole: 420, substation: 1100, advgenerator: 1700, advbattery: 1500, pump: 220,
   well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
   oilrig: 1800, refinery: 4500, reactor: 1200, droneStation: 2800,
-  fabricator: 300, laboratory: 900,
+  fabricator: 300, laboratory: 900, maintenance1: 1200, maintenance2: 3600, maintenance3: 5000,
 });
 
 export const pricing = Object.freeze({
@@ -35,7 +35,8 @@ export const pricing = Object.freeze({
   componentMargin: 1.25, // preço-base de componentes sobre o custo dos insumos
   inputCostMargin: 1.25, // compra nunca abaixo do custo dos insumos vezes este fator
   // Multiplicador de compra sobre o preço-base.
-  markup: Object.freeze({ raw: 2.5, gear: 2, standard: 4, advanced: 6, machine: 6, electricMachine: 10 })
+  markup: Object.freeze({ raw: 2.5, gear: 2, standard: 4, advanced: 6, machine: 6, electricMachine: 10,
+    serviceKit: 2 }) // kits de manutenção
 });
 
 // ATENÇÃO: floor, ceiling e retailMax também validam o save. Estreitar esses limites
@@ -180,6 +181,7 @@ export const fabricatorRules = Object.freeze({
     advgenerator: 'electrification', steelpole: 'electrification', substation: 'electrification',
     warehouse: 'smartStorage', smartwarehouse: 'smartStorage',
     electrolyzer: 'hydrogenReduction', hydrogenfurnace: 'hydrogenReduction',
+    maintenance1: 'maintenance', maintenance2: 'maintenanceAdvanced', maintenance3: 'maintenanceIndustrial',
   }),
 });
 
@@ -231,6 +233,19 @@ export const projectRules = Object.freeze({
   hydrogenReduction: { // só por pesquisa
     complexity: 4, requires: ['metallurgy', 'fluids'],
     cost: { industrialvalve: 6, controlModule: 4, motor: 8, coil: 12, bearing: 8, gearbox: 4 },
+  },
+  // Estações de manutenção: só por pesquisa.
+  maintenance: {
+    complexity: 2, requires: ['electrification'],
+    cost: { motor: 4, gear: 20, coil: 6, terminal: 10, bearing: 4 },
+  },
+  maintenanceAdvanced: {
+    complexity: 3, requires: ['maintenance'],
+    cost: { circuitBoard: 6, controlModule: 2, motor: 6, bearing: 8, gear: 24 },
+  },
+  maintenanceIndustrial: {
+    complexity: 4, requires: ['maintenanceAdvanced'],
+    cost: { controlModule: 6, gearbox: 4, industrialvalve: 4, motor: 10, bearing: 10 },
   },
 });
 

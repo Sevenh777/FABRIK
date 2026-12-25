@@ -1,7 +1,7 @@
-// Parâmetros de desgaste das máquinas. Valores provisórios; a manutenção definitiva virá depois.
+// Parâmetros de desgaste das máquinas. Valores provisórios. A recuperação fica em maintenance-rules-001.js.
 // Integridade de 0 a 1. Um dia de fábrica tem 1.800 ticks (12 minutos).
 // A espera do save (fail) é validada por failTicks: reduzir faz saves serem recusados.
-import {dayRules} from './power-rules-001.js?v=001';
+import {dayRules} from './power-rules-001.js?v=002';
 
 export const wearRules=Object.freeze({
  // Com a máquina nova, metade do desgaste vem do tempo trabalhado e metade do trabalho realizado.
@@ -13,7 +13,6 @@ export const wearRules=Object.freeze({
  critical:.1,worn:.5, // abaixo de 10%, crítica; abaixo de 50%, atenção
  // Falhas só na condição crítica. Intervalo médio, em ticks de trabalho, a 10% e perto de zero.
  failEvery:[450,150],failTicks:50, // para por 20 s
- repairShare:.4, // reparo provisório de 0 a 100%, em fração do preço da máquina
 });
 // days: dias de trabalho contínuo de 100% a 0, em ritmo pleno. loss: perda máxima de eficiência.
 // use: aumento máximo do consumo.
@@ -22,8 +21,8 @@ export const wearTiers=Object.freeze({
  electric:Object.freeze({name:'Elétrica',days:120,loss:.4,use:.35}),
  advanced:Object.freeze({name:'Avançada',days:160,loss:.3,use:.25}),
 });
-const electric=['pump','well','oilrig','refinery'];
-const advanced=['advgenerator','fabricator','electrolyzer','reactor','hydrogenfurnace'];
+const electric=['pump','well','oilrig','refinery','maintenance1'];
+const advanced=['advgenerator','fabricator','electrolyzer','reactor','hydrogenfurnace','maintenance2','maintenance3'];
 export const wearTier=type=>advanced.includes(type)?'advanced':electric.includes(type)||type.startsWith('electric')?'electric':'conventional';
 export const lifeTicks=type=>wearTiers[wearTier(type)].days*dayRules.ticks;
 
