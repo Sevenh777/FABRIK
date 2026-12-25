@@ -1,6 +1,6 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.5 | **Estado:** decisões de energia, desgaste, manutenção e armazenamento aprovadas | **Data:** 25/12/2026
+**Versão:** 1.6 | **Estado:** decisões de energia, desgaste, manutenção e armazenamento aprovadas | **Data:** 25/12/2026
 
 Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8), da manutenção (05.3, seções 9 a 12) e do armazenamento (05.4, seções 13 a 16). Logística e expansão ainda não têm decisões registradas aqui.
 
@@ -343,6 +343,12 @@ A coluna "05.4" traz o número usado na aprovação.
 | 134 | 46 | Esvaziamento | Reservatórios exigem transferência ou drenagem controlada, com confirmação explícita, antes da remoção. |
 | 135 | 47 | Fabricação | Consome materiais recebidos fisicamente, nunca estoques remotos. |
 | 136 | 48 | Depósito básico | Feito à mão, sem energia. |
+| 137 | 49 | Exceção de acesso | Transferência pelo mapa no Depósito aprovada temporariamente, até a Fase 06 (ver 120). |
+| 138 | 50 | Preços | Novos preços dos armazéns aprovados: Industrial R$ 1.800 e Inteligente R$ 8.400. |
+| 139 | 51 | Pesquisa | Obrigatória para desbloquear o Armazém Industrial. |
+| 140 | 52 | Vazão do Inteligente | Reavaliar na Fase 05.5, considerando a evolução das esteiras. |
+
+As decisões 137 a 140 são complementares, registradas na aprovação da fase.
 
 ## 14. Interpretação técnica do armazenamento
 Escolhas de implementação, sujeitas a revisão do proprietário.
@@ -353,7 +359,7 @@ Escolhas de implementação, sujeitas a revisão do proprietário.
 - **Reserva e limite:** só nas categorias acima da básica. A retirada manual da reserva pede confirmação. "Retirar tudo" deixa a reserva.
 - **Distribuição:** equilibrada reveza as portas. Por prioridade, a mais alta é atendida primeiro e as iguais revezam.
 - **Vazão:** quando a procura passa do limite, atende quem espera há mais tempo. Nenhuma porta fica parada. Um item que chega por braço só sai no ciclo seguinte, mas não segura mais o que já estava guardado.
-- **Acesso manual:** o jogador precisa estar a até 3 células da borda, no Modo operacional. Exceção: o Depósito básico aceita transferência pelo mapa até o fim do tutorial, que acontece no mapa e não podia mudar. O Modo Teste também dispensa a proximidade.
+- **Acesso manual:** o jogador precisa estar a até 3 células da borda, no Modo operacional. Exceção: o Depósito básico aceita transferência pelo mapa até o fim do tutorial, que acontece no mapa e não podia mudar. Essa exceção vale até a Fase 06 (decisão 137). O Modo Teste também dispensa a proximidade.
 - **Remoção:** estruturas com conteúdo não saem. Mover continua permitido e leva tudo junto.
 - **Esvaziamento:** transferir envia o fluido a outros reservatórios da mesma tubulação. Drenar descarta, com confirmação, e pode ser cancelado no meio. As duas ordens podem ser dadas à distância, pela ficha da estrutura.
 - **Evolução:** Depósito → Armazém Industrial → Armazém Inteligente; Reservatório → Reservatório Industrial. Usa o kit da próxima categoria e devolve o atual. A estrutura cresce para os espaços livres em volta e absorve só trechos de esteira ou tubo ligados a ela, que voltam ao estoque com a carga preservada. É recusada quando alguma ligação existente se perderia ou quando juntaria tubulações diferentes.
@@ -373,7 +379,7 @@ Fonte: `laboratorio-3d/storage-rules-001.js`. Preços e projetos em `economy-001
 | Reservatório | 1 × 1 | 100 L | 3.000 L / 3.000 L | — | R$ 600 | 8 placa de ferro |
 | Reservatório Industrial | 2 × 2 | 5.000 L | 9.000 L / 9.000 L | — | R$ 3.600 | 1 estrutura metálica, 8 chapa de aço, 1 válvula, 2 tubo de aço |
 
-Uma esteira cheia leva 75 unidades por minuto. O Armazém Industrial custava R$ 5.400 e guardava 1.000 itens; o Inteligente custava R$ 14.400 e guardava 5.000. Os preços caíram para que cada categoria guarde mais por real e por material que a anterior. A drenagem retira 20 L por ciclo do Reservatório e 100 L do Industrial (vazio em cerca de 20 s). Recuperar o Inteligente de 0 a 100% usa 5 kits avançados.
+Uma esteira cheia leva 75 unidades por minuto, o mesmo limite de cada porta do Armazém Inteligente, a reavaliar na Fase 05.5 (decisão 140). O Armazém Industrial custava R$ 5.400 e guardava 1.000 itens; o Inteligente custava R$ 14.400 e guardava 5.000. Os preços caíram para que cada categoria guarde mais por real e por material que a anterior. A drenagem retira 20 L por ciclo do Reservatório e 100 L do Industrial (vazio em cerca de 20 s). Recuperar o Inteligente de 0 a 100% usa 5 kits avançados.
 
 | Projeto | Complexidade | Exige | ATLAS | Libera |
 |---|---|---|---|---|
