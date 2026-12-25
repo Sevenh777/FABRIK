@@ -1,6 +1,6 @@
 # Tarefa 05.3 — Manutenção industrial
 
-**Estado: implementada, aguarda aprovação do proprietário.** A etapa seguinte depende de autorização.
+**Estado: aprovada e mesclada (PR #73).** A etapa seguinte depende de autorização.
 
 ## Objetivo
 Trocar o reparo provisório pago por manutenção com peças: manual e presencial desde o início, e automática por estações físicas.
