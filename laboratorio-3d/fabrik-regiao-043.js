@@ -11,8 +11,8 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=013';
-import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=007';
+import {itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules} from './economy-001.js?v=014';
+import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=008';
 import {specialContracts} from './special-contracts-001.js?v=001';
 
 const I = {
@@ -1014,21 +1014,21 @@ function settleArriving(m,a){
 }
 // Sem outro contrato, uma oferta já aberta aparece no lugar da mensagem, como na próxima atualização.
 const closedStatus=(m,text)=>{m.status=!m.company.contracts.length&&m.company.offer?'Encomenda disponível':text;};
+// Especiais e narrativos ficam para sempre. A 0.3.100 não gravava special: lá, o lote integral
+// sem bônus nem prazo é o que distingue os do capítulo.
+const keptRecord=r=>!!r.special||!!r.order||(!r.partial&&!r.bonus&&!r.type);
 // Guarda o contrato encerrado: as condições aceitas e o desfecho. O que foi pago sai delas. Um
 // recorrente gera um registro só, com o total de ciclos entregues.
 function recordContract(c,a,result,lost=0){
- const {id,product,quantity,reward,partial,bonus,type,order,at}=a,recurring=type==='recurring',done=a.delivered===quantity;
+ const {id,product,quantity,reward,partial,bonus,type,special,order,at}=a,recurring=type==='recurring',done=a.delivered===quantity;
  const text=contractText(a),list=c.history??=[];
  // Dos recorrentes aceitos antes do histórico, a reputação dos ciclos anteriores é desconhecida.
  const rep=recurring&&at===undefined?undefined:(a.gained||0)-lost;
- list.push({id,product,quantity,reward,...(partial?{partial}:{}),...(bonus?{bonus}:{}),...(type?{type}:{}),...(order?{order}:{}),
+ list.push({id,product,quantity,reward,...(partial?{partial}:{}),...(bonus?{bonus}:{}),...(type?{type}:{}),...(special?{special}:{}),...(order?{order}:{}),
   ...(text?{description:text}:{}),delivered:recurring&&done||!partial&&!done?0:a.delivered,
   ...(recurring?{cycles:a.cycle-(done?0:1)}:{}),...(rep===undefined?{}:{rep}),...(at===undefined?{}:{at}),end:clock,result});
- while(list.length>contractHistoryRules.limit){
-  const old=list.findIndex((r,i)=>!r.order||list.some((o,j)=>j>i&&o.order===r.order&&o.result===r.result));
-  if(old<0)break;
-  list.splice(old,1);
- }
+ let extra=list.filter(r=>!keptRecord(r)).length-contractHistoryRules.limit;
+ if(extra>0)c.history=list.filter(r=>keptRecord(r)||extra--<=0);
 }
 // Texto original da encomenda. As aceitas antes do histórico não o têm no save.
 const contractText=a=>a?.description??(a?.order&&specialOrders.find(d=>d.id===a.order)?.description)??'';
@@ -1036,14 +1036,23 @@ const contractText=a=>a?.description??(a?.order&&specialOrders.find(d=>d.id===a.
 // earlier: conclusões sem registro, de versões anteriores ou já descartadas.
 function contractHistory(key,{result,product,offset=0,limit=contractHistoryRules.page}={}){
  const c=!sandbox&&companySite(key)?.m?.company;if(!c)return null;
- const all=c.history??[],found=all.filter(r=>(!result||r.result===result)&&(!product||r.product===product)).reverse();
+ const saved=c.history??[],all=[...saved],intro=key==='timber'&&introRecord();
+ if(intro){const next=all.findIndex(r=>r.end>(intro.end??-1));all.splice(next<0?all.length:next,0,intro);}
+ const found=all.filter(r=>(!result||r.result===result)&&(!product||r.product===product)).reverse();
  const count=r=>r.cycles??(r.result==='done'?1:0);
  return {total:found.length,products:[...new Set(all.map(r=>r.product))],
-  earlier:Math.max(0,c.completed-[...all.map(count),...c.contracts.map(a=>(a.cycle||1)-1)].reduce((a,b)=>a+b,0)),
+  earlier:Math.max(0,c.completed-[...saved.map(count),...c.contracts.map(a=>(a.cycle||1)-1)].reduce((a,b)=>a+b,0)),
   records:found.slice(offset,offset+limit).map(r=>({serial:r.id,product:r.product,quantity:r.quantity,reward:r.reward,
    type:r.type??'common',description:r.description??'',result:r.result,cycles:r.cycles??null,
    delivered:(r.cycles||0)*r.quantity+r.delivered,paid:(r.cycles||0)*(r.reward+(r.bonus||0))+contractPaid(r,r.delivered),
-   bonus:count(r)*(r.bonus||0),rep:r.rep??null,accepted:r.at??null,ended:r.end}))};
+   bonus:count(r)*(r.bonus||0),rep:r.rep??null,accepted:r.at??null,ended:r.end??null}))};
+}
+// O primeiro pedido da TIMBER vive em timberIntro, e o registro sai dele: vale também para quem
+// o concluiu em versões anteriores, sem as datas. Os contratos da empresa começam no número 1.
+function introRecord(){
+ if(timberIntro?.delivered!==INTRO_TIMBER_COUNT)return null;
+ return {id:0,product:'plank',quantity:INTRO_TIMBER_COUNT,reward:INTRO_TIMBER_PAY,description:'Primeira encomenda da TIMBER.',
+  delivered:INTRO_TIMBER_COUNT,rep:INTRO_TIMBER_REP,at:timberIntro.at,end:timberIntro.end,result:'done'};
 }
 const contractResults=['done','cancelled','late'];
 function validHistory(c,count){
@@ -1053,7 +1062,7 @@ function validHistory(c,count){
   list.every(r=>r&&count(r.id)&&r.id<=c.serial&&Object.hasOwn(I,r.product)&&count(r.quantity)&&r.quantity>0&&count(r.reward)&&
    count(r.delivered)&&r.delivered<=r.quantity&&(r.partial===undefined||r.partial===true)&&(r.bonus===undefined||count(r.bonus))&&
    (r.type===undefined||['urgent','recurring'].includes(r.type))&&(r.type==='recurring'?count(r.cycles):r.cycles===undefined)&&
-   text(r.order)&&text(r.description)&&(r.rep===undefined||Number.isSafeInteger(r.rep))&&
+   (r.special===undefined||r.special===true)&&text(r.order)&&text(r.description)&&(r.rep===undefined||Number.isSafeInteger(r.rep))&&
    (r.at===undefined||count(r.at))&&count(r.end)&&contractResults.includes(r.result));
 }
 // Retira o contrato da lista. No lote integral, o que foi entregue e não pago volta ao inventário.
@@ -1104,7 +1113,9 @@ function cancelContract(key,id){
  const {m,a}=findContract(key,id);if(id===undefined||!a)return {ok:false,reason:'Encomenda não encontrada'};
  settleArriving(m,a);
  if(!m.company.contracts.includes(a))return {ok:false,reason:'A encomenda acabou de ser concluída'};
- const lost=loseReputation(m.company,cancelLoss(a)),returned=closeContract(m,a,'Encomenda cancelada','cancelled',lost);
+ // A carga que chegava pode ter fechado o ciclo: aí nada fica devendo, como ao desligar a renovação.
+ const open=contractOpen(a),lost=loseReputation(m.company,cancelLoss(a));
+ const returned=open?closeContract(m,a,'Encomenda cancelada','cancelled',lost):closeContract(m,a,'Fornecimento encerrado','done');
  return {ok:true,lost,returned};
 }
 function setDeliveryPriority(key,priority){
@@ -1203,12 +1214,12 @@ function firstTimberOrder(){
 }
 function acceptFirstTimberOrder(){
  if(timberIntro||!firstTimberOrder())return false;
- timberIntro={delivered:0};return true;
+ timberIntro={delivered:0,at:clock};return true;
 }
 function receiveFirstTimber(i,k,dry){
  if(!timberIntro||k!=='plank'||timberIntro.delivered>=INTRO_TIMBER_COUNT||firstTimberOrder()?.index!==i)return false;
  if(!dry&&++timberIntro.delivered===INTRO_TIMBER_COUNT){
-  cash+=INTRO_TIMBER_PAY;
+  cash+=INTRO_TIMBER_PAY;timberIntro.end=clock;
   const c=grid[lumberIndex].company;c.rep=Math.min(100,c.rep+INTRO_TIMBER_REP);
   eterStory.record('contract','timber');
  }
@@ -2672,8 +2683,9 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
      !obj(s.tutorialSales)||!counts(s.tutorialSales.manual,items)||!counts(s.tutorialSales.auto,items)||
      typeof s.tutorialIronProduced!=='boolean'||typeof s.tutorialIronDelivered!=='boolean')fail();
   if(s.timberIntro!==undefined){
-   if(!obj(s.timberIntro)||!count(s.timberIntro.delivered)||s.timberIntro.delivered>INTRO_TIMBER_COUNT)fail();
-   timberIntro={delivered:s.timberIntro.delivered};
+   if(!obj(s.timberIntro)||!count(s.timberIntro.delivered)||s.timberIntro.delivered>INTRO_TIMBER_COUNT||[s.timberIntro.at,s.timberIntro.end].some(n=>n!==undefined&&!count(n)))fail();
+   const {delivered,at,end}=s.timberIntro;
+   timberIntro={delivered,...(at===undefined?{}:{at}),...(end===undefined?{}:{end})};
   }
   if(s.scrap!==undefined){
    if(!Array.isArray(s.scrap)||s.scrap.some(p=>!Array.isArray(p)||p.length!==2||!index(p[0])||!count(p[1])||p[1]>1000)||

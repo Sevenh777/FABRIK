@@ -89,8 +89,9 @@ export const contractRules = Object.freeze({
 // fabrica, para outros caminhos continuarem abertos.
 export const offerRules = Object.freeze({ productionWeight: 2, capacityWeight: 2, exploreChance: 0.4 });
 
-// Histórico de encomendas. limit: registros guardados por empresa; além dele saem os mais
-// antigos, menos as encomendas especiais predefinidas. page: registros por página na interface.
+// Histórico de encomendas. limit: registros convencionais (comuns, urgentes e recorrentes)
+// guardados por empresa; além dele saem os mais antigos. Especiais e narrativos não contam no
+// limite e nunca saem. page: registros por página na interface.
 export const contractHistoryRules = Object.freeze({ limit: 500, page: 10 });
 
 // Condições de pagamento por tipo de contrato.
