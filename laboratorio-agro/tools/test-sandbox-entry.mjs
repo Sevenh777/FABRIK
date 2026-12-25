@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.106 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.107 · SANDBOX');
   if(i===0){
    const originalEarth=g.earth.revision,originalFarm=JSON.stringify(g.farm.snapshot());
    assert(g.snowView,'visual sazonal disponível sem modificar clima salvo');
@@ -194,7 +194,22 @@ try{
 
    els.get('exit').onclick();els.get('exit').onclick();
    assert(g.earth.stand);g.startTractor();
+   for(const tool of ['plow','seed']){
+    const q=g.largeRack.getPos(tool,null);assert(q);
+    const approach={x:q.x+.88*Math.sin(q.yaw),z:q.z+.88*Math.cos(q.yaw),yaw:q.yaw,speed:0};
+    Object.assign(g.tractorDrive.pose,approach);g.tractor.render(g.gradeTractor(g.tractorDrive.pose));
+    assert(g.largeRack.status(approach,false).ok,'engate livre: '+tool);
+    els.get('largeHitch').onclick();assert.equal(g.largeRack.attached,tool);
+    els.get('largeWork').onclick();assert(g.largeRack.lowered);
+    g.frames(2);assert(!els.get('quickDetach').hidden);
+    els.get('quickDetach').onclick();assert.equal(g.largeRack.attached,null);assert(!g.largeRack.lowered);
+    const parked=g.largeRack.getPos(tool,null);assert(Math.hypot(parked.x-q.x,parked.z-q.z)<.001);
+   }
+   console.log('Trator grande: arado e semeadeira desengatados pelo atalho, levantados e estacionados fisicamente.');
    Object.assign(g.tractorDrive.pose,g.earth.stand,{speed:0});g.tractor.render(g.gradeTractor(g.tractorDrive.pose));
+   els.get('loaderHitch').onclick();assert(g.earth.mounted);
+   g.frames(2);assert(!els.get('quickDetach').hidden);assert.equal(els.get('quickDetachLabel').textContent,'Soltar pá');
+   els.get('quickDetach').onclick();assert(!g.earth.mounted);assert(els.get('quickDetach').hidden);
    els.get('loaderHitch').onclick();assert(g.earth.mounted);
    let loc;
    for(let z=86;z<110&&!loc;z++)for(let x=86;x<124&&!loc;x++){
@@ -205,6 +220,7 @@ try{
    const stick=els.get('loaderStick');stick.listeners.pointerdown[0]({pointerId:72,clientX:195,clientY:460,button:0,preventDefault:noop});
    g.frames(70);stick.listeners.pointerup[0]({pointerId:72});
    assert(g.earth.held.length>0,'Sandbox publicado: pá recolhe sem botão');
+   els.get('quickDetach').onclick();assert(g.earth.mounted,'pá carregada não pode desaparecer');assert(!els.get('vehicleQuickNotice').hidden);
    els.get('exit').onclick();els.get('exit').onclick();g.save();
    console.log('Sandbox publicado: BAT e pá recolhem via analógico sem comando manual.');
    await g.startAux('backhoe');const retro=g.campAux.backhoe;
@@ -438,7 +454,7 @@ try{
    assert(targetTree);els.get('mecaGrip').onclick();g.frames(75);assert.equal(m.grip.held?.kind,'tree');const trId=m.grip.held.id;
    assert(g.sandboxTrees.fallen.get(trId).held);poke(mr,964,360,195);g.frames(100);up(mr,964);
    m.controller.relocate(gripLane);g.frames(4);els.get('mecaGrip').onclick();g.frames(140);assert(!m.grip.held);assert(!g.sandboxTrees.fallen.get(trId).held);
-   els.get('mecaEquip').onclick();assert(!m.grip.equipped);console.log('MECA garra: controles independentes, captura/elevação/depósito de moto, pedra e árvore reais; identidade preservada.');
+   g.frames(2);assert(!els.get('quickDetach').hidden);els.get('quickDetach').onclick();assert(!m.grip.equipped);console.log('MECA garra: controles independentes, captura/elevação/depósito de moto, pedra e árvore reais; identidade preservada.');
    // Saw replaces the grapple rather than adding a second physical tool.
    els.get('mecaSawEquip').onclick();assert(m.grip.attachment==='saw'&&m.visual.saw.root.visible&&!m.visual.claw.root.visible);
    m.grip.arms[1].lift=0;m.grip.arms[1].yaw=0;m.controller.relocate(gripLane);g.frames(2);
@@ -459,10 +475,10 @@ try{
    assert(g.sandboxTrees.fallen.has(sawTree.id),'queda real, não remoção instantânea');
    g.save();assert.equal(JSON.parse(storage.get(key)).fleetPos.meca.grip.tool,'saw');
    els.get('mecaGrip').onclick();assert(!m.grip.saw.active);
-   els.get('mecaSawEquip').onclick();assert(!m.grip.attachment&&!m.visual.saw.root.visible);
+   g.frames(2);assert(!els.get('quickDetach').hidden);els.get('quickDetach').onclick();assert(!m.grip.attachment&&!m.visual.saw.root.visible);
    console.log('MECA S-01: troca de implemento, disco e contato real de corte; motor desligado não corta, árvore derrubada e save validados.');
    els.get('tractorCamera').onclick();assert(els.get('mecaVisor').hidden);
-   els.get('exit').onclick();assert.equal(els.get('operate').dataset.mode,'walk');els.get('exit').onclick();
+   els.get('boardVehicle').onclick();assert.equal(els.get('operate').dataset.mode,'walk');els.get('exit').onclick();
    g.save();const savedMeca=JSON.parse(storage.get(key)).fleetPos.meca;assert(Math.abs(savedMeca.z-m.pose.z)<1e-7);
    console.log('MECA no mundo: atravessou cobertura rasteira visível sem escavar; acesso, câmera, visor, saída e save validados.');
    }

@@ -114,7 +114,7 @@ const el=id=>document.getElementById(id),hint=el('hint'),panel=el('panel'),panel
 const quickMenu=el('quickMenu');
 function setQuickMenu(open){
  if(open)document.body.dataset.menuOpen='true';else delete document.body.dataset.menuOpen;
- quickMenu.setAttribute('aria-expanded',String(!!open));if(open)el('boardVehicle').hidden=true;
+ quickMenu.setAttribute('aria-expanded',String(!!open));if(open&&walk)el('boardVehicle').hidden=true;
 }
 function toggleQuickMenu(){setQuickMenu(document.body.dataset.menuOpen!=='true');}
 const op=el('operate'),implement=el('implement'),unload=el('unload');
@@ -290,7 +290,7 @@ function showGameMenu(){
  lines('Seu progresso é salvo neste navegador.');
  const row=document.createElement('div');row.className='rows';
  row.append(button('Começar do zero',()=>confirmProgress()),button('Desempenho e temperatura',showPerformance));
- row.append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01106':'./?modo=carreira&v=01106';}));
+ row.append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01107':'./?modo=carreira&v=01107';}));
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  panelBody.append(row);
 }
@@ -1595,16 +1595,72 @@ function campWalkVehicle(){
  if(!walk)return null;
  return nearbyBoardable(walkingVehicles(),walk.x,walk.z)?.id??null;
 }
+let quickNoticeUntil=0;
+function vehicleQuickNotice(message){
+ if(!message)return;
+ const n=el('vehicleQuickNotice');uiText(n,message);n.hidden=false;quickNoticeUntil=last+2800;
+}
+function detachableOptions(){
+ const options=[];
+ if(mode==='compact'){
+  if(compactHaul?.attached)options.push({kind:'compact',name:'Carretinha'});
+  else if(compactRack?.attached)options.push({kind:'compact',name:IMPLEMENTS[compactRack.attached].name});
+ }else if(mode==='tractor'){
+  if(largeRack?.attached)options.push({kind:'large',name:IMPLEMENTS[largeRack.attached].name});
+  if(earth?.mounted)options.push({kind:'loader',name:'Pá'});
+ }else if(mode==='meca'&&aux?.grip.attachment){
+  options.push({kind:'meca',name:aux.grip.attachment==='saw'?'Serra':'Garra'});
+ }
+ return options;
+}
 function updateBoardButton(){
- const b=el('boardVehicle');
+ const b=el('boardVehicle'),detach=el('quickDetach'),loader=el('quickDetachLoader');
+ const driving=mode!=='map'&&mode!=='walk'&&!panel.open;
  const id=mode==='walk'&&walk&&!panel.open&&document.body.dataset.menuOpen!=='true'?campWalkVehicle():null;
- b.hidden=!id;
- if(id){const name=garageName(id);b.setAttribute('aria-label','Entrar: '+name);b.title='Entrar: '+name;}
+ b.hidden=!id&&!driving;
+ if(driving){
+  uiText(el('boardVehicleLabel'),'Sair');b.setAttribute('aria-label','Sair do veículo');b.title='Sair do veículo';
+ }else if(id){
+  uiText(el('boardVehicleLabel'),'Entrar');const name=garageName(id);b.setAttribute('aria-label','Entrar: '+name);b.title='Entrar: '+name;
+ }
+ const options=driving?detachableOptions():[];
+ detach.hidden=!options.length;loader.hidden=options.length<2;
+ if(options.length){
+  const name=options[0].name;uiText(el('quickDetachLabel'),'Soltar '+name.toLowerCase());detach.setAttribute('aria-label','Desengatar '+name);detach.title='Desengatar '+name;
+ }
+ if(last>=quickNoticeUntil)el('vehicleQuickNotice').hidden=true;
 }
 function boardNearbyVehicle(){
- if(mode!=='walk'||!walk||panel.open)return;
+ if(panel.open||mode==='map')return;
+ if(mode!=='walk'){
+  const before=mode;exitOperation();
+  if(mode===before)vehicleQuickNotice(exitNoticeUntil>last?exitNotice:el('operationInfo').textContent);
+  updateBoardButton();return;
+ }
+ if(!walk)return;
  const id=campWalkVehicle();if(!id)return;
  walkingTouch.reset();keys.clear();handActive=false;campStart(id);
+ updateBoardButton();
+}
+function quickDetach(index=0){
+ if(panel.open)return;
+ const option=detachableOptions()[index];if(!option)return;
+ if(option.kind==='compact'){
+  if(Math.abs(compactHaul.pose.speed??0)>.24||compactTipTime>0){vehicleQuickNotice('Pare o trator antes de desengatar.');return;}
+  if(compactRack.attached&&compactRack.lowered)compactRack.raise();
+  smallHitch();vehicleQuickNotice(el('operationInfo').textContent);
+ }else if(option.kind==='large'){
+  if(Math.abs(tractorDrive.pose.speed??0)>.24){vehicleQuickNotice('Pare o trator antes de desengatar.');return;}
+  if(towing.cable){vehicleQuickNotice('Solte o cabo antes de desengatar.');return;}
+  if(largeRack.lowered)largeRack.raise();
+  applyLargeHitch();vehicleQuickNotice(el('operationInfo').textContent);
+ }else if(option.kind==='loader'){
+  applyLoaderHitch();vehicleQuickNotice(el('operationInfo').textContent);
+ }else if(option.kind==='meca'){
+  if(aux.controller.jumping||aux.grip.held){vehicleQuickNotice('Aguarde o salto ou solte a carga antes de retirar o implemento.');return;}
+  if(aux.grip.attachment==='saw')toggleMecaSawEquip();else toggleMecaEquip();
+  vehicleQuickNotice(option.name+' retirada.');
+ }
  updateBoardButton();
 }
 function walkingVehicleBlocked(x,z){
@@ -2284,11 +2340,11 @@ function enter(name,title){
  el('garageAccess').hidden=!garageAlive();el('vehicleRecover').hidden=!isSandbox||name==='walk';
  el('towCable').hidden=!(isSandbox&&['tracked','medium','tractor'].includes(name));syncTowButton();
  setQuickMenu(false);
- mode=name;op.dataset.mode=name;el('boardVehicle').hidden=true;exitNoticeUntil=0;
+ mode=name;op.dataset.mode=name;quickNoticeUntil=0;el('vehicleQuickNotice').hidden=true;exitNoticeUntil=0;
  uiText(el('exit'),name==='walk'?'Voltar':name==='plane'?'Sair do avião':'Sair do veículo');orbit.enabled=false;drivingTouch.splitPedals(name==='raptor'||name==='utv');raptorPedals.reset();
  el('handChoose').hidden=true;el('backhoeMode').hidden=el('backhoeLegs').hidden=true;el('excSetup').hidden=name!=='excavator';el('auxTool').hidden=true;el('handTool').hidden=true;el('walkStick').hidden=name!=='walk';el('driveTouch').hidden=name==='walk'||name==='plane'||name==='excavator';planeControls.hidden=name!=='plane';el('planeTools').hidden=name!=='plane';el('hud').hidden=true;hint.hidden=true;op.hidden=false;
  uiText(el('operationTitle'),title);el('inspectWalk').hidden=name!=='walk';implement.hidden=name!=='drive'&&name!=='combine';unload.hidden=true;tractorCamera.hidden=true;for(const b of worksButtons)b.hidden=true;loaderTouch.reset();loaderKeys.clear();
- walkingTouch.reset();keys.clear();
+ walkingTouch.reset();keys.clear();updateBoardButton();
 }
 function leave(reopen=false,parkOnFoot=false){
  if(towing.cable){releaseTow();save();}
@@ -2358,7 +2414,7 @@ function leave(reopen=false,parkOnFoot=false){
  }
  tractorCam=null;applyVehicleSight(null,null);camera.fov=47;camera.updateProjectionMatrix();tractor.setInterior(false);tractor.root.visible=campOwned('tractor');tractor.render(gradeTractor(tractorPose));
  walk=null;lookDrag=null;mode='map';drivingTouch.reset();walkingTouch.reset();keys.clear();
- el('hud').hidden=false;hint.hidden=false;op.hidden=true;el('careerGuide').hidden=el('careerAction').hidden=el('careerFocus').hidden=el('boardVehicle').hidden=true;orbit.enabled=true;setQuickMenu(false);
+ el('hud').hidden=false;hint.hidden=false;op.hidden=true;el('careerGuide').hidden=el('careerAction').hidden=el('careerFocus').hidden=el('boardVehicle').hidden=el('quickDetach').hidden=el('quickDetachLoader').hidden=el('vehicleQuickNotice').hidden=true;orbit.enabled=true;setQuickMenu(false);
  if(previousView){camera.position.copy(previousView.pos);orbit.target.copy(previousView.target);orbit.update();}
  previousView=null;
  if(reopen&&id)inspect(id);
@@ -4121,7 +4177,7 @@ function showVehicles(){
 }
 function bind(){
  quickMenu.hidden=false;quickMenu.onclick=toggleQuickMenu;setQuickMenu(false);
- el('careerAction').onclick=el('careerFocus').onclick=careerAction;el('boardVehicle').onclick=boardNearbyVehicle;
+ el('careerAction').onclick=el('careerFocus').onclick=careerAction;el('boardVehicle').onclick=boardNearbyVehicle;el('quickDetach').onclick=()=>quickDetach();el('quickDetachLoader').onclick=()=>quickDetach(1);
  const canvas=renderer.domElement,taps=new Map();
  const mapTouch=bindMapTouch(canvas,{active:()=>mode==='map'&&orbit.enabled&&!panel.open,pan:panMap,transform:transformMap,tap:mapTap});
  canvas.addEventListener('pointerdown',e=>{
@@ -4282,7 +4338,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01106';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01107';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -4330,7 +4386,7 @@ function drawFrame(now,dt){
  }
  if(mode!=='map'&&mode!=='walk'&&now<exitNoticeUntil)uiText(el('operationInfo'),exitNotice);
  updateVegetationWind(now*.001,true,1);
- camera.updateMatrixWorld();if(isCampaign)updateCareerGuide();if(walk)updateBoardButton();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
+ camera.updateMatrixWorld();if(isCampaign)updateCareerGuide();updateBoardButton();vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
  if(campArrival==='cinematic')focus.set(campHome.x,0,campHome.z);
  else if(planeView)focus.set(planeState.x,0,planeState.z);
  else if(walk||tractorCam?.first)focus.copy(camera.position);
@@ -4709,7 +4765,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   for(const id of ['helpersMenu','mark'])el(id).hidden=true;
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('companies'),'Comércio');uiText(el('labVersion'),'LAB 0.1.106 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('companies'),'Comércio');uiText(el('labVersion'),'LAB 0.1.107 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);uiText(el('mark'),'Campo retangular (opcional)');}
  if(!isCampaign){
@@ -4729,7 +4785,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.106 · SANDBOX':'LAB 0.1.106 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.107 · SANDBOX':'LAB 0.1.107 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a SET7 à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

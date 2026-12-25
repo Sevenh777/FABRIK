@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.106 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.107 · CARREIRA');
  g.finishArrival();g.frames(4);
  assert.equal(g.campArrival,'house');
  console.log('Carreira: abertura, casa, três estabelecimentos, R$0 e frota vazia');
@@ -83,9 +83,16 @@ try {
  const yaw=Math.atan2(v.pose.x-near.x,-(v.pose.z-near.z));g.walk.yaw=yaw;
  for(let i=0;i<25;i++)g.moveWalk(.05,new Set(['up']));
  assert(!vehicleCovers('compact',v.pose,g.walk.x,g.walk.z,.17));assert(Math.hypot(g.walk.x-near.x,g.walk.z-near.z)>.05,'caminhada aproximou do veículo antes de bloquear');
- move(near);g.frames(8);els.get('boardVehicle').onclick();assert.equal(g.mode,'compact');assert(els.get('boardVehicle').hidden);
- els.get('exit').onclick();assert.equal(g.mode,'walk');assert(g.pedestrianClear(g.walk.x,g.walk.z));
- console.log('Embarque direto pelo botão da porta, corpo sólido e desembarque seguro.');
+ move(near);g.frames(8);els.get('boardVehicle').onclick();assert.equal(g.mode,'compact');assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Sair');
+ assert(!doc.body.dataset.menuOpen);assert(g.compactHaul.attached);assert(!els.get('quickDetach').hidden);
+ const trailerBefore={...g.compactHaul.trailer},cargoBefore=g.compactHaul.cargo;
+ g.compactDrive.pose.speed=.8;els.get('quickDetach').onclick();assert(g.compactHaul.attached);assert(!els.get('vehicleQuickNotice').hidden);
+ els.get('boardVehicle').onclick();assert.equal(g.mode,'compact','não sai em movimento');
+ g.compactDrive.pose.speed=0;g.frames(4);els.get('quickDetach').onclick();assert(!g.compactHaul.attached);
+ assert(els.get('quickDetach').hidden);assert.deepEqual(g.compactHaul.trailer,trailerBefore);assert.equal(g.compactHaul.cargo,cargoBefore);
+ els.get('compactHitch').onclick();assert(g.compactHaul.attached,'engate antigo continua funcional');
+ els.get('boardVehicle').onclick();assert.equal(g.mode,'walk');assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Entrar');assert(g.pedestrianClear(g.walk.x,g.walk.z));
+ console.log('Porta entra e sai, movimento impede a saída, carretinha desengatada pelo atalho sem perder posição/carga e reengatada; desembarque seguro.');
  g.campaignCropMenu();click(/Milho/);assert.equal(g.farm.get(p.id).crop,'corn');
  move(g.campSites.market);g.campaignMarket();click(/Aceitar Fubá/);
  assert.equal(g.campaign.state().contracts.corn1,'active');

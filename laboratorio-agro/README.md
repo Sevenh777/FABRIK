@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.106
+# FABRIK Agro · LAB 0.1.107
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -527,3 +527,8 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 
 - Botão de porta ao aproximar-se de veículos disponíveis; carrocerias bloqueiam a caminhada, sem interferir na condução.
 - Geometria compartilhada de sulcos arredondados para solo arado e linhas de semeadura; alterações apenas visuais.
+
+### LAB 0.1.107 — Saída e desengate sem abrir o menu
+
+- A porta se torna Sair durante a condução; o desembarque seguro existente permanece.
+- Atalhos de desengate para carretinha, arado, semeadeira, pá e ferramentas do MECA, respeitando as condições físicas atuais; mensagens aparecem no HUD sem abrir Menu.
