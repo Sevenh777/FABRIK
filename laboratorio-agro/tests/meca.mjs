@@ -64,3 +64,27 @@ test('cabine MECA: instrumentos físicos no rodapé e nas laterais, raio central
   assert.equal(new T.Raycaster(eye,dir).intersectObject(m.cockpit,true).length,0);
  }
 });
+
+test('MECA superpulo: flexão dos joelhos, vibração, arco balístico, pouso apoiado e retorno à marcha',()=>{
+ const d=createMecaDrive({x:20,z:20,yaw:0},()=>true,flat),m=createMeca(new T.Scene());
+ const stand=d.frame().bodyY;let low=Infinity,high=-Infinity,landLow=Infinity,chargeRock=0,airFrames=0,stages=new Set();
+ assert(d.requestJump());assert(!d.requestJump());
+ for(let i=0;i<250;i++){
+  d.update(1/60,0,0);const f=d.frame();m.render(d.pose,f);stages.add(f.jump);
+  if(f.jump==='charge'){low=Math.min(low,f.bodyY);chargeRock=Math.max(chargeRock,Math.abs(f.rock));assert.equal(d.pose.z,20);}
+  if(f.jump==='air'){high=Math.max(high,Math.min(...f.feet.map(q=>q.y)));airFrames++;assert.deepEqual(d.parkPose(),{x:20,z:20,yaw:0});}
+  if(f.jump==='land')landLow=Math.min(landLow,f.bodyY);
+  for(let j=0;j<2;j++){const leg=m.legs[j],k=leg.thigh.localToWorld(new T.Vector3(0,-MECA.upper,0));assert(k.distanceTo(leg.shin.getWorldPosition(new T.Vector3()))<1e-6);assert(Math.abs(leg.foot.getWorldPosition(new T.Vector3()).y-f.feet[j].y)<.13);}
+ }
+ assert.deepEqual([...stages],['charge','air','land',undefined]);assert(low<stand-.5&&chargeRock>.005);assert(high>4.5&&high<5.1);assert(airFrames>100&&airFrames<125);
+ assert(landLow<stand-.45);assert(d.pose.z>30&&d.pose.z<31.2);assert(!d.jumping);assert(d.frame().feet.every(f=>f.y===0));
+ assert.equal(d.parkPose().z,d.pose.z);const end=d.pose.z;for(let i=0;i<60;i++)d.update(1/60,1,0);assert(d.pose.z>end+.7);
+});
+test('MECA superpulo respeita limite horizontal, aterra em relevo diferente, recupera e não duplica o salto',()=>{
+ const h=(x,z)=>z>22&&z<26?.7:0;
+ const d=createMecaDrive({x:20,z:20,yaw:0},()=>true,h,p=>p.z<27);
+ assert(d.requestJump());for(let i=0;i<300;i++)d.update(1/60,1,1);
+ assert(d.pose.z<29&&d.pose.z>=26.8);assert(!d.jumping);
+ d.relocate({x:20,z:20,yaw:Math.PI/2});assert(d.requestJump());for(let i=0;i<95;i++)d.update(1/60,0,0);
+ assert.equal(d.frame().jump,'air');assert(d.pose.x>21);d.relocate({x:5,z:5,yaw:0});assert(!d.jumping);assert.equal(d.pose.x,5);assert.equal(d.frame().feet[0].y,0);
+});

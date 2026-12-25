@@ -40,7 +40,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.98 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.99 · SANDBOX');
   if(i===0){
    const originalEarth=g.earth.revision,originalFarm=JSON.stringify(g.farm.snapshot());
    assert(g.snowView,'visual sazonal disponível sem modificar clima salvo');
@@ -365,6 +365,17 @@ try{
    assert(g.demolition.isDestroyed('qa:meca:solid'),'MECA derruba a estrutura pelo contato, sem atravessar sólido intacto');
    assert(m.pose.z>lane.z+2,'MECA prossegue sobre entulho após demolição: '+JSON.stringify(m.pose));
    assert.equal(g.earth.revision,beforeMecaSoil);
+   // Direct button visible even with menu collapsed, not a hidden action.
+   assert(!els.get('mecaJump').hidden);m.controller.relocate(lane);g.frames(2);
+   const jumpStart={...m.pose},eyeBefore=g.camera.position.y;let peak=eyeBefore,air=false,land=false,crouch=Infinity;
+   els.get('mecaJump').onclick();assert(m.controller.jumping);g.frames(1);assert(els.get('mecaJump').disabled);
+   for(let n=0;n<245;n++){g.frames(1);const f=m.controller.frame();peak=Math.max(peak,g.camera.position.y);
+    if(f.jump==='charge')crouch=Math.min(crouch,g.camera.position.y);
+    if(f.jump==='air'&&!air){air=true;g.save();assert.equal(JSON.parse(storage.get(key)).fleetPos.meca.z,jumpStart.z);els.get('exit').onclick();assert.equal(els.get('operate').dataset.mode,'meca');}
+    if(f.jump==='land')land=true;
+   }
+   assert(air&&land&&!m.controller.jumping);assert(peak-eyeBefore>3.5&&eyeBefore-crouch>.3);
+   assert(m.pose.z>jumpStart.z+3);assert.equal(g.earth.revision,beforeMecaSoil);assert(!els.get('mecaJump').disabled);
    els.get('tractorCamera').onclick();assert(els.get('mecaVisor').hidden);
    els.get('exit').onclick();assert.equal(els.get('operate').dataset.mode,'walk');els.get('exit').onclick();
    g.save();const savedMeca=JSON.parse(storage.get(key)).fleetPos.meca;assert(Math.abs(savedMeca.z-m.pose.z)<1e-7);

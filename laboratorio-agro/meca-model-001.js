@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=002';
+import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=003';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=002';
 const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3,cyan:0x8ed6cf,screen:0x1c4548,amber:0xe5a34c};
 const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.28:.77,metalness:['rod','edge','steel'].includes(k)?.45:.08,...(k==='glass'?{transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false}:{}),...(k==='light'?{emissive:0xa2813b,emissiveIntensity:.36}:k==='cyan'?{emissive:0x407970,emissiveIntensity:.42}:{})})]));
@@ -190,7 +190,7 @@ export function createMeca(scene){
   }
   for(const arm of arms){
    const wave=Math.sin(frame.phase)*frame.blend*arm.side;
-   arm.shoulder.rotation.z=arm.side*.19;arm.upper.rotation.x=.10+wave*.36;arm.lower.rotation.x=-.46-wave*.18;arm.wrist.rotation.x=-.09+wave*.08;
+   arm.shoulder.rotation.z=arm.side*.19;const flex=frame.jumpFlex??0;arm.upper.rotation.x=.10+wave*.36+.32*flex;arm.lower.rotation.x=-.46-wave*.18-.36*flex;arm.wrist.rotation.x=-.09+wave*.08;
    arm.lower.updateMatrix();
    arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
   }

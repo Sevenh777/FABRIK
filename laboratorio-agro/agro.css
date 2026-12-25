@@ -311,3 +311,10 @@ body[data-ready]:not([data-menu-open]) #earthJoystick>:is(span,small,output){dis
 #mecaVisor small{font-size:.83em}
 .meca-battery{height:4px;width:100%;background:repeating-linear-gradient(90deg,#9ee5b3 0 15%,transparent 15% 20%)}
 @media(max-width:500px) and (orientation:portrait){#mecaVisor .meca-right{right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 48px)}}
+
+/* Direct action, above the right pedal, never inside the collapsed menu. */
+#mecaJump{position:absolute;z-index:3;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--pedal-height) + 12px);min-width:86px;min-height:56px;padding:6px 8px;display:grid;place-items:center;gap:2px;border:1px solid #c2aa68;border-radius:10px;color:#f2e6ac;background:linear-gradient(0deg,#826b37 var(--charge,0%),#263a30ef var(--charge,0%));box-shadow:0 3px 12px #0005;font-size:12px;line-height:1.1}
+#mecaJump[hidden]{display:none!important}
+#mecaJump span{font-size:23px;line-height:1;font-weight:bold}
+#mecaJump:disabled{opacity:.85}
+body[data-menu-open] #mecaJump{visibility:hidden}
