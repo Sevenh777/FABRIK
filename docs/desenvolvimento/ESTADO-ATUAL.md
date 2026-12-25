@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Nenhuma tarefa em andamento.
+Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.1 implementada, aguardando aprovação.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
 - Branch oficial: `main`, no merge do PR #70.
-- Versão do jogo: 0.3.101 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`.
+- Versão do jogo: 0.3.101 na `main`; 0.3.102 na branch da Fase 05.1 (HUD e título da página). O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -35,7 +35,8 @@ Atualizado em 25/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6 conclu�
 | 04.5 — Histórico comercial e ofertas personalizadas | Aprovada e mesclada (PR #69) |
 | 04.6 — Integração final dos contratos | Aprovada e mesclada (PR #70) |
 | Economia e progressão (demais itens) | Pendente |
-| Infraestrutura (Fase 05) | Pendente |
+| 05.1 — Infraestrutura energética | Implementada, aguardando aprovação |
+| Infraestrutura (demais etapas da Fase 05) | Pendente |
 | Tutorial | Pendente |
 | Narrativa e cutscene | Pendente |
 | Refinamento final | Pendente |
@@ -307,7 +308,17 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 60 de 60 aprovados. Detalhes em `RELATORIO-FASE-04.6.md`.
 - Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #70).
 
+### Fase 05.1 — Infraestrutura energética (25/12/2026)
+- Branch: `claude/ecstatic-pasteur-ss8r59`; base `33ce693`; código em `ec3c184`. Versão 0.3.102.
+- Decisões, interpretações e valores no documento 10. Rede em `power-grid-001.js`; painel e mapa em `power-view-001.js`.
+- Energia em kW e kWh, com um só balanço global. Déficit apaga tudo; poste sobrecarregado desliga só o próprio setor. Religamento automático.
+- Equipamentos novos: `steelpole`, `substation`, `advgenerator` e `advbattery`, com peças móveis e pivôs prontos, sem animação.
+- Saves: campo opcional `power` (apagão em curso) e `on:false` em gerador desligado. A 0.3.101 não abre saves da 0.3.102.
+- Testes: 61 de 61 aprovados. Detalhes em `RELATORIO-FASE-05.1.md`.
+- Aprovação e mesclagem: pendentes.
+
 ## Pendências
+- Energia: valores provisórios, a calibrar. `storage` e `burnTicks`, em `power-rules-001.js`, também validam o save: reduzi-los faz saves existentes serem recusados.
 - Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.
 - Efeito de vários contratos recorrentes acumulados na renda: não medido.
 - Urgentes e recorrentes: chances, prazos, duração dos ciclos e reputação mínima são valores iniciais, a calibrar.
