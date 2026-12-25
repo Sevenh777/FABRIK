@@ -1,19 +1,18 @@
-# Tarefa 04.5 — Histórico comercial e ofertas personalizadas
+# Tarefa 04.6 — Integração final do sistema de contratos
 
-**Estado: aprovada e mesclada (PR #69).**
+**Estado: implementada, aguardando aprovação do proprietário.** Encerra a Fase 04. A próxima fase depende de autorização.
 
 ## Objetivo
-Histórico persistente de encomendas por empresa e ofertas conforme o perfil industrial do jogador.
+Validar a coexistência de todos os tipos de contrato e corrigir só as inconsistências encontradas.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.5.md; documento 03 (§§ 2, 7, 8 e 9).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.6.md; documento 03.
 
 ## Fora do escopo
-Conteúdo narrativo, mapa, rebalanceamento geral e Fase 07. Também 2D e Agro.
+Auditoria geral, rebalanceamento, mapa, conteúdo narrativo e Fase 07. Também 2D e Agro.
 
 ## Aceitação
-- Concluídos, cancelados e vencidos registrados uma única vez, com valores, reputação e datas de jogo.
-- Recorrentes em um registro só, com o total de ciclos.
-- Consulta com filtros e páginas, adequada ao mobile, sem marca narrativa.
-- Ofertas personalizadas, sempre ao alcance tecnológico, sem fechar outros caminhos.
-- Saves, contratos e recompensas preservados. `npm test` sem falhas.
+- Comuns, urgentes, recorrentes, especiais e narrativos coexistem sem duplicar itens, pagamentos, reputação ou registros.
+- Primeiro pedido da TIMBER no histórico.
+- 500 registros convencionais por empresa; especiais e narrativos permanentes.
+- Pistas recuperáveis; saves e contratos preservados. `npm test` sem falhas.
