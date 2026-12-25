@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.96
+# FABRIK Agro Sandbox · LAB 0.1.97
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -481,3 +481,9 @@ Corrige bloqueios da marcha em cenários com cobertura rasteira: o M-01 não usa
 Cabine: painel inferior bevelado com display, controles e teclas, consoles laterais com visores, sinalizadores e comandos táteis; instrumentos em geometria física 3D, não imagens. Centro aberto. Câmera frontal recuada conforme orientação, FOV 68° paisagem / 85° retrato e inclinação inicial de 11° para baixo. Visor anterior mantido, sem lógica de consumo. Modelo isolado 9.080 triângulos, 38 draw calls.
 
 282 testes Node passaram. Fluxo da página com renderer simulado confirmou passagem sobre grama real visível sem alterar solo, apoio em tronco e UTV reais, colapso de sólida estrutura de teste por contato seguido de marcha sobre entulho, save/reabertura e câmeras. Teste de projeção confirma painel inferior e consoles laterais visíveis em retrato/paisagem com raio central livre, com inspeção da cabine exportada no Blender. Android físico ainda pendente. FABRIK 3D oficial e 2D intactos.
+
+### LAB 0.1.97 — Surpresa sazonal
+
+Evento opcional integrado ao Sandbox, com pistas físicas distribuídas pelo território, descoberta persistente e surpresa visual desbloqueável. Sem alteração do terreno, economia, produção, física, controles ou save legado. Os detalhes foram mantidos em segredo para preservar a experiência de descoberta.
+
+285 testes Node passaram. Fluxo da página real com renderizador simulado validou a inspeção dos marcos, bloqueio prévio, desbloqueio, reabertura e persistência, sem interferência no solo nem na agricultura. Modelo visual inspecionado em Blender; Android físico pendente. FABRIK oficial e 2D intactos.

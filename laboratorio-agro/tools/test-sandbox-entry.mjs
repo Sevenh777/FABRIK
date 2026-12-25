@@ -27,20 +27,20 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,holiday,holidayVisual,holidayBadge,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
 const savedLegacy=new Map(storage);
 try{
- let run,terrain,cleared,removed,mecaPark,lastGame;
+ let run,terrain,cleared,removed,mecaPark,natalSaved,lastGame;
  for(const [i,query] of ['', '?modo=campanha','?modo=rios','?modo=coop','?modo=sandbox&v=0179'].entries()){
   location.search=query;location.hash=query.includes('coop')?'#old-room':'';
   const g=await import(entry.href+'?test='+i);lastGame=g;
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.96 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.97 · SANDBOX');
   if(i===0){
    const canvas=g.renderer.domElement;
    function touch(name,id,x,y){
@@ -356,9 +356,24 @@ try{
    g.save();const savedMeca=JSON.parse(storage.get(key)).fleetPos.meca;assert(Math.abs(savedMeca.z-m.pose.z)<1e-7);
    console.log('MECA no mundo: atravessou cobertura rasteira visível sem escavar; acesso, câmera, visor, saída e save validados.');
    }
+   // Verify the optional discovery via the actual walking/inspection UI.
+   {
+    const q=g.holiday, soil=g.earth.revision, farmState=JSON.stringify(g.farm.snapshot());
+    const visit=i=>{g.startWalk({...q.sites[i],yaw:0,pitch:0});els.get('inspectWalk').onclick();assert(els.get('panel').open);};
+    const leave=()=>{els.get('close').onclick();els.get('exit').onclick();};
+    visit(3);assert(!q.opened);assert(!els.get('panelBody').children.some(n=>n.textContent==='Abrir a entrega especial'));leave();
+    for(const i of [1,0,2]){visit(i);assert(q.seen(i));leave();}
+    assert.equal(q.count,3);visit(3);
+    const reveal=els.get('panelBody').children.find(n=>n.textContent==='Abrir a entrega especial');assert(reveal);reveal.onclick();
+    assert(q.opened&&g.holidayVisual.celebration.visible&&!g.holidayVisual.closed.visible);
+    const keepsake=els.get('panelBody').children.find(n=>n.textContent==='Levar uma lembrança para o MECA');assert(keepsake);keepsake.onclick();assert(q.badge&&g.holidayBadge.visible);leave();
+    assert.equal(g.earth.revision,soil);assert.equal(JSON.stringify(g.farm.snapshot()),farmState);g.save();
+    console.log('Descoberta sazonal: inspeção, bloqueio anterior à solução, abertura e save validados.');
+   }
+
 
   }
-  const state=JSON.parse(storage.get(key));assert(state.fleetPos.backhoe?.joints);if(i===0){mecaPark=state.fleetPos.meca;run=state.run;terrain=state.earth.fineVertices;cleared=state.earth.excavatedCells;removed=state.removedTrees;}else{assert.deepEqual(state.fleetPos.meca,mecaPark);assert.deepEqual(state.run,run);assert.deepEqual(state.earth.fineVertices,terrain);assert.deepEqual(state.earth.excavatedCells,cleared);assert.deepEqual(state.removedTrees,removed);for(const id of removed)assert(g.sandboxTrees.isFallen(id)&&!g.sandboxTrees.fallen.has(id));}
+  const state=JSON.parse(storage.get(key));assert(state.fleetPos.backhoe?.joints);if(i===0){natalSaved=state.holiday;assert(natalSaved.opened);mecaPark=state.fleetPos.meca;run=state.run;terrain=state.earth.fineVertices;cleared=state.earth.excavatedCells;removed=state.removedTrees;}else{assert.deepEqual(state.holiday,natalSaved);assert(g.holidayVisual.celebration.visible&&g.holidayBadge.visible);assert.deepEqual(state.fleetPos.meca,mecaPark);assert.deepEqual(state.run,run);assert.deepEqual(state.earth.fineVertices,terrain);assert.deepEqual(state.earth.excavatedCells,cleared);assert.deepEqual(state.removedTrees,removed);for(const id of removed)assert(g.sandboxTrees.isFallen(id)&&!g.sandboxTrees.fallen.has(id));}
   for(const k of legacy)assert.equal(storage.get(k),savedLegacy.get(k));
   for(const id of ['gameMenu','earthMenu']){
    els.get(id).onclick();
