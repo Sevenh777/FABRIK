@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.sandbox-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {mode,walk,fleetDamage,walkingVehicles,pedestrianClear,gameMode,AGRO_SAVE_KEY,world,farm,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,largeRack,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 const key='fabrik.agro.lab.save.v1.sandbox';
 const legacy=['fabrik.agro.lab.save.v1','fabrik.agro.lab.save.v1.campaign','fabrik.agro.lab.save.v1.rios','fabrik.agro.lab.save.v1.previous','fabrik.agro.lab.save.v1.campaign.previous','fabrik.agro.lab.save.v1.rios.previous'];
 legacy.forEach((k,i)=>storage.set(k,JSON.stringify({preserved:i})));
@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.110 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.111 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -555,4 +555,25 @@ try{
  mobile.showPerformance();const buttons=els.get('panelBody').children;const full=buttons.find(b=>b.textContent?.includes('60 FPS'));assert(full);full.onclick();assert.equal(mobile.perfMode,'quality');
  assert.equal(storage.get('fabrik.agro.performance.v1'),'quality');els.get('close').onclick();globalThis.matchMedia=oldMatch;
  console.log('Entrada móvel real: 30 FPS e escala .85 por padrão, seleção 60 FPS persistida.');
+ // Reopening a damaged excavator reproduces the old missing entry button.
+ const damageSave=JSON.parse(storage.get(key));
+ damageSave.fleetDamage=(damageSave.fleetDamage??[]).filter(r=>r[0]!=='excavator');
+ damageSave.fleetDamage.push(['excavator',1,[0,0,1,0],null,2]);
+ storage.set(key,JSON.stringify(damageSave));
+ const damaged=await import(entry.href+'?damaged-excavator');
+ const excavator=damaged.campAux.excavator;
+ assert(damaged.fleetDamage.broken('excavator'));
+ const {findVehicleExit}=await import('../vehicle-exit-001.js');
+ const spot=findVehicleExit('excavator',excavator.pose,damaged.pedestrianClear);assert(spot);
+ damaged.startWalk(spot);damaged.frames(8);
+ assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Reparar');
+ const originalPose={...excavator.pose},originalArm=JSON.stringify(excavator.arm);
+ els.get('boardVehicle').onclick();assert(!damaged.fleetDamage.broken('excavator'));
+ assert.equal(els.get('boardVehicleLabel').textContent,'Entrar');assert.equal(JSON.stringify(excavator.arm),originalArm);
+ assert.equal(excavator.pose.x,originalPose.x);assert.equal(excavator.pose.z,originalPose.z);
+ els.get('boardVehicle').onclick();await new Promise(resolve=>setTimeout(resolve,0));assert.equal(damaged.mode,'excavator');
+ els.get('boardVehicle').onclick();assert.equal(damaged.mode,'walk');
+ damaged.save();assert(!JSON.parse(storage.get(key)).fleetDamage.some(r=>r[0]==='excavator'));
+ console.log('Escavadeira avariada: Reparar por proximidade restaura máquina, Entrar e Sair, sem mover ou alterar braço; persistência confirmada.');
+
 }finally{unlinkSync(entry);}

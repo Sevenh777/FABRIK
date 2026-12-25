@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.110 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.111 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -162,6 +162,33 @@ try {
  click(/^Remover a peça/);assert(!withCargo.logistics.at(withCargo.world.idx(x+9,z)));
  assert(!withCargo.world.agroSolids.has(withCargo.world.idx(x+9,z)));
  console.log('Logística: catálogo, prévia, construção das quatro peças, grão transportado e recuperado após reabrir, remoção libera célula.');
+ // Automatic mill and press are placed through the same actual map UI.
+ let pad;for(let b=6;b<180&&!pad;b++)for(let a=6;a<180&&!pad;a++)if([0,1,2,3,4].every(d=>withCargo.logisticsFree(withCargo.world.idx(a+d,b)))&&[0,1].every(d=>withCargo.logisticsFree(withCargo.world.idx(a+d,b+2))))pad={x:a,z:b};
+ assert(pad);
+ withCargo.viewAt(pad.x+2,pad.z+1,12);withCargo.camera.updateMatrixWorld();
+ const point=(a,b)=>{const v=new T.Vector3(a,0,b).project(withCargo.camera);withCargo.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
+ const construct=(rx,points)=>{els.get('panel').close();els.get('construction').onclick();click(rx);for(const [a,b] of points)point(a,b);assert(!els.get('logisticsConfirm').disabled,els.get('logisticsNote').textContent);els.get('logisticsConfirm').onclick();els.get('logisticsCancel').onclick();};
+ construct(/^Esteira comum/,[[pad.x,pad.z]]);
+ construct(/^Moenda/,[[pad.x+1,pad.z]]);
+ construct(/^Esteira comum/,[[pad.x+3,pad.z],[pad.x+4,pad.z]]);
+ construct(/^Prensa/,[[pad.x,pad.z+2]]);
+ const item=deliveredCrop==='wheat'?'flour':'cornmeal',itemName=deliveredCrop==='wheat'?'Farinha de trigo':'Fubá';
+ if(deliveredCrop==='corn'){point(pad.x+1,pad.z);click(/^Produzir Fubá/);els.get('panel').close();}
+ const initialProduct=withCargo.campaign.productStock(item);
+ point(pad.x,pad.z);click(new RegExp('^Colocar 1 '+label));els.get('panel').close();
+ for(let j=0;j<320;j++)withCargo.frames(1);
+ const outputCell=withCargo.world.idx(pad.x+4,pad.z);
+ assert.equal(withCargo.logistics.at(outputCell).item,item,'moenda devolveu produto pela esteira');
+ withCargo.save();
+ const processed=await import(entry.href+'?processed');
+ assert.equal(processed.logistics.at(outputCell).item,item);
+ processed.viewAt(pad.x+2,pad.z+1,12);processed.camera.updateMatrixWorld();
+ const v3=new T.Vector3(pad.x+4,0,pad.z).project(processed.camera);processed.mapTap({clientX:(v3.x+1)*195,clientY:(1-v3.y)*360});
+ click(new RegExp('^Recolher '+itemName));
+ assert.equal(processed.campaign.productStock(item),initialProduct+1);
+ assert.equal(processed.logistics.at(outputCell).item,null);
+ console.log('Moenda e prensa construídas no jogo; grão real entra pela esteira, farinha sai e persiste, recolhimento soma ao inventário comercial.');
+
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  console.log('Carreira: demarcar dois cantos, remover campo inicial e restante, reabrir sem campo, recriar e preservar dinheiro, inventário, cabana e comércio.');
  console.log('Carreira: duas safras, moagem, duas vendas presenciais, compra do trator, milho, missão e reabertura; saves antigos intactos.');

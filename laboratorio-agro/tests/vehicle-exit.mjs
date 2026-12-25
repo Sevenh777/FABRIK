@@ -34,3 +34,12 @@ test('boarding uses the actual rotated edge, not centre of a long machine; unava
   assert(vehicleCovers(id,pose,pose.x,pose.z,.18));
  }
 });
+
+test('broken visible machine offers an opt-in repair interaction, never an ordinary board action',()=>{
+ const broken={id:'excavator',pose:{x:30,z:10,yaw:.7},boardable:false,repairable:true};
+ const w=VEHICLE_BODY.excavator[0],x=broken.pose.x+(w+.45)*Math.cos(.7),z=broken.pose.z-(w+.45)*Math.sin(.7);
+ assert.equal(nearbyBoardable([broken],x,z),null);
+ assert.equal(nearbyBoardable([broken],x,z,.85,true),broken);
+ assert.equal(nearbyBoardable([{...broken,repairable:false}],x,z,.85,true),null);
+ assert.equal(nearbyBoardable([broken],x+20,z+20,.85,true),null);
+});

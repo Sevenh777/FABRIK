@@ -36,7 +36,7 @@ import {createMotorGrader} from './grader-model-001.js?v=007';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
 import {createTrailBike} from './trail-bike-model-001.js?v=004';
 import {createTrailBikeDrive,trailBikeClear} from './trail-bike-drive-001.js?v=001';
-import {findVehicleExit,vehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=009';
+import {findVehicleExit,vehicleCovers,vehicleDistance,nearbyBoardable,VEHICLE_BODY} from './vehicle-exit-001.js?v=010';
 import {createWeather} from './weather-agro-001.js?v=002';
 import {createWeatherView} from './weather-view-agro-001.js?v=002';
 import * as T from 'three';
@@ -48,8 +48,8 @@ import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=015';
 import {makeGranularView} from './granular-visual-001.js?v=004';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=018';
-import {createAgroLogistics,LOGISTICS} from './agro-logistics-001.js?v=001';
-import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=001';
+import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor} from './agro-logistics-001.js?v=002';
+import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=002';
 import {planBeltRoute} from '../laboratorio-3d/belt-route-001.js';
 import {CROPS as LOGISTICS_CROPS} from './crop-stages-001.js?v=003';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=011';
@@ -72,7 +72,7 @@ import {createFarmHelpers,routeHelper,CROPS,MACHINES,HELPER_LABELS} from './farm
 import {createAgroPlane} from './agro-plane-model-001.js?v=003';
 import {airstripAvailable,findAirstrip,onAirstrip,restorePlane,planeSnapshot,requestPlaneTakeoff,requestPlaneLanding,canRecoverPlane,recoverPlane,stepAgroPlane,canApplyFertilizer,sprayCells} from './plane-flight-001.js?v=003';
 
-import {MILL_TRIAL,createMillTrial,chooseTrialStops,findMillSpot} from './mill-trial-001.js?v=004';
+import {MILL_TRIAL,createMillTrial,chooseTrialStops,findMillSpot} from './mill-trial-001.js?v=005';
 import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=002';
 
 import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=006';
@@ -95,7 +95,7 @@ import {createImplementHelper} from './implement-helper-001.js?v=001';
 import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies,findCompactStart} from './compact-tractor-001.js?v=005';
 import {createCompactRig} from './compact-tractor-model-001.js?v=006';
 
-import {createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,MILL_BATCH,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,RAW_PRICES,CAREER_ORDERS,campGoods,campProcessable,CAMP_FLEET} from './campaign-001.js?v=011';
+import {createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,MILL_BATCH,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,RAW_PRICES,CAREER_ORDERS,campGoods,campProcessable,CAMP_FLEET} from './campaign-001.js?v=012';
 
 import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBlocks,insideHouse,localPoint,muralPoint,worldPoint,introKit,introTarget} from './campaign-arrival-001.js?v=003';
 import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=004';
@@ -297,12 +297,12 @@ function showGameMenu(){
  lines('Seu progresso é salvo neste navegador.');
  const row=document.createElement('div');row.className='rows';
  row.append(button('Começar do zero',()=>confirmProgress()),button('Desempenho e temperatura',showPerformance));
- row.append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01110':'./?modo=carreira&v=01110';}));
+ row.append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01111':'./?modo=carreira&v=01111';}));
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  panelBody.append(row);
 }
 const handLabel=(task,p)=>task==='plow'?'Arar com enxada':task==='seed'?'Semear à mão':'Colher '+cropName(p).toLowerCase();
-function campaignProducts(s){return [['Farinha no saco',s.flour],...(s.tractor?[['Fubá no saco',s.goods.cornmeal],['Óleo de canola',s.goods.oil]]:[])];}
+function campaignProducts(s){return [['Farinha no saco',s.flour],...(s.tractor||s.goods.cornmeal||s.goods.oil?[['Fubá no saco',s.goods.cornmeal],['Óleo de canola',s.goods.oil]]:[])];}
 function campaignCropMenu(note=''){
  const p=farm.get(starterId);if(!p){campaignFields();return;}
  showPanel('O que plantar?');
@@ -616,7 +616,7 @@ function campaignMarket(note=''){
   const earned=campaign.sell();if(earned){save();campaignMarket('Venda concluída: '+trialMoney(earned)+'.');}
  });
  sell.disabled=!s.flour;sell.className=s.order==='available'&&s.sold?'':'helper-primary';row.append(sell);
- if(s.tractor)for(const kind of ['corn','canola']){
+ if(s.tractor||s.goods.cornmeal||s.goods.oil)for(const kind of ['corn','canola']){
   const recipe=CAMP_CHAINS[kind],n=s.goods[recipe.item];
   const b=button('Vender '+recipe.name.toLowerCase()+' · '+trialMoney(n*recipe.price),()=>{
    if(!campNear(campSites.market))return;
@@ -1591,10 +1591,13 @@ function walkingVehicles(){
  const list=[];
  const add=(id,pose,root,owned=true,canBoard=true)=>{
   if(!pose||!root?.visible||!Number.isFinite(pose.x)||!Number.isFinite(pose.z))return;
-  const boardable=owned&&canBoard&&!garage?.stored(id)&&!fleetDamage?.broken(id)&&
+  const available=owned&&canBoard&&!garage?.stored(id)&&
    !(campAux.meca?.grip?.held?.kind==='vehicle'&&campAux.meca.grip.held.id===id)&&
    Math.abs(pose.speed??0)<.35&&!pose.airborne&&!pose.recovering;
-  list.push({id,pose,boardable});
+  const broken=!!fleetDamage?.broken(id);
+  // A destroyed vehicle is still visible and solid. Offer its existing repair
+  // action instead of silently hiding the proximity button on the player.
+  list.push({id,pose,boardable:available&&!broken,repairable:available&&broken&&isSandbox&&!saveLocked});
  };
  const helperBusy=helpers?.activeId!=null||helpers?.itineraryRunning;
  const displayed=r=>r&&({x:r.position.x,z:r.position.z,yaw:r.rotation.y});
@@ -1633,12 +1636,13 @@ function detachableOptions(){
 function updateBoardButton(){
  const b=el('boardVehicle'),detach=el('quickDetach'),loader=el('quickDetachLoader');
  const driving=mode!=='map'&&mode!=='walk'&&!panel.open;
- const id=mode==='walk'&&walk&&!panel.open&&document.body.dataset.menuOpen!=='true'?campWalkVehicle():null;
- b.hidden=!id&&!driving;
+ const interaction=mode==='walk'&&walk&&!panel.open&&document.body.dataset.menuOpen!=='true'?nearbyBoardable(walkingVehicles(),walk.x,walk.z,.85,true):null;
+ b.hidden=!interaction&&!driving;
  if(driving){
   uiText(el('boardVehicleLabel'),'Sair');b.setAttribute('aria-label','Sair do veículo');b.title='Sair do veículo';
- }else if(id){
-  uiText(el('boardVehicleLabel'),'Entrar');const name=garageName(id);b.setAttribute('aria-label','Entrar: '+name);b.title='Entrar: '+name;
+ }else if(interaction){
+  const action=interaction.repairable?'Reparar':'Entrar',name=garageName(interaction.id);
+  uiText(el('boardVehicleLabel'),action);b.setAttribute('aria-label',action+': '+name);b.title=action+': '+name;
  }
  const options=driving?detachableOptions():[];
  detach.hidden=!options.length;loader.hidden=options.length<2;
@@ -1655,7 +1659,15 @@ function boardNearbyVehicle(){
   updateBoardButton();return;
  }
  if(!walk)return;
- const id=campWalkVehicle();if(!id)return;
+ const interaction=nearbyBoardable(walkingVehicles(),walk.x,walk.z,.85,true);if(!interaction)return;
+ const id=interaction.id;
+ if(interaction.repairable){
+  // Sandbox repairs are free, as in the Vehicles repair menu. No relocation
+  // or resetting cargo, terrain or arm geometry/state; repaired chassis can
+  // be boarded on the next tap.
+  if(fleetDamage?.repair(id)){syncFleetDamage();save();vehicleQuickNotice(garageName(id)+' reparado. Toque em Entrar.');}
+  updateBoardButton();return;
+ }
  walkingTouch.reset();keys.clear();handActive=false;campStart(id);
  updateBoardButton();
 }
@@ -1841,10 +1853,10 @@ function logisticsFree(i){
 }
 function openLogisticsBuild(){
  if(mode!=='map'||saveLocked)return;
- endLogisticsBuild();setMark(false);showPanel('Construção · Logística');
+ endLogisticsBuild();setMark(false);showPanel('Construção · Logística e processamento');
  lines('Escolha uma peça e marque o local no mapa. Construção gratuita nesta fase de teste.');
  for(const [id,name] of Object.entries(LOGISTICS)){
-  const detail={belt:' · transportar produtos',split:' · dividir em duas saídas',merge:' · reunir duas linhas',tunnel:' · entrada e saída a 2–6 células'}[id];
+  const detail={belt:' · transportar produtos',split:' · dividir em duas saídas',merge:' · reunir duas linhas',tunnel:' · entrada e saída a 2–6 células',mill:' · trigo em farinha ou milho em fubá',press:' · canola em óleo'}[id];
   panelBody.append(button(name+detail,()=>beginLogisticsBuild(id)));
  }
  panelBody.append(button('Remover estrutura',()=>beginLogisticsBuild('remove')));
@@ -1861,7 +1873,7 @@ function drawLogisticsDraft(){
  if(!buildType)return;
  const label=LOGISTICS[buildType]??'Remover';
  uiText(el('logisticsKind'),label);
- el('logisticsRotate').hidden=!['belt','split','merge'].includes(buildType);
+ el('logisticsRotate').hidden=!['belt','split','merge','mill','press'].includes(buildType);
  el('logisticsMirror').hidden=!['split','merge'].includes(buildType);
  uiText(el('logisticsRotate'),'Girar '+['→','↓','←','↑'][buildDir]);
  el('logisticsConfirm').disabled=false;el('logisticsConfirm').hidden=buildType==='remove'||!buildPoints.length;
@@ -1901,20 +1913,43 @@ function commitLogistics(){
  refreshLogisticsCells(p.used);buildStart=null;buildPoints=[];buildPlan=null;drawLogisticsDraft();
  uiText(el('logisticsNote'),'Construído! Toque no mapa para construir outra peça.');
 }
+const logisticStock=k=>Object.hasOwn(LOGISTICS_CROPS,k)?farm.baggedCrops()[k]??0:(isCampaign?campaign:millTrial).productStock(k);
+const takeLogisticStock=(k,n)=>Object.hasOwn(LOGISTICS_CROPS,k)?farm.takeBags(k,n):(isCampaign?campaign:millTrial).takeProduct(k,n);
+const receiveLogisticStock=(k,n)=>Object.hasOwn(LOGISTICS_CROPS,k)?farm.returnBags(k,n):(isCampaign?campaign:millTrial).receiveProduct(k,n);
 function inspectLogistics(i,removing=false){
  const m=logistics.at(i);if(!m)return;
- showPanel(LOGISTICS[m.type]);const origin=world.coords(logistics.owner(i));
- lines('Célula '+origin.x+', '+origin.z+' · Sentido '+['→','↓','←','↑'][m.dir],m.item?'Material: '+LOGISTICS_CROPS[m.item]:'Sem material no momento.');
+ showPanel(LOGISTICS[m.type]);
+ const owner=logistics.owner(i),origin=world.coords(owner),processor=isProcessor(m.type);
+ lines('Célula '+origin.x+', '+origin.z+' · Sentido '+['→','↓','←','↑'][m.dir]);
+ if(processor){
+  const inCell=world.coords(logistics.near(owner,(m.dir+2)%4)),outCell=world.coords(logistics.near(logistics.outputCell(owner,m),m.dir));
+  const recipe=PROCESSING[m.type][m.recipe],input=logistics.at(logistics.near(owner,(m.dir+2)%4)),output=logistics.at(logistics.near(logistics.outputCell(owner,m),m.dir));
+  lines('🔵 Entrada: '+inCell.x+', '+inCell.z+' · '+LOGISTICS_ITEMS[m.recipe], '🟠 Saída: '+outCell.x+', '+outCell.z+' · '+LOGISTICS_ITEMS[recipe.output],
+   'Entrada '+(input?'com peça adjacente':'sem esteira')+' · Saída '+(output?'com peça adjacente':'sem esteira'));
+  lines('Receita: 1 '+LOGISTICS_ITEMS[m.recipe]+' → 1 '+LOGISTICS_ITEMS[recipe.output]+'.',
+    m.item?'Saída ocupada: '+LOGISTICS_ITEMS[m.item]:m.input?'Processando · '+(m.remaining*.4).toFixed(1)+' s restantes':'Aguardando insumos.');
+  if(m.input&&m.item)lines('Entrada reservada: '+LOGISTICS_ITEMS[m.input]+' · aguarda esvaziar saída.');
+ }else lines(m.item?'Material: '+LOGISTICS_ITEMS[m.item]:'Sem material no momento.');
  if(m.type==='tunnel'){const q=world.coords(m.link);lines((m.role==='in'?'Entrada':'Saída')+' · Outro terminal: '+q.x+', '+q.z);}
  if(!removing){
-  lines('O material anda sozinho pelas linhas conectadas. A moenda e os silos ainda não têm conexão automática nesta etapa.');
-  if(m.item)panelBody.append(button('Recolher '+LOGISTICS_CROPS[m.item],()=>{if(logistics.take(i,(k,n)=>farm.returnBags(k,n))){save();inspectLogistics(i);}else{closePanel();}}));
-  for(const [k,name] of Object.entries(LOGISTICS_CROPS))if((farm.baggedCrops()[k]??0)>0)panelBody.append(button('Colocar 1 '+name,()=>{if(logistics.feed(i,k,(c,n)=>farm.takeBags(c,n)))save();inspectLogistics(i);}));
+  if(processor){
+   if(Object.keys(PROCESSING[m.type]).length>1)for(const [k,r] of Object.entries(PROCESSING[m.type])){
+    const select=button('Produzir '+LOGISTICS_ITEMS[r.output],()=>{if(logistics.setRecipe(i,k))save();inspectLogistics(i);});
+    select.disabled=m.recipe===k||!!m.input||!!m.item;panelBody.append(select);
+   }
+   lines('Conecte a esteira na entrada azul e na saída laranja. Também é possível abastecer e recolher manualmente.');
+   if(m.input)panelBody.append(button('Recolher insumo '+LOGISTICS_ITEMS[m.input],()=>{if(logistics.takeInput(i,receiveLogisticStock))save();inspectLogistics(i);}));
+  }else lines('Os produtos seguem automaticamente pelas esteiras conectadas. A moenda e a prensa recebem grãos e devolvem produtos pelas suas portas.');
+  if(m.item){const item=m.item;panelBody.append(button('Recolher '+LOGISTICS_ITEMS[item],()=>{if(logistics.at(i)?.item===item&&logistics.take(i,receiveLogisticStock))save();inspectLogistics(i);}));}
+  for(const [k,name] of Object.entries(LOGISTICS_ITEMS))if(logisticStock(k)>0&&(!processor||k===m.recipe)){
+   const b=button('Colocar 1 '+name,()=>{if(logistics.feed(i,k,takeLogisticStock))save();inspectLogistics(i);});
+   b.disabled=processor?!!m.input:!!m.item;panelBody.append(b);
+  }
  }
  const remove=button('Remover '+(m.type==='tunnel'?'o par':'a peça'),()=>{
   const r=logistics.remove(i);if(!r.ok){lines(r.reason);return;}refreshLogisticsCells(r.used);closePanel();if(buildType)uiText(el('logisticsNote'),'Removido. Toque em outra peça.');
- });remove.disabled=!!m.item||m.type==='tunnel'&&!!logistics.nodes.get(m.link)?.item;panelBody.append(remove);
- panelBody.append(button('Voltar',closePanel));
+ });remove.disabled=!!m.item||!!m.input||m.type==='tunnel'&&!!logistics.nodes.get(m.link)?.item;panelBody.append(remove);
+ panelBody.append(button('Atualizar',()=>inspectLogistics(i,removing)),button('Voltar',closePanel));
 }
 function mapTap(e){
  const p=mapPoint(e.clientX,e.clientY);if(!p)return;
@@ -3484,7 +3519,7 @@ function trialBag(back=null){
  inventoryRows([
   ['Saldo de teste',trialMoney(s.cash)],['Minério de ferro bruto',s.ore],['Chapas de aço',s.plates],
   ['Trigo ensacado',bags.wheat??0],['Canola ensacada',bags.canola??0],['Milho ensacado',bags.corn??0],
-  ['Farinha na moenda',s.flour],['Farinha no caminhão',haul?.cargo??0],['Trigo na carretinha',compactHaul?.cargo??0],['Moenda',s.kit?'Na bolsa':s.mill?'No campo '+s.mill.id:s.orderAt!==null?'Encomendada':'Não comprada']
+  ['Farinha disponível',s.flour],['Fubá disponível',s.goods.cornmeal],['Óleo de canola',s.goods.oil],['Farinha no caminhão',haul?.cargo??0],['Trigo na carretinha',compactHaul?.cargo??0],['Moenda',s.kit?'Na bolsa':s.mill?'No campo '+s.mill.id:s.orderAt!==null?'Encomendada':'Não comprada']
  ]);
  lines('Os grãos entram aqui depois de usar Ensacar grãos no campo.');
  const rows=document.createElement('div');rows.className='rows';panelBody.append(rows);
@@ -4506,7 +4541,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01110';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01111';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -4945,7 +4980,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('mark'),'Demarcar campo');uiText(el('homePlot'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('companies'),'Comércio');uiText(el('labVersion'),'LAB 0.1.110 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('companies'),'Comércio');uiText(el('labVersion'),'LAB 0.1.111 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);uiText(el('mark'),'Campo retangular (opcional)');}
  if(!isCampaign){
@@ -4965,7 +5000,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.110 · SANDBOX':'LAB 0.1.110 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.111 · SANDBOX':'LAB 0.1.111 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Obras e leve a SET7 à margem que quiser.':defaultHint);
  if(campArrival==='cinematic'){

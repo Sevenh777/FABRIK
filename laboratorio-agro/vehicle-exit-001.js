@@ -24,10 +24,11 @@ export function vehicleDistance(kind,p,x,z){
  if(kind==='backhoe'&&p.outriggers>.05){const u=.67+.69*p.outriggers;d=Math.min(d,box(u-.25,u+.25,-1.32,-1.84));}
  return d;
 }
-export function nearbyBoardable(entries,x,z,reach=.85){
+export function nearbyBoardable(entries,x,z,reach=.85,includeRepair=false){
  let best=null,dist=Infinity;
  for(const v of entries){
-  if(!v.boardable)continue;
+  // Repair action is opt-in: existing board/inspect paths still exclude broken vehicles.
+  if(!v.boardable&&!(includeRepair&&v.repairable))continue;
   const d=vehicleDistance(v.id,v.pose,x,z);
   if(d<=reach&&d<dist){best=v;dist=d;}
  }

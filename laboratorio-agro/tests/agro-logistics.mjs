@@ -59,3 +59,38 @@ test('belt turn uses the connected lateral input and rejects wrong-facing tunnel
  for(let t=0;t<10;t++)g.step();
  assert.equal(g.at(at(w,3)).item,'wheat');
 });
+
+test('mill and press accept only configured raw grains from rear, process one-for-one, output moves through full network',()=>{
+ for(const [type,recipe,product] of [['mill','wheat','flour'],['mill','corn','cornmeal'],['press','canola','oil']]){
+  const {w,g,build}=setup();
+  build('belt',[p(1)],0);build(type,[p(2)],0);
+  assert(g.exists(at(w,2))&&g.exists(at(w,3)));assert(g.setRecipe(at(w,3),recipe));
+  build('belt',[p(4)],0);build('tunnel',[p(5),p(8)],0);build('split',[p(9)],0);build('belt',[p(10)],0);build('belt',[p(10,4)],0);build('merge',[p(11)],0);build('belt',[p(12)],0);
+  let stock=3,out=0;
+  assert(g.feed(at(w,1),'oil',()=>true));g.step();assert.equal(g.at(at(w,1)).item,'oil');assert(g.take(at(w,1),()=>true));
+  for(let t=0;t<200;t++){
+   if(stock)g.feed(at(w,1),recipe,()=>{stock--;return true;});
+   g.step();
+   g.take(at(w,12),(k,n)=>{assert.equal(k,product);out+=n;return true;});
+   const stored=[...g.nodes.values()].reduce((n,m)=>n+Number(!!m.input)+Number(!!m.item),0);
+   assert.equal(stock+stored+out,3);
+  }
+  assert.equal(out,3);
+ }
+});
+test('processor recipe cannot change or remove while loaded, wrong facing belts do not enter, output congestion and save preserve work',()=>{
+ const {w,g,build}=setup();
+ build('mill',[p(3)],0);build('belt',[p(3,4)],1);
+ g.feed(at(w,3,4),'wheat',()=>true);g.step();
+ assert.equal(g.at(at(w,3,4)).item,'wheat');assert.equal(g.at(at(w,3)).input,null);
+ assert(g.feed(at(w,3),'wheat',()=>true));
+ assert(!g.setRecipe(at(w,3),'corn'));assert(!g.remove(at(w,4)).ok);
+ const snapshot=g.snapshot();const fresh=world(),restored=createAgroLogistics(fresh,()=>true,snapshot);
+ assert.deepEqual(snapshot,restored.snapshot());for(let t=0;t<3;t++)restored.step();
+ assert.equal(restored.at(at(fresh,3)).item,'flour');
+ assert(restored.feed(at(fresh,3),'wheat',()=>true));for(let t=0;t<20;t++)restored.step();
+ assert(restored.at(at(fresh,3)).input==='wheat'&&restored.at(at(fresh,3)).item==='flour');
+ assert(!restored.remove(at(fresh,3)).ok);
+ assert(restored.take(at(fresh,3),()=>true));assert(restored.takeInput(at(fresh,3),()=>true));
+ assert(restored.setRecipe(at(fresh,3),'corn'));assert(restored.remove(at(fresh,4)).ok);
+});

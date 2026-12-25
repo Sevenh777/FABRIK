@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.110
+# FABRIK Agro · LAB 0.1.111
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -547,3 +547,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Reutiliza o planejador de percurso e as geometrias de esteiras do FABRIK 3D; terminais e junções seguem as medidas e materiais originais. A renderização agrupa as peças estáticas por geometria/material com instâncias.
 - Grãos existentes podem ser colocados/recolhidos nas peças; avançam por tick, dividem de forma alternada, convergem e atravessam os terminais. Congestionamento retém os itens. Nenhum item é criado ou descartado ao transportar/remover.
 - Saves mantêm peças e carga; partidas antigas começam sem rede. As peças reservam suas células, não tomam terras de plantio, estradas, jazidas ou instalações. Integração automática com moenda, silo e máquinas agrícolas será uma etapa posterior.
+
+### LAB 0.1.111 — Moenda e prensa conectadas
+- Construção → Moenda (trigo → farinha ou milho → fubá) e Prensa (canola → óleo), duas células, entrada azul e saída laranja alinhadas à altura das esteiras, orientação giratória, modelos 3D de equipamento agrícola com acionamento animado.
+- Recebem grãos reais pela porta traseira e descarregam automaticamente pelo terminal dianteiro. Um insumo processado produz uma unidade; aguarda se a saída estiver cheia, não aceita material incompatível e a troca de receita/desmontagem protege os estoques.
+- Farinha, fubá e óleo embalado também passam por linhas comuns, divisores, combinadores e subterrâneas; recolhimento registra o produto no inventário comercial existente. Saves continuam compatíveis. A moenda inicial manual e o tutorial permanecem disponíveis. Equipamentos gratuitos até definição da loja e do balanceamento.
+- Sandbox: veículo avariado por dano total continua visível, agora com ação Reparar quando o jogador se aproxima. Restaura geometria e embarque sem mudar posição, braço ou carga; veículo destruído não pode ser pilotado.

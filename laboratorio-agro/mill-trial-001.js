@@ -9,7 +9,7 @@ const initial=()=>({version:1,cash:MILL_TRIAL.startCash,ore:MILL_TRIAL.startOre,
  mill:null,grindAt:null,flour:0});
 export function createMillTrial({clock,wheat,takeWheat},saved){
  const C=MILL_TRIAL;
- let s=initial();
+ let s=initial(),goods={cornmeal:n(saved?.goods?.cornmeal)?saved.goods.cornmeal:0,oil:n(saved?.goods?.oil)?saved.goods.oil:0};
  if(saved?.version===1&&[saved.cash,saved.ore,saved.plates,saved.flour].every(n)&&typeof saved.kit==='boolean'&&
   (saved.orderAt===null||n(saved.orderAt))&&(saved.grindAt===null||n(saved.grindAt))&&
   (saved.source===null||['retail','commission'].includes(saved.source))&&
@@ -32,7 +32,7 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
   return result(true,custom?'Pedido feito. Volte para retirar a moenda quando estiver pronta.':'Moenda comprada. Leve para um campo.');
  }
  return {
-  state:()=>({...s,mill:s.mill?{...s.mill}:null}),purchaseReady,
+  state:()=>({...s,goods:{...goods},mill:s.mill?{...s.mill}:null}),purchaseReady,
   spendCash(amount){
    if(!n(amount)||!amount||s.cash<amount)return false;
    s.cash-=amount;return true;
@@ -63,6 +63,19 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
    if(s.grindAt===null||s.grindAt>clock())return false;
    if(s.flour<=Number.MAX_SAFE_INTEGER-C.flourPerBatch)s.flour+=C.flourPerBatch;
    s.grindAt=null;return true;
+  },
+  productStock:k=>k==='flour'?s.flour:goods[k]??0,
+  takeProduct(k,quantity){
+   if(!['flour','cornmeal','oil'].includes(k)||!n(quantity)||!quantity||quantity>(k==='flour'?s.flour:goods[k]))return false;
+   if(k==='flour')s.flour-=quantity;else goods[k]-=quantity;return true;
+  },
+  receiveProduct(k,quantity){
+   if(!['flour','cornmeal','oil'].includes(k)||!n(quantity)||!quantity||quantity>Number.MAX_SAFE_INTEGER-(k==='flour'?s.flour:goods[k]))return false;
+   if(k==='flour'){// Reserve the capacity of any old manual grinding batch.
+    if(s.grindAt!==null&&quantity>Number.MAX_SAFE_INTEGER-s.flour-C.flourPerBatch)return false;
+    s.flour+=quantity;
+   }else goods[k]+=quantity;
+   return true;
   },
   flourStock:()=>s.flour,
   loadFlour(quantity){

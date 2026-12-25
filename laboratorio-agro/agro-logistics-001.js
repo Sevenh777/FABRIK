@@ -1,16 +1,24 @@
 // Agro logistics only: same footprint, direction and 2–6 cell tunnel convention
 // as FABRIK 3D. No factory recipes, economy or industrial simulation imported.
 import {CROPS} from './crop-stages-001.js?v=003';
-export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea'});
+export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea',mill:'Moenda',press:'Prensa'});
 export const DIRECTIONS=Object.freeze([[1,0],[0,1],[-1,0],[0,-1]]);
 const validDir=d=>Number.isInteger(d)&&d>=0&&d<4;
-const crop=k=>Object.hasOwn(CROPS,k);
+export const LOGISTICS_ITEMS=Object.freeze({...CROPS,flour:'Farinha de trigo',cornmeal:'Fubá',oil:'Óleo de canola'});
+// One unit of grain yields one unit of product, matching existing Agro chains.
+// Automatic processing runs in 0.4 s simulation ticks, independent of camera.
+export const PROCESSING=Object.freeze({
+ mill:Object.freeze({wheat:Object.freeze({output:'flour',ticks:3}),corn:Object.freeze({output:'cornmeal',ticks:4})}),
+ press:Object.freeze({canola:Object.freeze({output:'oil',ticks:4})})
+});
+export const isProcessor=type=>Object.hasOwn(PROCESSING,type);
+const validItem=k=>Object.hasOwn(LOGISTICS_ITEMS,k);
 const fail=reason=>({ok:false,reason});
 export function createAgroLogistics(world,free=()=>true,saved=null){
  const nodes=new Map(),owners=new Map(),moves=new Map();
  const near=(i,d)=>{const p=world.coords(i),[x,z]=DIRECTIONS[d];return world.idx(p.x+x,p.z+z);};
  const side=(i,m)=>near(i,(m.dir+(m.flip?1:3))%4);
- const cells=(i,m)=>m.type==='split'||m.type==='merge'?[i,side(i,m)]:[i];
+ const cells=(i,m)=>m.type==='split'||m.type==='merge'?[i,side(i,m)]:isProcessor(m.type)?[i,near(i,m.dir)]:[i];
  const owner=i=>owners.get(i),at=i=>nodes.get(owner(i)),exists=i=>owners.has(i);
  function claim(i,m){nodes.set(i,m);for(const j of cells(i,m)){owners.set(j,i);world.agroSolids.add(j);}}
  const check=(entries,loading=false)=>{
@@ -23,7 +31,7 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   return {ok:true,entries,used:[...used]};
  };
  const direction=(a,b)=>DIRECTIONS.findIndex(([x,z])=>x===b.x-a.x&&z===b.z-a.z);
- const empty=(type,dir,flip=false)=>({type,dir,flip,item:null,turn:0});
+ const empty=(type,dir,flip=false)=>({type,dir,flip,item:null,turn:0,...(isProcessor(type)?{recipe:Object.keys(PROCESSING[type])[0],input:null,remaining:0}:{})});
  function plan(type,points,dir=0,flip=false){
   if(!Object.hasOwn(LOGISTICS,type)||!validDir(dir)||!Array.isArray(points)||!points.length||points.length>256)return fail('Selecione o local da peça.');
   const ix=points.map(p=>world.idx(p.x,p.z));
@@ -48,13 +56,22 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   return check(entries);
  }
  function build(type,points,dir,flip){const p=plan(type,points,dir,flip);if(p.ok)for(const [i,m] of p.entries)claim(i,m);return p;}
- function outputs(i,m){if(m.type==='tunnel'&&m.role==='in')return [m.link];if(m.type==='split')return [near(i,m.dir),near(side(i,m),m.dir)];return [near(i,m.dir)];}
- function accepts(raw,d){const m=at(raw);if(!m)return false;if(m.type==='tunnel')return m.role==='in'&&m.dir===d;if(m.type==='merge'||m.type==='split')return m.dir===d;return (m.dir+2)%4!==d;}
+ function outputCell(i,m){return isProcessor(m.type)?near(i,m.dir):i;}
+ function outputs(i,m){if(m.type==='tunnel'&&m.role==='in')return [m.link];if(m.type==='split')return [near(i,m.dir),near(side(i,m),m.dir)];return [near(outputCell(i,m),m.dir)];}
+ function accepts(raw,d,k){const m=at(raw);if(!m)return false;
+  if(isProcessor(m.type))return raw===owner(raw)&&m.dir===d&&m.recipe===k;
+  if(m.type==='tunnel')return m.role==='in'&&m.dir===d;
+  if(m.type==='merge'||m.type==='split')return m.dir===d;return (m.dir+2)%4!==d;
+ }
  function step(){
   moves.clear();
-  // Snapshot occupancy prevents a unit from travelling multiple cells in a tick.
-  const occupied=new Set([...nodes].filter(([,m])=>m.item).map(([i])=>i));
-  const transfers=[];
+  // Process only previously accepted input. If the exit is full, keep the
+  // completed work in the machine; no silent deletion or conversion.
+  for(const m of nodes.values())if(isProcessor(m.type)&&m.input&&!m.item){
+   if(m.remaining>0)m.remaining--;
+   if(m.remaining===0){m.item=PROCESSING[m.type][m.recipe].output;m.input=null;}
+  }
+  const occupied=new Set([...nodes].filter(([,m])=>isProcessor(m.type)?m.input:m.item).map(([i])=>i)),transfers=[];
   for(const [i,m] of nodes){
    if(!m.item)continue;
    const outs=outputs(i,m);
@@ -62,21 +79,34 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
     const lane=(j+m.turn)%outs.length,raw=outs[lane],target=owner(raw),n=nodes.get(target);
     if(!n||occupied.has(target))continue;
     const underground=m.type==='tunnel'&&m.role==='in';
-    if(underground?!(n.role==='out'&&n.link===i):!accepts(raw,m.dir))continue;
-    transfers.push({from:i,to:target,raw,k:m.item,underground,lane});occupied.add(target);
-    if(m.type==='split')m.turn=(lane+1)%2;
+    if(underground?!(n.role==='out'&&n.link===i):!accepts(raw,m.dir,m.item))continue;
+    transfers.push({from:i,fromRaw:outputCell(i,m),to:target,raw,k:m.item,underground,lane});
+    occupied.add(target);if(m.type==='split')m.turn=(lane+1)%2;
     break;
    }
   }
-  for(const t of transfers){nodes.get(t.from).item=null;nodes.get(t.to).item=t.k;moves.set(t.to,t);}
+  for(const t of transfers){
+   nodes.get(t.from).item=null;const n=nodes.get(t.to);
+   if(isProcessor(n.type)){n.input=t.k;n.remaining=PROCESSING[n.type][n.recipe].ticks;}
+   else{n.item=t.k;moves.set(t.to,t);}
+  }
   return transfers.length;
  }
- function feed(i,k,take){const m=at(i);if(!m||m.item||!crop(k)||!take(k,1))return false;m.item=k;moves.delete(owner(i));return true;}
+ function feed(i,k,take){
+  const m=at(i);if(!m||!validItem(k))return false;
+  if(isProcessor(m.type)){
+   if(m.input||k!==m.recipe||!take(k,1))return false;
+   m.input=k;m.remaining=PROCESSING[m.type][k].ticks;return true;
+  }
+  if(m.item||!take(k,1))return false;m.item=k;moves.delete(owner(i));return true;
+ }
  function take(i,receive){const m=at(i);if(!m?.item||!receive(m.item,1))return false;m.item=null;moves.delete(owner(i));return true;}
+ function takeInput(i,receive){const m=at(i);if(!isProcessor(m?.type)||!m.input||!receive(m.input,1))return false;m.input=null;m.remaining=0;return true;}
+ function setRecipe(i,k){const m=at(i);if(!isProcessor(m?.type)||!Object.hasOwn(PROCESSING[m.type],k)||m.input||m.item)return false;m.recipe=k;return true;}
  function remove(i){
   const id=owner(i),m=nodes.get(id);if(!m)return fail('Selecione uma estrutura.');
   const ids=m.type==='tunnel'?[id,m.link]:[id];
-  if(ids.some(j=>nodes.get(j)?.item))return fail('Recolha os materiais antes de remover.');
+  if(ids.some(j=>nodes.get(j)?.item||nodes.get(j)?.input))return fail('Recolha os materiais antes de remover.');
   const used=[];
   for(const j of ids){for(const k of cells(j,nodes.get(j))){owners.delete(k);world.agroSolids.delete(k);used.push(k);}nodes.delete(j);moves.delete(j);}
   return {ok:true,used};
@@ -90,7 +120,11 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   const entries=saved.nodes.map(row=>{
    if(!Array.isArray(row)||row.length!==2)throw Error('Peça inválida.');
    const [i,m]=row;
-   if(!Number.isInteger(i)||!m||!Object.hasOwn(LOGISTICS,m.type)||!validDir(m.dir)||typeof m.flip!=='boolean'||![0,1].includes(m.turn)||m.item!==null&&!crop(m.item))throw Error('Peça inválida.');
+   if(!Number.isInteger(i)||!m||!Object.hasOwn(LOGISTICS,m.type)||!validDir(m.dir)||typeof m.flip!=='boolean'||![0,1].includes(m.turn)||m.item!==null&&!validItem(m.item))throw Error('Peça inválida.');
+   if(isProcessor(m.type)){
+    const recipe=PROCESSING[m.type][m.recipe];
+    if(!recipe||m.item!==null&&m.item!==recipe.output||m.input!==null&&m.input!==m.recipe||!Number.isInteger(m.remaining)||m.remaining<0||m.remaining>recipe.ticks||(m.input===null&&m.remaining!==0))throw Error('Processamento inválido.');
+   }
    return [i,{...m}];
   });
   const valid=check(entries,true),by=new Map(entries);
@@ -101,5 +135,5 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   }
   for(const [i,m] of entries)claim(i,m);
  }
- return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,step,feed,take,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m}])})};
+ return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,step,feed,take,takeInput,setRecipe,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m}])})};
 }

@@ -87,6 +87,15 @@ export function createCampaign(old){
    if(!Object.hasOwn(CAMP_FLEET,id)||!owned||fleet[id]||cash<CAMP_FLEET[id].price||!park())return false;
    cash-=CAMP_FLEET[id].price;fleet[id]=true;return true;
   },
+  productStock:k=>({flour,cornmeal,oil})[k]??0,
+  takeProduct(k,n){
+   if(!Number.isSafeInteger(n)||n<=0||n>({flour,cornmeal,oil})[k]||!['flour','cornmeal','oil'].includes(k))return false;
+   if(k==='flour')flour-=n;else if(k==='cornmeal')cornmeal-=n;else oil-=n;return true;
+  },
+  receiveProduct(k,n){
+   if(!Number.isSafeInteger(n)||n<=0||!['flour','cornmeal','oil'].includes(k)||({flour,cornmeal,oil})[k]+n>1e9)return false;
+   if(k==='flour')flour+=n;else if(k==='cornmeal')cornmeal+=n;else oil+=n;return true;
+  },
   flourStock:()=>flour,
   loadFlour(n){
    if(!Number.isSafeInteger(n)||n<=0||n>flour)return false;
