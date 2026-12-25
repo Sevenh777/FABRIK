@@ -353,7 +353,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Aprovação e mesclagem: aprovada e mesclada em 25/12/2026 (PR #74).
 
 ### Fase 05.6 — Integração final da infraestrutura industrial (25/12/2026)
-- Branch: `claude/friendly-mccarthy-xv5gtp`; base `56138ce`; commits no pull request. Versão proposta: 0.3.106.
+- Branch: `claude/friendly-mccarthy-xv5gtp`; base `56138ce`; commits no pull request. Versão 0.3.106.
 - Oito decisões registradas no documento 10, seção 18; regras implementadas na seção 19. Nenhum parâmetro alterado.
 - Correções: estação que derrubava a rede em ciclo, andamento ao reabrir em crise, situação da ordem de manutenção e aviso de armazém parado.
 - Saves: campo opcional novo, `power.wait`, com a contagem para religar a rede. Os da 0.3.105 abrem com o mesmo conteúdo.

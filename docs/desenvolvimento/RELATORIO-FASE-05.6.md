@@ -1,6 +1,6 @@
 # Fase 05.6 — Integração final da infraestrutura industrial
 
-**Estado:** aprovada funcionalmente; correção de desempenho concluída, aguarda aprovação para mesclar | **Versão:** LAB 0.3.105 → 0.3.106 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #77) | **Versão:** LAB 0.3.105 → 0.3.106 | **Data:** 25/12/2026
 **Branch:** `claude/friendly-mccarthy-xv5gtp` | **Base:** `56138ce`
 
 Energia, desgaste, manutenção, armazenamento e contratos foram testados juntos, em operação normal e em crise. Apareceram cinco problemas, todos corrigidos. Nenhum parâmetro mudou.
