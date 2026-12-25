@@ -1,6 +1,6 @@
 # Tarefa 04.3 — Contratos simultâneos, prioridades e cancelamento
 
-**Estado: implementada, aguardando aprovação do proprietário.**
+**Estado: aprovada e mesclada (PR #67).** A próxima tarefa ainda não foi definida.
 
 ## Objetivo
 Vários contratos ativos por empresa, com fila de prioridade, distribuição correta das entregas e cancelamento voluntário.

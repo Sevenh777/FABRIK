@@ -1,6 +1,6 @@
 # Fase 04.3 — Contratos simultâneos, prioridades e cancelamento
 
-**Estado:** implementada, aguardando aprovação | **Versão:** LAB 0.3.97 → 0.3.98 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #67) | **Versão:** LAB 0.3.97 → 0.3.98 | **Data:** 25/12/2026
 **Branch:** `claude/awesome-euler-cxg3zy` | **Base:** `aa84403` | **Commit do código:** `86f24a9`
 
 ## O que mudou
@@ -17,7 +17,7 @@
 | Recorrente | −1; sem perda entre dois ciclos | Encerra, sem perda |
 | Do capítulo | −1 | Sem prazo |
 
-Os valores de reputação são iniciais e ficam em `contractTypes`; a divisão da TIMBER, em `deliveryPriorities`. Ambos em `economy-001.js`.
+Os valores de reputação foram aprovados pelo proprietário e ficam em `contractTypes`; a divisão da TIMBER, em `deliveryPriorities`. Ambos em `economy-001.js`.
 
 ## Proteções
 - Cada item vai a um único contrato. A carga na doca fica reservada para o contrato de destino.
@@ -36,6 +36,5 @@ Os valores de reputação são iniciais e ficam em `contractTypes`; a divisão d
 - **Voltar à 0.3.97:** ela recusa saves da 0.3.98. Exporte uma cópia antes de atualizar.
 - **Renda:** sem limite de contratos, vários recorrentes podem se acumular. O efeito na economia não foi medido.
 
-## Decisões pendentes
-1. **Perdas de reputação:** manter 1 e 2 pontos?
-2. **Venda por esteira nas outras empresas:** hoje só a TIMBER vende por esteira, então só ela tem a escolha entre contratos e venda. Estender às demais?
+## Decisão pendente
+- **Venda por esteira nas outras empresas:** hoje só a TIMBER vende por esteira, então só ela tem a escolha entre contratos e venda. Estender às demais?
