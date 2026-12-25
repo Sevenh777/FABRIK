@@ -62,7 +62,7 @@ test('C05 inteiro, com save recarregado em cada etapa e materiais conservados',(
   assert.match(said(t.step,s.w),/ATIVADA: os itens saem/);assert(s.c.setStorageExport(p.x,p.z,false));s.v.exportOff=i;
  });
  stepper(t,s)('C05-09',()=>{assert.match(said(t.step,s.w),/× para continuar/);s.v.screen=null;assert.match(said(t.step,s.w),/Voltar ao mapa/);s.v.visiting=false;});
- assert.equal(t.id,'entrega-timber');assert(steps.every(x=>t.status(x.id)==='done'));
+ assert.equal(t.id,'C06-01');assert(steps.every(x=>t.status(x.id)==='done'));
  assert.equal(s.c.inv.stone,5);assert.equal(s.c.getCash(),0);assert.equal(s.c.counters().sold.manual.stone||0,0);
  // A entrega em curso aproveita o depósito da lição.
  const lane=introTimberLane(s.c,s.c.firstTimberOrder());assert.equal(s.c.idx(lane.x,lane.z),i);assert(lane.store);
@@ -126,11 +126,11 @@ test('erros: girado, fora da marca, removido, sem pedra, saída ligada, filtro e
 test('pular e percorrer o capítulo não dá dinheiro nem item',()=>{
  const s=world(),{c,w}=s,t=engine(c),before=[c.getCash(),copy(c.inv),copy(c.kit)];
  while(t.step?.chapter===5){t.update(w);if(t.step?.chapter===5)t.skip(t.id);}
- assert.equal(t.id,'entrega-timber');assert.deepEqual([c.getCash(),copy(c.inv),copy(c.kit)],before);
+ assert.equal(t.id,'C06-01');assert.deepEqual([c.getCash(),copy(c.inv),copy(c.kit)],before);
 });
 
 test('pedido já aceito em save antigo segue a entrega; pedido aberto passa por C05',()=>{
- const c=make();assert.equal(engine(c).id,'C05-01');assert(c.acceptFirstTimberOrder());assert.equal(engine(c).id,'entrega-timber');
+ const c=make();assert.equal(engine(c).id,'C05-01');assert(c.acceptFirstTimberOrder());assert.equal(engine(c).id,'C06-01');
  // Quem aceita o pedido já dentro de C05 continua no capítulo.
  const t=engine(make());assert.equal(engine(c,t.save(),t.legacy).id,'C05-01');
 });

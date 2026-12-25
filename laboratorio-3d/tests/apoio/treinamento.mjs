@@ -1,0 +1,122 @@
+// Apoio aos testes do treinamento: uma fábrica como a do fim de C05 e um jogador simulado.
+// O jogador só usa ações reais do núcleo: coletar, vender, comprar, construir, abastecer e transferir.
+import assert from 'node:assert/strict';
+import {createFabrik3DCore} from '../../fabrik-regiao-043.js';
+import {createVillageRoads} from '../../village-roads-001.js';
+import {trainingScript,scriptFor,forDevice} from '../../training-script-001.js';
+import {trainingTasks} from '../../training-002.js';
+import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../../save-transfer-001.js';
+import {createTraining} from '../../training-engine-001.js';
+import {createGuide} from '../../guide-positions-001.js';
+import {createLines} from '../../training-lines-001.js';
+
+export const make=(state,extra={})=>createFabrik3DCore({empty:true,size:192,state,roadPlanner:createVillageRoads,...extra});
+export const copy=x=>JSON.parse(JSON.stringify(x));
+export const by=id=>trainingScript.steps.find(s=>s.id===id);
+export const chapter=n=>trainingScript.steps.filter(s=>s.chapter===n);
+export const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+export const ticks=(c,n)=>{while(n--)c.tick();};
+export const engine=(c,saved,n=19)=>createTraining({...scriptFor(c),saved,legacyIndex:n});
+export const said=(s,w,d='touch')=>forDevice(typeof s.prompt==='function'?s.prompt(w):s.quick,d);
+const idle=()=>({tool:'inspect',screen:null,open:null,machine:null,visiting:false,position:null,mark:null,pending:null,selectedType:null,selected:null,withdrawn:{},exportOff:null,read:null,item:null,company:null,stateRead:false,tab:'sell',saved:0,located:null});
+
+// Mundo com a visão que a interface entrega ao roteiro.
+export function world(c=make(),guide=createGuide()){
+ const lines=createLines(guide),v=idle();
+ const w={core:c,pan:true,zoom:true,get view(){const l=lines.get(c);return {...v,near:v.company==='ferrum',lines:l,spot:null};}};
+ return {c,w,v,guide,L:()=>lines.get(c),D:()=>lines.get(c).depot,back(){Object.assign(v,idle());}};
+}
+// Fim de C05: linha de ferro ligada e depósito na faixa da TIMBER. Só o começo é dado; o resto é jogado.
+export function factory({planB=false,tries=300,cash=0}={}){
+ for(let n=0;n<tries;n++){
+  const guide=createGuide(),c=make(),plan=guide.get(c);if(!plan?.mine||!!plan.route===planB)continue;
+  const s=world(c,guide);c.kit.furnace=c.kit.mine=1;Object.assign(c.inv,{wood:300,plate:300,coal:60});
+  assert(c.build('furnace',plan.furnace.x,plan.furnace.z,plan.furnace.dir).ok);
+  const m=s.L().spot;assert(c.build('mine',m.x,m.z,m.dir).ok);assert(c.buildBeltPath(s.L().feed.path,0).ok);
+  if(!!s.L().route===planB)continue;
+  if(planB){const d=s.L().place;assert(c.build('storage',d.x,d.z,d.dir).ok);assert(c.buildBeltPath(s.L().store.path,0).ok);}
+  else assert(c.buildBeltPath(s.L().sale.path,0).ok);
+  const p=s.D().place;assert(p&&c.build('storage',p.x,p.z,p.dir).ok);
+  if(s.L().timber?.linked)continue; // a faixa da TIMBER já aproveitaria a linha do ferro
+  assert(c.feed(m.x,m.z,'coal',20));assert(c.feed(plan.furnace.x,plan.furnace.z,'coal',20));
+  Object.assign(c.inv,{wood:0,plate:0,coal:0});if(cash)grant(c,cash);
+  ticks(c,120);return s;
+ }
+ assert.fail('nenhum mapa '+(planB?'sem':'com')+' rota');
+}
+// Dinheiro de teste, por um save: o jogo não tem como conceder.
+export function grant(c,cash){const s=c.exportState();s.cash+=cash;c.restoreState?.(s);if(!c.restoreState)throw Error('sem restore');}
+export const reload=(c,t)=>{
+ const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save()};
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.113'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
+ return state;
+};
+export function player(s){
+ const {c,v}=s,at=i=>c.coords(i);
+ const p={
+  open:(i,type)=>Object.assign(v,{screen:'machine',machine:type??c.grid[i].type,open:i}),
+  stand:i=>Object.assign(v,{visiting:true,position:at(i),company:null}),
+  collect(k,n){for(let j=0;j<n;j++){const d=c.deposits.find(d=>d.k===k&&d.n&&d.cells.some(i=>c.unlocked(i)&&!c.grid[i]));assert(d,'jazida de '+k);const q=at(d.cells.find(i=>c.unlocked(i)&&!c.grid[i]));assert(c.collect(q.x,q.z).ok);if(j%4===3)c.tick();}},
+  need(k,n){if((c.inv[k]||0)<n)p.collect(k,n-c.inv[k]);},
+  // Reabastece tudo o que queima carvão e está ligado à linha.
+  refuel(){for(const [i,m] of c.grid.entries())if(m&&['mine','furnace','assembler'].includes(m.type)&&c.unlocked(i)&&(m.buf?.coal||0)<8&&!m.idleTest){p.need('coal',12);const q=at(i);c.feed(q.x,q.z,'coal',12);}},
+  wait(n){for(let i=0;i<n;i+=50){p.refuel();ticks(c,50);}},
+  // Ferro da própria linha: da esteira, da saída da fornalha ou do depósito do plano B.
+  plates(n){
+   const l=s.L();
+   for(let g=0;g<600&&c.inv.plate<n;g++){
+    if(!(g%10))p.refuel();ticks(c,4);
+    if(l.furnace!==null){const q=at(l.furnace);if(c.grid[l.furnace].out?.plate)c.collect(q.x,q.z);}
+    for(const i of [l.store?.target].filter(i=>i!=null)){const q=at(i),n=c.grid[i]?.stock?.plate||0;if(n)c.transferStorage(q.x,q.z,'plate',n,true,{position:q});}
+    for(const q of l.sale?.path?.slice(1,-1)||[]){if(c.inv.plate>=n)break;if(c.grid[c.idx(q.x,q.z)]?.item==='plate')c.collect(q.x,q.z);}
+   }
+   assert(c.inv.plate>=n,'ferro da linha: '+c.inv.plate+'/'+n);
+  },
+  door(key){const m=c.companySpot(key);if(c.companyTrade(key,m).near)return m;for(let z=Math.floor(m.z)-12;z<m.z+12;z++)for(let x=Math.floor(m.x)-12;x<m.x+12;x++)if(c.companyTrade(key,{x,z}).near)return {x,z};throw Error('sem acesso a '+key);},
+  visit(key){Object.assign(v,{visiting:true,position:p.door(key),company:key,screen:key==='timber'?'yard':key,tab:'buy'});return v.position;},
+  sell(key,k,n){const r=c.sellToCompany(key,k,n,p.visit(key));assert(r.ok,r.reason);},
+  // Espera a renda da linha; no plano B, vende na FERRUM o que foi para o depósito.
+  earn(goal){for(let g=0;c.getCash()<goal;g++){assert(g<400,'dinheiro parado em '+c.getCash()+' de '+goal);p.wait(150);const l=s.L();if(!l.sale?.linked&&l.store){p.plates(1);p.sell('ferrum','plate',c.inv.plate);}}s.back();},
+  buy(key,k,n=1){p.earn(c.companyPrice(key,k,n));const r=c.buyFromCompany(key,k,n,p.visit(key));assert(r.ok,k+': '+r.reason);},
+  store(i,k,n){const q=at(i);p.stand(i);return c.transferStorage(q.x,q.z,k,n,false,{position:q});},
+  build(type,q){const r=c.build(type,q.x,q.z,q.dir??0);assert(r.ok,type+': '+r.reason);return c.idx(q.x,q.z);},
+ };
+ return p;
+}
+// O que o jogador faz em cada etapa. A etapa tem de terminar só com isso.
+export const actions={
+ 'C06-01':(s)=>{s.v.screen='yard';},
+ 'C06-02':(s)=>{s.v.read='reward';},
+ 'C06-03':({c})=>assert(c.acceptFirstTimberOrder()),
+ 'C06-04':(s,p)=>{s.back();p.need('wood',7);},
+ 'C06-05':({c})=>{for(let i=0;i<5;i++)assert(c.craftCatalog('plank'));},
+ 'C06-06':({c,L},p)=>{p.plates(2);p.need('wood',2);assert(c.buildBeltPath(L().timber.path,0).ok);},
+ 'C06-07':(s,p)=>{p.stand(s.D().store);p.open(s.D().store);},
+ 'C06-08':(s,p)=>assert.equal(p.store(s.D().store,'plank',10),10),
+ 'C06-09':({c,D})=>{const q=c.coords(D().store);assert(c.setStorageExport(q.x,q.z,true));},
+ 'C06-10':(s,p)=>{s.back();p.wait(300);},
+ 'C06-11':(s)=>Object.assign(s.v,{screen:'contractHistory',item:'timber'}),
+ 'C06-12':(s,p)=>{s.back();p.plates(5);assert(p.store(s.D().store,'plate',5));p.wait(100);},
+};
+// Joga até sair do capítulo. each: conferência extra a cada etapa.
+export function playChapter(s,t,n,each=()=>{}){
+ const p=player(s),seen=[];
+ t.update(s.w);
+ for(let g=0;t.step?.chapter===n;g++){
+  assert(g<60,'preso em '+t.id);const id=t.id;each(t,s);seen.push(id);
+  assert(actions[id],'sem ação para '+id);actions[id](s,p,t);t.update(s.w);
+  assert.notEqual(t.id,id,id+' não terminou · '+said(t.step??by(id),s.w));
+  s.v.read=null;s.v.withdrawn={};s.v.stateRead=false;
+ }
+ return seen;
+}
+// Textos curtos e sem erro em qualquer combinação de tela.
+export function checkTexts(s,steps,screens,types,indexes=[null]){
+ const {w,v,c}=s,old={...v};let n=0;
+ for(const step of steps)for(const tool of ['inspect','hand','belt','build'])for(const screen of [null,'machine','build','training',...screens])for(const visiting of [false,true])for(const i of indexes){
+  Object.assign(v,{tool,screen,machine:screen==='machine'?i===null?types[0]:c.grid[i]?.type:null,open:screen==='machine'?i:null,visiting,position:visiting?i===null?{x:1,z:1}:c.coords(i):null,mark:visiting?{distance:140,side:'atrás de você'}:null});
+  for(const d of ['touch','mouse','pad']){const x=said(step,w,d);n++;assert(typeof x==='string'&&x&&!/undefined|NaN|\[object/.test(x),step.id+' '+x);assert(x.length<=95,step.id+' '+x.length+' '+x);if(d!=='touch')assert.doesNotMatch(x,/\b[Tt]oque\b/,step.id+' '+d+': '+x);}
+  for(const k of ['target','focus','build','goal','tool','seller','panel','buy','open'])if(typeof step[k]==='function')assert.doesNotThrow(()=>step[k](w),step.id+' '+k);
+ }
+ Object.assign(v,old);return n;
+}

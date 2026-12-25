@@ -22,6 +22,14 @@ const counter=text=>w=>{
  if(v.screen!=='ferrum')return inspect;
  return typeof text==='function'?text(w):text;
 };
+// O mesmo, para qualquer empresa. A TIMBER abre o painel do pátio.
+export const screenOf=key=>key==='timber'?'yard':key;
+export const shopAt=(key,name,text)=>w=>{
+ const v=view(w);
+ if(v.company!==key)return v.visiting?v.screen?{touch:'Toque em × e vá até a '+name,mouse:'Clique em × e vá até a '+name,pad:'Pressione B e vá até a '+name}:'Vá até a '+name:'Toque em Ir à loja: '+name;
+ if(v.screen!==screenOf(key))return {touch:'Mire na '+name+' e toque em Inspecionar',mouse:'Mire na '+name+' e pressione E',pad:'Mire na '+name+' e pressione A'};
+ return typeof text==='function'?text(w):text;
+};
 const short=w=>missing(w.core)?'Faltam R$ '+missing(w.core)+' · Venda mais, ou colete e volte':null;
 
 const c01=s=>({chapter:1,legacy:2,lesson:0,fresh:true,...s});

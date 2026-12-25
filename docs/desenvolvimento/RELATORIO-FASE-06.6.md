@@ -1,6 +1,6 @@
 # Relatório da Fase 06.6 — Capítulo C05, armazenamento
 
-**Estado:** concluída, aguarda aprovação para mesclar | **Versão:** LAB 0.3.111 → 0.3.112 | **Data:** 25/12/2026
+**Estado:** aprovada e mesclada (PR #87, `7ddaa12`) | **Versão:** LAB 0.3.111 → 0.3.112 | **Data:** 25/12/2026
 **Branch:** `claude/wizardly-newton-q8baid` | **Base:** `8ab81b3` (merge do PR #86)
 
 ## O que muda para o jogador

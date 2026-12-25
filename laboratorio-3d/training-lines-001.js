@@ -1,4 +1,4 @@
-// Linhas do capítulo C04: mineradora → fornalha → Expedição, ou → depósito no plano B. E o depósito de C05.
+// Linhas dos capítulos C04 a C06: mineradora → fornalha → Expedição, ou → depósito no plano B. E o depósito de C05.
 // Só lê o núcleo: segue as esteiras construídas, calcula o trecho que falta e diz por que parou.
 import {introTimberLanes} from './training-timber-intro-001.js?v=002';
 import {beltPath,minePlace,storagePlace,positionRules} from './guide-positions-001.js?v=002';
@@ -103,12 +103,14 @@ function read(c,guide){
  // Sem fornalha ainda não dá para saber: o plano B só vale com a rota descartada de fato.
  const route=furnace===null||!!sale&&(!!sale.path||!!sale.clear);
  // O depósito só é procurado quando alguém pergunta.
- let depot,timber;
+ let depot,timber,delivery;
  const plan=()=>depot??=storeLine(c,furnace);
  const spot=furnace!==null&&!miners.length?guide.mine(c,c.coords(furnace)):null;
  return {furnace,miner:feed?.source??miners[0]??null,ship,feed,sale,route,spot,get store(){return plan().store;},get place(){return plan().place;},
   // Um lugar recusado por um obstáculo de passagem é procurado de novo.
-  get depot(){return timber=timber&&(timber.store!==null||timber.place)?timber:timberDepot(c,ship);}};
+  get depot(){return timber=timber&&(timber.store!==null||timber.place)?timber:timberDepot(c,ship);},
+  // C06: do depósito de C05 até a Expedição.
+  get timber(){const i=this.depot.store;return i===null||ship<0?null:delivery??=lineTo(c,i,[ship]);}};
 }
 // Depósito de C05, na faixa da TIMBER. Serve qualquer um cuja saída alcance a Expedição, menos o que já
 // recebe a produção: desligar a saída desse pararia as vendas do jogador.
@@ -148,6 +150,11 @@ export const fuelOf=m=>!m?0:m.electricOn?20:FUELS.reduce((n,k)=>n+(m.buf?.[k]||0
 // Primeira causa de parada da linha. null: está tudo certo. machine: a que precisa de atenção.
 export function lineTrouble(c,lines,kind){
  const say=(text,at,machine=null)=>({text,at,machine}),place=i=>c.coords(i);
+ if(kind==='timber'){
+  const line=lines.timber;
+  if(!line)return say('Falta o depósito perto da Expedição',null,'storage');
+  return line.linked?null:say(line.bad?'Esteira virada ou solta: corrija o trecho marcado':'A linha não chega à Expedição: complete as esteiras',line.bad??place(line.source));
+ }
  const m=c.grid[lines.miner],f=c.grid[lines.furnace],line=lines[kind];
  if(!f)return say('Falta a fornalha: construa outra perto do ferro',null,'furnace');
  if(!m)return say('Falta a mineradora: construa outra na jazida',null,'mine');

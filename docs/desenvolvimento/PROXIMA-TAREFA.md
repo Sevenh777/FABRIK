@@ -1,0 +1,38 @@
+# Próxima tarefa — conclusão da Fase 06 (em andamento)
+
+**Estado: autorizada e em andamento** desde 25/12/2026, na branch `claude/wizardly-newton-q8baid`, a partir da `main` 0.3.112 (`7ddaa12`). Um único PR consolidado no fim. Mesclar exige aprovação do proprietário.
+
+## Checkpoint
+Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes específicos.
+
+| Entrega | Estado | Onde |
+|---|---|---|
+| Viabilidade econômica de C11 | Simulada antes do capítulo; registro em 11, seção 4.6 | documento 11 |
+| C06 — Contratos (12 etapas), roteiro versão 6 | feito (0.3.113) | `training-contracts-001.js`, `tests/capitulo-contratos.mjs` |
+| C07 — Manutenção (10) | pendente | `training-maintenance-001.js` |
+| C08 — Fabricação (14) | pendente | `training-fabrication-001.js` |
+| C09 — Energia (23) | pendente | `training-energy-001.js` |
+| C10 — Progressão e pesquisa (12) | pendente | `training-progress-001.js` |
+| C11 — Operação independente (7) | pendente | `training-autonomy-001.js` |
+| Ajuda por inatividade | pendente | |
+| Central de Treinamento, CT-01, CT-02 e registro de dúvidas | pendente | |
+| 29 microtutoriais avançados | pendente | |
+| Cutscene introdutória | pendente | |
+| Integração, regressão, mapas, dispositivos, migrações e partida integral | pendente | |
+| Documentação, relatório final e PR | pendente | |
+
+Apoio aos testes: `laboratorio-3d/tests/apoio/treinamento.mjs` (fábrica do fim de C05 e jogador simulado).
+
+## Referências
+CLAUDE.md; ESTADO-ATUAL.md; documento 06; documento 11.
+
+## Condições já aprovadas ou registradas
+- Saves existentes e a conclusão do tutorial antigo são preservados (P6). IDs de etapas já gravados em saves não mudam.
+- Nenhum recurso gratuito. Fases narrativas não são antecipadas: o documento 09 trata da cutscene final.
+
+## Registrados para o futuro, sem data
+- Fase 05.5 — Logística e evolução das esteiras (documento 10, seção 17).
+- Jazidas finitas e expansão territorial, em etapa independente (documento 10, decisão 147).
+
+## Observação
+Este arquivo ficou vazio no commit da Fase 06.6 (`3bb6012`), por engano. As condições e os itens futuros acima foram recuperados da versão da Fase 06.5.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.112 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.113 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -722,7 +722,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.112</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.113</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="button" tabindex="0" aria-label="Energia fornecida: 0 kW de 0 kW. Abrir a rede elétrica" id="energyReadout" title="Rede elétrica: potência fornecida / demanda">
@@ -837,14 +837,14 @@ import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
 import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=113';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
-import {introTimberLesson} from './training-timber-intro-001.js?v=002';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
-import {trainingTasks,trainingTarget,timberLesson} from './training-002.js?v=010';
-import {scriptFor,chapterNames,forDevice} from './training-script-001.js?v=005';
-import {expedition,walkMark,markSide,portSide} from './training-chapters-001.js?v=004';
+import {trainingTasks,trainingTarget} from './training-002.js?v=010';
+import {scriptFor,chapterNames,forDevice} from './training-script-001.js?v=006';
+import {expedition,walkMark,markSide,portSide} from './training-chapters-001.js?v=005';
 import {createGuide} from './guide-positions-001.js?v=002';
-import {lesson as storageLesson} from './training-storage-001.js?v=001';
-import {createLines} from './training-lines-001.js?v=002';
+import {lesson as storageLesson} from './training-storage-001.js?v=002';
+import {lesson as contractLesson} from './training-contracts-001.js?v=001';
+import {createLines} from './training-lines-001.js?v=003';
 import {createHold} from './hold-collect-001.js?v=001';
 import {createTraining} from './training-engine-001.js?v=003';
 import {createInputDevice} from './input-device-001.js?v=001';
@@ -2480,7 +2480,7 @@ function renderPlacement(){
  inputLabel.position.set(p.x-dx*(arm?reach:1.26),1.02,p.z-dz*(arm?reach:1.26));
  if(arm){previewInput.position.set(p.x-dx*(reach+.24),.51,p.z-dz*(reach+.24));previewOutput.position.set(p.x+dx*(reach-.48),.52,p.z+dz*(reach-.48));}
  previewInput.visible=p.type!=='storage'&&!['mine','forest'].includes(baseType(p.type));
- inputLabel.visible=previewInput.visible;outputLabel.visible=p.type!=='storage'||(!core.sandbox&&training.is('entrega-timber'));
+ inputLabel.visible=previewInput.visible;outputLabel.visible=p.type!=='storage';
  previewOutput.visible=outputLabel.visible;
  for(const a of generatorInputArrows)a.visible=false;
  if(energy){previewInput.visible=inputLabel.visible=p.type==='generator';previewOutput.visible=outputLabel.visible=false;}
@@ -2798,7 +2798,7 @@ function setBeltEnd(prefix,end){
 }
 // Do ponto 1 ao ponto 2 do guia, vale o percurso das setas amarelas, mesmo recomeçando no meio da linha.
 function guidedPath(p){
- const link=selected==='belt'&&!drafts.length&&beltHelp&&!beltHelp.sent&&beltHelp.step!=='entrega-timber'?beltHelp.link:null;
+ const link=selected==='belt'&&!drafts.length&&beltHelp&&!beltHelp.sent?beltHelp.link:null;
  const machine=q=>core.inspectAt(q.x,q.z)?.index;
  if(!link?.path||dragPath.length!==1||machine(p)===undefined||machine(p)!==machine(link.target))return null;
  const from=machine(dragPath[0])===machine(link.source)?0:link.path.findIndex(q=>q.x===dragPath[0].x&&q.z===dragPath[0].z&&core.grid[core.idx(q.x,q.z)]?.type==='belt');
@@ -3550,7 +3550,7 @@ function openGraphicsSettings(){
  if(!dlg.open)dlg.showModal();
 }
 document.querySelector('#graphicsSettings').onclick=openGraphicsSettings;
-function panelStart(screen,title){syncGraphicControls=null;inspectedPowerType=null;clearStructureActions();resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
+function panelStart(screen,title){syncGraphicControls=null;inspectedPowerType=null;clearStructureActions();resetGuideThumbs();const old=dlg.dataset.screen;dlg.dataset.screen=screen;delete dlg.dataset.item;body.replaceChildren();document.querySelector('#economyTitle').textContent=title;if(old!==screen)dlg.scrollTop=0;}
 function uiStat(label,value){const e=element('div');e.append(element('span','ui-caption',label),element('strong','',value));return e}
 function uiSelect(options,label){const s=element('select');s.setAttribute('aria-label',label);for(const [id,name] of options){const o=element('option','',name);o.value=id;s.append(o)}return s}
 let shopTab='buy',shopQuery='',shopCategory='all';
@@ -3822,7 +3822,9 @@ function appendStoragePanel(p,smart=false){
  const details=element('details','ui-card'),summary=element('summary','','Transferência manual'),reach=element('span','powerNote');details.append(summary,reach);details.open=false;details.dataset.transfer='';
  const picker=uiSelect(depot?.product?[...options].sort((a,b)=>(b[0]===depot.product)-(a[0]===depot.product)):options,'Material para transferência'),qty=document.createElement('input');
  qty.type='number';qty.min='1';qty.step='1';qty.value='10';qty.style.width='80px';qty.setAttribute('aria-label','Quantidade');
- if(!core.sandbox&&training.is('C04-21'))picker.value='plate';
+ if(!core.sandbox&&training.is('C04-21','C06-12'))picker.value='plate';
+ if(!core.sandbox&&training.is('C06-12'))qty.value=contractLesson.iron;
+ if(!core.sandbox&&training.step?.chapter===6&&!training.is('C06-12'))picker.value='plank';
  if(!core.sandbox&&training.is('C05-03','C05-04','C05-05','C05-06','C05-07')){picker.value='stone';qty.value=storageLesson.stone;}
  const pickerRow=element('div','ui-row');pickerRow.append(picker,qty);details.append(pickerRow);
  const available=element('div','ui-caption');details.append(available);
@@ -3853,12 +3855,6 @@ function appendStoragePanel(p,smart=false){
   if(smart){
    refreshSmart(d);
   }else{
-   const hint=body.querySelector('[data-delivery-hint]');
-   if(hint){
-    const lesson=timberLesson(core),local=lesson.target?.x===p.x&&lesson.target?.z===p.z;
-    const text=local?lesson.action+' '+lesson.help:lesson.action;
-    if(hint.textContent!==text)hint.textContent=text;
-   }
    toggle.textContent=d.export?'ATIVADA':'DESATIVADA';toggle.classList.toggle('primary',d.export);toggle.setAttribute('aria-pressed',String(d.export));
   }
   const entries=Object.entries(d.stock).filter(([k,n])=>n>0),key=JSON.stringify(entries);
@@ -4112,17 +4108,6 @@ function guideMachine(m){
   if(t)body.append(element('div','ui-card schoolTip',t.text));
   return;
  }
- if(core.sandbox||training.finished)return;
- let hint='';
- if(m.type==='storage'&&training.is('entrega-timber')&&core.lumberOrder()?.accepted){
-  const lesson=timberLesson(core);
-  hint=lesson.target?.x===m.position.x&&lesson.target?.z===m.position.z?lesson.help:lesson.action;
- }
- if(hint){
-  const card=element('div','ui-card trainingCard',say(hint));
-  if(m.type==='storage')card.dataset.deliveryHint='true';
-  body.append(card);
- }
 }
 function appendPowerNode(p,m){
  const n=core.powerNodes[m.type];core.powerNetworks();
@@ -4166,6 +4151,22 @@ function stateValue(m){
  e.classList.add('statusValue');if(reading)e.dataset.state='';
  return e;
 }
+// Campo que uma etapa pede para o jogador apontar: vira botão só enquanto ela está ativa.
+let readKey=null;
+function lessonField(key,text,cls=''){
+ const asked=!core.sandbox&&training.step?.field===key,e=asked?button(text,()=>{readKey=key;renderTraining();}):element('span','',text);
+ e.className=cls;if(asked)e.classList.add('lessonField');e.dataset.field=key;return e;
+}
+function syncFields(){
+ if(!dlg.open)return;
+ for(const e of body.querySelectorAll('[data-field]')){
+  const key=e.dataset.field;if((!core.sandbox&&training.step?.field===key)!==(e.tagName==='BUTTON'))e.replaceWith(lessonField(key,e.textContent,[...e.classList].filter(c=>!['lessonField','lessonFocus'].includes(c)).join(' ')));
+ }
+}
+// Botão que abre o painel da etapa, para quem não encontrar o caminho.
+const lessonOpen={
+ order:['Ver pedido',()=>showTraining(true)],
+};
 document.querySelector('#economyClose').onclick=()=>dlg.close();
 dlg.addEventListener('close',()=>{if(window.labBootIsReady()&&!core.sandbox)renderTraining();});
 let trainingPan=restoredSave?.trainingPan??false, trainingZoom=restoredSave?.trainingZoom??false;
@@ -4193,7 +4194,7 @@ function lessonSpot(){
  if(kind==='furnace')return hasFurnace()?null:guide.get(core)?.furnace??null;
  if(!kind)return null;
  const l=lines.get(core);
- if(training.chapter.id===5)return l.depot.place;
+ if(training.chapter.id===5||training.chapter.id===6)return l.depot.place;
  return kind==='mine'?l.spot:l.store?null:l.place;
 }
 const pendingGuided=()=>pendingPlacement&&!Number.isInteger(pendingPlacement.source)&&guidedType(pendingPlacement.type)?pendingPlacement:null;
@@ -4292,7 +4293,7 @@ function walkView(){
  return mark&&{distance:Math.hypot(mark.x-p.x,mark.z-p.z),side:markSide(p,visitAhead,mark)};
 }
 const trainingWorld=()=>({core,pan:trainingPan,zoom:trainingZoom,view:{turn:trainingTurn,selected:actionIndex,tool:selected,tab:tradeTab,
- screen:dlg.open?dlg.dataset.screen:null,visiting:!!visitCamera?.active,near:!!core.companyTrade('ferrum',companyPosition())?.near,mark:walkView(),
+ screen:dlg.open?dlg.dataset.screen:null,visiting:!!visitCamera?.active,company:companyHere(),get near(){return this.company==='ferrum';},mark:walkView(),read:readKey,item:dlg.open?dlg.dataset.item??null:null,
  selectedType:core.grid[actionIndex]?.type??null,machine:dlg.open&&dlg.dataset.screen==='machine'?inspectedPowerType:null,stateRead,taken:!!withdrawn.plate,withdrawn,exportOff:switchedOff,position:companyPosition(),open:dlg.open&&dlg.dataset.screen==='machine'?Number(body.querySelector('[data-machine]')?.dataset.machine??-1):null,port:portSeen,pending:training.step?.spot?pendingView():null,spot:lessonSpot(),
  get lines(){return lines.get(core);},start:training.chapter?.id===4?markedStart():null}});
 // A posição escolhida acompanha o progresso, fora de core.
@@ -4317,17 +4318,11 @@ function stopBeltHelp(){
  guidePin.hidden=true;
  confirmBuild.classList.remove('lessonFocus');
 }
-function introBelt(){
- if(!training.is('entrega-timber'))return null;
- const a=introTimberLesson(core);
- return a?.build==='belt'&&a.lane?a.lane:null;
-}
 // Linha guiada da etapa: feed, sale ou store. Falta de material ou trecho errado vêm antes.
 const beltKind=()=>training.step?.belt&&stepView(training.step).target==='line'?training.step.belt:null;
-const guideKey=()=>beltKind()??(introBelt()?training.id:null);
-function guideStep(){return !core.sandbox&&!!guideKey();}
+function guideStep(){return !core.sandbox&&!!beltKind();}
 // Campos que dependem do momento, resolvidos com a leitura atual.
-const stepFields=['buy','target','build','seller','panel','tool','focus','pickup'];
+const stepFields=['buy','target','open','build','seller','panel','tool','focus','pickup'];
 function stepView(step){
  if(!step||!stepFields.some(k=>typeof step[k]==='function'))return step;
  const world=trainingWorld(),view={...step};
@@ -4338,21 +4333,20 @@ function startBeltHelp(){
  if(!guideStep()||dragPointer!==null)return;
  if(dlg.open)dlg.close();
  visitCamera?.stop();
- if(beltHelp?.sent&&beltHelp.core===core&&beltHelp.step===guideKey()){
+ if(beltHelp?.sent&&beltHelp.core===core&&beltHelp.step===beltKind()){
   const b=beltHelp.link.target;
   frameArea(b.x,b.z,10);return;
  }
  if(drafts.length||selected!=='belt'&&dragPath.length){
   notice('Conclua ou cancele o projeto atual antes de iniciar o guia.',true);return;
  }
- const lane=introBelt();
- const link=lane?{source:lane.path[0],target:lane.path.at(-1),path:lane.path}:guideLine(core,lines.get(core)[beltKind()]);
+ const link=guideLine(core,lines.get(core)[beltKind()]);
  if(link.error){notice(link.error,true);return;}
  if(selected!=='belt')setTool('belt',false);
  if(!dragPath.length)beltAuto=true;
  trainingRing.visible=false;
  clearStructureActions();
- beltHelp={core,step:guideKey(),link};
+ beltHelp={core,step:beltKind(),link};
  const a=link.source,b=link.target;
  const span=Math.hypot(a.x-b.x,a.z-b.z)+3,far=Math.max(10,span*1.75/Math.min(camera.aspect,1));
  // Em tela baixa, a barra e o cartão cobrem as pontas de uma linha longa: mostra uma ponta por vez.
@@ -4363,13 +4357,12 @@ function startBeltHelp(){
 function refreshBeltHelp(){
  if(!beltHelp)return null;
  const h=beltHelp;
- if(h.core!==core||h.step!==guideKey()||selected!=='belt'||drafts.length||core.sandbox){
+ if(h.core!==core||h.step!==beltKind()||selected!=='belt'||drafts.length||core.sandbox){
   stopBeltHelp();return null;
  }
  // Trecho construído: a linha é lida de novo, e o guia recomeça de onde ela parou.
- if(h.sent&&(dragPath.length||beltKind()||!introBelt())){stopBeltHelp();return null;}
- if(h.sent)return {text:'Aguarde a venda. Confira o carvão e a Expedição.'};
- if(beltKind()&&dragPath.length<2)h.link=guideLine(core,lines.get(core)[beltKind()]);
+ if(h.sent){stopBeltHelp();return null;}
+ if(dragPath.length<2)h.link=guideLine(core,lines.get(core)[beltKind()]);
  const phase=guidePhase(core,h.link,dragPath);
  if(h.oneEnd&&phase.point&&phase.label!==h.shown){h.shown=phase.label;frameArea(phase.point.x,phase.point.z,14);}
  h.phase=phase;
@@ -4399,12 +4392,12 @@ guidePin.onclick=()=>{
  renderTraining();
 };
 function locateTraining(key){
- if(guideStep()&&(training.is('entrega-timber')||key==='line')){startBeltHelp();return;}
+ if(guideStep()&&key==='line'){startBeltHelp();return;}
  const p=trainingTarget(core,key);
  if(!p){if(dlg.open)dlg.close();notice('Não há um alvo disponível no seu terreno.',true);return;}
  if(dlg.open)dlg.close();
  visitCamera?.stop();
- if(!p.keep)setTool(p.collect||key==='furnace'&&(stepView(training.step)?.pickup||training.is('entrega-timber'))?'hand':'inspect',false);
+ if(!p.keep)setTool(p.collect||key==='furnace'&&stepView(training.step)?.pickup?'hand':'inspect',false);
  frameArea(p.x,p.z,Math.min(orbit.maxDistance,Math.max(9,p.radius*3.5/camera.aspect)));
  locatedTarget=key;trainingRing.position.set(p.x,.09,p.z);trainingRing.scale.setScalar(p.radius);trainingRing.visible=true;
  clearTimeout(trainingTimer);trainingTimer=setTimeout(()=>trainingRing.visible=false,5000);
@@ -4451,7 +4444,7 @@ function historyCard(r){
 function showContractHistory(key,name,back){
  if(historyFilter.key!==key)historyFilter={key,result:'',product:''};
  const first=core.contractHistory(key);if(!first)return;
- panelStart('contractHistory','Histórico');
+ panelStart('contractHistory','Histórico');dlg.dataset.item=key;
  line('Encomendas encerradas · '+name);
  const filters=element('div','shopFilters'),list=element('div','historyList'),more=button('Mostrar mais',()=>load());
  const result=uiSelect([['','Todas'],...Object.entries(contractResults).map(([id,label])=>[id,label+'s'])],'Situação');
@@ -4474,6 +4467,7 @@ function showContractHistory(key,name,back){
  body.append(trainingAction('Voltar à empresa',back,true));
  if(!dlg.open)dlg.showModal();
 }
+const yardKey=()=>{const f=core.firstTimberOrder();return orderKey(core.lumberOrder())+'|'+!!f?.accepted+!!f?.completed;};
 const orderKey=o=>o?[o.locked,o.completed,o.priority,o.offer?.serial,...o.contracts.map(a=>[a.serial,a.open,a.renew,a.cycle].join())].join(':'):'';
 const remainingOrderTime=end=>orderTime(end-core.getClock());
 function orderTime(ticks){
@@ -4710,6 +4704,14 @@ function showCompany(ui){
 }
 // Venda presencial: só no Modo operacional, junto à empresa.
 const companyPosition=()=>visitCamera?.active&&!ride?.active?{x:camera.position.x,z:camera.position.z}:null;
+const companyKeys=['ferrum','timber','vertice','infin','nexus','atlas','aurora'];
+let companySpots=null;
+// Empresa ao alcance do jogador. A distância até o lote evita consultar as lojas distantes.
+function companyHere(){
+ const p=companyPosition();if(!p)return null;
+ if(companySpots?.core!==core)companySpots={core,list:companyKeys.map(key=>[key,core.companySpot(key)]).filter(([,at])=>at)};
+ return companySpots.list.find(([key,at])=>Math.hypot(at.x-p.x,at.z-p.z)<24&&nearCompany(key))?.[0]??null;
+}
 const nearCompany=key=>!!core.companyTrade(key,companyPosition())?.near;
 function tradeSection(name,title){
  const section=element('section','ui-card trainingCard');section.dataset[name]='';
@@ -4928,8 +4930,9 @@ function orderPanel(ui=null){
  if(!ui)appendEterContext('timber');
  const o=ui?ui.order():core.lumberOrder(),key=ui?ui.key:'timber';
  if(!o){line('Madeireira indisponível neste mapa. Você pode pular o objetivo.');return;}
- const region=core.regionAt(o.index),tutoring=!ui&&!training.is('entrega-timber'),refresh=[];
+ const region=core.regionAt(o.index),tutoring=!ui,refresh=[];
  const redraw=()=>{saveGame();const top=dlg.scrollTop;if(ui)showCompany(ui);else renderTraining();dlg.scrollTop=top;};
+ const first=ui?null:core.firstTimberOrder();if(first&&!first.completed)body.append(firstOrderCard(first,refresh));
  if(o.contracts.length>1)body.append(element('strong','','Encomendas ativas · '+o.contracts.length),element('p','ui-caption','A de cima recebe primeiro.'));
  o.contracts.forEach((a,i)=>{
   const card=contractCard(a,true,refresh),actions=element('div','toolChoices');card.dataset.contract=a.serial;
@@ -4948,7 +4951,8 @@ function orderPanel(ui=null){
    if(ui?ui.submit(accept,o.offer.serial):(accept?core.acceptLumberOrder:core.refuseLumberOrder)(o.offer.serial))redraw();
   };
   const actions=element('div','toolChoices');
-  actions.append(trainingAction('Aceitar encomenda',()=>decide(true),true),button('Recusar',()=>decide(false)));
+  const accept=trainingAction('Aceitar encomenda',()=>decide(true),true);accept.dataset.accept='';
+  actions.append(accept,button('Recusar',()=>decide(false)));
   offer.append(actions);
  }
  refreshOrderCard=current=>{for(const update of refresh)update(current);};refreshOrderCard(o);
@@ -4961,7 +4965,7 @@ function orderPanel(ui=null){
  }
  const rep=reputationCard(key,ui?ui.name:'Madeireira',o.completed+(o.completed===1?' encomenda concluída':' encomendas concluídas'));
  rep.append(element('small','ui-caption','Fornecimento recorrente · '+(o.rep>=o.recurringReputation?'Disponível para o que você já fabrica':'Requer '+o.recurringReputation+' pontos')));
- if(!tutoring||dlg.dataset.screen==='yard')rep.append(button('Histórico de encomendas',()=>showContractHistory(key,ui?ui.name:'Madeireira',()=>ui?showCompany(ui):showTraining(true))));
+ if(!tutoring||dlg.dataset.screen==='yard'){const past=button('Histórico de encomendas',()=>showContractHistory(key,ui?ui.name:'Madeireira',()=>ui?showCompany(ui):showTraining(true)));past.dataset.history='';rep.append(past);}
  if(ui){body.append(rep);return;}
  const buying=element('section','ui-card trainingCard'),products=element('div','yardProducts');
  buying.append(element('strong','','Compra permanente'),element('p','','Os itens abaixo e os excedentes das encomendas são vendidos pelo preço de mercado. Toque para ver a receita.'),products);
@@ -4972,13 +4976,26 @@ function orderPanel(ui=null){
  body.append(rep,buying);
 }
 // refresh recebe a função que atualiza contagem e prazo sem redesenhar o cartão.
+// Pedido de apresentação: retirado na Expedição, sem comprar região nem prazo.
+function firstOrderCard(a,refresh){
+ const card=element('section','ui-card trainingCard'),row=element('div','ui-row'),caption=element('small','ui-caption',a.accepted?'PRIMEIRO PEDIDO · ACEITO':'PRIMEIRO PEDIDO');
+ row.append(buildThumb(a.product),element('strong','',a.quantity+' × '+uiName(a.product)));
+ card.append(caption,row,lessonField('reward',money(a.reward)+' e +'+a.gain+' de reputação ao concluir','yardPay'),element('p','','A TIMBER retira o lote na Expedição da região inicial. Sem prazo.'));
+ if(a.accepted){
+  const meter=element('progress'),count=element('strong');meter.max=a.quantity;meter.setAttribute('aria-label','Tábuas entregues à TIMBER');card.append(meter,count);
+  refresh.push(()=>{const n=core.firstTimberOrder()?.delivered??a.quantity;meter.value=n;count.textContent=n+' / '+a.quantity+' tábuas entregues';});
+ }else{
+  const accept=trainingAction('Aceitar 10 tábuas',()=>{if(core.acceptFirstTimberOrder()){saveGame();renderTraining();}},true);accept.dataset.accept='';card.append(accept);
+ }
+ return card;
+}
 function contractCard(a,accepted,refresh,company=null){
  const card=element('section','ui-card trainingCard'),caption=element('small','ui-caption');card.append(caption);
  if(a.product){
   const row=element('div','ui-row'),time=a.duration&&orderTime(a.duration);
   row.append(buildThumb(a.product),element('strong','',a.quantity+' × '+uiName(a.product)));
   card.append(row);if(a.description)card.append(element('p','',a.description));
-  card.append(element('span','yardPay',money(a.reward)+(a.partial?' pagos conforme a entrega':' ao entregar o lote completo')+(a.type==='recurring'?', por ciclo':'')),
+  card.append(lessonField('reward',money(a.reward)+(a.partial?' pagos conforme a entrega':' ao entregar o lote completo')+(a.type==='recurring'?', por ciclo':''),'yardPay'),
    element('span','',(a.type==='recurring'?'Ao concluir cada ciclo: ':'Ao concluir: ')+(a.bonus?'bônus de '+money(a.bonus)+' · ':'')+'+'+a.gain+' de reputação'));
   if(accepted){
    if(a.late)card.append(element('span','','Se atrasar: −'+a.late+' de reputação'));
@@ -5054,23 +5071,21 @@ function syncOrderMarkers(o){
 
 }
 const orderArrows=[];
-function lessonKey(step,lesson,n,o){
- return step?.delivery?[orderKey(o),lesson.title,lesson.action,lesson.help,lesson.target?.x,lesson.target?.z,lesson.intro?.accepted,lesson.intro?.delivered].join('|'):[step?.id,n,lesson?.title,!!lesson?.seller].join('-');
+function lessonKey(step,lesson,n){
+ return [step?.id,n,lesson?.title,!!lesson?.seller].join('-');
 }
 function lessonFor(raw){
  const step=stepView(raw);
  if(!step)return null;
- if(step.delivery)return introTimberLesson(core)||timberLesson(core);
  const buying=equipmentLesson(core,step.buy);if(buying)return buying;
- const {title,action,help,target,build}=step;
+ const {title,action,help,target,build,open}=step;
  if(step.spot){const spot=lessonSpot(),m=step.spot==='mine';return {title,action,help,build,target:spot?{x:spot.x+m*.5,z:spot.z+m*.5,radius:m?2:1.4,keep:true}:step.target??(step.spot==='storage'?'furnace':'iron')};}
  // No balcão, a loja vira alvo enquanto o jogador estiver longe.
  if(step.seller&&!nearCompany(step.seller))return {title,action,help,target:step.seller,seller:{key:step.seller,name:core.companyTrade(step.seller)?.name??FERRUM_NAME}};
  const depot=depotNear();
- return {title,action,help,build,target:depot&&target?.x===depot.x&&target.z===depot.z&&!core.manualAccess(depot.x,depot.z,storageAccess()).ok?{...target,visit:true}:target};
+ return {title,action,help,build,open,target:depot&&target?.x===depot.x&&target.z===depot.z&&!core.manualAccess(depot.x,depot.z,storageAccess()).ok?{...target,visit:true}:target};
 }
 function openLessonBuild(k){
- if(k==='belt'&&introBelt()){startBeltHelp();return;}
  buildMode=core.I[k]?'products':'structures';
  buildCategory=k==='furnace'?'production':k==='mine'?'extract':'logistics';
  openBuildCatalog(k);
@@ -5212,9 +5227,7 @@ document.querySelector('#schoolOpen').onclick=()=>{
 };
 function showTraining(yard=false){
  if(core.sandbox)return;
- const step=training.step,last=!!step?.delivery;
- const atYard=yard;if(last)yard=false;
- const lesson=lessonFor(step);
+ const step=training.step,lesson=lessonFor(step);
  panelStart(yard?'yard':'training',yard?(core.publicRoads?.timber?'TIMBER':'Madeireira'):'Treinamento');
  if(!yard){
   const card=element('div','ui-card trainingCard'),bar=element('progress');
@@ -5234,8 +5247,9 @@ function showTraining(yard=false){
  if(!yard&&lesson){
   if(lesson.seller&&lesson.target)body.append(trainingAction('Ir à '+lesson.seller.name,()=>visitSeller(lesson.target),true));
   else if(lesson.target?.visit)body.append(trainingAction('Ir até o depósito',()=>visitDepot(lesson.target),true));
-  else if(lesson.target&&(!last||lesson.target!=='lumberyard')&&(!lesson.intro||lesson.intro.accepted))body.append(trainingAction(guideStep()?'Guiar a construção da esteira':'Localizar no mapa',()=>locateTraining(lesson.target),true));
-  if(lesson.build&&!(lesson.intro&&lesson.build==='belt'))body.append(trainingAction('Construir · '+uiName(lesson.build),()=>openLessonBuild(lesson.build),true));
+  else if(lesson.open)body.append(trainingAction(lessonOpen[lesson.open][0],lessonOpen[lesson.open][1],true));
+  else if(lesson.target)body.append(trainingAction(guideStep()?'Guiar a construção da esteira':'Localizar no mapa',()=>locateTraining(lesson.target),true));
+  if(lesson.build)body.append(trainingAction('Construir · '+uiName(lesson.build),()=>openLessonBuild(lesson.build),true));
   const find={wood:'madeira',furnace:'fornalha',coal:'carvão',iron:'minério'};
   if(!lesson.seller)for(const k of step.find||[])body.append(trainingAction('Localizar '+find[k],()=>locateTraining(k)));
   if(lesson.seller){
@@ -5243,16 +5257,8 @@ function showTraining(yard=false){
    body.append(trainingAction('Localizar minério',()=>locateTraining('iron')),trainingAction('Localizar carvão',()=>locateTraining('coal')),trainingAction('Localizar pedras',()=>locateTraining('stone')));
   }
  }
- if(last&&lesson?.intro){
-  const o=lesson.intro;
-  const meter=element('progress');meter.max=o.quantity;meter.value=o.delivered;meter.setAttribute('aria-label','Tábuas entregues à TIMBER');
-  line(o.delivered+' / '+o.quantity+' tábuas · '+money(o.reward)+' ao concluir',meter);
-  if(!o.accepted)body.append(trainingAction('Aceitar 10 tábuas',()=>{
-   if(core.acceptFirstTimberOrder()){saveGame();showTraining();}
-  },true));
- }else if(yard||last)orderPanel();
- if(atYard||last&&(!lesson?.intro||nearCompany('timber')))tradePanels('timber',()=>showTraining(true));
- if(!yard&&!last)body.append(trainingAction('Guia industrial',()=>openIndustrialGuide(step?.item||'')));
+ if(yard){orderPanel();tradePanels('timber',()=>showTraining(true));}
+ if(!yard)body.append(trainingAction('Guia industrial',()=>openIndustrialGuide(step?.item||'')));
  if(!yard){
   if(step&&!training.reached('C04-10'))body.append(trainingAction('Conferir inventário',()=>showShop('inventory')));
   if(step)body.append(trainingAction('Aula · '+lessons[step.lesson].name,()=>schoolLesson(step.lesson)));
@@ -5260,10 +5266,10 @@ function showTraining(yard=false){
  }
  if(step&&!yard){
   const skip=(label,fn)=>body.append(trainingAction(label,()=>{if(!fn())return;trainingRing.visible=false;renderTraining();saveGame();}));
-  skip(last?'Pular objetivo':'Pular etapa',()=>training.skip(step.id));
+  skip('Pular etapa',()=>training.skip(step.id));
   if(training.chapter.of>1)skip('Pular capítulo '+step.chapter,()=>training.skipChapter(step.chapter));
  }
- trainingDetail=yard?orderKey(core.lumberOrder()):lessonKey(step,lesson,training.progress(trainingWorld()),core.lumberOrder());
+ trainingDetail=yard?yardKey():lessonKey(step,lesson,training.progress(trainingWorld()));
  if(!dlg.open)dlg.showModal();
 }
 // Contorna o botão da vez: o primeiro da lista que estiver visível.
@@ -5284,7 +5290,7 @@ function syncState(){
 }
 function panelHint(step,text,buying){
  const old=body.querySelector('[data-lesson]');
- if(!dlg.open||!step?.fresh||!['inventory','ferrum',...(step.guided?['build','machine']:[])].includes(dlg.dataset.screen)){old?.remove();return;}
+ if(!dlg.open||!step?.fresh||(step.guided?['training','school'].includes(dlg.dataset.screen):!['inventory','ferrum'].includes(dlg.dataset.screen))){old?.remove();return;}
  const message=step.panel===dlg.dataset.screen||buying&&dlg.dataset.screen==='ferrum'||step.id==='C01-06'?text:say({touch:'Toque em × para continuar',mouse:'Clique em × para continuar',pad:'Pressione B para continuar'});
  const card=old??element('p','ui-card trainingCard');
  if(!old){card.dataset.lesson='';body.prepend(card);card.style.top=(dlg.querySelector('.panelHeader')?.offsetHeight||0)+'px';}
@@ -5335,8 +5341,8 @@ function refreshTraining(){
  const step=stepView(training.step),n=training.progress(trainingWorld());
  if(changed){
   if(old==='C04-17'&&training.status(old)==='done')notice('Primeira venda automática! +'+money(core.grid[lines.get(core).ship]?.revenue||0)+' no saldo');
-  if(old==='entrega-timber'&&core.firstTimberOrder()?.completed)notice('Primeira entrega à TIMBER concluída! · '+money(core.firstTimberOrder().reward)+' · +'+core.firstTimberOrder().gain+' de reputação');
-  trainingRing.visible=false;portSeen=null;stateRead=false;withdrawn={};saveGame();
+  if(old==='C06-10'&&training.status(old)==='done'&&core.firstTimberOrder()?.completed)notice('Primeira entrega à TIMBER concluída! · '+money(core.firstTimberOrder().reward)+' · +'+core.firstTimberOrder().gain+' de reputação');
+  trainingRing.visible=false;portSeen=null;stateRead=false;readKey=null;withdrawn={};saveGame();
  }
  // Linha pronta: larga a esteira. Linha por fazer: o guia abre junto com a ferramenta.
  if(selected==='belt'&&!drafts.length&&dragPointer===null){
@@ -5346,22 +5352,22 @@ function refreshTraining(){
  const intro=core.firstTimberOrder();
  if(introSavedCore===core&&intro?.accepted&&introSavedDelivered!==intro.delivered)saveGame();
  introSavedCore=core;introSavedDelivered=intro?.delivered;
- const o=core.lumberOrder(),last=!!step?.delivery;
+ const o=core.lumberOrder();
  syncOrderMarkers(o);updateOrder(o);
  const lesson=lessonFor(step);
- const detail=lessonKey(step,lesson,n,o);
+ const detail=lessonKey(step,lesson,n);
  if(dlg.open&&dlg.dataset.screen==='training'&&trainingDetail!==detail)showTraining();
- else if(dlg.open&&dlg.dataset.screen==='yard'&&trainingDetail!==orderKey(o)){const top=dlg.scrollTop;showTraining(true);dlg.scrollTop=top;}
- else if(o&&dlg.open&&(dlg.dataset.screen==='yard'||dlg.dataset.screen==='training'&&last))refreshOrderCard?.(o);
+ else if(dlg.open&&dlg.dataset.screen==='yard'&&trainingDetail!==yardKey()){const top=dlg.scrollTop;showTraining(true);dlg.scrollTop=top;}
+ else if(o&&dlg.open&&dlg.dataset.screen==='yard')refreshOrderCard?.(o);
  const phase=refreshBeltHelp();
  const prompt=phase?.text||schoolPrompt(step);
- const key=inputDevice.kind+'-'+(last?detail+'-'+o?.delivered:detail+'-'+say(prompt));
- const tool=lesson?.build?'build':step?.tool==='hand'||lesson?.target==='wood'||step?.chapter===4&&!step.spot&&['iron','coal'].includes(lesson?.target)||last&&lesson?.target==='furnace'?'hand':
-  step?.tool==='inspect'||last&&lesson?.target?.x!=null?'inspect':null;
+ const key=inputDevice.kind+'-'+detail+'-'+say(prompt);
+ const tool=lesson?.build?'build':step?.tool==='hand'||lesson?.target==='wood'||step?.chapter===4&&!step.spot&&['iron','coal'].includes(lesson?.target)?'hand':
+  step?.tool==='inspect'?'inspect':null;
  cueTool(guideStep()||tool===selected?null:tool);
  trainingPanel.hidden=!step;
  const message=step&&say(prompt||step.quick||lesson.title);
- syncState();cueFocus(step?.fresh&&dlg.open&&step.panel!==dlg.dataset.screen?['#economyClose']:step?.focus);panelHint(step,message,lesson?.seller);renderSpot(lessonSpot());renderLessonRoute(step);
+ syncState();syncFields();cueFocus(step?.fresh&&dlg.open&&step.panel!==dlg.dataset.screen?['#economyClose']:step?.focus);panelHint(step,message,lesson?.seller);renderSpot(lessonSpot());renderLessonRoute(step);
  if(walkTarget?.point){trainingRing.position.set(walkTarget.point.x,.09,walkTarget.point.z);trainingRing.scale.setScalar(walkTarget.scale);trainingRing.visible=true;}
  if(!step){
   const s=core.eterStatus();
@@ -5376,18 +5382,18 @@ function refreshTraining(){
   trainingTask.disabled=false;trainingTask.dataset.mode='normal';trainingTask.dataset.message=key;
   const progress=element('progress');progress.max=training.steps.length;progress.value=training.index;
   progress.setAttribute('aria-label','Progresso do tutorial');
-  const goal=training.goal(trainingWorld()),counter=goal>1?' · '+n+'/'+goal:'';
+  const goal=training.goal(trainingWorld()),counter=goal>1&&!message.includes('/'+goal)?' · '+n+'/'+goal:'';
   trainingTask.replaceChildren(element('small','',chapterCaption(step)+'  ·  COMO FAZER ›'),element('span','',message+counter),progress);
-  trainingLocate.textContent=guideStep()?(phase?'Recentrar':'Guiar'):lesson.seller?'Ir à loja':'Localizar';
+  trainingLocate.textContent=guideStep()?(phase?'Recentrar':'Guiar'):lesson.seller?'Ir à loja':lesson.open?lessonOpen[lesson.open][0]:'Localizar';
   trainingLocate.classList.toggle('lessonFocus',guideStep()&&!phase);
-  trainingLocate.hidden=!lesson.target;
+  trainingLocate.hidden=!lesson.target&&!lesson.open;
  }
 }
 trainingTask.onclick=()=>practice?practicePanel():trainingTask.dataset.mode==='eter'?showEterJournal():showTraining();
 trainingLocate.onclick=()=>{
  if(practice){practiceAction();return;}
  const lesson=lessonFor(training.step);
- if(lesson?.seller)visitSeller(lesson.target);else locateTraining(lesson?.target);
+ if(lesson?.seller)visitSeller(lesson.target);else if(lesson?.open)lessonOpen[lesson.open][1]();else locateTraining(lesson?.target);
 };
 // Guide previews share the exact store/build cache and only render visible entries.
 let guideThumbObserver=null,guideThumbFrame=0;
@@ -5743,7 +5749,7 @@ document.querySelector('#clear').onclick=async()=>{
  if(!await showFabrikDialog({title:sandbox?'Reiniciar Modo Teste':'Nova partida',message:sandbox?'Reiniciar somente o Modo Teste? As construções de teste serão descartadas.':'Começar uma nova partida? A fábrica e o progresso atuais serão substituídos.',acceptLabel:'Reiniciar',danger:true}))return;
  resetCollection();setTool('inspect',false);core=createFabrik3DCore({empty:true,size:192,...(sandbox?{sandbox:true}:{})});rebuild();focusFactory();elapsed=0;phase=0;moves=new Map();
  if(sandbox){practice=null;renderTraining();renderHUD();notice('Novo mapa de teste.');return;}
- training.reset();guide.reset();portSeen=switchedOff=null;stateRead=false;withdrawn={};trainingTurn=0;zoomedIn=zoomedOut=false;trainingPan=false;trainingZoom=false;restoredSave=null;saveBlocked=false;renderTraining();renderHUD();saveGame();schoolHome();
+ training.reset();guide.reset();portSeen=switchedOff=null;stateRead=false;readKey=null;withdrawn={};trainingTurn=0;zoomedIn=zoomedOut=false;trainingPan=false;trainingZoom=false;restoredSave=null;saveBlocked=false;renderTraining();renderHUD();saveGame();schoolHome();
 };
 setInterval(renderTraining,500);renderHUD();
 const timer=new THREE.Clock();focusFactory();rebuild();setTool('inspect',false);

@@ -1,8 +1,8 @@
 // Capítulo C04 — Automação logística (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines: linhas do jogador (training-lines-001.js). view.start: linha cuja saída o jogador já marcou.
 // A ordem da lista é a de jogo: C04-19 a C04-21 (plano B) substituem C04-14 a C04-17, e C04-18 fecha os dois.
-import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=004';
-import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=002';
+import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=005';
+import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=003';
 
 // Quantidades da lição. Preços e receitas vêm sempre do jogo.
 export const lesson={ore:16,coal:4,iron:16,keep:6,fuel:15};
@@ -27,20 +27,27 @@ const catalog=(group,name)=>w=>view(w).screen==='build'?group+' → '+name:{touc
 
 // O que falta antes de qualquer ação no mapa.
 const onMap=text=>w=>view(w).visiting?leave:typeof text==='function'?text(w):text;
-const names={iron:'minério de ferro',coal:'carvão',wood:'madeira',stone:'pedra'};
+// Botão que abre o painel da etapa: fica no cartão da instrução ou, no Modo operacional, dentro dele.
+export const byButton=(label,w)=>view(w).screen?lab:view(w).visiting?'Toque neste cartão e em '+label:'Toque em '+label+', ao lado deste cartão';
+// A instrução da etapa já trata qualquer painel aberto.
+export const any=w=>view(w).screen;
+const names={iron:'minério de ferro',copper:'minério de cobre',coal:'carvão',wood:'madeira',stone:'pedra'};
 const gather=(w,k,have,goal)=>view(w).screen&&view(w).screen!=='training'?'Feche e colete '+(goal-have)+' × '+names[k]
- :(view(w).tool==='hand'?'Toque e segure na jazida de '+(k==='iron'?'ferro':names[k]):'Localizar → colete '+names[k])+' · '+have+'/'+goal;
+ :(view(w).tool==='hand'?'Toque e segure na jazida de '+({iron:'ferro',copper:'cobre'}[k]??names[k]):'Localizar → colete '+names[k])+' · '+have+'/'+goal;
 
-const types={furnace:isFurnace,mine:t=>t==='mine'||t==='electricmine',storage:t=>t==='storage'};
-const called={furnace:'fornalha',mine:'mineradora',storage:'depósito'},art={furnace:'na',mine:'na',storage:'no'};
+export const types={furnace:isFurnace,mine:t=>t==='mine'||t==='electricmine',storage:t=>t==='storage',assembler:t=>t==='assembler'||t==='electricassembler',inserter:t=>t==='inserter'||t==='longinserter',generator:t=>t==='generator',pole:t=>t==='pole'};
+const called={furnace:'fornalha',mine:'mineradora',storage:'depósito',assembler:'montadora',inserter:'braço',generator:'gerador',pole:'poste'},art=k=>['furnace','mine','assembler'].includes(k)?'na':'no';
 // Abrir o painel de uma máquina e agir nele.
 const inside=(k,text)=>onMap(w=>{
  const v=view(w);
  if(v.screen==='machine'&&types[k](v.machine))return typeof text==='function'?text(w):text;
  if(v.screen)return lab;
  if(v.tool!=='inspect')return 'Toque em Interagir para sair da construção.';
- return types[k](v.selectedType)?'Toque na engrenagem lateral para abrir o painel.':'Toque duas vezes '+art[k]+' '+called[k]+'.';
+ return types[k](v.selectedType)?'Toque na engrenagem lateral para abrir o painel.':'Toque duas vezes '+art(k)+' '+called[k]+'.';
 });
+// O mesmo, para uma máquina determinada: outra do mesmo tipo não serve.
+export const insideAt=(k,i,text,where='')=>w=>{const v=view(w),j=typeof i==='function'?i(w):i;return v.screen==='machine'&&types[k](v.machine)&&v.open!==j?{touch:'Este é outro equipamento. Toque em × e abra o marcado',mouse:'Este é outro equipamento. Clique em × e abra o marcado',pad:'Este é outro equipamento. Pressione B e abra o marcado'}
+ :v.screen!=='machine'&&where&&!v.visiting&&!v.screen&&v.selectedType===null?{touch:'Toque duas vezes '+art(k)+' '+called[k]+' '+where,mouse:'Clique duas vezes '+art(k)+' '+called[k]+' '+where,pad:'Pressione A duas vezes '+art(k)+' '+called[k]+' '+where}:inside(k,text)(w);};
 // O jogador está ao alcance da transferência manual, no Modo operacional?
 export const within=(w,i)=>{const {x,z}=w.core.coords(i),position=view(w).position;return !!view(w).visiting&&!!position&&w.core.manualAccess(x,z,{position}).ok;};
 // Guardar e retirar exige presença: entrar no Modo operacional, chegar perto e abrir o depósito.
@@ -78,7 +85,7 @@ const watching=(kind,text)=>onMap(w=>{
  if(view(w).screen&&view(w).screen!=='machine')return lab;
  return lineTrouble(w.core,lines(w),kind)?.text??(typeof text==='function'?text(w):text);
 });
-const watched=kind=>w=>{const t=lineTrouble(w.core,lines(w),kind)?.at,l=lines(w);return t?{...t,radius:1.4}:kind==='feed'?'furnace':kind==='sale'?'shiplarge':l.store?{...w.core.coords(l.store.target),radius:1.3}:'furnace';};
+const watched=kind=>w=>{const t=lineTrouble(w.core,lines(w),kind)?.at,l=lines(w);return t?{...t,radius:1.4}:kind==='feed'?'furnace':kind==='sale'||kind==='timber'?'shiplarge':l.store?{...w.core.coords(l.store.target),radius:1.3}:'furnace';};
 const needs=(w,kind)=>lineNeeds(w.core,lines(w)[kind]);
 const missing=(w,kind)=>{
  const n=needs(w,kind),list=[['wood','madeira'],['plate','ferro']].map(([k,name])=>[n[k]-has(w,k),name]).filter(([n])=>n>0);
@@ -87,7 +94,7 @@ const missing=(w,kind)=>{
 const laying=(kind,text)=>onMap(w=>{
  const l=lines(w)[kind];
  if(!l)return lineTrouble(w.core,lines(w),kind)?.text||'Falta uma das pontas da linha';
- if(l.turn!==undefined)return 'Gire a fornalha até a SAÍDA apontar para a seta amarela';
+ if(l.turn!==undefined)return 'Gire '+(kind==='timber'?'o depósito':'a fornalha')+' até a SAÍDA apontar para a seta amarela';
  if(l.clear)return 'Suas esteiras fecham o caminho: remova o trecho marcado e refaça';
  if(!l.path)return l.bad?'Esteira virada ou solta: remova o trecho marcado':'Sem caminho livre: mova ou gire a máquina';
  if(missing(w,kind))return missing(w,kind)+' · '+(needs(w,kind).wood>has(w,'wood')?'colete na jazida':'recolha na fornalha');
@@ -136,8 +143,8 @@ const lineTarget=kind=>w=>{
 };
 const helpBelt='Cada célula custa uma madeira e um ferro. Errou? Remova o trecho: as esteiras voltam ao inventário.';
 
-// Usados também em C05 (training-storage-001.js).
-export {has,kits,lab,leave,onMap,gather,inside,placing,placeFocus};
+// Usados também nos capítulos seguintes.
+export {has,kits,lab,leave,onMap,gather,inside,placing,placeFocus,watching,watched,laying,belt,lineTarget,needs,missing,collectIron,catalog,machine,sold,autoSold};
 export const logisticsSteps=[
  c04({id:'C04-01',legacy:11,lesson:1,skill:'Extração',title:'Colete 16 minérios e 4 carvões',action:'Junte 16 minérios de ferro e 4 carvões.',help:'É a carga de um lote de 16 ferros. Vender ferro pronto paga a mineradora mais depressa que vender minério.',
   item:'iron',tool:'hand',target:w=>oreOf(w)<lesson.ore?'iron':'coal',quick:'Colete 16 minérios e 4 carvões',
