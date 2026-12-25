@@ -22,7 +22,8 @@ export const machinePrices = Object.freeze({
   mine: 45, forest: 45, belt: 10, furnace: 15, assembler: 95, workshop: 4800, storage: 10,
   warehouse: 900, smartwarehouse: 2400, split: 35, merge: 35, saw: 45, tunnel: 20, crusher: 50,
   inserter: 30, longinserter: 55, blast: 240, steelworks: 260, rolling: 180, drawing: 150,
-  forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400, pump: 220,
+  forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400,
+  steelpole: 420, substation: 1100, advgenerator: 1700, advbattery: 1500, pump: 220,
   well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
   oilrig: 1800, refinery: 4500, reactor: 1200, droneStation: 2800,
   fabricator: 300, laboratory: 900,
@@ -152,7 +153,7 @@ export const exclusiveEquipment = Object.freeze({
   electricforest: 25, electricsaw: 25, // TIMBER
   electricblast: 50, electricsteelworks: 50, hydrogenfurnace: 75, // FERRUM.INC
   droneStation: 50, // VÉRTICE
-  solar: 50, // INFIN ENERGY
+  solar: 50, advgenerator: 25, advbattery: 50, // INFIN ENERGY
   electrolyzer: 50, // NEXUS
   smartwarehouse: 50, // ATLAS
 });
@@ -165,7 +166,6 @@ export const exclusiveEquipment = Object.freeze({
 // ATENÇÃO: retirar um equipamento faz saves com o kit dele numa máquina, esteira ou
 // depósito serem recusados.
 export const fabricatorRules = Object.freeze({
-  power: 4, // energia por tick, só com material para trabalhar
   secondsPerComponent: 2, // tempo do kit: soma dos componentes × este valor
   equipment: Object.freeze({
     furnace: null, mine: null, forest: null, saw: null, crusher: null, assembler: null,
@@ -176,7 +176,8 @@ export const fabricatorRules = Object.freeze({
     electricrolling: 'electrification', electricdrawing: 'electrification', electricforming: 'electrification',
     blast: 'metallurgy', steelworks: 'metallurgy', electricblast: 'metallurgy', electricsteelworks: 'metallurgy',
     pump: 'fluids', tank: 'fluids', vent: 'fluids', oilrig: 'fluids', refinery: 'fluids', reactor: 'fluids',
-    solar: 'renewable', battery: 'renewable',
+    solar: 'renewable', battery: 'renewable', advbattery: 'renewable',
+    advgenerator: 'electrification', steelpole: 'electrification', substation: 'electrification',
     warehouse: 'smartStorage', smartwarehouse: 'smartStorage',
     electrolyzer: 'hydrogenReduction', hydrogenfurnace: 'hydrogenReduction',
   }),
@@ -186,7 +187,6 @@ export const fabricatorRules = Object.freeze({
 // ATENÇÃO: reduzir capacity faz saves com laboratórios mais cheios serem recusados. As demais
 // mudanças são seguras: o que já estiver guardado pode ser retirado.
 export const laboratoryRules = Object.freeze({
-  power: 3, // energia por tick enquanto ligado
   capacity: 400, // total de componentes
   perItem: 40, // limite por componente, para um só não ocupar tudo
   secondsPerComplexity: 120, // duração da pesquisa: complexidade × este valor

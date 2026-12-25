@@ -49,7 +49,7 @@ function tick(c,n){for(let i=0;i<n;i++)c.tick();}
 
 test('petróleo → nafta via tubos → plástico via esteiras, com diesel e resíduo preservados',()=>{
  const {c,x,z,reactor,diesel,residue,depot,oil}=factory(),before=c.deposits.find(d=>d.cells[0]===oil.cells[0]).n;
- assert.equal(reactor.recipe,'rubber');assert.equal(c.ELECTRIC_POWER.reactor,4);
+ assert.equal(reactor.recipe,'rubber');assert.equal(c.ELECTRIC_POWER.reactor,300);
  assert(c.setRecipe(x,z,'plastic'));assert.deepEqual(c.R.plastic,[{naphtha:2},2]);
  assert.equal(c.craftCatalog('plastic'),false);
  tick(c,120);
@@ -103,7 +103,7 @@ test('save legado conserva borracha em andamento, energia e nafta',()=>{
  }
  place(legacy,'pole',x+1,z);
  tick(legacy,2);assert.equal(r.status,'Sem energia');assert.equal(r.t,0);assert.equal(r.fluids.naphtha,2);
- r.fluids.naphtha=0;tick(legacy,1);assert.equal(r.status,'Sem matéria-prima');
+ place(legacy,'generator',x+2,z).buf.coal=5;r.fluids.naphtha=0;tick(legacy,6);assert.equal(r.status,'Sem matéria-prima');
  m.recipe='inexistente';assert.throws(()=>makeWorld(save),/Save da região inválido/);
 });
 
