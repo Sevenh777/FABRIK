@@ -1,6 +1,6 @@
 # FABRIK — 03 Sistema de Contratos
 
-**Versão:** 1.1 | **Data:** 25/12/2026 | **Estado:** decisões de game design aprovadas; §§ 3 a 6 implementados nas Fases 04.1 a 04.3. Itens sem implementação: § 12.
+**Versão:** 1.2 | **Data:** 25/12/2026 | **Estado:** decisões de game design aprovadas; §§ 2 a 6 implementados nas Fases 04.1 a 04.4. Itens sem implementação: § 12.
 
 ## 1. Objetivo
 Contratos são oportunidades comerciais, não permissões para vender nem missões narrativas obrigatórias. Devem incentivar especialização, expansão, automação e planejamento industrial. A venda convencional permanece disponível independentemente de contratos.
@@ -24,7 +24,7 @@ Não haverá limite artificial de contratos ativos. O jogador pode cancelar uma 
 ## 5. Entregas e pagamento
 Entregas parciais dependem do tipo de contrato: comuns, urgentes e recorrentes aceitam; as encomendas do Projeto Éter exigem o lote integral. Quando permitidas, o pagamento é proporcional às quantidades aceitas, acrescido de bônus de 10% da recompensa ao concluir o contrato. Para contratos que exigem lote integral, o pagamento proporcional ocorre sobre o lote efetivamente aceito.
 
-A entrega começa manualmente e evolui para esteiras e transporte automatizado. Preservar as entradas lógicas das empresas. O jogador configura a prioridade entre atendimento de contratos e venda convencional. Uma unidade entregue não pode ser contabilizada duas vezes.
+A entrega começa manualmente e evolui para esteiras e transporte automatizado. Preservar as entradas lógicas das empresas. O jogador configura a prioridade entre atendimento de contratos e venda convencional em cada empresa com entradas físicas (TIMBER, VÉRTICE, INFIN, NEXUS e ATLAS): Encomendas, Dividir ou Venda. O excedente das encomendas é vendido. Uma unidade entregue não pode ser contabilizada duas vezes.
 
 ## 6. Fornecimento contínuo
 Permitir acordos de fornecimento recorrente e encomendas pontuais. Acordos recorrentes devem explicitar produto, quantidade ou taxa, período, pagamento e condições de encerramento. A periodicidade, tolerâncias e bônus de cumprimento permanecem pendentes de balanceamento.
@@ -58,6 +58,6 @@ Manter histórico completo por empresa, incluindo descrições das encomendas e 
 - Histórico e estado comercial sobrevivem ao salvamento e carregamento.
 
 ## 12. Pendências e escopo
-Sem implementação: histórico comercial (§ 9), encomendas narrativas misturadas às comuns (§ 8) e capacidade industrial como critério de oferta. Valores provisórios, a calibrar: frequência de urgentes e recorrentes, prazos, recompensas e perdas de reputação. A definir: limites de demanda. Preservar saves, arquitetura modular e entradas comerciais existentes; FABRIK 2D fora do escopo.
+Sem implementação: histórico comercial (§ 9) e o conteúdo das encomendas narrativas (§ 8), cujo suporte já existe. Valores provisórios, a calibrar: frequência de urgentes, recorrentes e especiais, capacidade industrial exigida, prazos, recompensas e perdas de reputação. A definir: limites de demanda. Preservar saves, arquitetura modular e entradas comerciais existentes; FABRIK 2D fora do escopo.
 
 **Referências de planejamento:** 00-Direcao-do-FABRIK.md; 01-Sistema-Economico.md; 02-Progressao-Tecnologica.md. Valores numéricos de exemplos discutidos não constituem balanceamento aprovado.

@@ -56,17 +56,19 @@ for(const [key,k] of Object.entries(goods)){
   let o=orderOf(c,key);
   assert.deepEqual([o.completed,o.rep,o.accepted,o.open,o.cycle,o.delivered,o.paid,o.start,o.deadline],
    [1,gain,true,false,2,0,0,t0+DURATION,t0+2*DURATION]);
-  // Antes do próximo período nada é aceito: não dá para acelerar os ciclos.
+  // Antes do próximo período nada conta para o contrato: não dá para acelerar os ciclos.
   const before=c.exportState();
   assert.match(c.deliverToCompany(key,1,p).reason,/próximo ciclo/);assert.deepEqual(c.exportState(),before);
   c=reload(c);
-  if(key!=='timber'){c.grid[belt].item=k;ticks(c,3);assert.equal(c.grid[belt].item,k);assert.equal(c.getCash(),114);c.grid[belt].item=null;}
+  // Por esteira, o que chega entre os ciclos é vendido.
+  c.grid[belt].item=k;ticks(c,3);assert.equal(c.grid[belt].item,null);
+  assert.equal(orderOf(c,key).delivered,0);const cash=c.getCash();assert(cash>114);
   while(c.getClock()<t0+DURATION)c.tick();
   assert(orderOf(c,key).open);
-  assert(c.deliverToCompany(key,5,p).ok);assert.equal(c.getCash(),114+25);
+  assert(c.deliverToCompany(key,5,p).ok);assert.equal(c.getCash(),cash+25);
   // Ciclo incompleto encerra o contrato, sem bônus.
   c=reload(c);ticks(c,DURATION);
-  o=orderOf(c,key);assert.deepEqual([o.accepted,o.completed,o.rep,c.getCash()],[false,1,gain,139]);
+  o=orderOf(c,key);assert.deepEqual([o.accepted,o.completed,o.rep,c.getCash()],[false,1,gain,cash+25]);
  });
 }
 
@@ -115,7 +117,7 @@ function offers(key,rep,produced){
   const c=seeded(()=>createFabrik3DCore({size:192,empty:true,state:s,roadPlanner:createVillageRoads}),seed*7919);
   found.push(orderOf(c,key));
  }
- return found;
+ return found.filter(o=>!o.description); // sem as especiais predefinidas
 }
 test('ofertas: só do que já se fabrica, recorrente com reputação, urgente 30% acima da comum',()=>{
  assert(offers('infin',100,{}).every(o=>o.type==='common'));

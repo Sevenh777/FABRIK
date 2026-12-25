@@ -104,7 +104,7 @@ test('TIMBER: prioridade entre contratos e venda define o destino das esteiras',
   send(c,'timber','crate',2);assert.equal(c.marketSales().crate.quantity,2);
  }
  const c=load();
- for(const [k,p] of [['vertice','market'],['timber','outra'],['timber','toString']])assert.equal(c.setDeliveryPriority(k,p),false);
+ for(const [k,p] of [['ferrum','market'],['aurora','market'],['nada','market'],['timber','outra'],['timber','toString']])assert.equal(c.setDeliveryPriority(k,p),false);
  assert(!JSON.stringify(c.exportState()).includes('"priority"'),'o padrão não vai para o save');
 });
 

@@ -1,20 +1,20 @@
-# Tarefa 04.3 — Contratos simultâneos, prioridades e cancelamento
+# Tarefa 04.4 — Vendas automatizadas e contratos especiais
 
-**Estado: aprovada e mesclada (PR #67).** A próxima tarefa ainda não foi definida.
+**Estado: aprovada e mesclada (PR #68).**
 
 ## Objetivo
-Vários contratos ativos por empresa, com fila de prioridade, distribuição correta das entregas e cancelamento voluntário.
+Venda por esteira nas empresas com entradas físicas e geração de contratos procedurais e especiais.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.3.md; documento 03 (§§ 3 a 6).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.4.md; documento 03 (§§ 2, 3, 5 e 8).
 
 ## Fora do escopo
-Histórico comercial, conteúdo narrativo, novas empresas e rebalanceamento geral. Também 2D e Agro.
+Conteúdo narrativo, mudanças na história, Fase 07, histórico comercial e entradas físicas novas. Também 2D e Agro.
 
 ## Aceitação
-- Contratos comuns, urgentes, recorrentes e do capítulo coexistem, sem limite.
-- Cada item entregue conta e é pago uma única vez, por esteira ou do inventário.
-- Prioridade configurável entre contratos e, na TIMBER, entre contratos e venda.
-- Cancelar custa pouca reputação e preserva os pagamentos.
-- Atraso de urgente custa reputação, sem multa.
-- Saves anteriores convertidos sem perda. `npm test` sem falhas.
+- Encomendas, Dividir e Venda funcionam em TIMBER, VÉRTICE, INFIN, NEXUS e ATLAS.
+- Cada item conta e é pago uma única vez, pelo preço de mercado ou da encomenda.
+- Ofertas consideram reputação, tecnologia e capacidade.
+- Encomendas especiais configuráveis, sem identificação narrativa.
+- Conclusões de encomendas especiais ficam no save; as não concluídas voltam a aparecer.
+- Saves, contratos ativos e recompensas preservados. `npm test` sem falhas.
