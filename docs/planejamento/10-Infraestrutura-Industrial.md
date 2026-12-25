@@ -1,14 +1,14 @@
 # FABRIK 3D — Infraestrutura industrial
 
-**Versão:** 1.0 | **Estado:** decisões de energia aprovadas | **Data:** 25/12/2026
+**Versão:** 1.1 | **Estado:** decisões de energia aprovadas | **Data:** 25/12/2026
 
 Abre a Fase 05. Trata só da energia (05.1). Manutenção, armazenamento, logística e expansão ainda não têm decisões registradas aqui.
 
 ## 1. Decisões aprovadas
 | Nº | Tema | Decisão |
 |---|---|---|
-| 1 | Déficit | Falta de geração provoca apagão global. |
-| 2 | Rede | Uma só rede elétrica, global. |
+| 1 | Déficit | Falta de geração apaga toda a rede fisicamente conectada (ver 21). |
+| 2 | Rede | Uma só rede elétrica, global, para o que estiver fisicamente conectado (ver 21). |
 | 3 | Postes | Capacidade de transmissão por categoria. |
 | 4 | Transmissão | Sem perdas. |
 | 5 | Ociosidade | Máquina ociosa tem consumo residual reduzido. |
@@ -27,15 +27,23 @@ Abre a Fase 05. Trata só da energia (05.1). Manutenção, armazenamento, logís
 | 18 | Cores | Verde normal, amarelo próximo do limite, vermelho sobrecarga, cinza desconectado. |
 | 19 | Potência das baterias | Limites de carga e descarga por categoria. |
 | 20 | Religamento | Automático, após breve estabilidade. |
+| 21 | Conectividade física | Só instalações fisicamente conectadas dividem geração e armazenamento. Trechos desconectados não trocam energia, e o apagão por déficit fica na rede em déficit. |
+| 22 | Capacidade de transmissão | Postes, torres e subestações contam o consumo que atendem e a potência que transmitem aos demais. Conexões redundantes não duplicam capacidade nem energia. |
+
+As decisões 21 e 22 são complementares e prevalecem sobre a leitura inicial das decisões 1, 2, 3 e 17.
 
 ## 2. Interpretação técnica (Fase 05.1)
-As decisões deixavam estes pontos em aberto. Foram resolvidos assim e podem ser revistos:
-- **Rede global e trechos separados (2):** todo trecho com alguma fonte entra no mesmo balanço, mesmo sem cabo entre eles. Postes sem nenhuma fonte no trecho ficam desconectados, e as máquinas deles não contam na demanda.
-- **Setor de um poste (3 e 17):** são as máquinas que ele alimenta. A potência que só passa pelo poste a caminho de outros não conta no limite dele.
+- **O que conecta (21):** cabos entre postes, torres e subestações, e a vizinhança entre esses componentes, geradores, painéis e baterias. Uma máquina ao alcance de duas redes recebe só de uma e não as une.
+- **Barramento:** geradores, painéis e baterias vizinhos entre si formam um ponto comum, sem limite próprio. O limite é dos postes.
+- **Cabos:** são automáticos, pela distância. Se há um poste de capacidade suficiente bem no caminho, o cabo passa por ele, sem pular.
+- **Caminhos paralelos (22):** somam a capacidade própria de cada poste. A energia se divide entre eles, e o que passa por um não conta no outro.
+- **Carga das baterias:** também ocupa a linha, mas só usa a capacidade que sobra depois das máquinas. Não provoca sobrecarga.
+- **Sobrecarga (17 e 22):** desarma o poste no limite mais próximo da carga. Param as máquinas dele e as que dependiam dele para receber energia; quem tem outro caminho com capacidade continua ligado. No mapa, o poste fica vermelho e o trecho depois dele, cinza.
+- **Trecho isolado com fonte própria:** quando a geração local não sustenta o trecho sozinha, ele fica todo desligado.
 - **Divisão entre postes:** a máquina ao alcance de vários fica com o de maior folga.
-- **Ligação direta:** uma máquina ao lado de uma fonte pode ser alimentada por ela, sem poste e sem limite de setor.
-- **Demanda durante o apagão:** é a que haverá ao religar, para a rede não ligar e desligar em sequência.
-- **Reserva para religar (20):** quando a geração sozinha não cobre a demanda, as baterias precisam acumular alguns segundos de carga antes.
+- **Ligação direta:** uma máquina ao lado de uma fonte pode ser alimentada por ela, sem poste.
+- **Demanda durante o desligamento:** é a que haverá ao religar, para a rede não ligar e desligar em sequência.
+- **Reserva para religar (20):** baterias de um trecho desligado precisam acumular alguns segundos de carga antes de contar.
 - **Máquina desligada pelo jogador:** consumo zero.
 
 ## 3. Parâmetros provisórios

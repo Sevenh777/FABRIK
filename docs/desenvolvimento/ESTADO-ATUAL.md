@@ -311,9 +311,9 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 ### Fase 05.1 — Infraestrutura energética (25/12/2026)
 - Branch: `claude/ecstatic-pasteur-ss8r59`; base `33ce693`; código em `ec3c184`. Versão 0.3.102.
 - Decisões, interpretações e valores no documento 10. Rede em `power-grid-001.js`; painel e mapa em `power-view-001.js`.
-- Energia em kW e kWh, com um só balanço global. Déficit apaga tudo; poste sobrecarregado desliga só o próprio setor. Religamento automático.
+- Energia em kW e kWh, com um balanço por rede fisicamente conectada. Déficit apaga essa rede; poste acima do limite, contando o que transmite, desliga só o que depende dele. Religamento automático. Decisões 21 e 22 em `a17a514`, com o fluxo em `power-flow-001.js`.
 - Equipamentos novos: `steelpole`, `substation`, `advgenerator` e `advbattery`, com peças móveis e pivôs prontos, sem animação.
-- Saves: campo opcional `power` (apagão em curso) e `on:false` em gerador desligado. A 0.3.101 não abre saves da 0.3.102.
+- Saves: campo opcional `power` (redes em apagão) e `on:false` em gerador desligado. A 0.3.101 não abre saves da 0.3.102.
 - Testes: 61 de 61 aprovados. Detalhes em `RELATORIO-FASE-05.1.md`.
 - Aprovação e mesclagem: pendentes.
 
