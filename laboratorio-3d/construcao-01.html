@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.102 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.103 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -184,6 +184,12 @@ body{font-family:system-ui,-apple-system,sans-serif}
 .powerList>div{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .powerAlert{border-left:4px solid var(--state);padding-left:8px}
 .powerViewToggle{min-height:44px}
+.conditionCard{display:grid!important;gap:7px;border-left:5px solid var(--state)!important}
+.conditionCard progress{appearance:none;width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;background:var(--ui-inset)}.conditionCard progress::-webkit-progress-bar{background:var(--ui-inset)}.conditionCard progress::-webkit-progress-value{background:var(--state)}.conditionCard progress::-moz-progress-bar{background:var(--state)}
+.conditionActions{display:flex;flex-wrap:wrap;gap:6px}
+.conditionActions button{min-height:44px}
+.conditionGroups{display:grid;gap:9px}
+.conditionPanel .powerAlert{flex-wrap:wrap}.conditionPanel .powerAlert .conditionActions{flex-wrap:nowrap;margin-left:auto}
 #powerHUD[hidden],#training[hidden]{display:none!important}
 
 /* LAB 0.2.30 — industrial console */
@@ -528,7 +534,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=102","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=103","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=059","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -688,7 +694,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.102</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.103</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="button" tabindex="0" aria-label="Energia fornecida: 0 kW de 0 kW. Abrir a rede elétrica" id="energyReadout" title="Rede elétrica: potência fornecida / demanda">
@@ -700,7 +706,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <div id="info"><div id="training" style="padding:6px 0;border-bottom:1px solid #526771"><button id="trainingTask" aria-live="polite" title="Primeiros passos"></button><button id="trainingLocate" hidden>Localizar</button></div><div id="status">Arraste o mapa ou toque numa estrutura.</div><div id="stats">Preparando cenário...</div>
 <div class="controls">
 <button id="schoolOpen">Escola industrial</button><button id="hudSettings">Interface</button><button id="graphicsSettings">Qualidade gráfica</button><button id="controlGuideButton">Controle</button><button id="viewFactory">Fábrica</button><button id="viewMap">Visão regional</button><button id="visitModeButton">Modo operacional</button>
-<button id="eterJournal" type="button">Projeto Éter · Diário</button><button id="saveGame">Salvar partida</button><button id="exportSave">Exportar save</button><button id="importSave">Importar save</button><input type="file" id="importSaveFile" accept="application/json,.json" hidden><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="fleetMenu">Veículos</button><button id="testBike" hidden>Testar motocicleta</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
+<button id="industryCondition" type="button">Condição industrial</button><button id="eterJournal" type="button">Projeto Éter · Diário</button><button id="saveGame">Salvar partida</button><button id="exportSave">Exportar save</button><button id="importSave">Importar save</button><input type="file" id="importSaveFile" accept="application/json,.json" hidden><button id="checkLabUpdate">Verificar atualização</button><button id="testMode" aria-pressed="false">Modo Teste: desligado</button><button id="fleetMenu">Veículos</button><button id="testBike" hidden>Testar motocicleta</button><button id="testTime" hidden>Horário: Automático</button><button id="refillInitialDeposits">Reabastecer jazidas (LAB)</button><button id="clear">Nova partida</button>
 </div></div></div>
 <nav id="commerceRail" aria-label="Comércio"><button id="sideShop" hidden title="Loja" aria-label="Loja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></svg><span id="cartBadge" hidden></span></button><button id="sideInventory" title="Inventário" aria-label="Inventário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 5 9-5m-9 5v10"/></svg></button><button id="sideRegions" title="Regiões" aria-label="Regiões"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></button></nav><div id="bar"></div>
 <div id="structureActions" hidden aria-label="Ações da estrutura"><button id="structureConfig" title="Configurar" aria-label="Configurar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m10 3-1 3-3 1-3 3 2 2-2 2 3 3 3 1 1 3h4l1-3 3-1 3-3-2-2 2-2-3-3-3-1-1-3z"/></svg></button><button id="structureMove" title="Mover" aria-label="Mover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg></button><button id="structureRotate" title="Girar" aria-label="Girar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 0 0-14-2L3 9m0-6v6h6M4 16a8 8 0 0 0 14 2l3-3m0 6v-6h-6"/></svg></button><button id="structureRemove" title="Remover" aria-label="Remover" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>
@@ -799,7 +805,7 @@ import {lessons,nextPractice} from './escola-industrial-001.js?v=015';
 import {guideConnection,guidePhase} from './training-belt-001.js?v=002';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=102';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=103';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {introTimberLesson} from './training-timber-intro-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
@@ -820,6 +826,8 @@ import {makeCoalCrusher,updateCoalCrusher} from './coal-crusher-001.js?v=001';
 import {makeCoalGenerator,updateCoalGenerator} from './coal-generator-001.js?v=001';
 import {makeGridHardware,updateGridHardware,gridFar,poleLampLens,wireAnchors} from './grid-hardware-001.js?v=002';
 import {createPowerOverlay,createPowerPanel,powerLegend,nodeCells,formatPower,formatEnergy,formatRatio} from './power-view-001.js?v=002';
+import {createWearOverlay} from './wear-model-001.js?v=001';
+import {createConditionPanel,createConditionAlerts,conditionCard,conditionSummary,percent} from './condition-view-001.js?v=001';
 import {fluidFar} from './fluid-hardware-001.js?v=001';
 import {PACK_TYPES as BASE_PACK_TYPES,makeIndustrialVisual as makePackVisual,updateIndustrial} from './industrial-pack-023.js?v=027';
 import {makeCoalFurnace,chimney} from './coal-furnace-001.js?v=001';
@@ -1930,6 +1938,7 @@ function syncConveyorSectors(next,force){
   if(moving)movingTracks.push(mesh);
  }
 }
+const movingParts=a=>new Set([a.drill,a.head,a.engine,a.light,a.detail,a.rotor,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
 // Static machine parts: same sector/geometry/material buckets as belts.
 function batchStaticMachines(){
  const buckets=new Map(),remove=[];
@@ -1937,7 +1946,7 @@ function batchStaticMachines(){
   if(!a.root||!['mine','forest','furnace','assembler','industrial'].includes(a.type))continue;
   const root=a.root,id=root.userData.machineIndex;if(!Number.isInteger(id))continue;
   const p=core.coords(id),sector=Math.floor(p.x/8)+':'+Math.floor(p.z/8);
-  const dynamic=new Set([a.drill,a.head,a.engine,a.light,a.detail,a.rotor,a.saw,a.feed,a.log,a.led,a.table,a.piece,...(a.arms||[]),...(a.fx||[]).map(f=>f.o)].filter(Boolean));
+  const dynamic=movingParts(a);
   root.updateMatrixWorld(true);
   root.traverse(o=>{
    if(!o.isMesh||!o.visible||Array.isArray(o.material)||!o.material?.isMeshStandardMaterial||o.material.transparent||(o.material!==poleLampLens&&o.material.emissive?.getHex()))return;
@@ -1959,9 +1968,31 @@ function batchStaticMachines(){
  }
  for(const o of remove)o.removeFromParent();
 }
+// Modelo avulso de uma máquina, para achar onde o desgaste aparece. As partes móveis ficam de fora.
+const wearView=createWearOverlay(scene,{model(i){
+ const m=core.grid[i],p=core.coords(i),base=baseType(m.type);
+ const a=base==='mine'?makeMiner(m,p.x,p.z):base==='forest'?makeForest(m,p.x,p.z):base==='furnace'?makeFurnace(m,p.x,p.z):base==='assembler'?makeAssembler(m,p.x,p.z):makeIndustrialVisual(core,m,i);
+ const root=a.root,fixed=[],moving=movingParts(a);
+ if(!['mine','forest','furnace','assembler'].includes(base))root.position.set(p.x,0,p.z);
+ root.removeFromParent();root.userData.wearOrigin=new THREE.Vector3(p.x,0,p.z);
+ root.traverse(o=>{
+  if(!o.isMesh||!o.visible||Array.isArray(o.material)||o.material.transparent)return;
+  for(let q=o;q&&q!==root;q=q.parent)if(moving.has(q)||!q.visible||q.name.startsWith('fx:'))return;
+  fixed.push(o);
+ });
+ for(const extra of [a.glow,a.molten,a.ready])if(base==='furnace')extra.dispose();
+ return {root,fixed};
+}});
+const conditionAlerts=createConditionAlerts();
+// A cada 10 s de jogo: no máximo um aviso, com tudo o que piorou desde o anterior.
+function watchCondition(){
+ const alert=conditionAlerts(core),{count}=conditionSummary(core.machineConditions()),n=count.stopped+count.critical;
+ document.querySelector('#industryCondition').textContent='Condição industrial'+(n?' · '+n+(n===1?' alerta':' alertas'):'');
+ if(alert)notice(alert.text+' Veja em Condição industrial.',alert.severe);
+}
 const dockVisuals=new Map();
 function rebuild(forceFull=false){
- dockVisuals.clear();
+ dockVisuals.clear();wearView.invalidate();
  syncWorldSize();clearBeltBatches();const conveyorPlan=new Map(),sectorColumns=Math.ceil(core.W/8);
  for(const a of animated)if(a.type==='furnace'){a.glow.dispose();a.molten.dispose();a.ready.dispose();}
  machineGroup.clear();animated.length=0;poleLamps.length=0;beltIndices.length=0;beltCurves.clear();
@@ -3263,16 +3294,29 @@ function renderHUD(){
   meter.setAttribute('aria-label','Energia fornecida: '+formatPower(e.supplied)+' de '+formatPower(e.demand)+'. Abrir a rede elétrica');
  }
  if(dlg.open&&dlg.dataset.screen==='power')refreshPowerPanel?.();
+ if(dlg.open&&dlg.dataset.screen==='condition')refreshConditionPanel?.();
 }
 document.querySelector('#powerHUD').prepend(powerLegend(element));
 function setPowerView(on){showPowerOverlay=on;document.querySelector('#powerHUD').hidden=!on;powerView.invalidate();}
 document.querySelector('#powerOverlay').onclick=()=>setPowerView(false);
 let refreshPowerPanel=null;
+let refreshConditionPanel=null;
+function repaired(result){
+ notice(result.ok?'Máquina reparada'+(result.total?' · '+money(result.total):'')+'.':result.reason,!result.ok);
+ if(result.ok){wearView.invalidate();watchCondition();renderHUD();saveGame();}
+}
+function openConditionPanel(){
+ panelStart('condition','Condição industrial');
+ const panel=createConditionPanel(core,{element,button,names,money,onRepair:repaired,locate:p=>{moveViewTo(p);dlg.close();}});
+ refreshConditionPanel=panel.refresh;body.append(panel.root);if(!dlg.open)dlg.showModal();
+}
+document.querySelector('#industryCondition').onclick=openConditionPanel;
+function moveViewTo(p){const dx=p.x-orbit.target.x,dz=p.z-orbit.target.z;orbit.target.x+=dx;orbit.target.z+=dz;camera.position.x+=dx;camera.position.z+=dz;}
 function openPowerPanel(){
  panelStart('power','Rede elétrica');
  const panel=createPowerPanel(core,{element,button,names,view:()=>showPowerOverlay,
   setView:on=>{setPowerView(on);if(on)dlg.close();},
-  locate:i=>{const p=core.coords(i),dx=p.x-orbit.target.x,dz=p.z-orbit.target.z;setPowerView(true);dlg.close();orbit.target.x+=dx;orbit.target.z+=dz;camera.position.x+=dx;camera.position.z+=dz;}});
+  locate:i=>{setPowerView(true);dlg.close();moveViewTo(core.coords(i));}});
  refreshPowerPanel=panel.refresh;body.append(panel.root);if(!dlg.open)dlg.showModal();
 }
 {
@@ -3452,7 +3496,7 @@ function openShop(){
  const livePrices=[];function render(){livePrices.length=0;list.replaceChildren();const q=uiNorm(shopQuery);const keys=cart?[...shoppingCart.keys()]:[...Object.keys(core.I),...(!selling?core.TYPES:[])];
  for(const k of keys){const machine=!core.I[k],count=(machine?core.kit[k]:core.inv[k])||0;
  if(!cart){if((inventory||selling)&&!count)continue;if(shopCategory!=='all'&&(machine?'machines':itemCategory(k))!==shopCategory)continue;if(!uiNorm(uiName(k)).includes(q)&&!uiNorm(k).includes(q))continue}
- const card=element('article','storeCard'),art=element('div','storeArt');art.append(buildThumb(k));const stockLabel=element('small','','Estoque: '+numberBR.format(count)+(machine?' kits':' un.'));card.append(art,element('b','',uiName(k)),stockLabel);
+ const card=element('article','storeCard'),art=element('div','storeArt');art.append(buildThumb(k));const usedKits=machine?core.usedKits(k):[],stockLabel=element('small','','Estoque: '+numberBR.format(count)+(machine?' kits':' un.')+(usedKits.length?' · '+usedKits.length+(usedKits.length===1?' usado (':' usados (')+usedKits.slice(-3).reverse().map(percent).join(', ')+(usedKits.length>3?'…':'')+')':''));card.append(art,element('b','',uiName(k)),stockLabel);
  if(inventory){card.append(button('Consultar guia',()=>openIndustrialGuide(k)));list.append(card);continue}
  const price=element('div','storePrice'),basePrice=element('small','ui-caption'),change=element('small',''),totalLabel=element('small','ui-caption');card.append(price,basePrice,change,totalLabel);
  const row=element('div','qtyRow'),qty=element('input');qty.type='number';qty.min=1;qty.max=selling?count:9999;qty.step=1;qty.inputMode='numeric';qty.setAttribute('aria-label','Quantidade de '+uiName(k));qty.value=cart?shoppingCart.get(k):1;
@@ -3912,7 +3956,7 @@ function openMachine(p,m){if(practice&&m)practice.open=core.grid[m.index];if(m?.
  if(m.type==='workshop'){appendWorkshopPanel(m);if(!dlg.open)dlg.showModal();return;}
  if(m.type==='laboratory'){appendLaboratoryPanel(m);if(!dlg.open)dlg.showModal();return;}
  if(m.type==='smartwarehouse'){appendStoragePanel(m.position,true);if(!dlg.open)dlg.showModal();return;}
- const card=element('div','ui-card machineStatus'+(m.status==='Operando'?' operating':''));card.append(m.type==='solar'?buildThumb(m.type):uiItemIcon(m.type),element('span','ui-caption','Estado'),element('strong','statusValue',m.status||'Pronta'));if(m.type==='reactor')card.dataset.reactor=m.index;body.append(card);if(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(m.type)))line('Orientação',button('Espelhar',()=>{const r=core.flipAt(p.x,p.z);notice(r.reason||'Estrutura espelhada',!r.ok);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));saveGame();}}));if(['split','merge'].includes(m.type))appendJunctionFilters(p,m);if(['storage','warehouse'].includes(m.type)){appendStoragePanel(p);if(!dlg.open)dlg.showModal();return;}if(m.type==='tunnel'){const p2=core.coords(m.link),s=core.tunnelStatus(m.index);line((m.role==='in'?'Entrada':'Saída')+' '+icons[m.dir]+' · Terminal vinculado: '+p2.x+', '+p2.z);line(s.input?'Entrada conectada':s.inputPresent?'Entrada: esteira em sentido incorreto':'Entrada: sem alimentação');line(s.output?'Saída conectada':s.outputPresent?'Saída: direção incompatível':'Saída: sem esteira');if(s.blocked)line('Saída bloqueada');line('Entrada: '+(s.entryItem?core.cargoName(s.entryItem):'vazia')+' · Saída: '+(s.exitItem?core.cargoName(s.exitItem):'vazia'));line('Sentido',button('⇄ Inverter par',()=>{const r=core.reverseTunnel(p.x,p.z);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Sentido da subterrânea invertido.');}}));}if(core.ELECTRIC_UPGRADES[m.type]&&!core.conversionUnlocked(m.type)){const project=core.conversionProject(m.type);line('Conversão elétrica · Exige o projeto '+project.name+'. '+projectRoutes(project));}else if(core.ELECTRIC_UPGRADES[m.type]){const cost=core.upgradeCost(m.type),label=Object.entries(cost).map(([k,n])=>n+' '+core.I[k][0]).join(' · ');line('Conversão elétrica'+(core.sandbox?' · Grátis':' · '+label),button('⚡ Converter',async()=>{if(!await showFabrikDialog({title:'Conversão elétrica',message:'Converter para '+names[core.ELECTRIC_UPGRADES[m.type]]+'?',acceptLabel:'Converter'}))return;const r=core.upgradeAt(p.x,p.z);if(!r.ok){await showFabrikDialog({title:'Conversão indisponível',message:r.reason,acceptLabel:'Fechar',cancelLabel:null});return;}rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Máquina convertida para elétrica.');}));}if(['pump','pipe','tank','underpipe','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'].includes(m.type)){const f=core.getFluidInfo(m.index);line(f.conflict?'Conflito de fluidos':f.fluid?core.FLUID_NAMES[f.fluid]:'Vazio');line('Volume: '+f.volume+' / '+f.capacity+' u · Vazão: '+f.flow+' u/tick');if(m.type==='tank'){const bar=document.createElement('progress');bar.max=core.TANK_CAPACITY;bar.value=f.volume;bar.style.width='100%';body.append(bar);line('Reservatório',button('Esvaziar',async()=>{if(await showFabrikDialog({title:'Esvaziar reservatório',message:'Descartar todo o fluido armazenado?',acceptLabel:'Esvaziar',danger:true})){core.drainTank(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}}));}if(m.type==='pump')line('Captação provisória · 2 unidades a cada 4 ticks');if(m.type==='oilrig')line('Jazida: '+core.deposits[m.depositId].n+' unidades');if(['refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m.type)){for(const p of core.fluidPorts(m.index))line(icons[p.d]+' '+(p.mode==='in'?'Entrada ':'Saída ')+core.FLUID_NAMES[p.k]+' · '+((p.mode==='in'?m.fluids:m.fluidOut)[p.k]||0));}if(m.type==='vent'){const v=document.createElement('input');v.type='number';v.min=0;v.max=100;v.step=1;v.value=m.ventLimit;line('Reserva de oxigênio (0–100)',v,button('Aplicar',()=>{if(core.setVentLimit(p.x,p.z,Number(v.value)))openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.type==='underpipe')line('Terminal conectado: '+core.coords(m.link).x+', '+core.coords(m.link).z);}if(m.type==='shiplarge'){line('Receita '+money(m.revenue||0));line('Vendas automáticas',button(m.salesPaused?'Ativar':'Desativar',()=>{core.setSalesPaused(!m.salesPaused,m.index);saveGame();openMachine(p,core.inspectAt(p.x,p.z));}));line('Análise comercial',button('Mercado industrial',()=>openMarket()));}if(powerNodeType(m.type))appendPowerNode(p,m);if(core.ELECTRIC_POWER[m.type])line('Consumo: '+usesPower(m.type)+' trabalhando · '+formatPower(core.ELECTRIC_POWER[m.type]*core.powerRules.idleShare)+' ociosa');if(['inserter','longinserter'].includes(m.type)){const filter=document.createElement('select');filter.setAttribute('aria-label','Material transportado');for(const k of ['all',...core.cargoKeys]){const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'Qualquer material':core.cargoName(k);filter.append(o);}filter.value=m.filter;filter.onchange=()=>{core.setArmFilter(p.x,p.z,filter.value);};line('Filtro',filter);line('Alcance: '+(m.type==='longinserter'?2:1)+' célula(s) · '+icons[m.dir]);}const fabricator=m.type==='fabricator',rs=(core.recipes[m.type]||[]).filter(k=>!fabricator||core.fabricationUnlocked(k));if(rs.length){const s=document.createElement('select');s.setAttribute('aria-label','Receita');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||core.N[k]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{if(core.setRecipe(p.x,p.z,s.value)&&m.type==='reactor')saveGame();openMachine(p,core.inspectAt(p.x,p.z));};line(fabricator?'Kit a fabricar':'Receita',s);if(m.type==='reactor'){
+ const card=element('div','ui-card machineStatus'+(m.status==='Operando'?' operating':''));card.append(m.type==='solar'?buildThumb(m.type):uiItemIcon(m.type),element('span','ui-caption','Estado'),element('strong','statusValue',m.status||'Pronta'));if(m.type==='reactor')card.dataset.reactor=m.index;body.append(card);{const c=conditionCard(core,p,{element,button,money,openPanel:openConditionPanel,onRepair:result=>{repaired(result);openMachine(p,core.inspectAt(p.x,p.z));}});if(c)body.append(c);}if(['split','merge','assembler','blast','crusher','rolling','drawing','forming','saw'].includes(baseType(m.type)))line('Orientação',button('Espelhar',()=>{const r=core.flipAt(p.x,p.z);notice(r.reason||'Estrutura espelhada',!r.ok);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));saveGame();}}));if(['split','merge'].includes(m.type))appendJunctionFilters(p,m);if(['storage','warehouse'].includes(m.type)){appendStoragePanel(p);if(!dlg.open)dlg.showModal();return;}if(m.type==='tunnel'){const p2=core.coords(m.link),s=core.tunnelStatus(m.index);line((m.role==='in'?'Entrada':'Saída')+' '+icons[m.dir]+' · Terminal vinculado: '+p2.x+', '+p2.z);line(s.input?'Entrada conectada':s.inputPresent?'Entrada: esteira em sentido incorreto':'Entrada: sem alimentação');line(s.output?'Saída conectada':s.outputPresent?'Saída: direção incompatível':'Saída: sem esteira');if(s.blocked)line('Saída bloqueada');line('Entrada: '+(s.entryItem?core.cargoName(s.entryItem):'vazia')+' · Saída: '+(s.exitItem?core.cargoName(s.exitItem):'vazia'));line('Sentido',button('⇄ Inverter par',()=>{const r=core.reverseTunnel(p.x,p.z);if(r.ok){rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Sentido da subterrânea invertido.');}}));}if(core.ELECTRIC_UPGRADES[m.type]&&!core.conversionUnlocked(m.type)){const project=core.conversionProject(m.type);line('Conversão elétrica · Exige o projeto '+project.name+'. '+projectRoutes(project));}else if(core.ELECTRIC_UPGRADES[m.type]){const cost=core.upgradeCost(m.type),label=Object.entries(cost).map(([k,n])=>n+' '+core.I[k][0]).join(' · ');line('Conversão elétrica'+(core.sandbox?' · Grátis':' · '+label),button('⚡ Converter',async()=>{if(!await showFabrikDialog({title:'Conversão elétrica',message:'Converter para '+names[core.ELECTRIC_UPGRADES[m.type]]+'?',acceptLabel:'Converter'}))return;const r=core.upgradeAt(p.x,p.z);if(!r.ok){await showFabrikDialog({title:'Conversão indisponível',message:r.reason,acceptLabel:'Fechar',cancelLabel:null});return;}rebuild();openMachine(p,core.inspectAt(p.x,p.z));notice('Máquina convertida para elétrica.');}));}if(['pump','pipe','tank','underpipe','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'].includes(m.type)){const f=core.getFluidInfo(m.index);line(f.conflict?'Conflito de fluidos':f.fluid?core.FLUID_NAMES[f.fluid]:'Vazio');line('Volume: '+f.volume+' / '+f.capacity+' u · Vazão: '+f.flow+' u/tick');if(m.type==='tank'){const bar=document.createElement('progress');bar.max=core.TANK_CAPACITY;bar.value=f.volume;bar.style.width='100%';body.append(bar);line('Reservatório',button('Esvaziar',async()=>{if(await showFabrikDialog({title:'Esvaziar reservatório',message:'Descartar todo o fluido armazenado?',acceptLabel:'Esvaziar',danger:true})){core.drainTank(p.x,p.z);openMachine(p,core.inspectAt(p.x,p.z));}}));}if(m.type==='pump')line('Captação provisória · 2 unidades a cada 4 ticks');if(m.type==='oilrig')line('Jazida: '+core.deposits[m.depositId].n+' unidades');if(['refinery','reactor','electrolyzer','hydrogenfurnace'].includes(m.type)){for(const p of core.fluidPorts(m.index))line(icons[p.d]+' '+(p.mode==='in'?'Entrada ':'Saída ')+core.FLUID_NAMES[p.k]+' · '+((p.mode==='in'?m.fluids:m.fluidOut)[p.k]||0));}if(m.type==='vent'){const v=document.createElement('input');v.type='number';v.min=0;v.max=100;v.step=1;v.value=m.ventLimit;line('Reserva de oxigênio (0–100)',v,button('Aplicar',()=>{if(core.setVentLimit(p.x,p.z,Number(v.value)))openMachine(p,core.inspectAt(p.x,p.z));}));}if(m.type==='underpipe')line('Terminal conectado: '+core.coords(m.link).x+', '+core.coords(m.link).z);}if(m.type==='shiplarge'){line('Receita '+money(m.revenue||0));line('Vendas automáticas',button(m.salesPaused?'Ativar':'Desativar',()=>{core.setSalesPaused(!m.salesPaused,m.index);saveGame();openMachine(p,core.inspectAt(p.x,p.z));}));line('Análise comercial',button('Mercado industrial',()=>openMarket()));}if(powerNodeType(m.type))appendPowerNode(p,m);if(core.ELECTRIC_POWER[m.type])line('Consumo: '+usesPower(m.type)+' trabalhando · '+formatPower(core.ELECTRIC_POWER[m.type]*core.powerRules.idleShare)+' ociosa');if(['inserter','longinserter'].includes(m.type)){const filter=document.createElement('select');filter.setAttribute('aria-label','Material transportado');for(const k of ['all',...core.cargoKeys]){const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'Qualquer material':core.cargoName(k);filter.append(o);}filter.value=m.filter;filter.onchange=()=>{core.setArmFilter(p.x,p.z,filter.value);};line('Filtro',filter);line('Alcance: '+(m.type==='longinserter'?2:1)+' célula(s) · '+icons[m.dir]);}const fabricator=m.type==='fabricator',rs=(core.recipes[m.type]||[]).filter(k=>!fabricator||core.fabricationUnlocked(k));if(rs.length){const s=document.createElement('select');s.setAttribute('aria-label','Receita');for(const k of rs){const o=document.createElement('option');o.value=k;o.textContent=core.I[k]?.[0]||core.N[k]||k;s.append(o);}s.value=m.recipe;s.onchange=()=>{if(core.setRecipe(p.x,p.z,s.value)&&m.type==='reactor')saveGame();openMachine(p,core.inspectAt(p.x,p.z));};line(fabricator?'Kit a fabricar':'Receita',s);if(m.type==='reactor'){
  const [inputs,qty]=core.R[m.recipe],flow=element('div','recipeFlow');
  flow.append(uiItemIcon('naphtha'),element('span','',inputs.naphtha+' × Nafta'),element('span','recipeArrow','→'),uiItemIcon(m.recipe),element('span','',qty+' × '+uiName(m.recipe)));
  line('4 s · alimentação por tubo',flow);
@@ -5717,7 +5761,7 @@ function loop(){
  safeView.update(dt);
  if(benchmark)benchmarkCamera(performance.now());
  const simulationStart=measured?performance.now():0;let tickCount=0;
- if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();watchResearch();if(practice?.i===5)renderPractice();for(const [i,view] of dockVisuals)syncDroneDock(view,core.grid[i]);moves=core.getMoves();tickCount++;}}
+ if(playing){elapsed+=dt;phase+=dt;while(elapsed>=.4){elapsed-=.4;if(benchmark)benchmark.factory.supply();core.tick();watchResearch();if(core.getClock()%25===0)watchCondition();if(practice?.i===5)renderPractice();for(const [i,view] of dockVisuals)syncDroneDock(view,core.grid[i]);moves=core.getMoves();tickCount++;}}
  if(tickCount&&core.getClock()%5<tickCount)syncDepositVisuals(); // crescimento das árvores
  const simulationMs=measured?performance.now()-simulationStart:0;
  if(droneFlight?.active)droneFlight.update(dt);
@@ -5760,6 +5804,7 @@ function loop(){
  updateFurnaceFX(dt);
  updateSelectiveGlow();
  updateBeltDetail();
+ {const near=visitCamera?.active||droneFlight?.active;wearView.sync(core,{target:near?camera.position:orbit.target,distance:near?0:camera.position.distanceTo(orbit.target),detail:detailRange[gfx.detail]});}
  if(tickCount)syncTrackMotion();
  if(playing){beltTexture.offset.y=blend;tunnelBeltTexture.offset.y=beltTexture.offset.y;}
  resetCargoBatches();let n=0;

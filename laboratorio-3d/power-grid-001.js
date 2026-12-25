@@ -24,7 +24,9 @@ export function validPowerNode(m,fuel){
 }
 
 // sizeOf(m): lado da área ocupada. use: consumo nominal por tipo. fuel: pontos por combustível.
-export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel}){
+// generation: condição dos geradores. blocked(m): motivo da parada; yieldOf(m): fração da potência
+// nominal; worked(i,load): avisa que o gerador entregou energia neste tick.
+export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel,generation}){
  let topology=null,revision=0,restored=null;
  const live=new Set(); // componentes que já energizaram máquinas
  // Componentes desligados: {count: ticks viáveis seguidos, reason, cut: é o poste no limite}.
@@ -124,10 +126,11 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel}){
  function burn(m){
   const {output,burnTicks}=powerNodes[m.type];
   if(m.on===false){m.status='Desligado';return 0;}
+  const stop=generation?.blocked(m);if(stop){m.status=stop;return 0;}
   // Consumo constante: ligado, queima com ou sem demanda.
   if(!m.heat){const k=Object.keys(fuel).find(k=>m.buf[k]>0);if(k){m.buf[k]--;m.heat=fuel[k]*burnTicks;}}
   if(!m.heat){m.status='Sem combustível';return 0;}
-  m.heat--;m.status='Gerando energia';return output;
+  m.heat--;m.status='Gerando energia';return output*(generation?.yieldOf(m)??1);
  }
  // Reparte a energia na proporção do que cada bateria pode ceder ou receber.
  function spread(batteries,limit,energy,apply){
@@ -271,6 +274,11 @@ export function createPowerGrid({grid,coords,idx,sizeOf,use,fuel}){
    const h=held.get(v.nodes[0]);
    if(v.pole){loads.set(v.nodes[0],h?.cut?h.load:g.flow.throughput(v.id));if(h?.cut)out.overloads++;}
    if(h?.reason!=='overload')out.demand+=v.want;
+  }
+  // Geradores trabalham na proporção da energia aproveitada. Apagados ou sem uso, não desgastam.
+  if(generation){
+   const active=verts.filter(v=>!held.has(v.nodes[0])),made=sum(active,v=>v.power),load=Math.min(1,sum(active,v=>v.on+v.charged-v.discharged)/(made||1));
+   if(load>EPS)for(const v of active)for(const i of v.generator)if(grid[i].status==='Gerando energia')generation.worked(i,load);
   }
   for(const i of g.nodes){
    const h=held.get(i);
