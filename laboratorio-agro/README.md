@@ -1,4 +1,4 @@
-# FABRIK Agro Sandbox · LAB 0.1.102
+# FABRIK Agro Sandbox · LAB 0.1.103
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -510,3 +510,7 @@ Menu → Equipar garra no MECA. Analógicos independentes elevam e orientam os d
 ### LAB 0.1.102 — Alcance articulado do MECA
 
 - Alcance baixo com flexão dos joelhos por IK, apoio dos pés e inclinação do tronco. Punho articulado e rotativo, opção Girar punho alterna o analógico direito.
+
+### LAB 0.1.103 — Serra florestal SET7 S-01
+
+- Segundo implemento do MECA, alternado com a garra. Motor liga/desliga, disco de corte animado e proteção traseira. Corte por contato da parte exposta do disco com troncos, sem apagar árvores distantes ou afetar veículos. Estado do implemento salvo; motor sempre desligado na reabertura.

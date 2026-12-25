@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {sawContact} from '../meca-saw-001.js';
 import {createFineEarth,FINE_PARCEL} from '../fine-earth-001.js';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
@@ -40,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.102 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.103 · SANDBOX');
   if(i===0){
    const originalEarth=g.earth.revision,originalFarm=JSON.stringify(g.farm.snapshot());
    assert(g.snowView,'visual sazonal disponível sem modificar clima salvo');
@@ -438,6 +439,28 @@ try{
    assert(g.sandboxTrees.fallen.get(trId).held);poke(mr,964,360,195);g.frames(100);up(mr,964);
    m.controller.relocate(gripLane);g.frames(4);els.get('mecaGrip').onclick();g.frames(140);assert(!m.grip.held);assert(!g.sandboxTrees.fallen.get(trId).held);
    els.get('mecaEquip').onclick();assert(!m.grip.equipped);console.log('MECA garra: controles independentes, captura/elevação/depósito de moto, pedra e árvore reais; identidade preservada.');
+   // Saw replaces the grapple rather than adding a second physical tool.
+   els.get('mecaSawEquip').onclick();assert(m.grip.attachment==='saw'&&m.visual.saw.root.visible&&!m.visual.claw.root.visible);
+   m.grip.arms[1].lift=0;m.grip.arms[1].yaw=0;m.controller.relocate(gripLane);g.frames(2);
+   const rim=m.visual.saw.disc.localToWorld(new T.Vector3(0,0,.64)).sub(new T.Vector3(m.pose.x,0,m.pose.z));
+   let sawTree;
+   for(const t of g.sandboxTrees.standing.values()){
+    if(g.sandboxTrees.isFallen(t.id)||!g.env.treePresent(t)||t.x<10||t.x>180||t.z<10||t.z>180)continue;
+    const q={x:t.x-rim.x,z:t.z-rim.z,yaw:0};
+    if(!g.mecaClear(q))continue;
+    m.controller.relocate(q);g.frames(2);const d=m.visual.saw.disc,y=g.earth.height(t.x,t.z);
+    const a=d.worldToLocal(new T.Vector3(t.x,y+.08,t.z)),b=d.worldToLocal(new T.Vector3(t.x,y+t.sy*.85,t.z));
+    if(sawContact(a,b,t.r)){sawTree=t;break;}
+   }
+   assert(sawTree,'árvore real ao alcance do disco');
+   g.frames(45);assert(!g.sandboxTrees.isFallen(sawTree.id),'motor desligado não corta');
+   els.get('mecaGrip').onclick();assert(m.grip.saw.active);g.frames(90);
+   assert(g.sandboxTrees.isFallen(sawTree.id),'serra cortou tronco real pela área do disco');
+   assert(g.sandboxTrees.fallen.has(sawTree.id),'queda real, não remoção instantânea');
+   g.save();assert.equal(JSON.parse(storage.get(key)).fleetPos.meca.grip.tool,'saw');
+   els.get('mecaGrip').onclick();assert(!m.grip.saw.active);
+   els.get('mecaSawEquip').onclick();assert(!m.grip.attachment&&!m.visual.saw.root.visible);
+   console.log('MECA S-01: troca de implemento, disco e contato real de corte; motor desligado não corta, árvore derrubada e save validados.');
    els.get('tractorCamera').onclick();assert(els.get('mecaVisor').hidden);
    els.get('exit').onclick();assert.equal(els.get('operate').dataset.mode,'walk');els.get('exit').onclick();
    g.save();const savedMeca=JSON.parse(storage.get(key)).fleetPos.meca;assert(Math.abs(savedMeca.z-m.pose.z)<1e-7);

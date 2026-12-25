@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {MECA,solveMecaLeg,createMecaDrive} from './meca-001.js?v=003';
+import {MECA_SAW} from './meca-saw-001.js?v=001';
 import {SET7_GLYPHS} from './set7-identity-001.js?v=002';
 const pal={gold:0xc89131,yellow:0xe1b04e,shade:0x93652c,edge:0x9ea19c,steel:0x555c5e,dark:0x292d30,black:0x202427,rubber:0x393b3a,rod:0xbcc6c7,glass:0x91b3bc,red:0xa44837,white:0xe8d6a5,seat:0x514a3c,light:0xe2d3a3,cyan:0x8ed6cf,screen:0x1c4548,amber:0xe5a34c};
 const mats=Object.fromEntries(Object.entries(pal).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:k==='rod'?.28:.77,metalness:['rod','edge','steel'].includes(k)?.45:.08,...(k==='glass'?{transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false}:{}),...(k==='light'?{emissive:0xa2813b,emissiveIntensity:.36}:k==='cyan'?{emissive:0x407970,emissiveIntensity:.42}:{})})]));
@@ -82,6 +83,50 @@ function hydraulicClaw(wrist){
   }
  }
  animate(1);return {root:groupRoot,grip,fingers,animate};
+}
+function forestrySaw(wrist,scene){
+ const root=group(wrist,0,-.165,0);root.name='Serra florestal SET7 · S-01';
+ const fixed=build(root);
+ // Reinforced neck and motor head; rear shield is fixed, not part of the spinning disc.
+ fixed.bevel('steel',0,-.12,0,.49,.23,.48,.04);
+ fixed.bevel('yellow',0,-.47,.06,.43,.64,.45,.065);
+ fixed.bevel('dark',0,-.75,.30,.60,.31,.57,.055);
+ fixed.put(cyl,'steel',0,-.91,.35,.32,.30,.32);
+ fixed.tube('black',[[.20,-.12,.1],[.30,-.43,.05],[.25,-.64,.21],[.18,-.77,.35]],.038);
+ for(const x of [-.23,.23])fixed.pin('edge',x,-.72,.28,.13,.07);
+ const disc=group(root,0,-1.07,.35),spinner=group(disc),blade=build(spinner);
+ blade.put(new T.CylinderGeometry(.60,.60,.044,40),'rod',0,0,0);
+ blade.put(cyl,'steel',0,.028,0,.31,.052,.31);
+ const toothShape=new T.Shape();toothShape.moveTo(-.055,-.047);toothShape.lineTo(.055,-.047);toothShape.lineTo(.040,.020);toothShape.lineTo(-.015,.071);toothShape.lineTo(-.042,.010);toothShape.closePath();
+ const tooth=new T.ExtrudeGeometry(toothShape,{depth:.048,bevelEnabled:false,steps:1}).translate(0,0,-.024).rotateX(Math.PI/2);
+ for(let i=0;i<28;i++){
+  const a=i*Math.PI*2/28,x=Math.sin(a)*.62,z=Math.cos(a)*.62;
+  blade.put(tooth,'edge',x,-.002,z,1,1,1,0,a,0);
+ }tooth.dispose();
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;blade.box('dark',Math.sin(a)*.39,.025,Math.cos(a)*.39,.10,.006,.035,0,a,0);}
+ blade.finish();
+ const shield=new T.CylinderGeometry(.73,.73,.075,24,1,false,Math.PI/2,Math.PI);
+ fixed.put(shield,'gold',0,-.99,.35);shield.dispose();
+ // Semicircular guard follows the protected rear sector, with a dark lip.
+ for(let i=0;i<12;i++){
+  const a=Math.PI/2+(i+.5)*Math.PI/12;
+  fixed.box('dark',Math.sin(a)*.70,-1.015,.35+Math.cos(a)*.70,.075,.16,.20,0,a,0);
+ }
+ fixed.finish();root.visible=false;
+ // One fixed buffer, small short-lived wood chips. Their positions are
+ // world coordinates and do not stay attached to the moving implement.
+ const count=32,points=new Float32Array(count*3),vel=new Float32Array(count*3),life=new Float32Array(count);
+ const geo=new T.BufferGeometry(),attr=new T.BufferAttribute(points,3);attr.setUsage(T.DynamicDrawUsage);geo.setAttribute('position',attr);
+ const dust=new T.Points(geo,new T.PointsMaterial({color:0xb99052,size:.055,transparent:true,opacity:.9,depthWrite:false}));dust.frustumCulled=false;dust.visible=false;scene.add(dust);
+ let cursor=0,emit=0,serial=0;
+ function chips(point,dt,reduced=false){
+  if(!point&&!dust.visible)return;
+  if(point){emit+=dt*(reduced?19:46);while(emit>=1){emit--;const i=cursor++%count,k=i*3,a=(serial++*2.399963)%6.283;points[k]=point.x;points[k+1]=point.y;points[k+2]=point.z;vel[k]=Math.cos(a)*(.7+serial%4*.15);vel[k+1]=.6+serial%5*.13;vel[k+2]=Math.sin(a)*(.7+serial%4*.15);life[i]=.26+serial%4*.045;}}
+  let alive=false;
+  for(let i=0;i<count;i++){const k=i*3;if(life[i]>0){life[i]=Math.max(0,life[i]-dt);points[k]+=vel[k]*dt;points[k+1]+=vel[k+1]*dt;points[k+2]+=vel[k+2]*dt;vel[k+1]-=3.6*dt;alive=alive||life[i]>0;}if(life[i]===0)points[k+1]=-1000;}
+  dust.visible=alive;attr.needsUpdate=true;
+ }
+ return {root,disc,spinner,chips,animate(angle){spinner.rotation.y=angle??0;}};
 }
 export function createMeca(scene){
  const root=group(scene);root.name=MECA.name;root.userData.brand=MECA.brand;root.userData.vehicleName=MECA.name;root.userData.damagePolicy='shell-only';root.rotation.order='YXZ';
@@ -213,14 +258,14 @@ export function createMeca(scene){
   const kneeJack=piston(root,.11),ankleJack=piston(root,.085);
   legs.push({side,thigh,shin,foot,kneeJack,ankleJack});
  }
- const claw=hydraulicClaw(arms[0].swivel);claw.root.position.y=-.165;
+ const claw=hydraulicClaw(arms[0].swivel);claw.root.position.y=-.165;const saw=forestrySaw(arms[0].swivel,scene);
  const h=V(),a=V(),k=V(),base=V(),tip=V(),dir=V();
  function render(p,frame,tools=null,surface=null){
   root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;
-  const equipped=!!tools?.equipped,control=tools?.arms[1],reach=equipped&&!frame.jump;
+  const equipped=!!tools?.equipped,sawEquipped=tools?.attachment==='saw',hasTool=equipped||sawEquipped,control=tools?.arms[1],reach=hasTool&&!frame.jump;
   const lift=control?.lift??.22;
   const low=reach?Math.max(0,1-lift/.58):0;
-  const crouch=.68*low*low*(1-.40*frame.blend);
+  const crouch=(sawEquipped?.82:.68)*low*low*(1-.40*frame.blend);
   const lean=.18*low;
   body.position.set(frame.sway,frame.bodyY+MECA.hip-crouch,-.11*low);
   body.rotation.set(frame.pitch+lean,0,frame.rock+(reach?.045*low:0));
@@ -229,20 +274,20 @@ export function createMeca(scene){
    arm.shoulder.rotation.z=arm.side*.19;arm.shoulder.rotation.y=0;
    arm.upper.rotation.x=.10+wave*.36+.32*flex;arm.lower.rotation.x=-.46-wave*.18-.36*flex;arm.wrist.rotation.set(-.09+wave*.08,0,0);
    const c=tools?.arms[1-i];
-   if(c&&(c.active||i===0&&equipped)&&!frame.jump){
+   if(c&&(c.active||i===0&&hasTool)&&!frame.jump){
     arm.shoulder.rotation.z=arm.side*.10;arm.shoulder.rotation.y=arm.side<0?Math.max(-1.38,Math.min(.22,c.yaw)):Math.min(1.38,Math.max(-.22,c.yaw));
-    const low=i===0&&equipped?Math.max(0,1-c.lift/.58):0;
+    const low=i===0&&hasTool?Math.max(0,1-c.lift/.58):0;
     // At the lowest reach the shoulder projects forward, so the
     // gripper is away from the knee and foot instead of beside them.
     arm.upper.rotation.x=-.78*low-1.24*c.lift;arm.lower.rotation.x=-.10-.18*low-.44*c.lift;
-    arm.wrist.rotation.x=-(body.rotation.x+arm.upper.rotation.x+arm.lower.rotation.x)+(i===0&&equipped?(tools.wrist?.pitch??0):0);
+    arm.wrist.rotation.x=-(body.rotation.x+arm.upper.rotation.x+arm.lower.rotation.x)+(i===0&&hasTool?(tools.wrist?.pitch??0):0);
    }
-   arm.swivel.visible=i===0&&equipped;arm.swivel.rotation.y=i===0&&equipped?(tools.wrist?.roll??0):0;
+   arm.swivel.visible=i===0&&hasTool;arm.swivel.rotation.y=i===0&&hasTool?(tools.wrist?.roll??0):0;
    arm.lower.updateMatrix();
    arm.elbowPiston(base.set(0,-.20,.25),tip.set(0,-.25,.20).applyMatrix4(arm.lower.matrix));
   }
-  claw.root.visible=equipped;claw.animate(tools?.opening??1);
-  const mount=connections[0];mount.userData.implements=equipped?['grapple']:[];mount.name=equipped?'Engate direito · Garra G-01':'Engate vazio direito';
+  claw.root.visible=equipped;claw.animate(tools?.opening??1);saw.root.visible=sawEquipped;saw.animate(tools?.saw?.angle);
+  const mount=connections[0];mount.userData.implements=equipped?['grapple']:sawEquipped?['saw']:[];mount.name=equipped?'Engate direito · Garra G-01':sawEquipped?'Engate direito · Serra S-01':'Engate vazio direito';
   root.updateMatrixWorld(true);
   if(reach){
    // Actual jaw corners, not the center of the hand, limit the descent.
@@ -250,7 +295,7 @@ export function createMeca(scene){
    // sufficient tool clearance without moving either planted sole.
    const ground=surface??(()=>Math.min(frame.feet[0].y,frame.feet[1].y));
    let correction=0;
-   for(const f of claw.fingers)for(const z of [-.30,.30])for(const [x,y] of [[-.29,-1.04],[.22,-.70],[.32,-.43]]){
+   if(sawEquipped){for(let i=0;i<12;i++){const a=i*Math.PI/6;saw.disc.localToWorld(tip.set(Math.sin(a)*.73,-.04,Math.cos(a)*.73));correction=Math.max(correction,ground(tip.x,tip.z)+.035-tip.y);}}else for(const f of claw.fingers)for(const z of [-.30,.30])for(const [x,y] of [[-.29,-1.04],[.22,-.70],[.32,-.43]]){
     f.pivot.localToWorld(tip.set(f.side*x,y,z));
     correction=Math.max(correction,ground(tip.x,tip.z)+.065-tip.y);
    }
@@ -273,5 +318,5 @@ export function createMeca(scene){
   root.updateMatrixWorld(true);
  }
  const initial={x:0,z:0,yaw:0};render(initial,createMecaDrive(initial,()=>true,()=>0).frame());
- return {root,body,cockpit,arms,legs,connections,claw,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
+ return {root,body,cockpit,arms,legs,connections,claw,saw,render,eye:(out,_rear=false,portrait=false)=>body.localToWorld(out.set(0,1.43,portrait?.09:.25)),setInterior(on){glassGroup.visible=!on;}};
 }
