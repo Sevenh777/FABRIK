@@ -637,7 +637,7 @@ O desgaste real leva cerca de 16 h de operação para chegar a falhas. Por isso 
 
 ## 8. Microtutoriais avançados (decisões 15 e 25)
 
-Cada um aparece no primeiro contato ou desbloqueio, pode ser adiado e fica na Central. As microetapas de cada um serão detalhadas junto com a implementação correspondente, com o mesmo formato da seção 6.
+Cada um aparece no primeiro contato ou desbloqueio, pode ser adiado e fica na Central. As microetapas estão na seção 8.1.
 
 | ID | Tema | Disparo | Competência mínima | Recursos reais envolvidos |
 |---|---|---|---|---|
@@ -672,6 +672,244 @@ Cada um aparece no primeiro contato ou desbloqueio, pode ser adiado e fica na Ce
 | MT-29 | Seleção, cópia e mercado | Primeira seleção múltipla ou terceiro produto vendido | Copiar um trecho e comparar preços | Materiais da cópia |
 
 Projetos técnicos também liberam a fabricação dos equipamentos na fabricadora; essa parte fica em MT-12 e MT-13. O Diário do Projeto Éter não recebe microtutorial nem indicador, para manter a investigação livre.
+
+### 8.1 Microetapas (29 temas, 83 etapas)
+Gerado a partir de `training-micro-001.js`. Cada etapa é validada pelo estado real do jogo, uma ação por vez.
+
+**MT-01 — Divisor e combinador**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-01-1 | Coloque na linha | Coloque o divisor ou o combinador no meio de uma esteira | O divisor recebe uma linha e a reparte em duas. O combinador junta duas linhas em uma. Os dois ocupam duas células. |
+| MT-01-2 | Ligue as três bocas | Ligue uma esteira em cada boca, seguindo as setas | No divisor: uma entrada e duas saídas. No combinador: duas entradas e uma saída. Uma boca solta não passa carga. |
+| MT-01-3 | Escolha um filtro | Abra a estrutura e escolha um item em um dos filtros | Com filtro, só o item escolhido segue por aquele lado. Sem filtro, a carga se alterna. |
+
+**MT-02 — Esteira subterrânea**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-02-1 | Coloque o par | Marque a entrada e a saída da esteira subterrânea | As duas bocas ficam na mesma reta. O que estiver entre elas não é tocado. |
+| MT-02-2 | Confira as duas bocas | Ligue esteiras na entrada e na saída, no sentido das setas | A linha chega pela entrada e sai pela outra boca. Se estiver ao contrário, use Inverter na estrutura. |
+| MT-02-3 | Veja a carga passar | Espere um item atravessar a passagem | A carga some na entrada e reaparece na saída. |
+
+**MT-03 — Braço longo e filtro**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-03-1 | Coloque o braço longo | Coloque o braço longo com uma célula livre entre ele e cada ponta | Ele pega a duas células e entrega a duas células. Serve para passar por cima de uma esteira. |
+| MT-03-2 | Escolha o item | Abra o braço e escolha o item que ele leva | Sem filtro, ele leva qualquer item que o destino aceite. |
+| MT-03-3 | Ligue à energia | Leve energia ao braço longo e veja a transferência | Braços precisam de um poste por perto. Sem energia, eles param. |
+
+**MT-04 — Máquinas elétricas**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-04-1 | Coloque a máquina elétrica | Coloque a máquina elétrica ou converta uma a carvão | A versão elétrica não gasta carvão na máquina. O gasto passa para a rede. |
+| MT-04-2 | Some o consumo | Abra Energia e compare o que a rede gera com o que ela usa | Cada máquina soma o consumo dela. A geração precisa ficar acima do total. |
+| MT-04-3 | Faça trabalhar | Deixe a máquina elétrica ligada e abastecida | Ela precisa de poste por perto, geração sobrando e matéria-prima. |
+
+**MT-05 — Baterias**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-05-1 | Ligue a bateria | Coloque a bateria perto de um poste da sua rede | Ela só guarda energia que sobra. Sem sobra, não carrega. |
+| MT-05-2 | Guarde a sobra | Espere a bateria começar a carregar | Se não carregar, a rede está usando tudo o que gera. |
+| MT-05-3 | Atravesse uma queda | Desligue um gerador e veja a bateria segurar a rede | No painel de Energia, a bateria aparece fornecendo. Depois, religue o gerador. |
+
+**MT-06 — Energia solar**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-06-1 | Coloque o painel | Coloque o painel solar perto de um poste da rede | Ele não gasta combustível, mas só gera de dia. |
+| MT-06-2 | Veja gerar de dia | Espere o painel gerar energia com luz do sol | No começo e no fim do dia ele gera menos. |
+| MT-06-3 | Garanta a noite | Deixe uma bateria ou um gerador na mesma rede do painel | À noite o painel para. Sem outra fonte, as máquinas param junto. |
+
+**MT-07 — Torres, subestação e sobrecarga**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-07-1 | Leia a capacidade | Abra Energia e veja quanto cada poste aguenta | O poste comum passa 1.500 kW. Acima do limite, ele desliga o trecho. |
+| MT-07-2 | Reforce o caminho | Coloque uma torre de aço ou uma subestação no trecho mais carregado | A torre passa mais energia e vai mais longe. A subestação também cobre uma área maior. |
+| MT-07-3 | Tire a sobrecarga | Deixe todos os postes ligados e abaixo do limite | Divida os consumidores entre dois caminhos ou crie outra rede. |
+
+**MT-08 — Cobre, fios e componentes**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-08-1 | Coloque a máquina | Coloque a trefiladora ou a conformadora | A trefiladora faz fios. A conformadora faz peças, como parafusos e carcaças. |
+| MT-08-2 | Faça a primeira peça | Escolha a receita, abasteça e espere a primeira peça | Fio de cobre usa cobre refinado. Parafuso usa fio de aço. |
+| MT-08-3 | Use em outra máquina | Leve a peça a uma segunda máquina e faça um componente | A saída de uma máquina é a entrada da outra. O Guia industrial mostra quem usa cada peça. |
+
+**MT-09 — Aço**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-09-1 | Coloque o alto-forno | Coloque o alto-forno, com espaço para as outras etapas | O aço passa por três máquinas: alto-forno, aciaria e laminadora. |
+| MT-09-2 | Faça ferro-gusa | Abasteça o alto-forno e espere o ferro-gusa | Veja na máquina o que falta. Se um insumo sobra e outro falta, a linha para. |
+| MT-09-3 | Faça aço | Leve o ferro-gusa à aciaria | A aciaria transforma ferro-gusa em aço. |
+| MT-09-4 | Dê forma ao aço | Leve o aço à laminadora e faça uma barra, chapa ou viga | Barra, chapa e viga abrem as próximas receitas. |
+
+**MT-10 — Madeira automática**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-10-1 | Extraia madeira | Coloque a extratora de madeira sobre uma área de árvores | Ela corta e deixa a área crescer de novo. Não esgota a floresta. |
+| MT-10-2 | Serre tábuas | Leve a madeira à serraria e faça tábuas | A serraria também faz vigas de madeira. |
+| MT-10-3 | Respeite o crescimento | Abra a extratora e confira o ritmo das árvores | Árvore jovem ainda não rende. Mais extratoras na mesma área não aceleram o crescimento. |
+
+**MT-11 — Armazém, silo e armazém inteligente**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-11-1 | Coloque o armazém | Construa um armazém, um silo ou um armazém inteligente | O armazém guarda muitos itens. O silo guarda granel. O inteligente separa as saídas. |
+| MT-11-2 | Defina uma regra | No Armazenamento, dê um mínimo ou um máximo a um item | O mínimo fica reservado. O máximo impede que um item ocupe todo o espaço. |
+| MT-11-3 | Ligue um alerta | No Armazenamento, ligue um alerta de volume | O jogo avisa quando ele enche ou esvazia demais. |
+
+**MT-12 — Laboratório e pesquisa**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-12-1 | Coloque o laboratório | Coloque o Laboratório Industrial perto da rede | Ele consome 225 kW enquanto pesquisa. |
+| MT-12-2 | Leve energia | Ligue o laboratório à rede de energia | Sem energia, a pesquisa para e continua de onde estava. |
+| MT-12-3 | Comece uma pesquisa | Abra o laboratório, escolha uma pesquisa e entregue os itens | Pesquisar gasta itens. Comprar o mesmo projeto na empresa gasta dinheiro. |
+| MT-12-4 | Acompanhe até o fim | Conclua a pesquisa | O projeto libera a fabricação e a compra das máquinas dele. |
+
+**MT-13 — Fabricadora de equipamentos**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-13-1 | Coloque a fabricadora | Coloque a fabricadora perto da rede | Ela faz máquinas a partir de peças. Consome 300 kW. |
+| MT-13-2 | Escolha e abasteça | Abra a fabricadora, escolha um equipamento e entregue as peças | A máquina mostra cada peça que falta. |
+| MT-13-3 | Retire o equipamento | Espere terminar e recolha o equipamento | Ele vai para o inventário, pronto para construir. |
+
+**MT-14 — Água e tubulações**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-14-1 | Coloque a bomba | Coloque a bomba na margem da água | Ela precisa de energia e fica encostada na água. |
+| MT-14-2 | Ligue as portas | Leve tubos da bomba até um reservatório | As portas de fluido são azuis. Um tubo só carrega um fluido por vez. |
+| MT-14-3 | Guarde a sobra | Veja a água subir no reservatório | O reservatório segura a vazão quando o consumo muda. |
+
+**MT-15 — Petróleo e refinaria**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-15-1 | Extraia petróleo | Coloque a extratora sobre uma área de petróleo e ligue à energia | O petróleo segue por tubos até a refinaria. |
+| MT-15-2 | Refine | Leve o petróleo à refinaria | Ela separa diesel, nafta e resíduo. Cada um sai por uma porta. |
+| MT-15-3 | Dê saída a cada produto | Ligue um reservatório para cada produto da refinaria | Se um produto não tem para onde ir, a refinaria inteira para. |
+
+**MT-16 — Reator químico**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-16-1 | Coloque o reator | Coloque o reator perto da refinaria e da rede | Ele junta um fluido da refinaria com um item sólido. |
+| MT-16-2 | Combine as entradas | Escolha a receita e leve o fluido e o sólido | O fluido entra por tubo. O sólido entra por esteira, braço ou à mão. |
+| MT-16-3 | Recolha o produto | Espere a primeira borracha ou plástico | A saída sólida segue por esteira. |
+
+**MT-17 — Hidrogênio**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-17-1 | Separe a água | Ligue o eletrolisador à água e à energia | Ele separa a água em hidrogênio e oxigênio. |
+| MT-17-2 | Dê saída aos dois gases | Guarde o hidrogênio e ligue o oxigênio a um respiro ou reservatório | Se o oxigênio não sai, o hidrogênio também para. |
+| MT-17-3 | Reduza o ferro | Leve hidrogênio e minério ao forno de redução | O ferro sai sem usar carvão. |
+
+**MT-18 — Contratos urgentes e recorrentes**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-18-1 | Leia a oferta | Abra a empresa que fez a oferta | Urgente paga mais, tem prazo e tira reputação se atrasar. Recorrente se repete a cada período. |
+| MT-18-2 | Decida | Aceite se a sua produção dá conta. Se não, recuse | Compare a quantidade com o que você faz por minuto. Recusar uma oferta não tira reputação. |
+
+**MT-19 — Vários contratos e entrega por esteira**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-19-1 | Veja a fila | Abra uma empresa com contrato e veja a ordem das entregas | A empresa atende um contrato por vez, na ordem da lista. Você pode mudar a prioridade. |
+| MT-19-2 | Entregue por esteira | Leve uma linha até a entrada da empresa pedida | O que chega pela esteira conta para os contratos. A sobra é vendida. |
+
+**MT-20 — Contratos especiais**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-20-1 | Leia as condições | Abra a empresa que fez a encomenda especial | A encomenda especial é um lote único. Só paga quando o lote inteiro for entregue. |
+| MT-20-2 | Decida | Aceite ou recuse a encomenda | Confira se você já produz o item pedido. Não há entrega em partes. |
+
+**MT-21 — Estações de manutenção**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-21-1 | Coloque a estação | Coloque a estação perto das máquinas que mais trabalham | Ela cuida das máquinas dentro da área dela. |
+| MT-21-2 | Leve energia | Ligue a estação à rede | Uma MK1 consome 150 kW. |
+| MT-21-3 | Guarde kits | Coloque kits de manutenção dentro da estação | Sem kit, ela não tem com o que trabalhar. |
+| MT-21-4 | Veja trabalhar | Peça uma manutenção em Condição e espere a estação concluir | A ordem vai para a estação que cobre a máquina. |
+
+**MT-22 — Manutenção preventiva e preditiva**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-22-1 | Defina o limite | Em Condição, ligue a manutenção automática e escolha o limite | Preventiva: abaixo de uma integridade. Preditiva: antes da data prevista para a falha. |
+| MT-22-2 | Escolha a prioridade | Em Condição, mude a prioridade de uma categoria | As máquinas mais importantes são atendidas primeiro. |
+
+**MT-23 — Falha e integridade esgotada**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-23-1 | Reconheça | Abra Condição e ache a máquina com integridade baixa | Máquina gasta trabalha mais devagar. Com zero, ela para. |
+| MT-23-2 | Recupere | Faça a manutenção até nenhuma máquina ficar abaixo de 10% | Leve um kit até ela ou espere a estação. A máquina não se perde. |
+
+**MT-24 — Veículos e Posto Aurora**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-24-1 | Monte | No Modo operacional, chegue perto do veículo e monte | O botão de montar aparece quando você está ao lado dele. |
+| MT-24-2 | Dirija | Dirija um pouco pela estrada | A moto gasta gasolina conforme a distância. |
+| MT-24-3 | Abasteça | Compre gasolina no Posto Aurora e abasteça a moto | O posto fica à beira da estrada. A gasolina também cabe no inventário. |
+
+**MT-25 — Oficina Mecânica**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-25-1 | Coloque a oficina | Coloque a Oficina Mecânica num lugar com frente livre | O veículo pronto sai pela frente dela. |
+| MT-25-2 | Junte as peças | Abra a oficina e veja as peças de um modelo | As peças vêm da montadora ou da empresa. A oficina mostra o que falta. |
+| MT-25-3 | Monte | Entregue as peças e inicie a montagem | A montagem leva um tempo. Você pode seguir com a fábrica. |
+
+**MT-26 — Drone**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-26-1 | Coloque a estação | Coloque a Estação de Drones perto da rede | O drone pousa e recarrega nela. |
+| MT-26-2 | Instale o drone | Abra a estação e instale o DR-01 | O drone é montado na Oficina Mecânica. |
+| MT-26-3 | Voe | Abra a estação e inicie um voo | Ele mostra a fábrica do alto. Volte antes de a carga acabar. |
+
+**MT-27 — Sucata industrial**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-27-1 | Recolha | No Modo operacional, chegue perto da sucata e recolha | Os montes ficam perto de construções antigas. Eles não voltam a aparecer. |
+| MT-27-2 | Venda na FERRUM | Venda a sucata no balcão da FERRUM | Só a FERRUM compra sucata, e só pessoalmente. |
+
+**MT-28 — Expansão para outra região**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-28-1 | Compare | Abra Regiões e compare recurso e preço | Cada compra aumenta o preço da próxima em 50%. Escolha pelo recurso que falta. |
+| MT-28-2 | Use a região nova | Coloque uma extratora numa região comprada | Leve o recurso à fábrica por esteira. Ou monte a linha lá mesmo. |
+
+**MT-29 — Seleção, cópia e mercado**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-29-1 | Selecione um trecho | Use Selecionar e arraste sobre duas ou mais estruturas | A seleção pega tudo dentro da área. |
+| MT-29-2 | Copie | Use Copiar, posicione e confirme | A cópia gasta os mesmos materiais de uma construção nova. |
+| MT-29-3 | Compare preços | Abra o Mercado e veja qual produto paga melhor | Vender muito do mesmo item baixa o preço dele por um tempo. |
+
+### 8.2 Regras de oferta
+- O tema é registrado no primeiro contato e oferecido uma única vez, com **Aprender** e **Depois**. "Depois" o deixa na Central.
+- Só aparece quando não há etapa do roteiro principal nem outro tema em curso, com o painel fechado e sem construção em andamento.
+- Nada é oferecido durante apagão, sobrecarga ou máquina parada por desgaste. MT-07 e MT-23 tratam dessas situações e são exceção.
+- Num save anterior a este recurso, o que o jogador já usa vai direto para a Central, sem oferta.
+- Pela Central, um tema já encontrado pode ser feito a qualquer momento; o roteiro principal espera no lugar em que está.
 
 ## 9. Central de treinamento (decisões 16 e 31)
 

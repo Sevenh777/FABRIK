@@ -15,8 +15,8 @@ Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes
 | C10 — Progressão e pesquisa (12) | feito (0.3.117) | `training-progress-001.js`, `tests/capitulo-progressao.mjs` |
 | C11 — Operação independente (7) | feito (0.3.118) | `training-autonomy-001.js`, `training-drills-001.js` (CT-01 e CT-02), `tests/capitulo-autonomia.mjs` |
 | Ajuda por inatividade e registro local de dúvidas | feito (0.3.119) | `training-help-001.js`, `tests/ajuda-inatividade.mjs` |
-| Central de Treinamento | pendente | `training-session-001.js`, `training-center-001.js` |
-| 29 microtutoriais avançados | pendente | `training-micro-001.js` |
+| Central de treinamento, pausa e retomada de capítulos | feito (0.3.120) | `training-session-001.js`, `training-center-001.js` |
+| 29 microtutoriais avançados | feito (0.3.120) | `training-micro-001.js` |
 | Cutscene introdutória | pendente | `intro-cutscene-001.js` |
 | Integração, regressão, mapas, dispositivos, migrações e partida integral | pendente | |
 | Documentação, relatório final e PR | pendente | |

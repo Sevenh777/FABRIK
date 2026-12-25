@@ -84,6 +84,8 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
    if(!known.has(id))throw Error('Etapa desconhecida: '+id);
    return index()>=steps.findIndex(s=>s.id===id);
   },
+  // Capítulo retomado depois: melhora o resultado de uma etapa que já ficou para trás.
+  mark(id,result){if(!Object.hasOwn(results,id)||results[id]==='done'||!RESULTS.includes(result))return false;results[id]=result;return true;},
   skip(id){if(!id||current()?.id!==id)return false;finish('skipped');return true;},
   // Pula o que falta do capítulo ativo. Não entrega dinheiro nem item.
   skipChapter(n){
