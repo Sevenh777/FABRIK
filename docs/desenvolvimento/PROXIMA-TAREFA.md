@@ -1,20 +1,19 @@
-# Tarefa 04.4 — Vendas automatizadas e contratos especiais
+# Tarefa 04.5 — Histórico comercial e ofertas personalizadas
 
-**Estado: aprovada e mesclada (PR #68).**
+**Estado: implementada, aguardando aprovação do proprietário.**
 
 ## Objetivo
-Venda por esteira nas empresas com entradas físicas e geração de contratos procedurais e especiais.
+Histórico persistente de encomendas por empresa e ofertas conforme o perfil industrial do jogador.
 
 ## Referências
-CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.4.md; documento 03 (§§ 2, 3, 5 e 8).
+CLAUDE.md; ESTADO-ATUAL.md; TESTES.md; RELATORIO-FASE-04.5.md; documento 03 (§§ 2, 7, 8 e 9).
 
 ## Fora do escopo
-Conteúdo narrativo, mudanças na história, Fase 07, histórico comercial e entradas físicas novas. Também 2D e Agro.
+Conteúdo narrativo, mapa, rebalanceamento geral e Fase 07. Também 2D e Agro.
 
 ## Aceitação
-- Encomendas, Dividir e Venda funcionam em TIMBER, VÉRTICE, INFIN, NEXUS e ATLAS.
-- Cada item conta e é pago uma única vez, pelo preço de mercado ou da encomenda.
-- Ofertas consideram reputação, tecnologia e capacidade.
-- Encomendas especiais configuráveis, sem identificação narrativa.
-- Conclusões de encomendas especiais ficam no save; as não concluídas voltam a aparecer.
-- Saves, contratos ativos e recompensas preservados. `npm test` sem falhas.
+- Concluídos, cancelados e vencidos registrados uma única vez, com valores, reputação e datas de jogo.
+- Recorrentes em um registro só, com o total de ciclos.
+- Consulta com filtros e páginas, adequada ao mobile, sem marca narrativa.
+- Ofertas personalizadas, sempre ao alcance tecnológico, sem fechar outros caminhos.
+- Saves, contratos e recompensas preservados. `npm test` sem falhas.
