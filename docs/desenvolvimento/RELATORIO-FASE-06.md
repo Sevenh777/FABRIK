@@ -1,6 +1,6 @@
 # FABRIK 3D — Relatório da conclusão da Fase 06 (Tutorial)
 
-**Versões:** LAB 0.3.112 (anterior) → **0.3.122** (proposta) | **Branch:** `claude/wizardly-newton-q8baid`, a partir de `7ddaa12` | **Estado:** pronta para avaliação, não mesclada
+**Versões:** LAB 0.3.112 (anterior) → **0.3.122** (oficial) | **Branch:** `claude/wizardly-newton-q8baid`, a partir de `7ddaa12` | **Estado:** aprovada e mesclada na `main` (PR #88, `9367cca`)
 
 ## 1. O que foi entregue
 | Entrega | Versão | Commit |
@@ -109,5 +109,5 @@ Faça primeiro no celular. Exporte seu save antes de começar.
 2. Com controle, use **Start** para abrir o painel sempre que o cartão tiver um botão.
 
 ## 9. Pendências
-- Avaliação e aprovação do proprietário para mesclar.
+- Avaliação e aprovação do proprietário: concluídas (PR #88).
 - Teste com iniciantes e em aparelho físico.

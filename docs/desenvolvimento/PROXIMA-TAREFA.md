@@ -1,8 +1,8 @@
-# Próxima tarefa — avaliação da Fase 06 pelo proprietário
+# Próxima tarefa — a definir pelo proprietário
 
-**Estado: implementada** na branch `claude/wizardly-newton-q8baid` (LAB 0.3.122), a partir da `main` 0.3.112 (`7ddaa12`), com um único PR consolidado. Mesclar exige aprovação do proprietário. Nenhuma outra tarefa está autorizada. Relatório e roteiro de testes manuais: `RELATORIO-FASE-06.md`.
+**Estado:** nenhuma tarefa autorizada. A Fase 06 (tutorial) foi aprovada e mesclada na `main` pelo PR #88 (`9367cca`, LAB 0.3.122). Relatório e roteiro de testes manuais: `RELATORIO-FASE-06.md`.
 
-## Checkpoint
+## Entregas da Fase 06
 Todas as entregas concluídas. Cada uma tem commit próprio e testes específicos.
 
 | Entrega | Estado | Onde |
@@ -30,7 +30,7 @@ CLAUDE.md; ESTADO-ATUAL.md; documento 06; documento 11.
 - Saves existentes e a conclusão do tutorial antigo são preservados (P6). IDs de etapas já gravados em saves não mudam.
 - Nenhum recurso gratuito. Fases narrativas não são antecipadas: o documento 09 trata da cutscene final.
 
-## Depois da aprovação
+## Pendente da Fase 06
 - Teste com iniciantes e em aparelho físico (critério do documento 06).
 
 ## Registrados para o futuro, sem data
