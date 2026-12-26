@@ -24,9 +24,12 @@ function navigate(root,step,adjust){
  next.focus({preventScroll:true});
  next.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-export function createGamepad({modal,back,action,motion,connected}){
- let index=null,previous=0,repeat=0,lastDirection=0,failed=false,consumeRT=false;
+export function createGamepad({modal,back,action,motion,connected,held=()=>{}}){
+ let index=null,previous=0,repeat=0,lastDirection=0,failed=false,consumeRT=false,holding=false;
+ // Só avisa na mudança: um controle parado não interrompe o toque nem o teclado.
+ const setHeld=on=>{if(on!==holding)held(holding=on);};
  function reset(){
+  setHeld(false);
   if(index!==null)connected(false);
   index=null;consumeRT=false;previous=lastDirection=repeat=0;
  }
@@ -49,6 +52,7 @@ export function createGamepad({modal,back,action,motion,connected}){
   const x=stickAxis(pad.axes[0]),y=stickAxis(pad.axes[1]),rx=stickAxis(pad.axes[2]),ry=stickAxis(pad.axes[3]);
   if(!(bits&128))consumeRT=false;
   const root=modal();
+  if(root||!(bits&1))setHeld(false);else if(pressed&1)setHeld(true);
   if(root){
    if(pressed&2){back();return;}
    if(pressed&1){

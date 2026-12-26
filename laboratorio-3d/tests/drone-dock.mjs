@@ -66,7 +66,7 @@ test('rede, falta de energia e save: bateria permanece intacta; IDs e orienta√ß√
  const {x,z,core}=demoFixture(),g=restore(core);
  assert(g.build(DOCK.type,x,z,2).ok);assert(g.installDrone(x,z));
  g.tick();const station=raw(g,x,z);assert.equal(station.electricOn,true);
- assert.equal(g.getPowerStatus().demand,1);assert.equal(station.drone.charge,100);
+ assert.equal(g.getPowerStatus().demand,75);assert.equal(station.drone.charge,100);
  const s=g.exportState(),reopened=restore(JSON.parse(JSON.stringify(s)));
  const reread=raw(reopened,x,z);assert.equal(reread.electricOn,false);
  assert.equal(reread.dir,2);assert.equal(reread.id,station.id);assert.deepEqual(reread.drone,station.drone);

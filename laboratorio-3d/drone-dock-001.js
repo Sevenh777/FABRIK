@@ -1,7 +1,7 @@
 // FABRIK 3D game asset. Units are map cells; the landing contact plane is y=0.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {DOCK} from './drone-dock-state-001.js?v=001';
+import {DOCK} from './drone-dock-state-001.js?v=002';
 
 const grey=0x4a565e,graphite=0x273139,black=0x182026,mid=0x68757e,zinc=0x97a5ab,
  light=0xc7cdd0,yellow=0xe8ac36,ochre=0x916320,rubber=0x332c2a,copper=0xb78a50,glass=0x36626c;

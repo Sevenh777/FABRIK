@@ -120,6 +120,6 @@ export function timberLesson(c){
  }
  if(!lane.store.export)return lesson('Ative a saída automática','Use Interagir e toque duas vezes no depósito.',
   'Em Saída automática, toque em DESATIVADA para mudar para ATIVADA. Assim a esteira pode retirar os produtos.',spot);
- return lesson('Envie '+left+' × '+name,'No depósito, abra Transferência manual e escolha '+name+'.',
-  'Digite '+left+' e toque em Guardar quantidade. Se não couber tudo, repita quando abrir espaço. Deixe Receber em Todos os materiais. Confira o contador na TIMBER.',spot);
+ return lesson('Envie '+left+' × '+name,'Chegue perto do depósito no Modo operacional, abra Transferência manual e escolha '+name+'.',
+  'Digite '+left+' e toque em Guardar quantidade. Se não couber tudo, repita quando abrir espaço. Deixe Receber em Todos os materiais. Confira o contador na TIMBER.',{...spot,visit:true});
 }

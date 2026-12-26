@@ -339,6 +339,16 @@ define('gasoline',({B,C,lod})=>{
   if(lod===2)for(const y of [.104,.131])B(.096,.011,.009,0,y,.075*side,dark);
  }
 });
+// Kits de manutenção: a mesma maleta, com a faixa e a peça de cada categoria.
+function serviceCase({B,C},band,detail){
+ B(.28,.13,.18,0,.072,0,0x39444d);B(.29,.022,.19,0,.142,0,0x59666f);
+ for(const x of [-.105,.105])B(.03,.045,.012,x,.118,.095,light);
+ B(.10,.018,.026,0,.185,0,dark);for(const x of [-.05,.05])B(.014,.035,.026,x,.168,0,dark);
+ B(.282,.04,.183,0,.062,0,band);detail();
+}
+define('mechanicalKit',a=>serviceCase(a,0xd8a33c,()=>{a.C(.034,.012,0,.062,.097,steel,'z',8);a.C(.014,.014,0,.062,.099,dark,'z',6);}));
+define('electricalKit',a=>serviceCase(a,0x4b8fd0,()=>{a.B(.018,.045,.012,-.008,.074,.097,0xffe07a,-.45);a.B(.018,.045,.012,.008,.048,.097,0xffe07a,-.45);}));
+define('advancedKit',a=>serviceCase(a,0x8c6fd6,()=>{a.B(.055,.04,.012,0,.062,.097,0x347154);a.B(.024,.02,.014,0,.062,.099,dark);}));
 export const ITEM_KEYS=Object.freeze(Object.keys(builders));
 export function createItemCatalog(items){
  const missing=Object.keys(items).filter(k=>!builders[k]);

@@ -1,6 +1,6 @@
 # FABRIK 3D — Roadmap de implementação
 
-**Versão:** 1.0 | **Estado:** decisões de planejamento aprovadas | **Data:** 22/12/2026
+**Versão:** 1.1 | **Estado:** decisões de planejamento aprovadas | **Data:** 22/12/2026, revisado em 25/12/2026
 
 ## 1. Objetivo e escopo
 
@@ -64,6 +64,18 @@ A sequência abaixo é proposta operacional, sujeita à auditoria inicial. Reapr
 
 Dependências transversais: a auditoria precede mudanças; economia e tecnologia sustentam contratos e infraestrutura; o tutorial completo depende dos fluxos industriais estabilizados; narrativa e cutscene dependem das interfaces de investigação. Testes, saves e controle de regressões são contínuos.
 
+### Etapas da Fase 05 (revisão de 25/12/2026)
+| Etapa | Estado |
+|---|---|
+| 05.1 — Energia | Concluída |
+| 05.2 — Desgaste e eficiência | Concluída |
+| 05.3 — Manutenção | Concluída |
+| 05.4 — Armazenamento | Concluída |
+| 05.5 — Logística e evolução das esteiras | Adiada pelo proprietário para uma etapa futura, sem data |
+| 05.6 — Integração final da infraestrutura industrial | Concluída |
+
+A Fase 05 segue com a logística atual, preservada integralmente. O adiamento da 05.5 não bloqueia a 05.6. Jazidas finitas e expansão territorial ficam para uma etapa independente futura (documento 10, decisão 147).
+
 ## 5. Janela de 30 dias — estimativa, não compromisso
 
 | Dias | Prioridade |
@@ -116,7 +128,9 @@ FABRIK/
     │   ├── 06-Tutorial.md
     │   ├── 07-Balanceamento.md
     │   ├── 08-Roadmap-de-Implementacao.md
-    │   └── 09-Cutscene-Final-Projeto-Eter.md
+    │   ├── 09-Cutscene-Final-Projeto-Eter.md
+    │   ├── 10-Infraestrutura-Industrial.md
+    │   └── 11-Roteiro-do-Tutorial.md
     └── desenvolvimento/
         ├── ESTADO-ATUAL.md
         └── PROXIMA-TAREFA.md
@@ -142,6 +156,6 @@ Uma tarefa só é considerada concluída quando cumpre seu escopo, critérios de
 
 **Proposto:** ordem detalhada das fases, cronograma, árvore documental e métricas operacionais.
 
-**Pendente:** auditoria do repositório, verificação dos documentos existentes, backlog granular, valores de balanceamento, roteiro completo do tutorial, detalhes dos enigmas e cutscene, metas de desempenho e estimativas reais de esforço.
+**Pendente:** auditoria do repositório, verificação dos documentos existentes, backlog granular, valores de balanceamento, validação econômica do capítulo C11 do tutorial (documento 11, seção 4.6), detalhes dos enigmas e cutscene, metas de desempenho e estimativas reais de esforço.
 
 **Próximo passo após autorização de execução:** auditoria somente leitura do FABRIK 3D e preparação do backlog. Nenhuma alteração no jogo ou no repositório é realizada por este documento.

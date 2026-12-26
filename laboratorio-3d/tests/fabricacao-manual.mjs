@@ -31,6 +31,7 @@ test('à mão, só componentes simples; a recusa não gasta nada',()=>{
  for(const k of handmade.items){const n=c.inv[k];assert(c.craftCatalog(k),k);assert.equal(c.inv[k],n+c.R[k][1]);}
 });
 
+const STORAGE=['warehouse','silo','smartwarehouse','industrialtank']; // vendidos só com o projeto
 test('equipamentos: nem catálogo nem materiais; com kit, constrói sem gastar',()=>{
  for(const k of make().TYPES){
   const c=load(rich),simple=handmade.structures.includes(k);
@@ -39,7 +40,7 @@ test('equipamentos: nem catálogo nem materiais; com kit, constrói sem gastar',
   const {x,z}=spot(c,k),inv=structuredClone(c.inv),r=c.build(k,x,z,0);
   assert.equal(r.ok,simple,k);
   if(simple)continue;
-  assert.equal(r.reason,'Compre '+c.N[k]+' na '+c.sellerOf(k).name);
+  assert.equal(r.reason,c.maintenance.stations[k]?'Faça o kit de '+c.N[k]+' na fabricadora, com o projeto '+c.projectOf(k).name:STORAGE.includes(k)?'Exige o projeto '+c.projectOf(k).name:'Compre '+c.N[k]+' na '+c.sellerOf(k).name);
   assert.equal(c.craftCatalog(k),false,k);assert.equal(c.kit[k],0);
   c.kit[k]=1;assert(c.build(k,x,z,0).ok,k);
   assert.equal(c.kit[k],0);assert.deepEqual({...c.inv},inv,k);
@@ -48,17 +49,17 @@ test('equipamentos: nem catálogo nem materiais; com kit, constrói sem gastar',
 
 test('todo equipamento restrito tem vendedor, e os exclusivos aceitam reputação',()=>{
  const c=load(s=>{s.cash=1e6;});
- for(const k of c.TYPES.filter(k=>!c.canHandBuild(k))){
+ for(const k of c.TYPES.filter(k=>!c.canHandBuild(k)&&!c.maintenance.stations[k])){
   const {key}=c.sellerOf(k),r=c.buyFromCompany(key,k,1,c.companySpot(key));
-  if(exclusiveEquipment[k])assert.match(r.reason,/reputação/,k);else assert(r.ok,k+': '+r.reason);
+  if(exclusiveEquipment[k])assert.match(r.reason,/reputação/,k);else if(STORAGE.includes(k))assert.match(r.reason,/Requer o projeto/,k);else assert(r.ok,k+': '+r.reason);
  }
 });
 
 test('mapa sem as empresas mantém a construção com materiais',()=>{
  const c=seeded(()=>createFabrik3DCore({size:192,empty:true}));
  assert.equal(c.sellerOf('furnace'),null);assert(c.canHandBuild('furnace'));
- assert.match(equipmentLesson(c,6).prompt,/Falta 5 × Pedra/);
- c.inv.stone=5;assert.equal(equipmentLesson(c,6),null);
+ assert.match(equipmentLesson(c,'furnace').prompt,/Falta 5 × Pedra/);
+ c.inv.stone=5;assert.equal(equipmentLesson(c,'furnace'),null);
  const {x,z}=spot(c,'furnace');assert(c.build('furnace',x,z,0).ok);assert.equal(c.inv.stone,0);
  c.inv.stone=4;assert.equal(trainingTasks[13][2](c),1);
  assert.equal(c.canHandCraft('steel'),false);
@@ -103,11 +104,11 @@ test('saves: máquinas, kits, materiais e receitas preservados; remover devolve 
 
 test('treinamento: índices estáveis; kits e máquinas antigos dispensam a compra',()=>{
  assert.equal(trainingTasks.length,20);
- assert(equipmentLesson(load(),6).seller);
- assert.equal(equipmentLesson(load(s=>{s.kit.electricfurnace=1;}),6),null);
+ assert(equipmentLesson(load(),'furnace').seller);
+ assert.equal(equipmentLesson(load(s=>{s.kit.electricfurnace=1;}),'furnace'),null);
  const c=load(s=>{s.kit.mine=1;});
- assert.equal(trainingTasks[13][2](c),1);assert.equal(equipmentLesson(c,14),null);
+ assert.equal(trainingTasks[13][2](c),1);assert.equal(equipmentLesson(c,'mine'),null);
  const broke=load(s=>{s.inv.stone=99;});
  assert.equal(trainingTasks[13][2](broke),0,'pedras não substituem a compra');
- assert.match(equipmentLesson(load(s=>{s.cash=1000;}),13).title,/Compre/);
+ assert.match(equipmentLesson(load(s=>{s.cash=1000;}),'mine').title,/Compre/);
 });

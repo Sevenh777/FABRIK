@@ -16,7 +16,7 @@ test('primeira encomenda: 10 tábuas por esteira, terreno bloqueado, save parcia
  const normal=c.lumberOrder(),o=c.firstTimberOrder();
  assert.equal(o.quantity,10);
  assert.equal(c.getCash(),0);assert.equal(normal.locked,true);
- assert(!c.acceptLumberOrder());assert(c.acceptFirstTimberOrder());assert(!c.acceptFirstTimberOrder());
+ const accepted=c.getClock();assert(!c.acceptLumberOrder());assert(c.acceptFirstTimberOrder());assert(!c.acceptFirstTimberOrder());
  const {x,z,dir,path}=introTimberLane(c,o);
  harvest(c,'wood',15);harvest(c,'iron',8);harvest(c,'coal',4);harvest(c,'stone',5);
  for(let j=0;j<5;j++)assert(c.craftCatalog('plank'));
@@ -29,7 +29,7 @@ test('primeira encomenda: 10 tábuas por esteira, terreno bloqueado, save parcia
  assert(c.setStorageExport(x,z,true));assert.equal(c.transferStorage(x,z,'plank',10),10);
  assert(c.setSalesPaused(true,o.index)); // This contract is independent of market sales.
  for(let i=0;i<150&&c.firstTimberOrder().delivered<4;i++)c.tick();
- assert.equal(c.firstTimberOrder().delivered,4);assert.equal(c.getCash(),0);
+ assert.equal(c.firstTimberOrder().delivered,4);assert.equal(c.getCash(),0);assert.equal(c.contractHistory('timber').total,0);
  assert.equal(trainingTasks[19][2](c),0);
  c=createFabrik3DCore({...options,state:c.exportState()});
  assert.equal(c.firstTimberOrder().delivered,4);
@@ -40,7 +40,17 @@ test('primeira encomenda: 10 tábuas por esteira, terreno bloqueado, save parcia
  const a=createFabrik3DCore({...options,state:c.exportState()});assert.equal(a.firstTimberOrder().completed,true);
  const s=createFabrik3DCore({...options,state:c.exportState(),sandbox:true});
  assert.equal(s.firstTimberOrder(),null);assert(!s.acceptFirstTimberOrder());
- const bad=c.exportState();bad.timberIntro.delivered=11;assert.throws(()=>createFabrik3DCore({...options,state:bad}));
+ for(const change of [{delivered:11},{at:'x'},{end:-1}]){const bad=c.exportState();Object.assign(bad.timberIntro,change);assert.throws(()=>createFabrik3DCore({...options,state:bad}));}
+ // Histórico: um registro só, que sobrevive ao save e não conta como encomenda da empresa.
+ const h=a.contractHistory('timber'),[r]=h.records;
+ assert.deepEqual([h.total,h.earlier,r.quantity,r.delivered,r.paid,r.rep,r.result,r.accepted],[1,0,10,10,60,3,'done',accepted]);
+ assert(r.ended>accepted&&r.ended<=a.getClock());assert.equal(s.contractHistory('timber'),null);
+ // Saves antigos: concluído sem datas. Fica depois dos registros da empresa.
+ const old=c.exportState();old.timberIntro={delivered:10};
+ const yard=old.grid.find(m=>m?.type==='lumberyard').company;yard.history=[{id:++yard.serial,product:'crate',quantity:20,reward:9,delivered:20,end:1,result:'done'}];
+ const o2=createFabrik3DCore({...options,state:old});assert.deepEqual(o2.exportState().timberIntro,{delivered:10});
+ assert.deepEqual(o2.contractHistory('timber').records.map(r=>[r.product,r.accepted,r.ended]),[['crate',null,1],['plank',null,null]]);
+ assert.deepEqual(o2.contractHistory('timber').products,['plank','crate']);
 });
 test('indicadores usam a saída do depósito e o lado exato da entrada da expedição',()=>{
  const c=createFabrik3DCore({...options,sandbox:true}),o={index:c.grid.findIndex((q,i)=>q?.type==='shiplarge'&&c.regionAt(i)?.id===4),product:'plank'};

@@ -31,10 +31,10 @@ export function createDayNight(scene,hemi,sun,clock){
  let mode=0,lastCore=null,lastText='',lastApplied=null,lastLighting=null;
  const center=new T.Vector3(),direction=new T.Vector3();
  const blendColor=(out,a,b,t)=>out.copy(ca.setHex(a)).lerp(cb.setHex(b),t);
- function update(core,fraction,lighting=null){
+ function update(core,fraction,lighting=null,forced=null){
   if(core!==lastCore){lastCore=core;mode=0;lastApplied=null;center.set((core.W-1)/2,0,(core.H-1)/2);sun.target.position.copy(center);sun.target.updateMatrixWorld();}
   if(!core.sandbox)mode=0;
-  const h=modes[mode].hour??hourFromTick(core.getClock()+fraction),s=sampleHour(h);
+  const h=forced??modes[mode].hour??hourFromTick(core.getClock()+fraction),s=sampleHour(h);
   if(lastLighting!==lighting){lastLighting=lighting;lastApplied=null;}
   if(lastApplied===null||Math.abs(h-lastApplied)>.004){
    if(lighting)lighting.apply(h,center);

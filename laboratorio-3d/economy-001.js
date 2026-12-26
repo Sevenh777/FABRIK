@@ -20,12 +20,13 @@ export const itemPrices = Object.freeze({
 // pricing.electricSurcharge; só a fornalha elétrica tem preço próprio.
 export const machinePrices = Object.freeze({
   mine: 45, forest: 45, belt: 10, furnace: 15, assembler: 95, workshop: 4800, storage: 10,
-  warehouse: 900, smartwarehouse: 2400, split: 35, merge: 35, saw: 45, tunnel: 20, crusher: 50,
+  warehouse: 300, silo: 500, smartwarehouse: 1400, split: 35, merge: 35, saw: 45, tunnel: 20, crusher: 50,
   inserter: 30, longinserter: 55, blast: 240, steelworks: 260, rolling: 180, drawing: 150,
-  forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400, pump: 220,
-  well: 300, pipe: 12, underpipe: 24, tank: 100, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
+  forming: 150, generator: 350, pole: 35, electricfurnace: 260, battery: 300, solar: 400,
+  steelpole: 420, substation: 1100, advgenerator: 1700, advbattery: 1500, pump: 220,
+  well: 300, pipe: 12, underpipe: 24, tank: 100, industrialtank: 600, electrolyzer: 650, hydrogenfurnace: 850, vent: 65,
   oilrig: 1800, refinery: 4500, reactor: 1200, droneStation: 2800,
-  fabricator: 300, laboratory: 900,
+  fabricator: 300, laboratory: 900, maintenance1: 1200, maintenance2: 3600, maintenance3: 5000,
 });
 
 export const pricing = Object.freeze({
@@ -72,11 +73,63 @@ export const marketRules = Object.freeze({
 });
 
 // Encomendas das empresas: preço-base × quantidade × rewardMultiplier.
-export const contractRules = Object.freeze({ rewardMultiplier: 1.8 });
+// Produtos: entram na oferta os que o jogador tem tecnologia para fabricar, na ordem do
+// catálogo. São basePool, mais poolPerTier por nível de reputação ou um por encomenda concluída.
+// Lote: minLot a minLot + lotStep × (lotSteps - 1), sorteado. Cada nível de reputação soma
+// lotPerTier, até o que as máquinas instaladas para o produto fazem em capacityTicks.
+// O maior lote possível não pode passar de 180, limite que valida o save.
+export const contractRules = Object.freeze({
+  rewardMultiplier: 1.8, basePool: 2, poolPerTier: 1.5,
+  minLot: 20, lotStep: 5, lotSteps: 17, lotPerTier: 20, capacityTicks: 4500,
+});
 
-// Venda manual nas empresas. Cada unidade rende esta fração da menor reputação por
-// unidade que uma encomenda do mesmo produto pode pagar.
-export const companySaleRules = Object.freeze({ reputationShare: 0.25 });
+// Personalização das ofertas. Entre o que o jogador já fabrica (ou tem máquina para fabricar),
+// a chance de cada produto é proporcional a 1 + productionWeight × parte já fabricada +
+// capacityWeight × parte da capacidade instalada; as partes vão de 0 a 1, em relação ao maior
+// do grupo. exploreChance: probabilidade de a oferta comum pedir algo que ele ainda não
+// fabrica, para outros caminhos continuarem abertos.
+export const offerRules = Object.freeze({ productionWeight: 2, capacityWeight: 2, exploreChance: 0.4 });
+
+// Histórico de encomendas. limit: registros convencionais (comuns, urgentes e recorrentes)
+// guardados por empresa; além dele saem os mais antigos. Especiais e narrativos não contam no
+// limite e nunca saem. page: registros por página na interface.
+export const contractHistoryRules = Object.freeze({ limit: 500, page: 10 });
+
+// Condições de pagamento por tipo de contrato.
+// partial: true paga a parte da recompensa correspondente a cada entrega; false exige o lote
+// integral e paga tudo no último item. completionBonus: acréscimo pago só na conclusão, em
+// fração da recompensa (0 desliga). Valores iniciais, a calibrar.
+// As condições são gravadas em cada oferta: mudar aqui só afeta contratos novos.
+// Urgentes e recorrentes só pedem produtos que o jogador já fabricou.
+// chance: probabilidade de a oferta ser deste tipo, quando ele é possível; o resto é comum.
+// minReputation: reputação mínima na empresa. rewardBonus: acréscimo sobre a recompensa comum.
+// ticks e craftFactor: prazo do urgente ou duração do ciclo do recorrente = ticks fixos +
+// quantidade × tempo de fabricação da unidade em uma máquina × craftFactor.
+// cancelReputation: reputação perdida ao cancelar. lateReputation: perdida quando o prazo do
+// urgente acaba; não há multa. Os dois devem ser iguais no urgente, para cancelar na última
+// hora não sair mais barato que atrasar.
+export const contractTypes = Object.freeze({
+  common: Object.freeze({ partial: true, completionBonus: 0.1, cancelReputation: 1 }),
+  urgent: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0.3,
+    chance: 0.25, minReputation: 0, ticks: 1200, craftFactor: 3,
+    cancelReputation: 2, lateReputation: 2 }),
+  // Cada ciclo é uma entrega completa; o seguinte só abre quando o período acaba.
+  recurring: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0,
+    chance: 0.35, minReputation: 75, ticks: 1500, craftFactor: 3, cancelReputation: 1 }),
+  // Encomendas predefinidas (special-contracts-001.js) e do Projeto Éter. chance: probabilidade
+  // de a oferta ser uma predefinida, quando há alguma com os requisitos atendidos.
+  special: Object.freeze({ partial: false, completionBonus: 0, chance: 0.2, cancelReputation: 1 }),
+});
+
+// Destino do que chega por esteira às empresas com entradas físicas (TIMBER, VÉRTICE, INFIN,
+// NEXUS e ATLAS): fração das unidades pedidas por algum contrato que vai para os contratos; o resto é vendido
+// pelo mercado. O excedente dos contratos é sempre vendido. Os nomes ficam no save.
+export const deliveryPriorities = Object.freeze({ contracts: 1, balanced: 0.5, market: 0 });
+
+// Venda nas empresas. reputationShare: cada unidade rende esta fração da menor reputação por
+// unidade que uma encomenda do mesmo produto pode pagar. beltReputation: parte disso que vale
+// para o que chega por esteira (1 = igual à venda manual, 0 = nenhuma).
+export const companySaleRules = Object.freeze({ reputationShare: 0.25, beltReputation: 1 });
 
 // Níveis de reputação de cada empresa, em ordem crescente de rep (0 a 100). Valores
 // iniciais, a calibrar. A recompensa e o prazo entram na oferta quando ela é criada:
@@ -100,7 +153,7 @@ export const exclusiveEquipment = Object.freeze({
   electricforest: 25, electricsaw: 25, // TIMBER
   electricblast: 50, electricsteelworks: 50, hydrogenfurnace: 75, // FERRUM.INC
   droneStation: 50, // VÉRTICE
-  solar: 50, // INFIN ENERGY
+  solar: 50, advgenerator: 25, advbattery: 50, // INFIN ENERGY
   electrolyzer: 50, // NEXUS
   smartwarehouse: 50, // ATLAS
 });
@@ -113,7 +166,6 @@ export const exclusiveEquipment = Object.freeze({
 // ATENÇÃO: retirar um equipamento faz saves com o kit dele numa máquina, esteira ou
 // depósito serem recusados.
 export const fabricatorRules = Object.freeze({
-  power: 4, // energia por tick, só com material para trabalhar
   secondsPerComponent: 2, // tempo do kit: soma dos componentes × este valor
   equipment: Object.freeze({
     furnace: null, mine: null, forest: null, saw: null, crusher: null, assembler: null,
@@ -124,9 +176,11 @@ export const fabricatorRules = Object.freeze({
     electricrolling: 'electrification', electricdrawing: 'electrification', electricforming: 'electrification',
     blast: 'metallurgy', steelworks: 'metallurgy', electricblast: 'metallurgy', electricsteelworks: 'metallurgy',
     pump: 'fluids', tank: 'fluids', vent: 'fluids', oilrig: 'fluids', refinery: 'fluids', reactor: 'fluids',
-    solar: 'renewable', battery: 'renewable',
-    warehouse: 'smartStorage', smartwarehouse: 'smartStorage',
+    solar: 'renewable', battery: 'renewable', advbattery: 'renewable',
+    advgenerator: 'electrification', steelpole: 'electrification', substation: 'electrification',
+    warehouse: 'industrialStorage', silo: 'bulkStorage', industrialtank: 'bulkStorage', smartwarehouse: 'smartStorage',
     electrolyzer: 'hydrogenReduction', hydrogenfurnace: 'hydrogenReduction',
+    maintenance1: 'maintenance', maintenance2: 'maintenanceAdvanced', maintenance3: 'maintenanceIndustrial',
   }),
 });
 
@@ -134,7 +188,6 @@ export const fabricatorRules = Object.freeze({
 // ATENÇÃO: reduzir capacity faz saves com laboratórios mais cheios serem recusados. As demais
 // mudanças são seguras: o que já estiver guardado pode ser retirado.
 export const laboratoryRules = Object.freeze({
-  power: 3, // energia por tick enquanto ligado
   capacity: 400, // total de componentes
   perItem: 40, // limite por componente, para um só não ocupar tudo
   secondsPerComplexity: 120, // duração da pesquisa: complexidade × este valor
@@ -171,8 +224,19 @@ export const projectRules = Object.freeze({
     cost: { glass: 24, wire: 40, coil: 12, motor: 6, terminal: 16 },
     offer: { company: 'infin', price: 15000, reputation: 50 },
   },
+  // Armazenamento: a ATLAS vende os projetos e, com eles, as estruturas (storageProjects).
+  industrialStorage: {
+    complexity: 1, requires: [],
+    cost: { steelsheet: 8, gear: 8, housing: 4 },
+    offer: { company: 'atlas', price: 2500, reputation: 0 },
+  },
+  bulkStorage: {
+    complexity: 2, requires: ['industrialStorage'],
+    cost: { steelsheet: 16, housing: 6, piston: 4, industrialvalve: 3 },
+    offer: { company: 'atlas', price: 8000, reputation: 25 },
+  },
   smartStorage: {
-    complexity: 3, requires: ['electrification'],
+    complexity: 3, requires: ['electrification', 'industrialStorage'],
     cost: { controlModule: 3, circuitBoard: 6, cameraModule: 2, motor: 6, gearbox: 2 },
     offer: { company: 'atlas', price: 18000, reputation: 50 },
   },
@@ -180,7 +244,23 @@ export const projectRules = Object.freeze({
     complexity: 4, requires: ['metallurgy', 'fluids'],
     cost: { industrialvalve: 6, controlModule: 4, motor: 8, coil: 12, bearing: 8, gearbox: 4 },
   },
+  // Estações de manutenção: só por pesquisa.
+  maintenance: {
+    complexity: 2, requires: ['electrification'],
+    cost: { motor: 4, gear: 20, coil: 6, terminal: 10, bearing: 4 },
+  },
+  maintenanceAdvanced: {
+    complexity: 3, requires: ['maintenance'],
+    cost: { circuitBoard: 6, controlModule: 2, motor: 6, bearing: 8, gear: 24 },
+  },
+  maintenanceIndustrial: {
+    complexity: 4, requires: ['maintenanceAdvanced'],
+    cost: { controlModule: 6, gearbox: 4, industrialvalve: 4, motor: 10, bearing: 10 },
+  },
 });
+
+// As estruturas destes projetos só são vendidas depois do desbloqueio.
+export const storageProjects = Object.freeze(['industrialStorage', 'bulkStorage', 'smartStorage']);
 
 // Primeiro pedido da TIMBER. O save guarda só o total entregue: mudar estes valores
 // altera pedidos já aceitos, e reduzir quantity pode invalidar saves.

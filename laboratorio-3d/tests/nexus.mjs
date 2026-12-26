@@ -34,7 +34,7 @@ function reload(core){
  return c;
 }
 
-test('Petroquímica mantém sede 7, acesso e estado. Região fechada e ausência de compra avulsa',()=>{
+test('Petroquímica mantém sede 7, acesso e estado. Região fechada e compra avulsa por esteira',()=>{
  const old=legacy();old.regions[7]=false;
  site(old).flags={prior:true};site(old).stock={plastic:7};
  const c=make(old),s=c.exportState(),v=c.publicRoads.nexus;
@@ -55,12 +55,14 @@ test('Petroquímica mantém sede 7, acesso e estado. Região fechada e ausência
  }
  const p=v.ports[0],{x,z}=p.connect;
  assert(c.build('belt',x,z,p.dir).ok);
- const m=c.grid[c.idx(x,z)];m.item='plastic';c.tick();assert.equal(m.item,'plastic');
+ const m=c.grid[c.idx(x,z)];m.item='iron';c.tick();assert.equal(m.item,'iron');
  assert(!c.acceptNexusOrder(-1));assert(c.refuseNexusOrder(c.nexusOrder().serial));c.tick();
- assert.equal(m.item,'plastic');assert.equal(c.nexusOrder().delivered,0);assert(!c.acceptNexusOrder());
+ assert.equal(m.item,'iron');assert.equal(c.nexusOrder().delivered,0);assert(!c.acceptNexusOrder());
+ const before=c.getCash();m.item='plastic';for(let n=0;n<4;n++)c.tick();
+ assert.equal(m.item,null);assert(c.getCash()>before);assert.deepEqual(c.marketSales().plastic.auto,1);
 });
 
-for(const id of [1,2,3])test('Doca '+id+' · rota, direção, item alheio, produto sem pedido e chegada real',()=>{
+for(const id of [1,2,3])test('Doca '+id+' · rota, direção, item alheio e chegada real',()=>{
  const c=make(legacy()),v=c.publicRoads.nexus,p=v.ports[id-1],o=c.nexusOrder();
  assert(c.acceptNexusOrder(o.serial));
  const start=point(v,p.local.x,2),route=planBeltRoute(c,[start],p.cell);
@@ -68,7 +70,7 @@ for(const id of [1,2,3])test('Doca '+id+' · rota, direção, item alheio, produ
  assert(c.previewBeltPath(route).connectedTarget);assert(c.buildBeltPath(route).ok);
  const i=c.idx(p.connect.x,p.connect.z),j=c.idx(start.x,start.z);
  assert.equal(c.grid[i].dir,p.dir);assert.equal(c.grid[p.index],null);
- for(const bad of ['iron','rubber']){
+ for(const bad of ['iron','gear']){
   c.grid[i].item=bad;c.tick();c.tick();
   assert.equal(c.grid[i].item,bad);assert.equal(c.nexusOrder().delivered,0);
  }
@@ -77,7 +79,7 @@ for(const id of [1,2,3])test('Doca '+id+' · rota, direção, item alheio, produ
  c.tick();assert.equal(c.grid[i].item,null);assert.equal(c.nexusOrder().delivered,0);
  assert.deepEqual(c.getMoves().get(p.index),{from:i,item:o.product});
  c.tick();assert.equal(c.nexusOrder().delivered,1);
- assert(!c.marketSales().plastic);
+ assert.equal(c.marketSales().plastic.auto,1);
 });
 
 test('Três esteiras, save em trânsito e parcial, excedente, pagamento e reputação únicos',()=>{
@@ -96,9 +98,10 @@ test('Três esteiras, save em trânsito e parcial, excedente, pagamento e reputa
  for(let j=3;j<o.quantity-1;j++){c.grid[lanes[j%3]].item=o.product;c.tick();}
  for(const i of lanes)c.grid[i].item=o.product;
  c.tick();assert.equal(c.nexusOrder().delivered,o.quantity-1);
- assert.equal(c.getCash(),cash);assert.equal(lanes.filter(i=>c.grid[i].item===o.product).length,2);
- c=reload(c);c.tick();c.tick();
- assert.equal(c.getCash(),cash+o.reward);assert.equal(c.marketSales().plastic.auto,o.quantity);
+ assert.equal(c.getCash(),cash+c.nexusOrder().paid);assert.equal(lanes.filter(i=>c.grid[i].item===o.product).length,0);
+ // Uma unidade fecha o contrato; as outras duas são vendidas.
+ c=reload(c);c.tick();assert.equal(c.getCash(),cash+o.reward+o.bonus);c.tick();
+ assert(c.getCash()>cash+o.reward+o.bonus);assert.equal(c.marketSales().plastic.auto,o.quantity+2);
  assert.equal(c.nexusOrder().completed,1);assert.equal(c.nexusOrder().rep,o.gain);
  assert.deepEqual(c.lumberOrder(),timber);assert.deepEqual(c.verticeOrder(),vertice);
  reload(c);

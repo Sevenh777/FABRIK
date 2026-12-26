@@ -5,6 +5,7 @@ import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {companyCatalogs,handmade} from '../company-catalogs-001.js';
 import {exclusiveEquipment,fabricatorRules,projectRules} from '../economy-001.js';
+import {powerUse,powerRules} from '../power-rules-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -36,7 +37,7 @@ test('lista: básicos liberados, exclusivos só com projeto, todos com vendedor'
  for(const k of KITS){
   assert(c.TYPES.includes(k),k);assert.equal(c.fabricationUnlocked(k),BASIC.includes(k),k);
   assert(!BASIC.includes(k)||!Object.hasOwn(exclusiveEquipment,k),k);
-  assert(!handmade.structures.includes(k),k);assert(c.sellerOf(k),k);
+  assert(!handmade.structures.includes(k),k);assert.equal(!c.sellerOf(k),!!c.maintenance.stations[k],k);
   assert.equal(c.R[k][0],c.C[k],k+' usa a receita existente');
   for(const [a,n] of Object.entries(c.C[k]))assert(c.I[a],k+' '+a);
   assert.equal(c.canHandCraft(k),false,k);
@@ -71,7 +72,7 @@ test('cada kit gasta exatamente a receita, no tempo e com a energia previstos',(
   c.feed(o.x-2,o.z-3,'coal',20);assert(c.setRecipe(o.x,o.z,k));fill(c,o,k);
   const before=c.kit[k],inv={...c.inv},ticks=Math.ceil(c.componentTimes[k]/.4-1e-9);
   run(ticks-1);assert.equal(m.out[k]||0,0,k+' cedo demais');
-  assert.equal(c.getPowerStatus().supplied>=fabricatorRules.power,true,k);
+  assert.equal(c.getPowerStatus().supplied>=powerUse.fabricator,true,k);
   run(1);assert.equal(m.out[k],1,k);assert(Object.values(m.buf).every(n=>n===0),k);
   assert(c.collect(o.x,o.z).ok);assert.equal(c.kit[k],before+1,k);assert.deepEqual({...c.inv,coal:0},{...inv,coal:0},k);
   m.t=0;
@@ -80,7 +81,7 @@ test('cada kit gasta exatamente a receita, no tempo e com a energia previstos',(
 
 test('sem energia não fabrica nem gasta; parada não consome',()=>{
  const {c,o,m,run}=plant();
- run(2);assert.equal(c.getPowerStatus().demand,0);
+ run(2);assert.equal(c.getPowerStatus().demand,powerUse.fabricator*powerRules.idleShare,'só o residual');
  assert(c.removeAt(o.x-1,o.z-2).ok&&c.removeAt(o.x-2,o.z-3).ok);fill(c,o,'furnace');run(60);
  assert.equal(m.status,'Sem conexão');assert.equal(m.buf.stone,5);assert.equal(m.out.furnace||0,0);
 });

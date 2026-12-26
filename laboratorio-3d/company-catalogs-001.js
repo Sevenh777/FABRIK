@@ -15,17 +15,17 @@ export const companyCatalogs=Object.freeze({
  ferrum:Object.freeze({
   buys:list('iron','copper','coal','stone','limestone','crushed','plate','cuplate','sheet','cusheet','dri','pig','steel','bar','steelsheet','steelwire','scrap'),
   sells:list('mine','furnace','crusher','blast','steelworks','rolling','drawing','forming',
-   'electricmine','electricfurnace','electriccrusher','electricblast','electricsteelworks','electricrolling','electricdrawing','electricforming','hydrogenfurnace'),
+   'electricmine','electricfurnace','electriccrusher','electricblast','electricsteelworks','electricrolling','electricdrawing','electricforming','hydrogenfurnace','mechanicalKit'),
  }),
  // Automação e montagem.
  vertice:Object.freeze({
   buys:list('coil','motor','terminal','bearing','circuitBoard','droneMotor','controlModule'),
-  sells:list('belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','fabricator','laboratory','workshop','droneStation'),
+  sells:list('circuitBoard','controlModule','belt','tunnel','split','merge','inserter','longinserter','assembler','electricassembler','fabricator','laboratory','workshop','droneStation','electricalKit','advancedKit'),
  }),
  // Energia.
  infin:Object.freeze({
   buys:list('wire','terminal','coil','compactBattery','wiringKit','circuitBoard','controlModule'),
-  sells:list('generator','pole','battery','solar'),
+  sells:list('generator','pole','battery','solar','steelpole','substation','advgenerator','advbattery'),
  }),
  // Petroquímica e fluidos.
  nexus:Object.freeze({
@@ -35,7 +35,7 @@ export const companyCatalogs=Object.freeze({
  // Construção e armazenamento.
  atlas:Object.freeze({
   buys:list('brick','quicklime','bolt','steelsheet','steelpipe','beam','structure','nut','washer','pallet','industrialcrate'),
-  sells:list('storage','warehouse','smartwarehouse'),
+  sells:list('storage','warehouse','silo','smartwarehouse','industrialtank'),
  }),
  // Combustíveis. O diesel é fluido, sem preço cadastrado, e fica fora.
  aurora:Object.freeze({buys:list(),sells:list('gasoline')}),

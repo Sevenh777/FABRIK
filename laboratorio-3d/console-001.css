@@ -35,7 +35,9 @@
 }
 #instrumentStrip #worldClock{margin:0;color:inherit;font:inherit}
 #instrumentStrip svg{width:17px;height:17px;flex:none;color:#ffc337}
-#instrumentStrip .loadCase{--signal:#50e2ea}
+#instrumentStrip .loadCase{--signal:#50e2ea;position:relative;pointer-events:auto;cursor:pointer}
+#instrumentStrip .loadCase::after{content:'';position:absolute;inset:-9px -6px}
+#instrumentStrip .loadCase:focus-visible{outline:2px solid var(--signal)}
 #instrumentStrip .loadCase[data-short=true]{--signal:#ffac39}
 #instrumentStrip .loadCase svg{width:13px;color:var(--signal)}
 #energyScale{display:block;width:clamp(32px,13vw,73px);height:8px;background:#111215;border-radius:2px;box-shadow:0 1px #777,inset 0 2px 3px #000;overflow:hidden}

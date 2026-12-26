@@ -4,12 +4,12 @@ const built=(type,text)=>make(type,text,null,'build');
 const chapter=(name,goal,steps,tip,keys,practice=[])=>({name,goal,steps,tip,keys:keys.split(' ').filter(Boolean),practice});
 export const lessons=[
  chapter('Leia a tela e explore','Sua primeira entrega vai para a TIMBER. Antes, aprenda a se orientar.',[
- 'Arraste o chão para mover a visão. Afaste dois dedos para aproximar ou use a roda do mouse. Gire com dois dedos. No controle, use o analógico esquerdo e os gatilhos.',
+ 'Arraste o chão para mover a visão. Afaste dois dedos para aproximar ou use a roda do mouse. Gire com dois dedos, com o botão direito do mouse ou com Q e E. No controle, use os analógicos e os gatilhos.',
  'No topo ficam o dinheiro, a hora e a energia fornecida em relação à demanda. 0 / 0 é normal antes de instalar máquinas elétricas.',
  'Toque no objetivo para abrir a explicação. Localizar leva a câmera ao ponto de interesse. A engrenagem no topo abre as opções. Fábrica traz a câmera de volta.'
  ],'O livro abre o Guia industrial. Use a engrenagem e escolha Escola industrial para rever qualquer aula.',''),
  chapter('Coleta e inventário','Aprenda a diferença entre uma jazida, seu estoque e o estoque de uma máquina.',[
- 'Escolha Coletar e toque várias vezes em uma jazida. Pinheiros de madeira podem ser colhidos e crescem de novo com o tempo; os minérios não voltam. Árvores de enfeite não dão recursos.',
+ 'Escolha Coletar e toque em uma jazida, ou mantenha pressionado para continuar coletando. Pinheiros de madeira podem ser colhidos e crescem de novo com o tempo; os minérios não voltam. Árvores de enfeite não dão recursos.',
  'Abra Inventário na lateral. Confira a quantidade que você carrega. Um minério de ferro ainda precisa ser fundido para virar Ferro.',
  'Toque em uma máquina com Coletar para retirar a produção. Com Interagir, toque duas vezes para abrir o painel e enviar materiais do inventário.'
  ],'Os botões +1 e +10 transferem até essa quantidade. Se faltar uma linha no painel, confira a receita e o inventário.','wood stone iron coal plate'),
@@ -50,7 +50,7 @@ export const lessons=[
  ],'Verifique os terminais com Interagir. Se o fluxo estiver invertido, inverta o par.','split merge tunnel',[
  built('split','Posicione o divisor e identifique as duas saídas.'),built('merge','Posicione o combinador com duas entradas.'),built('tunnel','Marque dois terminais alinhados e confirme.')]),
  chapter('Depósitos, braços e filtros','Guarde excedentes e alimente uma linha a partir do inventário.',[
- 'Abra um Depósito e confira Receber. Em Transferência manual, escolha o item, digite a quantidade e toque em Guardar quantidade. Retirar faz o caminho inverso.',
+ 'Abra um Depósito e confira Receber. Chegue perto dele no Modo operacional e, em Transferência manual, escolha o item, digite a quantidade e toque em Guardar quantidade. Retirar faz o caminho inverso.',
  'Aponte a saída para a esteira e ative Saída automática. Ligue o braço à rede elétrica e posicione-o entre a origem e o destino. Confira alcance, seta e filtro.',
  'O Armazém Industrial guarda volumes maiores. O Inteligente ocupa 4 × 4, exige eletricidade e permite escolher o produto de cada saída.'
  ],'Um depósito pode estar cheio mesmo quando seu inventário está vazio. Confira onde o material ficou.','storage inserter longinserter warehouse smartwarehouse',[
@@ -89,13 +89,13 @@ export const lessons=[
  ],'Selecione a Expedição com Interagir. Se o saldo não subir, confira se há produtos chegando e se as vendas estão ativas.','plate belt'),
  chapter('Seu primeiro contrato','Entregue o lote certo e receba da TIMBER.',[
  'Abra a TIMBER e aceite a oferta antes do fim do relógio. Depois de aceitar, você pode entregar aos poucos. Confira produto e quantidade antes de fabricar.',
- 'Ligue a saída da Serraria ou Montadora a uma das três entradas marcadas. Se produziu no inventário, use o Depósito com Saída automática e Transferência manual.',
- 'Confira o contador. O pagamento e a reputação chegam com o último item. A TIMBER também compra produtos do catálogo, mas uma venda avulsa não completa uma encomenda.'
+ 'Ligue a saída da Serraria ou Montadora a uma das três entradas marcadas. Se produziu no inventário, use o Depósito com Saída automática e Transferência manual, de perto.',
+ 'Confira o contador. Conforme a encomenda, cada entrega já paga sua parte ou o valor sai com o lote completo. A reputação chega no fim. No Modo operacional, junto à empresa, também dá para entregar do inventário. A TIMBER também compra produtos do catálogo, mas uma venda avulsa não completa uma encomenda.'
  ],'Se a oferta vencer, espere a próxima e confira o novo produto. Para caixas, reserve quatro tábuas por unidade.','plank crate saw storage belt'),
  chapter('Empresas e reputação','Planeje os próximos contratos.',[
  'Explore as regiões e identifique as empresas físicas. A TIMBER trabalha com madeira. A Ferrum.inc é a referência de mineração e metalurgia: compra minérios e metais e vende as máquinas do setor.',
  'Na VÉRTICE, consulte os pedidos de automação e eletrônica. Na INFIN ENERGY, procure os de energia. A NEXUS encomenda plástico e borracha sintética. Confira o desbloqueio e o produto antes de construir. No Modo operacional, junto à empresa, venda itens do inventário e compre equipamentos do setor dela. Esteiras, automação e a Fabricadora de Equipamentos, que transforma componentes em kits de máquinas, e o Laboratório Industrial ficam na VÉRTICE, energia na INFIN, fluidos na NEXUS, armazéns na ATLAS, corte de madeira na TIMBER e gasolina no Posto Aurora.',
- 'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem o produto do contrato ativo. Acompanhe o progresso e a reputação de cada empresa: vendas e encomendas aumentam a reputação, que dá descontos, libera equipamentos exclusivos e projetos técnicos e melhora as novas encomendas. Sem reputação, pesquise o projeto no Laboratório Industrial e faça os kits na Fabricadora.'
+ 'Em cada painel, localize as entradas. VÉRTICE, INFIN e NEXUS recebem os contratos ativos e compram o restante do catálogo delas pelo preço de mercado. No painel, escolha se as esteiras atendem encomendas, venda ou os dois. Você pode manter vários contratos por empresa: o de cima recebe primeiro. Cancelar ou atrasar um urgente custa um pouco de reputação. Encomendas urgentes pagam mais e têm prazo. As recorrentes pedem o mesmo lote a cada período: mantenha uma linha só para elas. Acompanhe o progresso e a reputação de cada empresa: vendas e encomendas aumentam a reputação, que dá descontos, libera equipamentos exclusivos e projetos técnicos e melhora as novas encomendas. Sem reputação, pesquise o projeto no Laboratório Industrial e faça os kits na Fabricadora.'
  ],'Use as entradas indicadas pela empresa. A fachada inteira não recebe itens.','motor coil battery'),
  chapter('Operação, veículos e drone','Explore o mundo em primeira pessoa e opere seus veículos.',[
  'Na engrenagem do topo, escolha Modo operacional. Mova-se com o analógico ou WASD, arraste para olhar e use Interagir perto das estruturas.',

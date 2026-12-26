@@ -74,7 +74,9 @@ test('encomenda do capítulo exige região e preserva contrato aceito',()=>{
  const c=make();assert(!c.acceptEterOrder());
  const s=c.exportState();s.regions[3]=true;s.kit.belt=1;let d=make(s);
  assert(d.acceptLumberOrder());const before=d.lumberOrder();
- assert(!d.acceptEterOrder());assert.deepEqual(d.lumberOrder(),before);
+ // O capítulo entra depois do contrato já aceito e não o altera; só há um por vez.
+ assert(d.acceptEterOrder());assert(!d.acceptEterOrder());
+ assert.deepEqual(d.lumberOrder().contracts[0],before.contracts[0]);assert.equal(d.lumberOrder().contracts.length,2);
  const i=lane(d,'timber');
  for(let n=0;n<before.quantity;n++)deliver(d,i,before.product);
  assert(d.eterStatus().ready);d=loaded(d);

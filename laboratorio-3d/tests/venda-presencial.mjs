@@ -55,7 +55,7 @@ test('reputação: menor que a de qualquer encomenda, por unidade, e igual em lo
  for(const [key,orderFn] of [['timber','lumberOrder'],['vertice','verticeOrder'],['nexus','nexusOrder'],['infin','infinOrder'],['atlas','atlasOrder']]){
   const names=load()[orderFn]().buys.filter(k=>k!=='wood');
   for(const product of names)for(const quantity of [20,180]){
-   const c=load(s=>Object.assign(company(s,key),{last:product,serial:1,offer:{product,quantity,reward:10,end:null},active:null}));
+   const c=load(s=>Object.assign(company(s,key),{last:product,serial:1,offer:{product,quantity,reward:10,end:null},contracts:undefined,active:null}));
    assert(c.saleEstimate(product,quantity).reputation<c[orderFn]().gain/2,product+' '+quantity);
   }
  }
@@ -81,7 +81,7 @@ test('encomenda ativa continua intacta e só avança por entrega',()=>{
  assert(c.sellToCompany('timber',before.product,500,p).ok);
  const after=c.lumberOrder();
  for(const k of ['product','quantity','reward','delivered','completed','serial'])assert.equal(after[k],before[k],k);
- assert.equal(c.companyTrade('timber',p).ordered,before.product);
+ assert.deepEqual(c.companyTrade('timber',p).ordered,[before.product]);
 });
 
 test('saves: anteriores não mudam; fração e venda pendente sobrevivem; valores inválidos são recusados',()=>{

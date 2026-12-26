@@ -30,7 +30,7 @@ function roundtrip(core){
  assert.deepEqual(loaded.exportState(),state.core);
  return loaded;
 }
-test('Robótica mantém ID, estrada e progresso. Nenhum recebimento fora de contrato',()=>{
+test('Robótica mantém ID, estrada e progresso. Só recebe o catálogo da empresa',()=>{
  const old=legacy(),c=make(old),s=c.exportState(),v=c.publicRoads.vertice;
  assert.equal(companySites[8][0],'VÉRTICE');
  assert.equal(s.villageRoads.sites.filter(p=>p.id===8).length,1);
@@ -45,7 +45,7 @@ test('Robótica mantém ID, estrada e progresso. Nenhum recebimento fora de cont
  }
  const p=v.ports[0],i=c.idx(p.connect.x,p.connect.z);
  assert(c.build('belt',p.connect.x,p.connect.z,p.dir).ok);
- c.grid[i].item=c.verticeOrder().product;c.tick();assert(c.grid[i].item);
+ c.grid[i].item='iron';c.tick();assert(c.grid[i].item);
  assert(!c.acceptVerticeOrder(-1));assert(c.refuseVerticeOrder(c.verticeOrder().serial));
  assert(!c.acceptVerticeOrder());assert.equal(c.verticeOrder().delivered,0);
 });
@@ -59,7 +59,7 @@ for(const id of [1,2,3])test('Entrada '+id+' · rota, item inválido e entrega v
  assert(c.buildBeltPath(route).ok);assert.equal(c.grid[p.index],null);
  const i=c.idx(p.connect.x,p.connect.z),j=c.idx(start.x,start.z);
  assert.equal(c.grid[i].dir,p.dir);
- for(const k of ['iron','motor']){
+ for(const k of ['iron','gear']){
   c.grid[i].item=k;c.tick();
   assert.equal(c.grid[i].item,k);assert.equal(c.verticeOrder().delivered,0);
  }
@@ -67,9 +67,9 @@ for(const id of [1,2,3])test('Entrada '+id+' · rota, item inválido e entrega v
  c.tick();assert.equal(c.grid[i].item,o.product);c.tick();
  assert.equal(c.grid[i].item,null);assert.equal(c.verticeOrder().delivered,1);
  assert.deepEqual(c.getMoves().get(p.index),{from:i,item:o.product});
- assert.equal(c.getCash(),cash);
+ assert.equal(c.getCash(),cash+c.verticeOrder().paid);
 });
-test('Save parcial, três linhas simultâneas e pagamento único com excedentes retidos',()=>{
+test('Save parcial, três linhas simultâneas e pagamento único com excedentes vendidos',()=>{
  const c=make(legacy()),o=c.verticeOrder(),cash=c.getCash(),timber=c.lumberOrder();
  assert(c.acceptVerticeOrder(o.serial));
  const lanes=c.publicRoads.vertice.ports.map(({connect:{x,z},dir})=>{
@@ -82,11 +82,11 @@ test('Save parcial, três linhas simultâneas e pagamento único com excedentes 
  for(let i=3;i<o.quantity-1;i++){r.grid[lanes[i%3]].item=o.product;r.tick();}
  for(const i of lanes)r.grid[i].item=o.product;
  r.tick();r.tick();
- assert.equal(lanes.filter(i=>r.grid[i].item===o.product).length,2);
- assert.equal(r.getCash(),cash+o.reward);assert.equal(r.marketSales()[o.product].auto,o.quantity);
+ assert(lanes.every(i=>!r.grid[i].item));
+ assert(r.getCash()>cash+o.reward+o.bonus);assert.equal(r.marketSales()[o.product].auto,o.quantity+2);
  assert.equal(r.verticeOrder().completed,1);assert.equal(r.verticeOrder().rep,o.gain);
  assert.deepEqual(r.lumberOrder(),timber);roundtrip(r);
- const corrupt=c.exportState();site(corrupt).company.active.delivered=o.quantity;
+ const corrupt=c.exportState();site(corrupt).company.contracts[0].delivered=o.quantity;
  assert.throws(()=>make(corrupt),/VÉRTICE/);
 });
 test('Quatro orientações · leitos, vãos livres, circulação e subida contínua',()=>{
