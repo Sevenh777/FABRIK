@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#19281e">
+<title>FABRIK Agro Sandbox · LAB 0.1.112</title>
+<link rel="manifest" href="./agro.webmanifest">
+<link rel="icon" href="./agro-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./agro.css?v=051">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs"}}</script>
+</head>
+<body>
+<div id="view" aria-label="Mapa 3D"></div>
+<button id="quickMenu" aria-expanded="false" aria-controls="hud operationMenu" hidden>Menu</button>
+<header id="hud">
+ <div class="mast"><div><strong>FABRIK <b id="gameModeName">AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.112 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button><button id="save">Salvar</button></div></div>
+ <nav aria-label="Explorar">
+  <button id="flourOrder" class="helper-primary">Primeiro pedido</button><button id="homePlot">Meu campo</button><button id="helpersMenu" class="helper-primary">Ajudantes</button><button id="inventory">Inventário</button><button id="mark" aria-pressed="false">Demarcar</button><button id="construction" aria-haspopup="dialog">Construção</button><button id="earthMenu" aria-haspopup="dialog">Obras</button><button id="walk">Caminhar</button><button id="companies">Comércio</button><button id="vehicles" aria-haspopup="dialog">Veículos</button><button id="gameMenu" aria-haspopup="dialog">Nova partida</button>
+ </nav>
+<button id="trialAccess" class="helper-primary" hidden>Abrir balcão</button>
+<button id="raptorYardAccess" class="helper-primary" hidden>Ver ficha da Raptor</button>
+<aside id="hint" aria-live="polite">Carregando o mapa…</aside>
+<div id="draft" hidden><span id="draftText"></span><button id="confirm">Confirmar</button><button id="cancel">Cancelar</button></div>
+</header>
+<aside id="fieldMarkGuide" hidden><strong id="fieldMarkStep">1/2 · Toque no primeiro canto</strong><button id="fieldMarkCancel">Cancelar</button></aside>
+<section id="logisticsBar" hidden aria-label="Construção de logística"><div><strong id="logisticsKind"></strong><small id="logisticsNote" role="status"></small></div><div class="logisticsActions"><button id="logisticsSelect">Peças</button><button id="logisticsRotate">Girar →</button><button id="logisticsMirror">Espelhar</button><button id="logisticsConfirm">Construir</button><button id="logisticsCancel">Sair</button></div></section>
+<div id="arrivalScene" hidden>
+ <div id="arrivalCaption" aria-live="polite">Chegada à fazenda</div><button id="arrivalSkip">Pular abertura</button>
+</div>
+<div id="operate" hidden>
+ <aside id="careerGuide" hidden aria-live="polite"><span>OBJETIVO</span><strong id="careerStep"></strong><small id="careerInstruction"></small></aside>
+ <button id="careerFocus" hidden aria-label="Interagir com objetivo"></button>
+ <button id="careerAction" hidden></button>
+ <button id="boardVehicle" hidden aria-label="Entrar no veículo" title="Entrar no veículo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 27V17L12 5h11l4 12v10H5Z" fill="#26392d" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8 16 6-8h7l3 8H8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 20h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="boardVehicleLabel">Entrar</span></button>
+ <button id="quickDetach" class="vehicle-quick-detach" hidden aria-label="Desengatar implemento"><svg viewBox="0 0 30 24" width="26" height="23" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7v10H3M27 7h-7v10h7M10 12h3m4 0h3M15 3v4m0 10v4"/></g></svg><span id="quickDetachLabel">Desengatar</span></button>
+ <button id="quickDetachLoader" class="vehicle-quick-detach second" hidden aria-label="Desengatar pá"><svg viewBox="0 0 30 24" width="26" height="23" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7l3 9 12 2-3 4H8L3 6Zm17 0v6m-3-3 3 3 3-3"/></g></svg><span>Soltar pá</span></button>
+ <output id="vehicleQuickNotice" hidden role="status"></output>
+  <aside id="mecaVisor" hidden aria-label="Visor do MECA SET7">
+    <div class="meca-left"><b>SET7 <span>M-01</span></b><span>ENERGIA <strong>100%</strong></span><i class="meca-battery" aria-hidden="true"></i></div>
+    <div class="meca-right"><span>KM/H <strong id="mecaSpeed">00</strong></span><span id="mecaStep">ESTÁVEL</span><small>ENGATES LIVRES</small></div>
+  </aside>
+  <section id="mecaArms" hidden aria-label="Controles dos braços do MECA">
+    <div id="mecaLeft" class="meca-pad" role="group" aria-label="Braço esquerdo"><span id="mecaLeftKnob"></span><small>Braço E</small></div>
+    <div id="mecaRight" class="meca-pad" role="group" aria-label="Braço direito"><span id="mecaRightKnob"></span><small id="mecaRightLabel">Braço D</small></div>
+    <button id="mecaWrist" hidden>Girar punho</button>
+    <button id="mecaGrip" hidden>Fechar garra</button>
+  </section>
+  <button id="mecaJump" hidden aria-label="Superpulo do MECA"><span aria-hidden="true">⇧</span><strong id="mecaJumpLabel">Superpulo</strong></button>
+  <div id="walkStick" hidden role="group" aria-label="Analógico de caminhada"><span id="walkStickKnob" aria-hidden="true"></span></div>
+  <div id="driveTouch" hidden aria-label="Controles do veículo">
+   <div id="driveWheel" role="slider" aria-label="Volante" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+     <circle cx="60" cy="60" r="50" fill="#26332c" stroke="#131c18" stroke-width="13"/>
+     <circle cx="60" cy="60" r="48" fill="none" stroke="#81977e" stroke-width="1.7"/>
+     <path d="M60 11v11" stroke="#d0e2a0" stroke-width="6" stroke-linecap="round"/>
+     <path d="M17 57l38 3m48-3-38 3m-5 4v37" stroke="#82917b" stroke-width="10" stroke-linecap="round"/>
+     <circle cx="60" cy="60" r="17" fill="#33483c" stroke="#667e65" stroke-width="3"/>
+    </svg>
+   </div>
+   <div id="drivePedal" role="slider" aria-label="Acelerador e ré" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <span aria-hidden="true" class="pedal-arrow">▲</span><strong class="raptor-pedal-name">Acelerar</strong>
+    <div id="pedalTrack" aria-hidden="true"><i class="forward"></i><i class="reverse"></i><b></b><em></em></div>
+    <span aria-hidden="true" class="pedal-arrow">▼</span>
+    <small id="pedalReadout" aria-hidden="true">Neutro</small>
+   </div>
+   <div id="raptorBrakePedal" role="slider" aria-label="Freio e ré" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+    <strong>Freio / ré</strong>
+    <div id="raptorBrakeTrack" aria-hidden="true"><i></i><em></em></div>
+    <small id="raptorBrakeReadout" aria-hidden="true">0%</small>
+   </div>
+  </div>
+  <div id="earthJoystick" hidden role="group" aria-label="Analógico da lança e da concha">
+   <span>↑ Lança ↓</span><div id="loaderStick"><span id="loaderKnob" aria-hidden="true"></span></div>
+   <small>← Recolher · Virar →</small><output id="loaderAmount">0%</output>
+  </div>
+  <section id="excControls" hidden aria-label="Controles da escavadeira">
+   <div class="exc-pair">
+    <div class="exc-pad" id="excLeft" role="group" aria-label="Girar cabine e estender ou recolher o braço"><span id="excLeftKnob"></span><small>Giro ↔ · Braço ↕</small></div>
+    <div id="excTrackLeft" class="exc-track" role="slider" aria-label="Esteira esquerda" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span class="track-arrow">▲</span><div class="track-slot"><i></i><b></b><em></em></div><span class="track-arrow">▼</span><strong>E</strong></div>
+   </div>
+   <div class="exc-pair">
+    <div id="excTrackRight" class="exc-track" role="slider" aria-label="Esteira direita" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><span class="track-arrow">▲</span><div class="track-slot"><i></i><b></b><em></em></div><span class="track-arrow">▼</span><strong>D</strong></div>
+    <div class="exc-pad" id="excRight" role="group" aria-label="Levantar ou baixar lança e abrir ou fechar concha"><span id="excRightKnob"></span><small>Concha ↔ · Lança ↕</small></div>
+   </div>
+  </section>
+  <section id="planeControls" hidden aria-label="Controle do avião">
+   <div id="planeDirection" class="plane-stick" role="group" aria-label="Direção e potência"><span aria-hidden="true"></span><small>Direção · Potência</small></div>
+   <div id="planeAltitude" class="plane-stick" role="group" aria-label="Subir e descer"><span aria-hidden="true"></span><small>Subir · Descer</small></div>
+  </section>
+  <section id="operationMenu" aria-label="Atalhos da operação">
+  <header><div><strong id="operationTitle"></strong><small id="operationInfo"></small></div><div class="operation-buttons"><button id="excSetup" hidden>Controles SET7</button><button id="vehicleRecover" hidden>Recuperar veículo</button><button id="exit">Voltar</button></div></header>
+  <canvas id="truckMap" width="144" height="106" aria-label="Mapa da entrega" hidden></canvas>
+  <div id="actions"><button id="operationPerformance">Desempenho</button><button id="mecaEquip" hidden>Equipar garra</button><button id="mecaSawEquip" hidden>Equipar serra</button><button id="backhoeMode" hidden>Operar retro</button><button id="backhoeLegs" hidden>Baixar estabilizadores</button><button id="garageAccess" hidden>Garagem</button><button id="towCable" hidden>Engatar cabo</button><button id="excScoop" hidden>Recolher terra</button><button id="bikeRecover" hidden>Recuperar moto</button><button id="auxTool" hidden>Trocar implemento</button><button id="handChoose" hidden>Ferramenta: Enxada</button><button id="handTool" aria-pressed="false" hidden>Usar ferramenta</button><button id="largeHitch" hidden>Engate do implemento</button><button id="largeWork" hidden>Baixar implemento</button><button id="yardGuide" hidden>Onde fica o pátio?</button><button id="raptorTraction" aria-pressed="false" hidden>4x4: desligado</button><button id="raptorDestination" aria-haspopup="dialog" hidden>Destino</button><button id="raptorHeadlights" aria-pressed="false" hidden>Faróis desligados</button><button id="raptorRecover" hidden>Recuperar picape</button><button id="raptorHandbrake" aria-pressed="false" hidden>Freio de mão</button><button id="compactSwitch" hidden>Entrar na colheitadeira</button><button id="compactTip" hidden>Despejar na moenda</button><button id="compactHitch" hidden>Desengatar</button><button id="compactWork" hidden>Arar</button><button id="cartUnload" hidden>Descarregar na carretinha</button><button id="truckLoad" hidden>Carregar farinha</button><button id="truckDrop" hidden>Entregar farinha</button><button id="truckRoute" hidden>Salvar e repetir rota</button><button id="tractorCamera" hidden>Câmera: 3ª pessoa</button><button id="loaderHitch" hidden>Engatar pá</button><button id="scoop" hidden>Recolher terra</button><button id="guidanceEarth" hidden>Onde fica a pá?</button><button id="inspectWalk" hidden>Inspecionar</button><button id="unload" aria-describedby="operationInfo" hidden>Descarregar</button><button id="implement" hidden>Baixar implemento</button></div>
+   <div id="planeTools" hidden>
+    <button id="planeCamera">Câmera: 3ª pessoa</button><button id="planeAssist">Decolar</button>
+    <button id="planeSpray" aria-pressed="false">Soltar adubo</button><button id="planeSwap" aria-pressed="false">Trocar analógicos</button>
+   </div>
+<aside id="raptorGpsHUD" hidden aria-label="Rota selecionada"><canvas id="raptorGpsCanvas" width="512" height="320"></canvas><small id="raptorGpsText" role="status"></small></aside>
+  </section>
+</div>
+<dialog id="panel"><header><h2 id="panelTitle"></h2><button id="close" aria-label="Fechar">✕</button></header><div id="panelBody"></div></dialog>
+
+<script type="module" src="./agro.js?v=113"></script>
+</body>
+</html>
