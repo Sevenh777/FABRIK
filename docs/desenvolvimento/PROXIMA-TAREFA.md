@@ -17,7 +17,7 @@ Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes
 | Ajuda por inatividade e registro local de dúvidas | feito (0.3.119) | `training-help-001.js`, `tests/ajuda-inatividade.mjs` |
 | Central de treinamento, pausa e retomada de capítulos | feito (0.3.120) | `training-session-001.js`, `training-center-001.js` |
 | 29 microtutoriais avançados | feito (0.3.120) | `training-micro-001.js` |
-| Cutscene introdutória | pendente | `intro-cutscene-001.js` |
+| Cutscene introdutória | feito (0.3.121) | `intro-cutscene-001.js` |
 | Integração, regressão, mapas, dispositivos, migrações e partida integral | pendente | |
 | Documentação, relatório final e PR | pendente | |
 
