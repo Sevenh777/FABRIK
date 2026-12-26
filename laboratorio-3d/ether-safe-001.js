@@ -34,6 +34,5 @@ export const DIARY_TITLE='Diário do programador';
 export const DIARY_PAGES=Object.freeze([
  {day:'Dia 12',text:'Ele aprendeu a perfurar sozinho. Comemoramos até tarde.'},
  {day:'Dia 140',text:'Pedi para reduzirem a extração. Disseram que a meta vem primeiro.'},
- {day:'Dia 203',text:'Fui eu que escrevi o código para ele nunca parar. ▒▒▒▒ me perdoe.'},
- {day:'Última página',text:'Deixei um jeito de desligá-lo. Se alguém religar, por favor, não cometa o ▒▒▒▒▒.'}
+ {day:'Dia 203',text:'Fui eu que escrevi o código para ele nunca parar. ▒▒▒▒ me perdoe.'}
 ].map(Object.freeze));

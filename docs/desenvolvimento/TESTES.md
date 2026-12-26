@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 26/12/2026
-Remoção do Projeto Éter dos menus (0.3.123): **82 arquivos, 82 aprovados, 0 reprovados, 0 não executados.** Cerca de 3 min 30 s.
+Diário do programador com três anotações (0.3.124): **82 arquivos, 82 aprovados, 0 reprovados, 0 não executados.** Cerca de 3 min 30 s.
 
 | Arquivo | Resultado |
 |---|---|

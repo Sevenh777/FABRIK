@@ -35,7 +35,7 @@ Essa entrega implementa o arco documental das empresas. Não adiciona interiores
 - Fica nas ruínas do escritório (região da Madeira) e só abre no Modo operacional: mire no cofre e toque em Abrir. No mapa, o toque apenas avisa.
 - Disco de 0 a 9: arraste em volta dele ou use − / +, e toque em Marcar em cada número. Combinação errada zera o mecanismo.
 - A senha usa os números já existentes no mundo (laboratório, ATLAS e INFIN). A ordem está em `ether-safe-001.js`; a interface não a revela.
-- O diário fica na prateleira. Coletado, aparece em Inventário › Item especial e abre como livro 3D (`diary-book-001.js`), com os textos do roteiro.
+- O diário fica na prateleira. Coletado, aparece em Inventário › Item especial e abre como livro 3D (`diary-book-001.js`), com as três anotações do roteiro (Dia 12, 140 e 203). A "Última página" saiu no LAB 0.3.124, por contradizer o cânone.
 - Save: campo opcional `etherSafe`, gravado só depois que o cofre é aberto. Saves antigos não mudam.
 - Teste: `node --test laboratorio-3d/tests/ether-safe.mjs`.
 

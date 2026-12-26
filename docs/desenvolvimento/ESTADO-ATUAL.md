@@ -431,8 +431,17 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 82 de 82 aprovados. Detalhes em `RELATORIO-ETER-FORA-DOS-MENUS.md`.
 - Aprovação e mesclagem: aprovada e mesclada em 26/12/2026 (PR #92).
 
+### Diário sem a "Última página" e documentos alinhados (26/12/2026)
+- Branch: `claude/gifted-lamport-dm5yo7`; base `ec61b8e`. Versão: 0.3.123 → 0.3.124 (proposta).
+- O diário do programador passa a ter três anotações (Dia 12, 140 e 203). A "Última página" contradizia o cânone (documento 04).
+- Documentos 04, 05 e 08 alinhados à decisão de tirar o Projeto Éter dos menus.
+- Saves sem alteração: gravam só se o diário foi coletado, não o texto.
+- Testes: 82 de 82 aprovados. Detalhes em `RELATORIO-DIARIO-TRES-PAGINAS.md`.
+- Aprovação e mesclagem: pendentes.
+
 ## Pendências
-- Projeto Éter: os documentos 04, 05 e 08 ainda preveem um diário de investigação na interface. Alinhar com a decisão de 26/12/2026.
+- Projeto Éter: definir onde pedir dicas, onde rever a cutscene e como as empresas revelam registros, sem usar os menus (documento 05, seção 11).
+- Projeto Éter: o diário do programador espera um novo texto de encerramento (documento 04, seção 3.1).
 - Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
 - Tutorial: faltam os contadores de energia e serviço (documento 11, N03), necessários aos próximos capítulos.
 - Tutorial: capítulo pulado ainda não pode ser revisto; depende da Central de Treinamento (N15).

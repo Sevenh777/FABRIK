@@ -31,6 +31,6 @@ test('save: progresso persiste; saves antigos continuam iguais; estado inválido
  assert.throws(()=>make({...old,etherSafe:{version:1,opened:false,diary:true}}));
 });
 
-test('diário: as quatro anotações do roteiro',()=>{
- assert.deepEqual(DIARY_PAGES.map(p=>p.day),['Dia 12','Dia 140','Dia 203','Última página']);
+test('diário: as três anotações do roteiro',()=>{
+ assert.deepEqual(DIARY_PAGES.map(p=>p.day),['Dia 12','Dia 140','Dia 203']);
 });

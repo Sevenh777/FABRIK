@@ -1,5 +1,5 @@
 import {createEterStory} from './eter-story-001.js?v=001';
-import {createEtherSafe} from './ether-safe-001.js?v=001';
+import {createEtherSafe} from './ether-safe-001.js?v=002';
 import {AURORA_ID,AURORA_NAME} from './aurora-site-001.js?v=001';
 import {companyCatalogs,handmade} from './company-catalogs-001.js?v=008';
 import {FERRUM_ID,FERRUM_NAME,selectFerrumFit,selectFerrumSign} from './ferrum-site-001.js?v=002';

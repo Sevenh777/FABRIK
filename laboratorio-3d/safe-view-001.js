@@ -1,7 +1,7 @@
 // Cofre no Modo operacional: aproximação da câmera, disco de combinação,
 // abertura da porta e coleta do diário. As regras ficam no núcleo.
 import * as T from 'three';
-import {DIAL_STEP,SAFE_DIGITS,dialNumber} from './ether-safe-001.js?v=001';
+import {DIAL_STEP,SAFE_DIGITS,dialNumber} from './ether-safe-001.js?v=002';
 import {DOOR_OPEN_ANGLE} from './ether-office-ruins-001.js?v=003';
 
 const REACH=3.2,FOV=45,TAN=Math.tan(T.MathUtils.degToRad(FOV)/2);
