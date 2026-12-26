@@ -1,10 +1,10 @@
-import {createVillageScenery} from './village-scenery-001.js?v=018';
+import {createVillageScenery} from './village-scenery-001.js?v=nexus-road-002';
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
-import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=002';
+import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=003';
 import {createEterSign} from './eter-sign-001.js?v=003';
 import {createEterLab} from './eter-lab-001.js?v=001';
-import {createLaunchStation} from './launch-station-001.js?v=005';
+import {createLaunchStation} from './launch-station-001.js?v=006';
 // Environment only. Game coordinates, build plane, land, deposits and saves remain untouched.
 const GROUND_Y=0, RES=512;
 const FOREST_RADIUS=9.5;
@@ -159,10 +159,11 @@ export function createEnvironment(scene,floor,grid){
  // the scenery. Visibility, wind and distance bands never change collisions.
  const obstacles=new Map();
  function cleared(core,p,tree){
-  if(village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree)||launchStation.clears(p.i,p.j,tree))return true;
+  const scrap=core.scrapCells?.();
+  if(scrap?.has(p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree)||launchStation.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
-   if(core.grid[i]||core.land[i]!=null)return true;
+   if(core.grid[i]||core.land[i]!=null||scrap?.has(i))return true;
   }
   return false;
  }
@@ -645,7 +646,7 @@ export function createEnvironment(scene,floor,grid){
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }
- return {sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),pickCompany:village.pickCompany,
+ return {safe:etherRuins.safe,sync,update,configure,blocksCamera:(x,z)=>village.blocks(x,z,.17)||relic.blocks(x,z)||eterSign.blocks(x,z)||eterLab.blocks(x,z),pickCompany:village.pickCompany,ferrumLot:village.ferrumLot,
   floorAt:(x,z,feet)=>village.floorAt(x,z)??launchStation.floorAt(x,z,feet),
   viewFloor:(x,z,feet)=>village.floorAt(x,z)??launchStation.viewFloor(x,z,feet),walkableOutside:(x,z)=>eterLab.walkable(x,z),eterLab,launchStation,waterMaterial:waterMat,
   setWearShadows(on){if(wearMesh)wearMesh.receiveShadow=on;}
@@ -657,13 +658,15 @@ export function createEnvironment(scene,floor,grid){
 // Visual identity of a wood resource: tall dark pines that rise above the
 // ambient trees. Same low-poly, flat-shaded detail as the other tree species. Visual only.
 let woodAssets=null;
-export function makeWoodDeposit(core,d,parent){
+// stage: 0 toco com broto, 1 a 3 em crescimento, 4 adulta.
+const woodStages=[0,.38,.58,.8,1];
+export function makeWoodDeposit(core,d,parent,stage=4){
  if(!woodAssets)woodAssets={
   trunk:new T.CylinderGeometry(.09,.13,1,5),crown:new T.ConeGeometry(1,1,6),
   bark:new T.MeshStandardMaterial({color:0x3f2b1e,roughness:1}),
   leaves:windMaterial(new T.MeshStandardMaterial({color:0xffffff,roughness:.85,flatShading:true}),'crown')
  };
- const tiers=4,n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
+ const tiers=stage?4:1,n=d.cells.length, trunks=new T.InstancedMesh(woodAssets.trunk,woodAssets.bark,n),
   crowns=new T.InstancedMesh(woodAssets.crown,woodAssets.leaves,n*tiers);
  const o=new T.Object3D(),c=new T.Color();
  const darks=[0x163426,0x1f4131,0x12291e,0x2a4d3a];
@@ -674,10 +677,15 @@ export function makeWoodDeposit(core,d,parent){
  }
  d.cells.forEach((id,i)=>{
   const p=core.coords(id),v=Math.floor(hash(p.x,p.z,151)*3)%3,a=hash(p.x,p.z,152)*Math.PI*2;
-  const tall=(v===0?1.1:v===1?.92:1.02)*(.94+hash(p.x,p.z,153)*.20),
-   wide=v===1?1.05:v===0?.85:.95;
+  const size=woodStages[stage],tall=(v===0?1.1:v===1?.92:1.02)*(.94+hash(p.x,p.z,153)*.20)*size,
+   wide=(v===1?1.05:v===0?.85:.95)*size;
   const x=p.x+(hash(p.x,p.z,154)-.5)*.10,z=p.z+(hash(p.x,p.z,155)-.5)*.10;
-  stamp(trunks,i,x,GROUND_Y+.9*tall,z,.9,1.8*tall,.9,a);
+  if(!stage){
+   stamp(trunks,i,x,GROUND_Y+.09,z,1.35,.18,1.35,a);
+   stamp(crowns,i,x+.24*Math.cos(a),GROUND_Y+.13,z+.24*Math.sin(a),.09,.26,.09,a);
+   crowns.setColorAt(i,c.setHex(0x3f7046));return;
+  }
+  stamp(trunks,i,x,GROUND_Y+.9*tall,z,.9*size,1.8*tall,.9*size,a);
   for(let j=0;j<tiers;j++){
    // Cone is centred on its origin, so place its centre at base + half height.
    const h=heightY[j]*tall,r=radius[j]*wide;

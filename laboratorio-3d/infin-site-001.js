@@ -1,7 +1,6 @@
 // A sede 5 continua ancorada à estrada. +Z local é o lado das esteiras.
 import {point,local} from './vertice-site-001.js?v=001';
 export const INFIN_ID=5,INFIN_NAME='INFIN ENERGY';
-export const INFIN_PRODUCTS=Object.freeze(['wire','terminal','coil','compactBattery','wiringKit','circuitBoard','controlModule']);
 const turns=[[1,0],[0,1],[-1,0],[0,-1]],lanes=[4,5,6];
 export function infinPose({x,z,turn},idx){
  const [cos,sin]=turns[turn],pose={x,z,turn,cos,sin,yaw:turn*Math.PI/2};

@@ -26,13 +26,21 @@ export function guideConnection(core,sale=false,start=null){
  return {source:pair.a,target:path.at(-1),path};
 }
 
+// Linha lida por training-lines-001.js, no formato do guia.
+export function guideLine(core,line){
+ return line?.path?{source:line.path[0],target:line.path.at(-1),path:line.path}:{error:'Sem percurso livre para a linha.'};
+}
+
 export function guidePhase(core,link,path){
  if(link.error)return {text:link.error};
  const owner=p=>core.inspectAt(p.x,p.z)?.index;
- const sale=core.inspectAt(link.target.x,link.target.z)?.type==='shiplarge';
- if(!path.length)return {point:link.source,label:'1 · Saída',text:sale?'Toque em 1 na fornalha.':'Toque em 1 na mineradora.'};
- if(owner(path[0])!==owner(link.source))return {text:'Começou fora da saída. Toque em ↶ para desfazer.'};
- if(path.length===1)return {point:link.target,label:'2 · Entrada',text:sale?'Toque em 2 na Expedição.':'Toque em 2 na fornalha.'};
+ const type=p=>core.inspectAt(p.x,p.z)?.type,from={storage:'na saída do depósito',mine:'na mineradora',electricmine:'na mineradora'}[type(link.source)]||'na fornalha';
+ const to={shiplarge:'na Expedição',storage:'no depósito'}[type(link.target)]||'na fornalha';
+ if(!path.length)return {point:link.source,label:'1 · Saída',text:'Toque em 1 '+from+'.'};
+ // Também vale recomeçar de uma esteira já construída desta linha.
+ const resumed=link.path?.some(p=>p.x===path[0].x&&p.z===path[0].z&&core.grid[core.idx(p.x,p.z)]?.type==='belt');
+ if(owner(path[0])!==owner(link.source)&&!resumed)return {text:'Começou fora da saída. Toque em ↶ para desfazer.'};
+ if(path.length===1)return {point:link.target,label:'2 · Entrada',text:'Toque em 2 '+to+'.'};
  if(owner(path.at(-1))!==owner(link.target))return {text:'Complete a linha até a entrada.',point:link.target,label:'2 · Entrada'};
  const preview=core.previewBeltPath(path);
  if(!preview.ok){

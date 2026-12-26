@@ -20,8 +20,35 @@ const materials={
  safeRust:new T.MeshStandardMaterial({color:0x75462f,roughness:.92,metalness:.14,flatShading:true}),
  dial:new T.MeshStandardMaterial({color:0x858578,roughness:.48,metalness:.72}),
  page:new T.MeshStandardMaterial({color:0xc2aa76,roughness:1,flatShading:true}),
- cover:new T.MeshStandardMaterial({color:0x624633,roughness:1,flatShading:true})
+ cover:new T.MeshStandardMaterial({color:0x624633,roughness:1,flatShading:true}),
+ pointer:new T.MeshStandardMaterial({color:0xf0b443,roughness:.5,emissive:0xf0b443,emissiveIntensity:.55})
 };
+// Materiais do cofre ganham um brilho próprio só enquanto a câmera está nele (leitura à noite).
+const focusGlow=['safe','safeEdge','safeRust','safeDark','dial','page','cover'];
+let dialMaterial=null;
+function makeDialMaterial(){
+ if(dialMaterial)return dialMaterial;
+ if(typeof document==='undefined')return materials.dial;
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+ const g=canvas.getContext('2d');
+ g.fillStyle='#d8d2bd';g.fillRect(0,0,512,512);
+ g.translate(256,256);
+ g.strokeStyle='#23282a';
+ for(let i=0;i<50;i++){
+  g.save();g.rotate(i*Math.PI/25);g.lineWidth=i%5?4:9;
+  g.beginPath();g.moveTo(0,-248);g.lineTo(0,i%5?-224:-212);g.stroke();g.restore();
+ }
+ g.fillStyle='#181c1e';g.font='900 66px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ for(let n=0;n<10;n++){g.save();g.rotate(n*Math.PI/5);g.fillText(String(n),0,-168);g.restore();}
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ return dialMaterial=new T.MeshStandardMaterial({map,roughness:.6,metalness:.2,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.35});
+}
+function setFocusGlow(on){
+ for(const key of focusGlow){
+  const m=materials[key];
+  m.emissive.copy(m.color);m.emissiveIntensity=on?.34:0;
+ }
+}
 const up=new T.Vector3(0,1,0);
 const volume=(x,z)=>x*x/121+z*z/100;
 
@@ -218,6 +245,10 @@ function addTree(builder,root,rand,canopyMaterial){
   [0x526d35,0x617b3b,0x718743,0x496333,0x82944b,0x5c7540]);
 }
 
+// Faixa livre diante do cofre: a câmera e o disco não podem ficar encobertos.
+// Os sorteios continuam na mesma ordem; só o objeto deixa de ser desenhado.
+const openFront=a=>!(a.x>1.4&&a.x<4.3&&a.z>-.9&&a.z<2.6);
+
 function buildOffice(root,site,windMaterial){
  let state=((site.x*73856093)^(site.z*19349663)^42917)>>>0||1;
  const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
@@ -251,7 +282,8 @@ function buildOffice(root,site,windMaterial){
  }
  for(const a of slabs){
   const points=[[-a.w,-a.d*.65],[-a.w*.55,-a.d],[a.w*.7,-a.d*.88],[a.w,a.d*.23],[a.w*.62,a.d],[ -a.w*.76,a.d*.82]];
-  builder.slab(rand()<.22?'darkConcrete':'concrete',points,a.x,a.z,.13+rand()*.045,.1+rand()*.07);
+  const key=rand()<.22?'darkConcrete':'concrete',top=.13+rand()*.045,depth=.1+rand()*.07;
+  builder.slab(key,points,a.x,a.z,openFront(a)?top:.04,depth);
  }
  const canopyMaterial=windMaterial?windMaterial(materials.leaf.clone(),'crown'):materials.leaf;
  const plantMaterial=windMaterial?windMaterial(materials.leaf.clone(),'grass'):materials.leaf;
@@ -307,7 +339,8 @@ function buildOffice(root,site,windMaterial){
  for(let i=0;i<32;i++){
   const x=(rand()-.5)*9.1,z=(rand()-.5)*6.8,s=.12+rand()*.42;
   if(Math.abs(x)<.7&&Math.abs(z)<.8)continue;
-  builder.box(i%4===0?'paleConcrete':'darkConcrete',s*(.8+rand()),s*(.35+rand()*.5),s*(.65+rand()),x,.11+s*.18,z,rand()*.5,rand()*Math.PI,rand()*.35);
+  const chunk=[i%4===0?'paleConcrete':'darkConcrete',s*(.8+rand()),s*(.35+rand()*.5),s*(.65+rand()),x,.11+s*.18,z,rand()*.5,rand()*Math.PI,rand()*.35];
+  if(openFront({x,z}))builder.box(...chunk);
  }
  flushBuilder(root,builder,root,{barkWind:barkWindMaterial});
 
@@ -318,14 +351,14 @@ function buildOffice(root,site,windMaterial){
   const m=new T.Mesh(boxGeo,material);m.name=name;m.scale.set(w,h,d);m.position.set(x,y,z);m.rotation.y=rotation;
   m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
  }
- safeBox(safe,'safe_inner_cavity',.91,.83,.68,0,.54,-.055,materials.safeDark);
  safeBox(safe,'safe_back',1.13,1.04,.1,0,.53,-.39,materials.safe);
  safeBox(safe,'safe_left',.1,1.04,.78,-.52,.53,0,materials.safe);
  safeBox(safe,'safe_right',.1,1.04,.78,.52,.53,0,materials.safe);
  safeBox(safe,'safe_top',1.12,.1,.78,0,1.02,0,materials.safe);
  safeBox(safe,'safe_bottom',1.12,.11,.78,0,.055,0,materials.safe);
- safeBox(safe,'safe_inner_shelf',.84,.045,.58,0,.32,-.035,materials.safeEdge);
- safeBox(safe,'safe_inner_wall',.82,.8,.025,0,.54,-.325,materials.safeEdge);
+ safeBox(safe,'safe_inner_floor',.94,.07,.7,0,.16,-.01,materials.safeDark);
+ safeBox(safe,'safe_inner_shelf',.94,.045,.58,0,.32,-.035,materials.safeEdge);
+ safeBox(safe,'safe_inner_wall',.94,.89,.025,0,.54,-.325,materials.safeDark);
  for(const x of [-.46,.46])safeBox(safe,'safe_front_frame',.095,.94,.085,x,.54,.39,materials.safeEdge);
  for(const y of [.09,.99])safeBox(safe,'safe_front_frame',.98,.08,.085,0,y,.39,materials.safeEdge);
  for(const x of [-.5,.5])for(const y of [.12,.94]){
@@ -350,63 +383,66 @@ function buildOffice(root,site,windMaterial){
   const hinge=new T.Mesh(new T.CylinderGeometry(.055,.055,.17,8),materials.safeRust);
   hinge.name='external_safe_hinge';hinge.position.set(-.56,y,.47);hinge.castShadow=true;safe.add(hinge);
  }
- const dialBase=new T.Mesh(new T.CylinderGeometry(.17,.17,.045,12),materials.safeDark);
- dialBase.position.set(doorPivot.position.x+.69,.57,.61);dialBase.rotation.x=Math.PI/2;safe.add(dialBase);
- const dialRing=new T.Mesh(new T.TorusGeometry(.14,.022,6,16),materials.dial);
- dialRing.position.set(doorPivot.position.x+.69,.57,.644);safe.add(dialRing);
- const dial=new T.Mesh(new T.CylinderGeometry(.105,.105,.05,12),materials.dial);
- dial.position.set(doorPivot.position.x+.69,.57,.638);dial.rotation.x=Math.PI/2;dial.name='mechanical_combination_dial';safe.add(dial);
- const handle=new T.Group();handle.name='safe_handle';handle.position.set(.03,.5,.61);safe.add(handle);
+ const dialBase=new T.Mesh(new T.CylinderGeometry(.19,.19,.035,24),materials.safeDark);
+ dialBase.position.set(.69,.5,.14);dialBase.rotation.x=Math.PI/2;doorPivot.add(dialBase);
+ const dialRing=new T.Mesh(new T.TorusGeometry(.176,.016,6,32),materials.dial);
+ dialRing.position.set(.69,.5,.165);doorPivot.add(dialRing);
+ const dial=new T.Group();dial.name='mechanical_combination_dial';dial.position.set(.69,.5,.175);doorPivot.add(dial);
+ const dialBody=new T.Mesh(new T.CylinderGeometry(.155,.162,.05,32),materials.dial);dialBody.rotation.x=Math.PI/2;dial.add(dialBody);
+ const dialFace=new T.Mesh(new T.CircleGeometry(.154,48),makeDialMaterial());dialFace.position.z=.027;dial.add(dialFace);
+ const knob=new T.Mesh(new T.CylinderGeometry(.05,.058,.05,12),materials.safeEdge);knob.rotation.x=Math.PI/2;knob.position.z=.05;dial.add(knob);
+ safeBox(dial,'dial_knob_grip',.018,.08,.02,0,0,.08,materials.dial);
+ const pointerGeo=new T.ConeGeometry(.026,.055,3);
+ const pointer=new T.Mesh(pointerGeo,materials.pointer);pointer.name='safe_dial_pointer';
+ pointer.position.set(.69,.702,.19);pointer.rotation.z=Math.PI;doorPivot.add(pointer);
+ const handle=new T.Group();handle.name='safe_handle';handle.position.set(.29,.43,.15);doorPivot.add(handle);
  safeBox(handle,'safe_handle_hub',.12,.12,.055,0,0,.02,materials.dial);
  safeBox(handle,'safe_handle_bar',.28,.045,.045,0,0,.065,materials.dial);
  for(const x of [-.28,.28]){
   const m=new T.Mesh(new T.CylinderGeometry(.032,.032,.17,8),materials.safeRust);
-  m.position.set(-.46,.49+x,.56);m.rotation.z=Math.PI/2;safe.add(m);
+  m.position.set(.01,.42+x,.13);m.rotation.z=Math.PI/2;doorPivot.add(m);
  }
- safeBox(safe,'diary_pages',.38,.075,.27,0,.16,.15,materials.page,.07);
- safeBox(safe,'diary_cover',.42,.09,.3,0,.20,.15,materials.cover,.07);
- safeBox(safe,'diary_spine',.055,.1,.31,-.18,.20,.15,materials.safeRust,.07);
- safeBox(safe,'diary_page_block',.35,.025,.245,0,.215,.15,materials.page,.07);
- const emblem=new T.Group();emblem.name='aged_project_ether_mark';emblem.position.set(.26,.81,.59);safe.add(emblem);
+ const diary=new T.Group();diary.name='safe_diary';diary.position.set(.02,.388,.07);diary.rotation.y=-.18;safe.add(diary);
+ safeBox(diary,'diary_cover_back',.42,.022,.31,0,-.032,0,materials.cover);
+ safeBox(diary,'diary_pages',.39,.055,.285,.012,.006,0,materials.page);
+ safeBox(diary,'diary_cover',.42,.022,.31,0,.044,0,materials.cover);
+ safeBox(diary,'diary_spine',.045,.1,.316,-.2,.006,0,materials.safeRust);
+ const mark=new T.Mesh(new T.TorusGeometry(.055,.007,4,20),materials.dial);mark.rotation.x=Math.PI/2;mark.position.set(.02,.058,0);diary.add(mark);
+ safeBox(diary,'diary_mark_stem',.011,.006,.08,.02,.058,0,materials.dial);
+ const emblem=new T.Group();emblem.name='aged_project_ether_mark';emblem.position.set(.29,.71,.14);doorPivot.add(emblem);
  const emblemRing=new T.Mesh(new T.TorusGeometry(.052,.006,4,12),materials.dial);emblem.add(emblemRing);
  safeBox(emblem,'ether_mark_stem',.012,.07,.008,0,0,0,materials.dial);
  safeBox(emblem,'ether_mark_crossbar',.044,.009,.008,0,-.005,0,materials.dial);
- for(const y of [.19,.76])safeBox(safe,'safe_rust_streak',.018,.17,.014,.53,y,.575,materials.safeRust);
- const nearDetail=new T.Group();nearDetail.name='ether_ruins_close_detail';safe.add(nearDetail);nearDetail.visible=false;
+ for(const y of [.12,.69])safeBox(doorPivot,'safe_rust_streak',.018,.17,.014,.9,y,.135,materials.safeRust);
+ const nearDetail=new T.Group();nearDetail.name='ether_ruins_close_detail';doorPivot.add(nearDetail);nearDetail.visible=false;
  const detailBuilder=makeBuilder();
- for(let i=0;i<9;i++){
-  const x=(rand()-.5)*.62,y=.22+rand()*.012,z=.15+(rand()-.5)*.22;
-  detailBuilder.box('safeDark',.14+rand()*.1,.004,.003,x,y,z);
- }
- for(let i=0;i<16;i++){
-  const a=i*Math.PI*2/16,x=.23+Math.cos(a)*.12,y=.57+Math.sin(a)*.12;
-  detailBuilder.box('safeRust',.014,.028,.008,x,y,.666,0,0,-a);
- }
  for(let i=0;i<24;i++){
-  const x=(rand()-.5)*.86,y=.15+rand()*.77,z=.585;
-  detailBuilder.box('safeRust',.018+rand()*.035,.015+rand()*.09,.009,x,y,z,0,0,(rand()-.5)*.28);
+  const x=(rand()-.5)*.86+.46,y=.08+rand()*.77,z=.128;
+  const w=.018+rand()*.035,h=.015+rand()*.09,r=(rand()-.5)*.28;
+  // Disco, maçaneta e emblema ficam limpos.
+  if(Math.hypot(x-.69,y-.5)<.24||Math.hypot(x-.29,y-.43)<.17||Math.hypot(x-.29,y-.71)<.09)continue;
+  detailBuilder.box('safeRust',w,h,.009,x,y,z,0,0,r);
  }
  flushBuilder(root,detailBuilder,nearDetail);
-
  const rockGeo=new T.IcosahedronGeometry(1,0),rockItems=[];
  for(let i=0;i<27;i++){
   const a=rand()*Math.PI*2,r=3.6+rand()*2.0,s=.16+rand()*.38;
   rockItems.push({x:Math.cos(a)*r,y:.04+s*.24,z:Math.sin(a)*r,sx:s*(.9+rand()),sy:s*.56,sz:s*(.7+rand()),ry:rand()*Math.PI});
  }
- makeInstances(root,'ether_ruins_concrete_fragments',rockGeo,materials.paleConcrete,rockItems);
+ makeInstances(root,'ether_ruins_concrete_fragments',rockGeo,materials.paleConcrete,rockItems.filter(openFront));
  const earthItems=[];
  for(let i=0;i<22;i++){
   const a=rand()*Math.PI*2,r=4.5+rand()*.75,s=.42+rand()*.64;
   earthItems.push({x:Math.cos(a)*r,y:.045,z:Math.sin(a)*r*.78,sx:s*1.5,sy:.11+rand()*.1,sz:s,ry:rand()*Math.PI});
  }
- makeInstances(root,'ether_ruins_buried_foundation_soil',rockGeo,materials.soil,earthItems,[0x65563f,0x786447,0x5d513c]);
+ makeInstances(root,'ether_ruins_buried_foundation_soil',rockGeo,materials.soil,earthItems.filter(openFront),[0x65563f,0x786447,0x5d513c]);
  const mossItems=[];
  for(let i=0;i<34;i++){
   const x=(rand()-.5)*9.5,z=(rand()-.5)*7.1,s=.2+rand()*.54;
   if(volume(x,z)<.28)continue;
   mossItems.push({x,y:.035,z,sx:s,sy:.075+rand()*.05,sz:s*.72,ry:rand()*Math.PI});
  }
- makeInstances(root,'ether_ruins_moss',rockGeo,materials.moss,mossItems);
+ makeInstances(root,'ether_ruins_moss',rockGeo,materials.moss,mossItems.filter(openFront));
  const grassGeo=new T.ConeGeometry(.075,.62,4),grassItems=[],fernItems=[];
  for(let i=0;i<108;i++){
   const x=(rand()-.5)*10.4,z=(rand()-.5)*7.5;
@@ -415,10 +451,12 @@ function buildOffice(root,site,windMaterial){
   grassItems.push({x,y:h*.5,z,sx:.65+rand()*.6,sy:h/.62,sz:.65+rand()*.6,ry:rand()*Math.PI,rz:(rand()-.5)*.32});
   if(i%3===0)fernItems.push({x:x+(rand()-.5)*.18,y:.02,z:z+(rand()-.5)*.18,sx:.45+rand()*.45,sy:.9+rand()*.7,sz:.45+rand()*.45,ry:rand()*Math.PI,rz:(rand()-.5)*.5});
  }
- makeInstances(root,'ether_ruins_ferns',makeFernGeometry(),plantMaterial,fernItems,[0x617943,0x748b48,0x526e3b]);
- makeInstances(root,'ether_ruins_grass',grassGeo,plantMaterial,grassItems,[0x738642,0x83944b,0x657a37]);
+ makeInstances(root,'ether_ruins_ferns',makeFernGeometry(),plantMaterial,fernItems.filter(openFront),[0x617943,0x748b48,0x526e3b]);
+ makeInstances(root,'ether_ruins_grass',grassGeo,plantMaterial,grassItems.filter(openFront),[0x738642,0x83944b,0x657a37]);
 }
 
+// Porta, disco, maçaneta e diário: é o que o controlador do cofre movimenta.
+export const DOOR_OPEN_ANGLE=-1.95;
 export function createEtherOfficeRuins(parent,math,windMaterial){
  const root=new T.Group();root.name='ether_project_office_ruins';root.visible=false;parent.add(root);
  let core=null,site=null,blocked=true,nearDetail=null;
@@ -440,7 +478,31 @@ export function createEtherOfficeRuins(parent,math,windMaterial){
    }
   }else blocked=true;
   root.visible=!blocked;
+  applySafeState();
  }
+ let parts=null,busy=false;
+ function safeParts(){
+  if(parts)return parts;
+  const group=root.getObjectByName('ether_programmer_safe');if(!group)return null;
+  return parts={group,
+   door:group.getObjectByName('ether_safe_door_pivot'),
+   dial:group.getObjectByName('mechanical_combination_dial'),
+   handle:group.getObjectByName('safe_handle'),
+   diary:group.getObjectByName('safe_diary')};
+ }
+ function applySafeState(){
+  const p=safeParts();if(!p||busy||!core?.etherSafeStatus)return;
+  const {opened,diary}=core.etherSafeStatus();
+  p.door.rotation.y=opened?DOOR_OPEN_ANGLE:0;
+  p.handle.rotation.z=opened?-Math.PI/2:0;
+  p.diary.visible=!diary;
+  if(!opened)p.dial.rotation.z=0;
+ }
+ const safe={
+  parts:()=>root.visible?safeParts():null,
+  // Enquanto o controlador anima, sync() não sobrescreve a pose.
+  hold(on){busy=on;setFocusGlow(on);if(!on)applySafeState();}
+ };
  function update(camera){
   if(blocked||!site)return;
   const distance=camera.position.distanceToSquared(root.position);
@@ -452,5 +514,5 @@ export function createEtherOfficeRuins(parent,math,windMaterial){
   const dx=x-site.x,dz=z-site.z;
   return dx*dx+dz*dz<12.5*12.5;
  }
- return {sync,update,clears};
+ return {sync,update,clears,safe};
 }

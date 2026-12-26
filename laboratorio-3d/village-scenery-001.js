@@ -1,7 +1,7 @@
 import {AURORA_ID,blocksAurora,auroraFloor} from './aurora-site-001.js?v=001';
 import {ATLAS_ID,blocksAtlas,atlasFloor} from './atlas-site-001.js?v=001';
 import {createAurora} from './aurora-inc-001.js?v=001';
-import {createAtlas} from './atlas-inc-001.js?v=001';
+import {createAtlas} from './atlas-inc-001.js?v=002';
 import * as T from 'three';
 import {companySites} from './village-roads-001.js?v=014';
 import {NEXUS_ID,blocksNexus,nexusFloor} from './nexus-site-001.js?v=001';
@@ -100,6 +100,7 @@ export function createVillageScenery(scene){
   }
  }
  return {sync,clears:i=>activeFit?.clear.has(i)||current?.publicRoads?.timber?.clear.has(i)||false,
+  ferrumLot:()=>activeFit?.lot??activeFit?.clear,
   pickCompany(ray){
    let closest=null;
    for(const [model,pose] of [[vertice,current.publicRoads?.vertice],[infin,current.publicRoads?.infin],[nexus,current.publicRoads?.nexus],[atlas,current.publicRoads?.atlas],[aurora,current.publicRoads?.aurora]]){

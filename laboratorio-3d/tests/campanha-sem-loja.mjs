@@ -3,6 +3,7 @@ import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {guideConnection,guidePhase} from '../training-belt-001.js';
+import {equipmentLesson} from '../training-equipment-001.js';
 import {trainingTasks,timberLesson,trainingTarget} from '../training-002.js';
 
 const options={empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
@@ -25,6 +26,17 @@ function put(core,k,x,z,d=0){
  assert(r.ok,JSON.stringify({k,x,z,d,r}));
  return core.grid[r.index];
 }
+const at=(c,key)=>c.companySpot(key);
+// Compra na empresa; sem saldo, extrai e vende minério na FERRUM.
+function acquire(c,key,k,n=1){
+ let trips=0;
+ while(c.getCash()<c.companyPrice(key,k,n)){
+  assert(++trips<200,'ciclo inviável: '+k);
+  const ore=['iron','coal'][trips%2];collect(c,ore,20);
+  assert(c.sellToCompany('ferrum',ore,20,at(c,'ferrum')).ok);ticks(c,60);
+ }
+ const r=c.buyFromCompany(key,k,n,at(c,key));assert(r.ok,r.reason);return trips;
+}
 const ready=(core,step)=>trainingTasks[step][2](core,true,true)>=(trainingTasks[step][3]||1);
 function brew(c,x,z,recipe,input,n){
  assert(c.setRecipe(x,z,recipe));
@@ -34,28 +46,39 @@ function brew(c,x,z,recipe,input,n){
  assert(c.collect(x,z).ok);
 }
 
-test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender pelo menu',()=>seeded(2403,()=>{
+test('Campanha nova: da coleta à TIMBER, com equipamentos comprados nas empresas',()=>seeded(2403,()=>{
  const c=createFabrik3DCore(options);
  assert.equal(c.getCash(),0);
  assert.equal(c.sandbox,false);
  assert(Object.values(c.inv).every(n=>n===0));
- collect(c,'wood',20); collect(c,'stone',20); collect(c,'coal',140); collect(c,'iron',20);
+ collect(c,'wood',20); collect(c,'stone',10); collect(c,'coal',20); collect(c,'iron',25);
  for(let i=0;i<=5;i++)assert(ready(c,i),trainingTasks[i][0]);
  const d=c.deposits.find(d=>d.k==='iron'&&c.unlocked(d.cells[0]));
  const m=d.cells.map(c.coords).flatMap(({x,z})=>[[x,z],[x-1,z],[x,z-1],[x-1,z-1]]).find(([x,z])=>
   c.plan('mine',x,z,0,false,-2).ok&&[x+2,x+3,x+4].every(t=>c.plan('belt',t,z,0,false,-2).ok));
  assert(m);
  const [mx,mz]=m,fx=mx+4,fz=mz;
+ // As metas do treinamento pagam a fornalha em uma única viagem.
+ assert.equal(c.build('furnace',fx,fz).reason,'Compre Fornalha na FERRUM.INC');
+ assert.match(equipmentLesson(c,'furnace').title,/Faltam/);
+ for(const [k,n] of [['stone',10],['iron',17],['coal',17]])assert(c.sellToCompany('ferrum',k,n,at(c,'ferrum')).ok);
+ ticks(c,1);
+ assert.match(equipmentLesson(c,'furnace').title,/Compre/);
+ assert(c.buyFromCompany('ferrum','furnace',1,at(c,'ferrum')).ok);
+ assert.equal(equipmentLesson(c,'furnace'),null);
  put(c,'furnace',fx,fz);
  assert(ready(c,6));
  assert(c.feed(fx,fz,'iron',8)); assert(ready(c,7));
  assert(c.feed(fx,fz,'coal',3)); assert(ready(c,8));
  ticks(c,250); assert(ready(c,9)); assert(c.collect(fx,fz).ok);
  assert(ready(c,10)&&ready(c,11));
- assert(c.craftCatalog('gear')); assert(ready(c,12)&&ready(c,13));
+ assert(c.craftCatalog('gear')); assert(ready(c,12));
+ assert(!ready(c,13));assert.match(equipmentLesson(c,'mine').title,/mineradora/);
+ collect(c,'coal',120);console.log('viagens até a mineradora:',acquire(c,'ferrum','mine'));
+ assert(ready(c,13));assert.equal(equipmentLesson(c,'mine'),null);
  put(c,'mine',mx,mz); assert(ready(c,14));
  assert(c.feed(mx,mz,'coal',15)); assert(ready(c,15));
- brew(c,fx,fz,'plate','iron',6);
+ collect(c,'iron',6);brew(c,fx,fz,'plate','iron',6);
  const guide=guideConnection(c);
  const from=guidePhase(c,guide,[]).point;
  assert(c.canConnectOutput(c.idx(from.x,from.z),0));
@@ -76,6 +99,7 @@ test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender 
   c.canConnectInput(c.idx(q.x,q.z),dir)&&[0,1,2].every(i=>c.plan('belt',x+i*dx,z+i*dz,dir,false,-2).ok));
  assert(sale);
  const {x,z,dx,dz,dir}=sale;
+ acquire(c,'ferrum','furnace');collect(c,'coal',40);
  put(c,'furnace',x,z,dir);
  const shipment=guideConnection(c,true,{x,z});
  assert.equal(c.inspectAt(shipment.target.x,shipment.target.z).type,'shiplarge');
@@ -140,29 +164,21 @@ test('Campanha nova: da coleta ao desbloqueio da TIMBER, sem comprar nem vender 
  assert.equal(stock.stock[order.product]||0,0);
  assert(ready(c,19));assert(c.getCash()>=goodBefore+order.reward);
  assert(c.lumberOrder().rep>0);
- assert.equal(Object.keys(c.tutorialStatus().sales.manual).length,0);
  assert.equal(c.inv.gasoline,0);
 }));
 
-test('energia inicial por produção própria, sem kits nem compras',()=>seeded(55,()=>{
+test('energia inicial a partir de saldo zero: gerador comprado e poste feito à mão',()=>seeded(55,()=>{
  const c=createFabrik3DCore(options);
- for(const [k,n] of Object.entries({stone:20,coal:32,iron:20,copper:14,limestone:4,wood:4}))collect(c,k,n);
- const root=c.grid.findIndex((_,i)=>c.regionAt(i).id===4&&[0,1].every(d=>{
-  const p=c.coords(i+d);
-  return c.plan('furnace',p.x,p.z,0,false,-2).ok;
- }));
+ collect(c,'iron',2);collect(c,'copper',1);collect(c,'coal',30);
+ const root=c.grid.findIndex((_,i)=>c.regionAt(i).id===4&&[0,1,2,3].every(d=>{const p=c.coords(i+d);return c.plan('belt',p.x,p.z,0,false,-2).ok;})&&c.plan('generator',c.coords(i).x,c.coords(i).z,0,false,-2).ok);
  const {x,z}=c.coords(root);
- put(c,'furnace',x,z);
- for(const n of [6,6,2])brew(c,x,z,'cuplate','copper',n);
- brew(c,x,z,'plate','iron',8);
- for(let i=0;i<6;i++)assert(c.craftCatalog('wire'));
- for(let i=0;i<4;i++){assert(c.craftCatalog('crushed'));assert(c.craftCatalog('crushed'));assert(c.craftCatalog('pig'));assert(c.craftCatalog('steel'));}
- assert.deepEqual([c.inv.cuplate,c.inv.wire,c.inv.steel],[8,12,4]);
- const solar=put(c,'solar',x+1,z);
- for(let i=0;i<1800&&solar.status!=='Gerando energia';i++)ticks(c,1);
- assert.equal(solar.status,'Gerando energia');
- assert.equal(c.getCash(),0);
- assert.equal(c.inv.gasoline,0);
+ acquire(c,'ferrum','furnace');put(c,'furnace',x+3,z);
+ brew(c,x+3,z,'plate','iron',2);brew(c,x+3,z,'cuplate','copper',1);
+ assert(c.craftCatalog('wire'));
+ acquire(c,'infin','generator');const g=put(c,'generator',x,z);
+ put(c,'pole',x+2,z);
+ collect(c,'coal',5);assert(c.feed(x,z,'coal',5));ticks(c,5);
+ assert.equal(c.kit.generator,0);assert(g.heat>0||g.buf.coal>0);
 }));
 
 test('índices e vendas antigas do treinamento; gasolina sem produtor ou estoque inicial',()=>{

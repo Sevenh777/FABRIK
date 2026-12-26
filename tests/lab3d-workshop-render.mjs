@@ -45,7 +45,7 @@ console.log('PASS workshop animation dispatch after placement and reload');
 
 const {createItemCatalog}=await import('../laboratorio-3d/industrial-items-024.js');
 const catalog=createItemCatalog(core.I);
-for(const key of [...Object.keys(core.componentTimes),"gasoline"])for(const lod of [1,2]){
+for(const key of [...Object.keys(core.componentTimes).filter(k=>core.I[k]),"gasoline"])for(const lod of [1,2]){
  const geo=catalog.get(key,lod);
  assert.equal(catalog.get(key,lod),geo);
  for(const attribute of Object.values(geo.attributes))assert(attribute.array.every(Number.isFinite),key);

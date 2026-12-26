@@ -30,7 +30,7 @@ const pass=()=>{
 assert.equal(trainingTasks.length,20);
 assert(!trainingTasks[0][2](core,false,false));pass();
 assert(!trainingTasks[1][2](core,true,false));pass();
-for(const [k,n] of [['wood',10],['stone',5],['iron',10],['coal',10]]){collect(k,n);pass();}
+for(const [k,n] of [['wood',10],['stone',10],['iron',25],['coal',20]]){collect(k,n);pass();}
 build('furnace',93,104,1);pass();
 assert(core.feed(93,104,'iron',10));pass();
 assert(core.feed(93,104,'coal',3));pass();

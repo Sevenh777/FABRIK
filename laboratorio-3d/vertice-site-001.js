@@ -2,7 +2,6 @@
 // Origem no centro da primeira fileira do lote. +Z aponta para fora da fachada.
 export const VERTICE_ID=8;
 export const VERTICE_NAME='VÉRTICE';
-export const VERTICE_PRODUCTS=Object.freeze(['coil','motor','terminal','bearing','circuitBoard','droneMotor','controlModule']);
 const lanes=[4,5,6];
 const turns=[[1,0],[0,1],[-1,0],[0,-1]];
 export function point({x,z,cos,sin},u,v){

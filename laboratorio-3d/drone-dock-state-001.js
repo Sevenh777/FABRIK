@@ -1,6 +1,6 @@
 // Station and installed unit are separate records. Inventory DR-01 items are fungible.
 export const DOCK = Object.freeze({
- type:'droneStation',name:'Estação de Operação de Drones',size:2,deck:.18,power:1,initialCharge:100,
+ type:'droneStation',name:'Estação de Operação de Drones',size:2,deck:.18,initialCharge:100,
  cost:Object.freeze({structure:6,steelsheet:4,circuitBoard:2,controlModule:1,wire:4})
 });
 export const createDock=(dir,id)=>({type:DOCK.type,dir,id,drone:null,electricOn:false,status:'Sem conexão'});

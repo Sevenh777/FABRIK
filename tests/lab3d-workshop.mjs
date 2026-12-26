@@ -62,7 +62,7 @@ for(let dir=0;dir<4;dir++){
 }
 c.tick();assert.equal(at().status,'Sem conexão');
 c.kit.solar=1;assert(c.build('solar',x+8,z+7).ok);
-c.tick();assert(at().electricOn);assert.equal(c.getPowerStatus().supplied,1);
+c.tick();assert(at().electricOn);assert.equal(c.getPowerStatus().supplied,75);
 assert(c.setWorkshopLights(x+5,z+2,false));
 assert(c.rotateAt(x,z).ok);
 c.tick();assert.equal(c.getPowerStatus().demand,0);
