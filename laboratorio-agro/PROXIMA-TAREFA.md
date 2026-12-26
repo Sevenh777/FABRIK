@@ -3,8 +3,8 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.121**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.120 (`7df0258`); mesclagem da 0.1.121 pendente de aprovação.
-- Último trabalho: etapa 02.3, milho e canola na carretinha.
+- Versão do jogo: **LAB 0.1.122**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.120 (`7df0258`); mesclagem da 0.1.121 e da 0.1.122 pendente de aprovação.
+- Último trabalho: obra sobre pedras, grama e arbustos; mover e girar estruturas prontas.
 - O Agro não fica na `main` (retirado no PR #91). Não abrir PR do Agro para a `main`.
 
 ## Próxima tarefa

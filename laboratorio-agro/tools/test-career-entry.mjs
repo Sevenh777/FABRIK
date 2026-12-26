@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.121 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.122 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -229,6 +229,28 @@ try {
  assert.equal(processed.logistics.storageInfo(source).total,0);assert.equal(processed.logistics.storageInfo(dest).stock[item],grain);
  processed.save();
  const storageReopen=await import(entry.href+'?silo-depot');assert.equal(storageReopen.logistics.storageInfo(dest).stock[item],grain);
+ {
+  // Mover e girar pelo painel, sobre vegetação que nasceu na célula vizinha, sem perder o estoque.
+  const g=storageReopen,W=g.world,tap=(a,b)=>{g.viewAt(a,b,12);g.camera.updateMatrixWorld();const v=new T.Vector3(a,0,b).project(g.camera);g.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
+  let spot;
+  for(let b=8;b<180&&!spot;b++)for(let a=8;a<180&&!spot;a++){
+   if(![[0,0],[0,1]].every(([u,v])=>g.logisticsFree(W.idx(a+u,b+v))))continue;
+   for(const [u,v] of [[-1,0],[-1,1],[1,0],[1,1]]){const q=g.env.groundCoverAt(W.idx(a+u,b+v));if(q?.visible&&Math.abs(q.x-a)<.72){spot={a,b,i:W.idx(a+u,b+v)};break;}}
+  }
+  assert(spot,'vegetação vizinha encostada na obra');
+  const goTo=(from,to,turns)=>{
+   els.get('panel').close();tap(...from);click(/^Mover ou girar$/);assert(els.get('logisticsConfirm').disabled,'sem mudança não há o que aplicar');
+   for(let k=0;k<turns;k++)els.get('logisticsRotate').onclick();tap(...to);
+   assert(!els.get('logisticsConfirm').disabled,els.get('logisticsNote').textContent);els.get('logisticsConfirm').onclick();els.get('logisticsCancel').onclick();
+  };
+  goTo([sx+6,sz],[spot.a,spot.b],1);
+  assert.equal(g.logistics.storageInfo(W.idx(spot.a,spot.b+1)).stock[item],grain);assert(!g.logistics.exists(dest));
+  assert(!g.env.groundCoverAt(spot.i).visible,'a planta encostada some sob a estrutura');
+  goTo([spot.a,spot.b],[sx+6,sz],3);
+  assert(g.env.groundCoverAt(spot.i).visible,'a planta volta quando a estrutura sai');assert.equal(g.logistics.storageInfo(dest).stock[item],grain);
+  els.get('construction').onclick();click(/^Mover ou girar estrutura/);tap(sx+6,sz);assert.match(els.get('logisticsKind').textContent,/^Mover · Depósito/);els.get('logisticsCancel').onclick();
+  console.log('Mover e girar: depósito leva o estoque, limpa a vegetação encostada e volta ao lugar.');
+ }
  storageReopen.viewAt(sx+3.5,sz,16);storageReopen.camera.updateMatrixWorld();
  const v4=new T.Vector3(sx+6,0,sz).project(storageReopen.camera);
  storageReopen.mapTap({clientX:(v4.x+1)*195,clientY:(1-v4.y)*360});

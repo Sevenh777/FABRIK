@@ -177,7 +177,7 @@ function nearWater(core,x,z,radius=2){
   if(core.waterAt?.(core.idx(Math.round(x)+dx,Math.round(z)+dz)))return true;
  return false;
 }
-export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,sandboxTrees=null,treeHeight=()=>0,coverCleared=()=>false,onTreesExpired=()=>{},sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false,movedStones=[]}={}){
+export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,footprintClears=()=>false,sandboxTrees=null,treeHeight=()=>0,coverCleared=()=>false,onTreesExpired=()=>{},sandboxRoadPaint=null,sandboxBed=null,demolition=null,fineTerrain=false,movedStones=[]}={}){
  const root=new T.Group();root.name='decorative_environment';scene.add(root);
  const village=createVillageScenery(scene);
  const terrainMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});floor.material=terrainMat;floor.visible=false;
@@ -195,6 +195,9 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
 
  function naturallyCleared(core,p,tree){
   if(sandboxTrees&&p.resource)return false;
+  // O objeto some quando o corpo dele encosta na construção, mesmo que tenha
+  // nascido na célula vizinha.
+  if(p.id>=0&&p.x!==undefined&&footprintClears(p.x,p.z,p.sx&&!p.r?1.1*Math.max(p.sx,p.sz):p.r??0))return true;
   if(agricultureClears(core,p.id)||village.clears(p.id)||core.publicRoads?.clear[p.id]||core.grid[p.id]||core.land[p.id]!=null||relic.clears(p.i,p.j,tree)||etherRuins.clears(p.i,p.j)||eterSign.clears(p.i,p.j,tree)||eterLab.clears(p.i,p.j,tree))return true;
   if(tree)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
    const i=core.idx(p.i+dx,p.j+dz);
@@ -203,6 +206,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
   return false;
  }
  function cleared(core,p,tree){return (tree&&sandboxTrees?.isFallen(p.id))||naturallyCleared(core,p,tree);}
+ const stoneCovered=id=>{const p=stoneMoves.get(id);return !!p&&footprintClears(p.x,p.z,.2);};
  function treePresent(p){return !naturallyCleared(current,p,true);}
  function registerStructures(core){
   if(!demolition)return;
@@ -555,7 +559,7 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
    dummy.position.set(x,y,z);dummy.rotation.set(0,hash(i,j,407)*6.28,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
    shade.setHex(tint).multiplyScalar(.68+hash(i,j,408)*.54);
    if(id>=0&&(type<2||type===4&&sx>.24))obstacles.set(id,{id,i,j,x,z,tree:type<2,r:type<2?.095*sx:.45*sx});
-   groups[type].push({id,i,j,m:dummy.matrix.clone(),color:shade.clone()});
+   groups[type].push({id,i,j,x,z,r:type<2?.095*sx:type===3?.36*sx:1.15*Math.max(sx,sz),m:dummy.matrix.clone(),color:shade.clone()});
    if(sandboxTrees&&id>=0&&type===4)stoneRecords.set(id,{id,i,j,x,z,y,sx,sy,sz,yaw:dummy.rotation.y,tint:shade.getHex()});
    if(id>=0&&type<2&&sandboxTrees)sandboxTrees.register({id,i,j,x,z,r:.095*sx,sx,sy,sz,type,tint:shade.getHex()});
   }
@@ -595,20 +599,20 @@ export function createEnvironment(scene,floor,grid,{agricultureClears=()=>false,
  function stonePose(q){const at=stoneMoves.get(q.id)??q;return {x:at.x,z:at.z,y:treeHeight(at.x,at.z)+(stoneMoves.has(q.id)?q.sy:q.y)};}
  let stoneRevision=0;
  function movedStoneObstacles(x,z,r){
-  const out=[];for(const [id,p] of stoneMoves){if(stoneHeld.has(id))continue;
+  const out=[];for(const [id,p] of stoneMoves){if(stoneHeld.has(id)||stoneCovered(id))continue;
    const q=stoneRecords.get(id);if(!q||Math.hypot(x-p.x,z-p.z)>r+Math.max(q.sx,q.sz))continue;
    const a={x:p.x,y:treeHeight(p.x,p.z)+q.sy,z:p.z};out.push({id:'stone:'+id,a,b:a,radius:Math.max(q.sy,Math.min(q.sx,q.sz))});
   }return out;
  }
- function drawMovedStones(){for(const [id] of stoneMoves){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id))continue;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);}}
+ function drawMovedStones(){for(const [id] of stoneMoves){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id))continue;const m=stoneMesh(q),a=stonePose(q);m.visible=!stoneCovered(id);m.position.set(a.x,a.y,a.z);}}
  function nearbyStones(x,z,r){
   const out=[],seen=new Set();
-  function add(q){if(!q||seen.has(q.id)||stoneHeld.has(q.id)||!stoneMoves.has(q.id)&&naturallyCleared(current,q,false))return;seen.add(q.id);const p=stonePose(q);if(Math.hypot(p.x-x,p.z-z)<=r)out.push({...q,...p});}
+  function add(q){if(!q||seen.has(q.id)||stoneHeld.has(q.id)||stoneCovered(q.id)||!stoneMoves.has(q.id)&&naturallyCleared(current,q,false))return;seen.add(q.id);const p=stonePose(q);if(Math.hypot(p.x-x,p.z-z)<=r)out.push({...q,...p});}
   for(let j=Math.floor(z-r);j<=Math.ceil(z+r);j++)for(let i=Math.floor(x-r);i<=Math.ceil(x+r);i++)add(stoneRecords.get(current.idx(i,j)));
   for(const [id,p] of stoneMoves)if(Math.hypot(p.x-x,p.z-z)<=r)add(stoneRecords.get(id));
   return out;
  }
- function takeStone(id){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id))return null;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);stoneHeld.add(id);stoneRevision++;refreshAgricultureStone(q);return m;}
+ function takeStone(id){const q=stoneRecords.get(id);if(!q||stoneHeld.has(id)||stoneCovered(id))return null;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);stoneHeld.add(id);stoneRevision++;refreshAgricultureStone(q);return m;}
  function refreshAgricultureStone(q){for(const ch of chunks)if(ch.X<=q.i&&ch.X+32>q.i&&ch.Z<=q.j&&ch.Z+32>q.j){ch.dirty=true;dirty=true;}}
  function dropStone(id,x,z){const q=stoneRecords.get(id);if(!q||!stoneHeld.has(id)||current.idx(Math.round(x),Math.round(z))<0)return false;stoneMoves.set(id,{x,z});stoneHeld.delete(id);stoneRevision++;const m=stoneMesh(q),a=stonePose(q);m.position.set(a.x,a.y,a.z);return true;}
  function treeCarryModel(q,upright){const m=new T.InstancedMesh(models[q.type+6],fallMaterial,1);dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.set(q.sx,q.sy,q.sz);dummy.updateMatrix();m.setMatrixAt(0,dummy.matrix);m.setColorAt(0,shade.setHex(q.tint));const g=new T.Group();g.add(m);root.add(g);g.position.set(q.x,treeHeight(q.x,q.z)+(upright?0:.18*q.sx),q.z);g.rotation.set(upright?0:Math.PI/2,q.yaw,0,'YXZ');return g;}

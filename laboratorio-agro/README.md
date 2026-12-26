@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.121
+# FABRIK Agro · LAB 0.1.122
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -610,3 +610,10 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Descarrega qualquer um dos três no silo. Na Carreira, também na moenda manual; no Sandbox, a moenda antiga continua só com trigo.
 - Na Carreira, a transferência da colheitadeira para a carretinha, antes oculta, fica disponível com o trator pequeno.
 - O save só ganha o tipo do grão quando a carga não é trigo; saves antigos abrem como trigo.
+
+### LAB 0.1.122 — Obra sobre vegetação; mover e girar
+- Pedras, grama e arbustos que encostam na estrutura somem, mesmo nascidos na célula vizinha ou já movidos. Voltam se a estrutura sair.
+- Toda peça da Construção pode ser movida e girada depois de pronta: pelo painel dela ou em Construção → Mover ou girar estrutura. Estoque, receita e produto vão junto; o par subterrâneo anda junto.
+- O silo gira no próprio lugar; moenda, prensa e depósito giram em torno de uma das pontas.
+- A recusa diz o motivo: árvore, veículo, estrada, água, plantação ou outra construção.
+- Sem mudança no formato do save.

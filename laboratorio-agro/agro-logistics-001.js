@@ -20,6 +20,14 @@ const storageCount=m=>Object.values(m.stock).reduce((n,q)=>n+q,0)+Number(!!m.ite
 const quantity=n=>Number.isSafeInteger(n)&&n>0;
 const validItem=k=>Object.hasOwn(LOGISTICS_ITEMS,k);
 const fail=reason=>({ok:false,reason});
+// Origens possíveis para girar 90° sem sair do lugar: o silo ocupa as mesmas
+// quatro células; a peça de duas células gira em torno de uma das pontas.
+export function turnOrigins(type,p,dir,flip=false){
+ const at=(q,d,k=1)=>({x:q.x+DIRECTIONS[(d+4)%4][0]*k,z:q.z+DIRECTIONS[(d+4)%4][1]*k});
+ if(type==='silo')return [flip?at(p,dir):at(p,dir+3)];
+ if(!isLongMachine(type))return [p];
+ return [p,at(p,dir),at(p,dir+1,-1),at(at(p,dir),dir+1,-1)];
+}
 // Silo que recebe em p: vale a célula mais próxima do silo 2×2, igual nos quatro lados.
 // Entre os alcançáveis, o mais perto com espaço; sem nenhum com espaço, o mais perto.
 export const SILO_REACH=2.25;
@@ -49,7 +57,10 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   const used=new Set();
   for(const [i,m] of entries)for(const j of cells(i,m)){
    if(j<0||j>=world.W*world.H||used.has(j)||exists(j))return fail('Célula ocupada ou fora do mapa.');
-   if(!loading&&!free(j))return fail('Área indisponível: libere o terreno e evite plantações, estradas e obstáculos.');
+   if(!loading){
+    const spot=free(j);
+    if(spot!==true)return fail(typeof spot==='string'?spot:'Área indisponível: libere o terreno e evite plantações, estradas e obstáculos.');
+   }
    used.add(j);
   }
   return {ok:true,entries,used:[...used]};
@@ -172,6 +183,35 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   for(const j of ids){for(const k of cells(j,nodes.get(j))){owners.delete(k);world.agroSolids.delete(k);used.push(k);}nodes.delete(j);moves.delete(j);}
   return {ok:true,used};
  }
+ // Mover e girar uma peça já construída. O conteúdo, a receita e os ajustes vão
+ // junto; se o destino não serve, nada muda.
+ function relocation(i,p,dir,flip){
+  const id=owner(i),m=nodes.get(id),to=world.idx(p?.x,p?.z);
+  if(!m)return fail('Selecione uma estrutura.');
+  if(to<0||!validDir(dir))return fail('Fora do mapa.');
+  if(m.type!=='tunnel')return {ok:true,ids:[id],entries:[[to,{...m,dir,flip:!!flip}]]};
+  // O par subterrâneo anda junto, com o mesmo comprimento, a partir da entrada.
+  const a=m.role==='in'?id:m.link,b=nodes.get(a).link,A=world.coords(a),B=world.coords(b);
+  const n=Math.abs(A.x-B.x)+Math.abs(A.z-B.z),[dx,dz]=DIRECTIONS[dir],end=world.idx(p.x+dx*n,p.z+dz*n);
+  if(end<0)return fail('Fora do mapa.');
+  return {ok:true,ids:[a,b],entries:[[to,{...nodes.get(a),dir,link:end}],[end,{...nodes.get(b),dir,link:to}]]};
+ }
+ function planMove(i,p,dir,flip){
+  const r=relocation(i,p,dir,flip);if(!r.ok)return r;
+  const held=r.ids.flatMap(j=>cells(j,nodes.get(j)).map(c=>[c,j]));
+  for(const [c] of held){owners.delete(c);world.agroSolids.delete(c);}
+  const out=check(r.entries);
+  for(const [c,j] of held){owners.set(c,j);world.agroSolids.add(c);}
+  return out.ok?{...out,ids:r.ids,left:held.map(([c])=>c)}:out;
+ }
+ function move(i,p,dir,flip){
+  const out=planMove(i,p,dir,flip);if(!out.ok)return out;
+  for(const c of out.left){owners.delete(c);world.agroSolids.delete(c);}
+  for(const j of out.ids)nodes.delete(j);
+  for(const [k,t] of moves)if(out.ids.includes(k)||out.ids.includes(t.from))moves.delete(k);
+  for(const [j,m] of out.entries)claim(j,m);
+  return {...out,used:[...new Set([...out.left,...out.used])]};
+ }
  function curve(i,m){if(m.type!=='belt')return 0;const inputs=[];
   for(let d=0;d<4;d++){if(d===m.dir)continue;const raw=near(i,d),n=at(raw),j=owner(raw);if(n&&n.dir===(d+2)%4&&!(n.type==='tunnel'&&n.role==='in')&&outputs(j,n).includes(i))inputs.push(d);}
   if(inputs.length!==1)return 0;const r=(inputs[0]-m.dir+4)%4;return r===1?1:r===3?-1:0;
@@ -200,5 +240,5 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   }
   for(const [i,m] of entries)claim(i,m);
  }
- return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,step,feed,take,takeInput,setRecipe,storageInfo,store,withdraw,setStorageExport,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m,...(isStorage(m.type)?{stock:{...m.stock}}:{})}])})};
+ return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,planMove,move,step,feed,take,takeInput,setRecipe,storageInfo,store,withdraw,setStorageExport,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m,...(isStorage(m.type)?{stock:{...m.stock}}:{})}])})};
 }
