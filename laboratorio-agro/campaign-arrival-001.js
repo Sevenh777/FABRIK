@@ -10,7 +10,7 @@ export const doorstep={x:-.52,z:3.7};
 export const doorCenter={x:0,z:1.72};
 export const muralPoint={x:.34,z:-.87};
 // Medidas compartilhadas entre o modelo e as colisões da cabana.
-export const CABIN=Object.freeze({floor:.30,
+export const CABIN=Object.freeze({floor:.30,back:-1.56,
  porch:{x0:-.62,x1:1.25,z1:2.30},steps:{x0:-.42,x1:.62,tread:.17},
  hearth:{x:1.42,z:.12},barrel:{x:1.58,z:2.08,r:.20},stump:{x:1.80,z:2.60,r:.17}});
 export const HOME_INTERACTIONS=Object.freeze({tools:{x:.10,z:-1.53,y:1.40,r:1.10},seeds:{x:1.30,z:.88,y:.77,r:1.02}});
@@ -28,7 +28,7 @@ export function worldPoint(site,x,z){
  return {x:dx*site.c-dz*site.s,z:dx*site.s+dz*site.c};
 }
 export function insideHouse(site,x,z){
- const p=worldPoint(site,x,z);return Math.abs(p.x)<1.76&&Math.abs(p.z)<1.49;
+ const p=worldPoint(site,x,z);return Math.abs(p.x)<1.76&&p.z>CABIN.back-.01&&p.z<1.49;
 }
 // Altura do piso sob os pés: chão, degraus, varanda e casa, sem saltos na câmera.
 export function houseFloor(site,x,z){
@@ -50,7 +50,7 @@ export function houseBlocks(site,x,z,vehicles=false){
   (p.z>porch.z1-.08&&p.x>porch.x0&&p.x<porch.x1&&(p.x<steps.x0||p.x>steps.x1)));
  const hearth=p.x>1.10&&Math.abs(p.z-CABIN.hearth.z)<.36;
  return wreck||edge||round(barrel,.10)||round(stump,.08)||(a<2.03&&p.z> -1.94&&p.z<1.94&&
- (a>1.73||hearth||p.z< -1.56||(p.z>1.48&&a>.43)||(p.x< -1&&p.z< -.12)||(p.x>.8&&p.z< -.89)||(p.x>1.02&&p.x<1.61&&p.z>-.88&&p.z<-.26)||(p.x>.91&&p.z>.48&&p.z<1.35)));
+ (a>1.73||hearth||p.z<CABIN.back||(p.z>1.48&&a>.43)||(p.x< -1&&p.z< -.12)||(p.x>.8&&p.z< -.89)||(p.x>1.02&&p.x<1.61&&p.z>-.88&&p.z<-.26)||(p.x>.91&&p.z>.48&&p.z<1.35)));
 }
 export function chooseHome(spawn,road,available,walkable){
  const out=[];

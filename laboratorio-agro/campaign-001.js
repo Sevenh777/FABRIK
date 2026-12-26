@@ -1,6 +1,6 @@
 import {SET7_NAMES} from './set7-identity-001.js?v=001';
 // The campaign owns its ledger, not a copy of the open lab's inventory or fleet.
-export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=560, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
+export const FIRST_TRACTOR_PRICE=320, FIRST_COMBINE_PRICE=540, FLOUR_UNIT_PRICE=8, MILL_BATCH=6;
 export const FIRST_ORDER_FLOUR=12, FIRST_ORDER_BONUS=48;
 export const CAMP_FLEET=Object.freeze({
  utv:{name:SET7_NAMES.utv,price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
@@ -135,7 +135,8 @@ export function handJob(farm,p){
  return p.cover.includes('0')?'plow':'seed';
 }
 // Read the next real action from the save, not from a counter the player can skip.
-export function campaignLesson(farm,p,state){
+// byHand: a ferramenta manual está em uso; a colheita começada vai até o fim.
+export function campaignLesson(farm,p,state,{byHand=false}={}){
  const bags=farm.baggedCrops(),wheat=bags.wheat??0,work=handJob(farm,p);
  if(state.order==='active'&&state.flour>=FIRST_ORDER_FLOUR)return 'deliver';
  if(!state.tractor&&state.cash>=FIRST_TRACTOR_PRICE)return 'buy';
@@ -143,7 +144,7 @@ export function campaignLesson(farm,p,state){
  if(p&&state.tractor&&!state.combine&&state.cash>=FIRST_COMBINE_PRICE)return 'buyCombine';
  if(state.combine&&p?.stock)return 'collect';
  if(state.combine&&p?.tank)return 'driveCombine';
- if(work==='harvest'&&(!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
+ if(work==='harvest'&&(byHand||!state.combine||!state.sold||state.order==='active'&&state.flour+wheat<FIRST_ORDER_FLOUR))return 'harvest';
  if(campProcessable(bags,state))return 'mill';
  if(campGoods(state)-(state.order==='active'?state.flour:0))return 'sell';
  if(work)return work==='harvest'&&state.combine?'driveCombine':work;

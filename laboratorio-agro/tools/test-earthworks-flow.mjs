@@ -404,7 +404,7 @@ try{
   camp.locateWalker(field.x,field.z);
   assert(els.get('operationTitle').textContent.includes('Espere o trigo'));
   if(harvest===1){
-   els.get('careerAction').onclick();together('Ver o trator na loja').onclick();
+   els.get('careerAction').onclick();(together('Visitar a concessionária')??els.get('panelBody').children.flatMap(n=>n.children).find(n=>n.textContent==='Visitar a concessionária')).onclick();
    assert(camp.campMarker.visible);assert.equal(camp.campMarker.position.x,camp.campSites.shop.x);
   }
   for(let i=0;i<150;i++)camp.world.advance();
@@ -456,10 +456,10 @@ try{
  assert.equal(resume.campaign.state().cash,16);assert(resume.campaign.state().tractor&&resume.compactHaul.pose);
  // Synthetic funds in a disposable save; buy through the real shop, then harvest and unload.
  const purchase=JSON.parse(storage.get(campaignStorage));
- purchase.campaign.cash=576;
+ purchase.campaign.cash=556;
  storage.set(campaignStorage,JSON.stringify(purchase));const c=await import(options.href+'?campaign-combine-buy');
  els.get('walk').onclick();c.locateWalker(c.campSites.shop.x+1,c.campSites.shop.z);els.get('inspectWalk').onclick();
- const buyCombine=together('Comprar colheitadeira SET7 · R$ 560');
+ const buyCombine=together('Comprar colheitadeira SET7 · R$ 540');
  assert(buyCombine&&!buyCombine.disabled);buyCombine.onclick();buyCombine.onclick();
  assert(c.campaign.state().combine);assert.equal(c.campaign.state().cash,16);assert(c.parkedManual);
  els.get('close').onclick();

@@ -28,7 +28,7 @@ const transformed=src.replace("import * as T from 'three';","const T=globalThis.
  .replace("boot().catch(e=>{console.error(e);uiText(hint,'Não foi possível abrir o FABRIK Agro. '+e.message);});","await boot();");
 
 const entry=file('.career-entry-'+process.pid+'.mjs');
-writeFileSync(entry,transformed+'\nexport {logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
+writeFileSync(entry,transformed+'\nexport {preview,logistics,logisticsFree,buildType,gameMode,AGRO_SAVE_KEY,world,farm,starterId,campSites,campArrival,finishArrival,campHome,campKit,campHomeVisual,openHouseMural,campaignWalkStatus,careerAction,campaignMill,campaignMarket,campaignShop,campaignGuide,campaignCropMenu,campaignPoint,campWalker,walk,inspectAhead,earth,garage,sandboxTrees,demolition,irrigation,riverTrial,campAux,campaign,coopState,save,startAux,startTractor,tractor,tractorDrive,gradeTractor,renderer,camera,orbit,tractorCam,applyTractorCamera,viewAt,scene,excavatorClear,batGround,heavyGround,env,backhoeClear,backhoeSupport,backhoeTerrainPassable,mecaClear,mecaSurface,garageMove,gripFree,releaseGripYaw,canWalk,fleetTargets,holiday,holidayVisual,holidayBadge,snowView,snowActive,startWalk,mapTap,campaignField,campaignFields,compactHaul,compactDrive,walkingVehicles,pedestrianClear,moveWalk,mode,recoveryClear,perfMode,perfGate,showPerformance,settings};\nexport function frames(n){let t=last;for(let i=0;i<n;i++){t+=1000/60;loop(t);}}');
 
 try {
  storage.set('fabrik.agro.lab.save.v1.sandbox','sandbox-before');storage.set('fabrik.agro.lab.save.v1.campaign','old-before');
@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.125 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.126 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -68,7 +68,9 @@ try {
  assert(g.campKit.seeds);assert(g.campHomeVisual.getObjectByName('Tampa articulada').rotation.x< -1);
  assert.equal(g.campHomeVisual.getObjectByName('Sementes de trigo').visible,false);
  assert.equal(g.campArrival,'farm');
+ g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Saia da cabana/,'o marcador leva à porta, não através da parede');
  const p=g.farm.get(g.starterId);
+ move({x:p.x-1,z:p.z});g.campaignWalkStatus();assert.match(els.get('operationTitle').textContent,/Prepare a terra/);
  for(let n=0;n<2;n++){
   for(const task of ['plow','seed','harvest']){
    if(task==='harvest')for(let i=0;i<150;i++)g.world.advance();
@@ -91,12 +93,13 @@ try {
  for(let i=0;i<25;i++)g.moveWalk(.05,new Set(['up']));
  assert(!vehicleCovers('compact',v.pose,g.walk.x,g.walk.z,.17));assert(Math.hypot(g.walk.x-near.x,g.walk.z-near.z)>.05,'caminhada aproximou do veículo antes de bloquear');
  move(near);g.frames(8);els.get('boardVehicle').onclick();assert.equal(g.mode,'compact');assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Sair');
+ g.frames(4);assert.match(els.get('careerStep').textContent,/1\/4 · Solte a carretinha/);assert.equal(els.get('careerAction').textContent,'Desengatar carretinha');
  assert(!doc.body.dataset.menuOpen);assert(g.compactHaul.attached);assert(!els.get('quickDetach').hidden);
  const trailerBefore={...g.compactHaul.trailer},cargoBefore=g.compactHaul.cargo;
  g.compactDrive.pose.speed=.8;els.get('quickDetach').onclick();assert(g.compactHaul.attached);assert(!els.get('vehicleQuickNotice').hidden);
  els.get('boardVehicle').onclick();assert.equal(g.mode,'compact','não sai em movimento');
  g.compactDrive.pose.speed=0;g.frames(4);els.get('quickDetach').onclick();assert(!g.compactHaul.attached);
- assert(els.get('quickDetach').hidden);assert.deepEqual(g.compactHaul.trailer,trailerBefore);assert.equal(g.compactHaul.cargo,cargoBefore);
+ assert(els.get('quickDetach').hidden);g.frames(4);assert.match(els.get('careerStep').textContent,/2\/4 · Engate o arado/);assert(els.get('careerAction').hidden);assert.deepEqual(g.compactHaul.trailer,trailerBefore);assert.equal(g.compactHaul.cargo,cargoBefore);
  els.get('compactHitch').onclick();assert(g.compactHaul.attached,'engate antigo continua funcional');
  els.get('boardVehicle').onclick();assert.equal(g.mode,'walk');assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Entrar');assert(g.pedestrianClear(g.walk.x,g.walk.z));
  console.log('Porta entra e sai, movimento impede a saída, carretinha desengatada pelo atalho sem perder posição/carga e reengatada; desembarque seguro.');
@@ -122,7 +125,8 @@ try {
  g.save();
  const saved=JSON.parse(storage.get(g.AGRO_SAVE_KEY));assert(saved.campaign.tractor&&saved.campaign.contracts.corn1==='active');
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');assert.equal(storage.get('fabrik.agro.lab.save.v1.campaign'),'old-before');
- const reload=await import(entry.href+'?reload');assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
+ const reload=await import(entry.href+'?reload');assert.equal(reload.mode,'walk','a Carreira volta a pé, com objetivo');reload.frames(8);assert(!els.get('careerGuide').hidden&&els.get('careerStep').textContent);els.get('exit').onclick();
+ assert(reload.campaign.state().tractor);assert.equal(reload.campaign.state().cash,64);assert.equal(reload.farm.get(reload.starterId).crop,'corn');
  // Use the real two-corner map interaction to mark a second field.
  const oldSites=JSON.stringify(reload.campSites),oldHome=JSON.stringify(reload.campHome);
  const money=reload.campaign.state().cash,bags=reload.farm.bagged();
@@ -133,22 +137,45 @@ try {
  function mark(g,r){
   els.get('panel').close();g.viewAt(r.x+1.5,r.z+1.5,10);g.camera.updateMatrixWorld();els.get('mark').onclick();
   const clickCell=(x,z)=>{const v=new T.Vector3(x,0,z).project(g.camera);g.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
-  assert(!els.get('fieldMarkGuide').hidden);clickCell(r.x,r.z);assert.match(els.get('fieldMarkStep').textContent,/2\/2/);clickCell(r.x+r.width-1,r.z+r.depth-1);
+  assert(!els.get('fieldMarkGuide').hidden);clickCell(r.x,r.z);assert.match(els.get('fieldMarkStep').textContent,/2\/2/);assert(g.preview.visible&&g.preview.position.x===r.x&&g.preview.position.z===r.z&&g.preview.scale.x===1,'primeiro canto marcado no terreno');clickCell(r.x+r.width-1,r.z+r.depth-1);
   assert(!els.get('confirm').disabled);assert(!els.get('draft').hidden&&!doc.body.dataset.menuOpen,'confirmar fica fora do menu');els.get('confirm').onclick();
  }
  mark(reload,rect);assert.equal(reload.farm.list().length,2);
- const newId=reload.starterId;assert.notEqual(newId,p.id);assert.equal(reload.farm.get(newId).width,4);
+ // Com safra plantada, o campo novo não rouba o objetivo; pisar no maduro oferece a troca.
+ const newId=reload.starterId;
+ {
+  const g=reload,q=g.farm.get(newId);
+  for(const job of ['plow','seed'])for(let z=q.z;z<q.z+q.depth;z++)for(let x=q.x;x<q.x+q.width;x++)g.farm.work(newId,job,x,z,0,1,{hand:true});
+  let extra;for(let z=80;z<120&&!extra;z++)for(let x=80;x<120&&!extra;x++){const r={x,z,width:3,depth:3};if(g.farm.check(r).ok&&[0,1,2].every(d=>g.pedestrianClear(x+d,z+d)))extra=r;}
+  assert(extra);mark(g,extra);assert.equal(g.starterId,newId,'objetivo continua na safra em andamento');
+  const third=g.farm.list().find(f=>f.id!==newId&&f.id!==p.id).id;
+  for(let i=0;i<250;i++)g.world.advance();
+  els.get('panel').close();els.get('walk').onclick();
+  const at=(x,z)=>{Object.assign(g.walk,{x,z});g.campaignWalkStatus();g.frames(1);};
+  at(extra.x+1,extra.z+1);assert.equal(els.get('careerAction').textContent,'Cultivar este campo');els.get('careerAction').onclick();assert.equal(g.starterId,third);
+  at(q.x+1,q.z+1);assert.match(els.get('careerStep').textContent,/pronto para colher/);els.get('careerAction').onclick();assert.equal(g.starterId,newId);
+  g.frames(2);assert.match(els.get('careerAction').textContent,/^Colher/);
+  // Mercado: entrega pronta aparece antes da venda avulsa; o que está zerado some.
+  g.campaign.receiveProduct('cornmeal',30);Object.assign(g.walk,{x:g.campSites.market.x+1,z:g.campSites.market.z});g.campaignMarket();
+  const names=desc(els.get('panelBody')).filter(c=>c.tag==='button').map(c=>c.textContent);
+  assert(names.findIndex(n=>/^Entregar Fubá/.test(n))===0&&names.findIndex(n=>/^Vender fubá/.test(n))>0,names.join(' | '));
+  assert(!names.some(n=>/^Vender .*R\$ 0$/.test(n)));
+  assert(g.campaign.takeProduct('cornmeal',30));els.get('panel').close();els.get('exit').onclick();
+  g.farm.remove(third);for(let z=q.z;z<q.z+q.depth;z++)for(let x=q.x;x<q.x+q.width;x++)g.farm.work(newId,'harvest',x,z,0,1,{hand:true});
+  g.farm.takeBags('corn',g.farm.baggedCrops().corn??0);g.farm.takeBags('wheat',(g.farm.baggedCrops().wheat??0));
+ }
+ assert.notEqual(newId,p.id);assert.equal(reload.farm.get(newId).width,4);
  reload.campaignField(p.id);click(/^Desmarcar campo$/);click(/^Cancelar$/);assert(reload.farm.get(p.id));
  reload.campaignField(p.id);click(/^Desmarcar campo$/);click(/^Desmarcar$/);assert(!reload.farm.get(p.id));assert(!reload.farm.contains(reload.world.idx(p.x,p.z)));
  reload.campaignField(newId);click(/^Desmarcar campo$/);click(/^Desmarcar$/);assert.equal(reload.farm.list().length,0);assert.equal(reload.starterId,0);reload.save();
- const empty=await import(entry.href+'?empty');assert.equal(empty.farm.list().length,0);assert.equal(empty.starterId,0);assert.equal(empty.campaign.state().cash,money);assert.equal(empty.farm.bagged(),bags);assert.equal(JSON.stringify(empty.campSites),oldSites);assert.equal(JSON.stringify(empty.campHome),oldHome);
+ const empty=await import(entry.href+'?empty');assert.equal(empty.mode,'walk');els.get('exit').onclick();assert.equal(empty.farm.list().length,0);assert.equal(empty.starterId,0);assert.equal(empty.campaign.state().cash,money);assert.equal(empty.farm.bagged(),bags);assert.equal(JSON.stringify(empty.campSites),oldSites);assert.equal(JSON.stringify(empty.campHome),oldHome);
  mark(empty,rect);assert.equal(empty.farm.list().length,1);assert(empty.starterId>newId);assert.equal(empty.campaign.state().cash,money);
  const planted=empty.farm.get(empty.starterId);
  for(const tool of ['plow','seed'])for(let z=planted.z;z<planted.z+planted.depth;z++)for(let x=planted.x;x<planted.x+planted.width;x++)empty.farm.work(planted.id,tool,x,z,0,1,{hand:true});
  for(let i=0;i<180;i++)empty.world.advance();assert(empty.farm.work(planted.id,'harvest',planted.x,planted.z,0,1,{single:true,offset:0}).changed);assert(empty.farm.unload(planted.id).ok);
  empty.campaignField(planted.id);click(/^Desmarcar campo$/);assert(!find(els.get('panelBody'),/^Desmarcar$/));assert(empty.farm.get(planted.id).stock>0);
  // Real construction UI, screen projection, all four catalogue types, cargo and save.
- els.get('panel').close();assert.equal(empty.mode,'map');
+ els.get('panel').close();if(empty.mode==='walk')els.get('exit').onclick();assert.equal(empty.mode,'map');
  let area;
  for(let z=6;z<180&&!area;z++)for(let x=6;x<180&&!area;x++){
   if([0,1,2,3,4,5,8,9].every(dx=>empty.logisticsFree(empty.world.idx(x+dx,z)))&&[2,3,4].every(dx=>empty.logisticsFree(empty.world.idx(x+dx,z-1))))area={x,z};
@@ -176,7 +203,7 @@ try {
  for(let t=0;t<30;t++)empty.logistics.step();
  assert.equal(empty.logistics.at(empty.world.idx(x+9,z)).item,deliveredCrop);
  empty.save();
- const withCargo=await import(entry.href+'?logistics');
+ const withCargo=await import(entry.href+'?logistics');els.get('exit').onclick();
  assert.equal(withCargo.logistics.at(withCargo.world.idx(x+9,z)).item,deliveredCrop);
  assert.equal(withCargo.logistics.nodes.size,9);
  withCargo.viewAt(x+4,z,15);withCargo.camera.updateMatrixWorld();
@@ -203,7 +230,7 @@ try {
  const outputCell=withCargo.world.idx(pad.x+4,pad.z);
  assert.equal(withCargo.logistics.at(outputCell).item,item,'moenda devolveu produto pela esteira');
  withCargo.save();
- const processed=await import(entry.href+'?processed');
+ const processed=await import(entry.href+'?processed');els.get('exit').onclick();
  assert.equal(processed.logistics.at(outputCell).item,item);
  processed.viewAt(pad.x+2,pad.z+1,12);processed.camera.updateMatrixWorld();
  const v3=new T.Vector3(pad.x+4,0,pad.z).project(processed.camera);processed.mapTap({clientX:(v3.x+1)*195,clientY:(1-v3.y)*360});
@@ -234,7 +261,7 @@ try {
  for(let t=0;t<300;t++)processed.logistics.step();
  assert.equal(processed.logistics.storageInfo(source).total,0);assert.equal(processed.logistics.storageInfo(dest).stock[item],grain);
  processed.save();
- const storageReopen=await import(entry.href+'?silo-depot');assert.equal(storageReopen.logistics.storageInfo(dest).stock[item],grain);
+ const storageReopen=await import(entry.href+'?silo-depot');els.get('exit').onclick();assert.equal(storageReopen.logistics.storageInfo(dest).stock[item],grain);
  {
   // Mover e girar pelo painel, sobre vegetação que nasceu na célula vizinha, sem perder o estoque.
   const g=storageReopen,W=g.world,tap=(a,b)=>{g.viewAt(a,b,12);g.camera.updateMatrixWorld();const v=new T.Vector3(a,0,b).project(g.camera);g.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};

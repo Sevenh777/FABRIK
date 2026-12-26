@@ -66,6 +66,8 @@ test('cabin guides tools and seed chest from four orientations, with clear appro
   assert(!houseBlocks(h,...Object.values(at(.54,.78))));
   assert(houseBlocks(h,...Object.values(at(1.30,.88))));
   assert(houseBlocks(h,...Object.values(at(1.33,-.60))));
+  // Todo ponto pisável entre as paredes conta como dentro da cabana.
+  for(let z=-1.9;z<1.48;z+=.02)for(let x=-1.72;x<=1.72;x+=.04)if(!houseBlocks(h,...Object.values(at(x,z))))assert(insideHouse(h,...Object.values(at(x,z))),'dentro em '+x.toFixed(2)+','+z.toFixed(2));
   for(let z=-1.3;z<=2;z+=.1)assert(!houseBlocks(h,...Object.values(at(0,z))));
  }
  assert.deepEqual(introKit({tools:true},'house'),{tools:true,seeds:false});

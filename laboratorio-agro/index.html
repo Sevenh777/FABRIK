@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19281e">
-<title>FABRIK Agro Sandbox · LAB 0.1.125</title>
+<title>FABRIK Agro Sandbox · LAB 0.1.126</title>
 <link rel="manifest" href="./agro.webmanifest">
 <link rel="icon" href="./agro-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./agro.css?v=053">
+<link rel="stylesheet" href="./agro.css?v=054">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.19.3/rapier.mjs"}}</script>
 </head>
 <body>
@@ -15,7 +15,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mi-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="mi-goal" viewBox="0 0 24 24"><path d="M6 21V4m0 0h11l-2.5 4L17 12H6"/></symbol><symbol id="mi-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="m8 21 3-6.5 3 2.5v4M11 14.5l1-6 3 2.5 3 .5M12 8.5 8.5 10 8 13"/></symbol><symbol id="mi-field" viewBox="0 0 24 24"><path d="M3 20h18M5 20c0-6 2-10 4-13m3 13V7m7 13c0-6-2-10-4-13M4 7h16"/></symbol><symbol id="mi-mark" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M12 9v6m-3-3h6"/></symbol><symbol id="mi-stock" viewBox="0 0 24 24"><path d="M4 9 12 4l8 5v11H4V9Zm4 11v-7h8v7m-8-3.5h8"/></symbol><symbol id="mi-help" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5.5a3 3 0 0 1 0 5M17.500 14.500c2.300.8 3.500 2.600 3.500 5.500"/></symbol><symbol id="mi-fleet" viewBox="0 0 24 24"><circle cx="7.500" cy="16.500" r="3.500"/><circle cx="18.500" cy="18" r="2"/><path d="M4 12V5h7l2 6h6.500v5M11 16.500h5.500M16 11V7"/></symbol><symbol id="mi-trade" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 9l2-5h14l2 5c0 3-4 3-4.500 0-.500 3-4 3-4.500 0-.500 3-4 3-4.500 0C7 12 3 12 3 9Zm7 11v-5h4v5"/></symbol><symbol id="mi-build" viewBox="0 0 24 24"><path d="M3 15h18v4H3zM7 19v2m10-2v2M6 15V9h5v6m2 0v-4h5v4M8.500 9V5"/></symbol><symbol id="mi-earth" viewBox="0 0 24 24"><path d="M3 20h18M4 20c1-4 3-5 5-5s4 2 6 5M20 4l-6 6m-2.500-2.500 5 5c-2 2.500-5 2-6.500.500s-1.500-4 1.500-5.500Z"/></symbol><symbol id="mi-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Zm3 0v5h7V4M8 20v-6h8v6"/></symbol><symbol id="mi-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.600 5.600l2.200 2.200m8.400 8.400 2.200 2.200m0-12.800-2.200 2.200m-8.400 8.400-2.200 2.200"/></symbol></defs></svg>
 <button id="quickMenu" aria-expanded="false" aria-controls="hud operationMenu" hidden><svg class="mi" aria-hidden="true"><use href="#mi-menu"/></svg><span id="quickMenuLabel">Menu</span></button>
 <header id="hud">
- <div class="mast"><div><strong>FABRIK <b id="gameModeName">AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.125 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button></div></div>
+ <div class="mast"><div><strong>FABRIK <b id="gameModeName">AGRO SANDBOX</b></strong><small id="labVersion">LAB 0.1.126 · SANDBOX</small></div><div class="mastActions"><button id="fullscreen" hidden>Tela cheia</button></div></div>
  <dl id="menuStatus" aria-label="Resumo da fazenda"><div><dt>Saldo</dt><dd id="menuCash">–</dd></div><div><dt>Campos</dt><dd id="menuFields">–</dd></div><div><dt>Estoque</dt><dd id="menuStock">–</dd></div></dl>
  <nav aria-label="Menu da fazenda">
   <button id="flourOrder" class="menu-goal"><svg class="mi" aria-hidden="true"><use href="#mi-goal"/></svg><span><strong id="orderTitle">Primeiro pedido</strong><small id="orderInfo"></small></span></button>
@@ -51,9 +51,10 @@
  <div id="arrivalCaption" aria-live="polite">Chegada à fazenda</div><button id="arrivalSkip">Pular abertura</button>
 </div>
 <div id="operate" hidden>
- <aside id="careerGuide" hidden aria-live="polite"><span>OBJETIVO</span><strong id="careerStep"></strong><small id="careerInstruction"></small></aside>
+ <aside id="careerGuide" hidden aria-live="polite"><span id="careerLabel">OBJETIVO</span><strong id="careerStep"></strong><small id="careerInstruction"></small></aside>
  <button id="careerFocus" hidden aria-label="Interagir com objetivo"></button>
  <button id="careerAction" hidden></button>
+ <button id="careerCrop" hidden>Escolher cultura</button>
  <button id="boardVehicle" hidden aria-label="Entrar no veículo" title="Entrar no veículo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 27V17L12 5h11l4 12v10H5Z" fill="#26392d" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8 16 6-8h7l3 8H8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 20h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span id="boardVehicleLabel">Entrar</span></button>
  <button id="quickDetach" class="vehicle-quick-detach" hidden aria-label="Desengatar implemento"><svg viewBox="0 0 30 24" width="26" height="23" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7v10H3M27 7h-7v10h7M10 12h3m4 0h3M15 3v4m0 10v4"/></g></svg><span id="quickDetachLabel">Desengatar</span></button>
  <button id="quickDetachLoader" class="vehicle-quick-detach second" hidden aria-label="Desengatar pá"><svg viewBox="0 0 30 24" width="26" height="23" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7l3 9 12 2-3 4H8L3 6Zm17 0v6m-3-3 3 3 3-3"/></g></svg><span>Soltar pá</span></button>
@@ -124,6 +125,6 @@
 </div>
 <dialog id="panel"><header><h2 id="panelTitle"></h2><button id="close" aria-label="Fechar">✕</button></header><div id="panelBody"></div></dialog>
 
-<script type="module" src="./agro.js?v=126"></script>
+<script type="module" src="./agro.js?v=127"></script>
 </body>
 </html>

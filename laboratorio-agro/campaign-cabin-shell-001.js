@@ -2,7 +2,7 @@
 // Eixo local: +Z é a fachada (estrada); a cumeeira corre em X. Tudo vira poucas malhas com cor por vértice.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {CABIN} from './campaign-arrival-001.js?v=004';
+import {CABIN} from './campaign-arrival-001.js?v=005';
 
 const WALL=1.71,SIDE=1.89,BASE=.28,ROW=.2078,ROWS=9,TOP=BASE+ROW*ROWS;
 const PITCH=.74,ROOF=1.80,EAVE=2.0,PLATE=2.25,RIDGE=PLATE+ROOF*PITCH;

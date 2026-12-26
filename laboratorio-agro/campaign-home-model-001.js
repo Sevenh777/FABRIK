@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_SECONDS,CABIN} from './campaign-arrival-001.js?v=004';
-import {makeCabinShell,mergeInto,paint} from './campaign-cabin-shell-001.js?v=001';
+import {arrivalFrame,arrivalCamera,localPoint,doorstep,ARRIVAL_SECONDS,CABIN} from './campaign-arrival-001.js?v=005';
+import {makeCabinShell,mergeInto,paint} from './campaign-cabin-shell-001.js?v=002';
 import {createAgroTruck} from './agro-truck-model-001.js?v=007';
 
 const colors=[0x926f4e,0xb19672,0x60452d,0xe9dfc7,0x64765f,0x8d7c69,0x77838a,0x363d3c,0x879575,0x806546,0xc2a47b,0xd8c6ac,0x593c25,0x8f988c];

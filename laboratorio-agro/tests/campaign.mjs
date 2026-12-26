@@ -64,6 +64,24 @@ test('guide advances from actual field work, flour and sale rather than UI click
  g.acceptOrder();assert.equal(step(),'plow');
 });
 
+test('hand harvest keeps its goal until the field is empty, in any season',()=>{
+ let time=0;
+ const w={W:10,H:10,idx:(x,z)=>z*10+x,unlocked:()=>true,grid:[],land:[],waterAt:()=>false,getClock:()=>time};
+ const f=createAgriculture(w),{plot:{id}}=f.add({x:2,z:2,width:4,depth:6});
+ const cells=[];for(let z=2;z<8;z++)for(let x=2;x<6;x++)cells.push([x,z]);
+ const work=(job,list=cells)=>{for(const [x,z] of list)f.work(id,job,x,z,0,1,{hand:true});};
+ const late=createCampaign({cash:10,sold:48,tractor:true,order:'complete'}).state();
+ work('plow');work('seed');time=150;
+ for(const state of [late,createCampaign({sold:24,order:'active'}).state()]){
+  assert.equal(campaignLesson(f,f.get(id),state),'harvest');
+ }
+ for(let i=0;i<23;i++){work('harvest',[cells[i]]);assert.equal(campaignLesson(f,f.get(id),late),'harvest','célula '+(i+1));}
+ // Com a colheitadeira, só segue à mão quem está com a ferramenta em uso.
+ const owner={...late,combine:true};
+ assert.equal(campaignLesson(f,f.get(id),owner,{byHand:true}),'harvest');assert.notEqual(campaignLesson(f,f.get(id),owner),'harvest');
+ work('harvest',[cells[23]]);assert.equal(campaignLesson(f,f.get(id),late),'mill');
+});
+
 test('combine is only sold after the tractor, with enough money and a safe delivery',()=>{
  const cash=FIRST_TRACTOR_PRICE+FIRST_COMBINE_PRICE;
  const g=createCampaign({cash,sold:100});

@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.125
+# FABRIK Agro · LAB 0.1.126
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -218,7 +218,7 @@ Para testes em Node, instale `three@0.160.1` e `@dimforge/rapier3d-compat@0.19.3
 A aba **Campanha**, no próprio FABRIK Agro, usa o mesmo mapa e tem progresso local independente do Laboratório livre. **Nova partida** reinicia o modo em que o jogador está, com a mesma proteção da versão anterior.
 
 - Comece com R$ 0, sem veículos ou ajudantes, com ferramentas manuais, acesso a sementes e um talhão de trigo de 4 × 6. Em primeira pessoa, ative a ferramenta e percorra as linhas: arar, semear, esperar e colher. Uma célula colhida dá uma unidade de trigo no saco.
-- Leve o trigo a pé até a moenda manual. Cada acionamento da manivela transforma até seis unidades de trigo em farinha, sem transferência remota. Entregue na Loja de Veículos da cooperativa, a R$ 8/unidade.
+- Leve o trigo a pé até a moenda manual. Cada acionamento da manivela transforma até seis unidades de trigo em farinha, sem transferência remota. Entregue na Concessionária SET7 da cooperativa, a R$ 8/unidade.
 - O trator pequeno custa R$ 320; duas safras completas rendem R$ 384. Ele só aparece após a compra. Vá até ele para dirigir, engatar e usar os implementos de preparo e semeadura. Neste primeiro capítulo, a colheita continua manual.
 - Fluxo validado no mapa do jogo com DOM e renderização simulados: dois ciclos manuais, venda, compra, entrada e movimento do trator, e reabertura sem alterar o save do Lab livre. Controles e desempenho no Android não foram medidos em aparelho físico.
 
@@ -249,11 +249,11 @@ Campanha e Laboratório livre não têm botão, painel ou atalho de clima. O jog
 
 ### LAB 0.1.45 · Colheitadeira na Campanha
 
-Depois do trator pequeno, a colheitadeira pode ser comprada na Loja de Veículos por R$ 560. É entregue perto do primeiro campo e permanece onde o jogador estacionar. Aproxime-se a pé para entrar, baixe a plataforma e dirija sobre o trigo maduro. Pare ao alcance da doca, descarregue e recolha o trigo a pé para levar à moenda. A colheita manual continua disponível. Compra, posição, tanque, estoque de doca e trigo no saco são persistentes, sem mexer no Laboratório livre.
+Depois do trator pequeno, a colheitadeira pode ser comprada na Concessionária SET7 por R$ 540. É entregue perto do primeiro campo e permanece onde o jogador estacionar. Aproxime-se a pé para entrar, baixe a plataforma e dirija sobre o trigo maduro. Pare ao alcance da doca, descarregue e recolha o trigo a pé para levar à moenda. A colheita manual continua disponível. Compra, posição, tanque, estoque de doca e trigo no saco são persistentes, sem mexer no Laboratório livre.
 
 ### LAB 0.1.46 · Milho e canola na Campanha
 
-A compra do trator pequeno libera **Meu objetivo → Escolher cultura**. O mesmo campo aceita milho e canola antes da semeadura. O milho vai à moenda e vira fubá (R$ 13/un.); a canola vai à prensa ao lado da moenda e vira óleo (R$ 11/un.). A operação manual processa até seis grãos por vez e cada produto é entregue separadamente no balcão da Loja de Veículos. É possível colher a pé ou com a colheitadeira, sem trocar sementes durante a safra ou com grãos no tanque. Trigo, encomenda inicial, saves antigos e Laboratório livre permanecem compatíveis.
+A compra do trator pequeno libera **Meu objetivo → Escolher cultura**. O mesmo campo aceita milho e canola antes da semeadura. O milho vai à moenda e vira fubá (R$ 13/un.); a canola vai à prensa ao lado da moenda e vira óleo (R$ 11/un.). A operação manual processa até seis grãos por vez e cada produto é entregue separadamente no balcão da Concessionária SET7. É possível colher a pé ou com a colheitadeira, sem trocar sementes durante a safra ou com grãos no tanque. Trigo, encomenda inicial, saves antigos e Laboratório livre permanecem compatíveis.
 
 ### LAB 0.1.47 · Loja de veículos e implementos largos
 
@@ -262,7 +262,7 @@ Após comprar o trator pequeno, o **Catálogo de veículos** do balcão permite 
 | Veículo | Preço | Função |
 | --- | ---: | --- |
 | Trator pequeno | R$ 320 | Arado, semeadeira e carreta do início |
-| Colheitadeira | R$ 560 | Colhe grãos e descarrega na doca |
+| Colheitadeira | R$ 540 | Colhe grãos e descarrega na doca |
 | Trator médio | R$ 620 | Arado e semeadeira de até 3 fileiras |
 | Caminhão | R$ 780 | Transporte de até 32 farinhas da moenda para o balcão |
 | Trator grande | R$ 900 | Implementos do pátio e pá para terraplanagem |
@@ -636,3 +636,12 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - O preço aparece no catálogo e antes de confirmar. Sem saldo, a obra não acontece e a barra mostra quanto falta.
 - Mover e girar continua gratuito. Remover devolve o valor pago.
 - Estruturas de saves antigos continuam no lugar, sem cobrança; por terem sido gratuitas, não devolvem dinheiro. A peça paga guarda o valor em `paid`.
+
+### LAB 0.1.126 — Primeiras horas da Carreira
+- O objetivo acompanha a colheita manual até o campo esvaziar e, depois do baú, leva até a porta da cabana. Os textos usam a cultura do campo.
+- Depois de comprar o trator, uma aula opcional segue o estado real: soltar a carretinha, engatar o arado, baixar e arar. **Meu objetivo → Já sei usar o trator** dispensa a aula.
+- Na Carreira, o trator pequeno e a colheitadeira mostram uma linha de situação e um botão com a próxima ação. **Escolher cultura** aparece na hora de semear.
+- Marcar um campo novo não troca o objetivo se o atual ainda tem safra. Em pé em outro campo com trabalho pendente, **Cultivar este campo** faz a troca sem abrir o Menu. O primeiro canto da demarcação fica visível no terreno.
+- Um save da Carreira volta a pé, com o objetivo na tela.
+- No Mercado, a entrega pronta aparece primeiro e as vendas zeradas somem. O nome da loja é sempre Concessionária SET7.
+- Colheitadeira de R$ 560 para R$ 540. O save ganha o campo opcional `tractorTaught`; saves antigos abrem normalmente.
