@@ -3,15 +3,15 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.119**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.118 (`b630d5f`); mesclagem da 0.1.119 pendente de aprovação.
-- Último trabalho: etapa 02.1, percurso colheita → silo → esteira → processamento → depósito → venda.
+- Versão do jogo: **LAB 0.1.120**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.119 (`c27d673`); mesclagem da 0.1.120 pendente de aprovação.
+- Último trabalho: etapa 02.2, caminhão carregando farinha no depósito logístico.
 - O Agro não fica na `main` (retirado no PR #91). Não abrir PR do Agro para a `main`.
 
 ## Próxima tarefa
-**02.2 (proposta, aguardando o proprietário):** o caminhão carregar farinha direto do depósito logístico. A tolerância do engate automático só deve mudar conforme o teste no celular.
+**02.3 (proposta, aguardando o proprietário):** transportar milho e canola na carretinha. A tolerância do engate automático só deve mudar conforme o teste no celular.
 
 ## Lacunas da logística encontradas na 02.1 (não são defeitos)
-- O caminhão só carrega na moenda antiga e só farinha. O que a linha automática põe no depósito precisa ser retirado pelo painel antes.
+- O caminhão leva só farinha.
 - A carretinha leva só trigo. Milho e canola entram no silo pelo painel ou por esteira.
 - Fubá e óleo não têm transporte: são vendidos pelo inventário na Carreira e ficam sem venda no Sandbox.
 

@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.119
+# FABRIK Agro · LAB 0.1.120
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -598,3 +598,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Silo quase cheio recebe o que couber, e o restante continua na carretinha. O aviso informa o espaço antes de descarregar.
 - Com silos próximos, descarrega no mais perto que tenha espaço. Um silo cheio não esconde a moenda ao alcance.
 - Conservação de carga conferida da carretinha até a venda, com recarregamento no meio. Sem mudança no formato do save.
+
+### LAB 0.1.120 — Caminhão no depósito (02.2)
+- O caminhão carrega farinha direto do Depósito logístico, além da moenda antiga, na Carreira e no Sandbox. O minimapa e os avisos indicam o ponto com farinha mais próximo.
+- A rota automática também pode começar no depósito: o caminhão espera completar a carga e só parte com menos se a produção ficar 10 s parada.
+- Sem moenda antiga, no Sandbox, um depósito já libera o caminhão. O primeiro pedido de farinha considera o que está nos depósitos.
+- Sem mudança no formato do save, nos preços ou na capacidade.

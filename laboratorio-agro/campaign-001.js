@@ -6,7 +6,7 @@ export const CAMP_FLEET=Object.freeze({
  utv:{name:SET7_NAMES.utv,price:2400,help:'Quatro lugares · suspensão independente de longo curso e tração integral.'},
  bike:{name:SET7_NAMES.bike,price:420,help:'Leve e ágil para andar pela fazenda e trilhas.'},
  medium:{name:SET7_NAMES.medium,price:620,help:'Arado e semeadeira de 3 fileiras.',width:1.15,power:3.8,scale:1.03,paint:0xb56534},
- truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades de farinha da moenda à loja.'},
+ truck:{name:SET7_NAMES.truck,price:780,help:'Leva até 32 unidades de farinha da moenda ou do depósito à loja.'},
  tractor:{name:SET7_NAMES.tractor,price:900,help:'Usa os implementos do pátio e a pá de terraplanagem.'},
  tracked:{name:SET7_NAMES.tracked,price:1250,help:'Esteiras de alta tração, arado e semeadeira de até 5 fileiras.',width:1.92,power:4.2,scale:1.24,paint:0xefb631},
  plane:{name:SET7_NAMES.plane,price:1500,help:'Decola da pista da fazenda e aplica adubo.'},

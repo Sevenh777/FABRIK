@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {createAgroWorld} from '../agro-world.js';
 import {createAgriculture} from '../agriculture-001.js';
 import {chooseTrialStops,findMillSpot} from '../mill-trial-001.js';
-import {canHaulAt,createHaul,findTruckStart,haulRoadGuide,HAUL_LIMIT} from '../truck-haul-001.js';
+import {canHaulAt,createHaul,findTruckStart,haulRoadGuide,HAUL_LIMIT,DEPOT_PATIENCE} from '../truck-haul-001.js';
+import {createAgroLogistics} from '../agro-logistics-001.js';
 
 const map=JSON.parse(readFileSync(new URL('../mapa-fabrik.json',import.meta.url),'utf8'));
 test('caminhão inicia terreno livre junto à moenda; guia segue a estrada existente até a loja',()=>{
@@ -69,4 +70,39 @@ test('não atravessa um bloqueio adicionado durante a rota e deixa a carga intac
  t.w.agroBlockAt=i=>i===t.w.idx(17,14);
  runUntil(h,()=>!h.active);
  assert.match(h.status,/bloqueada/);assert.equal(t.money(),320);assert.equal(h.cargo,32);
+});
+// Depósito real da logística, sem a moenda antiga.
+function depotFixture(stock=40,withMill=false){
+ const t=fixture({quantity:withMill?5:0});
+ Object.assign(t.w,{coords:i=>({x:i%64,z:Math.floor(i/64)}),agroSolids:new Set()});
+ const net=createAgroLogistics(t.w),i=t.w.idx(6,12);assert(net.build('depot',[{x:6,z:12}],0).ok);net.setStorageExport(i,'all',false);
+ if(stock)net.store(i,'flour',stock,()=>true);net.store(i,'oil',9,()=>true);
+ const flour=()=>net.storageInfo(i)?.stock.flour??0,account={...t.account,...(withMill?{}:{mill:()=>null}),
+  depots:()=>net.at(i)?[{kind:'depot',cells:[{x:6,z:12},{x:7,z:12}],stock:flour,take:n=>net.withdraw(i,'flour',n,()=>true)===n}]:[]};
+ return {...t,net,i,flour,account,h:createHaul(t.w,account)};
+}
+test('sem moenda, o depósito libera o caminhão, que carrega só a farinha e entrega sem perda',()=>{
+ const t=depotFixture(40);assert(t.h.ensure());
+ assert(manualDelivery(t.h).ok);
+ assert.equal(t.flour(),8);assert.equal(t.money(),320);assert.equal(t.net.storageInfo(t.i).stock.oil,9);
+ assert.equal(createHaul(t.w,{...t.account,depots:()=>[]}).ensure(),null);
+});
+test('rota do depósito espera completar a carga, parte com menos só se a produção parar e resiste ao save',()=>{
+ const t=depotFixture(32);assert(t.h.ensure());assert(manualDelivery(t.h).ok);assert(t.h.enable().ok);
+ let h=createHaul(t.w,t.account,JSON.parse(JSON.stringify(t.h.snapshot())));
+ runUntil(h,()=>h.status==='Aguardando farinha no depósito');
+ for(let k=0;k<31;k++){t.net.store(t.i,'flour',1,()=>true);for(let q=0;q<24;q++)h.step(.05);assert.equal(h.cargo,0,'esperou com '+t.flour());}
+ t.net.store(t.i,'flour',1,()=>true);h.step(.05);assert.equal(h.cargo,32);assert.equal(t.flour(),0);
+ runUntil(h,()=>h.cargo===0);assert.equal(t.money(),640);
+ runUntil(h,()=>h.status==='Aguardando farinha no depósito');
+ t.net.store(t.i,'flour',7,()=>true);
+ for(let q=0;q<(DEPOT_PATIENCE-1)/.05;q++)h.step(.05);assert.equal(h.cargo,0);
+ for(let q=0;q<50;q++)h.step(.05);assert.equal(h.cargo,7);
+ runUntil(h,()=>h.cargo===0);assert.equal(t.money(),710);
+ // Depósito removido: a rota para e avisa, sem mover o caminhão.
+ t.net.withdraw(t.i,'oil',9,()=>true);assert(t.net.remove(t.i).ok);h.step(.05);assert(!h.active);assert.match(h.status,/ponto de carga/);
+});
+test('com moenda e depósito ao alcance, carrega de quem tem farinha e completa no outro',()=>{
+ const t=depotFixture(10,true);t.h.updatePose({x:8,z:12.6,yaw:0,speed:0});
+ assert(t.h.load().ok);assert(t.h.load().ok);assert.equal(t.h.cargo,15);assert.equal(t.flour()+t.account.stock(),0);assert(!t.h.canLoad);
 });

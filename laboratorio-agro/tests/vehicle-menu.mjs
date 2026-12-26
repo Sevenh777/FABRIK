@@ -6,14 +6,14 @@ import {SET7_NAMES} from '../set7-identity-001.js';
 
 const source=readFileSync(new URL('../agro.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-function setup({fields=[],mill=null,pose=null,plane=false}={}){
+function setup({fields=[],mill=null,depot=null,pose=null,plane=false}={}){
  const events=[];
  const element=()=>({children:[],append(...nodes){this.children.push(...nodes);}});
  const body=element(),panel={dataset:{}},fn=id=>(...args)=>events.push([id,...args]);
  const ctx={SET7_NAMES,isCampaign:false,isSandbox:false,garageSite:null,garageDestroyed:false,garageTransit:false,fleetDamage:null,campAux:{},document:{createElement:element},panel,panelBody:body,button:(title,onclick)=>({...element(),textContent:title,onclick}),
   showPanel:title=>{body.children=[];panel.title=title;},lines:()=>{},farm:{list:()=>fields,stage:p=>p.stage},
   startCompact:fn('compact'),startTractor:fn('tractor'),startDrive:fn('drive'),startHaul:fn('truck'),startPlane:fn('plane'),
-  earth:null,mudPatches:[],raptorYard:null,raptorCircuit:null,compactYard:null,largeYard:null,haul:{pose},millTrial:{state:()=>({mill})},planeMesh:plane,cropName:p=>p.crop,FIELD_LOOKUP:{raw:{label:'Solo neutro'},ripe:{label:'Pronto para colher'}}};
+  earth:null,mudPatches:[],raptorYard:null,raptorCircuit:null,compactYard:null,largeYard:null,haul:{pose},millTrial:{state:()=>({mill})},truckPickup:()=>mill??depot,planeMesh:plane,cropName:p=>p.crop,FIELD_LOOKUP:{raw:{label:'Solo neutro'},ripe:{label:'Pronto para colher'}}};
  const code=source.slice(source.indexOf('function vehicleCard('),source.indexOf('function bind(){'));
  runInNewContext(code+'\nshowVehicles();',ctx);
  const cards=()=>body.children.flatMap(n=>n.children).filter(n=>n.className==='vehicle-card');
@@ -33,7 +33,8 @@ test('mapa aponta para uma tela dedicada, sem quatro atalhos de veículos nem re
 test('tela reúne cinco veículos e explica caminhão, avião e colheitadeira indisponíveis',()=>{
  const m=setup();assert.equal(m.panel.title,'Veículos');assert.equal(m.cards().length,5);
  assert.deepEqual(m.groups(),['Lavoura','Transporte e trilha']);
- assert.match(m.by(SET7_NAMES.truck).children[1].textContent,/instalar uma moenda/);
+ assert.match(m.by(SET7_NAMES.truck).children[1].textContent,/instalar uma moenda ou montar um depósito/);
+ assert(!setup({depot:{kind:'depot'}}).by(SET7_NAMES.truck).disabled,'um depósito também libera o caminhão');
  assert(m.by(SET7_NAMES.truck).disabled);assert(m.by(SET7_NAMES.plane).disabled);assert(m.by(SET7_NAMES.combine).disabled);
  m.by(SET7_NAMES.compact).onclick();m.by(SET7_NAMES.tractor).onclick();
  assert.deepEqual(m.events,[['compact'],['tractor']]);
