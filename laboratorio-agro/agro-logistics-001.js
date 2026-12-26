@@ -20,6 +20,20 @@ const storageCount=m=>Object.values(m.stock).reduce((n,q)=>n+q,0)+Number(!!m.ite
 const quantity=n=>Number.isSafeInteger(n)&&n>0;
 const validItem=k=>Object.hasOwn(LOGISTICS_ITEMS,k);
 const fail=reason=>({ok:false,reason});
+// Silo que recebe em p: vale a célula mais próxima do silo 2×2, igual nos quatro lados.
+// Entre os alcançáveis, o mais perto com espaço; sem nenhum com espaço, o mais perto.
+export const SILO_REACH=2.25;
+export function receivingSilo(network,world,p){
+ let best=null;
+ for(let z=Math.round(p.z)-3;z<=Math.round(p.z)+3;z++)for(let x=Math.round(p.x)-3;x<=Math.round(p.x)+3;x++){
+  const cell=world.idx(x,z),i=cell<0?undefined:network.owner(cell);
+  if(i===undefined||network.nodes.get(i).type!=='silo')continue;
+  const d=Math.hypot(p.x-x,p.z-z);if(d>=SILO_REACH)continue;
+  const info=network.storageInfo(i),space=info.capacity-info.total;
+  if(!best||(space>0)>(best.space>0)||(space>0)===(best.space>0)&&d<best.d)best={x,z,i,d,space};
+ }
+ return best;
+}
 export function createAgroLogistics(world,free=()=>true,saved=null){
  const nodes=new Map(),owners=new Map(),moves=new Map();
  const near=(i,d)=>{const p=world.coords(i),[x,z]=DIRECTIONS[d];return world.idx(p.x+x,p.z+z);};

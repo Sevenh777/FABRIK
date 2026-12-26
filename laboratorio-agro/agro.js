@@ -48,8 +48,8 @@ import {chooseLoaderStand,loaderAtStand} from './earthworks-001.js?v=001';
 import {createGranularEarth,CAPACITY as EARTH_CAPACITY,BACKHOE_CAPACITY,MAX_GRAINS} from './granular-earth-001.js?v=015';
 import {makeGranularView} from './granular-visual-001.js?v=004';
 import {createAgriculture,plotRect,harvestTankCapacity} from './agriculture-001.js?v=018';
-import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor,isStorage} from './agro-logistics-001.js?v=003';
-import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=003';
+import {createAgroLogistics,LOGISTICS,LOGISTICS_ITEMS,PROCESSING,isProcessor,isStorage,receivingSilo} from './agro-logistics-001.js?v=004';
+import {createLogisticsVisual} from './agro-logistics-visual-001.js?v=004';
 import {planBeltRoute} from '../laboratorio-3d/belt-route-001.js';
 import {CROPS as LOGISTICS_CROPS} from './crop-stages-001.js?v=003';
 import {createAgricultureVisual} from './agriculture-visual-001.js?v=011';
@@ -93,7 +93,7 @@ import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,i
 import {createAutoHitch,hitchMatch} from './auto-hitch-001.js?v=001';
 import {createFarmImplementModels} from './farm-implement-models-001.js?v=002';
 import {createImplementHelper} from './implement-helper-001.js?v=003';
-import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies,findCompactStart} from './compact-tractor-001.js?v=007';
+import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies,findCompactStart} from './compact-tractor-001.js?v=008';
 import {createCompactRig} from './compact-tractor-model-001.js?v=006';
 
 import {createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,MILL_BATCH,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,RAW_PRICES,CAREER_ORDERS,campGoods,campProcessable,CAMP_FLEET} from './campaign-001.js?v=012';
@@ -319,7 +319,7 @@ function showGameMenu(){
  endLogisticsBuild();
  showPanel('Configurações');
  panelGroup('Aparelho').append(button('Desempenho e temperatura',showPerformance));
- panelGroup('Modo de jogo').append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01118':'./?modo=carreira&v=01118';}));
+ panelGroup('Modo de jogo').append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01119':'./?modo=carreira&v=01119';}));
  const row=panelGroup('Partida'),reset=button('Começar do zero',()=>confirmProgress());reset.className='reset-confirm';
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  row.append(reset);
@@ -3996,18 +3996,17 @@ function drawCompact(dt,travel=0,spin=0){
   tipping:compactTipTime>0});
  compactTools?.render(compactRack,compactHaul.pose,dt,travel);
 }
-function nearestReceivingSilo(){
- const t=compactHaul?.trailer;if(!t||!logistics)return null;
- let closest=null,dist=2.25;
- for(let z=Math.round(t.z)-3;z<=Math.round(t.z)+3;z++)for(let x=Math.round(t.x)-3;x<=Math.round(t.x)+3;x++){const i=world.idx(x,z),m=logistics.nodes.get(i);if(m?.type!=='silo')continue;const d=Math.hypot(t.x-x,t.z-z);if(d<dist){dist=d;closest={x,z,i};}}
- return closest;
-}
 function compactUnloadTarget(){
- const silo=nearestReceivingSilo();
- if(!silo)return {silo:null,dock:compactHaul.millStatus(millTrial.state().mill)};
- const dock=compactHaul.millStatus(silo),info=logistics.storageInfo(silo.i);
- if(dock.ok&&info.capacity-info.total<compactHaul.cargo)return {silo,dock:{ok:false,reason:'O silo não tem espaço para toda a carga.'}};
- return {silo,dock:dock.ok?{ok:true,reason:'Descarregue o trigo na moega do silo.'}:dock};
+ const silo=compactHaul?.trailer&&logistics?receivingSilo(logistics,world,compactHaul.trailer):null;
+ const mill=()=>compactHaul.millStatus(millTrial.state().mill);
+ if(!silo)return {silo:null,dock:mill()};
+ const dock=compactHaul.millStatus(silo);
+ if(dock.ok&&!silo.space){
+  // Silo cheio não esconde uma moenda que também está ao alcance.
+  const other=isCampaign?null:mill();
+  return other?.ok?{silo:null,dock:other}:{silo,dock:{ok:false,reason:'O silo está cheio.'}};
+ }
+ return {silo,dock:dock.ok?{ok:true,reason:silo.space<compactHaul.cargo?'O silo só tem espaço para '+silo.space+'. O resto fica na carretinha.':'Descarregue o trigo na moega do silo.'}:dock};
 }
 function syncCompact(){
  if(!isCompact())return;
@@ -4046,9 +4045,9 @@ function smallTip(){
  if(!isCompact()||compactTipTime>0)return;
  const {silo,dock}=compactUnloadTarget();
  if(!dock.ok){smallMessage(dock.reason);syncCompact();return;}
- const out=silo?compactHaul.deposit({receiveWheatAtMill:n=>logistics.store(silo.i,'wheat',n,(_,q)=>q===n)===n},silo):compactHaul.deposit(farm,millTrial.state().mill);
+ const out=silo?compactHaul.deposit({receiveWheatAtMill:n=>logistics.store(silo.i,'wheat',n,(_,q)=>q===n)===n},silo,silo.space):compactHaul.deposit(farm,millTrial.state().mill);
  if(out.ok){compactTipTime=1.25;drivingTouch.reset();keys.clear();save();}
- smallMessage(silo&&out.ok?out.quantity+' trigos descarregados no silo.':out.reason);syncCompact();
+ smallMessage(silo&&out.ok?out.quantity+' trigos descarregados no silo.'+(compactHaul.cargo?' Restam '+compactHaul.cargo+' na carretinha.':''):out.reason);syncCompact();
 }
 function switchSmall(){
  if(isCombine()){
@@ -4689,7 +4688,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01118';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01119';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5132,7 +5131,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.118 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.119 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5152,7 +5151,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.118 · SANDBOX':'LAB 0.1.118 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.119 · SANDBOX':'LAB 0.1.119 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

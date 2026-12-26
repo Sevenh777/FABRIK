@@ -165,10 +165,11 @@ export function createCompactHaul(w,saved=null){
    if(dist(mill,trailer)>2.45)return msg(false,'Leve a carretinha até a moenda.');
    return msg(true,'Pode bascular o trigo na moenda.');
   },
-  deposit(farm,mill){
+  deposit(farm,mill,limit=cargo){
    const state=this.millStatus(mill);if(!state.ok)return state;
-   if(!farm.receiveWheatAtMill(cargo))return msg(false,'Não há espaço no estoque do moinho.');
-   const n=cargo;cargo=0;return msg(true,n+' trigos entregues na moenda.',n);
+   const n=Math.min(cargo,limit);
+   if(!(n>0)||!farm.receiveWheatAtMill(n))return msg(false,'Não há espaço no estoque do moinho.');
+   cargo-=n;return msg(true,n+' trigos entregues na moenda.',n);
   },
   snapshot:()=>pose?{version:1,pose:clean(pose),trailer:clean(trailer),attached,cargo}:null,
  };

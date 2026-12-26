@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.118
+# FABRIK Agro · LAB 0.1.119
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -592,3 +592,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Com o trator desalinhado e pouco espaço, o aviso agora diz para alinhar melhor.
 - A carretinha rente a uma parede se ajusta ao pino ao engatar.
 - Salvar com o implemento encostado e reabrir mantém o engate, em vez de devolvê-lo ao pátio. Sem mudança no formato do save.
+
+### LAB 0.1.119 — Logística integrada, etapa 02.1
+- O silo recebe a carretinha com o mesmo alcance nos quatro lados (antes, dois lados tinham uma faixa sem resposta).
+- Silo quase cheio recebe o que couber, e o restante continua na carretinha. O aviso informa o espaço antes de descarregar.
+- Com silos próximos, descarrega no mais perto que tenha espaço. Um silo cheio não esconde a moenda ao alcance.
+- Conservação de carga conferida da carretinha até a venda, com recarregamento no meio. Sem mudança no formato do save.

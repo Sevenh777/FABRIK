@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {addConveyor,treadTexture} from '../laboratorio-3d/conveyors-001.js';
-import {DIRECTIONS,isProcessor,isStorage,isLongMachine,LOGISTICS_ITEMS} from './agro-logistics-001.js?v=003';
+import {DIRECTIONS,isProcessor,isStorage,isLongMachine,LOGISTICS_ITEMS} from './agro-logistics-001.js?v=004';
 const BELT_WIDTH=.72,BELT_TRACK=.60,BELT_SURFACE=.26,TUNNEL_DROP=.26,tunnelSlope=-Math.atan(TUNNEL_DROP);
 export function createLogisticsVisual(scene,world,network,height){
  const root=new T.Group();root.name='Logística agrícola';scene.add(root);
