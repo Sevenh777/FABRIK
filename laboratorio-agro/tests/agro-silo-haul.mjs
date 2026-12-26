@@ -6,7 +6,7 @@ const world=()=>({W:30,H:30,idx:(x,z)=>x>=0&&z>=0&&x<30&&z<30?z*30+x:-1,coords:i
 test('loaded trailer unloads into silo only at physical receiving point, capacity failure retains entire load',()=>{
  const w=world(),network=createAgroLogistics(w),haul=createCompactHaul(w,{version:1,pose:{x:10,z:10,yaw:0},trailer:{x:10,z:8.19,yaw:0},attached:true,cargo:12});
  const silo={x:12,z:8},index=w.idx(silo.x,silo.z);assert(network.build('silo',[silo],0).ok);assert(network.setStorageExport(index,'all',false));
- const receive={receiveWheatAtMill:n=>network.store(index,'wheat',n,(_,q)=>q===n)===n};
+ const receive={returnBags:(crop,n)=>network.store(index,crop,n,(_,q)=>q===n)===n};
  assert(!haul.deposit(receive,{x:25,z:25}).ok);assert.equal(haul.cargo,12);
  assert.equal(network.store(index,'wheat',505,()=>true),505);
  assert(!haul.deposit(receive,silo).ok);assert.equal(haul.cargo,12);assert.equal(network.storageInfo(index).total,505);
@@ -28,7 +28,7 @@ test('silo recebe com o mesmo alcance nos quatro lados, em qualquer direção ou
 test('silo quase cheio recebe só o que cabe; o resto fica na carretinha e nada se perde',()=>{
  const w=world(),n=createAgroLogistics(w),i=w.idx(12,8);assert(n.build('silo',[{x:12,z:8}],0).ok);n.setStorageExport(i,'all',false);
  const rig=createCompactHaul(w,{version:1,pose:{x:10,z:10,yaw:0},trailer:{x:10,z:8.19,yaw:0},attached:true,cargo:12});
- const drop=()=>{const s=receivingSilo(n,w,rig.trailer);return rig.deposit({receiveWheatAtMill:q=>n.store(s.i,'wheat',q,(_,k)=>k===q)===q},s,s.space);};
+ const drop=()=>{const s=receivingSilo(n,w,rig.trailer);return rig.deposit({returnBags:(crop,q)=>n.store(s.i,crop,q,(_,k)=>k===q)===q},s,s.space);};
  n.store(i,'wheat',507,()=>true);
  const r=drop();assert(r.ok);assert.equal(r.quantity,5);assert.equal(rig.cargo,7);assert.equal(n.storageInfo(i).total,512);
  assert(!drop().ok);assert.equal(rig.cargo,7);

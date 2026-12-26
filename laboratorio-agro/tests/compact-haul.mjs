@@ -45,12 +45,11 @@ test('engate só é alterado parado e a carretinha estacionada não acompanha o 
  assert(trailerAfterMove({x:20,z:25.85,yaw:0},rig.trailer));
  assert.equal(trailerAfterMove({x:20,z:25.85,yaw:Math.PI},rig.trailer),null);
 });
-test('a carretinha só recebe trigo parado no lado do tubo e entrega na moenda sem duplicação',()=>{
+test('a carretinha só recebe grãos parada no lado do tubo e entrega na moenda sem duplicação',()=>{
  const {rig,w}=setup(),f=farmWithTank(w);
  assert.equal(harvestTankCapacity(f.get(1)),CART_LIMIT);
  assert(!rig.intake(f,1,{...combine,speed:1},0).ok);
  assert(!rig.intake(f,1,{...combine,x:18},0).ok);
- assert(!rig.intake(farmWithTank(w,'canola'),1,combine,0).ok);
  assert(!trailerReceiveStatus(f.get(1),combine,rig.trailer,0,1).ok);
  assert(rig.intake(f,1,combine,0).ok);assert.equal(f.get(1).tank,0);assert.equal(rig.cargo,24);
  assert(!rig.intake(f,1,combine,0).ok);assert(!rig.deposit(f,{x:29,z:26}).ok);
@@ -58,6 +57,24 @@ test('a carretinha só recebe trigo parado no lado do tubo e entrega na moenda s
  assert.equal(resumed.cargo,24);
  assert(resumed.deposit(f,{x:20,z:22}).ok);assert.equal(f.baggedCrops().wheat,24);assert.equal(resumed.cargo,0);
  assert(!resumed.deposit(f,{x:20,z:22}).ok);
+});
+test('milho e canola: um grão por vez, sem mistura, com o tipo preservado no save e na entrega',()=>{
+ for(const [crop,other] of [['corn','wheat'],['canola','corn'],['wheat','canola']]){
+  const {rig,w}=setup(),f=farmWithTank(w,crop,10),g=farmWithTank(w,other,9);
+  assert(rig.intake(f,1,combine,0).ok);assert.equal(rig.crop,crop);assert.equal(rig.cargo,10);
+  const refused=rig.intake(g,1,combine,0);assert(!refused.ok);assert.match(refused.reason,/Esvazie/);
+  assert.equal(g.get(1).tank,9);assert.equal(rig.cargo,10);
+  const again=createCompactHaul(w,JSON.parse(JSON.stringify(rig.snapshot())));assert.equal(again.crop,crop);
+  assert(again.deposit(f,{x:20,z:22},4).ok);assert.equal(again.crop,crop);assert.equal(again.cargo,6);
+  assert(again.deposit(f,{x:20,z:22}).ok);assert.deepEqual(f.baggedCrops(),{[crop]:10});
+  assert(again.intake(g,1,combine,0).ok,'vazia, aceita outro grão');assert.equal(again.crop,other);
+ }
+});
+test('save antigo sem o tipo abre como trigo e tipo inválido não quebra a carga',()=>{
+ const w=flat(),base={version:1,pose:{x:20,z:25.81,yaw:0},trailer:{x:20,z:24,yaw:0},attached:true,cargo:7};
+ for(const saved of [base,{...base,crop:'xyz'},{...base,crop:'constructor'}]){
+  const rig=createCompactHaul(w,saved);assert.equal(rig.cargo,7);assert.equal(rig.crop,'wheat');assert(!('crop' in rig.snapshot()));
+ }
 });
 test('o implemento estreito trabalha uma faixa e o arado normal não mudou',()=>{
  const w=flat(),f=createAgriculture(w),p=f.add({x:30,z:32,width:8,depth:8}).plot;

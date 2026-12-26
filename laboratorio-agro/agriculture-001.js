@@ -213,15 +213,11 @@ export function createAgriculture(world,{protectedCell=()=>false,yieldQuarter=nu
    if(!quantity)return no('Estoque cheio. Ensaque o trigo para liberar espaço.');
    return {ok:true,quantity,plot:replace(p,{tank:p.tank-quantity,stock:p.stock+quantity,stockCrops:addCount(p.stockCrops,p.crop,quantity)})};
   },
-  withdrawWheatTank(id,capacity){
+  withdrawTank(id,capacity){
    const p=plots.get(id);
-   if(p?.crop!=='wheat'||!p.tank||!Number.isSafeInteger(capacity)||capacity<=0)return 0;
+   if(!p?.tank||!Number.isSafeInteger(capacity)||capacity<=0)return 0;
    const n=Math.min(p.tank,capacity);
    replace(p,{tank:p.tank-n});return n;
-  },
-  receiveWheatAtMill(quantity){
-   if(!Number.isSafeInteger(quantity)||quantity<=0||quantity>MAX_BAGGED-bagged)return false;
-   bags=addCount(bags,'wheat',quantity);bagged+=quantity;return true;
   },
   returnBags(crop,quantity){
    if(!Object.hasOwn(CROPS,crop)||!Number.isSafeInteger(quantity)||quantity<=0||quantity>MAX_BAGGED-bagged)return false;

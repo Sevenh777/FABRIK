@@ -2,11 +2,12 @@ import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
+const GRAIN={wheat:[0xdebb72,0xebdba8],corn:[0xe0a02c,0xf2bf48],canola:[0x3d3029,0x594538]};
 export function createCompactRig(scene){
  const root=new T.Group(),cart=new T.Group(),bed=new T.Group(),steer=new T.Group(),wheels=[],rollWheels=[];
  const draws=new Map();
  root.name='agro-trator-pequeno';cart.name='agro-carretinha';set7Identity(root,'compact');set7Identity(cart,'trailer');root.rotation.order='YXZ';scene.add(root,cart);
- const mats=[0xb95937,0x2e3836,0xc4b796,0x84998f,0x556d79,0xdebb72,0xebdba8,0x252c2d].map(color=>new T.MeshStandardMaterial({color,roughness:.83}));
+ const mats=[0xb95937,0x2e3836,0xc4b796,0x84998f,0x556d79,0xdebb72,0xebdba8,0x252c2d,0xdebb72,0xebdba8].map(color=>new T.MeshStandardMaterial({color,roughness:.83}));
  function add(p,k,g){
   if(g.index){const v=g.toNonIndexed();g.dispose();g=v;}
   if(!draws.has(p))draws.set(p,new Map());
@@ -56,16 +57,17 @@ export function createCompactRig(scene){
  box(tail,4,0,-.168,0,.914,.34,.071);
  for(const x of [-.33,.33])box(tail,5,x,-.206,-.042,.12,.077,.048);
  const grain=new T.Group();bed.add(grain);
- box(grain,5,0,.143,.553,.85,.18,1.083);
- box(grain,6,.025,.224,.55,.775,.064,.99);
+ box(grain,8,0,.143,.553,.85,.18,1.083);
+ box(grain,9,.025,.224,.55,.775,.064,.99);
  for(const [p,by] of draws)for(const [k,gs] of by){
   const g=mergeGeometries(gs);gs.forEach(v=>v.dispose());if(g)p.add(new T.Mesh(g,mats[k]));
  }
  set7Sides(root,{x:.267,y:.612,z:.37,width:.38,height:.105});set7Sides(bed,{x:.495,y:.19,z:.55,width:.48,height:.115});
- let spin=0,cartSpin=0,tip=0,sink=0,previous=null;
+ let spin=0,cartSpin=0,tip=0,sink=0,previous=null,shown='wheat';
  const eye=new T.Vector3(0,1.255,-.20);
  return {root,cart,bed,eye:out=>root.localToWorld(out.copy(eye)),setInterior:()=>{},
-  render(p,t,{travel=0,slip=0,stuck=false,dt=.04,cargo=0,tipping=false}={}){
+  render(p,t,{travel=0,slip=0,stuck=false,dt=.04,cargo=0,crop='wheat',tipping=false}={}){
+   if(crop!==shown){shown=crop;const [a,b]=GRAIN[crop]??GRAIN.wheat;mats[8].color.setHex(a);mats[9].color.setHex(b);}
    sink+=((stuck?.064:0)-sink)*Math.min(1,dt*7);
    root.position.set(p.x,.026-sink+(p.ground??0),p.z);root.rotation.set(p.pitch??0,p.yaw,p.roll??0,'YXZ');spin+=travel+slip;
    for(const w of wheels){w.pivot.rotation.y=w.front?p.steer??0:0;w.spin.rotation.x=spin/w.r;}

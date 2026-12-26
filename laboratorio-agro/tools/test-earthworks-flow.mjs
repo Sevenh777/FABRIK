@@ -465,7 +465,7 @@ try{
  els.get('close').onclick();
  const p=c.farm.list()[0], q=c.lastManualCombine; c.locateWalker(q.x+1.35,q.z);
  assert.equal(els.get('inspectWalk').textContent,'Entrar na colheitadeira');els.get('inspectWalk').onclick();
- assert.equal(c.mode,'combine');assert(els.get('cartUnload').hidden);
+ assert.equal(c.mode,'combine');assert(!els.get('cartUnload').hidden&&els.get('cartUnload').disabled,'com o trator pequeno, a transferência aparece e espera a carretinha');
  const safe=[];
  for(let z=p.z-1;z<=p.z+p.depth;z+=.5)for(let x=p.x-1;x<=p.x+p.width;x+=.5)
   for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2])if(c.combineFieldSpace(p,x,z,yaw))safe.push({x,z,yaw});

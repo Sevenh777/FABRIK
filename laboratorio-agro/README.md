@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.120
+# FABRIK Agro · LAB 0.1.121
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -604,3 +604,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - A rota automática também pode começar no depósito: o caminhão espera completar a carga e só parte com menos se a produção ficar 10 s parada.
 - Sem moenda antiga, no Sandbox, um depósito já libera o caminhão. O primeiro pedido de farinha considera o que está nos depósitos.
 - Sem mudança no formato do save, nos preços ou na capacidade.
+
+### LAB 0.1.121 — Milho e canola na carretinha (02.3)
+- A carretinha do trator pequeno recebe trigo, milho ou canola da colheitadeira, um grão por vez: só aceita outro depois de vazia. A cor da carga acompanha o grão.
+- Descarrega qualquer um dos três no silo. Na Carreira, também na moenda manual; no Sandbox, a moenda antiga continua só com trigo.
+- Na Carreira, a transferência da colheitadeira para a carretinha, antes oculta, fica disponível com o trator pequeno.
+- O save só ganha o tipo do grão quando a carga não é trigo; saves antigos abrem como trigo.

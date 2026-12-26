@@ -1,6 +1,7 @@
 import {agroFootprintBlock} from './tractor-collision-001.js?v=003';
 
 // Light experimental tractor with a single-axle passive grain trailer.
+import {CROPS} from './crop-stages-001.js?v=003';
 export const CART_LIMIT=24,COMPACT_CUT=Object.freeze({offset:-.82,halfWidth:.34});
 const HITCH=.79,DRAWBAR=1.02;
 const STOP=.24,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -67,12 +68,15 @@ export function findCompactStart(w,plot,near,free=()=>true){
  }
  return null;
 }
-export function trailerReceiveStatus(field,driver,trailer,cargo,unloading=0){
+// Um grão por vez na caçamba.
+export const grain=crop=>(CROPS[crop]??CROPS.wheat).toLowerCase();
+export function trailerReceiveStatus(field,driver,trailer,cargo,unloading=0,crop='wheat'){
  if(unloading>0)return msg(false,'Descarregando…');
  if(!trailer)return msg(false,'Estacione a carretinha ao lado da colheitadeira.');
- if(!field?.tank)return msg(false,'Colha trigo antes de descarregar.');
- if(field.crop!=='wheat')return msg(false,'A carretinha recebe apenas trigo neste teste.');
- if(cargo>=CART_LIMIT)return msg(false,'Carretinha cheia. Leve o trigo à moenda.');
+ if(!field?.tank)return msg(false,'Colha antes de descarregar.');
+ if(!Object.hasOwn(CROPS,field.crop))return msg(false,'A carretinha não recebe este grão.');
+ if(cargo>0&&field.crop!==crop)return msg(false,'A carretinha está com '+grain(crop)+'. Esvazie antes de carregar '+grain(field.crop)+'.');
+ if(cargo>=CART_LIMIT)return msg(false,'Carretinha cheia. Leve a carga ao silo ou à moenda.');
  if(Math.abs(driver?.speed??0)>.12)return msg(false,'Pare para descarregar.');
  const dx=trailer.x-driver.x,dz=trailer.z-driver.z,s=Math.sin(driver.yaw),c=Math.cos(driver.yaw);
  const side=dx*c-dz*s,long=dx*s+dz*c;
@@ -80,11 +84,12 @@ export function trailerReceiveStatus(field,driver,trailer,cargo,unloading=0){
  return msg(true,'Carretinha ao alcance do tubo.');
 }
 export function createCompactHaul(w,saved=null){
- let pose=null,trailer=null,attached=false,cargo=0;
+ let pose=null,trailer=null,attached=false,cargo=0,crop='wheat';
  if(saved?.version===1&&pairOk(saved.pose,w)&&pairOk(saved.trailer,w)){
   pose={...clean(saved.pose),speed:0,steer:0};trailer=clean(saved.trailer);
   attached=saved.attached===true&&dist(hitchOf(pose),noseOf(trailer))<.13;
   if(Number.isSafeInteger(saved.cargo)&&saved.cargo>=0&&saved.cargo<=CART_LIMIT)cargo=saved.cargo;
+  if(cargo&&Object.hasOwn(CROPS,saved.crop??''))crop=saved.crop;
  }
  function ensure(plot,near,free){
   if(pose)return pose;
@@ -149,28 +154,28 @@ export function createCompactHaul(w,saved=null){
    if(attached&&!compactClear(w,next,true))return false;
    pose=p;if(attached)trailer=next;return true;
   },
-  get pose(){return pose;},get trailer(){return trailer;},get attached(){return attached;},get cargo(){return cargo;},
+  get pose(){return pose;},get trailer(){return trailer;},get attached(){return attached;},get cargo(){return cargo;},get crop(){return crop;},
   intake(farm,id,driver,busy){
-   const state=trailerReceiveStatus(farm.get(id),driver,trailer,cargo,busy);
+   const state=trailerReceiveStatus(farm.get(id),driver,trailer,cargo,busy,crop);
    if(!state.ok)return state;
-   const n=farm.withdrawWheatTank(id,CART_LIMIT-cargo);
-   if(!n)return msg(false,'O tanque não tem trigo para descarregar.');
-   cargo+=n;return msg(true,'Trigo na carretinha: '+cargo+'/'+CART_LIMIT+'.',n);
+   const kind=farm.get(id).crop,n=farm.withdrawTank(id,CART_LIMIT-cargo);
+   if(!n)return msg(false,'O tanque está vazio.');
+   crop=kind;cargo+=n;return msg(true,CROPS[crop]+' na carretinha: '+cargo+'/'+CART_LIMIT+'.',n);
   },
   millStatus(mill){
-   if(!mill)return msg(false,'Instale uma moenda para receber o trigo.');
+   if(!mill)return msg(false,'Leve a carga a uma moenda ou a um silo.');
    if(!cargo)return msg(false,'A carretinha está vazia.');
    if(!attached||!pose)return msg(false,'Engate a carretinha.');
    if(Math.abs(pose.speed??0)>STOP)return msg(false,'Pare ao lado da moenda.');
    if(dist(mill,trailer)>2.45)return msg(false,'Leve a carretinha até a moenda.');
-   return msg(true,'Pode bascular o trigo na moenda.');
+   return msg(true,'Pode bascular a carga.');
   },
   deposit(farm,mill,limit=cargo){
    const state=this.millStatus(mill);if(!state.ok)return state;
    const n=Math.min(cargo,limit);
-   if(!(n>0)||!farm.receiveWheatAtMill(n))return msg(false,'Não há espaço no estoque do moinho.');
-   cargo-=n;return msg(true,n+' trigos entregues na moenda.',n);
+   if(!(n>0)||!farm.returnBags(crop,n))return msg(false,'Não há espaço para esta carga.');
+   cargo-=n;return msg(true,n+' de '+grain(crop)+' na moenda.',n);
   },
-  snapshot:()=>pose?{version:1,pose:clean(pose),trailer:clean(trailer),attached,cargo}:null,
+  snapshot:()=>pose?{version:1,pose:clean(pose),trailer:clean(trailer),attached,cargo,...(cargo&&crop!=='wheat'?{crop}:{})}:null,
  };
 }
