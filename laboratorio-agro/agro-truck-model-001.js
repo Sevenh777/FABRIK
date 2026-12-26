@@ -56,7 +56,7 @@ export function createAgroTruck(scene,{old=false}={}){
  for(const x of [-.58,.58])for(const z of [-.90,.95]){
   const pivot=new T.Group(),wheel=new T.Group();pivot.position.set(x,.266,z);pivot.add(wheel);root.add(pivot);
   tube(wheel,1,0,0,0,.265,.17);
-  if(old&&x>0&&z>0){looseCap=hinge(x+.102,.266,z);tube(looseCap,2,0,0,0,.12,.025);}
+  if(old&&x<0&&z>0){looseCap=hinge(x-.102,.266,z);tube(looseCap,2,0,0,0,.12,.025);}
   else tube(wheel,2,x<0?-.092:.092,0,0,.12,.025);
   wheels.push({pivot,wheel,front:z>0});
  }
@@ -87,7 +87,7 @@ export function createAgroTruck(scene,{old=false}={}){
   front.position.set(0,.42-.366*f.bumper,1.39+.44*f.bumper);
   front.rotation.x=.43*f.bumper;front.rotation.z=-.05*f.bumper;
   hood.rotation.x=-.26*f.hood;hood.rotation.z=.045*f.hood;
-  looseCap.position.set(.682-.45*f.cap,Math.max(.024,.266+.04*Math.sin(f.cap*Math.PI)-.24*f.cap**4),.95+1.58*f.cap);
+  looseCap.position.set(-.682-.12*f.cap,Math.max(.024,.266+.04*Math.sin(f.cap*Math.PI)-.24*f.cap**4),.95+1.58*f.cap);
   looseCap.rotation.set(.4*f.cap,.28*f.cap,1.48*f.cap,'XYZ');looseCap.rotateX(12*f.cap);
  },setInterior:on=>{mat[7].opacity=on?.05:.31;},eye:out=>root.localToWorld(out.copy(eye)),
  stats:{batches:sets.size,instancedSacks:sacks.instanceMatrix.count}};

@@ -77,7 +77,7 @@ import {addTrialMarker,addTrialMill} from './mill-trial-visual-001.js?v=002';
 
 import {createHaul,canHaulAt,haulRoadGuide,HAUL_LIMIT} from './truck-haul-001.js?v=006';
 import {createFlourContract,FLOUR_GOAL,flourNextStep} from './flour-contract-001.js?v=001';
-import {createAgroTruck} from './agro-truck-model-001.js?v=006';
+import {createAgroTruck} from './agro-truck-model-001.js?v=007';
 import {placeRoadMud,createMudTraction,mudStatusText,roadMudAt} from './road-mud-001.js?v=002';
 import {RAPTOR,raptorKmh,raptorCameraSpeed,raptorCourse,raptorTerrain,restoreRaptor,createRaptorDrive} from './ranger-raptor-001.js?v=007';
 import {createRangerRaptor,addRaptorRocks,addRaptorYard} from './ranger-raptor-model-001.js?v=008';
@@ -98,8 +98,8 @@ import {createCompactRig} from './compact-tractor-model-001.js?v=006';
 
 import {createCampaign,campaignSites,handJob,campaignLesson,FIRST_TRACTOR_PRICE,FIRST_COMBINE_PRICE,FLOUR_UNIT_PRICE,MILL_BATCH,FIRST_ORDER_FLOUR,FIRST_ORDER_BONUS,CAMP_CHAINS,RAW_PRICES,CAREER_ORDERS,campGoods,campProcessable,CAMP_FLEET} from './campaign-001.js?v=012';
 
-import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBlocks,insideHouse,localPoint,muralPoint,worldPoint,introKit,introTarget} from './campaign-arrival-001.js?v=003';
-import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=004';
+import {ARRIVAL_SECONDS,ARRIVAL_CAP,chooseHome,doorCenter,freshArrival,houseBlocks,houseFloor,insideHouse,localPoint,muralPoint,worldPoint,introKit,introTarget} from './campaign-arrival-001.js?v=004';
+import {makeArrivalScene,makeCampaignHome} from './campaign-home-model-001.js?v=005';
 import {addCampaignCounter,makeHandTools,addCampaignPress} from './campaign-visual-001.js?v=003';
 
 let weather,weatherView,snowView,snowActive=false,snowDateCheck=-Infinity,exitNotice='',exitNoticeUntil=0;
@@ -319,7 +319,7 @@ function showGameMenu(){
  endLogisticsBuild();
  showPanel('Configurações');
  panelGroup('Aparelho').append(button('Desempenho e temperatura',showPerformance));
- panelGroup('Modo de jogo').append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01114':'./?modo=carreira&v=01114';}));
+ panelGroup('Modo de jogo').append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01115':'./?modo=carreira&v=01115';}));
  const row=panelGroup('Partida'),reset=button('Começar do zero',()=>confirmProgress());reset.className='reset-confirm';
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  row.append(reset);
@@ -506,7 +506,7 @@ function campaignWalkStatus(){
  if(!p){
   btn.hidden=true;handActive=false;const goal=campaignGoal(null),target=goal.kind==='field'?null:campaignPoint(goal.kind);
   const ready=goal.stage==='createField'||campNear(target),action=goal.stage==='createField'?'Demarcar novo campo':ready?'Abrir '+campName[goal.kind]:null;
-  campMarker.visible=!!target&&!ready;if(campMarker.visible)campMarker.position.set(target.x,1.4,target.z);
+  campMarker.visible=!!target&&!ready;if(campMarker.visible)campMarker.position.set(target.x,1.4+(campHome?houseFloor(campHome,target.x,target.z):0),target.z);
   careerHint={title:goal.title,stage:goal.stage,point:target,y:1.4,ready,action,instruction:goal.detail,marker:campName[goal.kind]};
   uiText(el('operationTitle'),goal.title);uiText(el('operationInfo'),goal.detail);uiText(el('inspectWalk'),action??'Meu objetivo');
   return;
@@ -2744,7 +2744,7 @@ function canWalk(x,z){
  return ((isSandbox||!world.waterAt(i))&&(riverTrial?.depth(x,z)??0)<.38)||(!isSandbox&&!!world.publicRoads.mask[i]);
 }
 function applyWalkCamera(){
- const {x,z,yaw,pitch}=walk,y=.92+(earth?.height(x,z)??0);
+ const {x,z,yaw,pitch}=walk,y=.92+(earth?.height(x,z)??0)+(campHome?houseFloor(campHome,x,z):0);
  camera.position.set(x,y,z);
  walkLook.set(x+Math.sin(yaw)*Math.cos(pitch),y+Math.sin(pitch),z-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(walkLook);
 }
@@ -4689,7 +4689,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01114';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01115';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -4762,6 +4762,7 @@ function loop(now){
   drawFrame(now,dt);return;
  }
  if(noticeUntil&&now>=noticeUntil)hideNotice();
+ if(campHomeVisual){const p=walk&&worldPoint(campHome,walk.x,walk.z);campHomeVisual.userData.moveDoor(!!p&&(insideHouse(campHome,walk.x,walk.z)||Math.hypot(p.x-doorCenter.x,p.z-doorCenter.z)<1.95),dt);}
  el('trialAccess').hidden=!(nearTrialFocus()&&!panel.open);
  const showTruckYard=!isCampaign&&raptorYard&&mode==='map'&&!panel.open&&!marking&&Math.hypot(orbit.target.x-raptorYard.x,orbit.target.z-raptorYard.z)<2.4;
  el('raptorYardAccess').hidden=!showTruckYard;
@@ -5104,7 +5105,9 @@ async function boot(){
     if(campArrival!=='cinematic')campFilm.park();
    }else campArrival=null;
   }
-  const q=saveData?.walker;
+  let q=saveData?.walker;
+  // Save antigo com o jogador onde hoje há barril, lareira ou pilar: sai para o ponto livre mais próximo.
+  if(q&&campHome&&Number.isFinite(q.x)&&Number.isFinite(q.z)&&houseBlocks(campHome,q.x,q.z))near:for(let r=.1;r<=1.2;r+=.1)for(let i=0;i<16;i++){const x=q.x+r*Math.cos(i*Math.PI/8),z=q.z+r*Math.sin(i*Math.PI/8);if(canWalk(x,z)){q={...q,x,z};break near;}}
   campWalker=q&&[q.x,q.z,q.yaw,q.pitch].every(Number.isFinite)&&canWalk(q.x,q.z)?q:campArrival==='house'?campFilm.walkStart():{...map.spawn,yaw:0,pitch:-.32};
   scene.add(camera);handTools=makeHandTools(camera);
   campMarker=new T.Mesh(new T.OctahedronGeometry(.33),new T.MeshBasicMaterial({color:0xffdf79}));
@@ -5129,7 +5132,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.114 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.115 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5149,7 +5152,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.114 · SANDBOX':'LAB 0.1.114 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.115 · SANDBOX':'LAB 0.1.115 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);

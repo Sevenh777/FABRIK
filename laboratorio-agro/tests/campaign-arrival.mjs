@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {ARRIVAL_SECONDS,ARRIVAL_STOP,ARRIVAL_EXIT,ARRIVAL_BUMPER,ARRIVAL_HOOD,ARRIVAL_CAP,arrivalCamera,arrivalFrame,freshArrival,localPoint,worldPoint,houseBlocks,insideHouse,doorstep} from '../campaign-arrival-001.js';
+import {ARRIVAL_SECONDS,ARRIVAL_STOP,ARRIVAL_EXIT,ARRIVAL_BUMPER,ARRIVAL_HOOD,ARRIVAL_CAP,arrivalCamera,arrivalFrame,freshArrival,localPoint,worldPoint,houseBlocks,houseFloor,insideHouse,doorstep,CABIN} from '../campaign-arrival-001.js';
 
 test('arrival has a driving shot, spaced breakdown and two seconds to see the wreck',()=>{
  assert.equal(arrivalFrame(0).z,6);
@@ -29,7 +29,7 @@ test('tracking camera starts overhead, moves continuously and fits the breakdown
    previous=lens.position.clone();
    const targets=[[f.x-1.39,.8,f.z],[f.x+(t>=ARRIVAL_BUMPER?1.82:1.39),.35,f.z]];
    if(f.person)targets.push([-2.17+1.65*f.step,1.35,3.07+.63*f.step]);
-   if(t>=ARRIVAL_CAP)targets.push([-.18,.17,2.42]);
+   if(t>=ARRIVAL_CAP)targets.push([-.18,.17,3.46]);
    for(const xyz of targets){
     v.set(...xyz).project(lens);
     assert(Math.abs(v.x)<.95&&Math.abs(v.y)<.93,JSON.stringify({aspect,t,xyz,x:v.x,y:v.y}));
@@ -71,4 +71,38 @@ test('cabin guides tools and seed chest from four orientations, with clear appro
  assert.deepEqual(introKit({tools:true},'house'),{tools:true,seeds:false});
  assert.deepEqual(introKit(null,'farm'),{tools:true,seeds:true});
  assert.deepEqual(introKit({seeds:true},'house'),{tools:false,seeds:false});
+});
+
+test('steps are the only way onto the raised porch and the floor height never jumps along it',()=>{
+ for(const [c,s] of [[1,0],[0,1],[-1,0],[0,-1]]){
+  const h={x:20,z:29,c,s},at=(x,z)=>Object.values(localPoint(h,x,z)),{porch,steps,floor,barrel,stump,hearth}=CABIN;
+  let last=houseFloor(h,...at(.1,3.4));assert.equal(last,0);
+  for(let z=3.4;z>=0;z-=.05){
+   const y=houseFloor(h,...at(.1,z));assert(!houseBlocks(h,...at(.1,z)),'caminho livre em z='+z);
+   assert(y>=last-1e-9&&y-last<.05);last=y;
+  }
+  assert.equal(last,floor);
+  for(let z=1.95;z<porch.z1;z+=.05)for(const x of [porch.x0,porch.x1])assert(houseBlocks(h,...at(x,z)));
+  for(const x of [steps.x0-.1,steps.x1+.2])assert(houseBlocks(h,...at(x,porch.z1)));
+  for(const o of [barrel,stump,hearth])assert(houseBlocks(h,...at(o.x,o.z)));
+  // A área fechada a veículos e construções não cresceu: saves antigos continuam válidos.
+  assert(!houseBlocks(h,...at(0,2.66),true));assert(!houseBlocks(h,...at(2.15,0),true));
+ }
+});
+test('the cabin is one light model: shell, furniture and hinged door in few meshes',async()=>{
+ const {makeCampaignHome}=await import('../campaign-home-model-001.js');
+ const scene=new T.Scene(),home=makeCampaignHome(scene,{x:0,z:0,yaw:0,c:1,s:0});
+ assert.equal(scene.children.filter(o=>o.name==='Casa da primeira safra').length,1);
+ let meshes=0,triangles=0;const box=new T.Box3(),v=new T.Vector3();home.updateMatrixWorld(true);
+ home.traverse(o=>{if(!o.isMesh)return;meshes++;const p=o.geometry.attributes.position;triangles+=(o.geometry.index?.count??p.count)/3;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);assert(Number.isFinite(v.x+v.y+v.z));box.expandByPoint(v.applyMatrix4(o.matrixWorld));}});
+ assert(meshes<=24,'malhas: '+meshes);assert(triangles<11000,'triângulos: '+triangles);
+ assert(box.min.y<0&&box.min.y>-.2&&box.max.y>3.5&&box.max.y<4.4);
+ for(const name of ['Porta da cabana','Ferramentas no suporte','Baú de sementes','Tampa articulada','Sementes de trigo'])assert(home.getObjectByName(name),name);
+ const {moveDoor,doorOpen,setKit}=home.userData;assert.equal(doorOpen(),0);assert(!moveDoor(false,.1));
+ for(let i=0;i<20;i++)moveDoor(true,.05);assert.equal(doorOpen(),1);
+ // Aberta, a folha encosta na parede e deixa o vão livre.
+ home.updateMatrixWorld(true);const leaf=new T.Box3().setFromObject(home.getObjectByName('Porta da cabana'));assert(leaf.min.x>.36&&leaf.min.z>1.30);
+ for(let i=0;i<20;i++)moveDoor(false,.05);assert.equal(doorOpen(),0);
+ setKit({tools:true,seeds:true});assert(!home.getObjectByName('Ferramentas no suporte').visible);assert(!home.getObjectByName('Sementes de trigo').visible);
 });

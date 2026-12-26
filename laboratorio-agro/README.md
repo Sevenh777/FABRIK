@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.114
+# FABRIK Agro · LAB 0.1.115
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -569,3 +569,8 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 ### LAB 0.1.114 — Avisos visíveis no mapa
 - Carreira e Sandbox: avisos pontuais (lugar localizado, partida salva, veículo retirado, falta de espaço) aparecem numa barra na parte de baixo do mapa, mesmo com o menu fechado. Somem sozinhos ou no ✕; quando há próximo passo, trazem o botão (Caminhar, Abrir balcão, Ver ficha, Demarcar campo).
 - Confirmar e Cancelar da demarcação saem do menu para uma barra própria. Progresso contínuo dos ajudantes continua só no menu. Saves e regras iguais.
+
+### LAB 0.1.115 — Cabana inicial remodelada
+- Carreira: a cabana ganhou fundação de pedra, tábuas envelhecidas, telhado de zinco danificado com madeiramento à vista, chaminé com lareira, janelas com venezianas, porta com reforços diagonais, varanda com degraus, barril e toco. Mesmo lugar, mesmos móveis e mesmos objetivos.
+- O piso é elevado: a câmera sobe pelos degraus, único acesso à varanda. A porta abre sozinha quando o jogador se aproxima. Medidas em `CABIN` (`campaign-arrival-001.js`), usadas pelo modelo e pelas colisões; casca em `campaign-cabin-shell-001.js`.
+- Na abertura, a calota do caminhão cai pelo lado da estrada, para não atravessar os degraus. Saves sem mudança de formato; jogador salvo sobre um objeto novo é levado ao ponto livre mais próximo.
