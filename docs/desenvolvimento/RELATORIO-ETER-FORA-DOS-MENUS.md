@@ -1,6 +1,6 @@
 # Relatório — Projeto Éter fora dos menus
 
-**Versões:** LAB 0.3.122 (anterior) → **0.3.123** (proposta) | **Branch:** `claude/gifted-lamport-dm5yo7`, a partir de `ab7edc7` | **Estado:** aguardando aprovação
+**Versões:** LAB 0.3.122 (anterior) → **0.3.123** (oficial) | **Branch:** `claude/gifted-lamport-dm5yo7`, a partir de `ab7edc7` | **Estado:** aprovada e mesclada (PR #92)
 
 ## 1. Pedido
 Retirar dos menus tudo que diz respeito ao Projeto Éter. Manter só o diário coletado no cofre do programador, guardado no Inventário e disponível para leitura.

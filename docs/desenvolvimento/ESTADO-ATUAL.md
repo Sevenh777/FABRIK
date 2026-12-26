@@ -5,8 +5,8 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #88 (`9367cca`).
-- Versão do jogo: 0.3.122 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #92.
+- Versão do jogo: 0.3.123 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -49,6 +49,7 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 06.5 — Capítulo C04, automação logística | Aprovada e mesclada (PR #86) |
 | 06.6 — Capítulo C05, armazenamento | Concluída e mesclada (PR #87, `7ddaa12`) |
 | 06 — Conclusão: C06 a C11, ajuda, microtutoriais, Central e cutscene introdutória | Aprovada e mesclada (PR #88, `9367cca`; `RELATORIO-FASE-06.md`) |
+| Projeto Éter fora dos menus | Aprovada e mesclada (PR #92) |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial: teste com iniciantes e em aparelho físico | Pendente |
 | Narrativa e cutscene final | Pendente |
@@ -424,11 +425,11 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Pendente: teste em aparelhos reais e com iniciantes.
 
 ### Projeto Éter fora dos menus (26/12/2026)
-- Branch: `claude/gifted-lamport-dm5yo7`; base `ab7edc7`. Versão: 0.3.122 → 0.3.123 (proposta).
+- Branch: `claude/gifted-lamport-dm5yo7`; base `ab7edc7`. Versão: 0.3.122 → 0.3.123.
 - Pedido do proprietário: retirar dos menus tudo sobre o Projeto Éter. Fica só o Diário do programador, coletado no cofre e lido no Inventário.
 - Módulo narrativo e campo `eterStory` do save conservados, sem interface. Formato do save sem alteração.
 - Testes: 82 de 82 aprovados. Detalhes em `RELATORIO-ETER-FORA-DOS-MENUS.md`.
-- Aprovação e mesclagem: pendentes.
+- Aprovação e mesclagem: aprovada e mesclada em 26/12/2026 (PR #92).
 
 ## Pendências
 - Projeto Éter: os documentos 04, 05 e 08 ainda preveem um diário de investigação na interface. Alinhar com a decisão de 26/12/2026.
