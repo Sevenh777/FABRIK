@@ -177,3 +177,11 @@ test('de frente para a parede o trator para; as rodas só cedem ao raspar numa q
  const corner=(x,z)=>z>2&&x>.3;const q=run(corner,0,300);assert(q.z>1.6&&q.x>.05,'contorna a quina');
  assert(run(corner,0,300,{...OPTS,deflect:0}).z<1.31,'outros veículos mantêm o comportamento');
 });
+test('carretinha solta rente à parede volta a engatar com o trator quase alinhado',()=>{
+ for(const yaw of [-.09,0,.09])for(const dx of [-.07,0,.07]){
+  const w=flat();w.agroBlockAt=(i,x)=>x>30.515;
+  const nose=31.02,p={x:30+dx+Math.sin(yaw)*.79,z:nose+Math.cos(yaw)*.79,yaw,speed:0};
+  const rig=createCompactHaul(w,{version:1,pose:p,trailer:{x:30,z:30,yaw:0},attached:false,cargo:4});
+  assert(rig.hitch().ok,yaw+' '+dx);assert(compactClear(w,rig.trailer,true));assert.equal(rig.cargo,4);
+ }
+});

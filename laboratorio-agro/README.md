@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.117
+# FABRIK Agro · LAB 0.1.118
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -586,3 +586,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Carretinha encostada numa parede desliza com o engate em vez de prender o conjunto.
 - Carretinha solta em curva: o trator pode se afastar dela (nunca avançar sobre ela) e reengatar no ângulo em que a soltou.
 - Sem mudança no formato do save.
+
+### LAB 0.1.118 — Engate junto a obstáculos (01.2, parte 2)
+- Arado e semeadeira soltos rente a uma parede, num canto ou ao lado de outro implemento voltam a engatar quando o trator está alinhado. O implemento pode encostar no obstáculo ao acompanhar o pino, sem o miolo entrar nele, e o trator consegue sair.
+- Com o trator desalinhado e pouco espaço, o aviso agora diz para alinhar melhor.
+- A carretinha rente a uma parede se ajusta ao pino ao engatar.
+- Salvar com o implemento encostado e reabrir mantém o engate, em vez de devolvê-lo ao pátio. Sem mudança no formato do save.

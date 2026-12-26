@@ -12,6 +12,10 @@ const result=(ok,reason)=>({ok,reason});
 export const toolPoint=(p,u,v)=>({x:p.x+u*Math.cos(p.yaw)+v*Math.sin(p.yaw),z:p.z-u*Math.sin(p.yaw)+v*Math.cos(p.yaw)});
 export const tractorPin=(p,hitchOffset=HITCH)=>({...toolPoint(p,0,-hitchOffset),yaw:p.yaw});
 const taps=[[0,-.49],[-.46,-.46],[.46,-.46],[-.46,-1.04],[.46,-1.04],[0,-1.12]];
+// Miolo do implemento, 0,2 para dentro. Solto rente a uma parede, ele encosta nela ao
+// acompanhar o pino de um trator já alinhado: esse contato é aceito, o miolo nunca entra.
+const core=[[0,-.66],[-.26,-.66],[.26,-.66],[-.26,-.84],[.26,-.84],[0,-.92]];
+const SNUG={gap:.121,angle:.101};
 
 export function restoreImplementYard(w,saved){
  const y=saved?.version===1?saved.yard:null;
@@ -41,19 +45,19 @@ export function implementContains(p,x,z){
  const across=dx*c-dz*s,along=dx*s+dz*c;
  return Math.abs(across)<.48&&along<-.27&&along>-1.16;
 }
-function clear(w,p){
+function clear(w,p,points=taps){
  if(!valid(p,w))return false;
- return taps.every(([u,v])=>{const q=toolPoint(p,u,v);return canAgroGroundCross(w,w.idx(Math.round(q.x),Math.round(q.z)),q.x,q.z);});
+ return points.every(([u,v])=>{const q=toolPoint(p,u,v);return canAgroGroundCross(w,w.idx(Math.round(q.x),Math.round(q.z)),q.x,q.z);});
 }
 export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=false,{hitchOffset=HITCH,halfWidth=0,external=()=>false,disabled=()=>false}={}){
  const pinFor=p=>tractorPin(p,hitchOffset);
  const tools={};let attached=null,lowered=false;
  for(const id of ids){
   const existing=old?.version===1?old.tools?.[id]:null;
-  const p=valid(existing,w)&&clear(w,existing)?existing:yard?.slots[id];
+  const p=valid(existing,w)&&clear(w,existing,core)?existing:yard?.slots[id];
   if(p)tools[id]=copy(p);
  }
- if(tractor&&!hasTrailer&&old?.version===1&&Object.hasOwn(tools,old.attached)&&clear(w,pinFor(tractor)))attached=old.attached;
+ if(tractor&&!hasTrailer&&old?.version===1&&Object.hasOwn(tools,old.attached)&&clear(w,pinFor(tractor),core))attached=old.attached;
  function getPos(id,pose){return id===attached&&pose?pinFor(pose):tools[id]??null;}
  function occupies(x,z,except=attached){
   return external(x,z)||ownOccupies(x,z,except);
@@ -61,6 +65,7 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
  function ownOccupies(x,z,except=attached){
   return ids.some(id=>id!==except&&tools[id]&&implementContains(tools[id],x,z));
  }
+ const hits=(q,points,except)=>points.reduce((n,at)=>{const a=toolPoint(q,...at);return n+(!clear(w,q,[at])||occupies(a.x,a.z,except)?1:0);},0);
  function status(p,hasTrailer){
   if(attached)return {id:attached,ok:!lowered&&Math.abs(p?.speed??0)<=STOP,detach:true,
    reason:lowered?'Levante o implemento antes de desengatar.':'Pare para desengatar.'};
@@ -73,15 +78,18 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   const parked=tools[best];
   if(Math.abs(angle(p.yaw,parked.yaw))>.43)return {id:best,ok:false,reason:'Endireite o trator e alinhe os engates.'};
   if(Math.abs(p.speed??0)>STOP)return {id:best,ok:false,reason:'Pare para engatar.'};
-  if(!clear(w,pin)||taps.some(([u,v])=>{const q=toolPoint(pin,u,v);return occupies(q.x,q.z,best);}))
-   return {id:best,ok:false,reason:'Falta espaço para encaixar o implemento.'};
+  if(hits(pin,taps,best)){
+   const aligned=d<=SNUG.gap&&Math.abs(angle(p.yaw,parked.yaw))<=SNUG.angle;
+   if(!aligned)return {id:best,ok:false,reason:'Pouco espaço aqui. Alinhe melhor o trator para engatar.'};
+   if(hits(pin,core,best))return {id:best,ok:false,reason:'Falta espaço para encaixar o implemento.'};
+  }
   return {id:best,ok:true,reason:''};
  }
  function hitch(p,hasTrailer){
   const state=status(p,hasTrailer);if(!state.ok)return result(false,state.reason);
   if(state.detach){
    const pin=pinFor(p);
-   if(!clear(w,pin)||taps.some(([u,v])=>{const q=toolPoint(pin,u,v);return occupies(q.x,q.z,attached);}))
+   if(hits(pin,taps,attached))
     return result(false,'Estacione num lugar livre para soltar o implemento.');
    tools[attached]=pin;attached=null;lowered=false;
    return result(true,IMPLEMENTS[state.id].name+' estacionado.');
@@ -94,13 +102,14 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   if(Math.abs(p.speed??0)>STOP)return result(false,'Pare para baixar ou levantar o implemento.');
   lowered=!lowered;return result(true,lowered?'Implemento baixado. Avance pelas faixas.':'Implemento levantado.');
  }
- function movementBlock(p){
+ // Um implemento já encostado pode raspar para sair; livre, não volta a encostar.
+ function movementBlock(p,previous=null){
   for(const [u,v] of [[-.49,-.59],[.49,-.59],[-.43,.52],[.43,.52],[0,0]]){
    const q=toolPoint(p,u,v);if(occupies(q.x,q.z))return 'implement';
   }
   if(attached){
    const q=pinFor(p);
-   if(!clear(w,q)||taps.some(([u,v])=>{const a=toolPoint(q,u,v);return occupies(a.x,a.z);}))return 'implementSpace';
+   if(hits(q,taps,attached)&&(!previous||!hits(pinFor(previous),taps,attached)||hits(q,core,attached)))return 'implementSpace';
   }
   return null;
  }

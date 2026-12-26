@@ -100,13 +100,13 @@ export function createCompactHaul(w,saved=null){
  }
  const cartBlock=p=>compactBlock(w,p,true)||edgeBlock(p,cartEdge,trailer);
  // Encostada numa parede, a carretinha raspa e desliza com o engate em vez de prender o trator.
- function nextTrailer(q){
+ function nextTrailer(q,turns=[0,.02,-.02,.05,-.05]){
   const next=trailerAfterMove(q,trailer);
   if(!next)return {next,block:'hitch'};
   const block=cartBlock(next);
   if(block&&block!=='boundary'){
    const hitch=hitchOf(q);
-   for(const turn of [0,.02,-.02,.05,-.05]){
+   for(const turn of turns){
     const yaw=trailer.yaw+turn;
     if(Math.abs(ang(q.yaw,yaw))>JACK)continue;
     const p={x:hitch.x-Math.sin(yaw)*DRAWBAR,z:hitch.z-Math.cos(yaw)*DRAWBAR,yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw))};
@@ -136,8 +136,10 @@ export function createCompactHaul(w,saved=null){
   const gap=dist(hitchOf(pose),noseOf(trailer));
   // Com o pino ainda no lugar, vale o mesmo ângulo em que ela pode ser solta.
   if(gap>.59||Math.abs(ang(pose.yaw,trailer.yaw))>(gap<.13?JACK+.01:.65))return msg(false,'Dê ré e alinhe o engate com a ponta da carretinha.');
-  const candidate=trailerAfterMove(pose,trailer);
-  if(!candidate||!compactClear(w,candidate,true))return msg(false,'Falta espaço para engatar.');
+  let candidate=trailerAfterMove(pose,trailer);
+  // Rente a uma parede, ela se ajusta ao pino como quando é puxada.
+  if(candidate&&!compactClear(w,candidate,true)){const {next,block}=nextTrailer(pose,[0,.03,-.03,.06,-.06,.1,-.1,.15,-.15]);candidate=block?null:next;}
+  if(!candidate)return msg(false,'Falta espaço para engatar.');
   trailer=candidate;attached=true;return msg(true,'Carretinha engatada.');
  }
  return {ensure,canDrive,driveBlock,moved,hitch,
