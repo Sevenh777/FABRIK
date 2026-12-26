@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.116
+# FABRIK Agro · LAB 0.1.117
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -579,3 +579,10 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Escavadeira: não fica mais presa quando a borda do próprio buraco cede sob a esteira; pode sair, desde que o movimento não aumente o desnível. Ao reabrir a partida, permanece onde parou em vez de ser deslocada. O limite para entrar em degraus altos é o mesmo (1,08).
 - Arado e semeadeira engatados no trator grande são desenhados e salvos no pino real (antes, 0,09 célula adiantados, com um salto ao soltar).
 - Sem mudança em regras, controles ou formato do save.
+
+### LAB 0.1.117 — Carretinha dobrada no engate (01.2, parte 1)
+- Trator compacto: ao chegar ao ângulo máximo do engate, a carretinha é empurrada junto com o trator em vez de travá-lo. O ângulo máximo e as colisões são os mesmos.
+- Quinas de construções não encaixam mais no meio do trator ou da carretinha. Ao raspar numa quina, as rodas cedem devagar para o lado livre e o contato afasta o corpo aos poucos; de frente para uma parede, o trator para como antes. Vale só para o trator compacto.
+- Carretinha encostada numa parede desliza com o engate em vez de prender o conjunto.
+- Carretinha solta em curva: o trator pode se afastar dela (nunca avançar sobre ela) e reengatar no ângulo em que a soltou.
+- Sem mudança no formato do save.

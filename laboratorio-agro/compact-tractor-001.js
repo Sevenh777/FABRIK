@@ -12,6 +12,11 @@ const noseOf=p=>point(p,0,DRAWBAR);
 const pairOk=(p,w)=>p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&p.x>=0&&p.z>=0&&p.x<w.W&&p.z<w.H;
 const bodyPoints=[[0,0],[-.38,-.56],[.38,-.56],[-.40,.07],[.40,.07],[-.33,.71],[.33,.71]];
 const cartPoints=[[0,0],[-.51,-.62],[.51,-.62],[-.51,.55],[.51,.55],[0,.86]];
+// Contorno mais fechado, só para dirigir: sem ele a quina de uma construção entra
+// no vão entre dois pontos e o conjunto fica encaixado nela.
+const side=(u,vs)=>vs.flatMap(v=>[[-u,v],[u,v]]);
+const bodyEdge=[...side(.38,[-.35,-.14]),...side(.37,[.28,.50]),[0,-.56],[0,.71]];
+const cartEdge=[...side(.51,[-.39,-.16,.08,.31]),[0,-.62],[0,.55]];
 const msg=(ok,reason,quantity=0)=>({ok,reason,quantity});
 
 function compactBlock(w,p,cart=false){
@@ -20,18 +25,33 @@ function compactBlock(w,p,cart=false){
 }
 export function compactClear(w,p,cart=false){return !compactBlock(w,p,cart);}
 export const parkedTrailerBehind=p=>({...point(p,0,-HITCH-DRAWBAR),yaw:p.yaw});
+// Ângulo máximo no engate. Dali em diante a carretinha é empurrada junto com o
+// trator, em vez de travá-lo; um salto maior que JACK_PUSH não é um movimento real.
+const JACK=1.06,JACK_PUSH=.25;
 export function trailerAfterMove(tractor,trailer){
  const hitch=hitchOf(tractor),dx=hitch.x-trailer.x,dz=hitch.z-trailer.z;
  const d=Math.hypot(dx,dz);
  if(d<.14)return null;
- const yaw=Math.atan2(dx,dz);
- if(Math.abs(ang(tractor.yaw,yaw))>1.06)return null;
+ const yaw=Math.atan2(dx,dz),bend=ang(tractor.yaw,yaw);
+ if(Math.abs(bend)>JACK+JACK_PUSH)return null;
+ if(Math.abs(bend)>JACK){
+  const y=tractor.yaw+Math.sign(bend)*JACK;
+  return {x:hitch.x-Math.sin(y)*DRAWBAR,z:hitch.z-Math.cos(y)*DRAWBAR,yaw:Math.atan2(Math.sin(y),Math.cos(y))};
+ }
  return {x:hitch.x-dx/d*DRAWBAR,z:hitch.z-dz/d*DRAWBAR,yaw};
 }
 export function trailerOccupies(trailer,x,z,extra=0){
  if(!trailer)return false;
  const dx=x-trailer.x,dz=z-trailer.z,s=Math.sin(trailer.yaw),c=Math.cos(trailer.yaw);
  return Math.abs(dx*c-dz*s)<.51+extra&&Math.abs(dx*s+dz*c)<.65+extra;
+}
+// Quanto o corpo do trator está dentro da folga da carretinha estacionada; 0 = livre.
+function trailerOverlap(p,trailer){
+ const s=Math.sin(trailer.yaw),c=Math.cos(trailer.yaw);
+ return bodyPoints.reduce((n,[u,v])=>{
+  const a=point(p,u,v),dx=a.x-trailer.x,dz=a.z-trailer.z;
+  return n+Math.max(0,Math.min(.56-Math.abs(dx*c-dz*s),.70-Math.abs(dx*s+dz*c)));
+ },0);
 }
 export function findCompactStart(w,plot,near,free=()=>true){
  const origin=plot??{x:near.x-2,z:near.z-2,width:5,depth:5};
@@ -72,22 +92,50 @@ export function createCompactHaul(w,saved=null){
   if(!start)return null;
   pose={...start,speed:0,steer:0};trailer=parkedTrailerBehind(start);attached=true;return pose;
  }
- function driveBlock(x,z,yaw){
-  const q={x,z,yaw},block=compactBlock(w,q);
-  if(block||!trailer)return block;
-  if(!attached)return bodyPoints.some(([u,v])=>{const a=point(q,u,v);return trailerOccupies(trailer,a.x,a.z,.05);})?'trailer':null;
+ const inside=(p,edge)=>edge.reduce((n,at)=>n+(agroFootprintBlock(w,p.x,p.z,p.yaw,[at])?1:0),0);
+ // Quem já está encaixado (save antigo, por exemplo) pode sair, sem se aprofundar.
+ function edgeBlock(p,edge,previous){
+  const n=inside(p,edge);
+  return n&&!(previous&&n<=inside(previous,edge))?agroFootprintBlock(w,p.x,p.z,p.yaw,edge):null;
+ }
+ const cartBlock=p=>compactBlock(w,p,true)||edgeBlock(p,cartEdge,trailer);
+ // Encostada numa parede, a carretinha raspa e desliza com o engate em vez de prender o trator.
+ function nextTrailer(q){
   const next=trailerAfterMove(q,trailer);
-  return next?compactBlock(w,next,true):'hitch';
+  if(!next)return {next,block:'hitch'};
+  const block=cartBlock(next);
+  if(block&&block!=='boundary'){
+   const hitch=hitchOf(q);
+   for(const turn of [0,.02,-.02,.05,-.05]){
+    const yaw=trailer.yaw+turn;
+    if(Math.abs(ang(q.yaw,yaw))>JACK)continue;
+    const p={x:hitch.x-Math.sin(yaw)*DRAWBAR,z:hitch.z-Math.cos(yaw)*DRAWBAR,yaw:Math.atan2(Math.sin(yaw),Math.cos(yaw))};
+    if(!cartBlock(p))return {next:p,block:null};
+   }
+  }
+  return {next,block};
+ }
+ function driveBlock(x,z,yaw){
+  const q={x,z,yaw},block=compactBlock(w,q)||edgeBlock(q,bodyEdge,pose);
+  if(block||!trailer)return block;
+  if(!attached){
+   // Recém-solta em curva, a carretinha encosta no trator: ele pode se afastar, não avançar sobre ela.
+   const now=trailerOverlap(q,trailer);
+   return now>0&&!(pose&&now<=trailerOverlap(pose,trailer)+1e-6)?'trailer':null;
+  }
+  return nextTrailer(q).block;
  }
  function canDrive(x,z,yaw){return !driveBlock(x,z,yaw);}
  function moved(p){
-  pose=p;if(attached&&trailer){const v=trailerAfterMove(p,trailer);if(v)trailer=v;}
+  pose=p;if(attached&&trailer){const {next}=nextTrailer(p);if(next)trailer=next;}
  }
  function hitch(){
   if(!pose||!trailer)return msg(false,'Abra o trator pequeno para usar a carretinha.');
   if(Math.abs(pose.speed??0)>STOP)return msg(false,'Pare o trator antes de mexer no engate.');
   if(attached){attached=false;return msg(true,'Carretinha estacionada.');}
-  if(dist(hitchOf(pose),noseOf(trailer))>.59||Math.abs(ang(pose.yaw,trailer.yaw))>.65)return msg(false,'Dê ré e alinhe o engate com a ponta da carretinha.');
+  const gap=dist(hitchOf(pose),noseOf(trailer));
+  // Com o pino ainda no lugar, vale o mesmo ângulo em que ela pode ser solta.
+  if(gap>.59||Math.abs(ang(pose.yaw,trailer.yaw))>(gap<.13?JACK+.01:.65))return msg(false,'Dê ré e alinhe o engate com a ponta da carretinha.');
   const candidate=trailerAfterMove(pose,trailer);
   if(!candidate||!compactClear(w,candidate,true))return msg(false,'Falta espaço para engatar.');
   trailer=candidate;attached=true;return msg(true,'Carretinha engatada.');
