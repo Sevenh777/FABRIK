@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.112
+# FABRIK Agro · LAB 0.1.113
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -559,3 +559,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Menu → Construção → Silo agrícola: modelo de silo metálico corrugado com teto cônico, escada, moega e expedição; 2 × 2 células, 512 unidades de trigo, milho ou canola. Entrada azul e saída laranja orientáveis e conectáveis. Guarda lotes do inventário ou recebe trigo da carretinha estacionada junto à moega. O grão sai automaticamente conforme o filtro, sem consumir material se a esteira estiver ocupada.
 - Depósito logístico de duas células (128 unidades) recebe e distribui grãos, farinha, fubá e óleo embalado, podendo ficar pausado para armazenar a produção. Retirada e depósito de lotes, filtro por produto, proteção contra remoção com estoque. Tudo é gravado no mesmo save.
 - Construções gratuitas enquanto a loja de maquinário ainda está em definição.
+
+### LAB 0.1.113 — Menu da fazenda organizado
+- Menu principal com resumo (saldo, campos, estoque), objetivo em destaque e ações em quatro grupos: Fazenda, Frota e comércio, Construir e Jogo. "Obras" passa a Terraplanagem e "Nova partida" a Configurações. Tocar no mapa ou Esc fecha o menu.
+- A pé, depois da cabana: Meus campos, Estoque, Veículos e Comércio abrem sem encerrar a caminhada.
+- Carreira ganha tela própria de Estoque (antes repetia Meu objetivo) e separa Minhas máquinas de À venda na concessionária. Telas de veículos, construção e configurações agrupadas por função.
+- Mudança só de interface: preços, regras, controles e saves iguais.

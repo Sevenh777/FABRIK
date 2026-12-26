@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.112 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.113 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -55,6 +55,7 @@ try {
  function desc(node){return node.children.flatMap(c=>[c,...desc(c)]);}
  const click=rx=>{const b=find(els.get('panelBody'),rx);assert(b&&!b.disabled,'botão habilitado: '+rx);b.onclick();};
  const {localPoint}=await import('../campaign-arrival-001.js');
+ els.get('quickMenu').onclick();assert(els.get('farmLinks').hidden,'gestão só depois da cabana');els.get('quickMenu').onclick();
  assert.equal(els.get('careerGuide').hidden,false);
  assert.match(els.get('careerStep').textContent,/Entre na cabana/);
  assert(els.get('careerAction').hidden);
@@ -99,6 +100,15 @@ try {
  els.get('compactHitch').onclick();assert(g.compactHaul.attached,'engate antigo continua funcional');
  els.get('boardVehicle').onclick();assert.equal(g.mode,'walk');assert(!els.get('boardVehicle').hidden);assert.equal(els.get('boardVehicleLabel').textContent,'Entrar');assert(g.pedestrianClear(g.walk.x,g.walk.z));
  console.log('Porta entra e sai, movimento impede a saída, carretinha desengatada pelo atalho sem perder posição/carga e reengatada; desembarque seguro.');
+ // Gestão a pé: estoque, veículos e comércio abrem sem interromper a caminhada.
+ els.get('quickMenu').onclick();assert(!els.get('farmLinks').hidden);
+ for(const [id,title] of [['linkFields','Meus campos'],['linkStock','Estoque'],['linkFleet','Veículos'],['linkTrade','Comércio']]){
+  els.get(id).onclick();assert.equal(els.get('panelTitle').textContent,title);assert.equal(g.mode,'walk');els.get('close').onclick();
+ }
+ els.get('exit').onclick();assert.equal(g.mode,'map');els.get('quickMenu').onclick();
+ assert.equal(els.get('menuCash').textContent,'R$ 64');assert.equal(els.get('menuFields').textContent,'1');
+ assert(els.get('orderInfo').textContent);
+ els.get('quickMenu').onclick();els.get('walk').onclick();assert.equal(g.mode,'walk');
  g.campaignCropMenu();click(/Milho/);assert.equal(g.farm.get(p.id).crop,'corn');
  move(g.campSites.market);g.campaignMarket();click(/Aceitar Fubá/);
  assert.equal(g.campaign.state().contracts.corn1,'active');

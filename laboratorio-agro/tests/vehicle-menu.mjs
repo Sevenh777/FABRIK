@@ -16,9 +16,10 @@ function setup({fields=[],mill=null,pose=null,plane=false}={}){
   earth:null,mudPatches:[],raptorYard:null,raptorCircuit:null,compactYard:null,largeYard:null,haul:{pose},millTrial:{state:()=>({mill})},planeMesh:plane,cropName:p=>p.crop,FIELD_LOOKUP:{raw:{label:'Solo neutro'},ripe:{label:'Pronto para colher'}}};
  const code=source.slice(source.indexOf('function vehicleCard('),source.indexOf('function bind(){'));
  runInNewContext(code+'\nshowVehicles();',ctx);
- const cards=()=>body.children[0].children;
+ const cards=()=>body.children.flatMap(n=>n.children).filter(n=>n.className==='vehicle-card');
+ const groups=()=>body.children.filter(n=>n.className==='panel-group').map(n=>n.textContent);
  const by=name=>cards().find(x=>x.children[0].textContent===name);
- return {events,panel,body,cards,by};
+ return {events,panel,body,cards,by,groups};
 }
 test('mapa aponta para uma tela dedicada, sem quatro atalhos de veículos nem referências antigas',()=>{
  const nav=html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
@@ -31,6 +32,7 @@ test('mapa aponta para uma tela dedicada, sem quatro atalhos de veículos nem re
 });
 test('tela reúne cinco veículos e explica caminhão, avião e colheitadeira indisponíveis',()=>{
  const m=setup();assert.equal(m.panel.title,'Veículos');assert.equal(m.cards().length,5);
+ assert.deepEqual(m.groups(),['Lavoura','Transporte e trilha']);
  assert.match(m.by(SET7_NAMES.truck).children[1].textContent,/instalar uma moenda/);
  assert(m.by(SET7_NAMES.truck).disabled);assert(m.by(SET7_NAMES.plane).disabled);assert(m.by(SET7_NAMES.combine).disabled);
  m.by(SET7_NAMES.compact).onclick();m.by(SET7_NAMES.tractor).onclick();
@@ -45,4 +47,17 @@ test('caminhão e avião usam as entradas existentes; colheitadeira confirma o c
  m.body.children.at(-1).onclick();assert.equal(m.panel.title,'Veículos');
  const only=setup({mill:{},fields:[{id:2}]});assert(!only.by(SET7_NAMES.truck).disabled);
  only.by(SET7_NAMES.combine).onclick();assert.deepEqual(only.events,[['drive',2,'harvest']]);
+});
+
+test('menu principal agrupa cada ação uma única vez e mantém as entradas da fazenda',()=>{
+ const hud=html.slice(html.indexOf('<header id="hud">'),html.indexOf('</header>'));
+ const groups=[...hud.matchAll(/<section class="menu-group" aria-label="([^"]+)">([\s\S]*?)<\/section>/g)]
+  .map(([,name,body])=>[name,[...body.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1])]);
+ assert.deepEqual(groups,[
+  ['Fazenda',['homePlot','mark','inventory','helpersMenu']],['Frota e comércio',['vehicles','companies']],
+  ['Construir',['construction','earthMenu']],['Jogo',['save','gameMenu']]
+ ]);
+ for(const id of ['flourOrder','walk','quickMenu','linkFields','linkStock','linkFleet','linkTrade',...groups.flatMap(g=>g[1])])
+  assert.equal(html.split('id="'+id+'"').length,2,id);
+ for(const [,icon] of html.matchAll(/href="#(mi-[a-z]+)"/g))assert(html.includes('<symbol id="'+icon+'"'),icon);
 });
