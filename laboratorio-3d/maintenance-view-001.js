@@ -23,6 +23,7 @@ export function fullText(core,kit){
  const all=Object.entries(core.maintenance.fullKits).filter(([k])=>core.maintenance.kits[core.maintenance.kitFor(k)]===kit).map(([,n])=>n);
  return 'Recuperação completa: de '+Math.min(...all)+' a '+Math.max(...all)+' unidades, conforme o porte da máquina.';
 }
+const tag=(e,name)=>{e.dataset.service=name;return e;};
 function kitsFor(core,list,part){
  const out={};for(const c of list){const k=core.conditionAt(...Object.values(core.coords(c.index)));out[k.kit]=(out[k.kit]||0)+(part?Math.min(part,k.need):k.need);}
  return out;
@@ -32,21 +33,24 @@ function kitsFor(core,list,part){
 export function conditionCard(core,p,{element,button,act,openPanel}){
  if(!core.conditionAt(p.x,p.z))return null;
  const card=element('div','ui-card conditionCard'),title=element('strong'),bar=element('progress'),text=element('span','powerNote'),
-  ahead=element('span','powerNote'),order=element('strong','orderLine'),actions=element('div','conditionActions');
+  ahead=element('span','powerNote'),kits=element('span','powerNote'),order=element('strong','orderLine'),actions=element('div','conditionActions');
+ // O treinamento pode trocar o campo por um botão: o texto vai para o que estiver no cartão.
+ kits.dataset.field='kits';
  bar.max=1;bar.setAttribute('aria-label','Integridade');
- card.append(title,bar,text,ahead,order,actions);let key=null;
+ card.append(title,bar,text,ahead,kits,order,actions);let key=null;
  card.refresh=()=>{
   const c=core.conditionAt(p.x,p.z);if(!c)return;
   const generator=core.powerNodes[c.type]?.kind==='generator',o=c.order;
   card.style.setProperty('--state',conditionLevels[c.level].color);
   title.textContent='Integridade '+percent(c.integrity);bar.value=c.integrity;text.textContent=conditionText(c,generator);ahead.textContent=forecastText(c);
   order.hidden=!o;if(o)order.textContent=MODE[o.mode]+' · '+orderText(o);
-  const need=kitCount(core,c.kit,c.need),next=JSON.stringify([o?.mode,c.integrity<1,need,c.reachable]);if(next===key)return;key=next;
+  const need=kitCount(core,c.kit,c.need),field=card.querySelector('[data-field=kits]');field.hidden=c.integrity>=1;field.textContent='Para 100%: '+need+' · Você tem '+core.inv[c.kit];
+  const next=JSON.stringify([o?.mode,c.integrity<1,need,c.reachable]);if(next===key)return;key=next;
   const run=(label,job)=>button(label,()=>{act(job());card.refresh();});
   actions.replaceChildren();
   if(c.integrity<1){
-   if(o?.mode!=='manual')actions.append(run('Manutenção manual · '+need,()=>core.maintenance.order([c.index],{mode:'manual'})));
-   if(c.need>1&&!o)actions.append(run('Só 1 kit · +'+percent(1/core.maintenance.fullKits[c.type]),()=>core.maintenance.order([c.index],{mode:'manual',kits:1})));
+   if(o?.mode!=='manual')actions.append(tag(run('Manutenção manual · '+need,()=>core.maintenance.order([c.index],{mode:'manual'})),'manual'));
+   if(c.need>1&&!o)actions.append(tag(run('Só 1 kit · +'+percent(1/core.maintenance.fullKits[c.type]),()=>core.maintenance.order([c.index],{mode:'manual',kits:1})),'single'));
    if(c.reachable&&o?.mode!=='station')actions.append(run('Enviar à estação',()=>core.maintenance.order([c.index],{mode:'station'})));
   }
   if(o)actions.append(run('Cancelar manutenção',()=>({ok:core.maintenance.cancel(c.index),text:'Manutenção cancelada. Os kits fechados voltaram.'})));
@@ -63,7 +67,7 @@ export function createConditionPanel(core,{element,button,select,names,locate,ac
  const tiles=element('div','powerTiles'),values={};
  for(const level of ['stopped','critical','worn','good']){const e=element('div','ui-card');values[level]=element('strong');e.append(element('span','ui-caption',conditionLevels[level].label),values[level]);tiles.append(e);}
  const tabs=element('div','toolChoices conditionTabs'),page=element('div','conditionGroups'),tabButtons=new Map();
- for(const [id,label] of TABS){const b=button(label,()=>show(id));tabButtons.set(id,b);tabs.append(b);}
+ for(const [id,label] of TABS){const b=button(label,()=>show(id));b.dataset.condition=id;tabButtons.set(id,b);tabs.append(b);}
  root.append(head,tiles,tabs,page);
  let draw=()=>{};
  const nameOf=type=>names[type]||core.N[type]||type,field=(label,control)=>{const e=element('label','conditionField');e.append(element('span','ui-caption',label),control);return e;};
@@ -78,7 +82,7 @@ export function createConditionPanel(core,{element,button,select,names,locate,ac
    const b=button(label,()=>{view.categories.has(id)?view.categories.delete(id):view.categories.add(id);b.setAttribute('aria-pressed',String(view.categories.has(id)));picked.clear();draw(true);});
    b.setAttribute('aria-pressed',String(view.categories.has(id)));chips.append(b);
   }
-  const below=choice([[1,'Qualquer desgaste'],[.9,'Até 90%'],[.75,'Até 75%'],[.5,'Até 50%'],[.1,'Condição crítica']],'Integridade',view.below,v=>{view.below=Number(v);picked.clear();draw(true);});
+  const below=choice([[1,'Qualquer desgaste'],[.9,'Até 90%'],[.75,'Até 75%'],[.5,'Até 50%'],[.1,'Condição crítica']],'Integridade',view.below,v=>{view.below=Number(v);picked.clear();draw(true);});below.dataset.below='';
   const part=choice([[0,'Completa'],[1,'1 kit por máquina'],[2,'2 kits por máquina'],[3,'3 kits por máquina']],'Recuperação',view.part,v=>{view.part=Number(v);draw(true);});
   const fields=element('div','conditionFields');fields.append(field('Integridade',below),field('Recuperação',part));
   const send=mode=>button(mode==='manual'?'Manutenção manual':'Enviar às estações',()=>{
@@ -99,7 +103,7 @@ export function createConditionPanel(core,{element,button,select,names,locate,ac
     const row=element('label','powerAlert conditionRow'),box=element('input');box.type='checkbox';box.checked=picked.has(c.index);
     box.onchange=()=>{box.checked?picked.add(c.index):picked.delete(c.index);draw(true);};
     row.style.setProperty('--state',conditionLevels[c.level].color);
-    row.append(box,element('span','',nameOf(c.type)+' · '+percent(c.integrity)+(c.failing?' · em falha':'')+(c.forecast?' · crítica em '+dayText(c.forecast):'')),button('Ver',()=>locate(core.coords(c.index))));list.append(row);
+    row.append(box,element('span','',nameOf(c.type)+' · '+percent(c.integrity)+(c.failing?' · em falha':'')+(c.forecast?' · crítica em '+dayText(c.forecast):'')),tag(button('Ver',()=>locate(core.coords(c.index))),c.index));list.append(row);
    }
    if(all.length>rows.length)list.append(element('span','ui-caption','Mais '+(all.length-rows.length)+'. Sem marcar nenhuma, a ordem vale para todas.'));
   };
@@ -147,7 +151,7 @@ export function createConditionPanel(core,{element,button,select,names,locate,ac
   const card=element('div','ui-card powerList'),rows=[];
   card.append(element('strong','','Caixa de ferramentas'),element('span','powerNote','Permanente e reutilizável. Necessária na manutenção manual.'));page.append(card);
   for(const [k,kit] of Object.entries(m.kits)){
-   const box=element('div','ui-card powerList'),stock=element('strong'),recipe=element('span','powerNote'),make=button('Fazer '+kit.batch+' à mão',()=>{const r=core.craftKit(k);act(r.ok?{ok:true,text:'+'+r.count+' '+core.I[k][0]}:r);refresh();});
+   const box=element('div','ui-card powerList'),stock=element('strong'),recipe=element('span','powerNote'),make=button('Fazer '+kit.batch+' à mão',()=>{const r=core.craftKit(k);act(r.ok?{ok:true,text:'+'+r.count+' '+core.I[k][0]}:r);refresh();});make.dataset.craft=k;
    const inputs=o=>Object.entries(o).map(([a,n])=>n+' '+core.I[a][0]).join(', ');
    box.append(stock,element('span','powerNote',{conventional:'Máquinas convencionais',electric:'Máquinas elétricas',advanced:'Máquinas avançadas'}[kit.tier]+'. '+fullText(core,kit)),
     element('span','powerNote','Na Montadora: '+inputs(kit.inputs)+', para '+kit.batch+' unidades. '+sellerText(k)),recipe,make);

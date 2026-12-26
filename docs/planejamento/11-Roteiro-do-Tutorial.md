@@ -1,9 +1,9 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111 (PR #86); C05 e N14 na 0.3.112, aguardando aprovação | **Data:** 25/12/2026
+**Versão:** 1.2 | **Estado:** implementado por inteiro na 0.3.122, aguardando avaliação; roteiro aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111 (PR #86); C05 e N14 na 0.3.112, aguardando aprovação | **Data:** 25/12/2026
 **Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
-Roteiro executável do treinamento da Fase 06. C01 a C05 estão implementados. De C06 em diante, o tutorial em jogo ainda usa uma etapa do roteiro antigo, a entrega à TIMBER. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
+Roteiro executável do treinamento da Fase 06. Os 11 capítulos, a ajuda por inatividade, os 29 microtutoriais, a Central e a abertura estão implementados. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
 ## 1. Visão geral
 
@@ -106,6 +106,8 @@ O dispositivo ativo é o último usado; ao trocar, o texto e o ícone mudam na m
 - **Ignorar** visível desde o primeiro segundo, em todos os dispositivos. Vista uma vez, não se repete; pode ser revista na Central de treinamento.
 - Quem ignora o tutorial ainda vê a cutscene, que pode ser ignorada em separado. Saves existentes não a exibem ao carregar.
 
+**Na implementação (0.3.121):** 30 s, em tempo real mesmo num aparelho lento. Uma vez por aparelho. A simulação espera enquanto ela passa. Quem pede menos animação no sistema vê os quatro planos parados. A placa já existente no centro do mapa aparece na cena.
+
 ## 4. Economia do roteiro
 
 ### 4.1 Começo em R$ 0
@@ -167,7 +169,7 @@ Um jogador automático percorreu C01 a C10 no núcleo real do jogo, em 200 mapas
 - Em 165 dos 186 mapas a montadora coube dentro da linha. Nos outros 21, o capítulo de Energia espera mais, até cerca de 17 min.
 - O plano B levou cerca de 43 min simulados e terminou com pelo menos R$ 330.
 - As etapas de interface não foram simuladas.
-- **C11 não foi simulado.** A viabilidade econômica dele ainda precisa ser validada (seção 4.6).
+- C11 foi simulado depois, antes da implementação (seção 4.6).
 
 ### 4.5 Por que não há bloqueio permanente
 - As jazidas da região Inicial têm 13.500 unidades cada e aceitam coleta manual sem ferramenta nem custo.
@@ -176,16 +178,22 @@ Um jogador automático percorreu C01 a C10 no núcleo real do jogo, em 200 mapas
 - A renda da linha pode ser refeita do zero com R$ 90, o mesmo caminho de C02.
 - Limite conhecido: esgotar as jazidas em partida muito longa continua pendente na economia (decisão pós-auditoria), fora do horizonte do tutorial.
 
-### 4.6 Validação econômica pendente: C11
-A garantia de caminho até o fim vale para C01 a C10. Antes de implementar C11, validar por simulação no núcleo:
+### 4.6 Validação econômica de C11
+Feita em 25/12/2026, antes da implementação, com o mesmo jogador automático em 200 mapas, com e sem a região Florestal, e em 60 deles também com o gerador abastecido à mão. Nada foi concedido.
 
-- **Saldos de partida:** o fim de C10 com e sem a região Florestal, já que ela é opcional, incluindo o menor saldo medido (R$ 129).
-- **Caminhos:** roteiro principal, plano B e gerador abastecido à mão.
-- **C11-01 e C11-02:** custo e retorno de uma segunda linha com produto novo, com espaço e jazida disponíveis.
-- **C11-03:** compra de outro consumidor elétrico sem sobrecarga.
-- **C11-04:** venda do produto novo, sem depender de região ou reputação que o jogador possa não ter.
+| Medida | Com a região | Sem a região |
+|---|---:|---:|
+| Saldo no começo de C11 (mín. / mediana / máx.) | R$ 129 / 250 / 381 | R$ 254 / 664 / 760 |
+| Espera por dinheiro | até 1,3 min | até 1,3 min |
+| Duração de C11, em tempo simulado | 6,6 a 9,7 min | 6,6 a 9,7 min |
 
-Critério: concluir C11 em todos os casos, sem dinheiro ou item concedido, com espera medida. Se falhar, ajustar a etapa e apresentar ao proprietário.
+- **Caminho verificado:** mineradora e fornalha novas, cobre refinado até um depósito, 3 minutos seguidos, um braço a mais na rede, venda na FERRUM e uma parada resolvida.
+- **Plano B:** saldo inicial mínimo de R$ 189 com a região e R$ 330 sem ela. **Gerador à mão:** mínimo de R$ 272.
+- **Menor saldo no fim de C11:** R$ 1.119. A segunda linha se paga dentro do capítulo.
+- **Não depende** de região comprada nem de reputação: tudo ocorre na região Inicial.
+- Quatro partidas falharam por limitação do jogador automático (três deixaram o gerador sem carvão; uma só tentou um lugar para o braço), não por falta de dinheiro.
+
+Conclusão: C11 é viável com os preços atuais. Nenhum valor econômico foi alterado.
 
 ## 5. Posições guiadas
 
@@ -433,6 +441,11 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C06-11 | Abrir o histórico da TIMBER | Pedido concluído uma única vez; histórico aberto | E19 | Contorno na linha do histórico | Reabrir o histórico; a recompensa não se repete |
 | C06-12 | Guardar 5 ferros com a saída ligada | Venda automática de ferro registrada | E14 E15 | Produtos fora do pedido são vendidos pelo preço do dia | Repetir com outro lote |
 
+**Na implementação (0.3.113):**
+- C06-05 vale com 10 tábuas disponíveis, mesmo que já existissem.
+- Quem já entregou o primeiro pedido tem o capítulo reconhecido, sem repetir o pagamento.
+- Com a região Florestal já comprada, vale a encomenda regular, com valores reais.
+
 ### C07 — Manutenção
 
 **Objetivo:** Inspecionar o desgaste, fabricar kits e fazer um serviço manual. **Depende de:** C06 (12 minérios de ferro e 4 madeiras). Só materiais coletados à mão.
@@ -462,6 +475,8 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C07-08 | Permanecer perto | Ordem concluída e integridade maior que a anterior | E14 E10 | Afastar-se pausa, não perde o serviço | Voltar para perto; o progresso continua |
 | C07-09 | Ler o resultado | Ficha aberta com o novo valor | E19 | Mostrar os dois valores | Repetir |
 | C07-10 | Conferir se voltou a operar | Mineradora e fornalha operando | E06 | Reponha carvão se preciso | O destaque aponta a máquina parada |
+
+**Na implementação (0.3.114):** o serviço é contado no núcleo e gravado no save. Se a máquina for removida ou a ordem cancelada, a instrução volta para o que falta.
 
 ### C08 — Fabricação
 
@@ -500,6 +515,10 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C08-12 | Remover 1 esteira, mover e alinhar a montadora | Montadora entre dois trechos no mesmo sentido | E04 E05 E09 E21 | Fantasma na célula certa | Sem trecho reto: manter A e alimentar pelo depósito; as etapas seguintes aceitam essa forma |
 | C08-13 | Abastecer | Carvão ou calor na montadora | E06 E10 | Contorno na entrada | Coletar carvão |
 | C08-14 | Acompanhar | Venda automática de engrenagem registrada | E06 E09 E18 | Renda medida: de R$ 180 para até R$ 320 por minuto | Linha parada: destacar a causa; pelo depósito, retirar e guardar na faixa da Expedição |
+
+**Na implementação (0.3.115):**
+- C08-06 pede para abrir o painel da montadora, onde a receita é lida.
+- Sem trecho reto na linha, a montadora fica ao lado dela. C08-12 não se aplica e a venda sai pelo depósito.
 
 ### C09 — Energia
 
@@ -557,6 +576,10 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C09-22 | Localizar a rede apagada | Painel ou máquina afetada aberta durante o apagão | E13 | Seguir do consumidor ao gerador | Repetir |
 | C09-23 | Religar | Braço energizado de novo | E13 E06 | Religa sozinho em 2 s | Sem carvão: abastecer e aguardar |
 
+**Na implementação (0.3.116):**
+- Sem lugar para a mineradora de carvão, o gerador é abastecido à mão e as etapas dela não se aplicam.
+- O braço abastece a fornalha; sem lado livre nela, a montadora. Em cerca de 1% dos mapas não há lugar, e o jogo avisa que falta espaço.
+
 ### C10 — Progressão e pesquisa
 
 **Objetivo:** Entender reputação, projetos, regiões e contratos regulares. **Depende de:** C09. A compra da região é uma meta opcional (P3); as etapas marcadas como opcionais não impedem C11.
@@ -591,6 +614,11 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C10-11 | Entregar | Quantidade entregue aumentou e pagamento parcial recebido | E03 E10 | Mostrar entregue / total | Repetir com o que houver |
 | C10-12 | Consultar | Contrato aberto | E17 | Pode concluir depois, durante a exploração | O contrato continua ativo no save |
 
+**Na implementação (0.3.117):**
+- C10-03 pede a visita à ATLAS: os projetos só aparecem presencialmente.
+- C10-06 a C10-12 são opcionais e têm o botão para seguir sem a região ou sem o contrato. Se a região escolhida não tiver empresa, o contrato não se aplica.
+- No controle, Start abre o painel do treinamento, porque os botões do cartão não são alcançáveis no mapa.
+
 ### C11 — Operação independente
 
 **Objetivo:** Provar autonomia sem posição guiada nem roteiro de botões. **Depende de:** C10 (etapas não opcionais).
@@ -615,6 +643,11 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C11-06 | Salvar | Save gravado sem erro | E19 | Mostrar também Exportar save | Falha: manter o jogo aberto e exportar |
 | C11-07 | Abrir | Central aberta | E19 | Qualquer lição pode ser refeita | Repetir |
 
+**Na implementação (0.3.118):**
+- Um registro da fábrica no começo do capítulo define o que é novo. Vale qualquer produto transformado que nenhuma linha entregava antes.
+- Os 3 minutos toleram até 30 s sem produzir; além disso, a contagem recomeça.
+- C11-05 aceita uma parada real resolvida ou o exercício CT-02.
+
 ## 7. Diagnóstico em situação controlada (decisão 28)
 
 | Situação | Onde | Como acontece | Como se resolve |
@@ -631,7 +664,7 @@ O desgaste real leva cerca de 16 h de operação para chegar a falhas. Por isso 
 
 ## 8. Microtutoriais avançados (decisões 15 e 25)
 
-Cada um aparece no primeiro contato ou desbloqueio, pode ser adiado e fica na Central. As microetapas de cada um serão detalhadas junto com a implementação correspondente, com o mesmo formato da seção 6.
+Cada um aparece no primeiro contato ou desbloqueio, pode ser adiado e fica na Central. As microetapas estão na seção 8.1.
 
 | ID | Tema | Disparo | Competência mínima | Recursos reais envolvidos |
 |---|---|---|---|---|
@@ -667,6 +700,244 @@ Cada um aparece no primeiro contato ou desbloqueio, pode ser adiado e fica na Ce
 
 Projetos técnicos também liberam a fabricação dos equipamentos na fabricadora; essa parte fica em MT-12 e MT-13. O Diário do Projeto Éter não recebe microtutorial nem indicador, para manter a investigação livre.
 
+### 8.1 Microetapas (29 temas, 83 etapas)
+Gerado a partir de `training-micro-001.js`. Cada etapa é validada pelo estado real do jogo, uma ação por vez.
+
+**MT-01 — Divisor e combinador**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-01-1 | Coloque na linha | Coloque o divisor ou o combinador no meio de uma esteira | O divisor recebe uma linha e a reparte em duas. O combinador junta duas linhas em uma. Os dois ocupam duas células. |
+| MT-01-2 | Ligue as três bocas | Ligue uma esteira em cada boca, seguindo as setas | No divisor: uma entrada e duas saídas. No combinador: duas entradas e uma saída. Uma boca solta não passa carga. |
+| MT-01-3 | Escolha um filtro | Abra a estrutura e escolha um item em um dos filtros | Com filtro, só o item escolhido segue por aquele lado. Sem filtro, a carga se alterna. |
+
+**MT-02 — Esteira subterrânea**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-02-1 | Coloque o par | Marque a entrada e a saída da esteira subterrânea | As duas bocas ficam na mesma reta. O que estiver entre elas não é tocado. |
+| MT-02-2 | Confira as duas bocas | Ligue esteiras na entrada e na saída, no sentido das setas | A linha chega pela entrada e sai pela outra boca. Se estiver ao contrário, use Inverter na estrutura. |
+| MT-02-3 | Veja a carga passar | Espere um item atravessar a passagem | A carga some na entrada e reaparece na saída. |
+
+**MT-03 — Braço longo e filtro**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-03-1 | Coloque o braço longo | Coloque o braço longo com uma célula livre entre ele e cada ponta | Ele pega a duas células e entrega a duas células. Serve para passar por cima de uma esteira. |
+| MT-03-2 | Escolha o item | Abra o braço e escolha o item que ele leva | Sem filtro, ele leva qualquer item que o destino aceite. |
+| MT-03-3 | Ligue à energia | Leve energia ao braço longo e veja a transferência | Braços precisam de um poste por perto. Sem energia, eles param. |
+
+**MT-04 — Máquinas elétricas**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-04-1 | Coloque a máquina elétrica | Coloque a máquina elétrica ou converta uma a carvão | A versão elétrica não gasta carvão na máquina. O gasto passa para a rede. |
+| MT-04-2 | Some o consumo | Abra Energia e compare o que a rede gera com o que ela usa | Cada máquina soma o consumo dela. A geração precisa ficar acima do total. |
+| MT-04-3 | Faça trabalhar | Deixe a máquina elétrica ligada e abastecida | Ela precisa de poste por perto, geração sobrando e matéria-prima. |
+
+**MT-05 — Baterias**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-05-1 | Ligue a bateria | Coloque a bateria perto de um poste da sua rede | Ela só guarda energia que sobra. Sem sobra, não carrega. |
+| MT-05-2 | Guarde a sobra | Espere a bateria começar a carregar | Se não carregar, a rede está usando tudo o que gera. |
+| MT-05-3 | Atravesse uma queda | Desligue um gerador e veja a bateria segurar a rede | No painel de Energia, a bateria aparece fornecendo. Depois, religue o gerador. |
+
+**MT-06 — Energia solar**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-06-1 | Coloque o painel | Coloque o painel solar perto de um poste da rede | Ele não gasta combustível, mas só gera de dia. |
+| MT-06-2 | Veja gerar de dia | Espere o painel gerar energia com luz do sol | No começo e no fim do dia ele gera menos. |
+| MT-06-3 | Garanta a noite | Deixe uma bateria ou um gerador na mesma rede do painel | À noite o painel para. Sem outra fonte, as máquinas param junto. |
+
+**MT-07 — Torres, subestação e sobrecarga**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-07-1 | Leia a capacidade | Abra Energia e veja quanto cada poste aguenta | O poste comum passa 1.500 kW. Acima do limite, ele desliga o trecho. |
+| MT-07-2 | Reforce o caminho | Coloque uma torre de aço ou uma subestação no trecho mais carregado | A torre passa mais energia e vai mais longe. A subestação também cobre uma área maior. |
+| MT-07-3 | Tire a sobrecarga | Deixe todos os postes ligados e abaixo do limite | Divida os consumidores entre dois caminhos ou crie outra rede. |
+
+**MT-08 — Cobre, fios e componentes**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-08-1 | Coloque a máquina | Coloque a trefiladora ou a conformadora | A trefiladora faz fios. A conformadora faz peças, como parafusos e carcaças. |
+| MT-08-2 | Faça a primeira peça | Escolha a receita, abasteça e espere a primeira peça | Fio de cobre usa cobre refinado. Parafuso usa fio de aço. |
+| MT-08-3 | Use em outra máquina | Leve a peça a uma segunda máquina e faça um componente | A saída de uma máquina é a entrada da outra. O Guia industrial mostra quem usa cada peça. |
+
+**MT-09 — Aço**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-09-1 | Coloque o alto-forno | Coloque o alto-forno, com espaço para as outras etapas | O aço passa por três máquinas: alto-forno, aciaria e laminadora. |
+| MT-09-2 | Faça ferro-gusa | Abasteça o alto-forno e espere o ferro-gusa | Veja na máquina o que falta. Se um insumo sobra e outro falta, a linha para. |
+| MT-09-3 | Faça aço | Leve o ferro-gusa à aciaria | A aciaria transforma ferro-gusa em aço. |
+| MT-09-4 | Dê forma ao aço | Leve o aço à laminadora e faça uma barra, chapa ou viga | Barra, chapa e viga abrem as próximas receitas. |
+
+**MT-10 — Madeira automática**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-10-1 | Extraia madeira | Coloque a extratora de madeira sobre uma área de árvores | Ela corta e deixa a área crescer de novo. Não esgota a floresta. |
+| MT-10-2 | Serre tábuas | Leve a madeira à serraria e faça tábuas | A serraria também faz vigas de madeira. |
+| MT-10-3 | Respeite o crescimento | Abra a extratora e confira o ritmo das árvores | Árvore jovem ainda não rende. Mais extratoras na mesma área não aceleram o crescimento. |
+
+**MT-11 — Armazém, silo e armazém inteligente**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-11-1 | Coloque o armazém | Construa um armazém, um silo ou um armazém inteligente | O armazém guarda muitos itens. O silo guarda granel. O inteligente separa as saídas. |
+| MT-11-2 | Defina uma regra | No Armazenamento, dê um mínimo ou um máximo a um item | O mínimo fica reservado. O máximo impede que um item ocupe todo o espaço. |
+| MT-11-3 | Ligue um alerta | No Armazenamento, ligue um alerta de volume | O jogo avisa quando ele enche ou esvazia demais. |
+
+**MT-12 — Laboratório e pesquisa**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-12-1 | Coloque o laboratório | Coloque o Laboratório Industrial perto da rede | Ele consome 225 kW enquanto pesquisa. |
+| MT-12-2 | Leve energia | Ligue o laboratório à rede de energia | Sem energia, a pesquisa para e continua de onde estava. |
+| MT-12-3 | Comece uma pesquisa | Abra o laboratório, escolha uma pesquisa e entregue os itens | Pesquisar gasta itens. Comprar o mesmo projeto na empresa gasta dinheiro. |
+| MT-12-4 | Acompanhe até o fim | Conclua a pesquisa | O projeto libera a fabricação e a compra das máquinas dele. |
+
+**MT-13 — Fabricadora de equipamentos**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-13-1 | Coloque a fabricadora | Coloque a fabricadora perto da rede | Ela faz máquinas a partir de peças. Consome 300 kW. |
+| MT-13-2 | Escolha e abasteça | Abra a fabricadora, escolha um equipamento e entregue as peças | A máquina mostra cada peça que falta. |
+| MT-13-3 | Retire o equipamento | Espere terminar e recolha o equipamento | Ele vai para o inventário, pronto para construir. |
+
+**MT-14 — Água e tubulações**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-14-1 | Coloque a bomba | Coloque a bomba na margem da água | Ela precisa de energia e fica encostada na água. |
+| MT-14-2 | Ligue as portas | Leve tubos da bomba até um reservatório | As portas de fluido são azuis. Um tubo só carrega um fluido por vez. |
+| MT-14-3 | Guarde a sobra | Veja a água subir no reservatório | O reservatório segura a vazão quando o consumo muda. |
+
+**MT-15 — Petróleo e refinaria**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-15-1 | Extraia petróleo | Coloque a extratora sobre uma área de petróleo e ligue à energia | O petróleo segue por tubos até a refinaria. |
+| MT-15-2 | Refine | Leve o petróleo à refinaria | Ela separa diesel, nafta e resíduo. Cada um sai por uma porta. |
+| MT-15-3 | Dê saída a cada produto | Ligue um reservatório para cada produto da refinaria | Se um produto não tem para onde ir, a refinaria inteira para. |
+
+**MT-16 — Reator químico**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-16-1 | Coloque o reator | Coloque o reator perto da refinaria e da rede | Ele junta um fluido da refinaria com um item sólido. |
+| MT-16-2 | Combine as entradas | Escolha a receita e leve o fluido e o sólido | O fluido entra por tubo. O sólido entra por esteira, braço ou à mão. |
+| MT-16-3 | Recolha o produto | Espere a primeira borracha ou plástico | A saída sólida segue por esteira. |
+
+**MT-17 — Hidrogênio**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-17-1 | Separe a água | Ligue o eletrolisador à água e à energia | Ele separa a água em hidrogênio e oxigênio. |
+| MT-17-2 | Dê saída aos dois gases | Guarde o hidrogênio e ligue o oxigênio a um respiro ou reservatório | Se o oxigênio não sai, o hidrogênio também para. |
+| MT-17-3 | Reduza o ferro | Leve hidrogênio e minério ao forno de redução | O ferro sai sem usar carvão. |
+
+**MT-18 — Contratos urgentes e recorrentes**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-18-1 | Leia a oferta | Abra a empresa que fez a oferta | Urgente paga mais, tem prazo e tira reputação se atrasar. Recorrente se repete a cada período. |
+| MT-18-2 | Decida | Aceite se a sua produção dá conta. Se não, recuse | Compare a quantidade com o que você faz por minuto. Recusar uma oferta não tira reputação. |
+
+**MT-19 — Vários contratos e entrega por esteira**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-19-1 | Veja a fila | Abra uma empresa com contrato e veja a ordem das entregas | A empresa atende um contrato por vez, na ordem da lista. Você pode mudar a prioridade. |
+| MT-19-2 | Entregue por esteira | Leve uma linha até a entrada da empresa pedida | O que chega pela esteira conta para os contratos. A sobra é vendida. |
+
+**MT-20 — Contratos especiais**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-20-1 | Leia as condições | Abra a empresa que fez a encomenda especial | A encomenda especial é um lote único. Só paga quando o lote inteiro for entregue. |
+| MT-20-2 | Decida | Aceite ou recuse a encomenda | Confira se você já produz o item pedido. Não há entrega em partes. |
+
+**MT-21 — Estações de manutenção**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-21-1 | Coloque a estação | Coloque a estação perto das máquinas que mais trabalham | Ela cuida das máquinas dentro da área dela. |
+| MT-21-2 | Leve energia | Ligue a estação à rede | Uma MK1 consome 150 kW. |
+| MT-21-3 | Guarde kits | Coloque kits de manutenção dentro da estação | Sem kit, ela não tem com o que trabalhar. |
+| MT-21-4 | Veja trabalhar | Peça uma manutenção em Condição e espere a estação concluir | A ordem vai para a estação que cobre a máquina. |
+
+**MT-22 — Manutenção preventiva e preditiva**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-22-1 | Defina o limite | Em Condição, ligue a manutenção automática e escolha o limite | Preventiva: abaixo de uma integridade. Preditiva: antes da data prevista para a falha. |
+| MT-22-2 | Escolha a prioridade | Em Condição, mude a prioridade de uma categoria | As máquinas mais importantes são atendidas primeiro. |
+
+**MT-23 — Falha e integridade esgotada**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-23-1 | Reconheça | Abra Condição e ache a máquina com integridade baixa | Máquina gasta trabalha mais devagar. Com zero, ela para. |
+| MT-23-2 | Recupere | Faça a manutenção até nenhuma máquina ficar abaixo de 10% | Leve um kit até ela ou espere a estação. A máquina não se perde. |
+
+**MT-24 — Veículos e Posto Aurora**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-24-1 | Monte | No Modo operacional, chegue perto do veículo e monte | O botão de montar aparece quando você está ao lado dele. |
+| MT-24-2 | Dirija | Dirija um pouco pela estrada | A moto gasta gasolina conforme a distância. |
+| MT-24-3 | Abasteça | Compre gasolina no Posto Aurora e abasteça a moto | O posto fica à beira da estrada. A gasolina também cabe no inventário. |
+
+**MT-25 — Oficina Mecânica**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-25-1 | Coloque a oficina | Coloque a Oficina Mecânica num lugar com frente livre | O veículo pronto sai pela frente dela. |
+| MT-25-2 | Junte as peças | Abra a oficina e veja as peças de um modelo | As peças vêm da montadora ou da empresa. A oficina mostra o que falta. |
+| MT-25-3 | Monte | Entregue as peças e inicie a montagem | A montagem leva um tempo. Você pode seguir com a fábrica. |
+
+**MT-26 — Drone**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-26-1 | Coloque a estação | Coloque a Estação de Drones perto da rede | O drone pousa e recarrega nela. |
+| MT-26-2 | Instale o drone | Abra a estação e instale o DR-01 | O drone é montado na Oficina Mecânica. |
+| MT-26-3 | Voe | Abra a estação e inicie um voo | Ele mostra a fábrica do alto. Volte antes de a carga acabar. |
+
+**MT-27 — Sucata industrial**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-27-1 | Recolha | No Modo operacional, chegue perto da sucata e recolha | Os montes ficam perto de construções antigas. Eles não voltam a aparecer. |
+| MT-27-2 | Venda na FERRUM | Venda a sucata no balcão da FERRUM | Só a FERRUM compra sucata, e só pessoalmente. |
+
+**MT-28 — Expansão para outra região**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-28-1 | Compare | Abra Regiões e compare recurso e preço | Cada compra aumenta o preço da próxima em 50%. Escolha pelo recurso que falta. |
+| MT-28-2 | Use a região nova | Coloque uma extratora numa região comprada | Leve o recurso à fábrica por esteira. Ou monte a linha lá mesmo. |
+
+**MT-29 — Seleção, cópia e mercado**
+
+| ID | Etapa | Instrução | Ajuda |
+|---|---|---|---|
+| MT-29-1 | Selecione um trecho | Use Selecionar e arraste sobre duas ou mais estruturas | A seleção pega tudo dentro da área. |
+| MT-29-2 | Copie | Use Copiar, posicione e confirme | A cópia gasta os mesmos materiais de uma construção nova. |
+| MT-29-3 | Compare preços | Abra o Mercado e veja qual produto paga melhor | Vender muito do mesmo item baixa o preço dele por um tempo. |
+
+### 8.2 Regras de oferta
+- O tema é registrado no primeiro contato e oferecido uma única vez, com **Aprender** e **Depois**. "Depois" o deixa na Central.
+- Só aparece quando não há etapa do roteiro principal nem outro tema em curso, com o painel fechado e sem construção em andamento.
+- Nada é oferecido durante apagão, sobrecarga ou máquina parada por desgaste. MT-07 e MT-23 tratam dessas situações e são exceção.
+- Num save anterior a este recurso, o que o jogador já usa vai direto para a Central, sem oferta.
+- Pela Central, um tema já encontrado pode ser feito a qualquer momento; o roteiro principal espera no lugar em que está.
+
 ## 9. Central de treinamento (decisões 16 e 31)
 
 - Entrada pela engrenagem, no lugar da Escola industrial, cujas 17 lições e práticas em cópia são reaproveitadas.
@@ -684,6 +955,12 @@ Projetos técnicos também liberam a fabricação dos equipamentos na fabricador
 | Dividir, unir e cruzar | MT-01 e MT-02 |
 | Madeira e montagem; aço, fios e peças; água, petróleo e gás | MT-08 a MT-10, MT-14 a MT-17 |
 | Seleção; venda e expansão; veículos e drone; salvar | MT-24 a MT-29, C11 |
+
+**Na implementação (0.3.120):**
+- Três abas: Capítulos, Avançados e Aulas. As 17 aulas continuam completas, com busca; cada capítulo aponta para as suas.
+- Um capítulo pulado ou não visto é feito na partida real, enquanto o roteiro principal espera. Rever um capítulo concluído usa a prática em cópia.
+- Desistir de uma retomada nunca piora o que já estava concluído.
+- O treinamento pode ser posto em pausa a qualquer momento depois da primeira etapa.
 
 ## 10. Necessidades técnicas do motor de treinamento
 
@@ -746,7 +1023,7 @@ Dependem do tutorial atual e precisarão ser adaptados, não removidos: em `test
 | R7 | Oferta regular demora em C10 | Mostrar contagem; etapa opcional |
 | R8 | Regressão em saves no meio do tutorial antigo | N05 e N06, com cópias de saves reais |
 | R9 | Mudança de preços ou receitas invalida o texto | Ler valores do jogo e repetir a simulação a cada mudança de economia |
-| R10 | Viabilidade econômica de C11 não comprovada | Validar conforme a seção 4.6 antes de implementar C11 |
+| R10 | Viabilidade econômica de C11 | Resolvido: simulada em 25/12/2026, sem conceder nada (seção 4.6) |
 
 ## 12. Decisões P1 a P10
 

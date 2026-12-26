@@ -15,16 +15,16 @@ const old=trainingSteps.filter(s=>!s.fresh);
 // Roteiro curto e controlado para as regras do motor.
 const short=(saved,legacyIndex,extra={})=>createTraining({version:1,saved,legacyIndex,steps:[
  {id:'a',read:w=>w.a},{id:'b',goal:3,since:true,read:w=>w.b},{id:'c',read:w=>w.c,applies:w=>!w.noC},{id:'d',read:w=>w.d}],...extra});
+const retired=['camera-mover','camera-zoom','coletar-madeira','coletar-pedra','coletar-ferro','coletar-carvao','montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro','reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao','entrega-timber'];
 const zero=extra=>({a:0,b:0,c:0,d:0,...extra});
 
 test('roteiro: IDs únicos e permanentes, na ordem',()=>{
  assert.equal(new Set(trainingSteps.map(s=>s.id)).size,trainingSteps.length);
  const chapter=(c,n)=>Array.from({length:n},(_,i)=>c+'-'+String(i+1).padStart(2,'0'));
  // IDs gravados em saves: mudar esta lista quebra partidas.
- assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',17),'C04-19','C04-20','C04-21','C04-18',...chapter('C05',9),'entrega-timber']);
- for(const s of trainingSteps){assert(Number.isInteger(s.lesson)&&s.title&&s.action&&s.help&&s.skill,s.id);assert(s.quick||s.delivery,s.id);}
- assert.deepEqual(old.map(s=>s.legacy),[19]);
- for(const s of old)assert.equal(s.title,trainingTasks[s.legacy][0]);
+ assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',17),'C04-19','C04-20','C04-21','C04-18',...chapter('C05',9),...chapter('C06',12),...chapter('C07',10),...chapter('C08',14),...chapter('C09',23),...chapter('C10',12),...chapter('C11',7)]);
+ assert(!trainingSteps.some(s=>retired.includes(s.id)),'ID aposentado não volta');
+ for(const s of trainingSteps){assert(Number.isInteger(s.lesson)&&s.title&&s.action&&s.help&&s.skill,s.id);assert(s.quick,s.id);}
 });
 
 test('interface: nenhuma etapa é identificada por número',()=>{
@@ -148,7 +148,7 @@ test('migração: progresso da 0.3.111 mantém C01 a C04; a entrega depende do p
   const legacy=n<55?news[n].legacy:n-55+19,since=n<55&&news[n].since;
   const raw={v:1,script:4,active:ids[n]??null,steps:Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,i%2?'known':'done'])),...(since?{from:4}:{})},before=JSON.stringify(raw);
   const script=scriptFor({firstTimberOrder:()=>({accepted:ordered})}),open=(saved,legacyIndex)=>createTraining({...script,saved,legacyIndex}),t=open(raw,legacy);
-  assert.equal(t.id,n===56?null:n===55&&!ordered?'C05-01':ids[n],String(n));
+  assert.equal(t.id,n===56?null:n===55?ordered?'C06-01':'C05-01':ids[n],String(n));
   for(const [i,s] of news.entries())if(i<n)assert.equal(t.status(s.id),i%2?'known':'done');
   if(n===56||n===55&&ordered)assert.equal(t.status('C05-06'),'off');
   if(since)assert.equal(t.save().from,4);
@@ -167,7 +167,7 @@ test('pular capítulo: só o ativo, e segue no próximo',()=>{
  const t=real(undefined,0);
  assert.deepEqual(t.chapter,{id:1,at:1,of:9});assert(!t.skipChapter(2)&&!t.skipChapter());
  assert(t.skipChapter(1));assert.equal(t.id,'C02-01');assert(t.skipChapter(2));assert.equal(t.id,'C03-01');assert(t.skipChapter(3));assert.equal(t.id,'C04-01');
- assert(t.skipChapter(4));assert.equal(t.id,'C05-01');assert(t.skipChapter(5));assert.equal(t.id,'entrega-timber');
+ assert(t.skipChapter(4));assert.equal(t.id,'C05-01');assert(t.skipChapter(5));assert.equal(t.id,'C06-01');
  assert.equal(t.status('C02-11'),'skipped');
 });
 

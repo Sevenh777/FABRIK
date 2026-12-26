@@ -35,18 +35,25 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 
 O comando termina com código 1 se algum arquivo não for aprovado.
 
-## Resultado de referência — 25/12/2026
-Fase 06.6 (0.3.112): **71 arquivos, 71 aprovados, 0 reprovados, 0 não executados.**
+## Resultado de referência — 26/12/2026
+Conclusão da Fase 06 (0.3.122): **82 arquivos, 82 aprovados, 0 reprovados, 0 não executados.** Cerca de 3 min 30 s.
 
 | Arquivo | Resultado |
 |---|---|
+| `laboratorio-3d/tests/ajuda-inatividade.mjs` | APROVADO |
 | `laboratorio-3d/tests/armazenamento.mjs` | APROVADO |
 | `laboratorio-3d/tests/atlas.mjs` | APROVADO |
 | `laboratorio-3d/tests/aurora.mjs` | APROVADO |
 | `laboratorio-3d/tests/campanha-sem-loja.mjs` | APROVADO |
 | `laboratorio-3d/tests/capitulo-armazenamento.mjs` | APROVADO |
+| `laboratorio-3d/tests/capitulo-autonomia.mjs` | APROVADO |
 | `laboratorio-3d/tests/capitulo-construcao.mjs` | APROVADO |
+| `laboratorio-3d/tests/capitulo-contratos.mjs` | APROVADO |
+| `laboratorio-3d/tests/capitulo-energia.mjs` | APROVADO |
+| `laboratorio-3d/tests/capitulo-fabricacao.mjs` | APROVADO |
 | `laboratorio-3d/tests/capitulo-logistica.mjs` | APROVADO |
+| `laboratorio-3d/tests/capitulo-manutencao.mjs` | APROVADO |
+| `laboratorio-3d/tests/capitulo-progressao.mjs` | APROVADO |
 | `laboratorio-3d/tests/capitulos-iniciais.mjs` | APROVADO |
 | `laboratorio-3d/tests/comercio-catalogos.mjs` | APROVADO |
 | `laboratorio-3d/tests/compra-presencial.mjs` | APROVADO |
@@ -54,6 +61,8 @@ Fase 06.6 (0.3.112): **71 arquivos, 71 aprovados, 0 reprovados, 0 não executado
 | `laboratorio-3d/tests/contratos-integracao.mjs` | APROVADO |
 | `laboratorio-3d/tests/contratos-prazo.mjs` | APROVADO |
 | `laboratorio-3d/tests/contratos-simultaneos.mjs` | APROVADO |
+| `laboratorio-3d/tests/cutscene-introducao.mjs` | APROVADO |
+| `laboratorio-3d/tests/desgaste.mjs` | APROVADO |
 | `laboratorio-3d/tests/dr01.mjs` | APROVADO |
 | `laboratorio-3d/tests/drone-dock.mjs` | APROVADO |
 | `laboratorio-3d/tests/drone-flight.mjs` | APROVADO |
@@ -70,26 +79,28 @@ Fase 06.6 (0.3.112): **71 arquivos, 71 aprovados, 0 reprovados, 0 não executado
 | `laboratorio-3d/tests/hud-visibility.mjs` | APROVADO |
 | `laboratorio-3d/tests/infin.mjs` | APROVADO |
 | `laboratorio-3d/tests/infraestrutura-energetica.mjs` | APROVADO |
-| `laboratorio-3d/tests/desgaste.mjs` | APROVADO |
-| `laboratorio-3d/tests/manutencao.mjs` | APROVADO |
 | `laboratorio-3d/tests/integracao-infraestrutura.mjs` | APROVADO |
 | `laboratorio-3d/tests/laboratorio-industrial.mjs` | APROVADO |
+| `laboratorio-3d/tests/manutencao.mjs` | APROVADO |
+| `laboratorio-3d/tests/microtutoriais.mjs` | APROVADO |
 | `laboratorio-3d/tests/motor-treinamento.mjs` | APROVADO |
-| `laboratorio-3d/tests/progressao-tecnologica.mjs` | APROVADO |
-| `laboratorio-3d/tests/projetos-tecnicos.mjs` | APROVADO |
 | `laboratorio-3d/tests/nexus.mjs` | APROVADO |
 | `laboratorio-3d/tests/ofertas-personalizadas.mjs` | APROVADO |
 | `laboratorio-3d/tests/parametros-economicos.mjs` | APROVADO |
+| `laboratorio-3d/tests/partida-integral.mjs` | APROVADO |
 | `laboratorio-3d/tests/plastico.mjs` | APROVADO |
 | `laboratorio-3d/tests/primeira-entrega-timber.mjs` | APROVADO |
+| `laboratorio-3d/tests/progressao-tecnologica.mjs` | APROVADO |
+| `laboratorio-3d/tests/projetos-tecnicos.mjs` | APROVADO |
 | `laboratorio-3d/tests/recompensas-salvas.mjs` | APROVADO |
-| `laboratorio-3d/tests/road-surface.mjs` | APROVADO |
 | `laboratorio-3d/tests/regeneracao-florestal.mjs` | APROVADO |
 | `laboratorio-3d/tests/reputacao-comercial.mjs` | APROVADO |
-| `laboratorio-3d/tests/timber-access.mjs` | APROVADO |
-| `laboratorio-3d/tests/timber.mjs` | APROVADO |
+| `laboratorio-3d/tests/road-surface.mjs` | APROVADO |
+| `laboratorio-3d/tests/sessao-treinamento.mjs` | APROVADO |
 | `laboratorio-3d/tests/subterranea-curva.mjs` | APROVADO |
 | `laboratorio-3d/tests/sucata-industrial.mjs` | APROVADO |
+| `laboratorio-3d/tests/timber-access.mjs` | APROVADO |
+| `laboratorio-3d/tests/timber.mjs` | APROVADO |
 | `laboratorio-3d/tests/venda-presencial.mjs` | APROVADO |
 | `laboratorio-3d/tests/vendas-esteira.mjs` | APROVADO |
 | `laboratorio-3d/tests/vertice.mjs` | APROVADO |

@@ -1,36 +1,38 @@
 // Roteiro do treinamento como dados. C01 a C03 vêm de training-chapters-001.js, C04 de
-// training-logistics-001.js e C05 de training-storage-001.js. A entrega à TIMBER ainda é a do tutorial anterior (training-002.js).
+// training-logistics-001.js, C05 de training-storage-001.js e C06 de training-contracts-001.js.
 // O save identifica a etapa pelo ID: nunca reaproveite nem renomeie um.
 import {trainingTasks} from './training-002.js?v=010';
-import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=004';
-import {logisticsSteps} from './training-logistics-001.js?v=002';
-import {storageSteps} from './training-storage-001.js?v=001';
+import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=005';
+import {logisticsSteps} from './training-logistics-001.js?v=003';
+import {storageSteps} from './training-storage-001.js?v=002';
+import {contractSteps} from './training-contracts-001.js?v=001';
+import {maintenanceSteps} from './training-maintenance-001.js?v=001';
+import {autonomySteps} from './training-autonomy-001.js?v=001';
+import {progressSteps} from './training-progress-001.js?v=001';
+import {energySteps} from './training-energy-001.js?v=001';
+import {fabricationSteps} from './training-fabrication-001.js?v=001';
 // 1: LAB 0.3.108, vinte etapas. 2: 0.3.109, C01 e C02 no lugar das seis primeiras.
 // 3: 0.3.110, C03 no lugar das cinco da fornalha.
 // 4: 0.3.111, C04 no lugar das oito da mineradora e das esteiras.
 // 5: 0.3.112, C05 antes da entrega à TIMBER.
-export const SCRIPT_VERSION=5;
+// 6: 0.3.113, C06 a C11 no lugar da entrega à TIMBER.
+export const SCRIPT_VERSION=6;
 export const LEGACY_END=trainingTasks.length;
-export const chapterNames={1:'Primeiros passos',2:'Extração e primeiro dinheiro',3:'Construção',4:'Automação logística',5:'Armazenamento',6:'Primeira encomenda'};
+export const chapterNames={1:'Primeiros passos',2:'Extração e primeiro dinheiro',3:'Construção',4:'Automação logística',5:'Armazenamento',6:'Contratos',7:'Manutenção',8:'Fabricação',9:'Energia',10:'Progressão e pesquisa',11:'Operação independente'};
 
 // chapter e skill: capítulo e competência mostrados. lesson: aula da Escola.
 // legacy: etapa equivalente na numeração de 0 a 20, que continua gravada para versões antigas.
 // buy: equipamento comprado antes. build: item do catálogo. tool: ferramenta da barra.
 // find: atalhos de busca no painel. belt: linha guiada. quick: instrução curta.
-const previous=[
- {id:'entrega-timber',chapter:6,lesson:13,delivery:true},
-];
-const FIRST=LEGACY_END-previous.length,skills={6:'Contratos'};
-export const trainingSteps=[...chapterSteps,...buildingSteps,...logisticsSteps,...storageSteps,...previous.map((s,i)=>{
- const [title,text,read,goal=1,target,item]=trainingTasks[FIRST+i],[action,help]=text.split('\n');
- return {...s,skill:skills[s.chapter],legacy:FIRST+i,title,action,help,goal,target,item,read:w=>read(w.core)};
-})];
+export const trainingSteps=[...chapterSteps,...buildingSteps,...logisticsSteps,...storageSteps,...contractSteps,...maintenanceSteps,...fabricationSteps,...energySteps,...progressSteps,...autonomySteps];
+const FIRST=LEGACY_END-1; // entrega à TIMBER, a última etapa do tutorial anterior
 
 const at=id=>trainingSteps.findIndex(s=>s.id===id);
 // Etapas retiradas do roteiro e o número de cada uma. Os IDs continuam reservados.
 const camera=['camera-mover','camera-zoom','coletar-madeira','coletar-pedra','coletar-ferro','coletar-carvao'];
 const smelting=['montar-fornalha','fornalha-minerio','fornalha-carvao','primeiro-ferro','recolher-ferro'];
 const mining=['reservar-ferro','engrenagem','comprar-mineradora','montar-mineradora','ligar-mineradora','esteira-fornalha','conferir-linha','esteira-expedicao'];
+const delivery='entrega-timber';
 const removed=[...camera,...smelting,...mining];
 const entries=[...camera.map((_,n)=>n>=2?'C02-01':'C01-01'),'C03-01','C03-07','C03-10','C03-11','C03-12','C04-01','C04-01','C04-04','C04-06','C04-07','C04-08','C04-12','C04-14'];
 // Posição no roteiro para quem vem só com o número de 0 a 20 (documento 11, seção 10.3).
@@ -38,12 +40,12 @@ const entries=[...camera.map((_,n)=>n>=2?'C02-01':'C01-01'),'C03-01','C03-07','C
 export function legacyEntry(n,ordered=false){
  if(n>=LEGACY_END)return trainingSteps.length;
  if(n===FIRST&&!ordered)return at('C05-01');
- return at(n>=FIRST?previous[n-FIRST].id:entries[n]);
+ return at(n>=FIRST?'C06-01':entries[n]);
 }
 // Ordem das etapas nas versões anteriores do roteiro.
-const ids=list=>list.map(s=>s.id),kept=ids(previous);
+const ids=list=>list.map(s=>s.id),kept=[delivery];
 const orders={1:[...removed,...kept],2:[...ids(chapterSteps),...smelting,...mining,...kept],3:[...ids(chapterSteps),...ids(buildingSteps),...mining,...kept],
- 4:[...ids(chapterSteps),...ids(buildingSteps),...ids(logisticsSteps),...kept]};
+ 4:[...ids(chapterSteps),...ids(buildingSteps),...ids(logisticsSteps),...kept],5:[...ids(chapterSteps),...ids(buildingSteps),...ids(logisticsSteps),...ids(storageSteps),...kept]};
 // Traz o progresso de uma versão anterior: a posição equivalente e os resultados das etapas que
 // continuam existindo. As lições novas que ficaram para trás constam como não aplicáveis.
 export function upgradeProgress(raw,ordered=false){
@@ -51,8 +53,8 @@ export function upgradeProgress(raw,ordered=false){
  if(!order||!raw.steps||typeof raw.steps!=='object')return raw;
  const n=Object.keys(raw.steps).length;
  if(n>order.length||!order.slice(0,n).every(id=>Object.hasOwn(raw.steps,id))||(raw.active??order[n]??null)!==(order[n]??null))return null;
- const id=order[n],same=id==='entrega-timber'&&!ordered?-1:at(id);
- const index=id===undefined?trainingSteps.length:same>=0?same:camera.includes(id)?-1:legacyEntry(id==='entrega-timber'?FIRST:removed.indexOf(id));
+ const id=order[n],same=at(id);
+ const index=id===undefined?trainingSteps.length:same>=0?same:camera.includes(id)?-1:id===delivery?at(ordered||raw.script===5?'C06-01':'C05-01'):legacyEntry(removed.indexOf(id));
  if(index<0)return null; // câmera ou coleta da versão 1: vale o número gravado
  const {from,...rest}=raw;
  return {...rest,script:SCRIPT_VERSION,active:same>=0?raw.active??null:null,...(same>=0&&from!==undefined?{from}:{}),

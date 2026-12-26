@@ -17,7 +17,7 @@ import {specialContracts} from './special-contracts-001.js?v=001';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
 import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=006';
 import {createMachineWear} from './machine-wear-001.js?v=003';
-import {createMaintenance,serviceNeed} from './maintenance-001.js?v=005';
+import {createMaintenance,serviceNeed} from './maintenance-001.js?v=006';
 import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=003';
 import {depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
 import {isDepot,isTank,isPassive,contents,depotUsed,depotRoom,heldProduct,storable,reserveOf,releasable,portCell,portAt,portCount,portState,createFlow,passiveAccepts,passiveReleases,passiveOutputs,rotate,alertLevel,validLimits,createAlertSettings,setRule,setPassivePort,validDepot,depotSettings} from './storage-001.js?v=001';
@@ -673,14 +673,15 @@ const wear=createMachineWear({kit,wears:m=>productive(m)||fluidMachine(m)||isGen
 const flow=createFlow(m=>isSmart(m)?wear.efficiency(m):1),storageAlerts=createAlertSettings();
 let ticking=false; // a vazão só é gasta pela simulação, nunca pelas consultas da interface
 const maintenance=createMaintenance({grid,coords:i=>coords(i),idx:(x,z)=>idx(x,z),sizeOf:m=>isSmart(m)?4:isWide(m.type)?2:1,unlocked:i=>unlocked(i),
- inv,wear,sandbox,power:{ready:()=>power.ready(),slack:i=>power.slack(i),claim:p=>power.claim(p),claimed:i=>power.claimed(i),sustains:i=>power.sustains(i),asked:i=>power.asked(i),load:(m,on)=>isElectricConsumer(m)?electricLoad(m,on):null}});
+ inv,wear,sandbox,onService:mode=>tally(activity.services,mode),power:{ready:()=>power.ready(),slack:i=>power.slack(i),claim:p=>power.claim(p),claimed:i=>power.claimed(i),sustains:i=>power.sustains(i),asked:i=>power.asked(i),load:(m,on)=>isElectricConsumer(m)?electricLoad(m,on):null}});
 const market=createMarket(k=>I[k]?.[2]||P[k]);let cash=0;
 function costOf(k){const base=I[k]?.[2]||P[k],r=R[k]?.[0]||C[k];return Math.max(Math.ceil(base*shopMarkup(k)),Math.round(base*marketRules.ceiling)+1,r?Math.ceil(Object.entries(r).reduce((s,[a,n])=>s+n*(I[a]?.[2]||P[a]||0),0)/(R[k]?.[1]||1)*pricing.inputCostMargin)+1:0);}
 // Contadores acumulados da partida. Coleta e entrega contam a partir da 0.3.109; construção e
-// produto recolhido das máquinas, a partir da 0.3.110. Mover ou evoluir não conta como construir.
-const activity={collected:{},delivered:{manual:{},auto:{}},built:{}};
+// produto recolhido das máquinas, a partir da 0.3.110; manutenções concluídas, a partir da 0.3.114.
+// Mover ou evoluir não conta como construir.
+const activity={collected:{},delivered:{manual:{},auto:{}},built:{},services:{}};
 const tally=(o,k,n=1)=>{o[k]=(o[k]||0)+n;};
-const counters=()=>structuredClone({collected:activity.collected,produced,sold:tutorialSales,delivered:activity.delivered,built:activity.built});
+const counters=()=>structuredClone({collected:activity.collected,produced,sold:tutorialSales,delivered:activity.delivered,built:activity.built,services:activity.services});
 const tutorialSales={manual:{},auto:{}},salesByProduct={},marketHistory=[];
 let nextDockId=1,clock=0,beltVisualMoves=new Map(),tutorialIronProduced=false,tutorialIronDelivered=false;
 const {quantity:INTRO_TIMBER_COUNT,reward:INTRO_TIMBER_PAY,reputation:INTRO_TIMBER_REP}=introOrder;
@@ -2900,7 +2901,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  let publicRoads=null,roadSave=null,deferredVehicles=null;
  function exportState(){
   return cloneSave({schema:1,W,H,eterStory:eterStory.snapshot(),...(etherSafe.snapshot()?{etherSafe:etherSafe.snapshot()}:{}),vehicles:fleet.snapshot(),...(nextDockId>1?{nextDockId}:{}),...(scrap?{scrap:[...scrap]}:{}),...(projects.snapshot()?{projects:projects.snapshot()}:{}),...(power.snapshot()?{power:power.snapshot()}:{}),...(wear.snapshot()?{usedKits:wear.snapshot()}:{}),...(storageAlerts.snapshot()?{storage:storageAlerts.snapshot()}:{}),maintenance:maintenance.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
-   tutorialIronProduced,tutorialIronDelivered,...(timberIntro?{timberIntro}:{}),...([activity.collected,activity.delivered.manual,activity.delivered.auto,activity.built].some(o=>Object.keys(o).length)?{activity}:{}),tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(publicRoads?{villageRoads:publicRoads.snapshot()}: {})});
+   tutorialIronProduced,tutorialIronDelivered,...(timberIntro?{timberIntro}:{}),...([activity.collected,activity.delivered.manual,activity.delivered.auto,activity.built,activity.services].some(o=>Object.keys(o).length)?{activity}:{}),tutorialSales,salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(publicRoads?{villageRoads:publicRoads.snapshot()}: {})});
  }
  function restoreState(raw){
   const s=cloneSave(raw),fail=()=>{throw Error('Save da região inválido');};
@@ -2921,9 +2922,9 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
    timberIntro={delivered,...(at===undefined?{}:{at}),...(end===undefined?{}:{end})};
   }
   if(s.activity!==undefined){
-   const {collected,delivered,built={}}=obj(s.activity)?s.activity:{};
-   if(!counts(collected,items)||!obj(delivered)||!counts(delivered.manual,items)||!counts(delivered.auto,items)||!counts(built,TYPES))fail();
-   Object.assign(activity.built,built);Object.assign(activity.collected,collected);Object.assign(activity.delivered.manual,delivered.manual);Object.assign(activity.delivered.auto,delivered.auto);
+   const {collected,delivered,built={},services={}}=obj(s.activity)?s.activity:{};
+   if(!counts(collected,items)||!obj(delivered)||!counts(delivered.manual,items)||!counts(delivered.auto,items)||!counts(built,TYPES)||!counts(services,['manual','station']))fail();
+   Object.assign(activity.built,built);Object.assign(activity.services,services);Object.assign(activity.collected,collected);Object.assign(activity.delivered.manual,delivered.manual);Object.assign(activity.delivered.auto,delivered.auto);
   }
   if(s.scrap!==undefined){
    if(!Array.isArray(s.scrap)||s.scrap.some(p=>!Array.isArray(p)||p.length!==2||!index(p[0])||!count(p[1])||p[1]>1000)||

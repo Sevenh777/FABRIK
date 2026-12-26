@@ -1,8 +1,8 @@
 // Capítulo C05 — Armazenamento (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines.depot: depósito da faixa da TIMBER (training-lines-001.js). view.open: máquina do painel aberto.
 // view.withdrawn: itens retirados de depósitos nesta etapa. view.exportOff: o jogador desligou a saída dele.
-import {view} from './training-chapters-001.js?v=004';
-import {has,kits,lab,leave,onMap,gather,inside,atDepot,within,placing,placeFocus} from './training-logistics-001.js?v=002';
+import {view} from './training-chapters-001.js?v=005';
+import {has,kits,lab,leave,onMap,gather,inside,atDepot,within,placing,placeFocus} from './training-logistics-001.js?v=003';
 
 export const lesson={stone:5};
 const depot=w=>view(w).lines?.depot||{};
@@ -50,6 +50,8 @@ const storeFocus=(w,button)=>info(w)?.export?['[data-export]']:['[data-transfer]
 const c05=s=>({chapter:5,lesson:7,legacy:19,skill:'Armazenamento',fresh:true,guided:true,panel:'machine',item:'storage',tool:'inspect',find:['wood','stone'],target,...s});
 const present=s=>c05({near:l=>l.depot?.store,...s});
 
+// Usados também em C06 (training-contracts-001.js).
+export {depot,store,built,at,info,opened,setting,using,target};
 export const storageSteps=[
  c05({id:'C05-01',lesson:1,skill:'Extração',title:'Colete madeira e pedra',action:'Junte 4 madeiras e 5 pedras.',help:'A madeira vira o depósito, montado à mão. As pedras servem para praticar: você guarda e retira, sem gastar.',item:'stone',panel:null,tool:'hand',
   target:w=>lacksWood(w)?'wood':'stone',quick:'Colete madeira e pedra',
