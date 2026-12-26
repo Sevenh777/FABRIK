@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 26/12/2026
-Conclusão da Fase 06 (0.3.122): **82 arquivos, 82 aprovados, 0 reprovados, 0 não executados.** Cerca de 3 min 30 s.
+Remoção do Projeto Éter dos menus (0.3.123): **82 arquivos, 82 aprovados, 0 reprovados, 0 não executados.** Cerca de 3 min 30 s.
 
 | Arquivo | Resultado |
 |---|---|
@@ -63,12 +63,12 @@ Conclusão da Fase 06 (0.3.122): **82 arquivos, 82 aprovados, 0 reprovados, 0 n�
 | `laboratorio-3d/tests/contratos-simultaneos.mjs` | APROVADO |
 | `laboratorio-3d/tests/cutscene-introducao.mjs` | APROVADO |
 | `laboratorio-3d/tests/desgaste.mjs` | APROVADO |
+| `laboratorio-3d/tests/diario-inventario.mjs` | APROVADO |
 | `laboratorio-3d/tests/dr01.mjs` | APROVADO |
 | `laboratorio-3d/tests/drone-dock.mjs` | APROVADO |
 | `laboratorio-3d/tests/drone-flight.mjs` | APROVADO |
 | `laboratorio-3d/tests/entregas-parciais.mjs` | APROVADO |
 | `laboratorio-3d/tests/escola-industrial.mjs` | APROVADO |
-| `laboratorio-3d/tests/eter-journal.mjs` | APROVADO |
 | `laboratorio-3d/tests/eter-roadside.mjs` | APROVADO |
 | `laboratorio-3d/tests/eter-story.mjs` | APROVADO |
 | `laboratorio-3d/tests/ether-safe.mjs` | APROVADO |

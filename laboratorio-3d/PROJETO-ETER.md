@@ -1,5 +1,7 @@
 # Projeto Éter — histórias das empresas (LAB 0.3.80)
 
+> Desde o LAB 0.3.123, a investigação não tem interface. Ver "Acesso".
+
 A campanha regional agora tem um diário com sete capítulos. Entregas físicas recuperam registros; o jogador lê e confirma a descoberta para abrir a próxima etapa. O comércio continua disponível independentemente da investigação.
 
 | Etapa | Empresa | Ação | Descoberta |
@@ -14,17 +16,15 @@ A campanha regional agora tem um diário com sete capítulos. Entregas físicas 
 
 O diário oferece encomendas de 20 unidades: tábuas, bobinas, plástico, fios e tijolos. A aceitação explícita substitui somente uma oferta ainda não aceita, usando o preço e a reputação normais. Encomendas já aceitas são preservadas e também contam ao terminar no capítulo correspondente. Não há pagamento extra pela descoberta. A primeira entrega do tutorial mantém suas 10 tábuas, R$ 60 e reputação existentes.
 
-## Acesso e orientação
+## Acesso (LAB 0.3.123)
 
-- Mais opções → **Projeto Éter · Diário**, também disponível na Escola industrial e nos painéis das empresas com encomendas e do AURORA.
-- Após o tutorial, a faixa de objetivos mostra o capítulo atual e abre o diário.
-- O diário mostra objetivo, progresso, região a desbloquear, localização e receita relevante.
-- As descobertas seguintes ficam ocultas. Registros lidos continuam disponíveis para consulta.
-- A FERRUM ainda não possui docas contratuais próprias: a interface identifica explicitamente sua Expedição regional como destino. O AURORA usa consulta ao registro, sem exigir gasolina, cuja reposição na campanha ainda não existe.
+Por decisão do proprietário (26/12/2026), o Projeto Éter não aparece mais nos menus. Foram retirados o botão em Configurações, a tela do diário de investigação, os cartões nas empresas e no Posto Aurora, o atalho na Central de treinamento, a faixa de objetivos após o tutorial e os avisos de descoberta.
+
+O único registro acessível pela interface é o **Diário do programador**: coletado no cofre, fica em Inventário › Item especial e pode ser relido sempre. A tabela acima descreve o módulo narrativo, que continua no núcleo sem interface.
 
 ## Estado e compatibilidade
 
-`eter-story-001.js` contém narrativa e máquina de estados sem dependência gráfica. `fabrik-regiao-043.js` registra a chegada física do aço, conclusão de encomendas, primeira entrega do tutorial e consulta autorizada ao registro do AURORA. O HTML integra diário, objetivos e notificações.
+`eter-story-001.js` contém narrativa e máquina de estados sem dependência gráfica. `fabrik-regiao-043.js` registra a chegada física do aço, conclusão de encomendas, primeira entrega do tutorial e consulta autorizada ao registro do AURORA. Até o LAB 0.3.122, o HTML integrava diário, objetivos e notificações.
 
 O save mantém o schema 1 e adiciona `eterStory: {version:1, chapter, progress, read}`. Saves sem esse campo iniciam a investigação na TIMBER, conservando fábricas, saldos, reputação e contratos. Conclusões históricas não recuperam automaticamente documentos; um contrato em andamento pode recuperá-los quando terminar. O modo Teste não avança nem confirma capítulos. IDs dos capítulos independem da posição e orientação das empresas.
 
@@ -45,7 +45,7 @@ Testes novos:
 
 ```sh
 node --test laboratorio-3d/tests/eter-story.mjs
-node --test laboratorio-3d/tests/eter-journal.mjs
+node --test laboratorio-3d/tests/diario-inventario.mjs
 ```
 
 O teste de interface requer `jsdom` disponível no Node. Testes gráficos existentes das empresas requerem `three@0.160.1`.
