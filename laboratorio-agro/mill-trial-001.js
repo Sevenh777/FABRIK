@@ -1,7 +1,7 @@
 // Small, isolated Agro playtest. These values are not the industrial economy.
 export const MILL_TRIAL=Object.freeze({
  startCash:700,startOre:6,orePerOrder:6,platesPerOrder:3,retail:600,commission:240,
- makeTicks:25,wheatPerBatch:8,flourPerBatch:8,grindTicks:15,wheatPrice:6,flourPrice:10
+ makeTicks:25,wheatPerBatch:8,flourPerBatch:8,grindTicks:15,wheatPrice:6,flourPrice:10,cornmealPrice:13,oilPrice:11
 });
 const n=x=>Number.isSafeInteger(x)&&x>=0;
 const result=(ok,reason)=>({ok,reason});
@@ -85,6 +85,14 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
   receiveTruckFlour(quantity){
    if(!n(quantity)||quantity<=0)return 0;
    const value=quantity*C.flourPrice;
+   if(!n(value)||s.cash>Number.MAX_SAFE_INTEGER-value)return 0;
+   s.cash+=value;return value;
+  },
+  receiveTruckGoods(k,quantity){
+   if(k==='flour')return this.receiveTruckFlour(quantity);
+   const price={cornmeal:C.cornmealPrice,oil:C.oilPrice}[k];
+   if(!price||!n(quantity)||!quantity)return 0;
+   const value=quantity*price;
    if(!n(value)||s.cash>Number.MAX_SAFE_INTEGER-value)return 0;
    s.cash+=value;return value;
   },

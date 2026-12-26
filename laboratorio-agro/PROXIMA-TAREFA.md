@@ -3,16 +3,12 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.122**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.120 (`7df0258`); mesclagem da 0.1.121 e da 0.1.122 pendente de aprovação.
-- Último trabalho: obra sobre pedras, grama e arbustos; mover e girar estruturas prontas.
+- Versão do jogo: **LAB 0.1.123**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.122 (`9b4811a`); mesclagem da 0.1.123 pendente de aprovação.
+- Último trabalho: etapa 02.4, fubá e óleo no caminhão.
 - O Agro não fica na `main` (retirado no PR #91). Não abrir PR do Agro para a `main`.
 
 ## Próxima tarefa
-**02.4 (proposta, aguardando o proprietário):** caminhão levar fubá e óleo do depósito e vender na loja, nos dois modos. A tolerância do engate automático só deve mudar conforme o teste no celular.
-
-## Lacunas da logística encontradas na 02.1 (não são defeitos)
-- O caminhão leva só farinha.
-- Fubá e óleo não têm transporte: são vendidos pelo inventário na Carreira e ficam sem venda no Sandbox.
+A etapa 02 está completa: os três grãos vão do campo à venda. **03.1 (proposta, aguardando o proprietário):** pedidos recorrentes na Loja agrícola. A tolerância do engate automático só deve mudar conforme o teste no celular.
 
 ## Problemas em aberto
 - **Depende de Android real:** precisão dos analógicos e do engate automático (tolerância de 0,12 célula), fluidez perto da cabana e durante a escavação.

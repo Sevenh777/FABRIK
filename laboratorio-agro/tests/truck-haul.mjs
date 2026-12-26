@@ -106,3 +106,35 @@ test('com moenda e depósito ao alcance, carrega de quem tem farinha e completa 
  const t=depotFixture(10,true);t.h.updatePose({x:8,z:12.6,yaw:0,speed:0});
  assert(t.h.load().ok);assert(t.h.load().ok);assert.equal(t.h.cargo,15);assert.equal(t.flour()+t.account.stock(),0);assert(!t.h.canLoad);
 });
+// Depósito com vários produtos: uma viagem leva um só.
+function goodsFixture(stock,extra={}){
+ const t=fixture({quantity:0}),paid=[],have={flour:0,cornmeal:0,oil:0,...stock};
+ const account={...t.account,mill:()=>null,...extra,credit:(n,manual,k)=>{paid.push([k,n,manual]);return n;},
+  depots:()=>[{kind:'depot',cells:[{x:6,z:12},{x:7,z:12}],stock:k=>have[k],take:(n,k)=>have[k]>=n&&((have[k]-=n),true)}]};
+ return {...t,have,paid,account,h:createHaul(t.w,account)};
+}
+const park=h=>h.updatePose({x:9,z:14,yaw:Math.PI*.5,speed:0});
+test('fubá e óleo viajam um por vez; não mistura e entrega o produto certo',()=>{
+ const t=goodsFixture({cornmeal:10,oil:40});park(t.h);
+ assert.equal(t.h.offer,'cornmeal');assert.deepEqual(t.h.options,['cornmeal','oil']);assert(t.h.nextGood());assert.equal(t.h.offer,'oil');
+ assert(t.h.nextGood());assert.equal(t.h.offer,'cornmeal');
+ assert(t.h.load().ok);assert.equal(t.h.cargo,10);assert.equal(t.h.item,'cornmeal');assert(!t.h.nextGood());assert(!t.h.canLoad);
+ const refused=t.h.load();assert(!refused.ok);assert.match(refused.reason,/Entregue esta carga/);assert.equal(t.have.oil,40);
+ const again=createHaul(t.w,t.account,JSON.parse(JSON.stringify(t.h.snapshot())));assert.equal(again.item,'cornmeal');assert.equal(again.cargo,10);
+ again.updatePose({x:30,z:14,yaw:0,speed:0});assert(again.unload().ok);assert.deepEqual(t.paid,[['cornmeal',10,true]]);
+});
+test('a rota repete o produto escolhido, também após reabrir, e ignora os outros do depósito',()=>{
+ const t=goodsFixture({flour:50,oil:64});park(t.h);assert.equal(t.h.offer,'flour');t.h.nextGood();assert.equal(t.h.offer,'oil');
+ assert(manualDelivery(t.h).ok);assert(t.h.enable().ok);
+ const h=createHaul(t.w,t.account,JSON.parse(JSON.stringify(t.h.snapshot())));
+ runUntil(h,()=>h.cargo===32);runUntil(h,()=>h.cargo===0);assert.deepEqual(t.paid,[['oil',32,true],['oil',32,false]]);
+ runUntil(h,()=>h.status==='Aguardando óleo no depósito');for(let k=0;k<400;k++)h.step(.05);
+ assert.equal(h.cargo,0);assert.equal(t.have.flour,50);
+ h.pause();assert(h.nextGood()||h.offer==='flour');assert(h.load().ok);assert.equal(h.item,'flour');
+});
+test('primeiro pedido oferece farinha; save antigo abre com farinha e produto inválido não quebra',()=>{
+ const t=goodsFixture({flour:8,oil:9},{allowAuto:()=>false});
+ const old={version:1,pose:{x:9,z:14,yaw:0},cargo:0,delivered:0,item:'oil'};
+ assert.equal(createHaul(t.w,t.account,old).offer,'flour');
+ for(const item of [undefined,'xyz','constructor']){const h=createHaul(t.w,t.account,{...old,cargo:5,item});assert.equal(h.item,'flour');assert.equal(h.cargo,5);assert(!('item' in h.snapshot()));}
+});

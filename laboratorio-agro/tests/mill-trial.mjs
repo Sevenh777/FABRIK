@@ -12,6 +12,7 @@ function setup(saved=null,n=16){
  const trial=createMillTrial(deps,saved);
  return {trial,advance:dt=>{t+=dt;},wheat:()=>stock,reload:()=>createMillTrial(deps,JSON.parse(JSON.stringify(trial.state())))};
 }
+import {createCampaign,CAMP_CHAINS} from '../campaign-001.js';
 test('balcões independentes do Agro, na estrada existente e sem sobrepor estrutura ou jazida',()=>{
  const w=createAgroWorld(map),stops=chooseTrialStops(w,w.agroTradeSites);
  assert.deepEqual(stops.map(s=>[s.id,s.kind]),[[2,'ferrum'],[3,'shop']]);
@@ -57,4 +58,14 @@ test('consumir trigo ensacado reduz apenas o trigo; o saldo de outras culturas f
  assert(!other.takeBags('wheat',-8));assert(!other.takeBags('wheat',17));assert(other.takeBags('wheat',8));
  assert.equal(other.bagged(),24);assert.deepEqual(other.baggedCrops(),{wheat:8,canola:16});
  assert.equal(other.get(p.id).stock,0);
+});
+test('caminhão vende fubá e óleo aos mesmos preços da Carreira, sem contar como farinha',()=>{
+ const m=createMillTrial({clock:()=>0,wheat:()=>0,takeWheat:()=>false}),c=createCampaign({cash:0,tractor:true});
+ for(const k of ['cornmeal','oil']){
+  const price=Object.values(CAMP_CHAINS).find(r=>r.item===k).price,before=m.state().cash,cash=c.state().cash;
+  assert.equal(m.receiveTruckGoods(k,10),price*10);assert.equal(m.state().cash,before+price*10);
+  assert.equal(c.receiveTruckGoods(k,10),price*10);assert.equal(c.state().cash,cash+price*10);
+ }
+ assert.equal(c.state().sold,0);assert.equal(m.receiveTruckGoods('flour',2),20);assert.equal(c.receiveTruckGoods('flour',2),16);
+ for(const x of [m,c])for(const [k,n] of [['wheat',1],['oil',0],['oil',-1],['oil',1.5]])assert.equal(x.receiveTruckGoods(k,n),0);
 });

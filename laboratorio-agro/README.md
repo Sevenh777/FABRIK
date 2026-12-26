@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.122
+# FABRIK Agro · LAB 0.1.123
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -617,3 +617,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - O silo gira no próprio lugar; moenda, prensa e depósito giram em torno de uma das pontas.
 - A recusa diz o motivo: árvore, veículo, estrada, água, plantação ou outra construção.
 - Sem mudança no formato do save.
+
+### LAB 0.1.123 — Fubá e óleo no caminhão (02.4)
+- O caminhão leva farinha, fubá ou óleo, um produto por viagem, da moenda ou do depósito. **Trocar para…** escolhe o produto quando há mais de um.
+- Venda na entrega: fubá R$ 13 e óleo R$ 11 nos dois modos. A farinha mantém R$ 8 na Carreira e R$ 10 no Sandbox.
+- A rota automática repete o produto da viagem e espera por ele no depósito. O primeiro pedido e a oferta da Raptor contam só farinha.
+- A carga aparece com cor e formato próprios. O save só ganha o produto quando não é farinha; saves antigos abrem com farinha.

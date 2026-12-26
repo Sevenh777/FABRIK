@@ -2,7 +2,7 @@ import {set7Identity,set7Badges,set7Sides} from './set7-brand-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
-export function createAgroTruck(scene,{old=false}={}){
+export function createAgroTruck(scene,{old=false,item=()=>'flour'}={}){
  const root=new T.Group(),sets=new Map(),wheels=[],materials=[];
  root.name='caminhao-agro';set7Identity(root,'truck');scene.add(root);
  const colors=[0x496b50,0x24312d,0xa8b1aa,0x778c82,0xe1d3a0,0xb94835,0xe9e4d6,0xb5d0d4,0x765246,0x8a6949];
@@ -63,7 +63,8 @@ export function createAgroTruck(scene,{old=false}={}){
  for(const [p,by] of sets)for(const [k,gs] of by){
   const g=mergeGeometries(gs);gs.forEach(v=>v.dispose());if(g)p.add(new T.Mesh(g,mat[k]));
  }
- const cargoGeo=new T.BoxGeometry(.23,.135,.27,1,1,1),sacks=new T.InstancedMesh(cargoGeo,mat[6],16),tmp=new T.Object3D();
+ const cargoGeo=new T.BoxGeometry(.23,.135,.27,1,1,1),drumGeo=new T.CylinderGeometry(.1,.1,.2,10).translate(0,.03,0),cargoMat=new T.MeshStandardMaterial({color:colors[6],roughness:.83}),
+  sacks=new T.InstancedMesh(cargoGeo,cargoMat,16),tmp=new T.Object3D();
  sacks.count=0;root.add(sacks);
  for(let i=0;i<16;i++){
   tmp.position.set(-.37+(i%4)*.245,.66+(i>=12?.14:0),-.13-(Math.floor(i/4)%3)*.35);
@@ -73,7 +74,7 @@ export function createAgroTruck(scene,{old=false}={}){
  if(old){set7Badges(left,[{x:-.041,y:-.13,z:-.37,width:.37,height:.105,yaw:-Math.PI/2}]);set7Badges(root,[{x:.619,y:.92,z:.65,width:.38,height:.11,yaw:Math.PI/2}]);}
  else set7Sides(root,{x:.619,y:.86,z:.65,width:.39,height:.115});
  set7Badges(root,[{x:0,y:.60,z:1.346,width:.36,height:.105}]);
- let roll=0,sink=0;
+ let roll=0,sink=0,shown='flour';
  const eye=new T.Vector3(-.25,1.139,.58);
  return {root,render(p,travel=0,cargo=0,slip=0,stuck=false,dt=.04){
   sink+=((stuck?.093:0)-sink)*Math.min(1,dt*7);
@@ -81,6 +82,7 @@ export function createAgroTruck(scene,{old=false}={}){
   for(const {pivot,wheel,front} of wheels){pivot.rotation.y=front?(p.steer??0):0;wheel.rotation.x=roll/.265;}
   steering.rotation.z=-(p.steer??0)*2.6;
   sacks.count=Math.min(16,Math.ceil(cargo/2));sacks.visible=cargo>0;
+  const kind=item();if(kind!==shown){shown=kind;cargoMat.color.setHex({cornmeal:0xe8bc62,oil:0xe8a226}[kind]??colors[6]);sacks.geometry=kind==='oil'?drumGeo:cargoGeo;}
  },setBreakdown(f){
   if(!old)return;
   left.rotation.y=f.door;

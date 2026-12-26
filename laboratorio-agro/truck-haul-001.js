@@ -4,6 +4,10 @@ export const HAUL_LIMIT=32,HAUL_REACH=3.1;
 // Na rota automática, a linha entrega aos poucos no depósito: o caminhão espera
 // encher e só parte com menos se a produção ficar este tempo parada (segundos).
 export const DEPOT_PATIENCE=10;
+// Um produto por viagem.
+export const TRUCK_GOODS=Object.freeze({flour:'farinha',cornmeal:'fubá',oil:'óleo'});
+const goods=Object.keys(TRUCK_GOODS),isGood=k=>typeof k==='string'&&Object.hasOwn(TRUCK_GOODS,k);
+const title=k=>TRUCK_GOODS[k][0].toUpperCase()+TRUCK_GOODS[k].slice(1);
 const STOP=.34,MAX_POINTS=900;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -54,10 +58,12 @@ export function haulRoadGuide(w,start,end){
 }
 export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAuto=()=>true,traction=null,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
  let waited=0,seen=0;
+ let item='flour',chosen=null;
  let pose=null,cargo=0,delivered=0,trace=null,candidate=null,route=null,auto=false,leg='back',target=0,notice='',rev=0;
  if(saved?.version===1){
   if(validPoint(saved.pose,w)&&Number.isFinite(saved.pose.yaw))pose={...point(saved.pose),yaw:saved.pose.yaw,speed:0,steer:0};
   if(pose&&int(saved.cargo)&&saved.cargo<=HAUL_LIMIT)cargo=saved.cargo;
+  if(pose&&isGood(saved.item))item=saved.item;
   if(int(saved.delivered))delivered=saved.delivered;
   if(cargo&&validTape(saved.trace,w))trace=saved.trace.map(point);
   if(delivered&&validTape(saved.candidate,w,3))candidate=saved.candidate.map(point);
@@ -69,21 +75,35 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   }
  }
  const snapshot=()=>({version:1,pose:pose?{...point(pose),yaw:pose.yaw}:null,cargo,delivered,
-  trace:trace?.map(point)??null,candidate:candidate?.map(point)??null,route:route?.map(point)??null,auto,leg,target});
- // Pontos de carga: a moenda antiga e os depósitos logísticos com farinha.
+  trace:trace?.map(point)??null,candidate:candidate?.map(point)??null,route:route?.map(point)??null,auto,leg,target,...(item!=='flour'?{item}:{})});
+ // Pontos de carga: a moenda antiga e os depósitos logísticos.
  function sources(){
   const m=mill();
   return [...(m?[{kind:'mill',cells:[m],stock,take}]:[]),...depots()];
  }
  const near=(p,s)=>Math.min(...s.cells.map(c=>gap(p,c)));
+ // Com carga ou na rota, só interessa o produto da viagem.
+ const amountAt=s=>cargo||auto?s.stock(item):goods.reduce((n,k)=>n+s.stock(k),0);
  function pickupAt(p,reach=HAUL_REACH){
   let best=null;
   for(const s of sources()){
    const d=near(p,s);if(d>reach)continue;
-   const full=s.stock()>0;
+   const full=amountAt(s)>0;
    if(!best||full>best.full||full===best.full&&d<best.d)best={...s,d,full};
   }
   return best;
+ }
+ // Produto que será carregado em s: a escolha do jogador, a farinha durante o
+ // primeiro pedido, o último produto levado ou o primeiro disponível.
+ function offer(s){
+  if(cargo||auto||!s)return item;
+  const has=k=>k&&s.stock(k)>0;
+  return has(chosen)?chosen:!allowAuto()&&has('flour')?'flour':has(item)?item:goods.find(has)??item;
+ }
+ const options=()=>{const s=pose&&!cargo&&!auto?pickupAt(pose):null;return s?goods.filter(k=>s.stock(k)>0):[];};
+ function nextGood(){
+  const list=options();if(list.length<2)return false;
+  chosen=list[(list.indexOf(offer(pickupAt(pose)))+1)%list.length];return true;
  }
  const reach=()=>HAUL_REACH+(auto?.08:0);
  const place=s=>s?.kind==='depot'?'depósito':'moenda';
@@ -107,17 +127,17 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
  function load(){
   const q=pose&&pickupAt(pose,reach());if(!q)return say(false,'Encoste o caminhão na moenda ou no depósito.');
   if(!still(pose))return say(false,'Pare o caminhão para carregar.');
-  const amount=Math.min(HAUL_LIMIT-cargo,q.stock());
-  if(amount<=0)return say(false,cargo>=HAUL_LIMIT?'Caçamba cheia.':q.kind==='depot'?'O depósito ainda não tem farinha.':'A moenda ainda não tem farinha pronta.');
-  if(!q.take(amount))return say(false,'Não foi possível carregar.');
-  if(!cargo&&!auto)trace=[point(pose)];cargo+=amount;rev++;
-  return say(true,'Farinha carregada: '+amount+'.',amount);
+  const kind=offer(q),amount=Math.min(HAUL_LIMIT-cargo,q.stock(kind));
+  if(amount<=0)return say(false,cargo>=HAUL_LIMIT?'Caçamba cheia.':(q.kind==='depot'?'O depósito ainda não tem ':'A moenda ainda não tem ')+TRUCK_GOODS[kind]+(cargo&&goods.some(k=>q.stock(k)>0)?'. Entregue esta carga antes de levar outro produto.':'.'));
+  if(!q.take(amount,kind))return say(false,'Não foi possível carregar.');
+  if(!cargo&&!auto)trace=[point(pose)];item=kind;chosen=null;cargo+=amount;rev++;
+  return say(true,title(kind)+' na caçamba: '+amount+'.',amount);
  }
  function unload(){
   const q=shop();if(!at(q))return say(false,'Encoste no balcão da Loja agrícola.');
   if(!still(pose))return say(false,'Pare o caminhão para descarregar.');
   if(!cargo)return say(false,'O caminhão está vazio.');
-  const n=cargo,payout=credit(n,!auto);
+  const n=cargo,payout=credit(n,!auto,item);
   if(!Number.isSafeInteger(payout)||payout<=0)return say(false,'Não foi possível concluir a venda.');
   cargo=0;delivered++;
   if(!auto&&trace&&trace.length>=3&&pickupAt(trace[0])&&gap(trace.at(-1),pose)<=2.2){
@@ -130,9 +150,9 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
  function routeStatus(){
   if(notice)return notice;
   if(!auto)return '';
-  if(leg==='go')return 'Levando farinha à loja';
+  if(leg==='go')return 'Levando '+TRUCK_GOODS[item]+' à loja';
   const depot=place(route&&pickupAt(route[0],HAUL_REACH+.08))==='depósito';
-  return leg==='back'?(depot?'Voltando ao depósito':'Voltando à moenda'):depot?'Aguardando farinha no depósito':'Aguardando farinha na moenda';
+  return leg==='back'?(depot?'Voltando ao depósito':'Voltando à moenda'):'Aguardando '+TRUCK_GOODS[item]+(depot?' no depósito':' na moenda');
  }
  function pause(){auto=false;stop();notice='Rota pausada.';rev++;}
  function endpointsOk(path){
@@ -148,7 +168,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   let distance=Infinity,index=0;
   for(let i=0;i<tape.length;i++){const d=gap(tape[i],pose);if(d<distance){distance=d;index=i;}}
   if(distance>3)return say(false,'Volte para perto do trajeto gravado.');
-  if(candidate)route=candidate;candidate=null;target=index;leg=cargo?'go':'back';auto=true;notice='';trace=null;rev++;
+  if(candidate)route=candidate;candidate=null;if(!cargo&&chosen)item=chosen;chosen=null;target=index;leg=cargo?'go':'back';auto=true;notice='';trace=null;rev++;
   return say(true,'Rota ligada. O mesmo caminhão fará as próximas viagens.');
  }
  function block(message){auto=false;stop();notice=message;rev++;return {travel:0,changed:true};}
@@ -158,7 +178,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   if(!endpointsOk(route))return block('O ponto de carga mudou de lugar. Faça uma nova entrega manual.');
   if(leg==='wait'){
    stop();
-   const q=pickupAt(pose,reach()),n=q?.stock()??0;
+   const q=pickupAt(pose,reach()),n=q?.stock(item)??0;
    if(!n){waited=0;seen=0;return {travel:0,changed:false};}
    if(q.kind==='depot'&&n<HAUL_LIMIT-cargo){
     waited=n===seen?waited+dt:0;seen=n;
@@ -190,7 +210,7 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
  }
  return {ensure,snapshot,load,unload,updatePose,enable,pause,step,
   tow(p){if(!auto&&validPoint(p,w)){pose=p;stop();trace=null;notice="Rebocado";return true;}return false;},
-  get pose(){return pose;},get cargo(){return cargo;},get delivered(){return delivered;},get pendingRoute(){return !!candidate;},
+  get pose(){return pose;},get cargo(){return cargo;},get item(){return item;},get offer(){return offer(pose?pickupAt(pose):null);},get options(){return options();},nextGood,get delivered(){return delivered;},get pendingRoute(){return !!candidate;},
   get savedRoute(){return !!route;},get active(){return auto;},get revision(){return rev;},get canLoad(){return !!pose&&still(pose)&&cargo<HAUL_LIMIT&&!!pickupAt(pose)?.full;},get pickup(){return pose?pickupAt(pose):null;},
   get canUnload(){return at(shop())&&still(pose)&&cargo>0;},get status(){return routeStatus();},get atShop(){return at(shop());}
  };
