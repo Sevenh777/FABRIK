@@ -54,7 +54,7 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   if(p)tools[id]=copy(p);
  }
  if(tractor&&!hasTrailer&&old?.version===1&&Object.hasOwn(tools,old.attached)&&clear(w,pinFor(tractor)))attached=old.attached;
- function getPos(id,pose){return id===attached&&pose?tractorPin(pose):tools[id]??null;}
+ function getPos(id,pose){return id===attached&&pose?pinFor(pose):tools[id]??null;}
  function occupies(x,z,except=attached){
   return external(x,z)||ownOccupies(x,z,except);
  }
@@ -69,7 +69,7 @@ export function createFarmImplements(w,yard,old=null,tractor=null,hasTrailer=fal
   for(const id of ids){const q=tools[id];if(q&&gap(pin,q)<d){best=id;d=gap(pin,q);}}
   if(best&&disabled(best))return {id:best,ok:false,reason:'Implemento destruído. Repare no menu Veículos.'};
   if(!best||d>2.30)return {ok:false,reason:'Dê ré até o engate de um implemento.'};
-  if(d>.54)return {id:best,ok:false,reason:'Aproxime a traseira do '+IMPLEMENTS[best].name.toLowerCase()+'.'};
+  if(d>.54)return {id:best,ok:false,reason:'Aproxime a traseira '+(best==='seed'?'da ':'do ')+IMPLEMENTS[best].name.toLowerCase()+'.'};
   const parked=tools[best];
   if(Math.abs(angle(p.yaw,parked.yaw))>.43)return {id:best,ok:false,reason:'Endireite o trator e alinhe os engates.'};
   if(Math.abs(p.speed??0)>STOP)return {id:best,ok:false,reason:'Pare para engatar.'};

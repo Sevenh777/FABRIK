@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.115
+# FABRIK Agro · LAB 0.1.116
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -574,3 +574,8 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Carreira: a cabana ganhou fundação de pedra, tábuas envelhecidas, telhado de zinco danificado com madeiramento à vista, chaminé com lareira, janelas com venezianas, porta com reforços diagonais, varanda com degraus, barril e toco. Mesmo lugar, mesmos móveis e mesmos objetivos.
 - O piso é elevado: a câmera sobe pelos degraus, único acesso à varanda. A porta abre sozinha quando o jogador se aproxima. Medidas em `CABIN` (`campaign-arrival-001.js`), usadas pelo modelo e pelas colisões; casca em `campaign-cabin-shell-001.js`.
 - Na abertura, a calota do caminhão cai pelo lado da estrada, para não atravessar os degraus. Saves sem mudança de formato; jogador salvo sobre um objeto novo é levado ao ponto livre mais próximo.
+
+### LAB 0.1.116 — Estabilização da base (01.1)
+- Escavadeira: não fica mais presa quando a borda do próprio buraco cede sob a esteira; pode sair, desde que o movimento não aumente o desnível. Ao reabrir a partida, permanece onde parou em vez de ser deslocada. O limite para entrar em degraus altos é o mesmo (1,08).
+- Arado e semeadeira engatados no trator grande são desenhados e salvos no pino real (antes, 0,09 célula adiantados, com um salto ao soltar).
+- Sem mudança em regras, controles ou formato do save.

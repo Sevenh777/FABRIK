@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createGranularEarth,CAPACITY} from '../granular-earth-001.js';
-import {DIG,PARK,excavatorTip,excavatorTeeth,excavatorCurl,excavatorBucketLinkage,BUCKET_LINK,BUCKET_CURL_MIN,BUCKET_CURL_MAX,excavatorContactGap,excavatorDig,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from '../excavator-001.js';
+import {DIG,PARK,excavatorTip,excavatorTeeth,excavatorCurl,excavatorBucketLinkage,BUCKET_LINK,BUCKET_CURL_MIN,BUCKET_CURL_MAX,excavatorContactGap,excavatorDig,moveArm,driveArm,excavatorArm,excavatorArmContact,stepExcavatorArm,excavatorFits,excavatorTerrainPassable,createExcavatorDrive,excavatorArmCommands,excavatorTrackCommands,excavatorControlPrefs} from '../excavator-001.js';
 import {createBatExcavator} from '../excavator-model-001.js';
 import {vehicleAxes} from '../vehicle-controls-001.js';
 import {findVehicleExit} from '../vehicle-exit-001.js';
@@ -204,4 +204,18 @@ test('concha SET7: curso relativo de 185 graus, abertura/fechamento independente
  }
  assert(Math.abs(hi-BUCKET_CURL_MAX)<.01&&Math.abs(lo-BUCKET_CURL_MIN)<.01);
  assert((hi-lo)*180/Math.PI>185,'curso útil');
+});
+test('esteiras saem da borda do próprio buraco, mas não entram num degrau alto',()=>{
+ // Buraco de 1,3 sob o canto traseiro; o restante do terreno é plano.
+ const height=(x,z)=>x<9.2&&z<9.2?-1.3:0,at=z=>({x:10,z,yaw:0});
+ assert(!excavatorTerrainPassable(at(10),height),'posição acima do limite');
+ assert(excavatorTerrainPassable(at(11.5),height));
+ const drive=createExcavatorDrive(at(10),p=>excavatorTerrainPassable(p,height,drive?.pose??at(10)));
+ for(let i=0;i<120;i++)drive.updateTracks(1/60,1,1);
+ assert(drive.pose.z>11.5&&excavatorTerrainPassable(drive.pose,height),'saiu para o terreno firme');
+ for(let i=0;i<240;i++)drive.updateTracks(1/60,-1,-1);
+ assert(excavatorTerrainPassable(drive.pose,height),'de ré, para antes do degrau');
+ // Já em posição ruim, um movimento que aumenta o desnível continua proibido.
+ const slope=(x,z)=>z<9?-1.2-(9-z)*.5:0;
+ assert(!excavatorTerrainPassable(at(9.9),slope,at(10)));assert(excavatorTerrainPassable(at(10.1),slope,at(10)));
 });

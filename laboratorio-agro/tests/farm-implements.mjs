@@ -106,3 +106,12 @@ test('roteiro em dois campos usa as peças físicas e guarda a semeadeira antes 
  assert.deepEqual(t.events.map(e=>e.tool),['plow',null,'seed',null,'plow']);
  assert.equal(t.rack.attached,'plow');
 });
+test('implemento engatado é desenhado e salvo no pino real do trator, sem salto ao soltar',()=>{
+ for(const hitchOffset of [.79,.88])for(const id of ['plow','seed']){
+  const rack=createFarmImplements(world(),yard,null,null,false,{hitchOffset}),p=byPin(yard.slots[id],hitchOffset);
+  assert(rack.hitch(p,false).ok);
+  const near=(a,b)=>assert(Math.hypot(a.x-b.x,a.z-b.z)<1e-9);
+  near(rack.getPos(id,p),rack.pinFor(p));near(rack.snapshot(p).tools[id],rack.pinFor(p));
+  const before=rack.getPos(id,p);assert(rack.hitch(p,false).ok);assert.equal(rack.attached,null);near(rack.getPos(id,p),before);
+ }
+});

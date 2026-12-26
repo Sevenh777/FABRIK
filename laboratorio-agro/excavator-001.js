@@ -184,9 +184,19 @@ export function excavatorGroundStep(p,from,to,height){
  }
  return {swing:norm(from.swing+swing*lo),boom:from.boom+(to.boom-from.boom)*lo,stick:from.stick+(to.stick-from.stick)*lo,tilt:from.tilt+(to.tilt-from.tilt)*lo};
 }
+const FEET=[-1.13,0,1.13].flatMap(u=>[-1.56,-.78,0,.78,1.52].map(v=>[u,v]));
+// Desnível além do que as esteiras vencem. Quem já está numa posição ruim (a borda
+// do próprio buraco cedeu) pode sair dela, desde que o movimento não a piore.
+export const TRACK_STEP=1.08;
+export function excavatorTerrainPassable(p,height,previous=null){
+ const excess=q=>{const sn=Math.sin(q.yaw),cs=Math.cos(q.yaw),ground=height(q.x,q.z);
+  return Math.max(0,...FEET.map(([u,v])=>Math.abs(height(q.x+cs*u+sn*v,q.z-sn*u+cs*v)-ground)-TRACK_STEP));};
+ const now=excess(p);
+ return now<=0||!!previous&&now<=excess(previous)+.002;
+}
 export function excavatorFits(p,clear){
  const sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);
- for(const u of [-1.13,0,1.13])for(const v of [-1.56,-.78,0,.78,1.52])
+ for(const [u,v] of FEET)
   if(!clear(p.x+cs*u+sn*v,p.z-sn*u+cs*v))return false;
  return true;
 }

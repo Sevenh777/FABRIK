@@ -41,7 +41,7 @@ try{
   assert.equal(g.gameMode,'sandbox');assert.equal(g.AGRO_SAVE_KEY,key);
   assert(g.sandboxTrees&&g.demolition&&g.irrigation&&g.riverTrial.editableBed&&g.garage);
   assert(g.campAux.meca,'meca nasce em espaço livre');assert(g.campAux.utv&&g.campAux.excavator&&g.campAux.tracked&&g.campAux.backhoe);assert.equal(g.campAux.backhoe.spec.name,'Retroescavadeira SET7');assert.equal(g.campAux.backhoe.visual.root.userData.brand,'SET7');assert.equal(g.campAux.excavator.spec.name,'Escavadeira SET7');
-  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.115 · SANDBOX');
+  assert(g.holiday&&g.holiday.sites.length===4,'evento discreto disponível na partida real');assert(!g.campaign&&!g.coopState);assert.equal(els.get('labVersion').textContent,'LAB 0.1.116 · SANDBOX');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -194,6 +194,16 @@ try{
    assert.equal(soilBalance(),stateBefore,'travessia e sulcos preservam volume');
    assert.deepEqual(g.sandboxTrees.snapshot().find(q=>q[0]===t.id).slice(0,4),logBefore.slice(0,4),'tronco permanece no local durante a travessia');
    assert(g.sandboxTrees.isFallen(t.id),'tronco não desaparece');
+   {
+    // Borda cedida sob um canto da esteira: a máquina precisa conseguir sair com os próprios comandos.
+    const real=g.earth.height,p={...v.pose},cn=Math.cos(p.yaw),sn=Math.sin(p.yaw);
+    g.earth.height=(x,z)=>{const dx=x-p.x,dz=z-p.z;return real(x,z)-((dx*cn-dz*sn)< -.9&&(dx*sn+dz*cn)< -.6?1.4:0);};
+    try{
+     assert(!g.excavatorClear(v.pose),'canto sobre o buraco');
+     down(leftTrack,208,195,20);down(rightTrack,209,195,20);g.frames(70);up(leftTrack,208);up(rightTrack,209);g.frames(10);
+     assert(Math.hypot(v.pose.x-p.x,v.pose.z-p.z)>.8,'escavadeira presa na borda do próprio buraco');
+    }finally{g.earth.height=real;Object.assign(v.pose,p);g.frames(2);}
+   }
    console.log('BAT: travessia do tronco real com subida '+raised.toFixed(3)+' e inclinação '+angleMax.toFixed(3)+'; tronco e volume preservados.');
 
 

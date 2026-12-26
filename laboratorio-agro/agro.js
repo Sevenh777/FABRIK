@@ -28,9 +28,9 @@ import {createSandboxBed,createSandboxHydrology} from './sandbox-hydrology-001.j
 import {createMapIrrigation} from './irrigation-map-001.js?v=002';
 import {chooseRiverTrial,createRiverTrial,inRiverTrial,overlapsRiverTrial} from './river-trial-001.js?v=002';
 import {createRiverTrialVisual,createRiverMapVisual} from './river-trial-visual-001.js?v=002';
-import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorEdge,excavatorContactGap,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,createExcavatorDrive,excavatorArmCommands,excavatorLevers,excavatorControlPrefs} from './excavator-001.js?v=013';
+import {EXCAVATOR,DIG,PARK,excavatorArm,driveArm,stepExcavatorArm,excavatorTip,excavatorEdge,excavatorContactGap,excavatorGroundStep,excavatorDig,excavatorGround,excavatorFits,excavatorTerrainPassable,createExcavatorDrive,excavatorArmCommands,excavatorLevers,excavatorControlPrefs} from './excavator-001.js?v=014';
 import {bindTrackSlider} from './excavator-slider-001.js?v=001';
-import {createBatExcavator} from './excavator-model-001.js?v=011';
+import {createBatExcavator} from './excavator-model-001.js?v=012';
 import {GRADER,graderFits,graderGround,gradePass} from './grader-001.js?v=008';
 import {createMotorGrader} from './grader-model-001.js?v=007';
 import {coopRequest,openCoopLobby,createCoopPeer} from './coop-client-001.js?v=001';
@@ -89,10 +89,10 @@ import {addRaptorCircuit,raptorSteelDeck} from './raptor-circuit-visual-001.js?v
 import {RAPTOR_DEAL,createRaptorDeal,raptorDisplaySpot} from './raptor-unlock-001.js?v=001';
 import {addRoadMud} from './road-mud-visual-001.js?v=002';
 
-import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,implementContains} from './farm-implements-001.js?v=003';
+import {IMPLEMENTS,findImplementYard,restoreImplementYard,createFarmImplements,implementContains} from './farm-implements-001.js?v=004';
 import {createAutoHitch,hitchMatch} from './auto-hitch-001.js?v=001';
 import {createFarmImplementModels} from './farm-implement-models-001.js?v=002';
-import {createImplementHelper} from './implement-helper-001.js?v=001';
+import {createImplementHelper} from './implement-helper-001.js?v=002';
 import {createCompactHaul,compactClear,CART_LIMIT,trailerAfterMove,parkedTrailerBehind,trailerReceiveStatus,trailerOccupies,findCompactStart} from './compact-tractor-001.js?v=005';
 import {createCompactRig} from './compact-tractor-model-001.js?v=006';
 
@@ -319,7 +319,7 @@ function showGameMenu(){
  endLogisticsBuild();
  showPanel('Configurações');
  panelGroup('Aparelho').append(button('Desempenho e temperatura',showPerformance));
- panelGroup('Modo de jogo').append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01115':'./?modo=carreira&v=01115';}));
+ panelGroup('Modo de jogo').append(button(isCampaign?'Abrir Sandbox':'Jogar Carreira',()=>{save();location.href=isCampaign?'./?v=01116':'./?modo=carreira&v=01116';}));
  const row=panelGroup('Partida'),reset=button('Começar do zero',()=>confirmProgress());reset.className='reset-confirm';
  if(previousProgress())row.append(button('Recuperar partida anterior',()=>confirmProgress(true)));
  row.append(reset);
@@ -848,17 +848,17 @@ function parkGrader(anchor,old){
  const v=campAux.grader={id:'grader',spec:GRADER,pose:p,visual:createMotorGrader(scene),controller:null,down:false,angle:1,pass:0,engage:0,moved:false};
  drawAux(v,0,0);
 }
-function excavatorClear(p){
+function excavatorClear(p,previous=null){
  const occupied=[['tractor',tractorPose],['compact',compactHaul?.pose],['truck',haul?.pose],['raptor',ownsRaptor()?raptorDrive?.state:null],
   ['plane',planeState?.ground?planeState:null],['combine',lastManualCombine],...Object.entries(campAux).filter(([id])=>id!=='excavator').map(([id,q])=>[id,q.pose])];
- const ground=earth.height(p.x,p.z);
- return excavatorFits(p,(x,z)=>heavyPointClear('excavator',x,z)&&Math.abs(earth.height(x,z)-ground)<1.08&&
+ return excavatorTerrainPassable(p,earth.height,previous)&&excavatorFits(p,(x,z)=>heavyPointClear('excavator',x,z)&&
   !occupied.some(([id,v])=>vehicleCovers(id,v,x,z,.19))&&!trailerOccupies(compactHaul?.trailer,x,z,.11)&&
   !compactRack?.ownOccupies(x,z)&&!largeRack?.ownOccupies(x,z));
 }
 function parkExcavator(anchor,old){
  const safe=p=>p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&excavatorClear(p);
- let p=safe(old)?{x:old.x,z:old.z,yaw:old.yaw}:null;
+ // Reabrir a partida não desloca a máquina que parou na borda da própria escavação.
+ let p=old&&[old.x,old.z,old.yaw].every(Number.isFinite)&&excavatorClear(old,old)?{x:old.x,z:old.z,yaw:old.yaw}:null;
  for(let d=5;!p&&d<=25;d++)for(let z=-d;!p&&z<=d;z++)for(let x=-d;!p&&x<=d;x++){
   if(Math.max(Math.abs(x),Math.abs(z))!==d)continue;
   const a=Math.round(anchor.x+x),b=Math.round(anchor.z+z);
@@ -1424,7 +1424,7 @@ async function startAux(id){
  if(id==='excavator'){
   closePanel();setMark(false);storeView();aux=v;v.working=true;v.goal=null;v.noticeTime=0;resetExcInputs();
   v.controller=createExcavatorDrive(v.pose,candidate=>{
-   fellVehicleTrees('excavator',v.pose,candidate);if(!excavatorClear(candidate))return false;
+   fellVehicleTrees('excavator',v.pose,candidate);if(!excavatorClear(candidate,v.pose))return false;
    const gap=pose=>excavatorContactGap(excavatorEdge({...pose,...batGround(pose)},v.arm),earth.height);
    // The tracks may move with the arm, but cannot push a buried bucket
    // farther into solid ground. Lifting or moving away always remains possible.
@@ -4689,7 +4689,7 @@ function coopInvite(){
 function coopConfirmExit(){
  showPanel('Sair da sala?');
  lines('O campo compartilhado fica na sala até o fim das 24 horas. Guarde o link se quiser voltar.');
- panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01115';}));
+ panelBody.append(button('Continuar jogando',closePanel),button('Voltar ao Sandbox',()=>{location.href='./?v=01116';}));
 }
 function coopTarget(){
  if(!walk)return null;
@@ -5132,7 +5132,7 @@ async function boot(){
   for(const id of Object.keys(CAMP_FLEET))if(campOwned(id))prepareCampaignVehicle(id,saveLocked?null:saveData);
   el('helpersMenu').hidden=true;el('mark').hidden=false;uiText(el('homePlotLabel'),'Meus campos');
   el('earthMenu').hidden=!campOwned('tractor');
-  uiText(el('labVersion'),'LAB 0.1.115 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
+  uiText(el('labVersion'),'LAB 0.1.116 · CARREIRA');uiText(el('gameModeName'),'AGRO');document.title='FABRIK Agro · Carreira';
  }
  if(isSandbox){scene.add(camera);handTools=makeHandTools(camera);}
  if(!isCampaign){
@@ -5152,7 +5152,7 @@ async function boot(){
   const branch=new T.Group();natural.add(branch);makeWoodDeposit(world,d,branch);
   woodGroups.push({branch,cells:d.cells.map(world.coords)});
  }
- if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.115 · SANDBOX':'LAB 0.1.115 · RIOS E IRRIGAÇÃO');
+ if(isWaterMap)uiText(el('labVersion'),isSandbox?'LAB 0.1.116 · SANDBOX':'LAB 0.1.116 · RIOS E IRRIGAÇÃO');
  syncFleetDamage();goHome();bind();save();
  if(saveLocked)announce('Save anterior protegido. Esta sessão não substituirá os dados.',null,true);
  uiText(hint,saveLocked?'Save anterior protegido. Esta sessão não substituirá os dados.':isCampaign?'Comece em Meu objetivo: da enxada ao primeiro trator.':isSandbox?'Sandbox · Use enxada ou arado em terreno livre para criar campos sem demarcar.':isWaterMap?'Rios e irrigação · Abra Terraplanagem e leve a SET7 à margem que quiser.':defaultHint);
