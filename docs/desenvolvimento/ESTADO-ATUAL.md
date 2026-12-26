@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06.1 a 06.6 concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Conclusão da Fase 06 implementada na 0.3.122, em branch, aguardando avaliação e mesclagem.
+Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #87 (`7ddaa12`).
-- Versão do jogo: 0.3.112 na `main` (HUD e título da página); 0.3.122 na branch `claude/wizardly-newton-q8baid`, não mesclada. O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #88 (`9367cca`).
+- Versão do jogo: 0.3.122 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -48,7 +48,7 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 06.4 — Capítulo C03, posições guiadas e contadores de construção | Aprovada e mesclada (PR #85) |
 | 06.5 — Capítulo C04, automação logística | Aprovada e mesclada (PR #86) |
 | 06.6 — Capítulo C05, armazenamento | Concluída e mesclada (PR #87, `7ddaa12`) |
-| 06 — Conclusão: C06 a C11, ajuda, microtutoriais, Central e cutscene introdutória | Implementada, aguardando avaliação (`RELATORIO-FASE-06.md`) |
+| 06 — Conclusão: C06 a C11, ajuda, microtutoriais, Central e cutscene introdutória | Aprovada e mesclada (PR #88, `9367cca`; `RELATORIO-FASE-06.md`) |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial: teste com iniciantes e em aparelho físico | Pendente |
 | Narrativa e cutscene final | Pendente |
