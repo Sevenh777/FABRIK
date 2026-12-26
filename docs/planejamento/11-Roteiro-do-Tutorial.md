@@ -1,6 +1,6 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.2 | **Estado:** implementado por inteiro na 0.3.122, aguardando avaliação; roteiro aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111 (PR #86); C05 e N14 na 0.3.112, aguardando aprovação | **Data:** 25/12/2026
+**Versão:** 1.2 | **Estado:** implementado por inteiro na 0.3.122 e mesclado (PR #88); roteiro aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111 (PR #86); C05 e N14 na 0.3.112, aguardando aprovação | **Data:** 25/12/2026
 **Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
 Roteiro executável do treinamento da Fase 06. Os 11 capítulos, a ajuda por inatividade, os 29 microtutoriais, a Central e a abertura estão implementados. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
