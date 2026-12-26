@@ -170,3 +170,24 @@ test('a recusa informa o motivo dado pelo terreno',()=>{
  const g=createAgroLogistics(world(),i=>i%20===9?'Há uma árvore.':true);
  assert.equal(g.plan('belt',[p(9)],0).reason,'Há uma árvore.');assert(g.plan('belt',[p(8)],0).ok);
 });
+test('obra paga o valor inteiro ou não acontece; mover não cobra; remover devolve o que foi pago',()=>{
+ const {w,g}=setup();let cash=300;const pay=n=>n<=cash&&((cash-=n),true),back=n=>((cash+=n),true);
+ assert(g.build('belt',line(1,5),0,false,pay).ok);assert.equal(cash,280);
+ assert(g.build('tunnel',[p(7),p(10)],0,false,pay).ok);assert.equal(cash,250);
+ assert(g.build('mill',[p(1,8)],0,false,pay).ok);assert.equal(cash,10);
+ const before=JSON.stringify(g.snapshot());
+ assert(!g.build('silo',[p(10,10)],0,false,pay).ok);assert.equal(cash,10);assert.equal(JSON.stringify(g.snapshot()),before);
+ assert(!g.build('belt',[p(1)],0,false,pay).ok);assert.equal(cash,10,'local ocupado não cobra');
+ assert(g.move(at(w,1,8),p(3,12),1,false).ok);assert.equal(cash,10);assert.equal(g.refundOf(at(w,3,12)),240);
+ g.feed(at(w,2),'wheat',()=>true);assert(!g.remove(at(w,2),back).ok);assert.equal(cash,10,'peça com carga não devolve nada');
+ const again=createAgroLogistics(world(),()=>true,JSON.parse(JSON.stringify(g.snapshot())));
+ assert.equal(again.remove(at(w,10),back).back,30);assert.equal(cash,40);
+ assert(again.remove(at(w,3,12),back).ok);assert.equal(cash,280);
+ assert(!again.remove(at(w,1),()=>false).ok);assert(again.exists(at(w,1)),'sem devolução, a peça fica');
+});
+test('peças antigas não devolvem dinheiro e valor adulterado é limitado ao preço',()=>{
+ const {w,g,build}=setup();build('depot',[p(1)],0);build('belt',[p(6)],0);
+ assert.equal(g.refundOf(at(w,1)),0);assert(!('paid' in g.at(at(w,1))));
+ const saved=JSON.parse(JSON.stringify(g.snapshot()));saved.nodes[0][1].paid=9e9;saved.nodes[1][1].paid='x';
+ const h=createAgroLogistics(world(),()=>true,saved);assert.equal(h.refundOf(at(w,1)),160);assert.equal(h.refundOf(at(w,6)),0);
+});

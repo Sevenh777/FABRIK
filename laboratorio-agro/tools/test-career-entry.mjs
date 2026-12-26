@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.124 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.125 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -158,11 +158,17 @@ try {
  empty.viewAt(x+4,z,15);empty.camera.updateMatrixWorld();
  const tap=(a,b)=>{const v=new T.Vector3(a,0,b).project(empty.camera);empty.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
  const build=(rx,points)=>{els.get('construction').onclick();click(rx);for(const [a,b] of points)tap(a,b);assert(!els.get('logisticsConfirm').disabled,els.get('logisticsNote').textContent);els.get('logisticsConfirm').onclick();els.get('logisticsCancel').onclick();};
+ // Sem dinheiro a obra é recusada; com dinheiro, cobra o preço exato.
+ const had=empty.campaign.state().cash;if(had)assert(empty.campaign.spendCash(had));
+ els.get('construction').onclick();click(/^Divisor · R\$ 20/);tap(x+2,z);assert(els.get('logisticsConfirm').disabled);assert.match(els.get('logisticsNote').textContent,/Faltam R\$ 20/);
+ els.get('logisticsConfirm').onclick();assert.equal(empty.logistics.nodes.size,0);els.get('logisticsCancel').onclick();
+ const funds=had+2000;empty.campaign.receiveBonus(funds);
  build(/^Esteira comum/,[[x,z],[x+1,z]]);build(/^Divisor/,[[x+2,z]]);
  build(/^Esteira comum/,[[x+3,z]]);build(/^Esteira comum/,[[x+3,z-1]]);
  build(/^Combinador/,[[x+4,z]]);build(/^Esteira subterrânea/,[[x+5,z],[x+8,z]]);
  build(/^Esteira comum/,[[x+9,z]]);
  assert.equal(empty.logistics.nodes.size,9);
+ assert.equal(empty.campaign.state().cash,funds-90,'cinco esteiras, divisor, combinador e um par subterrâneo');
  assert(!empty.farm.check({x,z,width:1,depth:1}).ok);
  const harvested=empty.farm.collect(planted.id);assert(harvested.ok);
  const deliveredCrop=planted.crop,label=({wheat:'Trigo',corn:'Milho',canola:'Canola'})[deliveredCrop],stock=empty.farm.baggedCrops()[deliveredCrop]??0;assert(stock>0);

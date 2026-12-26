@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.124
+# FABRIK Agro · LAB 0.1.125
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -630,3 +630,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Perder o prazo não tem multa e traz novos pedidos. Desistir não custa nada e mantém as mesmas ofertas.
 - No Sandbox, abre depois do primeiro pedido de farinha; na Carreira, com o caminhão comprado e aceito no balcão.
 - O save ganha o campo `shopOrders`; saves antigos abrem sem pedido ativo.
+
+### LAB 0.1.125 — Custo das construções (03.2)
+- As construções logísticas passam a ser pagas com o saldo, nos dois modos: esteira R$ 4 por célula, divisor e combinador R$ 20, par subterrâneo R$ 30, depósito R$ 160, silo R$ 200, moenda e prensa R$ 240.
+- O preço aparece no catálogo e antes de confirmar. Sem saldo, a obra não acontece e a barra mostra quanto falta.
+- Mover e girar continua gratuito. Remover devolve o valor pago.
+- Estruturas de saves antigos continuam no lugar, sem cobrança; por terem sido gratuitas, não devolvem dinheiro. A peça paga guarda o valor em `paid`.

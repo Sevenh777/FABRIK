@@ -2,6 +2,9 @@
 // as FABRIK 3D. No factory recipes, economy or industrial simulation imported.
 import {CROPS} from './crop-stages-001.js?v=003';
 export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea',mill:'Moenda',press:'Prensa',silo:'Silo agrícola',depot:'Depósito logístico'});
+// Preço por peça. A subterrânea é cobrada por terminal: o par custa R$ 30.
+export const BUILD_COST=Object.freeze({belt:4,split:20,merge:20,tunnel:15,mill:240,press:240,silo:200,depot:160});
+export const buildCost=entries=>entries.reduce((n,[,m])=>n+BUILD_COST[m.type],0);
 export const DIRECTIONS=Object.freeze([[1,0],[0,1],[-1,0],[0,-1]]);
 const validDir=d=>Number.isInteger(d)&&d>=0&&d<4;
 export const LOGISTICS_ITEMS=Object.freeze({...CROPS,flour:'Farinha de trigo',cornmeal:'Fubá',oil:'Óleo de canola'});
@@ -90,7 +93,19 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   }
   return check(entries);
  }
- function build(type,points,dir,flip){const p=plan(type,points,dir,flip);if(p.ok)for(const [i,m] of p.entries)claim(i,m);return p;}
+ // Com pay, a obra só acontece se o valor inteiro for pago; a peça guarda quanto
+ // custou, para devolver o mesmo ao ser removida.
+ function build(type,points,dir,flip,pay=null){
+  const p=plan(type,points,dir,flip);if(!p.ok)return p;
+  if(pay){
+   if(!pay(buildCost(p.entries)))return fail('Saldo insuficiente.');
+   for(const [,m] of p.entries)m.paid=BUILD_COST[m.type];
+  }
+  for(const [i,m] of p.entries)claim(i,m);return p;
+ }
+ const pieces=i=>{const id=owner(i),m=nodes.get(id);return !m?[]:m.type==='tunnel'?[id,m.link]:[id];};
+ // Peças de saves antigos foram gratuitas e não devolvem nada.
+ const refundOf=i=>pieces(i).reduce((n,j)=>n+(nodes.get(j).paid??0),0);
  function outputCell(i,m){return isLongMachine(m.type)?near(i,m.dir):i;}
  function outputs(i,m){if(m.type==='tunnel'&&m.role==='in')return [m.link];if(m.type==='split')return [near(i,m.dir),near(side(i,m),m.dir)];return [near(outputCell(i,m),m.dir)];}
  function accepts(raw,d,k){const m=at(raw);if(!m)return false;
@@ -175,13 +190,15 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   if(m.item&&(!enabled||filter!=='all'&&m.item!==filter)){m.stock[m.item]=(m.stock[m.item]??0)+1;m.item=null;}
   m.filter=filter;m.enabled=enabled;return true;
  }
- function remove(i){
+ function remove(i,refund=null){
   const id=owner(i),m=nodes.get(id);if(!m)return fail('Selecione uma estrutura.');
   const ids=m.type==='tunnel'?[id,m.link]:[id];
   if(ids.some(j=>{const n=nodes.get(j);return n?.item||n?.input||isStorage(n?.type)&&storageCount(n)>0;}))return fail('Recolha os materiais antes de remover.');
+  const back=refundOf(i);
+  if(refund&&back&&!refund(back))return fail('Não foi possível devolver o dinheiro.');
   const used=[];
   for(const j of ids){for(const k of cells(j,nodes.get(j))){owners.delete(k);world.agroSolids.delete(k);used.push(k);}nodes.delete(j);moves.delete(j);}
-  return {ok:true,used};
+  return {ok:true,used,back};
  }
  // Mover e girar uma peça já construída. O conteúdo, a receita e os ajustes vão
  // junto; se o destino não serve, nada muda.
@@ -219,6 +236,11 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
  if(saved!=null){
   if(saved.version!==1||!Array.isArray(saved.nodes)||saved.nodes.length>world.W*world.H)throw Error('Logística inválida.');
   const entries=saved.nodes.map(row=>{
+   if(Array.isArray(row)&&row[1]&&Object.hasOwn(row[1],'paid')){
+    // Um valor adulterado nunca devolve mais do que a peça custa.
+    const {paid,...m}=row[1],top=BUILD_COST[m.type];
+    row=[row[0],Number.isSafeInteger(paid)&&paid>0&&top?{...m,paid:Math.min(paid,top)}:m];
+   }
    if(!Array.isArray(row)||row.length!==2)throw Error('Peça inválida.');
    const [i,m]=row;
    if(!Number.isInteger(i)||!m||!Object.hasOwn(LOGISTICS,m.type)||!validDir(m.dir)||typeof m.flip!=='boolean'||![0,1].includes(m.turn)||m.item!==null&&!validItem(m.item))throw Error('Peça inválida.');
@@ -240,5 +262,5 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   }
   for(const [i,m] of entries)claim(i,m);
  }
- return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,planMove,move,step,feed,take,takeInput,setRecipe,storageInfo,store,withdraw,setStorageExport,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m,...(isStorage(m.type)?{stock:{...m.stock}}:{})}])})};
+ return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,refundOf,planMove,move,step,feed,take,takeInput,setRecipe,storageInfo,store,withdraw,setStorageExport,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m,...(isStorage(m.type)?{stock:{...m.stock}}:{})}])})};
 }

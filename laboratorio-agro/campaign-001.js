@@ -105,6 +105,10 @@ export function createCampaign(old){
    if(!Number.isSafeInteger(n)||n<=0||cash+n*FLOUR_UNIT_PRICE>1e12||sold+n>1e9)return 0;
    sold+=n;cash+=n*FLOUR_UNIT_PRICE;return n*FLOUR_UNIT_PRICE;
   },
+  spendCash(n){
+   if(!Number.isSafeInteger(n)||n<=0||cash<n)return false;
+   cash-=n;return true;
+  },
   receiveBonus(n){
    if(!Number.isSafeInteger(n)||n<=0||cash+n>1e12)return 0;
    cash+=n;return n;
