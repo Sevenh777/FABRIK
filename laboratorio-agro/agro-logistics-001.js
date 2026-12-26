@@ -1,7 +1,7 @@
 // Agro logistics only: same footprint, direction and 2–6 cell tunnel convention
 // as FABRIK 3D. No factory recipes, economy or industrial simulation imported.
 import {CROPS} from './crop-stages-001.js?v=003';
-export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea',mill:'Moenda',press:'Prensa'});
+export const LOGISTICS=Object.freeze({belt:'Esteira comum',split:'Divisor',merge:'Combinador',tunnel:'Esteira subterrânea',mill:'Moenda',press:'Prensa',silo:'Silo agrícola',depot:'Depósito logístico'});
 export const DIRECTIONS=Object.freeze([[1,0],[0,1],[-1,0],[0,-1]]);
 const validDir=d=>Number.isInteger(d)&&d>=0&&d<4;
 export const LOGISTICS_ITEMS=Object.freeze({...CROPS,flour:'Farinha de trigo',cornmeal:'Fubá',oil:'Óleo de canola'});
@@ -12,13 +12,23 @@ export const PROCESSING=Object.freeze({
  press:Object.freeze({canola:Object.freeze({output:'oil',ticks:4})})
 });
 export const isProcessor=type=>Object.hasOwn(PROCESSING,type);
+export const STORAGE=Object.freeze({silo:512,depot:128});
+export const isStorage=type=>Object.hasOwn(STORAGE,type);
+export const isLongMachine=type=>isProcessor(type)||isStorage(type);
+const storageAccepts=(m,k)=>m.type==='silo'?Object.hasOwn(CROPS,k):Object.hasOwn(LOGISTICS_ITEMS,k);
+const storageCount=m=>Object.values(m.stock).reduce((n,q)=>n+q,0)+Number(!!m.item);
+const quantity=n=>Number.isSafeInteger(n)&&n>0;
 const validItem=k=>Object.hasOwn(LOGISTICS_ITEMS,k);
 const fail=reason=>({ok:false,reason});
 export function createAgroLogistics(world,free=()=>true,saved=null){
  const nodes=new Map(),owners=new Map(),moves=new Map();
  const near=(i,d)=>{const p=world.coords(i),[x,z]=DIRECTIONS[d];return world.idx(p.x+x,p.z+z);};
  const side=(i,m)=>near(i,(m.dir+(m.flip?1:3))%4);
- const cells=(i,m)=>m.type==='split'||m.type==='merge'?[i,side(i,m)]:isProcessor(m.type)?[i,near(i,m.dir)]:[i];
+ const cells=(i,m)=>{
+  if(m.type==='split'||m.type==='merge')return [i,side(i,m)];
+  if(m.type==='silo'){const j=near(i,m.dir),k=side(i,m);return [i,j,k,k<0?-1:near(k,m.dir)];}
+  return isLongMachine(m.type)?[i,near(i,m.dir)]:[i];
+ };
  const owner=i=>owners.get(i),at=i=>nodes.get(owner(i)),exists=i=>owners.has(i);
  function claim(i,m){nodes.set(i,m);for(const j of cells(i,m)){owners.set(j,i);world.agroSolids.add(j);}}
  const check=(entries,loading=false)=>{
@@ -31,7 +41,7 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   return {ok:true,entries,used:[...used]};
  };
  const direction=(a,b)=>DIRECTIONS.findIndex(([x,z])=>x===b.x-a.x&&z===b.z-a.z);
- const empty=(type,dir,flip=false)=>({type,dir,flip,item:null,turn:0,...(isProcessor(type)?{recipe:Object.keys(PROCESSING[type])[0],input:null,remaining:0}:{})});
+ const empty=(type,dir,flip=false)=>({type,dir,flip,item:null,turn:0,...(isProcessor(type)?{recipe:Object.keys(PROCESSING[type])[0],input:null,remaining:0}:isStorage(type)?{stock:{},filter:'all',enabled:true,cursor:0}:{})});
  function plan(type,points,dir=0,flip=false){
   if(!Object.hasOwn(LOGISTICS,type)||!validDir(dir)||!Array.isArray(points)||!points.length||points.length>256)return fail('Selecione o local da peça.');
   const ix=points.map(p=>world.idx(p.x,p.z));
@@ -56,10 +66,11 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   return check(entries);
  }
  function build(type,points,dir,flip){const p=plan(type,points,dir,flip);if(p.ok)for(const [i,m] of p.entries)claim(i,m);return p;}
- function outputCell(i,m){return isProcessor(m.type)?near(i,m.dir):i;}
+ function outputCell(i,m){return isLongMachine(m.type)?near(i,m.dir):i;}
  function outputs(i,m){if(m.type==='tunnel'&&m.role==='in')return [m.link];if(m.type==='split')return [near(i,m.dir),near(side(i,m),m.dir)];return [near(outputCell(i,m),m.dir)];}
  function accepts(raw,d,k){const m=at(raw);if(!m)return false;
   if(isProcessor(m.type))return raw===owner(raw)&&m.dir===d&&m.recipe===k;
+  if(isStorage(m.type))return raw===owner(raw)&&m.dir===d&&storageAccepts(m,k)&&storageCount(m)<STORAGE[m.type];
   if(m.type==='tunnel')return m.role==='in'&&m.dir===d;
   if(m.type==='merge'||m.type==='split')return m.dir===d;return (m.dir+2)%4!==d;
  }
@@ -71,9 +82,19 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
    if(m.remaining>0)m.remaining--;
    if(m.remaining===0){m.item=PROCESSING[m.type][m.recipe].output;m.input=null;}
   }
-  const occupied=new Set([...nodes].filter(([,m])=>isProcessor(m.type)?m.input:m.item).map(([i])=>i)),transfers=[];
+  // The silo/depot stages one product at the output only when enabled.
+  // An occupied belt retains that unit without losing any stored volume.
+  const keys=Object.keys(LOGISTICS_ITEMS);
+  for(const m of nodes.values())if(isStorage(m.type)&&m.enabled&&!m.item){
+   for(let j=0;j<keys.length;j++){const k=keys[(m.cursor+j)%keys.length];
+    if((m.filter==='all'||m.filter===k)&&m.stock[k]>0){
+     m.stock[k]--;m.item=k;m.cursor=(keys.indexOf(k)+1)%keys.length;break;
+    }
+   }
+  }
+  const occupied=new Set([...nodes].filter(([,m])=>isStorage(m.type)?storageCount(m)>=STORAGE[m.type]:isProcessor(m.type)?m.input:m.item).map(([i])=>i)),transfers=[];
   for(const [i,m] of nodes){
-   if(!m.item)continue;
+   if(!m.item||isStorage(m.type)&&!m.enabled)continue;
    const outs=outputs(i,m);
    for(let j=0;j<outs.length;j++){
     const lane=(j+m.turn)%outs.length,raw=outs[lane],target=owner(raw),n=nodes.get(target);
@@ -88,12 +109,14 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   for(const t of transfers){
    nodes.get(t.from).item=null;const n=nodes.get(t.to);
    if(isProcessor(n.type)){n.input=t.k;n.remaining=PROCESSING[n.type][n.recipe].ticks;}
+   else if(isStorage(n.type)){n.stock[t.k]=(n.stock[t.k]??0)+1;}
    else{n.item=t.k;moves.set(t.to,t);}
   }
   return transfers.length;
  }
  function feed(i,k,take){
   const m=at(i);if(!m||!validItem(k))return false;
+  if(isStorage(m.type))return store(i,k,1,take)===1;
   if(isProcessor(m.type)){
    if(m.input||k!==m.recipe||!take(k,1))return false;
    m.input=k;m.remaining=PROCESSING[m.type][k].ticks;return true;
@@ -103,10 +126,34 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
  function take(i,receive){const m=at(i);if(!m?.item||!receive(m.item,1))return false;m.item=null;moves.delete(owner(i));return true;}
  function takeInput(i,receive){const m=at(i);if(!isProcessor(m?.type)||!m.input||!receive(m.input,1))return false;m.input=null;m.remaining=0;return true;}
  function setRecipe(i,k){const m=at(i);if(!isProcessor(m?.type)||!Object.hasOwn(PROCESSING[m.type],k)||m.input||m.item)return false;m.recipe=k;return true;}
+ function storageInfo(i){
+  const m=at(i);if(!m||!isStorage(m.type))return null;
+  const stock={...m.stock};if(m.item)stock[m.item]=(stock[m.item]??0)+1;
+  return {stock,total:storageCount(m),capacity:STORAGE[m.type],filter:m.filter,enabled:m.enabled};
+ }
+ function store(i,k,n,take){
+  const m=at(i);if(!m||!isStorage(m.type)||!storageAccepts(m,k)||!quantity(n))return 0;
+  const accepted=Math.min(n,STORAGE[m.type]-storageCount(m));
+  if(!accepted||!take(k,accepted))return 0;
+  m.stock[k]=(m.stock[k]??0)+accepted;return accepted;
+ }
+ function withdraw(i,k,n,receive){
+  const m=at(i);if(!m||!isStorage(m.type)||!storageAccepts(m,k)||!quantity(n))return 0;
+  const available=(m.stock[k]??0)+Number(m.item===k),taken=Math.min(n,available);
+  if(!taken||!receive(k,taken))return 0;
+  const fromStock=Math.min(taken,m.stock[k]??0);m.stock[k]=(m.stock[k]??0)-fromStock;
+  if(taken>fromStock)m.item=null;
+  return taken;
+ }
+ function setStorageExport(i,filter,enabled){
+  const m=at(i);if(!m||!isStorage(m.type)||typeof enabled!=='boolean'||filter!=='all'&&!storageAccepts(m,filter))return false;
+  if(m.item&&(!enabled||filter!=='all'&&m.item!==filter)){m.stock[m.item]=(m.stock[m.item]??0)+1;m.item=null;}
+  m.filter=filter;m.enabled=enabled;return true;
+ }
  function remove(i){
   const id=owner(i),m=nodes.get(id);if(!m)return fail('Selecione uma estrutura.');
   const ids=m.type==='tunnel'?[id,m.link]:[id];
-  if(ids.some(j=>nodes.get(j)?.item||nodes.get(j)?.input))return fail('Recolha os materiais antes de remover.');
+  if(ids.some(j=>{const n=nodes.get(j);return n?.item||n?.input||isStorage(n?.type)&&storageCount(n)>0;}))return fail('Recolha os materiais antes de remover.');
   const used=[];
   for(const j of ids){for(const k of cells(j,nodes.get(j))){owners.delete(k);world.agroSolids.delete(k);used.push(k);}nodes.delete(j);moves.delete(j);}
   return {ok:true,used};
@@ -125,6 +172,10 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
     const recipe=PROCESSING[m.type][m.recipe];
     if(!recipe||m.item!==null&&m.item!==recipe.output||m.input!==null&&m.input!==m.recipe||!Number.isInteger(m.remaining)||m.remaining<0||m.remaining>recipe.ticks||(m.input===null&&m.remaining!==0))throw Error('Processamento inválido.');
    }
+   if(isStorage(m.type)){
+    if(!m.stock||typeof m.stock!=='object'||Array.isArray(m.stock)||!Object.entries(m.stock).every(([k,v])=>storageAccepts(m,k)&&Number.isSafeInteger(v)&&v>=0)||storageCount(m)>STORAGE[m.type]||m.item!==null&&!storageAccepts(m,m.item)||typeof m.enabled!=='boolean'||m.filter!=='all'&&!storageAccepts(m,m.filter)||!Number.isInteger(m.cursor)||m.cursor<0||m.cursor>=Object.keys(LOGISTICS_ITEMS).length)throw Error('Estoque logístico inválido.');
+    return [i,{...m,stock:{...m.stock}}];
+   }
    return [i,{...m}];
   });
   const valid=check(entries,true),by=new Map(entries);
@@ -135,5 +186,5 @@ export function createAgroLogistics(world,free=()=>true,saved=null){
   }
   for(const [i,m] of entries)claim(i,m);
  }
- return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,step,feed,take,takeInput,setRecipe,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m}])})};
+ return {nodes,owners,moves,at,owner,exists,near,side,plan,build,remove,step,feed,take,takeInput,setRecipe,storageInfo,store,withdraw,setStorageExport,outputCell,curve,snapshot:()=>({version:1,nodes:[...nodes].map(([i,m])=>[i,{...m,...(isStorage(m.type)?{stock:{...m.stock}}:{})}])})};
 }

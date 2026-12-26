@@ -94,3 +94,43 @@ test('processor recipe cannot change or remove while loaded, wrong facing belts 
  assert(restored.take(at(fresh,3),()=>true));assert(restored.takeInput(at(fresh,3),()=>true));
  assert(restored.setRecipe(at(fresh,3),'corn'));assert(restored.remove(at(fresh,4)).ok);
 });
+
+test('silo accepts only grains, 2×2 footprint, bulk input, chosen output and conservation through actual line',()=>{
+ const {w,g,build}=setup();
+ build('silo',[p(2)],0);assert(g.exists(at(w,2,4))&&g.exists(at(w,3,4)));
+ build('belt',[p(4)],0);build('split',[p(5)],0);build('belt',[p(6)],0);build('belt',[p(6,4)],0);
+ let inventory={wheat:10,corn:10},received={wheat:0,corn:0};
+ const take=(k,n)=>{if(inventory[k]<n)return false;inventory[k]-=n;return true;};
+ assert.equal(g.store(at(w,2),'oil',4,()=>true),0);assert.equal(g.store(at(w,2),'wheat',10,take),10);
+ assert.equal(g.store(at(w,3,4),'corn',10,take),10);assert(g.setStorageExport(at(w,2),'corn',true));
+ for(let t=0;t<70;t++){g.step();for(const z of [4,5])g.take(at(w,6,z),(k,n)=>{received[k]+=n;return true;});}
+ assert.deepEqual(received,{wheat:0,corn:10});assert.equal(g.storageInfo(at(w,2)).total,10);
+ assert(g.setStorageExport(at(w,2),'wheat',false));g.step();assert.equal(g.storageInfo(at(w,2)).stock.wheat,10);
+ assert(g.setStorageExport(at(w,2),'wheat',true));
+ for(let t=0;t<70;t++){g.step();for(const z of [4,5])g.take(at(w,6,z),(k,n)=>{received[k]+=n;return true;});}
+ assert.deepEqual(received,{wheat:10,corn:10});assert.equal(g.storageInfo(at(w,2)).total,0);
+ assert.deepEqual(g.remove(at(w,3,4)).used.sort((a,b)=>a-b),[at(w,2,4),at(w,3,4),at(w,2),at(w,3)]);
+});
+
+test('depot takes all processed products, preserves blocked output, capacity, filter and paused state through save',()=>{
+ const {w,g,build}=setup();build('depot',[p(2)],0);
+ const i=at(w,2);assert.equal(g.store(i,'flour',120,()=>true),120);assert.equal(g.store(i,'oil',20,(_,n)=>n===8),8);
+ assert.equal(g.store(i,'cornmeal',1,()=>true),0);g.step();assert.equal(g.storageInfo(i).total,128);assert(g.at(i).item);
+ assert(!g.remove(i).ok);
+ assert(g.setStorageExport(i,'oil',false));assert.equal(g.at(i).item,null);
+ const data=g.snapshot(),reload=createAgroLogistics(world(),()=>true,data);
+ assert.deepEqual(reload.snapshot(),data);assert.equal(reload.storageInfo(i).total,128);
+ assert.equal(reload.withdraw(i,'oil',8,()=>false),0);assert.equal(reload.withdraw(i,'oil',8,()=>true),8);
+ assert.equal(reload.storageInfo(i).total,120);
+ const bad=structuredClone(data);bad.nodes[0][1].stock.flour=1000;assert.throws(()=>createAgroLogistics(world(),()=>true,bad));
+});
+
+test('real belt feeds silo from rear, product can be extracted onward without loss',()=>{
+ const {w,g,build}=setup();build('belt',[p(1)],0);build('silo',[p(2)],0);build('belt',[p(4)],0);
+ const i=at(w,2);assert(g.setStorageExport(i,'all',false));
+ assert(g.feed(at(w,1),'canola',()=>true));g.step();assert.equal(g.storageInfo(i).stock.canola,1);
+ assert.equal(g.at(at(w,1)).item,null);
+ assert(g.feed(at(w,1),'oil',()=>true));g.step();assert.equal(g.at(at(w,1)).item,'oil');
+ assert(g.setStorageExport(i,'canola',true));g.step();assert.equal(g.at(at(w,4)).item,'canola');
+ assert.equal(g.storageInfo(i).total,0);
+});

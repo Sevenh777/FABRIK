@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.111 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.112 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -188,6 +188,37 @@ try {
  assert.equal(processed.campaign.productStock(item),initialProduct+1);
  assert.equal(processed.logistics.at(outputCell).item,null);
  console.log('Moenda e prensa construídas no jogo; grão real entra pela esteira, farinha sai e persiste, recolhimento soma ao inventário comercial.');
+ // Complete batch flow from the new silo through processing to storage.
+ const current=processed.farm.get(processed.starterId);
+ for(let b=current.z;b<current.z+current.depth;b++)for(let a=current.x;a<current.x+current.width;a++)processed.farm.work(current.id,'harvest',a,b,0,1,{hand:true});
+ const grain=processed.farm.baggedCrops()[deliveredCrop]??0;assert(grain>1);
+ let siloPad;
+ for(let b=6;b<180&&!siloPad;b++)for(let a=6;a<180&&!siloPad;a++)if(Array.from({length:8},(_,d)=>d).every(d=>processed.logisticsFree(processed.world.idx(a+d,b)))&&[0,1].every(d=>processed.logisticsFree(processed.world.idx(a+d,b-1))))siloPad={x:a,z:b};
+ assert(siloPad);processed.viewAt(siloPad.x+3.5,siloPad.z,16);processed.camera.updateMatrixWorld();
+ const selectAt=(a,b)=>{const v=new T.Vector3(a,0,b).project(processed.camera);processed.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
+ const make=(rx,points)=>{els.get('panel').close();els.get('construction').onclick();click(rx);for(const [a,b] of points)selectAt(a,b);assert(!els.get('logisticsConfirm').disabled,els.get('logisticsNote').textContent);els.get('logisticsConfirm').onclick();els.get('logisticsCancel').onclick();};
+ const sx=siloPad.x,sz=siloPad.z;
+ make(/^Silo agrícola/,[[sx,sz]]);make(/^Esteira comum/,[[sx+2,sz]]);make(/^Moenda/,[[sx+3,sz]]);
+ make(/^Esteira comum/,[[sx+5,sz]]);make(/^Depósito logístico/,[[sx+6,sz]]);
+ if(deliveredCrop==='corn'){selectAt(sx+3,sz);click(/^Produzir Fubá/);els.get('panel').close();}
+ const source=processed.world.idx(sx,sz),dest=processed.world.idx(sx+6,sz);
+ selectAt(sx+6,sz);click(/^Pausar saída/);els.get('panel').close();
+ selectAt(sx,sz);click(/^Pausar saída/);click(new RegExp('^Guardar '+grain+' '+label));
+ assert.equal(processed.logistics.storageInfo(source).total,grain);
+ for(let t=0;t<5;t++)processed.logistics.step();assert.equal(processed.logistics.storageInfo(source).total,grain);
+ const filter=els.get('panelBody').children.flatMap(c=>[c,...desc(c)]).find(c=>c.tag==='select');assert(filter);
+ filter.value=deliveredCrop;filter.onchange();click(/^Ativar saída/);els.get('panel').close();
+ for(let t=0;t<300;t++)processed.logistics.step();
+ assert.equal(processed.logistics.storageInfo(source).total,0);assert.equal(processed.logistics.storageInfo(dest).stock[item],grain);
+ processed.save();
+ const storageReopen=await import(entry.href+'?silo-depot');assert.equal(storageReopen.logistics.storageInfo(dest).stock[item],grain);
+ storageReopen.viewAt(sx+3.5,sz,16);storageReopen.camera.updateMatrixWorld();
+ const v4=new T.Vector3(sx+6,0,sz).project(storageReopen.camera);
+ storageReopen.mapTap({clientX:(v4.x+1)*195,clientY:(1-v4.y)*360});
+ const beforeWithdrawal=storageReopen.campaign.productStock(item);click(new RegExp('^Retirar '+grain+' '+itemName));
+ assert.equal(storageReopen.campaign.productStock(item),beforeWithdrawal+grain);assert.equal(storageReopen.logistics.storageInfo(dest).total,0);
+ console.log('Silo recebe lote do inventário, pausa e filtro funcionam; moenda processa toda a carga, depósito recebe pela esteira e preserva estoque ao reabrir.');
+
 
  assert.equal(storage.get('fabrik.agro.lab.save.v1.sandbox'),'sandbox-before');
  console.log('Carreira: demarcar dois cantos, remover campo inicial e restante, reabrir sem campo, recriar e preservar dinheiro, inventário, cabana e comércio.');

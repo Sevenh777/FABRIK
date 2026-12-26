@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.111
+# FABRIK Agro · LAB 0.1.112
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -553,3 +553,9 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Recebem grãos reais pela porta traseira e descarregam automaticamente pelo terminal dianteiro. Um insumo processado produz uma unidade; aguarda se a saída estiver cheia, não aceita material incompatível e a troca de receita/desmontagem protege os estoques.
 - Farinha, fubá e óleo embalado também passam por linhas comuns, divisores, combinadores e subterrâneas; recolhimento registra o produto no inventário comercial existente. Saves continuam compatíveis. A moenda inicial manual e o tutorial permanecem disponíveis. Equipamentos gratuitos até definição da loja e do balanceamento.
 - Sandbox: veículo avariado por dano total continua visível, agora com ação Reparar quando o jogador se aproxima. Restaura geometria e embarque sem mudar posição, braço ou carga; veículo destruído não pode ser pilotado.
+
+### LAB 0.1.112 — Engate físico automático e silo agrícola
+- Trator compacto e grande: aproximar o engate físico, alinhar e manobrar lentamente; arado, semeadeira, carretinha e pá frontal compatíveis encaixam automaticamente. Desengate manual permanece; só reabilita o encaixe automático depois de afastar e retornar. Ajudantes e saves preservados. Implementos virtuais ou fixos não fingem possuir engate.
+- Menu → Construção → Silo agrícola: modelo de silo metálico corrugado com teto cônico, escada, moega e expedição; 2 × 2 células, 512 unidades de trigo, milho ou canola. Entrada azul e saída laranja orientáveis e conectáveis. Guarda lotes do inventário ou recebe trigo da carretinha estacionada junto à moega. O grão sai automaticamente conforme o filtro, sem consumir material se a esteira estiver ocupada.
+- Depósito logístico de duas células (128 unidades) recebe e distribui grãos, farinha, fubá e óleo embalado, podendo ficar pausado para armazenar a produção. Retirada e depósito de lotes, filtro por produto, proteção contra remoção com estoque. Tudo é gravado no mesmo save.
+- Construções gratuitas enquanto a loja de maquinário ainda está em definição.

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {addConveyor,treadTexture} from '../laboratorio-3d/conveyors-001.js';
-import {DIRECTIONS,isProcessor,LOGISTICS_ITEMS} from './agro-logistics-001.js?v=002';
+import {DIRECTIONS,isProcessor,isStorage,isLongMachine,LOGISTICS_ITEMS} from './agro-logistics-001.js?v=003';
 const BELT_WIDTH=.72,BELT_TRACK=.60,BELT_SURFACE=.26,TUNNEL_DROP=.26,tunnelSlope=-Math.atan(TUNNEL_DROP);
 export function createLogisticsVisual(scene,world,network,height){
  const root=new T.Group();root.name='Logística agrícola';scene.add(root);
@@ -92,6 +92,50 @@ export function createLogisticsVisual(scene,world,network,height){
   // The rotating hub must remain independent of the static instance batches.
   wheel.userData.processorMoving=true;moving.set(i,{wheel,g});return g;
  }
+ // Tall grain bin with corrugated galvanized walls, conical roof, ladder,
+ // safe ground-level dumping grate and transfer chute aligned to the belt.
+ const galvanized=material(0xb1b9b7,.65,.48),rib=material(0x697675,.58,.61),concrete=material(0x9c9b8d,.0,.92);
+ function storageModel(i,m,p,parent){
+  const g=new T.Group();parent.add(g);g.position.set(p.x,0,p.z);g.rotation.y=-m.dir*Math.PI/2;
+  conveyor(0,0,0,g);conveyor(1,0,0,g);
+  box(1.95,.095,.95,.5,.045,0,concrete,g);
+  // Inlet is a reinforced receiving pit and can be approached by a trailer.
+  for(let x=-.30;x<=.30;x+=.12)box(.05,.025,.57,x,.274,0,rib,g);
+  for(const z of [-.36,.36])box(.88,.045,.055,0,.31,z,portIn,g);
+  if(m.type==='silo'){
+   const z=(m.flip?1:-1)*.81;
+   box(1.72,.12,1.18,.5,.06,z,concrete,g);
+   for(const x of [.02,.98])for(const dz of [-.40,.40])box(.085,.71,.085,x,.42,z+dz,green,g);
+   cylinder(.64,.17,.42,.50,.83,z,galvanized,g,'y',16);
+   cylinder(.64,.64,1.70,.50,1.89,z,galvanized,g,'y',20);
+   for(let j=0;j<13;j++)cylinder(.649,.649,.035,.50,1.10+j*.13,z,rib,g,'y',20);
+   cylinder(.075,.70,.36,.50,2.92,z,galvanized,g,'y',20);
+   cylinder(.088,.088,.15,.50,3.13,z,rib,g,'y',10);
+   // Vertical service ladder, clear of the receiving and discharge belts.
+   const lx=1.16;for(const dz of [-.15,.15])box(.035,2.33,.035,lx,1.42,z+dz,rib,g);
+   for(let k=0;k<12;k++)box(.045,.025,.34,lx,.34+k*.18,z,cast,g);
+   box(.25,.08,.42,1.07,2.66,z,cast,g);
+   for(const zz of [z-.20,z+.20])box(.24,.04,.035,1.07,2.85,zz,rib,g);
+   // Auger enclosure links the bottom cone to the covered discharge side.
+   box(.40,.22,.55,.89,.55,z*.5,green,g);
+   cylinder(.13,.13,.55,1.03,.55,z*.33,cast,g,'z');
+   box(.28,.16,.32,1.10,.44,0,cast,g);
+   box(.24,.06,.31,1.18,.33,0,green,g);
+  }else{
+   // Compact agricultural warehouse for packaged products.
+   box(1.16,.68,.70,.62,.73,0,green,g);
+   for(let j=0;j<6;j++)box(.025,.58,.025,.12+j*.20,.73,-.36,cast,g);
+   box(1.22,.07,.76,.62,1.12,0,galvanized,g);
+   for(const x of [.16,1.07])for(const z of [-.32,.32])box(.065,.37,.065,x,.35,z,cast,g);
+   box(.29,.18,.41,1.05,.44,0,cast,g);
+  }
+  for(const [x,mat,color] of [[-.44,portIn,0x53c5ff],[1.44,portOut,0xffb83d]]){
+   for(const z of [-.35,.35])box(.11,.22,.10,x,.39,z,mat,g);
+   box(.11,.07,.80,x,.55,0,mat,g);
+   g.add(new T.ArrowHelper(new T.Vector3(1,0,0),new T.Vector3(x-.22,.67,0),.44,color,.15,.13));
+  }
+  return g;
+ }
  const pose=new T.Object3D(),cargoGeo=new T.BoxGeometry(.38,.18,.36),sackGeo=new T.CapsuleGeometry(.145,.14,3,6).rotateZ(Math.PI/2),oilGeo=new T.CylinderGeometry(.115,.115,.25,8);
  const cargoMats={wheat:material(0xd8b16a,.0,.95),corn:material(0xf0c747,.0,.95),canola:material(0x6a8137,.0,.95),flour:material(0xece6cf,.0,.92),cornmeal:material(0xe8bc62,.0,.91),oil:material(0xe8a226,.15,.48)};
  const cargo={};
@@ -102,6 +146,7 @@ export function createLogisticsVisual(scene,world,network,height){
    if(m.type==='belt')g=conveyor(p.x,p.z,m.dir,staged,network.curve(i,m));
    else if(m.type==='tunnel'){g=tunnelModel(m.role,staged);g.position.set(p.x,0,p.z);g.rotation.y=-m.dir*Math.PI/2;}
    else if(isProcessor(m.type))g=processorModel(i,m,p,staged);
+   else if(isStorage(m.type))g=storageModel(i,m,p,staged);
    else g=junctionModel(m,p.x,p.z,staged);
    g.position.y=height(p.x,p.z);
   }
@@ -118,7 +163,7 @@ export function createLogisticsVisual(scene,world,network,height){
  function showPreview(entries,valid,points=[]){
   preview.clear();
   const spots=entries?.length?entries.map(([i,m])=>({i,m})):points.map(p=>({i:world.idx(p.x,p.z)}));
-  for(const {i,m} of spots){if(i<0)continue;const p=world.coords(i),coords=[p];if(m&&(m.type==='split'||m.type==='merge')){const [dx,dz]=DIRECTIONS[(m.dir+(m.flip?1:3))%4];coords.push({x:p.x+dx,z:p.z+dz});}else if(m&&isProcessor(m.type)){const [dx,dz]=DIRECTIONS[m.dir];coords.push({x:p.x+dx,z:p.z+dz});}
+  for(const {i,m} of spots){if(i<0)continue;const p=world.coords(i),coords=[p];if(m&&(m.type==='split'||m.type==='merge')){const [dx,dz]=DIRECTIONS[(m.dir+(m.flip?1:3))%4];coords.push({x:p.x+dx,z:p.z+dz});}else if(m&&isLongMachine(m.type)){const [dx,dz]=DIRECTIONS[m.dir];coords.push({x:p.x+dx,z:p.z+dz});if(m.type==='silo'){const [sx,sz]=DIRECTIONS[(m.dir+(m.flip?1:3))%4];coords.push({x:p.x+sx,z:p.z+sz},{x:p.x+dx+sx,z:p.z+dz+sz});}}
    for(const q of coords){const h=height(q.x,q.z);const tile=new T.Mesh(ghostGeo,valid?good:bad);tile.position.set(q.x,h+.09,q.z);preview.add(tile);
     if(m){const [dx,dz]=DIRECTIONS[m.dir],arrow=new T.ArrowHelper(new T.Vector3(dx,0,dz),new T.Vector3(q.x-dx*.3,h+.16,q.z-dz*.3),.66,0xffe2a0,.18,.14);preview.add(arrow);}
    }
