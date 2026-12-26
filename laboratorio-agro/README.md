@@ -1,6 +1,10 @@
-# FABRIK Agro · LAB 0.1.125
+# FABRIK Agro · LAB 0.1.126
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
+
+## LAB 0.1.126 — Trator FABSE7
+
+No Sandbox, abra **Veículos → Lavoura → Trator FABSE7**. O trator de rodas duplas compartilha a vaga, o arado e a semeadeira com o médio. Para voltar ao modelo original, selecione **Trator médio SET7**. O jogo guarda a escolha com a posição do trator.
 
 ## Jogar
 

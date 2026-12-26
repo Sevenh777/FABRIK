@@ -221,8 +221,21 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   if(!mounted&&stand){frontImplement.position.set(stand.x,.027,stand.z);frontImplement.rotation.y=stand.yaw;}
  }
  bakeSet7Badge(meshes.find(m=>m.parent===root&&m.material===opaque),set7Sides(root,tracked?{x:.366,y:.923,z:.29,width:.41,height:.10,angle:-.06}:{x:.316,y:.714,z:.57,width:.32,height:.085,angle:-.035}));
+ // Somente a carroceria e as rodas mudam. Implementos continuam no mesmo chassi.
+ let alternate=null,active=false;
+ const original=root.children.filter(o=>o!==plow&&o!==seeder);
+ function useFabse7(enabled,rig){
+  if(rig){alternate=rig;root.add(rig.body);}
+  if(!alternate)return;
+  active=enabled;
+  for(const o of original)o.visible=!enabled;
+  alternate.body.visible=enabled;
+  root.userData.brand=enabled?'FABSE7':'SET7';
+  root.userData.vehicleName=enabled?'Trator FABSE7':'Trator médio SET7';
+ }
  function render({x,z,yaw=0,steer=0,travel=0,dt=.016,tool=null,down=false,ground=0,pitch=0,roll=0,cutGround=0}){
   root.position.set(x,.027+ground,z);root.rotation.set(pitch,yaw,roll,'YXZ');
+  if(active)alternate.update(steer,travel/scale);
   tireRoll+=travel;if(crawler&&travel)crawler.update(travel/scale,steer);
   for(const w of wheels){w.pivot.rotation.y=w.front?steer*(1+w.s*steer*.18):0;w.wheel.rotation.x=tireRoll/w.r;}
   steering.rotation.y=-steer*3.7;
@@ -246,8 +259,8 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   barrelMesh.instanceMatrix.needsUpdate=rodMesh.instanceMatrix.needsUpdate=true;
  }
  return {root,render,stats:{drawCalls:meshes.length+2+Number(!!crawler),triangles:4*(barrelMesh.geometry.attributes.position.count+rodMesh.geometry.attributes.position.count)/3+meshes.reduce((a,m)=>a+m.geometry.attributes.position.count/3,0)+(crawler?.triangles??0)},
-  eye:out=>root.localToWorld(out.copy(eye)),
-  setInterior(value){glass.opacity=value?.08:tracked?.27:.18;},setLoader,
+  useFabse7,eye:out=>root.localToWorld(out.copy(active?alternate.eye:eye)),
+  setInterior(value){alternate?.interior(value);glass.opacity=value?.08:tracked?.27:.18;},setLoader,
   get bucketRaised(){return raised;},toggleBucket(){if(loaderMounted)raised=!raised;return raised;},
   tipBucket(){loaderDump=.76;},
   bucketFrame:bucket,loaderRoot:frontImplement,loaderJoint:loader,loaderHydraulics:{barrelMesh,rodMesh},
@@ -271,5 +284,5 @@ export function createAgroTractor(scene,{accent,scale=1,toolSpan=1,tracked=false
   },
   bucketLip(out){return bucket.localToWorld(out.set(0,.015,.424));},
    bucketEdge(out){bucket.updateWorldMatrix(true,false);let i=0;for(const x of [-.57,-.285,0,.285,.57])for(const z of [.424,.31])out[i++].set(x,-.013,z).applyMatrix4(bucket.matrixWorld);return out;},
-  dispose(){root.removeFromParent();frontImplement.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [barrelMesh,rodMesh]){m.geometry.dispose();m.dispose();}opaque.dispose();glass.dispose();crawler?.dispose();}};
+  dispose(){alternate?.dispose();root.removeFromParent();frontImplement.removeFromParent();for(const m of meshes)m.geometry.dispose();for(const m of [barrelMesh,rodMesh]){m.geometry.dispose();m.dispose();}opaque.dispose();glass.dispose();crawler?.dispose();}};
 }
