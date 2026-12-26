@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.113
+# FABRIK Agro · LAB 0.1.114
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -565,3 +565,7 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - A pé, depois da cabana: Meus campos, Estoque, Veículos e Comércio abrem sem encerrar a caminhada.
 - Carreira ganha tela própria de Estoque (antes repetia Meu objetivo) e separa Minhas máquinas de À venda na concessionária. Telas de veículos, construção e configurações agrupadas por função.
 - Mudança só de interface: preços, regras, controles e saves iguais.
+
+### LAB 0.1.114 — Avisos visíveis no mapa
+- Carreira e Sandbox: avisos pontuais (lugar localizado, partida salva, veículo retirado, falta de espaço) aparecem numa barra na parte de baixo do mapa, mesmo com o menu fechado. Somem sozinhos ou no ✕; quando há próximo passo, trazem o botão (Caminhar, Abrir balcão, Ver ficha, Demarcar campo).
+- Confirmar e Cancelar da demarcação saem do menu para uma barra própria. Progresso contínuo dos ajudantes continua só no menu. Saves e regras iguais.

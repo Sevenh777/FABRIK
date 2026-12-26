@@ -20,7 +20,7 @@ Leia este arquivo e `PROXIMA-TAREFA.md`; depois abra **só** o que a tarefa exig
 |---|---|
 | Integração, interface, câmera, save, laço (`boot`, `loop`, `save`, `mapTap`, `showPanel`) | `agro.js`, `index.html`, `agro.css` |
 | Mundo e chave-base do save | `agro-world.js`, `environment-agro.js` |
-| Menu principal e a pé | `<header id="hud">` e `#farmLinks` em `index.html`; `syncMenu`, `setQuickMenu`, `panelGroup`, `vehicleGroup` em `agro.js`; fim de `agro.css` |
+| Menu principal e a pé | `<header id="hud">` e `#farmLinks` em `index.html`; `syncMenu`, `setQuickMenu`, `panelGroup`, `vehicleGroup` em `agro.js`; avisos no mapa: `announce`; fim de `agro.css` |
 | Cultivo e campos | `agriculture-*`, `crop-stages-001.js`, `farm-helpers-001.js` |
 | Carreira: economia, cabana, objetivos | `campaign-*`; funções `campaign*` em `agro.js` |
 | Esteiras, silo, depósito, moenda, prensa | `agro-logistics-001.js`, `agro-logistics-visual-001.js`; funções `*Logistics*` em `agro.js` |
@@ -61,7 +61,7 @@ node --no-warnings --experimental-vm-modules --test --test-reporter=dot laborato
 - Usam tela simulada: não provam aparência nem desempenho em aparelho real. Diga isso no relatório.
 
 ## Ao entregar uma mudança funcional
-1. Subir a versão em `index.html` (título e `labVersion`), `agro.js` (três textos `LAB 0.1.x` e os dois links `v=` de `showGameMenu`), título do `README.md`, `start_url` de `agro.webmanifest` e nos testes de entrada.
+1. Subir a versão em `index.html` (título e `labVersion`), `agro.js` (três textos `LAB 0.1.x` e todos os links `v=0...`: `grep -n "v=01" agro.js`), título do `README.md`, `start_url` de `agro.webmanifest` e nos testes de entrada.
 2. Subir `?v=` de `agro.js` e `agro.css` em `index.html` se mudaram, e de cada módulo alterado em **todos** os arquivos que o importam.
 3. Acrescentar seção curta no `README.md`, atualizar `PROXIMA-TAREFA.md`, rodar a suíte completa e fazer commit.
 4. Relatar em arquivo `.md`: versão, arquivos, testes, saves e limitações.

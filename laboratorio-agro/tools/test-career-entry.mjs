@@ -40,7 +40,7 @@ try {
  assert(g.campHome);assert.equal(g.campArrival,'cinematic');
  assert(g.campSites.market&&g.campSites.shop&&g.campSites.mill);
  assert(Math.hypot(g.campSites.market.x-g.campSites.shop.x,g.campSites.market.z-g.campSites.shop.z)>5);
- assert.equal(els.get('labVersion').textContent,'LAB 0.1.113 · CARREIRA');
+ assert.equal(els.get('labVersion').textContent,'LAB 0.1.114 · CARREIRA');
   assert.equal(g.world.publicRoads.sites.length,0);
   assert(g.world.publicRoads.buildings.every(v=>v===0)&&g.world.grid.every(v=>v===null));
   assert(!g.scene.getObjectByName('ferrum_inc')&&!g.scene.getObjectByName('timber'));
@@ -105,7 +105,14 @@ try {
  for(const [id,title] of [['linkFields','Meus campos'],['linkStock','Estoque'],['linkFleet','Veículos'],['linkTrade','Comércio']]){
   els.get(id).onclick();assert.equal(els.get('panelTitle').textContent,title);assert.equal(g.mode,'walk');els.get('close').onclick();
  }
- els.get('exit').onclick();assert.equal(g.mode,'map');els.get('quickMenu').onclick();
+ els.get('exit').onclick();assert.equal(g.mode,'map');
+ // Localizar um lugar: o aviso aparece com o menu fechado e leva à caminhada.
+ els.get('companies').onclick();click(/Mercado Agrícola/);
+ assert(!doc.body.dataset.menuOpen&&!els.get('mapNotice').hidden);assert.match(els.get('mapNoticeText').textContent,/destino/);
+ els.get('mapNoticeAction').onclick();assert.equal(g.mode,'walk');assert(els.get('mapNotice').hidden);els.get('exit').onclick();
+ els.get('save').onclick();assert.match(els.get('mapNoticeText').textContent,/salva/);assert(els.get('mapNoticeAction').hidden);
+ g.frames(500);assert(els.get('mapNotice').hidden,'aviso some sozinho');
+ els.get('quickMenu').onclick();
  assert.equal(els.get('menuCash').textContent,'R$ 64');assert.equal(els.get('menuFields').textContent,'1');
  assert(els.get('orderInfo').textContent);
  els.get('quickMenu').onclick();els.get('walk').onclick();assert.equal(g.mode,'walk');
@@ -127,7 +134,7 @@ try {
   els.get('panel').close();g.viewAt(r.x+1.5,r.z+1.5,10);g.camera.updateMatrixWorld();els.get('mark').onclick();
   const clickCell=(x,z)=>{const v=new T.Vector3(x,0,z).project(g.camera);g.mapTap({clientX:(v.x+1)*195,clientY:(1-v.y)*360});};
   assert(!els.get('fieldMarkGuide').hidden);clickCell(r.x,r.z);assert.match(els.get('fieldMarkStep').textContent,/2\/2/);clickCell(r.x+r.width-1,r.z+r.depth-1);
-  assert(!els.get('confirm').disabled);els.get('confirm').onclick();
+  assert(!els.get('confirm').disabled);assert(!els.get('draft').hidden&&!doc.body.dataset.menuOpen,'confirmar fica fora do menu');els.get('confirm').onclick();
  }
  mark(reload,rect);assert.equal(reload.farm.list().length,2);
  const newId=reload.starterId;assert.notEqual(newId,p.id);assert.equal(reload.farm.get(newId).width,4);

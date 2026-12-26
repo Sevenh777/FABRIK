@@ -271,11 +271,8 @@ body[data-ready]:not([data-menu-open]) #earthJoystick>:is(span,small,output){dis
 #hud{padding:10px}
 #hud nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #hud nav button{min-height:44px;font-size:14px;padding:7px}
-#hud #hint,#hud #draft,#hud #trialAccess,#hud #raptorYardAccess{position:static;inset:auto;width:100%;margin-top:8px}
+#hud #hint,#hud #trialAccess,#hud #raptorYardAccess{position:static;inset:auto;width:100%;margin-top:8px}
 #hud #hint{font-size:14px;background:#152b22}
-#hud #draft{flex-wrap:wrap}
-#hud #draft span{flex-basis:100%}
-#hud #draft button{flex:1;min-height:44px}
 #operationMenu{position:absolute;z-index:6;pointer-events:auto;max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - 52px - max(156px,30dvh) - env(safe-area-inset-bottom));background:var(--panel);padding:9px;border:1px solid var(--line);border-radius:11px}
 #operate #operationMenu header{position:static;display:block;background:none;border:0;padding:0 0 8px}
 #operationMenu #operationTitle{font-size:15px}
@@ -409,3 +406,10 @@ body[data-menu-open] #fieldMarkGuide{display:none}
  #hud nav .menu-main{margin-top:0}
  #hud nav .menu-tile{padding:7px 9px;gap:7px;font-size:13px}
 }
+
+/* Avisos e confirmação de campo: visíveis com o menu fechado. */
+#mapNotice,#draft{position:fixed;z-index:7;left:50%;right:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 20px));max-width:none;display:flex;align-items:center;gap:8px;padding:9px 10px;background:#1c3028f7;border:1px solid #c7ae68;border-radius:12px;box-shadow:0 4px 16px #0c1d1899}
+#mapNotice p{flex:1;margin:0;min-width:0;font-size:14px;line-height:1.35}
+#mapNotice button,#draft button{min-height:44px;min-width:44px;flex:0 0 auto}
+#draft span{flex:1;min-width:0;font-weight:600}
+#confirm:not(:disabled){background:#416135;border-color:#c3d992}
