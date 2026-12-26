@@ -56,7 +56,7 @@ export function haulRoadGuide(w,start,end){
  }
  return [start,end];
 }
-export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAuto=()=>true,traction=null,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
+export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAuto=()=>true,prefer=()=>null,traction=null,safe=(x,z,yaw)=>canHaulAt(w,x,z,yaw)},saved=null){
  let waited=0,seen=0;
  let item='flour',chosen=null;
  let pose=null,cargo=0,delivered=0,trace=null,candidate=null,route=null,auto=false,leg='back',target=0,notice='',rev=0;
@@ -94,11 +94,11 @@ export function createHaul(w,{mill,shop,stock,take,credit,depots=()=>[],allowAut
   return best;
  }
  // Produto que será carregado em s: a escolha do jogador, a farinha durante o
- // primeiro pedido, o último produto levado ou o primeiro disponível.
+ // primeiro pedido, o produto do pedido aceito, o último levado ou o primeiro disponível.
  function offer(s){
   if(cargo||auto||!s)return item;
   const has=k=>k&&s.stock(k)>0;
-  return has(chosen)?chosen:!allowAuto()&&has('flour')?'flour':has(item)?item:goods.find(has)??item;
+  return has(chosen)?chosen:!allowAuto()&&has('flour')?'flour':has(prefer())?prefer():has(item)?item:goods.find(has)??item;
  }
  const options=()=>{const s=pose&&!cargo&&!auto?pickupAt(pose):null;return s?goods.filter(k=>s.stock(k)>0):[];};
  function nextGood(){

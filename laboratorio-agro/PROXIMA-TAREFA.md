@@ -3,12 +3,12 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.123**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.122 (`9b4811a`); mesclagem da 0.1.123 pendente de aprovação.
-- Último trabalho: etapa 02.4, fubá e óleo no caminhão.
+- Versão do jogo: **LAB 0.1.124**, na branch `claude/vigilant-cray-k42dyk`. `experimental/fabrik-agro` está na LAB 0.1.123 (`95ef5d7`); mesclagem da 0.1.124 pendente de aprovação.
+- Último trabalho: etapa 03.1, pedidos recorrentes entregues de caminhão (`shop-orders-001.js`).
 - O Agro não fica na `main` (retirado no PR #91). Não abrir PR do Agro para a `main`.
 
 ## Próxima tarefa
-A etapa 02 está completa: os três grãos vão do campo à venda. **03.1 (proposta, aguardando o proprietário):** pedidos recorrentes na Loja agrícola. A tolerância do engate automático só deve mudar conforme o teste no celular.
+**Teste em Android real antes de avançar (recomendado).** Depois, **03.2 (proposta, aguardando o proprietário):** custo das construções logísticas, hoje gratuitas. A tolerância do engate automático só deve mudar conforme o teste no celular.
 
 ## Problemas em aberto
 - **Depende de Android real:** precisão dos analógicos e do engate automático (tolerância de 0,12 célula), fluidez perto da cabana e durante a escavação.

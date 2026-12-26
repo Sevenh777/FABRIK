@@ -88,6 +88,10 @@ export function createMillTrial({clock,wheat,takeWheat},saved){
    if(!n(value)||s.cash>Number.MAX_SAFE_INTEGER-value)return 0;
    s.cash+=value;return value;
   },
+  receiveBonus(value){
+   if(!n(value)||!value||s.cash>Number.MAX_SAFE_INTEGER-value)return 0;
+   s.cash+=value;return value;
+  },
   receiveTruckGoods(k,quantity){
    if(k==='flour')return this.receiveTruckFlour(quantity);
    const price={cornmeal:C.cornmealPrice,oil:C.oilPrice}[k];

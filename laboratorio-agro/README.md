@@ -1,4 +1,4 @@
-# FABRIK Agro · LAB 0.1.123
+# FABRIK Agro · LAB 0.1.124
 
 Protótipo independente, pensado como possível expansão do FABRIK 3D no futuro. Não é DLC integrada, e não ativa nenhuma função no jogo oficial.
 
@@ -623,3 +623,10 @@ Piso de tábuas, cama, mesa, cadeira, suporte com ferramentas e baú articulado 
 - Venda na entrega: fubá R$ 13 e óleo R$ 11 nos dois modos. A farinha mantém R$ 8 na Carreira e R$ 10 no Sandbox.
 - A rota automática repete o produto da viagem e espera por ele no depósito. O primeiro pedido e a oferta da Raptor contam só farinha.
 - A carga aparece com cor e formato próprios. O save só ganha o produto quando não é farinha; saves antigos abrem com farinha.
+
+### LAB 0.1.124 — Pedidos recorrentes (03.1)
+- A Loja agrícola (Sandbox) e o Mercado Agrícola (Carreira) oferecem três pedidos por rodada, um de cada produto, com 32, 64 ou 96 unidades. Um pedido por vez.
+- A entrega é de caminhão, em quantas viagens for preciso; a rota automática conta. Cada carga é paga pelo preço normal e o bônus (30%, 40% ou 50% da carga) sai ao completar no prazo de 15, 25 ou 35 minutos de jogo.
+- Perder o prazo não tem multa e traz novos pedidos. Desistir não custa nada e mantém as mesmas ofertas.
+- No Sandbox, abre depois do primeiro pedido de farinha; na Carreira, com o caminhão comprado e aceito no balcão.
+- O save ganha o campo `shopOrders`; saves antigos abrem sem pedido ativo.
