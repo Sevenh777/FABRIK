@@ -5,8 +5,8 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #92.
-- Versão do jogo: 0.3.123 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #44.
+- Versão do jogo: 0.3.124 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -430,6 +430,13 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Módulo narrativo e campo `eterStory` do save conservados, sem interface. Formato do save sem alteração.
 - Testes: 82 de 82 aprovados. Detalhes em `RELATORIO-ETER-FORA-DOS-MENUS.md`.
 - Aprovação e mesclagem: aprovada e mesclada em 26/12/2026 (PR #92).
+
+### Estrada até a NEXUS (26/12/2026)
+- PR #44 (`lab/0.3.79-acesso-nexus`), atualizada sobre a `main`. Versão: 0.3.123 → 0.3.124.
+- Quando a estação de lançamento impedia o ponto viário da sede 7, a NEXUS ficava sem ligação com a estrada. Um ramal, calculado ao abrir o mapa, liga a fachada à malha pública.
+- Formato do save sem alteração. Saves da 0.3.123 recebem o ramal ao abrir.
+- Testes: 82 de 82 aprovados; três mapas conferidos no Chromium. Não testado em aparelho físico.
+- Mesclagem pedida pelo proprietário em 26/12/2026.
 
 ## Pendências
 - Projeto Éter: os documentos 04, 05 e 08 ainda preveem um diário de investigação na interface. Alinhar com a decisão de 26/12/2026.

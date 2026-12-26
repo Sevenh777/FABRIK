@@ -1,3 +1,4 @@
+import {STATION_RESERVE} from './launch-station-layout-001.js?v=002';
 import {AURORA_ID,AURORA_NAME,findAurora} from './aurora-site-001.js?v=001';
 import {ATLAS_ID,ATLAS_NAME,findAtlas} from './atlas-site-001.js?v=001';
 // Deterministic public road layout. Roads and scenery never write to the industrial grid.
@@ -21,10 +22,70 @@ function heap(){
   const first=a[0],last=a.pop();if(a.length){let j=0;while(j*2+1<a.length){let k=j*2+1;if(k+1<a.length&&a[k+1][1]<a[k][1])k++;if(a[k][1]>=last[1])break;a[j]=a[k];j=k;}a[j]=last;}return first;
  },get size(){return a.length;}};
 }
+const padCells=(mask,x,z,r,idx)=>{for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const j=idx(x+dx,z+dz);if(j>=0)mask[j]=1;}};
+// Ramal derivado da fachada real. A malha salva permanece estável mesmo se a NEXUS girar.
+function connectNexus(world,plan,spine,clear,nexus,neighbours){
+ if(!nexus||!spine.length)return [];
+ const {idx,coords,grid,land,waterAt}=world;
+ const {mask,buildings,protectedAreas}=plan;
+ const closed=buildings.slice(),network=new Set(spine);
+ for(let i=0;i<N;i++)if(grid[i]||land[i]!=null)closed[i]=1;
+ for(const area of protectedAreas){
+  const r=area.kind==='launch-station'?STATION_RESERVE:area.r;
+  padCells(closed,Math.round(area.x),Math.round(area.z),r,idx);
+ }
+ for(const p of [nexus,...neighbours]){
+  if(!p)continue;
+  for(const i of p.lot)closed[i]=1;
+  for(const {cell,connect} of p.ports??[]){
+   // Manter as duas primeiras células das esteiras fora do novo acostamento.
+   for(let k=1;k<=2;k++)closed[idx(cell.x+k*(connect.x-cell.x),cell.z+k*(connect.z-cell.z))]=1;
+  }
+  if(p.inlet)closed[idx(p.inlet.x,p.inlet.z)]=1;
+ }
+ // Saída perpendicular à porta. Se um save já ocupa a frente, procurar ao lado na mesma fachada.
+ const {door,sin,cos}=nexus;
+ const dist=new Int32Array(N).fill(2147483647),prev=new Int32Array(N).fill(-1),q=heap();
+ for(const offset of [0,-1,1,-2,2,-3,3]){
+  const i=idx(door.x+sin+offset*cos,door.z+cos-offset*sin);
+  if(i<0||closed[i])continue;
+  dist[i]=Math.abs(offset)*1000;q.add(i,dist[i]);
+ }
+ const directions=[[sin,cos],[cos,-sin],[-cos,sin],[-sin,-cos]];
+ while(q.size){
+  const [i,d]=q.take();if(d!==dist[i])continue;
+  if(network.has(i)){
+   const route=[];
+   for(let j=i;j>=0;j=prev[j]){
+    route.push(j);
+    const {x,z}=coords(j);
+    for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){
+     const k=idx(x+u,z+v);
+     if(k>=0&&!closed[k])mask[k]=clear[k]=1;
+    }
+   }
+   return route.reverse();
+  }
+  const {x,z}=coords(i);
+  for(const [dx,dz] of directions){
+   const X=x+dx,Z=z+dz,j=idx(X,Z);
+   if(j<0||closed[j]||dist[j]<=d+10)continue;
+   // Priorizar terra e largura de três células. Usar as pontes da malha em travessias.
+   let narrow=false;
+   for(let v=-1;v<=1&&!narrow;v++)for(let u=-1;u<=1;u++){
+    const k=idx(X+u,Z+v);if(k<0||closed[k]){narrow=true;break;}
+   }
+   const turn=prev[i]<0?dx!==sin||dz!==cos:j-i!==i-prev[i];
+   const cost=d+10+(turn?4:0)+(waterAt(j)?32:0)+(narrow?25:0);
+   if(cost<dist[j]){dist[j]=cost;prev[j]=i;q.add(j,cost);}
+  }
+ }
+ return [];
+}
 export function createVillageRoads(world,saved=null,protectedAreas=[],verticePose,infinPose,nexusPose,atlasPose,auroraPose){
  const {idx,coords,grid,land,waterAt,regions,fleet}=world;
  const all=new Uint8Array(N),blocked=new Uint8Array(N),buildings=new Uint8Array(N),clear=new Uint8Array(N);
- const pad=(mask,x,z,r)=>{for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const j=idx(x+dx,z+dz);if(j>=0)mask[j]=1;}};
+ const pad=(mask,x,z,r)=>padCells(mask,x,z,r,idx);
  for(let i=0;i<N;i++)if(grid[i]||land[i]!=null){const {x,z}=coords(i);pad(blocked,x,z,1);}
  for(const v of fleet?.vehicles??[]){if(!Number.isFinite(v?.x)||!Number.isFinite(v?.z))continue;pad(blocked,Math.round(v.x),Math.round(v.z),1);}
  for(const q of protectedAreas)if(q)pad(blocked,Math.round(q.x),Math.round(q.z),q.r);
@@ -136,8 +197,7 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
    pad(clear,cell.x,cell.z,1);
   }
  }
- // A estação pode impedir o antigo acesso viário da sede 7. Nesse caso,
- // usar a porta como referência, sem acrescentar uma estrada sobre o save.
+ // Sem o ponto viário antigo, manter a porta como referência comercial.
  const existing=sites.find(p=>p.id===NEXUS_ID);
  const petro=existing??{id:NEXUS_ID,build:true,standalone:true,...starts(regions[NEXUS_ID])};
  const nexus=findNexus(world,plan,petro,nexusPose);
@@ -187,8 +247,10 @@ export function createVillageRoads(world,saved=null,protectedAreas=[],verticePos
   }
  }
  const timber=findTimber(world,plan),parking=previousTimberParking(world,plan,timber);
- function allows(i){return mask[i]===1||!!aurora?.lot.has(i)||!!timber&&(timber.lot.has(i)||timber.approachSet.has(i))||!!parking?.has(i);}
- function closest(x,z){let at=-1,d=Infinity;for(const i of spine){const q=coords(i),n=(q.x-x)**2+(q.z-z)**2;if(n<d){at=i;d=n;}}return at<0?null:coords(at);}
+ const nexusRoad=connectNexus(world,plan,spine,clear,nexus,[timber,vertice,infin,atlas,aurora]);
+ const nexusDoor=nexusRoad.length?idx(nexus.door.x,nexus.door.z):-1;
+ function allows(i){return mask[i]===1||i>=0&&i===nexusDoor||!!aurora?.lot.has(i)||!!timber&&(timber.lot.has(i)||timber.approachSet.has(i))||!!parking?.has(i);}
+ function closest(x,z){let at=-1,d=Infinity;for(const path of [spine,nexusRoad])for(const i of path){const q=coords(i),n=(q.x-x)**2+(q.z-z)**2;if(n<d){at=i;d=n;}}return at<0?null:coords(at);}
  const companyPorts=[...(vertice?.ports??[]),...(infin?.ports??[]),...(nexus?.ports??[]),...(atlas?.ports??[])];
- return {sites,hub,spine,mask,clear,buildings,protectedAreas,timber,vertice,infin,nexus,atlas,aurora,companyPorts,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
+ return {sites,hub,spine,nexusRoad,mask,clear,buildings,protectedAreas,timber,vertice,infin,nexus,atlas,aurora,companyPorts,allows,closest,snapshot:()=>({version:1,hub,sites,spine})};
 }
