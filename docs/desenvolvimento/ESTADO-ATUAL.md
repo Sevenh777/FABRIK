@@ -423,7 +423,15 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 71 de 71 aprovados. Detalhes em `RELATORIO-FASE-06.6.md`.
 - Pendente: teste em aparelhos reais e com iniciantes.
 
+### Projeto Éter fora dos menus (26/12/2026)
+- Branch: `claude/gifted-lamport-dm5yo7`; base `ab7edc7`. Versão: 0.3.122 → 0.3.123 (proposta).
+- Pedido do proprietário: retirar dos menus tudo sobre o Projeto Éter. Fica só o Diário do programador, coletado no cofre e lido no Inventário.
+- Módulo narrativo e campo `eterStory` do save conservados, sem interface. Formato do save sem alteração.
+- Testes: 82 de 82 aprovados. Detalhes em `RELATORIO-ETER-FORA-DOS-MENUS.md`.
+- Aprovação e mesclagem: pendentes.
+
 ## Pendências
+- Projeto Éter: os documentos 04, 05 e 08 ainda preveem um diário de investigação na interface. Alinhar com a decisão de 26/12/2026.
 - Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
 - Tutorial: faltam os contadores de energia e serviço (documento 11, N03), necessários aos próximos capítulos.
 - Tutorial: capítulo pulado ainda não pode ser revisto; depende da Central de Treinamento (N15).
