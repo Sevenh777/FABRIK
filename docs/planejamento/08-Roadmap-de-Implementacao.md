@@ -58,7 +58,7 @@ A sequência abaixo é proposta operacional, sujeita à auditoria inicial. Reapr
 | 04 — Contratos | Ofertas dinâmicas e especiais, reputação, entregas parciais, prioridades, pagamentos e fornecimento contínuo. | Contratos e vendas convencionais coexistem; pagamentos e entregas persistem corretamente. |
 | 05 — Infraestrutura | Energia, manutenção, armazenamento, logística, jazidas finitas e expansão. | Produção e transporte respeitam capacidade e recursos; recuperação econômica permanece possível. |
 | 06 — Tutorial | Treinamento visual na partida real, uma ação por vez, posições predefinidas, validação funcional, microtutoriais e persistência. | Iniciantes demonstram autonomia sem orientação externa; não há limite arbitrário de etapas. |
-| 07 — Narrativa | Contratos especiais, registros no mundo, diário do programador no Inventário, pistas e enigmas ambientais. | Investigação opcional, sem marcadores e sem referência ao Projeto Éter nos menus; cofre 746 e pistas coerentes; progressão industrial independente. |
+| 07 — Narrativa | Encomendas que intrigam, dicas visuais no mapa, diário do programador no Inventário, pistas e enigmas ambientais. | Investigação opcional, sem marcadores e sem referência ao Projeto Éter nos menus; cofre 746 e pistas coerentes; progressão industrial independente. |
 | 08 — Final narrativo | Instalação secreta, ativação industrial, cutscene e tecnologias opcionais. | Cutscene desbloqueável e revisável; retorno à partida sem perda de estado. |
 | 09 — Refinamento | Balanceamento numérico, otimização, testes amplos, correções e validação final. | Critérios de qualidade cumpridos e regressões críticas resolvidas. |
 

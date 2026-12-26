@@ -14,11 +14,10 @@
 | 05 — Pistas (1.2) | Decisões 2 e 3 revistas: não há diário de investigação. Seções 3, 4, 5, 9, 10 e 11 ajustadas. |
 | 08 — Roadmap (1.2) | Fase 07 sem diário de investigação. |
 
-## 3. Pontos em aberto, sem decisão tomada
-Ficaram como pendência no documento 05, seção 11, porque dependiam dos menus:
-1. Onde o jogador pede dicas (decisão 7).
-2. Onde ele revê a cutscene (decisão 17).
-3. Como as empresas revelam seus registros (decisão 13).
+## 3. Decisões do proprietário (26/12/2026), registradas e não implementadas
+1. **Dicas:** as principais são visuais e ficam no mapa.
+2. **Cutscene final:** ainda não existe; o acesso a ela está adiado.
+3. **Empresas:** intrigam por meio de encomendas ligadas ao Projeto Éter, sem contar a história real nem mostrar registros detalhados.
 
 O novo texto de encerramento do diário também continua pendente (documento 04, seção 3.1).
 

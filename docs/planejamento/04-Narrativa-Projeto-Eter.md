@@ -63,7 +63,7 @@ Decisão do proprietário (26/12/2026): os menus não fazem referência ao Proje
 
 ## 5. Empresas e contratos
 
-As empresas são negócios comerciais legítimos em funcionamento. Cada uma terá responsabilidades e conhecimentos próprios, a definir. Encomendas comuns convivem com contratos narrativos discretos, de recompensa superior, sem marcação especial. Pistas perdidas permanecem recuperáveis por novos contratos ou registros comerciais, sem que os painéis das empresas citem o Projeto Éter. Não exigir investigação para obter acesso à progressão industrial normal. Atribuições específicas das empresas, textos e recompensas serão definidos separadamente.
+As empresas são negócios comerciais legítimos em funcionamento. Cada uma terá responsabilidades e conhecimentos próprios, a definir. Encomendas comuns convivem com contratos narrativos discretos, de recompensa superior, sem marcação especial. Pistas perdidas permanecem recuperáveis por novos contratos ou registros comerciais, sem que os painéis das empresas citem o Projeto Éter. As encomendas ligadas ao projeto servem para intrigar: não precisam contar a história real nem trazer registros detalhados (decisão de 26/12/2026). Não exigir investigação para obter acesso à progressão industrial normal. Atribuições específicas das empresas, textos e recompensas serão definidos separadamente.
 
 ## 6. Evidências ambientais
 

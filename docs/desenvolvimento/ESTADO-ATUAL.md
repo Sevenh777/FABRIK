@@ -440,7 +440,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Aprovação e mesclagem: pendentes.
 
 ## Pendências
-- Projeto Éter: definir onde pedir dicas, onde rever a cutscene e como as empresas revelam registros, sem usar os menus (documento 05, seção 11).
+- Projeto Éter: escrever as encomendas que intrigam e escolher as dicas visuais do mapa (documento 05, decisões 7 e 13). O acesso à cutscene final está adiado até ela existir.
 - Projeto Éter: o diário do programador espera um novo texto de encerramento (documento 04, seção 3.1).
 - Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
 - Tutorial: faltam os contadores de energia e serviço (documento 11, N03), necessários aos próximos capítulos.
