@@ -1,9 +1,9 @@
-# Próxima tarefa — conclusão da Fase 06 (em andamento)
+# Próxima tarefa — avaliação da Fase 06 pelo proprietário
 
-**Estado: autorizada e em andamento** desde 25/12/2026, na branch `claude/wizardly-newton-q8baid`, a partir da `main` 0.3.112 (`7ddaa12`). Um único PR consolidado no fim. Mesclar exige aprovação do proprietário.
+**Estado: implementada** na branch `claude/wizardly-newton-q8baid` (LAB 0.3.122), a partir da `main` 0.3.112 (`7ddaa12`), com um único PR consolidado. Mesclar exige aprovação do proprietário. Nenhuma outra tarefa está autorizada. Relatório e roteiro de testes manuais: `RELATORIO-FASE-06.md`.
 
 ## Checkpoint
-Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes específicos.
+Todas as entregas concluídas. Cada uma tem commit próprio e testes específicos.
 
 | Entrega | Estado | Onde |
 |---|---|---|
@@ -18,8 +18,8 @@ Retomar na primeira linha sem "feito". Cada entrega tem commit próprio e testes
 | Central de treinamento, pausa e retomada de capítulos | feito (0.3.120) | `training-session-001.js`, `training-center-001.js` |
 | 29 microtutoriais avançados | feito (0.3.120) | `training-micro-001.js` |
 | Cutscene introdutória | feito (0.3.121) | `intro-cutscene-001.js` |
-| Integração, regressão, mapas, dispositivos, migrações e partida integral | pendente | |
-| Documentação, relatório final e PR | pendente | |
+| Integração, regressão, mapas, dispositivos, migrações e partida integral | feito | `tests/partida-integral.mjs`, `RELATORIO-FASE-06.md` |
+| Documentação, relatório final e PR | feito | `RELATORIO-FASE-06.md` |
 
 Apoio aos testes: `laboratorio-3d/tests/apoio/treinamento.mjs` (fábrica do fim de C05 e jogador simulado).
 
@@ -29,6 +29,9 @@ CLAUDE.md; ESTADO-ATUAL.md; documento 06; documento 11.
 ## Condições já aprovadas ou registradas
 - Saves existentes e a conclusão do tutorial antigo são preservados (P6). IDs de etapas já gravados em saves não mudam.
 - Nenhum recurso gratuito. Fases narrativas não são antecipadas: o documento 09 trata da cutscene final.
+
+## Depois da aprovação
+- Teste com iniciantes e em aparelho físico (critério do documento 06).
 
 ## Registrados para o futuro, sem data
 - Fase 05.5 — Logística e evolução das esteiras (documento 10, seção 17).

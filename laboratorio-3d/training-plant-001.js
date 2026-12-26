@@ -21,7 +21,10 @@ const lazy=make=>{let done=false,value;return ()=>{if(!done){value=make();done=t
 // tools: own, follow, lineTo e near de training-lines-001.js.
 export function readPlant(c,l,{own,follow,lineTo}){
  const at=i=>c.coords(i),cell=(p,d,n=1)=>({x:p.x+steps[d][0]*n,z:p.z+steps[d][1]*n}),id=p=>c.idx(p.x,p.z),here=p=>c.grid[id(p)];
- const fits=(type,p,dir=0)=>id(p)>=0&&!here(p)&&c.plan(type,p.x,p.z,dir,false,-2).ok;
+ // Células de carvão ainda livres na região: uma sempre sobra para a coleta manual.
+ const openCoal=lazy(()=>c.deposits.filter(d=>d.k==='coal'&&d.n&&d.cells.some(i=>c.regionAt(i)?.id===plantRules.region)).flatMap(d=>d.cells.filter(i=>!c.grid[i])));
+ const keepsCoal=used=>!openCoal().length||openCoal().some(i=>!used.includes(i));
+ const fits=(type,p,dir=0)=>id(p)>=0&&!here(p)&&keepsCoal([id(p)])&&c.plan(type,p.x,p.z,dir,false,-2).ok;
  // Quadrados cada vez maiores em volta de um ponto.
  function around(p,from,to,test){
   for(let r=from;r<=to;r++)for(let z=p.z-r;z<=p.z+r;z++)for(let x=p.x-r;x<=p.x+r;x++)if(far({x,z},p)===r&&test({x,z}))return {x,z};
@@ -91,6 +94,7 @@ export function readPlant(c,l,{own,follow,lineTo}){
       if(!fits('belt',cell(port,dir,n-1),dir))break;
       const g=cell(port,dir,n);
       if(to?g.x!==to.x||g.z!==to.z||!c.canConnectInput(id(to),dir):!fits('generator',g,dir)||onRoute(g))continue;
+      if(!keepsCoal([...body,...Array.from({length:n},(_,k)=>id(cell(port,dir,k))),id(g)]))continue;
       list.push({mine:{...m,dir},generator:{...g,dir},belts:n});
      }
     }

@@ -2,7 +2,7 @@
 
 **Versão 1.3 — 25/12/2026 — Diretrizes de design aprovadas**
 
-Roteiro executável da Fase 06.1: `11-Roteiro-do-Tutorial.md`.
+Roteiro executável: `11-Roteiro-do-Tutorial.md`, implementado por inteiro na 0.3.122 (aguardando avaliação). Falta validar com iniciantes reais.
 
 ## 1. Objetivo
 Ensinar qualquer iniciante a jogar FABRIK por meio de ações reais, com autonomia básica em construção, produção, energia e comércio. Ensinar fazendo, não lendo. O treinamento ocorre na partida real e preserva o que foi construído.

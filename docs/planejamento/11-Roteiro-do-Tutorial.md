@@ -1,9 +1,9 @@
 # FABRIK 3D — 11 · Roteiro do tutorial
 
-**Versão:** 1.1 | **Estado:** aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111 (PR #86); C05 e N14 na 0.3.112, aguardando aprovação | **Data:** 25/12/2026
+**Versão:** 1.2 | **Estado:** implementado por inteiro na 0.3.122, aguardando avaliação; roteiro aprovado (PR #78), com as decisões P1 a P10; base do motor (N01, N02 e N04 a N08) na 0.3.108; C01, C02, N20, N21 e parte de N03 (coleta, produção, venda e entrega) na 0.3.109 (PR #83); C03, N09, parte de N10 (marca, setas e textos das portas) e contagem de construção (N03) na 0.3.110 (PR #85); C04 e o percurso desenhado (N10) na 0.3.111 (PR #86); C05 e N14 na 0.3.112, aguardando aprovação | **Data:** 25/12/2026
 **Base:** LAB 0.3.106 (`8dad9ea`) | **Complementa:** `06-Tutorial.md` (33 decisões e P1 a P10)
 
-Roteiro executável do treinamento da Fase 06. C01 a C05 estão implementados. De C06 em diante, o tutorial em jogo ainda usa uma etapa do roteiro antigo, a entrega à TIMBER. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
+Roteiro executável do treinamento da Fase 06. Os 11 capítulos, a ajuda por inatividade, os 29 microtutoriais, a Central e a abertura estão implementados. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
 ## 1. Visão geral
 
@@ -105,6 +105,8 @@ O dispositivo ativo é o último usado; ao trocar, o texto e o ícone mudam na m
 - Texto curto, sem narração obrigatória. Não menciona Éter, catástrofe, senhas, pistas ou o papel do programador.
 - **Ignorar** visível desde o primeiro segundo, em todos os dispositivos. Vista uma vez, não se repete; pode ser revista na Central de treinamento.
 - Quem ignora o tutorial ainda vê a cutscene, que pode ser ignorada em separado. Saves existentes não a exibem ao carregar.
+
+**Na implementação (0.3.121):** 30 s, em tempo real mesmo num aparelho lento. Uma vez por aparelho. A simulação espera enquanto ela passa. Quem pede menos animação no sistema vê os quatro planos parados. A placa já existente no centro do mapa aparece na cena.
 
 ## 4. Economia do roteiro
 
@@ -439,6 +441,11 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C06-11 | Abrir o histórico da TIMBER | Pedido concluído uma única vez; histórico aberto | E19 | Contorno na linha do histórico | Reabrir o histórico; a recompensa não se repete |
 | C06-12 | Guardar 5 ferros com a saída ligada | Venda automática de ferro registrada | E14 E15 | Produtos fora do pedido são vendidos pelo preço do dia | Repetir com outro lote |
 
+**Na implementação (0.3.113):**
+- C06-05 vale com 10 tábuas disponíveis, mesmo que já existissem.
+- Quem já entregou o primeiro pedido tem o capítulo reconhecido, sem repetir o pagamento.
+- Com a região Florestal já comprada, vale a encomenda regular, com valores reais.
+
 ### C07 — Manutenção
 
 **Objetivo:** Inspecionar o desgaste, fabricar kits e fazer um serviço manual. **Depende de:** C06 (12 minérios de ferro e 4 madeiras). Só materiais coletados à mão.
@@ -468,6 +475,8 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C07-08 | Permanecer perto | Ordem concluída e integridade maior que a anterior | E14 E10 | Afastar-se pausa, não perde o serviço | Voltar para perto; o progresso continua |
 | C07-09 | Ler o resultado | Ficha aberta com o novo valor | E19 | Mostrar os dois valores | Repetir |
 | C07-10 | Conferir se voltou a operar | Mineradora e fornalha operando | E06 | Reponha carvão se preciso | O destaque aponta a máquina parada |
+
+**Na implementação (0.3.114):** o serviço é contado no núcleo e gravado no save. Se a máquina for removida ou a ordem cancelada, a instrução volta para o que falta.
 
 ### C08 — Fabricação
 
@@ -506,6 +515,10 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C08-12 | Remover 1 esteira, mover e alinhar a montadora | Montadora entre dois trechos no mesmo sentido | E04 E05 E09 E21 | Fantasma na célula certa | Sem trecho reto: manter A e alimentar pelo depósito; as etapas seguintes aceitam essa forma |
 | C08-13 | Abastecer | Carvão ou calor na montadora | E06 E10 | Contorno na entrada | Coletar carvão |
 | C08-14 | Acompanhar | Venda automática de engrenagem registrada | E06 E09 E18 | Renda medida: de R$ 180 para até R$ 320 por minuto | Linha parada: destacar a causa; pelo depósito, retirar e guardar na faixa da Expedição |
+
+**Na implementação (0.3.115):**
+- C08-06 pede para abrir o painel da montadora, onde a receita é lida.
+- Sem trecho reto na linha, a montadora fica ao lado dela. C08-12 não se aplica e a venda sai pelo depósito.
 
 ### C09 — Energia
 
@@ -563,6 +576,10 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C09-22 | Localizar a rede apagada | Painel ou máquina afetada aberta durante o apagão | E13 | Seguir do consumidor ao gerador | Repetir |
 | C09-23 | Religar | Braço energizado de novo | E13 E06 | Religa sozinho em 2 s | Sem carvão: abastecer e aguardar |
 
+**Na implementação (0.3.116):**
+- Sem lugar para a mineradora de carvão, o gerador é abastecido à mão e as etapas dela não se aplicam.
+- O braço abastece a fornalha; sem lado livre nela, a montadora. Em cerca de 1% dos mapas não há lugar, e o jogo avisa que falta espaço.
+
 ### C10 — Progressão e pesquisa
 
 **Objetivo:** Entender reputação, projetos, regiões e contratos regulares. **Depende de:** C09. A compra da região é uma meta opcional (P3); as etapas marcadas como opcionais não impedem C11.
@@ -597,6 +614,11 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C10-11 | Entregar | Quantidade entregue aumentou e pagamento parcial recebido | E03 E10 | Mostrar entregue / total | Repetir com o que houver |
 | C10-12 | Consultar | Contrato aberto | E17 | Pode concluir depois, durante a exploração | O contrato continua ativo no save |
 
+**Na implementação (0.3.117):**
+- C10-03 pede a visita à ATLAS: os projetos só aparecem presencialmente.
+- C10-06 a C10-12 são opcionais e têm o botão para seguir sem a região ou sem o contrato. Se a região escolhida não tiver empresa, o contrato não se aplica.
+- No controle, Start abre o painel do treinamento, porque os botões do cartão não são alcançáveis no mapa.
+
 ### C11 — Operação independente
 
 **Objetivo:** Provar autonomia sem posição guiada nem roteiro de botões. **Depende de:** C10 (etapas não opcionais).
@@ -620,6 +642,11 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C11-05 | Encontrar e corrigir a causa sem dica | Máquina parada por mais de 10 s voltou a operar por ação do jogador | E06 E08 E12 E13 | Se nada parou, oferecer o cenário CT-02 da Central de treinamento | Cenário em cópia: não afeta a Campanha |
 | C11-06 | Salvar | Save gravado sem erro | E19 | Mostrar também Exportar save | Falha: manter o jogo aberto e exportar |
 | C11-07 | Abrir | Central aberta | E19 | Qualquer lição pode ser refeita | Repetir |
+
+**Na implementação (0.3.118):**
+- Um registro da fábrica no começo do capítulo define o que é novo. Vale qualquer produto transformado que nenhuma linha entregava antes.
+- Os 3 minutos toleram até 30 s sem produzir; além disso, a contagem recomeça.
+- C11-05 aceita uma parada real resolvida ou o exercício CT-02.
 
 ## 7. Diagnóstico em situação controlada (decisão 28)
 
@@ -928,6 +955,12 @@ Gerado a partir de `training-micro-001.js`. Cada etapa é validada pelo estado r
 | Dividir, unir e cruzar | MT-01 e MT-02 |
 | Madeira e montagem; aço, fios e peças; água, petróleo e gás | MT-08 a MT-10, MT-14 a MT-17 |
 | Seleção; venda e expansão; veículos e drone; salvar | MT-24 a MT-29, C11 |
+
+**Na implementação (0.3.120):**
+- Três abas: Capítulos, Avançados e Aulas. As 17 aulas continuam completas, com busca; cada capítulo aponta para as suas.
+- Um capítulo pulado ou não visto é feito na partida real, enquanto o roteiro principal espera. Rever um capítulo concluído usa a prática em cópia.
+- Desistir de uma retomada nunca piora o que já estava concluído.
+- O treinamento pode ser posto em pausa a qualquer momento depois da primeira etapa.
 
 ## 10. Necessidades técnicas do motor de treinamento
 

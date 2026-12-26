@@ -24,7 +24,7 @@ const idle=()=>({tool:'inspect',screen:null,open:null,machine:null,visiting:fals
 // Mundo com a visão que a interface entrega ao roteiro.
 export function world(c=make(),guide=createGuide()){
  const lines=createLines(guide),v=idle(),autonomy=createAutonomy();
- const w={core:c,pan:true,zoom:true,autonomy,get view(){const l=lines.get(c);return {...v,near:v.company==='ferrum',lines:l,spot:null,get auto(){return autonomy.view(c);}};}};
+ const w={core:c,pan:true,zoom:true,autonomy,get view(){const l=lines.get(c);return {...v,near:v.company==='ferrum',lines:l,spot:v.spot??null,get auto(){return autonomy.view(c);}};}};
  return {c,w,v,guide,L:()=>lines.get(c),D:()=>lines.get(c).depot,back(){Object.assign(v,idle());}};
 }
 // Fim de C05: linha de ferro ligada e depósito na faixa da TIMBER. Só o começo é dado; o resto é jogado.
@@ -37,7 +37,8 @@ export function factory({planB=false,tries=300,cash=0}={}){
   if(!!s.L().route===planB)continue;
   if(planB){const d=s.L().place;assert(c.build('storage',d.x,d.z,d.dir).ok);assert(c.buildBeltPath(s.L().store.path,0).ok);}
   else assert(c.buildBeltPath(s.L().sale.path,0).ok);
-  const p=s.D().place;assert(p&&c.build('storage',p.x,p.z,p.dir).ok);
+  const p=s.D().place;if(!p)continue; // raro: Expedição sem faixa livre; em jogo vale qualquer lugar
+  assert(c.build('storage',p.x,p.z,p.dir).ok);
   if(!s.L().plant.arm.depotPlace)continue; // raro: sem lado livre para o braço de C09
   if(s.L().timber?.linked)continue; // a faixa da TIMBER já aproveitaria a linha do ferro
   assert(c.feed(m.x,m.z,'coal',20));assert(c.feed(plan.furnace.x,plan.furnace.z,'coal',20));
@@ -50,7 +51,7 @@ export function factory({planB=false,tries=300,cash=0}={}){
 export function grant(c,cash){const s=c.exportState();s.cash+=cash;c.restoreState?.(s);if(!c.restoreState)throw Error('sem restore');}
 export const reload=(c,t)=>{
  const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save()};
- const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.121'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
+ const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.122'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
  return state;
 };
 export function player(s){
