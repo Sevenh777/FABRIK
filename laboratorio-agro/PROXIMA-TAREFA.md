@@ -3,7 +3,7 @@
 Atualizado em 26/12/2026. Manter este arquivo curto: substituir, não acumular histórico (o histórico fica no `README.md`).
 
 ## Estado
-- Versão do jogo: **LAB 0.1.126**, na branch `claude/determined-clarke-sh91j0`, criada a partir de `experimental/fabrik-agro` (`0afc13a`, LAB 0.1.125). Mesclagem pendente de aprovação.
+- Versão do jogo: **LAB 0.1.126**, mesclada em `experimental/fabrik-agro` em 26/12/2026.
 - Último trabalho: correções do teste da Carreira como jogador novo (guia, aula do trator, veículos, demarcação e mercado) e colheitadeira a R$ 540.
 - O Agro não fica na `main` (retirado no PR #91). Não abrir PR do Agro para a `main`.
 
