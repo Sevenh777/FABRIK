@@ -17,7 +17,7 @@ const leaving={touch:'Toque em Voltar ao mapa',mouse:'Pressione Esc para voltar 
 const enter={touch:'Engrenagem → Modo operacional',mouse:'Engrenagem → Modo operacional',pad:'Pressione Select para entrar no Modo operacional'};
 const inspect={touch:'Mire na '+FERRUM+' e toque em Inspecionar',mouse:'Mire na '+FERRUM+' e pressione E',pad:'Mire na '+FERRUM+' e pressione A'};
 // No mapa, tocar na empresa abre o mesmo balcão.
-export const tapShop=name=>({touch:'Toque na '+name+', no mapa, ou em Ir à loja',mouse:'Clique na '+name+', no mapa, ou em Ir à loja',pad:'Leve a mira até a '+name+' e pressione A'});
+export const tapShop=name=>({touch:'Toque na '+name+' ou em Localizar',mouse:'Clique na '+name+' ou em Localizar',pad:'Leve a mira até a '+name+' e pressione A'});
 // Instrução das etapas do balcão, conforme onde o jogador está.
 const counter=text=>w=>{
  const v=view(w);
@@ -82,7 +82,7 @@ export const chapterSteps=[
  c02({id:'C02-05',skill:'Inventário',title:'Confira o que coletou',action:'Abra o inventário e confira o Min. ferro.',help:'Min. ferro é a matéria-prima. Ferro é o produto que sai da fornalha.',
   panel:'inventory',focus:['#sideInventory'],quick:{touch:'Abra o inventário, na lateral',mouse:'Abra o inventário, na lateral',pad:'Direcional ↑ abre o inventário'},
   read:funding(1,w=>+(view(w).screen==='inventory'))}),
- shop({id:'C02-06',panel:undefined,title:'Vá até a FERRUM.INC',action:'Vá até a FERRUM.INC.',help:'Ela compra minérios e metais e vende equipamentos. Toque nela no mapa para abrir o balcão, ou use Ir à loja para chegar a pé.',
+ shop({id:'C02-06',panel:undefined,title:'Vá até a FERRUM.INC',action:'Vá até a FERRUM.INC.',help:'Ela compra minérios e metais e vende equipamentos. Localizar mostra onde ela fica, e o Mapa, na lateral, mostra todas as empresas. Toque nela para negociar.',
   prompt:w=>view(w).visiting?'Vá até a '+FERRUM:tapShop(FERRUM),quick:tapShop(FERRUM),read:funding(1,w=>+!!view(w).near)}),
  shop({id:'C02-07',title:'Abra o balcão',action:'Abra o balcão da FERRUM.INC.',help:'No mapa, toque na empresa. A pé, chegue perto, mire nela e interaja.',focus:['#visitInspect'],
   prompt:counter('Balcão aberto'),quick:inspect,read:funding(1,w=>+(!!view(w).near&&view(w).screen==='ferrum'))}),

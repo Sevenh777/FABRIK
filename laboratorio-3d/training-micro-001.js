@@ -179,7 +179,7 @@ export const topics=[
   step('Venda na FERRUM','Venda a sucata no balcão da FERRUM','Só a FERRUM compra sucata.',w=>w.scrapSold,{open:'ferrum'}),
  ]),
  topic('MT-28','Expansão para outra região',12,w=>wide(w.core).length>0,[
-  step('Compare','Abra Regiões e compare recurso e preço','Cada compra aumenta o preço da próxima em 50%. Escolha pelo recurso que falta.',screen('regions'),{open:'regions'}),
+  step('Compare','Abra o Mapa e compare recurso e preço das regiões','Cada compra aumenta o preço da próxima em 50%. Escolha pelo recurso que falta.',screen('regions'),{open:'regions'}),
   step('Use a região nova','Coloque uma extratora numa região comprada','Leve o recurso à fábrica por esteira. Ou monte a linha lá mesmo.',({core})=>{const own=new Set(wide(core).map(r=>r.id));return placed(core,'mine','electricmine','forest','electricforest','oilrig','pump').some(({i})=>own.has(core.regionAt(i)?.id));},{build:'mine'}),
  ]),
  topic('MT-29','Seleção, cópia e mercado',3,w=>(w.view?.marked||0)>1||rich(w.core)>2,[

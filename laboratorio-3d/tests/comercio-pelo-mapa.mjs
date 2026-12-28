@@ -66,7 +66,7 @@ test('capítulo 2 inteiro sem sair do mapa',()=>{
  take('iron',35);take('coal',20);take('wood',10);
  ui.open=true;ui.screen='inventory';now('C02-06');ui.open=false;now('C02-06');
  const step=trainingScript.steps.find(s=>s.id==='C02-06');
- assert.match(step.prompt(w).touch,/Toque na FERRUM\.INC, no mapa/);
+ assert.match(step.prompt(w).touch,/Toque na FERRUM\.INC ou em Localizar/);
  ui.open=true;ui.screen='ferrum';now('C02-08');
  assert.match(t.step.prompt(w),/Min\. ferro/);
  const sell=(k,n)=>{assert(c.sellToCompany('ferrum',k,n,tradePosition('ferrum')).ok);c.tick();};
@@ -75,4 +75,17 @@ test('capítulo 2 inteiro sem sair do mapa',()=>{
  sell('coal',12);now('C02-10');tab='buy';now('C02-11');
  assert(c.buyFromCompany('ferrum','furnace',1,tradePosition('ferrum')).ok);
  t.update(w);assert.equal(t.step.chapter,3);assert.equal(c.kit.furnace,1);
+});
+
+test('mapa: localizar não troca de modo e todas as empresas têm lugar, painel e resumo',()=>{
+ const code=source.match(/function visitSeller\(key\)\{[\s\S]*?\n\}/)[0];
+ for(const walking of [false,true]){
+  const seen=[],visitCamera={active:walking,start(){this.active=true;}},core={companySpot:()=>({x:1,z:2})};
+  const locateTraining=p=>{seen.push([p.x,p.z]);visitCamera.active=false;};
+  new Function('core','visitCamera','locateTraining','notice','say',code+';visitSeller("ferrum");')(core,visitCamera,locateTraining,()=>{},x=>x);
+  assert.deepEqual(seen,[[1,2]]);assert.equal(visitCamera.active,walking);
+ }
+ const list=source.match(/const mapCompanies=\{([\s\S]*?)\n\};/)[1],keys=[...list.matchAll(/(\w+):\['/g)].map(m=>m[1]);
+ assert.deepEqual(keys.sort(),['atlas','aurora','ferrum','infin','nexus','timber','vertice']);
+ const c=make();for(const k of keys){const p=c.companySpot(k);assert(p&&p.x>=0&&p.x<c.W&&p.z>=0&&p.z<c.H,k);}
 });

@@ -84,7 +84,7 @@ export const lessons=[
  built('generator','Instale um gerador.'),make('generator','Abra o gerador e use +10 em Carvão mineral.',m=>m.buf?.coal>0||m.heat>0),built('pole','Posicione o poste ao lado do gerador.'),built('pump','Coloque a bomba no alcance do poste e observe a seta.'),built('tank','Ponha um reservatório à frente com espaço para tubos.'),built('pipe','Ligue as duas estruturas com tubulação.'),make('tank','Forneça energia à bomba e espere a água chegar.',m=>m.fluids?.water>0)]),
  chapter('Venda e expansão','Ganhe o dinheiro da primeira região.',[
  'Ligue a saída de Ferro da fornalha a uma entrada lateral da Expedição. No painel dela, confira Vendas automáticas. Cada produto recebido gera uma venda.',
- 'Em Mercado industrial, compare preço e vendas. Em Regiões, veja o preço atual da região Florestal. Continue produzindo até juntar o valor.',
+ 'Em Mercado industrial, compare preço e vendas. No Mapa, veja o preço atual da região Florestal. Continue produzindo até juntar o valor.',
  'Reserve ferro e madeira para a próxima linha. Selecione a região e confirme Desbloquear. A Campanha não tem loja universal.'
  ],'Selecione a Expedição com Interagir. Se o saldo não subir, confira se há produtos chegando e se as vendas estão ativas.','plate belt'),
  chapter('Seu primeiro contrato','Entregue o lote certo e receba da TIMBER.',[

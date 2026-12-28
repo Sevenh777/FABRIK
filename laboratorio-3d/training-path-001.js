@@ -1,6 +1,6 @@
 // Tutorial obrigatório (25 etapas) e aulas opcionais, oferecidas quando o assunto aparece. Sem DOM.
 // As outras etapas do roteiro continuam existindo, com os mesmos IDs: fazem parte das aulas.
-import {inCrisis,placed} from './training-micro-001.js?v=004';
+import {inCrisis,placed} from './training-micro-001.js?v=005';
 
 export const required=['C01-01','C01-02','C02-01','C02-02','C02-03','C02-06','C02-08','C02-09','C02-11',
  'C03-01','C03-02','C03-06','C03-07','C03-08','C03-10','C03-13','C04-03','C04-05','C04-06','C04-07','C04-10','C04-11','C04-15','C04-16','C04-17'];
@@ -14,6 +14,8 @@ export const LAST_TUTORIAL_CHAPTER=4;
 const depot=w=>w.view.lines?.depot?.store!=null;
 const owns=(c,...types)=>types.some(k=>c.kit[k]>0)||placed(c,...types).length>0;
 const generator=c=>placed(c,'generator').length>0;
+// O Mapa abre desde o começo: a aula de expansão só aparece quando uma região bloqueada é tocada.
+const lockedRegion=w=>w.view.screen==='regions'&&w.view.item!=null&&w.core.regions[w.view.item]?.owned===false;
 // when: o assunto apareceu. needs: aula que vem antes, enquanto fizer falta. C11 só pela Ajuda.
 export const lessonRules=[
  {n:5,when:w=>placed(w.core,'storage','warehouse').length>0},
@@ -21,7 +23,7 @@ export const lessonRules=[
  {n:7,when:w=>w.core.upkeepMode()==='advanced'&&w.core.machineConditions().some(m=>m.integrity<.5)},
  {n:8,when:w=>owns(w.core,'assembler','electricassembler')},
  {n:9,when:w=>owns(w.core,'generator')},
- {n:10,when:w=>w.view.screen==='regions'||w.core.regions.some(r=>r.owned&&r.id!==4)||owns(w.core,'laboratory')},
+ {n:10,when:w=>lockedRegion(w)||w.core.regions.some(r=>r.owned&&r.id!==4)||owns(w.core,'laboratory')},
  {n:11,when:()=>false,needs:w=>generator(w.core)?null:9},
 ];
 export const lessonNeeds=(n,w)=>lessonRules.find(r=>r.n===n)?.needs?.(w)??null;

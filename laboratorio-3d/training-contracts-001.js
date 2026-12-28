@@ -1,10 +1,10 @@
 // Capítulo C06 — Contratos (documento 11). Só leitura do estado: quem paga o pedido é o núcleo.
 // view.read: campo que o jogador tocou. view.item: assunto do painel aberto (empresa, no histórico).
 // Pedido de apresentação da TIMBER; com a região dela já comprada, vale uma encomenda regular (seção 5.4).
-import {view,shopAt} from './training-chapters-001.js?v=007';
+import {view,shopAt} from './training-chapters-001.js?v=008';
 import {lineTrouble} from './training-lines-001.js?v=005';
-import {has,lab,onMap,gather,atDepot,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton} from './training-logistics-001.js?v=007';
-import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=006';
+import {has,lab,onMap,gather,atDepot,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton} from './training-logistics-001.js?v=008';
+import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=007';
 
 export const lesson={iron:5};
 export const orderOf=w=>{

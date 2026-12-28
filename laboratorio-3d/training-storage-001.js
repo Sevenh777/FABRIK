@@ -1,8 +1,8 @@
 // Capítulo C05 — Armazenamento (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines.depot: depósito da faixa da TIMBER (training-lines-001.js). view.open: máquina do painel aberto.
 // view.withdrawn: itens retirados de depósitos nesta etapa. view.exportOff: o jogador desligou a saída dele.
-import {view} from './training-chapters-001.js?v=007';
-import {has,kits,lab,leave,onMap,gather,inside,atDepot,placing,placeFocus} from './training-logistics-001.js?v=007';
+import {view} from './training-chapters-001.js?v=008';
+import {has,kits,lab,leave,onMap,gather,inside,atDepot,placing,placeFocus} from './training-logistics-001.js?v=008';
 
 export const lesson={stone:5};
 const depot=w=>view(w).lines?.depot||{};
