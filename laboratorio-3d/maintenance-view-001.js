@@ -3,7 +3,7 @@ import {conditionLevels,conditionText,conditionSummary,percent,plural} from './c
 
 const WHY={corrective:'Corretiva',preventive:'Preventiva',predictive:'Preditiva'},MODE={manual:'Manual',station:'Estação'};
 const STATUS={service:'Em serviço',parts:'Aguardando peças',power:'Estação sem energia',off:'Estação desligada',worn:'Estação parada por desgaste',range:'Fora do alcance das estações',queue:'Na fila',
- walk:'Aguardando sua presença',slack:'Aguardando folga na rede elétrica'};
+ walk:'Na fila manual',slack:'Aguardando folga na rede elétrica'};
 const PAUSED=['parts','power','off','worn','range','slack'];
 const seconds=n=>n<90?n+' s':Math.round(n/60)+' min';
 const kitName=(core,k,n)=>core.I[k][0].replace(/^Kit/,n===1?'kit':'kits').replace(/ (\S+)$/,(a,w)=>' '+(n===1?w:w+'s'));
@@ -88,7 +88,7 @@ export function createConditionPanel(core,{element,button,select,names,locate,ac
   const send=mode=>button(mode==='manual'?'Manutenção manual':'Enviar às estações',()=>{
    const all=matches(),chosen=picked.size?all.filter(c=>picked.has(c.index)):all;
    const r=m.order(chosen.map(c=>c.index),{mode,kits:view.part||null});
-   act(r.ok?{ok:true,text:plural(r.count,'ordem criada','ordens criadas')+(r.far?' · '+plural(r.far,'máquina','máquinas')+' fora do alcance':'')+(mode==='manual'?'. Vá até as máquinas no Modo operacional.':'.')}:r);
+   act(r.ok?{ok:true,text:plural(r.count,'ordem criada','ordens criadas')+(r.far?' · '+plural(r.far,'máquina','máquinas')+' fora do alcance':'')+(mode==='manual'?'. O serviço segue uma máquina por vez.':'.')}:r);
    if(r.ok)picked.clear();update();
   });
   const manual=send('manual'),station=send('station');actions.append(manual,station);
@@ -205,12 +205,11 @@ export function createMaintenanceAlerts(){
   return fresh?{text:plural(Object.values(lack).reduce((a,b)=>a+b,0),'manutenção aguarda','manutenções aguardam')+' peças: '+keys.map(k=>core.I[k][0].toLowerCase()).join(', ')+'.',severe:false}:null;
  };
 }
-// Faixa do Modo operacional: o serviço em andamento ou o próximo da fila presencial.
-export function presenceText(core,names,position){
- const m=core.maintenance;if(!position||!m.size())return '';
+// Faixa do Modo operacional: o serviço em andamento ou o que falta para o próximo.
+export function presenceText(core,names){
+ const m=core.maintenance;if(!m.size())return '';
  const now=m.hand();if(now)return (names[now.type]||core.N[now.type])+' · '+orderText(now);
  const list=m.orders().filter(o=>o.mode==='manual');if(!list.length)return '';
- let best=null;
- for(const o of list){const p=core.coords(o.index),d=Math.hypot(p.x-position.x,p.z-position.z);if(!best||d<best.d)best={o,d};}
- return plural(list.length,'manutenção manual','manutenções manuais')+' · '+(best.o.status==='parts'?'Falta '+core.I[best.o.kit][0].toLowerCase():(names[best.o.type]||core.N[best.o.type])+' a '+Math.round(best.d)+' m');
+ const lack=list.find(o=>o.status==='parts');
+ return plural(list.length,'manutenção manual','manutenções manuais')+' · '+(lack?'Falta '+core.I[lack.kit][0].toLowerCase():'Na fila');
 }

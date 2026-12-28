@@ -131,10 +131,8 @@ test('plano B: sem rota até a Expedição, depósito, retirada e venda',()=>{
   ticks(c,300,()=>c.grid[L().store.target].stock.plate);});
  step('C04-21',()=>{
   const d=c.coords(L().store.target);
-  c.inv.plate=0;ticks(c,200);assert.match(said(t.step,w),/Modo operacional/);
-  assert.equal(c.transferStorage(d.x,d.z,'plate',5,true,{position:null}),0,'pelo mapa não retira');
-  v.visiting=true;v.position={x:d.x+9,z:d.z};v.mark={distance:9,side:'à esquerda'};assert.match(said(t.step,w),/Ande até o depósito · 9 m/);
-  v.position=d;assert.match(said(t.step,w),/Interagir/);v.screen='machine';v.open=L().store.target;assert.match(said(t.step,w),/Retirar material/);
+  c.inv.plate=0;ticks(c,200);assert.match(said(t.step,w),/duas vezes no depósito/);
+  v.visiting=true;assert.match(said(t.step,w),/Interagir/);v.screen='machine';v.open=L().store.target;assert.match(said(t.step,w),/Retirar material/);
   const n=c.transferStorage(d.x,d.z,'plate',5,true,{position:d});assert(n>0);t.update(w);assert.equal(t.id,'C04-21','retirar não é vender');
   assert.match(said(t.step,w),/Retirar material/);v.taken=true;v.screen=null;assert.match(said(t.step,w),/FERRUM/,'com ferro retirado, a instrução passa à venda');
   v.visiting=v.near=true;v.screen='ferrum';assert.match(said(t.step,w),/Vender/);assert(c.sellToCompany('ferrum','plate',n,shop).ok);ticks(c,2);v.visiting=false;v.screen=null;

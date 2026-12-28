@@ -39,7 +39,7 @@ Aprovadas em 25/12/2026 (Fase 06.1), ainda não implementadas:
 23. Permitir explorar entre capítulos e retomar.
 24. Começar sem dinheiro, ensinando extração e comércio.
 25. Tecnologias avançadas ensinadas no primeiro contato ou desbloqueio.
-26. Ensinar acesso presencial ao depósito e remover a exceção temporária durante a futura implementação.
+26. Ensinar a guardar e retirar materiais no depósito. O acesso presencial deixou de ser exigido (decisão de 28/12/2026).
 27. Ensinar inspeção, desgaste, fabricação de kits e manutenção manual; automação posteriormente.
 28. Ensinar diagnóstico e recuperação de falhas em situações controladas.
 29. Instruções compactas sobre o cenário, sem ocultar controles.

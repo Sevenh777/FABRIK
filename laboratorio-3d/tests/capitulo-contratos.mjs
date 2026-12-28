@@ -44,7 +44,7 @@ test('erros: tábuas usadas, esteira removida, saída desligada e depósito reti
  while(t.id!=='C06-10')t.skip(t.id);t.update(w);
  assert.match(said(t.step,w),/linha não chega|Esteira/);
  p.plates(2);p.need('wood',2);assert(c.buildBeltPath(s.L().timber.path,0).ok);c.inv.wood=0;assert.match(said(t.step,w),/madeira/);
- p.need('wood',4);for(let i=0;i<4;i++)c.craftCatalog('plank');assert.match(said(t.step,w),/Modo operacional|Guarde/);
+ p.need('wood',4);for(let i=0;i<4;i++)c.craftCatalog('plank');assert.match(said(t.step,w),/duas vezes no depósito|Guarde/);
  const i=s.D().store,q=c.coords(i);p.store(i,'plank',10);s.back();assert.match(said(t.step,w),/DESATIVADA/);
  c.setStorageExport(q.x,q.z,true);assert.match(said(t.step,w),/a caminho/);
  c.collect(q.x,q.z,{position:q});assert(c.removeAt(q.x,q.z).ok);assert.match(said(t.step,w),/depósito|Depósito/);assert.doesNotThrow(()=>t.update(w));

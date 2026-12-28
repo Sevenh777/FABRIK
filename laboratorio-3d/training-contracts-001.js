@@ -2,9 +2,9 @@
 // view.read: campo que o jogador tocou. view.item: assunto do painel aberto (empresa, no histórico).
 // Pedido de apresentação da TIMBER; com a região dela já comprada, vale uma encomenda regular (seção 5.4).
 import {view,shopAt} from './training-chapters-001.js?v=006';
-import {lineTrouble} from './training-lines-001.js?v=003';
-import {has,lab,onMap,gather,atDepot,within,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton} from './training-logistics-001.js?v=004';
-import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=003';
+import {lineTrouble} from './training-lines-001.js?v=004';
+import {has,lab,onMap,gather,atDepot,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton} from './training-logistics-001.js?v=005';
+import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=004';
 
 export const lesson={iron:5};
 export const orderOf=w=>{
@@ -86,8 +86,8 @@ export const contractSteps=[
   pickup:true,target:w=>!built(w)||view(w).lines.timber?.path===null&&!view(w).lines.timber?.bad?target(w):missing(w,'timber')?needs(w,'timber').wood>has(w,'wood')?'wood':'furnace':view(w).lines.timber?.bad?{...view(w).lines.timber.bad,radius:1.4}:'line',
   prompt:using(w=>complete(w)?'Pedido entregue':missing(w,'timber')&&needs(w,'timber').wood<=has(w,'wood')?collectIron(missing(w,'timber')+' · recolha na fornalha ou na esteira')(w)
    :laying('timber',{touch:'Toque em 1 no depósito, em 2 na Expedição e em ✓',mouse:'Clique em 1 no depósito, em 2 na Expedição e em ✓',pad:'Pressione A no depósito, A na Expedição e RT'})(w)),read:w=>+(linked(w)||complete(w))})),
- near({id:'C06-07',lesson:7,skill:'Acesso presencial',title:'Abra o depósito de perto',action:'Entre no Modo operacional, chegue perto do depósito e abra.',help:'Guardar exige estar a até 3 células, como você já fez com as pedras.',focus:['#visitModeButton','#close'],quick:'Chegue perto do depósito e abra',
-  prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+(complete(w)||opened(w)&&within(w,store(w)))}),
+ near({id:'C06-07',lesson:7,skill:'Armazenamento',title:'Abra o depósito',action:'Abra o depósito da faixa da TIMBER.',help:'Você vai guardar as tábuas nele, como já fez com as pedras.',quick:'Abra o depósito',
+  prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+(complete(w)||opened(w))}),
  near({id:'C06-08',lesson:7,panel:any,title:'Guarde as 10 tábuas',action:'Em Transferência manual, escolha Tábua, quantidade 10 e Guardar quantidade.',help:'Se o depósito recusar, veja em Receber se ele aceita Todos os materiais.',item:'plank',goal:w=>orderOf(w).quantity,quick:'Guarde as 10 tábuas',
   build:w=>built(w)&&lacking(w)?crafting(w):null,focus:w=>lacking(w)?[]:['[data-transfer]:not([open]) summary','[data-store]'],
   prompt:using(w=>{const d=info(w);return lacking(w)?craft(w):atDepot(w,store(w),d.filter!=='all'&&d.filter!=='plank'?'Em Receber, escolha Todos os materiais':d.capacity-d.used<w.core.itemVolume.plank?'Depósito cheio: retire algum material':'Tábua → '+toStore(w)+' → Guardar quantidade');}),

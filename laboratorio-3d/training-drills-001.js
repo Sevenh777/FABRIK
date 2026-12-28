@@ -1,6 +1,6 @@
 // Cenários de diagnóstico da Central (documento 11, seção 7). Só rodam na cópia do Modo Teste.
 // CT-01: máquina quebrada por desgaste. CT-02: uma falha sorteada numa máquina que funcionava.
-import {follow} from './training-lines-001.js?v=003';
+import {follow} from './training-lines-001.js?v=004';
 
 const FUELS=['coal','charcoal','wood'];
 const names=c=>t=>c.N[t]||t;
@@ -32,7 +32,7 @@ export function startDrill(c,kind,random=Math.random){
  if(!ready.length){const i=rig(c);if(i<0)return null;fill(c,i);for(let n=0;n<4;n++)c.tick();ready=[i];}
  if(kind==='CT-01'){
   const i=pick(ready),m=c.grid[i];m.wear={...m.wear,h:0};c.tick();
-  return {kind,index:i,fault:'worn',where:c.coords(i),cause:names(c)(m.type)+' chegou a 0% de integridade e parou.',fix:'Abra a máquina, peça a Manutenção manual e chegue perto dela no Modo operacional. Nesta cópia os kits são de graça.'};
+  return {kind,index:i,fault:'worn',where:c.coords(i),cause:names(c)(m.type)+' chegou a 0% de integridade e parou.',fix:'Abra a máquina, peça a Manutenção manual e aguarde. Nesta cópia os kits são de graça.'};
  }
  const faults=[];
  for(const i of ready)if(!c.ELECTRIC_POWER[c.grid[i].type]&&!(c.grid[i].type==='mine'&&c.deposits[c.grid[i].depositId]?.k==='coal'))faults.push({fault:'fuel',index:i});
