@@ -114,3 +114,18 @@ test('Modo Teste não cobra nem troca; registros inválidos são recusados',()=>
  for(const upkeep of [null,[],{mode:'x',due:0},{mode:'simple'},{mode:'simple',due:-1},{mode:'simple',due:0,trade:{iron:1}},{mode:'simple',due:0,trade:{mechanicalKit:0}},{mode:'simple',due:0,ask:1}])assert.throws(()=>make({...copy(base),upkeep}));
  assert.equal(c.setUpkeep('outro').ok,false);
 });
+
+test('migração com cada estrutura do jogo: o save anterior abre, com e sem kits, e a troca funciona',()=>{
+ const base=make();for(const k in base.inv)base.inv[k]=60;for(const k of base.TYPES)base.kit[k]=2;const start=copy(base.exportState());let tested=0;
+ for(const type of base.TYPES){
+  const c=make(copy(start));let ok=false;
+  for(let i=0;i<c.grid.length&&!ok;i++){if(!c.unlocked(i))continue;const p=c.coords(i);ok=c.build(type,p.x,p.z,0).ok;}
+  if(!ok)continue;tested++;
+  for(const kits of [true,false]){
+   const s=copy(c.exportState());delete s.upkeep;
+   if(!kits){for(const k in s.inv)if(/kit/i.test(k))s.inv[k]=0;for(const k in s.kit)if(/^maintenance/.test(k))s.kit[k]=0;}
+   let d;assert.doesNotThrow(()=>{d=make(s);d.upkeepStatus();d.setUpkeep('simple');d.setUpkeep('advanced');d.tick();make(copy(d.exportState()));},type+(kits?' com kits':' sem kits'));
+  }
+ }
+ assert(tested>40,String(tested));
+});

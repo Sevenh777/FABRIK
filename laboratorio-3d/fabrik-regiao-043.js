@@ -2860,7 +2860,7 @@ function maintenanceGoods(){
  for(const m of grid){
   if(!m||m.type==='part')continue;
   if(isStation(m))add(m.type,1);
-  if(isStation(m)||isDepot(m))for(const k of serviceKitKeys)add(k,m.stock[k]);
+  if(isStation(m)||isDepot(m))for(const k of serviceKitKeys)add(k,m.stock?.[k]); // tanques guardam fluidos, sem stock
   const s=m.service;if(s)add(kitFor(m.type),s.kits+(Math.abs(s.open-1/fullKits[m.type])<1e-9?1:0));
  }
  return goods;
@@ -2883,7 +2883,7 @@ function sellMaintenanceGoods(){
  }
  for(const [k,count] of Object.entries(goods))if(!isStationType(k)){
   let n=take(inv,k,count);
-  for(const m of grid)if(n&&(isStation(m)||isDepot(m))&&m.stock[k]){n=take(m.stock,k,n);if(!m.stock[k])delete m.stock[k];}
+  for(const m of grid)if(n&&(isStation(m)||isDepot(m))&&m.stock?.[k]){n=take(m.stock,k,n);if(!m.stock[k])delete m.stock[k];}
  }
  cash+=total;return total;
 }
