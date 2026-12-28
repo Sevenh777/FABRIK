@@ -131,6 +131,10 @@ export const contractTypes = Object.freeze({
   special: Object.freeze({ partial: false, completionBonus: 0, chance: 0.2, cancelReputation: 1 }),
 });
 
+// Encomendas narrativas (story, em special-contracts-001.js): espera até voltar ao sorteio depois de
+// recusada, vencida ou cancelada. Dois dias de fábrica, 24 minutos de jogo.
+export const storyRules = Object.freeze({ retryTicks: 3600 });
+
 // Destino do que chega por esteira às empresas com entradas físicas (TIMBER, VÉRTICE, INFIN,
 // NEXUS e ATLAS): fração das unidades pedidas por algum contrato que vai para os contratos; o resto é vendido
 // pelo mercado. O excedente dos contratos é sempre vendido. Os nomes ficam no save.

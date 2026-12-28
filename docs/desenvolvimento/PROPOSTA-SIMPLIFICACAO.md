@@ -1,6 +1,6 @@
 # Proposta de simplificação — para revisão
 
-**Data:** 28/12/2026. **Base:** LAB 0.3.127. **Situação:** aprovada pelo proprietário. Entrega 1 (itens 3, 4, 5, 6A e 6C) feita na LAB 0.3.128, aguardando aprovação (`RELATORIO-SIMPLIFICACAO-1.md`).
+**Data:** 28/12/2026. **Base:** LAB 0.3.127. **Situação:** aprovada pelo proprietário. Entrega 1 (itens 3, 4, 5, 6A e 6C) mesclada na LAB 0.3.128 (`RELATORIO-SIMPLIFICACAO-1.md`). **Onde houver diferença, vale `REVISAO-SIMPLIFICACAO.md`.**
 
 Marque cada item com **ok**, **muda** ou **não**. Números novos são provisórios.
 

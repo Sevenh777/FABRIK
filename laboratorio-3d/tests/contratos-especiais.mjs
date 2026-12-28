@@ -5,7 +5,7 @@ import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {companyCatalogs} from '../company-catalogs-001.js';
 import {specialContracts} from '../special-contracts-001.js';
-import {contractRules,contractTypes,projectRules,reputationLevels} from '../economy-001.js';
+import {contractRules,contractTypes,projectRules,reputationLevels,storyRules} from '../economy-001.js';
 
 function seeded(fn,seed=27){
  const random=Math.random;
@@ -59,7 +59,9 @@ test('catálogo de especiais: identificadores únicos, produtos e valores válid
   const {orders,buys}=companyCatalogs[d.company];assert((orders??buys).includes(d.product),d.id);
   assert(d.quantity>=20&&d.quantity<=180&&d.quantity%5===0&&d.rewardBonus>=0&&d.description,d.id);
   assert((d.requires?.projects??[]).every(p=>projectRules[p]),d.id);assert(!d.clue,d.id);
-  const c=always(d.company,[d],{rep:100,completed:9},s=>{s.projects=Object.keys(projectRules);});
+  const before=d.requires?.contracts??[],other=d.company==='timber'?'atlas':'timber';
+  assert(before.every(id=>specialContracts.some(q=>q.id===id&&q.story)),d.id);
+  const c=always(d.company,[d],{rep:100,completed:9},s=>{s.projects=Object.keys(projectRules);if(before.length)holder(s,other).company.done=[...before];});
   assert(c,d.id+' aparece');const o=orderOf(c,d.company).offer;
   assert.deepEqual([o.product,o.quantity,o.partial,o.description],[d.product,d.quantity,false,d.description]);
  }
@@ -111,4 +113,32 @@ test('saves: recompensa prometida resiste à mudança do catálogo; campos invá
  for(const change of [x=>{x.offer.order=1;},x=>{delete x.offer.special;},x=>{x.done='a';},x=>{x.done=['a','a'];},x=>{x.done=[1];}]){
   const bad=structuredClone(s);change(holder(bad,'timber').company);assert.throws(()=>make(bad));
  }
+});
+
+test('narrativas: uma de cada vez, na ordem, e discretas na interface',()=>{
+ const list=specialContracts.filter(d=>d.story),keys=['timber','vertice','nexus','infin','atlas'];
+ assert.deepEqual(list.map(d=>d.company),keys);assert(list.every(d=>!/éter|projeto/i.test(d.description)&&!d.repeat));
+ const all=s=>{s.projects=Object.keys(projectRules);};
+ for(let n=0;n<=list.length;n++)for(const [i,key] of keys.entries()){
+  // Concluídas as n primeiras, só a seguinte pode aparecer.
+  const c=always(key,list,i<n?{done:[list[i].id]}:{},s=>{all(s);for(let j=0;j<n;j++)if(j!==i)holder(s,keys[j]).company.done=[list[j].id];});
+  assert.equal(!!c,i===n,key+' com '+n+' concluídas');
+  if(c)assert(!/story|wait|requires/.test(JSON.stringify(orderOf(c,key))));
+ }
+});
+
+test('narrativas: recusada, vencida ou cancelada volta depois do intervalo, também com o save recarregado',()=>{
+ const list=[special('n',{story:true})],id=c=>orderOf(c,'timber').offer.serial,company=c=>holder(c.exportState(),'timber').company;
+ for(const how of ['recusada','vencida','cancelada']){
+  let c=always('timber',list);const at=c.exportState().clock;
+  if(how==='recusada')assert(c.refuseLumberOrder(id(c)));
+  else if(how==='cancelada'){const n=id(c);assert(c.acceptLumberOrder(n));assert(c.cancelContract('timber',n).ok);}
+  else{const s=structuredClone(c.exportState());holder(s,'timber').company.offer.end=s.clock+1;c=make(s,list);c.tick();c.tick();}
+  const s=structuredClone(c.exportState()),{wait}=company(c);assert(wait.n>=at+storyRules.retryTicks&&wait.n<=at+storyRules.retryTicks+3,how);
+  assert.deepEqual(company(make(s,list)),company(c));
+  const clocked=(clock,seed)=>{const q=structuredClone(s);q.clock=clock;Object.assign(holder(q,'timber').company,{offer:null,next:0});return seeded(()=>{const n=make(q,list,seed);n.tick();return n;},seed);};
+  const seen=clock=>Array.from({length:60},(_,i)=>clocked(clock,i*7919+1)).some(n=>orderOf(n,'timber').offer?.description);
+  assert(!seen(wait.n-10),how+': cedo demais');assert(seen(wait.n),how+': voltou');
+ }
+ const bad=structuredClone(make().exportState());holder(bad,'timber').company.wait={n:-1};assert.throws(()=>make(bad));
 });

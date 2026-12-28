@@ -1,6 +1,6 @@
 # Simplificação, entrega 1 — LAB 0.3.128
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.127. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. Plano completo: `PROPOSTA-SIMPLIFICACAO.md`.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.127. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovada e mesclada (PR #96, 28/12/2026). Plano completo: `PROPOSTA-SIMPLIFICACAO.md`.
 
 ## O que mudou
 Medido na mesma tela de celular (412 × 915).

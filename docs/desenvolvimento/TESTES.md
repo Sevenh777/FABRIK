@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 28/12/2026
-Simplificação, entrega 1 (0.3.128): **84 arquivos, 84 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
+Encomendas narrativas (0.3.129): **84 arquivos, 84 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
 
 | Arquivo | Resultado |
 |---|---|
