@@ -1,6 +1,6 @@
 # Imagens apagadas, cartões e teclado numérico — LAB 0.3.138
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.137. **Branch:** `claude/peaceful-pasteur-d16j1j`. **Situação:** aguardando aprovação.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.137. **Branch:** `claude/peaceful-pasteur-d16j1j`. **Situação:** aprovada e mesclada (PR #105); falta conferir em aparelho físico.
 
 ## Problemas e correções
 | Problema | Causa | Correção |
