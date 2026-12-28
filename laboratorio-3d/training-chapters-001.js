@@ -13,6 +13,7 @@ export function expedition(c){return c.grid.findIndex((m,i)=>m?.type==='shiplarg
 const funding=(goal,read)=>w=>owned(w.core)?goal:read(w);
 const gathered=(k,goal)=>funding(goal,w=>Math.max(w.core.inv[k]||0,w.core.counters().collected[k]||0));
 
+const leaving={touch:'Toque em Voltar ao mapa',mouse:'Pressione Esc para voltar ao mapa',pad:'Pressione Select para voltar ao mapa'};
 const enter={touch:'Engrenagem → Modo operacional',mouse:'Engrenagem → Modo operacional',pad:'Pressione Select para entrar no Modo operacional'};
 const inspect={touch:'Mire na '+FERRUM+' e toque em Inspecionar',mouse:'Mire na '+FERRUM+' e pressione E',pad:'Mire na '+FERRUM+' e pressione A'};
 // No mapa, tocar na empresa abre o mesmo balcão.
@@ -114,10 +115,12 @@ const picked=w=>Math.max(w.core.inv.plate||0,w.core.counters().collected.plate||
 const ORE=6,COALS=2,IRON=6;
 const pending=w=>smelter(view(w).pending?.type)?view(w).pending:null;
 const spotted=w=>{const p=pending(w),s=view(w).spot;return !!p&&(!s||p.x===s.x&&p.z===s.z);};
+const turned=w=>spotted(w)&&(!view(w).spot||view(w).pending.dir===view(w).spot.dir);
 const catalog={touch:'Construir → Produção → Fornalha',mouse:'Construir → Produção → Fornalha',pad:'Y → Produção → Fornalha'};
 // Enquanto a prévia não existe, a orientação volta ao passo que falta.
 const placing=text=>w=>{
  const v=view(w);
+ if(v.visiting)return leaving;
  if(!smelter(v.tool))return v.screen==='build'?'Produção → Fornalha':catalog;
  if(!pending(w))return v.spot?{touch:'Toque na posição marcada',mouse:'Clique na posição marcada',pad:'Leve a mira até a marca e pressione A'}:'Toque em chão livre perto do ferro';
  if(!spotted(w))return {touch:'Arraste a prévia até a marca, ou toque nela',mouse:'Arraste a prévia até a marca, ou clique nela',pad:'Leve a mira até a marca e pressione A'};
@@ -140,11 +143,11 @@ const work=s=>c03({legacy:7,lesson:4,skill:'Produção',panel:'machine',target:'
 
 export {view,enter,counter,trouble,FERRUM};
 export const buildingSteps=[
- site({id:'C03-01',title:'Abra Construir',action:'Abra Construir.',help:'Ali ficam todas as estruturas, separadas por categoria.',focus:['#bar [data-tool=build]'],
-  quick:{touch:'Toque em Construir',mouse:'Clique em Construir',pad:'Y abre Construir'},read:w=>+(placed(w)||smelter(view(w).tool)||view(w).screen==='build')}),
+ site({id:'C03-01',title:'Abra Construir',action:'Abra Construir.',help:'Ali ficam todas as estruturas, separadas por categoria.',focus:w=>view(w).visiting?['#visitExit']:['#bar [data-tool=build]'],
+  prompt:w=>view(w).visiting?leaving:{touch:'Toque em Construir',mouse:'Clique em Construir',pad:'Y abre Construir'},quick:{touch:'Toque em Construir',mouse:'Clique em Construir',pad:'Y abre Construir'},read:w=>+(placed(w)||smelter(view(w).tool)||view(w).screen==='build')}),
  site({id:'C03-02',title:'Escolha a fornalha',action:'Em Produção, escolha Fornalha.',help:'O cartão mostra quantos kits você tem. Quem comprou não gasta materiais ao construir.',panel:'build',
   focus:['[data-build=furnace]','[data-category=production]:not(.active)','[data-mode=structures]:not(.active)','#bar [data-tool=build]'],
-  prompt:w=>view(w).screen==='build'?'Produção → Fornalha':catalog,quick:catalog,read:w=>+(placed(w)||smelter(view(w).tool))}),
+  prompt:w=>view(w).visiting?leaving:view(w).screen==='build'?'Produção → Fornalha':catalog,quick:catalog,read:w=>+(placed(w)||smelter(view(w).tool))}),
  site({id:'C03-03',skill:'Posicionamento',title:'Use a posição marcada',action:'Coloque a prévia da fornalha na marca amarela.',
   help:'A marca deixa espaço para a mineradora e para as esteiras que virão. Ela só orienta: a fornalha funciona em qualquer chão livre, e dá para movê-la depois sem custo.',
   prompt:placing('Prévia no lugar'),quick:'Coloque a fornalha na marca amarela',read:w=>+(placed(w)||spotted(w))}),
@@ -157,8 +160,9 @@ export const buildingSteps=[
   help:'O ferro sai por esse lado. Apontar para a Expedição deixa a esteira mais curta.',focus:['#previewRotate'],
   prompt:placing({touch:'Toque em Girar até combinar com a seta amarela',mouse:'Clique em Girar até combinar com a seta amarela',pad:'Pressione LB até combinar com a seta amarela'}),
   quick:'Gire até combinar com a seta amarela',read:w=>+(placed(w)||spotted(w)&&(!view(w).spot||view(w).pending.dir===view(w).spot.dir))}),
- site({id:'C03-06',title:'Confirme a construção',action:'Confirme em ✓.',help:'Errou o lugar? Selecione a fornalha e use Mover ou Girar, sem custo.',focus:['#buildConfirm:not(:disabled)'],
-  prompt:placing({touch:'Toque em ✓ Construir',mouse:'Clique em ✓ Construir',pad:'Pressione RT para construir'}),quick:'Confirme a construção',read:w=>+placed(w)}),
+ site({id:'C03-06',title:'Coloque a fornalha na marca',action:'Coloque a fornalha na marca amarela e confirme em ✓.',help:'A seta laranja é a SAÍDA: vire-a para onde aponta a seta amarela. A marca só orienta; dá para mover a fornalha depois, sem custo.',frame:true,
+  focus:w=>turned(w)?['#buildConfirm:not(:disabled)']:spotted(w)?['#previewRotate']:[],
+  prompt:placing(w=>!turned(w)?{touch:'Toque em Girar até a seta laranja combinar com a amarela',mouse:'Clique em Girar até a seta laranja combinar com a amarela',pad:'Pressione LB até a seta laranja combinar com a amarela'}:{touch:'Toque em ✓ Construir',mouse:'Clique em ✓ Construir',pad:'Pressione RT para construir'}),quick:'Confirme a construção',read:w=>+placed(w)}),
  work({id:'C03-07',skill:'Inspeção',title:'Abra a fornalha',action:'Use Interagir e toque duas vezes na fornalha.',help:'Também dá para tocar uma vez nela e depois na engrenagem lateral.',
   prompt:inside('Fornalha aberta'),quick:'Toque duas vezes na fornalha.',read:w=>+(smelted(w)||smelter(view(w).machine)&&view(w).screen==='machine')}),
  work({id:'C03-08',title:'Coloque 6 minérios',action:'No painel da fornalha, em Min. ferro, use +10 ou +1.',help:'O botão leva o minério do inventário para a entrada da máquina. +10 coloca até dez, conforme o que você tem.',item:'iron',
@@ -174,10 +178,13 @@ export const buildingSteps=[
   prompt:w=>trouble(w)||'Fundindo · 1 minério vira 1 ferro',quick:'Aguarde o primeiro ferro',read:w=>+smelted(w)}),
  work({id:'C03-12',legacy:10,skill:'Interface',panel:undefined,title:'Escolha Coletar',action:'Feche o painel e escolha Coletar.',help:'Coletar também retira produtos prontos das máquinas.',item:'plate',tool:'hand',
   quick:{touch:'Toque em Coletar',mouse:'Clique em Coletar',pad:'Direcional ← escolhe Coletar'},read:w=>+(picked(w)>=IRON||!view(w).screen&&view(w).tool==='hand')}),
- work({id:'C03-13',legacy:10,skill:'Coleta de produção',panel:undefined,title:'Recolha 6 ferros',action:'Toque na fornalha para levar o ferro ao inventário.',help:'O produto fica na saída até você buscá-lo. Se vieram menos de seis, espere mais um pouco e recolha de novo.',item:'plate',tool:'hand',pickup:true,
+ work({id:'C03-13',legacy:10,skill:'Coleta de produção',panel:'machine',title:'Recolha 6 ferros',action:'Espere fundir e leve o ferro ao inventário: Recolher, no painel, ou Coletar, no mapa.',help:'O produto fica na saída até você buscá-lo. Se vieram menos de seis, espere mais um pouco e recolha de novo.',item:'plate',tool:'hand',pickup:true,focus:['[data-collect]'],
   prompt:w=>{
+   const ready=furnaces(w.core).some(m=>m.out?.plate>0);
+   if(view(w).visiting)return leaving;
+   if(view(w).screen==='machine'&&(ready||!trouble(w)))return ready?{touch:'Toque em Recolher',mouse:'Clique em Recolher',pad:'Escolha Recolher e pressione A'}:'Fundindo · aguarde o ferro';
    if(view(w).screen==='machine')return {touch:'Toque em × e recolha o ferro no mapa',mouse:'Clique em × e recolha o ferro no mapa',pad:'Pressione B e recolha o ferro no mapa'};
-   if(furnaces(w.core).some(m=>m.out?.plate>0))return view(w).tool==='hand'?{touch:'Toque na fornalha para recolher',mouse:'Clique na fornalha para recolher',pad:'Mire na fornalha e pressione A'}:{touch:'Escolha Coletar',mouse:'Escolha Coletar',pad:'Direcional ← escolhe Coletar'};
+   if(ready)return view(w).tool==='hand'?{touch:'Toque na fornalha para recolher',mouse:'Clique na fornalha para recolher',pad:'Mire na fornalha e pressione A'}:{touch:'Escolha Coletar',mouse:'Escolha Coletar',pad:'Direcional ← escolhe Coletar'};
    return trouble(w)||'Aguarde mais ferro';
   },quick:'Recolha 6 ferros na fornalha',goal:IRON,read:picked}),
 ];

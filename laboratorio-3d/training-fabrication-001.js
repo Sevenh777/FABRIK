@@ -1,10 +1,10 @@
 // Capítulo C08 — Fabricação (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines.plant.gear: montadora do jogador e lugares calculados (training-plant-001.js). view.item: produto do mercado aberto.
-import {view,shopAt} from './training-chapters-001.js?v=006';
+import {view,shopAt} from './training-chapters-001.js?v=007';
 import {fuelOf,lineTrouble} from './training-lines-001.js?v=005';
-import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,machine,sold,any,byButton,selling,stock} from './training-logistics-001.js?v=006';
-import {advanced} from './training-maintenance-001.js?v=005';
-import {store,built,info,opened,target as depotTarget} from './training-storage-001.js?v=005';
+import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,machine,sold,any,byButton,selling,stock} from './training-logistics-001.js?v=007';
+import {advanced} from './training-maintenance-001.js?v=006';
+import {store,built,info,opened,target as depotTarget} from './training-storage-001.js?v=006';
 
 export const lesson={plate:12,coal:3,gears:6,kits:10,fuel:20,enough:15};
 const VERTICE='VÉRTICE';

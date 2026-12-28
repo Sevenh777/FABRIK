@@ -1,7 +1,7 @@
 // Capítulo C10 — Progressão e pesquisa (documento 11). Só leitura do estado.
 // As etapas 06 a 12 são opcionais (P3): comprar a região e atender um contrato regular não bloqueia C11.
-import {view,shopAt,screenOf} from './training-chapters-001.js?v=006';
-import {has,lab,gather,onMap,catalog,any,byButton,leave} from './training-logistics-001.js?v=006';
+import {view,shopAt,screenOf} from './training-chapters-001.js?v=007';
+import {has,lab,gather,onMap,catalog,any,byButton,leave} from './training-logistics-001.js?v=007';
 
 export const lesson={region:3,project:'industrialStorage',page:'laboratory',batch:{plank:20,crate:5}};
 const money=n=>'R$ '+n;

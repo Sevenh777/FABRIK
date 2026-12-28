@@ -1,6 +1,6 @@
 # Manutenção simplificada — LAB 0.3.130
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.129. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. Decisões: `REVISAO-SIMPLIFICACAO.md` e seção 5 de `RELATORIO-ENCOMENDAS-ETER.md`.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.129. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovada e mesclada (PR #98, 28/12/2026). Decisões: `REVISAO-SIMPLIFICACAO.md` e seção 5 de `RELATORIO-ENCOMENDAS-ETER.md`.
 
 ## 1. O que mudou
 **Modo simplificado (padrão):**
