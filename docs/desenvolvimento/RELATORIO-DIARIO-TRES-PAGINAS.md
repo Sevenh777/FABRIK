@@ -1,6 +1,6 @@
 # Relatório — Diário sem a "Última página" e documentos alinhados
 
-**Versões:** LAB 0.3.123 (anterior) → **0.3.124** (proposta) | **Branch:** `claude/gifted-lamport-dm5yo7`, a partir de `ec61b8e` | **Estado:** aguardando aprovação para mesclar
+**Versões:** LAB 0.3.124 (anterior) → **0.3.125** (oficial) | **Branch:** `claude/gifted-lamport-dm5yo7`, a partir de `ec61b8e`, atualizada sobre `58888f1` | **Estado:** aprovada (PR #94)
 
 ## 1. No jogo
 - O diário do programador termina em "Dia 203". A "Última página" foi retirada, como já previa o documento 04.

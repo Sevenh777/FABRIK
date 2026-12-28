@@ -65,7 +65,7 @@ A sequência abaixo é proposta operacional, sujeita à auditoria inicial. Reapr
 Dependências transversais: a auditoria precede mudanças; economia e tecnologia sustentam contratos e infraestrutura; o tutorial completo depende dos fluxos industriais estabilizados; a cutscene depende das pistas e dos enigmas da narrativa. Testes, saves e controle de regressões são contínuos.
 
 ### Fase 07 (revisão de 26/12/2026)
-O diário de investigação saiu do escopo por decisão do proprietário (documento 05, decisões 2 e 3). O diário do programador e os menus sem o Projeto Éter já estão no jogo (LAB 0.3.123 e 0.3.124). O restante da fase continua pendente.
+O diário de investigação saiu do escopo por decisão do proprietário (documento 05, decisões 2 e 3). O diário do programador e os menus sem o Projeto Éter já estão no jogo (LAB 0.3.123 e 0.3.125). O restante da fase continua pendente.
 
 ### Etapas da Fase 05 (revisão de 25/12/2026)
 | Etapa | Estado |

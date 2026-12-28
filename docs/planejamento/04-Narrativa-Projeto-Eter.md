@@ -51,7 +51,7 @@ Revisadas a partir do "Roteiro do Fabrik" (17/12/2026), mantendo apenas o que é
 
 Em "Dia 12", "aprendeu" refere-se ao desempenho da automação e não indica consciência.
 
-A antiga "Última página" foi retirada, pois pressupõe que a plataforma poderia ser desligada e religada, enquanto o cânone estabelece que o protocolo de emergência a destruiu. Saiu do jogo no LAB 0.3.124, que mostra só as três anotações acima. Um novo texto de encerramento do diário permanece pendente de redação e aprovação.
+A antiga "Última página" foi retirada, pois pressupõe que a plataforma poderia ser desligada e religada, enquanto o cânone estabelece que o protocolo de emergência a destruiu. Saiu do jogo no LAB 0.3.125, que mostra só as três anotações acima. Um novo texto de encerramento do diário permanece pendente de redação e aprovação.
 
 ## 4. Narrativa e jogabilidade
 

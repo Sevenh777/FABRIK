@@ -20,6 +20,7 @@ const tint=(a,k)=>a.map(v=>clamp(v*k));
 export function buildRoadSurface(core){
  const plan=core.publicRoads;if(!plan?.spine.length)return [];
  const spine=new Set(plan.spine),{idx,coords}=core, chunks=new Map(), samples=new Map();
+ for(const i of plan.nexusRoad??[])spine.add(i);
  // A normal road endpoint has a rounded nose that stops just short of a
  // building edge. Continue the same gravel shape to the new TIMBER gate,
  // clipped by the already validated road mask (no extra road cells).

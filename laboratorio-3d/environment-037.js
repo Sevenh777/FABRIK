@@ -1,4 +1,4 @@
-import {createVillageScenery} from './village-scenery-001.js?v=contratos-001';
+import {createVillageScenery} from './village-scenery-001.js?v=nexus-road-002';
 import * as T from 'three';
 import {createForestRelic} from './forest-relic-001.js?v=001';
 import {createEtherOfficeRuins} from './ether-office-ruins-001.js?v=003';
