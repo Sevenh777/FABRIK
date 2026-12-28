@@ -2,16 +2,16 @@
 // training-logistics-001.js, C05 de training-storage-001.js e C06 de training-contracts-001.js.
 // O save identifica a etapa pelo ID: nunca reaproveite nem renomeie um.
 import {trainingTasks} from './training-002.js?v=013';
-import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=007';
-import {logisticsSteps} from './training-logistics-001.js?v=007';
-import {storageSteps} from './training-storage-001.js?v=006';
-import {contractSteps} from './training-contracts-001.js?v=005';
-import {maintenanceSteps} from './training-maintenance-001.js?v=006';
-import {autonomySteps} from './training-autonomy-001.js?v=006';
-import {progressSteps} from './training-progress-001.js?v=006';
-import {energySteps} from './training-energy-001.js?v=006';
-import {inTutorial} from './training-path-001.js?v=001';
-import {fabricationSteps} from './training-fabrication-001.js?v=006';
+import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=008';
+import {logisticsSteps} from './training-logistics-001.js?v=008';
+import {storageSteps} from './training-storage-001.js?v=007';
+import {contractSteps} from './training-contracts-001.js?v=006';
+import {maintenanceSteps} from './training-maintenance-001.js?v=007';
+import {autonomySteps} from './training-autonomy-001.js?v=007';
+import {progressSteps} from './training-progress-001.js?v=007';
+import {energySteps} from './training-energy-001.js?v=007';
+import {inTutorial} from './training-path-001.js?v=002';
+import {fabricationSteps} from './training-fabrication-001.js?v=007';
 // 1: LAB 0.3.108, vinte etapas. 2: 0.3.109, C01 e C02 no lugar das seis primeiras.
 // 3: 0.3.110, C03 no lugar das cinco da fornalha.
 // 4: 0.3.111, C04 no lugar das oito da mineradora e das esteiras.

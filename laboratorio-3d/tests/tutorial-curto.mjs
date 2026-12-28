@@ -61,7 +61,7 @@ test('aulas: oferecidas uma vez, quando o assunto aparece, e lembradas no save',
  o=createLessons(copy(o.save()));assert.equal(offer(),8,'continua depois de recarregar');o.dismiss(8);assert.equal(offer(),null);
  o=createLessons(copy(o.save()));assert.equal(offer(),null,'recusada não volta');
  c.kit.generator=1;assert.equal(offer(),9);ch[4].state='done';assert.equal(offer(),null,'aula feita não é oferecida');
- s.v.screen='regions';assert.equal(offer(),10);
+ s.v.screen='regions';assert.equal(offer(),null,'abrir o mapa não oferece a aula');s.v.item='3';assert.equal(offer(),10);
  // Save anterior às aulas: o que já é usado não vira oferta; a aula em curso, sim.
  o=createLessons(undefined);assert.equal(offer(),null);o=createLessons(undefined,8);assert.equal(offer(),8);
  for(const bad of [7,[],{5:'x',99:'new'}]){o=createLessons(bad);assert.doesNotThrow(offer);}

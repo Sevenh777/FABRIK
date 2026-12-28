@@ -1,7 +1,7 @@
 // Capítulo C10 — Progressão e pesquisa (documento 11). Só leitura do estado.
 // As etapas 06 a 12 são opcionais (P3): comprar a região e atender um contrato regular não bloqueia C11.
-import {view,shopAt,screenOf} from './training-chapters-001.js?v=007';
-import {has,lab,gather,onMap,catalog,any,byButton,leave} from './training-logistics-001.js?v=007';
+import {view,shopAt,screenOf} from './training-chapters-001.js?v=008';
+import {has,lab,gather,onMap,catalog,any,byButton,leave} from './training-logistics-001.js?v=008';
 
 export const lesson={region:3,project:'industrialStorage',page:'laboratory',batch:{plank:20,crate:5}};
 const money=n=>'R$ '+n;
@@ -49,15 +49,15 @@ export const progressSteps=[
   prompt:shopAt('atlas','ATLAS',w=>'Comprar → Projetos técnicos → escolha o nome Armazenamento industrial, sem comprar'),read:w=>+(view(w).read===lesson.project||project(w).unlocked)}),
  c10({id:'C10-04',lesson:14,skill:'Pesquisa',title:'Veja o caminho da pesquisa',action:'No Guia industrial, abra a página do Laboratório Industrial.',help:'Um projeto pode ser comprado na empresa ou pesquisado no laboratório, com componentes. O laboratório é um investimento para mais tarde.',item:'laboratory',open:'lab',focus:['#guideShortcut'],quick:'Guia industrial → Laboratório Industrial',
   prompt:on('guide',{touch:'Busque Laboratório e toque no cartão',mouse:'Busque Laboratório e clique no cartão',pad:'Busque Laboratório e pressione A no cartão'},'Ver laboratório'),read:w=>+(view(w).screen==='guide'&&view(w).item===lesson.page)}),
- c10({id:'C10-05',skill:'Expansão',title:'Abra Regiões',action:'Abra Regiões, na lateral da tela.',help:'O mapa tem nove regiões. Cada uma mostra os recursos e o preço. Só dá para comprar as vizinhas das suas.',item:'wood',open:'regions',focus:['#sideRegions'],quick:'Abra Regiões, na lateral',
-  prompt:on('regions','Este é o mapa de regiões','Ver regiões'),read:w=>+(view(w).screen==='regions')}),
- optional({id:'C10-06',skill:'Expansão',title:'Escolha a região Florestal',action:'No mapa de regiões, toque em Florestal.',help:'Ela tem madeira de sobra. Pode escolher outra, se preferir.',item:'wood',open:'regions',focus:['[data-region="'+lesson.region+'"]'],quick:'Regiões → Florestal',applies:w=>!expanded(w),
-  prompt:on('regions',w=>({touch:'Toque em Florestal · '+money(w.core.regionPrice(lesson.region)),mouse:'Clique em Florestal · '+money(w.core.regionPrice(lesson.region)),pad:'Escolha Florestal · '+money(w.core.regionPrice(lesson.region))}),'Ver regiões'),
+ c10({id:'C10-05',skill:'Expansão',title:'Abra o Mapa',action:'Abra o Mapa, na lateral da tela.',help:'O mapa tem nove regiões. Cada uma mostra os recursos e o preço. Só dá para comprar as vizinhas das suas.',item:'wood',open:'regions',focus:['#sideRegions'],quick:'Abra o Mapa, na lateral',
+  prompt:on('regions','Este é o mapa de regiões','Abrir mapa'),read:w=>+(view(w).screen==='regions')}),
+ optional({id:'C10-06',skill:'Expansão',title:'Escolha a região Florestal',action:'No Mapa, toque em Florestal.',help:'Ela tem madeira de sobra. Pode escolher outra, se preferir.',item:'wood',open:'regions',focus:['[data-region="'+lesson.region+'"]'],quick:'Mapa → Florestal',applies:w=>!expanded(w),
+  prompt:on('regions',w=>({touch:'Toque em Florestal · '+money(w.core.regionPrice(lesson.region)),mouse:'Clique em Florestal · '+money(w.core.regionPrice(lesson.region)),pad:'Escolha Florestal · '+money(w.core.regionPrice(lesson.region))}),'Abrir mapa'),
   read:w=>{const r=w.core.regions[view(w).item];return +(view(w).screen==='regions'&&!!r&&!r.owned);}}),
  optional({id:'C10-07',skill:'Economia',title:'Junte o preço da região',action:'Mantenha a fábrica rendendo até juntar o preço da região.',help:'Explore à vontade enquanto a linha vende. Não quer esperar? Abra a ajuda e escolha Seguir sem a região.',item:'wood',target:'furnace',tool:null,quick:'Junte o preço da região',applies:w=>!expanded(w),
   prompt:w=>gap(w)?'Faltam '+money(gap(w))+' para a região · reabasteça a linha enquanto espera':'Você já tem o dinheiro',read:w=>+(expanded(w)||!gap(w))}),
- optional({id:'C10-08',skill:'Expansão',title:'Desbloqueie a região',action:'Em Regiões → Florestal, toque em Desbloquear.',help:'A compra é única e abre os recursos da região.',item:'wood',open:'regions',focus:['[data-unlock]','[data-region="'+lesson.region+'"]'],quick:'Regiões → Florestal → Desbloquear',
-  prompt:on('regions',w=>gap(w)&&view(w).item===String(lesson.region)?'Faltam '+money(gap(w)):view(w).item===String(lesson.region)?'Escolha Desbloquear · '+money(w.core.regionPrice(lesson.region)):'Escolha Florestal','Ver regiões'),read:w=>+expanded(w)}),
+ optional({id:'C10-08',skill:'Expansão',title:'Desbloqueie a região',action:'Em Mapa → Florestal, toque em Desbloquear.',help:'A compra é única e abre os recursos da região.',item:'wood',open:'regions',focus:['[data-unlock]','[data-region="'+lesson.region+'"]'],quick:'Mapa → Florestal → Desbloquear',
+  prompt:on('regions',w=>gap(w)&&view(w).item===String(lesson.region)?'Faltam '+money(gap(w)):view(w).item===String(lesson.region)?'Escolha Desbloquear · '+money(w.core.regionPrice(lesson.region)):'Escolha Florestal','Abrir mapa'),read:w=>+expanded(w)}),
  deal({id:'C10-09',title:'Aceite uma encomenda',action:'Abra o painel da empresa e aceite a encomenda.',help:'Encomendas regulares pagam conforme a entrega e não têm prazo, a não ser que o cartão diga Urgente.',open:opener,focus:['[data-accept]'],quick:'Aceite uma encomenda',
   prompt:atOrder(w=>contract(w).offer||contract(w).active?'Confira o pedido e escolha Aceitar encomenda':'Sem oferta agora · uma nova aparece em instantes'),read:w=>+!!contract(w)?.active}),
  deal({id:'C10-10',lesson:1,skill:'Fabricação manual',title:'Prepare um lote parcial',action:'Fabrique uma parte do pedido em Construir → Produtos.',help:'O pedido pode ser entregue aos poucos. Para o resto, uma serraria faz as tábuas sozinha.',goal:batch,quick:'Fabrique uma parte do pedido',
