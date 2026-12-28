@@ -1,6 +1,6 @@
 # Prêmios de variedade — LAB 0.3.134
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.133. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. Valores aprovados pelo proprietário com base em `SIMULACAO-PREMIOS-VARIEDADE.md`.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.133. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovado e mesclado (PR #101). Valores aprovados pelo proprietário com base em `SIMULACAO-PREMIOS-VARIEDADE.md`.
 
 ## Regra
 - 20 produtos: R$ 10.000. Todos os 68: R$ 250.000. Cada prêmio é pago uma única vez.

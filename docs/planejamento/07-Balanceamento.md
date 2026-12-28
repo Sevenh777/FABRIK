@@ -38,7 +38,7 @@ Desde a 0.3.128, vender 10 unidades de um produto fabricado pela primeira vez pa
 
 Desde a 0.3.133, com 3 produtos diferentes vendidos, dois produtos por dia do jogo pagam 50% a mais na venda (`trendRules`). Simulação em `RELATORIO-EM-ALTA.md`.
 
-Na 0.3.134 (aguardando aprovação), 20 produtos com 10 unidades vendidas pagam R$ 10.000 e todos os 68, R$ 250.000, uma única vez (`varietyPrizes`).
+Desde a 0.3.134, 20 produtos com 10 unidades vendidas pagam R$ 10.000 e todos os 68, R$ 250.000, uma única vez (`varietyPrizes`).
 
 ## 3. Curva de progressão
 
