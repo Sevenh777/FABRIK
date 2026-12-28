@@ -1,6 +1,6 @@
 # Tutorial de 25 etapas e aulas opcionais — LAB 0.3.131
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.130. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. Base: `PROPOSTA-SIMPLIFICACAO.md`, item 2, e `REVISAO-SIMPLIFICACAO.md`.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.130. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovado e mesclado (PR #99). Base: `PROPOSTA-SIMPLIFICACAO.md`, item 2, e `REVISAO-SIMPLIFICACAO.md`.
 
 ## 1. Tutorial
 | Parte | Etapas | O que o jogador faz |

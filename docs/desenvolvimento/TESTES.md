@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 28/12/2026
-Correção de saves com tanque (0.3.132): **86 arquivos, 86 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
+Em alta (0.3.133): **87 arquivos, 87 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
 
 | Arquivo | Resultado |
 |---|---|
