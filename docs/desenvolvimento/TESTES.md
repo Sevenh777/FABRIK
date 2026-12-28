@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 28/12/2026
-Conferência de arquivos (0.3.136): **89 arquivos, 89 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
+Imagens apagadas e teclado numérico (0.3.138): **90 arquivos, 88 aprovados, 2 reprovados, 0 não executados.** `tutorial-curto` e `capitulo-contratos` falham às vezes, por sorteio, e passaram ao repetir (`RELATORIO-TELAS-APAGADAS.md`). Executados em paralelo, quatro por vez.
 
 | Arquivo | Resultado |
 |---|---|
@@ -101,6 +101,7 @@ Conferência de arquivos (0.3.136): **89 arquivos, 89 aprovados, 0 reprovados, 0
 | `laboratorio-3d/tests/sessao-treinamento.mjs` | APROVADO |
 | `laboratorio-3d/tests/subterranea-curva.mjs` | APROVADO |
 | `laboratorio-3d/tests/sucata-industrial.mjs` | APROVADO |
+| `laboratorio-3d/tests/teclado-e-imagens.mjs` | APROVADO |
 | `laboratorio-3d/tests/timber-access.mjs` | APROVADO |
 | `laboratorio-3d/tests/timber.mjs` | APROVADO |
 | `laboratorio-3d/tests/tutorial-curto.mjs` | APROVADO |

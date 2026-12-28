@@ -369,3 +369,47 @@
 @media(max-height:500px){
  #economy[data-screen] .panelHeader{min-height:52px;padding-top:5px!important;padding-bottom:5px!important}
 }
+
+/* LAB 0.3.138 — cartões: a moldura tem espessura fixa e o conteúdo fica centralizado dentro dela. */
+#economy:not([data-screen=build]) .storeCard{
+ display:flex;flex-direction:column;align-items:stretch;text-align:center;
+ padding:2px;gap:6px;background-image:none;
+ border:14px solid transparent;border-image:var(--fab-art-card-neutral,none) 18% fill/14px stretch;
+}
+#economy:not([data-screen=build]) .storeCard>*{min-width:0;max-width:100%;box-sizing:border-box;flex:none}
+#economy:not([data-screen=build]) .storeCard>:is(b,small,.storePrice){overflow-wrap:anywhere;text-wrap:balance}
+#economy:not([data-screen=build]) .storeCard>.ui-caption{text-transform:none;letter-spacing:0;font-size:12px;line-height:1.25}
+#economy:not([data-screen=build]) .storeCard>small[hidden]{display:none}
+/* Preço e botões alinhados entre cartões vizinhos, mesmo com textos de alturas diferentes. */
+#economy:not([data-screen=build]) .storeCard>.qtyRow{margin-top:auto;grid-template-columns:40px minmax(0,1fr) 40px}
+@media(max-width:480px){
+ #economy:not([data-screen=build]) .storeCard{padding:0;border-width:10px;border-image-width:10px;gap:5px}
+}
+
+/* Teclado numérico do jogo. */
+#numberPad{
+ position:fixed;inset:auto;box-sizing:border-box;width:min(270px,94vw);max-height:96dvh;margin:0;padding:10px;gap:7px;overflow:auto;
+ background:#172832 var(--fab-art-texture,none);color:#f3eee3;border:1px solid #edbf68;border-radius:10px;box-shadow:0 8px 24px #000c;
+ bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);touch-action:manipulation;
+}
+#numberPad[open]{display:grid}
+#numberPad::backdrop{background:#0003}
+#numberPad>strong{font-size:13px;text-align:center;overflow-wrap:anywhere}
+#numberPad>output{font:800 24px/1.3 ui-monospace,monospace;text-align:center;color:#edbf68;background:#0d171d;border:1px solid #52636d;border-radius:6px}
+#numberPad>small{text-align:center;font-size:12px;color:#b9c6cc}
+#numberPad :is(.padKeys,.padActions){display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
+#numberPad .padActions{grid-template-columns:1fr 1fr}
+#numberPad button{min-height:44px;margin:0;padding:4px;font:750 18px/1 system-ui,sans-serif;color:#eaf1f2;background:#2b3f4a;border:1px solid #637580;border-radius:7px}
+#numberPad button:active{background:#4a6371}
+#numberPad button:disabled{opacity:.35}
+#numberPad .padActions button{font-size:14px}
+#numberPad [data-key=ok]{background:#edbf68;color:#18242d;border-color:#edbf68}
+@media(orientation:landscape){
+ #numberPad{bottom:auto;top:50%;transform:translateY(-50%)}
+ #numberPad[data-side=right]{left:auto;right:max(10px,env(safe-area-inset-right))}
+ #numberPad[data-side=left]{left:max(10px,env(safe-area-inset-left))}
+}
+@media(max-height:380px){#numberPad{padding:7px;gap:5px}#numberPad button{min-height:38px}#numberPad>output{font-size:20px}}
+/* Três algarismos cabem no campo também no celular em pé. */
+#economy:not([data-screen=build]) .storeCard>.qtyRow input{padding:4px 1px;font-size:16px;appearance:textfield;-moz-appearance:textfield}
+#economy:not([data-screen=build]) .storeCard>.qtyRow input::-webkit-inner-spin-button{appearance:none;margin:0}
