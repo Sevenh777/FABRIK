@@ -2,7 +2,7 @@
 // Os pontos não ocupam o grid: não impedem construções nem têm colisão.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scrapRules} from './economy-001.js?v=021';
+import {scrapRules} from './economy-001.js?v=022';
 import {forestSite} from './forest-relic-001.js?v=002';
 import {chooseEtherOfficeSite} from './ether-office-site-001.js';
 import {eterSignSite} from './eter-sign-001.js?v=003';

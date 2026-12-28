@@ -93,6 +93,13 @@ export const varietyRules = Object.freeze({
   regular: Object.freeze({ completed: 5, products: 10 }),
 });
 
+// Prêmios de variedade, pagos uma única vez. Conta cada produto com varietyRules.units unidades
+// vendidas. products: null exige todos os do catálogo. id fica no save: não renomear.
+export const varietyPrizes = Object.freeze([
+  { id: 'twenty', products: 20, reward: 10000 },
+  { id: 'all', products: null, reward: 250000 },
+].map(Object.freeze));
+
 // Em alta. products: produtos diferentes vendidos para liberar. bonus: acréscimo na venda dos dois
 // produtos do dia, sobre o preço de mercado do momento.
 export const trendRules = Object.freeze({ products: 3, bonus: 0.5 });

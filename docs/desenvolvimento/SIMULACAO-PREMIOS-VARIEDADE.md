@@ -1,6 +1,6 @@
 # Simulação: prêmios por 20 e por 68 produtos
 
-**Data:** 28/12/2026. **Base:** LAB 0.3.133. **Situação:** só simulação. Nenhum prêmio foi incluído no jogo; valores aguardam decisão do proprietário.
+**Data:** 28/12/2026. **Base:** LAB 0.3.133. **Situação:** recomendação aprovada pelo proprietário e incluída na LAB 0.3.134 (`RELATORIO-PREMIOS-VARIEDADE.md`).
 
 ## Como foi simulado
 Um jogador começa com R$ 1.800 e reinveste. Para cada produto novo, compra uma linha inteira aos preços reais e vende no mercado do jogo, com queda de preço, produto novo, Em alta e custo de manutenção. Perfis conforme quanto as linhas rendem em relação ao máximo: lento (6%), médio (10%) e eficiente (50%).

@@ -1,6 +1,6 @@
 // Em alta: a cada dia do jogo, um produto que o jogador já fabrica e um que ele ainda não fabrica
 // pagam mais. O bônus é só da venda; encomendas usam o preço-base e não mudam.
-import {trendRules} from './economy-001.js?v=021';
+import {trendRules} from './economy-001.js?v=022';
 import {dayRules} from './power-rules-001.js?v=002';
 
 // O dia vira à meia-noite do relógio da partida.

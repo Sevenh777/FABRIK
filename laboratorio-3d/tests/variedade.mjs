@@ -60,3 +60,19 @@ test('Modo Teste não paga prêmio e todo produto do catálogo é fabricado',()=
  const v=world().varietyStatus();assert.equal(v.sold,0);assert(v.total>=30);assert.equal(v.next,'plate');
  console.log('   ',v.total,'produtos; primeira sugestão:',v.next);
 });
+
+test('prêmios por 20 e por todos os produtos: 10 unidades de cada, uma única vez, também em saves anteriores',()=>{
+ const all=world().varietyStatus().total,list=Object.keys(world().I),kinds=list.filter(k=>world().R[k]&&world().I[k][2]&&!/^(mechanical|electrical|advanced)Kit$/.test(k));
+ assert.equal(kinds.length,all);const others=kinds.filter(k=>k!=='plate');
+ const at=(n,units=9,extra=()=>{})=>world(s=>{for(const k of others.slice(0,n-1))s.tutorialSales.manual[k]=10;s.tutorialSales.manual.plate=units;s.variety={paid:kinds};s.inv.plate=60;extra(s);});
+ const sell=(c,n=1)=>{const cash=c.getCash();assert(c.sellToCompany('ferrum','plate',n,c.companyCounter('ferrum')).ok);ticks(c,2);return [c.takeVarietyEvents(),c.getCash()-cash];};
+ let c=at(19,9);assert.deepEqual(sell(c)[0],[],'19 produtos não bastam');
+ c=at(20,8);assert.deepEqual(c.varietyStatus().prize,{count:19,needed:20,units:10,reward:10000});
+ assert.deepEqual(sell(c)[0],[],'9 unidades não contam');
+ let [events,gain]=sell(c);assert.equal(events.length,1);assert.equal(events[0].milestone,20);assert(gain>=10000&&gain<10100,String(gain));
+ assert.equal(c.varietyStatus().prize.needed,all);
+ c=make(copy(c.exportState()));[events,gain]=sell(c,5);assert.deepEqual(events,[]);assert(gain<100,'recarregar não paga de novo');
+ c=at(all,9,s=>{s.variety.prizes=['twenty'];});[events,gain]=sell(c);assert.equal(events[0].milestone,all);assert(gain>=250000&&gain<250100);assert.equal(c.varietyStatus().prize,null);
+ c=at(30,500);[events]=sell(c);assert.deepEqual(events.map(e=>e.milestone),[20],'save anterior acima do marco recebe na venda seguinte');
+ c=at(30,500,s=>{s.variety.prizes='estragado';});assert.equal(c.varietyStatus().prize.needed,20);
+});
