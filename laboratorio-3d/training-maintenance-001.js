@@ -25,7 +25,9 @@ const card=text=>w=>insideAt(kindOf(w),unit(w),text,'')(w);
 const none=w=>unit(w)==null?'Nenhuma máquina instalada: construa a fornalha de novo':null;
 const order=w=>{const c=now(w),need=c.need,own=has(w,c.kit);return c.integrity>=1?'Ainda em 100%: espere alguns segundos de produção':!own?'Falta kit: faça 10 em Condição industrial → Kits':need>own?'Toque em Só 1 kit':'Toque em Manutenção manual';};
 
-const c07=s=>({chapter:7,lesson:4,legacy:19,skill:'Manutenção',fresh:true,guided:true,item:'mechanicalKit',tool:'inspect',panel:any,find:['furnace','iron','wood'],target:spot,...s});
+// Só existe no modo avançado; no simplificado, o custo sai do saldo.
+export const advanced=w=>w.core.upkeepMode?.()!=='simple';
+const c07=s=>({chapter:7,lesson:4,legacy:19,skill:'Manutenção',fresh:true,guided:true,item:'mechanicalKit',tool:'inspect',panel:any,find:['furnace','iron','wood'],target:spot,applies:advanced,...s});
 const panel=s=>c07({open:'condition',target:undefined,...s});
 // Acompanha o serviço manual, de qualquer lugar.
 const serving=w=>{

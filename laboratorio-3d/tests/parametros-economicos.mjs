@@ -71,7 +71,7 @@ test('venda, pressão de compra e recuperação do mercado',()=>{
 
 test('recompensa de encomendas novas e do primeiro pedido',()=>{
  const base=Object.fromEntries(REFERENCE);
- const c=createFabrik3DCore({progression:false,size:192,empty:true,roadPlanner:createVillageRoads});
+ const c=createFabrik3DCore({specialContracts:[],progression:false,size:192,empty:true,roadPlanner:createVillageRoads});
  const o=c.lumberOrder();
  assert.equal(o.reward,Math.ceil(base[o.product]*o.quantity*1.8));
  const p=createFabrik3DCore({progression:false,size:192,roadPlanner:createVillageRoads}).firstTimberOrder();

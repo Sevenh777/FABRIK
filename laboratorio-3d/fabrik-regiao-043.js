@@ -16,11 +16,12 @@ import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceRe
 import {specialContracts} from './special-contracts-001.js?v=002';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
 import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=006';
-import {createMachineWear} from './machine-wear-001.js?v=003';
+import {createMachineWear} from './machine-wear-001.js?v=004';
 import {createMaintenance,serviceNeed} from './maintenance-001.js?v=007';
 import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=003';
 import {depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
 import {isDepot,isTank,isPassive,contents,depotUsed,depotRoom,heldProduct,storable,reserveOf,releasable,portCell,portAt,portCount,portState,createFlow,passiveAccepts,passiveReleases,passiveOutputs,rotate,alertLevel,validLimits,createAlertSettings,setRule,setPassivePort,validDepot,depotSettings} from './storage-001.js?v=001';
+import {createUpkeep} from './upkeep-001.js?v=001';
 import {createVariety} from './variety-001.js?v=002';
 import {createEvolution} from './storage-evolution-001.js?v=001';
 
@@ -657,7 +658,7 @@ const sceneryReserved=options.sceneryReserved instanceof Set?options.sceneryRese
 // writing slots; idle or blocked machines stay in the simulation.
 const power=createPowerGrid({grid,coords:i=>coords(i),idx:(x,z)=>idx(x,z),use:ELECTRIC_POWER,fuel,
  sizeOf:m=>isWorkshop(m)?WORKSHOP_SIZE:isSmart(m)?4:isWide(m.type)?2:1,
- generation:{blocked:m=>maintenance.halted(m),yieldOf:m=>wear.efficiency(m),worked:(i,load)=>wear.work(grid[i],i,clock,load)}});
+ generation:{blocked:m=>halted(m),yieldOf:m=>wear.efficiency(m),worked:(i,load)=>wear.work(grid[i],i,clock,load)}});
 const machineRoots=new Set(),depotRoots=new Set(); // depotRoots: depósitos e reservatórios
 let activeRoots=null;
 function writeGrid(i,m){
@@ -670,7 +671,11 @@ function writeGrid(i,m){
  activeRoots=null;
 }
 const inv=Object.fromEntries(Object.keys(I).map(k=>[k,0])),kit=Object.fromEntries(TYPES.map(k=>[k,0])),produced={},selfUse={},coalUseNotice=new Map();
-const wear=createMachineWear({kit,wears:m=>productive(m)||fluidMachine(m)||isGenerator(m)||isStation(m)||isSmart(m)});
+// Manutenção da partida: simples (cobrada do saldo) ou avançada (desgaste, kits e estações).
+// options.upkeep: modo de uma partida nova, para testes do sistema avançado.
+const upkeep=createUpkeep({mode:options.upkeep??'simple',price:k=>costOf(k)});
+const halted=m=>upkeep.advanced?maintenance.halted(m):null;
+const wear=createMachineWear({kit,on:()=>upkeep.advanced,charge:(m,load)=>upkeep.work(m.type,load),wears:m=>productive(m)||fluidMachine(m)||isGenerator(m)||isStation(m)||isSmart(m)});
 const flow=createFlow(m=>isSmart(m)?wear.efficiency(m):1),storageAlerts=createAlertSettings();
 let ticking=false; // a vazão só é gasta pela simulação, nunca pelas consultas da interface
 const maintenance=createMaintenance({grid,coords:i=>coords(i),idx:(x,z)=>idx(x,z),sizeOf:m=>isSmart(m)?4:isWide(m.type)?2:1,unlocked:i=>unlocked(i),
@@ -1843,7 +1848,7 @@ function productionTick(active) {
     if (!m || fluidMachine(m) || (!extract(m) && !machineDef(m.type)?.recipes.length)) return;
     let producedHere = 0;
     try {
-      const stop = maintenance.halted(m);
+      const stop = halted(m);
       if (stop) {
         m.status = stop;
         return;
@@ -1952,7 +1957,7 @@ function electricTick(active){
  const fluids=fluidPlan(active);
  planning=true;
  for(const i of consumers){
-  const m=grid[i],stop=maintenance.halted(m);
+  const m=grid[i],stop=halted(m);
   // Em falha, a máquina só gasta o residual; com a integridade esgotada, nada.
   if(stop){if(isStation(m)||isSmart(m))m.status=stop;if(wear.integrity(m)>0)working(i,false);else demand.set(i,0);continue;}
   if(isArm(m)){const job=armJob(i,m);if(job.key)arms.set(i,job.key);working(i,!!job.key);}
@@ -1963,6 +1968,7 @@ function electricTick(active){
    if(m.research&&projects.has(m.research.id))stopResearch(m);
    if(m.on)working(i,!!m.research);else{m.status='Desligado';demand.set(i,0);}
   }
+  else if(isStation(m)&&!upkeep.advanced){m.status='Sem uso neste modo';demand.set(i,0);}
   else if(isStation(m)){if(m.on)working(i,maintenance.serving(i)>0);else{m.status='Desligada';demand.set(i,0);}}
   else if(isSmart(m))working(i,smartWorks(i,m));
   else{
@@ -1978,8 +1984,8 @@ function electricTick(active){
   if(isWorkshop(m)){if(m.electricOn)m.status='Iluminada';fleet.advance(i,m);}
   if(!m.electricOn)continue;
   if(m.type===DOCK.type)m.status='Energizada';
-  else if(isSmart(m)){if(!maintenance.halted(m))m.status='Operando';}
-  else if(isStation(m)){if(!maintenance.halted(m)){const n=maintenance.serving(i);m.status=n?'Em serviço · '+n+' de '+stationRules[m.type].slots:'Pronta';}}
+  else if(isSmart(m)){if(!halted(m))m.status='Operando';}
+  else if(isStation(m)){if(upkeep.advanced&&!halted(m)){const n=maintenance.serving(i);m.status=n?'Em serviço · '+n+' de '+stationRules[m.type].slots:'Pronta';}}
   else if(isLab(m)){
    // Sem energia ou desligado, a pesquisa para e guarda o progresso.
    m.status=m.research?'Pesquisando':'Pronto';
@@ -1989,7 +1995,7 @@ function electricTick(active){
  return {arms,fluids};
 }
 // O armazém inteligente funciona com energia e integridade; no planejamento, conta como energizado.
-const smartRuns=m=>(planning||m.electricOn)&&!maintenance.halted(m);
+const smartRuns=m=>(planning||m.electricOn)&&!halted(m);
 // Terá o que mover neste tick: saída com estoque liberado ou material esperando em uma entrada.
 function smartWorks(i,m){
  if(m.outputs.some(o=>o.enabled&&(o.filter==='all'?Object.keys(m.stock).some(k=>releasable(m,k)>0):releasable(m,o.filter)>0)))return true;
@@ -2301,7 +2307,7 @@ function fluidTick(active,{fluids:{net,jobs}}){
  fluidInfo.clear();
  for(const i of active)if(grid[i].type==='vent')grid[i].status='Aguardando oxigênio';
  for(const [i,{status,inputs,outputs}] of jobs){
-  const m=grid[i],stop=maintenance.halted(m);
+  const m=grid[i],stop=halted(m);
   if(stop){m.status=stop;continue;}
   if(!m.electricOn)continue;
   if(status){m.status=status;continue;}
@@ -2416,7 +2422,9 @@ function regrowForest(){
 }
 const forestStage=d=>forestRegrowth.stages.filter(s=>d.n>=s*d.max).length;
 function tick(){ticking=true;try{step();}finally{ticking=false;}}
-function step(){clock++;contractDeadlines();regrowForest();lumberTick();verticeTick();infinTick();nexusTick();atlasTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales){sales[o.product]=(sales[o.product]||0)+o.quantity;if(progression)cash+=variety.award(o.product);}if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();wear.advance(active,grid);maintenance.begin(active,clock);const energy=electricTick(active);maintenance.end(clock);productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
+// A dívida não para máquinas: as vendas seguintes a abatem. Compras exigem saldo.
+function payUpkeep(){const due=upkeep.bill(clock);if(due&&!sandbox)cash-=due;}
+function step(){clock++;contractDeadlines();regrowForest();lumberTick();verticeTick();infinTick();nexusTick();atlasTick();market.tick(o=>{cash+=o.total;const sale=salesByProduct[o.product]??=( {quantity:0,revenue:0,manual:0,auto:0} );sale.quantity+=o.quantity;sale.revenue+=o.total;sale[o.source]+=o.quantity;const sales=tutorialSales[o.source];if(sales){sales[o.product]=(sales[o.product]||0)+o.quantity;if(progression)cash+=variety.award(o.product);}if(o.source==='auto'&&grid[o.machine]?.type==='shiplarge')grid[o.machine].revenue+=o.total;},clock);const active=activeMachineIndices();wear.advance(active,grid);if(upkeep.advanced)maintenance.begin(active,clock);const energy=electricTick(active);if(upkeep.advanced)maintenance.end(clock);else payUpkeep();productionTick(active);fluidTick(active,energy);const received=inserterTick(active,energy);transportTick(active,received);if(clock%5===0)sampleMarketHistory();}
 function sampleMarketHistory(){
  const products={};for(const k of Object.keys(I)){const v=salesByProduct[k];products[k]=[produced[k]||0,v?.quantity||0,v?.revenue||0,market.quote(k).unitPrice];}
  if(marketHistory.at(-1)?.clock===clock)marketHistory.pop();
@@ -2829,20 +2837,73 @@ function removeGroup(sources){
 }
 // Condição de uma máquina. null se o tipo não desgasta. As fatias comparam com a máquina nova.
 function conditionAt(x,z){
- const i=anchor(idx(x,z)),m=grid[i];if(!m||!wear.wears(m))return null;
+ const i=anchor(idx(x,z)),m=grid[i];if(!upkeep.advanced||!m||!wear.wears(m))return null;
  const h=wear.integrity(m);
  return {index:i,type:m.type,integrity:h,level:wear.condition(m),efficiency:wear.efficiency(m),consumption:isGenerator(m)?1:wear.consumption(m),
   failing:m.wear?.fail||0,forecast:maintenance.forecast(m),order:maintenance.order(i),kit:kitFor(m.type),need:serviceNeed(m.type,h),reachable:maintenance.reachable(i)};
 }
 // Todas as máquinas que desgastam, da pior para a melhor.
 function machineConditions(){
- const list=[];
+ const list=[];if(!upkeep.advanced)return list;
  for(const i of activeMachineIndices()){const m=grid[i];if(wear.wears(m))list.push({index:i,type:m.type,integrity:wear.integrity(m),level:wear.condition(m),failing:m.wear?.fail||0,forecast:maintenance.forecast(m),category:maintenanceCategory(m.type),ordered:!!m.service});}
  return list.sort((a,b)=>a.integrity-b.integrity||a.index-b.index);
 }
 // Ordens de manutenção para uma lista de máquinas, por qualquer célula delas.
-const orderMaintenance=(list,options)=>maintenance.request(Array.isArray(list)?list.map(i=>Number.isInteger(i)?anchor(i):-1):list,options);
+const orderMaintenance=(list,options)=>!upkeep.advanced?{ok:false,reason:'A manutenção desta partida é automática'}:maintenance.request(Array.isArray(list)?list.map(i=>Number.isInteger(i)?anchor(i):-1):list,options);
 const cancelMaintenance=i=>maintenance.cancel(anchor(i));
+// Kits de manutenção e estações do jogador: no inventário, nos depósitos, nas estações e reservados
+// em ordens. O que está em esteiras ou na saída de máquinas não entra.
+function maintenanceGoods(){
+ const goods={},add=(k,n)=>{if(n>0)goods[k]=(goods[k]||0)+n;};
+ for(const k of serviceKitKeys)add(k,inv[k]);
+ for(const k of TYPES)if(isStationType(k))add(k,kit[k]);
+ for(const m of grid){
+  if(!m||m.type==='part')continue;
+  if(isStation(m))add(m.type,1);
+  if(isStation(m)||isDepot(m))for(const k of serviceKitKeys)add(k,m.stock[k]);
+  const s=m.service;if(s)add(kitFor(m.type),s.kits+(Math.abs(s.open-1/fullKits[m.type])<1e-9?1:0));
+ }
+ return goods;
+}
+const goodsValue=goods=>Object.entries(goods).reduce((sum,[k,n])=>sum+n*costOf(k),0);
+// Da troca única, o que ainda está com o jogador.
+function tradeGoods(){
+ const {trade}=upkeep.state;if(!trade||sandbox)return {};
+ const have=maintenanceGoods();return Object.fromEntries(Object.entries(trade).map(([k,n])=>[k,Math.min(n,have[k]||0)]).filter(([,n])=>n));
+}
+// Chamada com as ordens já canceladas: os kits reservados voltaram.
+function sellMaintenanceGoods(){
+ const goods=tradeGoods(),total=goodsValue(goods);if(!total)return 0;
+ const take=(stock,k,n)=>{const got=Math.min(n,stock[k]||0);if(got)stock[k]-=got;return n-got;};
+ // Estações primeiro: ao sair do mapa, devolvem os kits ao inventário.
+ for(const [k,count] of Object.entries(goods))if(isStationType(k)){
+  let n=count;
+  for(let i=0;i<grid.length&&n;i++)if(grid[i]?.type===k){const p=coords(i);if(removeAt(p.x,p.z).ok)n--;}
+  for(n=count;n&&kit[k];n--){kit[k]--;wear.fetch(k);}
+ }
+ for(const [k,count] of Object.entries(goods))if(!isStationType(k)){
+  let n=take(inv,k,count);
+  for(const m of grid)if(n&&(isStation(m)||isDepot(m))&&m.stock[k]){n=take(m.stock,k,n);if(!m.stock[k])delete m.stock[k];}
+ }
+ cash+=total;return total;
+}
+// Situação da manutenção, para a interface. offer: a troca única por dinheiro, enquanto disponível.
+function upkeepStatus(){
+ const {mode,ask}=upkeep.state,goods=tradeGoods(),total=goodsValue(goods);
+ return {mode,ask,lastMinute:upkeep.last(),offer:total?{goods,total}:null};
+}
+// O desgaste das máquinas fica guardado e volta com o modo avançado.
+function setUpkeep(mode){
+ const {state}=upkeep;if(!['simple','advanced'].includes(mode))return {ok:false,reason:'Modo inválido'};
+ state.ask=false;if(mode===state.mode)return {ok:true,mode,total:0};
+ let total=0;
+ if(mode==='simple'){
+  maintenance.cancelAll();
+  total=sellMaintenanceGoods();if(!sandbox)state.trade=null;
+ }else for(const m of grid)if(m?.wear)delete m.wear.trend; // a previsão recomeça
+ state.mode=mode;power.invalidate();maintenance.invalidate();
+ return {ok:true,mode,total};
+}
 // Troca a estação pela versão seguinte no lugar, com o kit dela. Estoque, ajustes e ordens ficam.
 function upgradeStation(x,z){
  const i=anchor(idx(x,z)),m=grid[i],next=isStation(m)&&stationRules[m.type].next;
@@ -2940,7 +3001,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
  const cloneSave=o=>JSON.parse(JSON.stringify(o));
  let publicRoads=null,roadSave=null,deferredVehicles=null;
  function exportState(){
-  return cloneSave({schema:1,W,H,eterStory:eterStory.snapshot(),...(etherSafe.snapshot()?{etherSafe:etherSafe.snapshot()}:{}),vehicles:fleet.snapshot(),...(nextDockId>1?{nextDockId}:{}),...(scrap?{scrap:[...scrap]}:{}),...(projects.snapshot()?{projects:projects.snapshot()}:{}),...(power.snapshot()?{power:power.snapshot()}:{}),...(wear.snapshot()?{usedKits:wear.snapshot()}:{}),...(storageAlerts.snapshot()?{storage:storageAlerts.snapshot()}:{}),maintenance:maintenance.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
+  return cloneSave({schema:1,W,H,eterStory:eterStory.snapshot(),...(etherSafe.snapshot()?{etherSafe:etherSafe.snapshot()}:{}),vehicles:fleet.snapshot(),...(nextDockId>1?{nextDockId}:{}),...(scrap?{scrap:[...scrap]}:{}),...(projects.snapshot()?{projects:projects.snapshot()}:{}),...(power.snapshot()?{power:power.snapshot()}:{}),...(wear.snapshot()?{usedKits:wear.snapshot()}:{}),...(storageAlerts.snapshot()?{storage:storageAlerts.snapshot()}:{}),maintenance:maintenance.snapshot(),upkeep:upkeep.snapshot(),grid,deposits,depositReserveVersion:DEPOSIT_RESERVE_VERSION,inv,kit,produced,selfUse,cash,clock,
    tutorialIronProduced,tutorialIronDelivered,...(timberIntro?{timberIntro}:{}),...([activity.collected,activity.delivered.manual,activity.delivered.auto,activity.built,activity.services].some(o=>Object.keys(o).length)?{activity}:{}),tutorialSales,...(progression&&variety.snapshot()?{variety:variety.snapshot()}:{}),salesByProduct,regions:regions.map(r=>r.owned),hydrologyVersion:2,water:Array.from(water),market:market.snapshot(),...(publicRoads?{villageRoads:publicRoads.snapshot()}: {})});
  }
  function restoreState(raw){
@@ -2952,7 +3013,7 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   const counts=(o,keys)=>obj(o)&&Object.entries(o).every(([k,v])=>keys.includes(k)&&count(v));
   const items=cargoKeys,dockIds=new Set();
   if(!obj(s)||s.schema!==1||s.W!==W||s.H!==H||!Array.isArray(s.grid)||s.grid.length!==grid.length||
-     !Array.isArray(s.deposits)||(regional?!(s.deposits.length===7||s.deposits.length===105):![6,7].includes(s.deposits.length))||!count(s.cash)||!count(s.clock)||
+     !Array.isArray(s.deposits)||(regional?!(s.deposits.length===7||s.deposits.length===105):![6,7].includes(s.deposits.length))||!Number.isSafeInteger(s.cash)||!count(s.clock)||
      !counts(s.inv,Object.keys(I))||!counts(s.kit,TYPES)||!counts(s.produced,items)||!counts(s.selfUse,Object.keys(I))||
      !obj(s.tutorialSales)||!counts(s.tutorialSales.manual,items)||!counts(s.tutorialSales.auto,items)||
      typeof s.tutorialIronProduced!=='boolean'||typeof s.tutorialIronDelivered!=='boolean')fail();
@@ -3088,6 +3149,12 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
   if(progression&&!variety.restore(s.variety))fail();
   maintenance.resume();
   cash=s.cash;clock=s.clock;tutorialIronProduced=s.tutorialIronProduced;tutorialIronDelivered=s.tutorialIronDelivered;
+  if(s.upkeep!==undefined){if(!upkeep.restore(s.upkeep))fail();}
+  // Até a 0.3.129 só havia o sistema avançado. Quem tem kits ou estações escolhe; os demais passam ao simples.
+  else if(!options.upkeep){
+   const trade=maintenanceGoods();
+   if(Object.keys(trade).length)Object.assign(upkeep.state,{mode:'advanced',ask:!sandbox,trade});else maintenance.cancelAll();
+  }
  }
  if(options.state!==undefined){
   let state=options.state;
@@ -3226,5 +3293,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
 return {craftTicksOf,outputCapacity,conditionAt,machineConditions,maintenance:{order:orderMaintenance,cancel:cancelMaintenance,cancelAll:maintenance.cancelAll,setPriority:(i,p)=>maintenance.setPriority(anchor(i),p),setCategoryPriority:maintenance.setCategoryPriority,
   setAutomation:maintenance.setAutomation,settings:maintenance.settings,orders:maintenance.orders,size:maintenance.size,missing:maintenance.missing,hand:maintenance.hand,setWorker:maintenance.setWorker,hasTool:maintenance.hasTool,covered:maintenance.covered,
   rules:maintenanceRules,kits:serviceKits,fullKits,kitFor,stations:stationRules,categories:maintenanceCategories,categoryOf:maintenanceCategory},
- counters,varietyStatus,takeVarietyEvents,craftKit,setStationPower,upgradeStation,usedKits:wear.used,wearsType:wear.wears,etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,companyCounter,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:power.status,powerNodeState:power.nodeState,powerConsumerState:power.consumerState,setGeneratorOn,isPowerNode:t=>isPowerNode({type:t}),powerNodes,powerRules,isWide,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts,storageReach:storageRules.reach,manualAccess,depotState,storageOverview,storagePorts,setStoragePort,setStorageRule,setStorageMode,setStorageAlert,setAlertCategory:storageAlerts.setCategory,alertCategory:storageAlerts.category,setTankFilter,evolutionPlan,evolveStorage,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+ upkeepStatus,setUpkeep,upkeepMode:()=>upkeep.state.mode,upkeepAsk:()=>upkeep.state.ask,upkeepHourly:upkeep.hourly,counters,varietyStatus,takeVarietyEvents,craftKit,setStationPower,upgradeStation,usedKits:wear.used,wearsType:wear.wears,etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,companyCounter,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:power.status,powerNodeState:power.nodeState,powerConsumerState:power.consumerState,setGeneratorOn,isPowerNode:t=>isPowerNode({type:t}),powerNodes,powerRules,isWide,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts,storageReach:storageRules.reach,manualAccess,depotState,storageOverview,storagePorts,setStoragePort,setStorageRule,setStorageMode,setStorageAlert,setAlertCategory:storageAlerts.setCategory,alertCategory:storageAlerts.category,setTankFilter,evolutionPlan,evolveStorage,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

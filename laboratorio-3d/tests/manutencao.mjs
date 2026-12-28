@@ -15,7 +15,7 @@ function seeded(fn,seed=27){
  try{Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);return fn();}
  finally{Math.random=random;}
 }
-const make=(state,sandbox=false,size=64)=>seeded(()=>createFabrik3DCore({size,sandbox,empty:true,decorativeCompanies:false,state}));
+const make=(state,sandbox=false,size=64)=>seeded(()=>createFabrik3DCore({upkeep:'advanced',size,sandbox,empty:true,decorativeCompanies:false,state}));
 const near=(a,b,eps=1e-9,text='')=>assert(Math.abs(a-b)<=eps,`${text} ${a} ≠ ${b}`);
 const KITS=Object.keys(serviceKits),ticks=(k,part=1)=>Math.ceil(serviceKits[k].fullSeconds*2.5*part/4-1e-9); // part: quartos da integridade
 function site(w=16,h=10,{sandbox=false,stock=50}={}){
@@ -286,7 +286,7 @@ test('emergência: fábrica toda parada, sem dinheiro nem kits, volta com recurs
 });
 
 test('balanceamento: cada máquina na faixa de custo, e fabricar os kits compensa sempre',()=>{
- const c=seeded(()=>createFabrik3DCore({size:192,empty:true,roadPlanner:createVillageRoads})),[low,high]=repairShare;
+ const c=seeded(()=>createFabrik3DCore({upkeep:'advanced',size:192,empty:true,roadPlanner:createVillageRoads})),[low,high]=repairShare;
  const cost=o=>Object.entries(o).reduce((n,[a,q])=>n+q*c.I[a][2],0),types=c.TYPES.filter(type=>c.wearsType({type}));
  assert.deepEqual(Object.keys(fullKits).sort(),[...types].sort(),'toda máquina que desgasta tem a sua quantidade');
  for(const type of types){
@@ -329,8 +329,8 @@ test('ordens salvas com a regra anterior: reservas e kit aberto continuam valend
 });
 
 test('compra: FERRUM vende o mecânico, VÉRTICE o elétrico e o avançado, com o dinheiro da partida',()=>{
- const base=seeded(()=>createFabrik3DCore({size:192,empty:true,roadPlanner:createVillageRoads})).exportState();base.cash=1e4;
- const c=seeded(()=>createFabrik3DCore({size:192,empty:true,state:base,roadPlanner:createVillageRoads}));
+ const base=seeded(()=>createFabrik3DCore({upkeep:'advanced',size:192,empty:true,roadPlanner:createVillageRoads})).exportState();base.cash=1e4;
+ const c=seeded(()=>createFabrik3DCore({upkeep:'advanced',size:192,empty:true,state:base,roadPlanner:createVillageRoads}));
  for(const [k,key] of [['mechanicalKit','ferrum'],['electricalKit','vertice'],['advancedKit','vertice']]){
   assert.equal(c.sellerOf(k).key,key);assert.equal(c.buyFromCompany(key,k,2,null).ok,false);
   const cash=c.getCash(),r=c.buyFromCompany(key,k,2,c.companySpot(key));assert(r.ok,r.reason);assert.equal(c.inv[k],2);assert.equal(c.getCash(),cash-r.total);

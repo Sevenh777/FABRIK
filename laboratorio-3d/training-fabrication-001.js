@@ -3,6 +3,7 @@
 import {view,shopAt} from './training-chapters-001.js?v=006';
 import {fuelOf,lineTrouble} from './training-lines-001.js?v=005';
 import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,machine,sold,any,byButton,selling,stock} from './training-logistics-001.js?v=006';
+import {advanced} from './training-maintenance-001.js?v=005';
 import {store,built,info,opened,target as depotTarget} from './training-storage-001.js?v=005';
 
 export const lesson={plate:12,coal:3,gears:6,kits:10,fuel:20,enough:15};
@@ -125,11 +126,11 @@ export const fabricationSteps=[
   prompt:running('gear',gearNeed,()=>'Carregada'),read:w=>fuelOf(unit(w))||loaded(w)>=lesson.plate&&unit(w)?.t>0||(collected(w).gear||0)>=lesson.gears?loaded(w):Math.min(loaded(w),lesson.plate-1)}),
  work(gearNeed,{id:'C08-08',lesson:4,skill:'Produção',title:'Recolha 6 engrenagens',action:'Recolha 6 engrenagens da montadora.',help:'Cada uma leva pouco mais de um segundo e meio. Se parar, veja se falta ferro ou carvão.',item:'gear',goal:lesson.gears,quick:'Recolha 6 engrenagens',
   prompt:running('gear',gearNeed,()=>'Montando · aguarde'),read:w=>collected(w).gear||0}),
- work(null,{id:'C08-09',skill:'Receitas',title:'Mude a receita para Kit mecânico',action:'Na montadora, escolha a receita Kit mecânico.',help:'Uma engrenagem e um ferro rendem 10 kits. À mão, os mesmos 10 custam 12 minérios e 4 madeiras.',item:'mechanicalKit',quick:'Montadora → Receita → Kit mecânico',
+ work(null,{id:'C08-09',applies:advanced,skill:'Receitas',title:'Mude a receita para Kit mecânico',action:'Na montadora, escolha a receita Kit mecânico.',help:'Uma engrenagem e um ferro rendem 10 kits. À mão, os mesmos 10 custam 12 minérios e 4 madeiras.',item:'mechanicalKit',quick:'Montadora → Receita → Kit mecânico',
   prompt:recipe('mechanicalKit','Kit mecânico'),read:w=>+(unit(w)?.recipe==='mechanicalKit'||(collected(w).mechanicalKit||0)>=lesson.kits)}),
- work(kitNeed,{id:'C08-10',skill:'Fabricação de kits',title:'Faça 10 kits na montadora',action:'Coloque 1 engrenagem e 1 ferro, espere e recolha os kits.',help:'Trocar a receita devolveu o carvão: coloque 1 de novo se a máquina pedir. Os kits servem para a manutenção.',item:'mechanicalKit',goal:lesson.kits,quick:'Faça 10 kits na montadora',
+ work(kitNeed,{id:'C08-10',applies:advanced,skill:'Fabricação de kits',title:'Faça 10 kits na montadora',action:'Coloque 1 engrenagem e 1 ferro, espere e recolha os kits.',help:'Trocar a receita devolveu o carvão: coloque 1 de novo se a máquina pedir. Os kits servem para a manutenção.',item:'mechanicalKit',goal:lesson.kits,quick:'Faça 10 kits na montadora',
   prompt:running('mechanicalKit',kitNeed,()=>'Montando os kits · aguarde'),read:w=>collected(w).mechanicalKit||0}),
- work(null,{id:'C08-11',skill:'Receitas',title:'Volte para Engrenagem',action:'Na montadora, volte à receita Engrenagem.',help:'Agora ela vai trabalhar para a linha, transformando o ferro antes da venda.',item:'gear',quick:'Montadora → Receita → Engrenagem',prompt:recipe('gear','Engrenagem'),read:w=>+(unit(w)?.recipe==='gear')}),
+ work(null,{id:'C08-11',applies:advanced,skill:'Receitas',title:'Volte para Engrenagem',action:'Na montadora, volte à receita Engrenagem.',help:'Agora ela vai trabalhar para a linha, transformando o ferro antes da venda.',item:'gear',quick:'Montadora → Receita → Engrenagem',prompt:recipe('gear','Engrenagem'),read:w=>+(unit(w)?.recipe==='gear')}),
  c08({id:'C08-12',lesson:3,skill:'Planejamento',title:'Mova a montadora para a linha',action:'Remova a esteira marcada e mova a montadora para o lugar dela.',help:'Com uma esteira antes e outra depois, no mesmo sentido, o ferro entra por trás e a engrenagem sai pela frente. Mover não custa nada.',spot:'assembler',mark:w=>gear(w).line,move:true,frame:true,
   applies:w=>gear(w).inLine||!!gear(w).line,panel:any,tool:w=>view(w).tool==='move'?null:'inspect',quick:'Mova a montadora para a linha',focus:w=>{const v=view(w),g=gear(w);return v.tool==='move'?!v.pending||!g.line||v.pending.x!==g.line.x||v.pending.z!==g.line.z?[]:v.pending.dir!==g.line.dir?['#previewRotate']:['#buildConfirm:not(:disabled)']:v.selected===g.index?['#structureMove']:g.line&&v.selected===g.line.belt?['#structureRemove']:[];},
   target:w=>{const g=gear(w);return g.line&&g.line.belt===null&&have(w)&&view(w).tool!=='move'?at(w,g.index):g.line?{x:g.line.x,z:g.line.z,radius:1.4,keep:true}:'shiplarge';},prompt:moving,read:w=>+gear(w).inLine}),

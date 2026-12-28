@@ -3,7 +3,7 @@
 import {view} from './training-chapters-001.js?v=006';
 import {fuelOf,lineTrouble} from './training-lines-001.js?v=005';
 import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,any,byButton,belt,laying,needs,missing,lineTarget} from './training-logistics-001.js?v=006';
-import {plant,price,purchase,saving,savingSeller,savingTarget,ironNear,ironTarget,ironTool,fetchIron} from './training-fabrication-001.js?v=004';
+import {plant,price,purchase,saving,savingSeller,savingTarget,ironNear,ironTarget,ironTool,fetchIron} from './training-fabrication-001.js?v=005';
 
 export const lesson={coal:40,start:5,hand:20,batch:6};
 const INFIN='INFIN ENERGY',VERTICE='VÉRTICE',FERRUM='FERRUM.INC';

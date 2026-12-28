@@ -14,7 +14,8 @@ function roll(clock,i){
  return ((n^n>>>15)>>>0)/2**32;
 }
 // wears(m): se a máquina desgasta. kit: máquinas guardadas por tipo.
-export function createMachineWear({wears,kit}){
+// on(): modo avançado. Fora dele nada desgasta nem perde rendimento, e o trabalho vai para charge(m,load).
+export function createMachineWear({wears,kit,on=()=>true,charge}){
  const used={};
  const validTrend=t=>!!t&&typeof t==='object'&&Number.isSafeInteger(t.at)&&t.at>=0&&Number.isFinite(t.h)&&t.h>=0&&t.h<=1&&(t.r===undefined||Number.isFinite(t.r)&&t.r>=0);
  function validRecord(w){
@@ -25,21 +26,22 @@ export function createMachineWear({wears,kit}){
  }
  return {
   wears,integrity,validRecord,
-  efficiency:m=>m.wear?efficiency(m.type,m.wear.h):1,
-  consumption:m=>m.wear?consumption(m.type,m.wear.h):1,
+  efficiency:m=>m.wear&&on()?efficiency(m.type,m.wear.h):1,
+  consumption:m=>m.wear&&on()?consumption(m.type,m.wear.h):1,
   // Motivo da parada ou null.
-  blocked:m=>!m.wear?null:m.wear.h<=0?WEAR_STATUS.stopped:m.wear.fail?WEAR_STATUS.fail:null,
+  blocked:m=>!m.wear||!on()?null:m.wear.h<=0?WEAR_STATUS.stopped:m.wear.fail?WEAR_STATUS.fail:null,
   // Início do tick: as falhas terminam sozinhas.
-  advance(active,grid){for(const i of active){const w=grid[i].wear;if(w?.fail&&!--w.fail)delete w.fail;}},
+  advance(active,grid){if(on())for(const i of active){const w=grid[i].wear;if(w?.fail&&!--w.fail)delete w.fail;}},
   // Um tick de trabalho efetivo. load: fração da potência usada, só nos geradores.
   work(m,i,clock,load){
+   if(!on()){charge?.(m,load);return;}
    const h=integrity(m),done=load??efficiency(m.type,h),w=m.wear??={h:1};
    w.h=Math.max(0,h-wearPerTick(m.type,done,load===undefined?1:effortOf(load)));
    if(w.h>0&&roll(clock,i)<failChance(w.h))w.fail=wearRules.failTicks;
   },
   // Combustível a mais de uma máquina convencional, em pontos inteiros.
   extraFuel(m){
-   if(!m.wear)return 0;
+   if(!m.wear||!on())return 0;
    const n=(m.wear.extra||0)+consumption(m.type,m.wear.h)-1,whole=Math.min(Math.floor(n),m.heat);
    m.wear.extra=Math.min(1,n-whole);return whole;
   },

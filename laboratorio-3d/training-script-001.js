@@ -6,11 +6,11 @@ import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=006';
 import {logisticsSteps} from './training-logistics-001.js?v=006';
 import {storageSteps} from './training-storage-001.js?v=005';
 import {contractSteps} from './training-contracts-001.js?v=004';
-import {maintenanceSteps} from './training-maintenance-001.js?v=004';
-import {autonomySteps} from './training-autonomy-001.js?v=004';
-import {progressSteps} from './training-progress-001.js?v=004';
-import {energySteps} from './training-energy-001.js?v=004';
-import {fabricationSteps} from './training-fabrication-001.js?v=004';
+import {maintenanceSteps} from './training-maintenance-001.js?v=005';
+import {autonomySteps} from './training-autonomy-001.js?v=005';
+import {progressSteps} from './training-progress-001.js?v=005';
+import {energySteps} from './training-energy-001.js?v=005';
+import {fabricationSteps} from './training-fabrication-001.js?v=005';
 // 1: LAB 0.3.108, vinte etapas. 2: 0.3.109, C01 e C02 no lugar das seis primeiras.
 // 3: 0.3.110, C03 no lugar das cinco da fornalha.
 // 4: 0.3.111, C04 no lugar das oito da mineradora e das esteiras.

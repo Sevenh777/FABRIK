@@ -13,7 +13,7 @@ function seeded(fn,seed=27){
  try{Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);return fn();}
  finally{Math.random=random;}
 }
-const make=(state,sandbox=true,size=64)=>seeded(()=>createFabrik3DCore({size,sandbox,empty:true,decorativeCompanies:false,state}));
+const make=(state,sandbox=true,size=64)=>seeded(()=>createFabrik3DCore({upkeep:'advanced',size,sandbox,empty:true,decorativeCompanies:false,state}));
 function site(w=16,h=12,{sandbox=true,kits=9,size=64}={}){
  let c=make(undefined,sandbox,size);
  if(!sandbox){const s=c.exportState();for(const k in s.kit)s.kit[k]=kits;s.kit.belt=900;c=make(s,false,size);}
@@ -371,8 +371,8 @@ test('alertas: agrupados, por estrutura ou categoria, sem repetir',()=>{
 });
 
 test('pesquisa e compra: depósito e reservatório básicos livres; o resto exige projeto',()=>{
- const c=seeded(()=>createFabrik3DCore({size:192,empty:true,roadPlanner:createVillageRoads})),state=c.exportState();state.cash=1e6;
- const g=seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads})),at=g.companySpot('atlas');
+ const c=seeded(()=>createFabrik3DCore({upkeep:'advanced',size:192,empty:true,roadPlanner:createVillageRoads})),state=c.exportState();state.cash=1e6;
+ const g=seeded(()=>createFabrik3DCore({upkeep:'advanced',size:192,empty:true,state,roadPlanner:createVillageRoads})),at=g.companySpot('atlas');
  assert(g.canHandBuild('storage'));assert(g.buyFromCompany('atlas','storage',1,at).ok);assert(g.buyFromCompany('nexus','tank',1,g.companySpot('nexus')).ok);
  for(const [id,types] of [['industrialStorage',['warehouse']],['bulkStorage',['silo','industrialtank']]]){
   for(const k of types)assert.match(g.buyFromCompany('atlas',k,1,at).reason,/Requer o projeto/,k);

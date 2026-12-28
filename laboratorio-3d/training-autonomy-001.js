@@ -15,7 +15,7 @@ const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v),count=v=>Number.isFin
 const total=(built,types)=>types.reduce((n,k)=>n+(built[k]||0),0);
 const consumer=(c,m)=>!!m&&!!c.ELECTRIC_POWER[m.type];
 // Estados que pedem a mão do jogador. Entrada vazia e saída cheia passam sozinhas numa linha.
-const halted=m=>/^(Sem (combustível|conexão|energia)|Aguardando energia|Desligad)|Integridade esgotada|sobrecarga/i.test(m?.status||'')||m?.wear?.h===0;
+const halted=m=>/^(Sem (combustível|conexão|energia)|Aguardando energia|Desligad)|Integridade esgotada|sobrecarga/i.test(m?.status||'');
 const working=m=>m?.status==='Operando';
 
 function around(c){
@@ -54,7 +54,7 @@ export function createAutonomy(saved){
     const m=c.grid[i];if(!m||!m.status||!c.unlocked(i))continue;
     const w=watch.get(i);
     if(working(m)){if(w?.stop!==undefined&&w.m===m&&now-w.stop>autonomyRules.stop)solved=true;watch.set(i,{m});}
-    else if(w?.m===m&&halted(m))w.stop??=now;
+    else if(w?.m===m&&(halted(m)||m.wear?.h===0&&c.upkeepMode?.()!=='simple'))w.stop??=now;
    }
   },
   view(c){

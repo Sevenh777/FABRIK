@@ -18,8 +18,8 @@ function seeded(fn,seed=27){
  finally{Math.random=random;}
 }
 const copy=s=>JSON.parse(JSON.stringify(s)),KITS=Object.keys(serviceKits);
-const small=(state,sandbox=false)=>seeded(()=>createFabrik3DCore({size:64,sandbox,empty:true,decorativeCompanies:false,state}));
-const world=state=>seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads}));
+const small=(state,sandbox=false)=>seeded(()=>createFabrik3DCore({upkeep:'advanced',size:64,sandbox,empty:true,decorativeCompanies:false,state}));
+const world=state=>seeded(()=>createFabrik3DCore({upkeep:'advanced',size:192,empty:true,state,roadPlanner:createVillageRoads}));
 const machines=c=>c.grid.filter(m=>m&&m.type!=='part');
 // Terreno livre num mapa pequeno, com coordenadas locais.
 function site(w=26,h=16){
