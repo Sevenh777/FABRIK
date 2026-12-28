@@ -135,8 +135,8 @@ Preços iniciais: compras repetidas encarecem e vendas repetidas barateiam o pro
 ### 4.3 Fluxo de vendas
 | Origem | Destino | Quando |
 |---|---|---|
-| Minério e carvão coletados | FERRUM, presencial | C02 e C04 |
-| Ferro fundido à mão | FERRUM, presencial | C04, dois lotes de 16 |
+| Minério e carvão coletados | FERRUM | C02 e C04 |
+| Ferro fundido à mão | FERRUM | C04, dois lotes de 16 |
 | Ferro da linha | Expedição, automática | De C04 em diante, cerca de R$ 180/min |
 | 10 tábuas | Pedido da TIMBER, pela Expedição | C06: R$ 60 e reputação +3 |
 | Engrenagens da linha | Expedição, automática | De C08 em diante, até R$ 328/min |
@@ -260,7 +260,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C02-03 | Colete 20 carvões | Extração | C02-02 | G04 | Jazida de carvão | Células livres da jazida |
 | C02-04 | Colete 10 madeiras | Extração | C02-03 | G04 | Pinheiros da jazida de madeira | Células livres da jazida |
 | C02-05 | Confira o que coletou | Inventário | C02-04 | G05 | Inventário → linha Min. ferro | Livre |
-| C02-06 | Vá até a FERRUM | Comércio | C02-05 | G07 G08 | Fachada da FERRUM e marca no chão | Entrada do lote, a até 4 células |
+| C02-06 | Vá até a FERRUM | Comércio | C02-05 | G07 G08 | Fachada da FERRUM no mapa; a pé, marca no chão | Tocar na empresa no mapa ou chegar perto dela |
 | C02-07 | Abra o balcão | Comércio | C02-06 | G10 | Fachada da FERRUM | Mesmo lugar |
 | C02-08 | Venda 25 minérios de ferro | Comércio | C02-07; aba Vender | G11 | Cartão Min. ferro | Livre |
 | C02-09 | Venda 12 carvões | Comércio | C02-08 | G11 | Cartão Carvão | Livre |
@@ -275,7 +275,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C02-03 | Tocar na jazida | Inventário com 20 carvões | E01 E19 | Contador 0/20; Localizar leva à jazida | Outra célula livre |
 | C02-04 | Tocar nos pinheiros | Inventário com 10 madeiras | E01 E19 | Distinguir pinheiro coletável de árvore de enfeite | A madeira volta a crescer; usar outro pinheiro |
 | C02-05 | Ler as quantidades | Inventário aberto com o item visível | E19 | Contorno na linha | Repetir |
-| C02-06 | Aproximar-se | companyTrade informa que o jogador está perto | E03 E20 | Seta no chão; Localizar entra no modo diante da empresa | Localizar reposiciona o jogador; não exige a região comprada |
+| C02-06 | Tocar na empresa ou aproximar-se | Painel da FERRUM aberto no mapa ou jogador perto dela (LAB 0.3.126) | E03 E20 | Seta no chão; Localizar entra no modo diante da empresa | Localizar reposiciona o jogador; não exige a região comprada |
 | C02-07 | Interagir com a empresa | Painel da FERRUM aberto | E03 E19 | Contorno no botão Inspecionar | Aproximar-se de novo |
 | C02-08 | Vender | Saldo aumentou por venda manual de minério; faltam R$ 0 ou mais para a próxima meta | E02 E10 | Mostrar preço × quantidade = total antes de confirmar | Vendeu menos: vender o resto. Vendeu tudo: voltar a coletar |
 | C02-09 | Vender | Saldo suficiente para a fornalha (R$ 90) | E10 | Manter 8 carvões; avisar antes de zerar | Faltou saldo: coletar 10 minérios e vender |
@@ -375,15 +375,15 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 
 ### C05 — Armazenamento
 
-**Objetivo:** Guardar e retirar materiais com acesso presencial. **Depende de:** C04 (4 madeiras e 5 pedras).
+**Objetivo:** Guardar e retirar materiais. **Depende de:** C04 (4 madeiras e 5 pedras).
 
 | ID | Instrução | Competência | Pré-condições | Dispositivo | Alvo visual | Posição guiada |
 |---|---|---|---|---|---|---|
 | C05-01 | Colete 4 madeiras e 5 pedras | Extração | C04 concluído | G04 | Jazidas de madeira e pedra | Células livres |
 | C05-02 | Coloque o depósito na marca | Posicionamento | C05-01 | G05 G04 G12 G13 | Depósito fantasma | S: a duas células da entrada da TIMBER na Expedição |
 | C05-03 | Veja o que há no depósito | Inspeção | C05-02 | G14 | Depósito | S |
-| C05-04 | Chegue perto do depósito | Acesso presencial | C05-03 | G07 G08 | Marca no chão junto ao depósito | A até 3 células da borda |
-| C05-05 | Abra o depósito | Acesso presencial | C05-04 | G10 | Depósito | S |
+| C05-04 | Retirada na LAB 0.3.127: não há exigência de presença. O ID permanece | — | — | — | — | — |
+| C05-05 | Retirada na LAB 0.3.127: não há exigência de presença. O ID permanece | — | — | — | — | — |
 | C05-06 | Guarde 5 pedras | Armazenamento | C05-05 | G16 | Transferência manual → Guardar quantidade | S |
 | C05-07 | Retire 5 pedras | Armazenamento | C05-06 | G16 | Retirar quantidade | S |
 | C05-08 | Desative a saída automática | Armazenamento | C05-07 | G05 | Saída automática: DESATIVADA | S |
@@ -394,8 +394,8 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C05-01 | Coletar | Madeira ≥ 4 e pedra ≥ 5 | E01 | Contadores | Outra célula livre |
 | C05-02 | Construir com a saída para a Expedição | Depósito na posição e direção guiadas | E04 E05 | Fantasma e seta de saída | Mover ou Girar; outra das três entradas serve |
 | C05-03 | Abrir pelo mapa | Painel do depósito aberto | E19 | Mostrar capacidade e estado | Repetir |
-| C05-04 | Entrar no Modo operacional e aproximar-se | manualAccess verdadeiro sem a exceção do tutorial | E14 E20 | Explicar: guardar e retirar exige presença | Localizar reposiciona o jogador |
-| C05-05 | Interagir | Painel aberto com transferência liberada | E14 | Contorno em Interagir | Aproximar-se de novo |
+| C05-04 | Retirada na LAB 0.3.127: não há exigência de presença. O ID permanece | — | — | — | — |
+| C05-05 | Retirada na LAB 0.3.127: não há exigência de presença. O ID permanece | — | — | — | — |
 | C05-06 | Guardar | 5 pedras no depósito, retiradas do inventário | E14 E15 E10 | Mostrar os dois estoques | Faltou pedra: voltar a C05-01 |
 | C05-07 | Retirar | Pedra voltou ao inventário e o depósito está sem pedra | E14 | Contorno no botão | Repetir; nada se perde. Pedra não deve seguir para a venda |
 | C05-08 | Alternar | Saída automática desligada | E15 | Explicar: ligada, os itens saem pela esteira | Alternar de novo |
@@ -419,7 +419,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C06-04 | Colete 7 madeiras | Planejamento | C06-03 | G04 | Jazida de madeira | Células livres |
 | C06-05 | Fabrique 10 tábuas à mão | Fabricação manual | C06-04 | G05 G17 | Construir → Produtos → Tábua | Livre |
 | C06-06 | Ligue o depósito à Expedição | Logística | C06-05; 2 ferros e 2 madeiras | G05 G15 | Percurso de 2 células | S → entrada da TIMBER |
-| C06-07 | Chegue ao depósito e abra | Acesso presencial | C06-06 | G07 G08 G10 | Depósito | A até 3 células |
+| C06-07 | Abra o depósito | Armazenamento | C06-06 | G10 | Depósito | Livre |
 | C06-08 | Guarde as 10 tábuas | Contratos | C06-07 | G16 | Transferência manual → Tábua | S |
 | C06-09 | Ative a saída automática | Armazenamento | C06-08 | G05 | Saída automática: ATIVADA | S |
 | C06-10 | Acompanhe 10 de 10 | Contratos | C06-09 | Espera observada | Contador do pedido e esteira | S → Expedição |
@@ -458,7 +458,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C07-04 | Colete 12 minérios e 4 madeiras | Extração | C07-03 | G04 | Jazidas | Células livres |
 | C07-05 | Faça 10 kits mecânicos | Fabricação de kits | C07-04 | G05 | Condição industrial → Kits → Fazer 10 à mão | Livre |
 | C07-06 | Peça a manutenção manual | Manutenção | C07-05 | G05 | Fornalha → Manutenção manual | Livre |
-| C07-07 | Chegue perto da fornalha | Manutenção | C07-06 | G07 G08 | Marca junto à fornalha | A até 2,5 células |
+| C07-07 | Retirada na LAB 0.3.127: não há exigência de presença. O ID permanece | — | — | — | — | — |
 | C07-08 | Aguarde o serviço | Manutenção | C07-07 | Espera observada | Barra Em serviço | Mesmo lugar |
 | C07-09 | Confira a integridade | Desgaste | C07-08 | Leitura | Integridade antes → depois | Livre |
 | C07-10 | Volte ao mapa e veja a linha | Operação | C07-09 | G09 | Linha de ferro | M e F |
@@ -471,8 +471,8 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C07-04 | Coletar | Minério ≥ 12 e madeira ≥ 4 | E01 | Contadores | Outra célula livre |
 | C07-05 | Fabricar | 10 kits produzidos | E10 | Esta receita só usa itens coletados à mão | Faltou item: o painel mostra qual; coletar |
 | C07-06 | Abrir a ordem (Só 1 kit, se a integral pedir mais) | Ordem manual ativa na máquina | E10 E16 | Mostrar quantos kits serão usados | Cancelar e pedir de novo devolve o que não foi usado |
-| C07-07 | Aproximar-se | Ordem saiu de Aguardando sua presença | E14 E20 | Seta no chão; a ferramenta é permanente | Localizar reposiciona |
-| C07-08 | Permanecer perto | Ordem concluída e integridade maior que a anterior | E14 E10 | Afastar-se pausa, não perde o serviço | Voltar para perto; o progresso continua |
+| C07-07 | Retirada na LAB 0.3.127: não há exigência de presença. O ID permanece | — | — | — | — |
+| C07-08 | Aguardar | Ordem concluída e integridade maior que a anterior | E10 | O serviço segue de qualquer lugar | O progresso continua |
 | C07-09 | Ler o resultado | Ficha aberta com o novo valor | E19 | Mostrar os dois valores | Repetir |
 | C07-10 | Conferir se voltou a operar | Mineradora e fornalha operando | E06 | Reponha carvão se preciso | O destaque aponta a máquina parada |
 
@@ -596,7 +596,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C10-08<br>*opcional* | Desbloqueie a região | Expansão | C10-07 | G05 | Desbloquear · R$ 2.000 | Livre |
 | C10-09<br>*opcional* | Aceite uma encomenda | Contratos | C10-08; oferta disponível | G07 G10 G05 | TIMBER → Aceitar encomenda | Entrada do lote |
 | C10-10<br>*opcional* | Prepare um lote parcial | Fabricação manual | C10-09 | G04 G05 G17 | Produto do pedido | Livre |
-| C10-11<br>*opcional* | Entregue na empresa | Contratos | C10-10 | G07 G10 G11 | TIMBER → Entregar | A até 4 células |
+| C10-11<br>*opcional* | Entregue na empresa | Contratos | C10-10 | G07 G10 G11 | TIMBER → Entregar | Livre |
 | C10-12<br>*opcional* | Acompanhe o contrato | Contratos | C10-11 | Leitura | Restante e prioridade | Livre |
 
 | ID | Ação esperada | Validação funcional | Erros | Ajuda contextual | Recuperação |
@@ -615,7 +615,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C10-12 | Consultar | Contrato aberto | E17 | Pode concluir depois, durante a exploração | O contrato continua ativo no save |
 
 **Na implementação (0.3.117):**
-- C10-03 pede a visita à ATLAS: os projetos só aparecem presencialmente.
+- C10-03 pede a visita à ATLAS: os projetos só aparecem no painel dela, pelo mapa ou a pé.
 - C10-06 a C10-12 são opcionais e têm o botão para seguir sem a região ou sem o contrato. Se a região escolhida não tiver empresa, o contrato não se aplica.
 - No controle, Start abre o painel do treinamento, porque os botões do cartão não são alcançáveis no mapa.
 
@@ -694,7 +694,7 @@ Cada um aparece no primeiro contato ou desbloqueio, pode ser adiado e fica na Ce
 | MT-24 | Veículos e Posto Aurora | Primeiro contato com um veículo | Montar, dirigir e abastecer | Gasolina R$ 24 |
 | MT-25 | Oficina Mecânica | Primeira oficina | Montar um veículo ou drone | R$ 28.800 |
 | MT-26 | Drone | Primeira estação | Instalar e operar | R$ 16.800 e reputação |
-| MT-27 | Sucata industrial | Primeiro ponto encontrado | Coletar e vender na FERRUM | Coleta presencial |
+| MT-27 | Sucata industrial | Primeiro ponto encontrado | Coletar e vender na FERRUM | Coleta no mapa ou no Modo operacional |
 | MT-28 | Expansão para outra região | Primeira região além da Florestal | Escolher por recurso e preço | R$ 1.500 a R$ 3.500; sobe 50% a cada compra |
 | MT-29 | Seleção, cópia e mercado | Primeira seleção múltipla ou terceiro produto vendido | Copiar um trecho e comparar preços | Materiais da cópia |
 
@@ -913,7 +913,7 @@ Gerado a partir de `training-micro-001.js`. Cada etapa é validada pelo estado r
 
 | ID | Etapa | Instrução | Ajuda |
 |---|---|---|---|
-| MT-27-1 | Recolha | No Modo operacional, chegue perto da sucata e recolha | Os montes ficam perto de construções antigas. Eles não voltam a aparecer. |
+| MT-27-1 | Recolha | Toque num monte de sucata, no mapa ou no Modo operacional | Os montes ficam perto de construções antigas. Eles não voltam a aparecer. |
 | MT-27-2 | Venda na FERRUM | Venda a sucata no balcão da FERRUM | Só a FERRUM compra sucata, e só pessoalmente. |
 
 **MT-28 — Expansão para outra região**

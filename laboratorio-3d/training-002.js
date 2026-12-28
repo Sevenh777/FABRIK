@@ -95,7 +95,7 @@ export function timberLesson(c){
   return lesson('Recebidos '+o.delivered+' de '+o.quantity,'Acompanhe a entrada de '+name+' na TIMBER.',
    'Faltam '+left+'. Se a contagem parar, confira a saída automática, o sentido das esteiras e o estoque. Para repor, fabrique '+name+' em Construir → Produtos e use Transferência manual → Guardar quantidade no depósito. Só o último item libera o pagamento.');
  if(missing&&!stock&&!['plank','crate'].includes(k))return lesson('Produza '+missing+' × '+name,'Consulte '+name+' no Guia industrial para ver a máquina e os materiais.',
-  'Este produto não pode ser feito à mão. Compre a máquina indicada na empresa que a vende, no Modo operacional, e recolha a produção.',null);
+  'Este produto não pode ser feito à mão. Compre a máquina indicada na empresa que a vende e recolha a produção.',null);
  if(missing&&!stock){
   const crates=k==='crate',planks=crates?Math.max(0,4*missing-c.inv.plank):missing;
   const wood=Math.ceil(planks/2);
@@ -120,6 +120,6 @@ export function timberLesson(c){
  }
  if(!lane.store.export)return lesson('Ative a saída automática','Use Interagir e toque duas vezes no depósito.',
   'Em Saída automática, toque em DESATIVADA para mudar para ATIVADA. Assim a esteira pode retirar os produtos.',spot);
- return lesson('Envie '+left+' × '+name,'Chegue perto do depósito no Modo operacional, abra Transferência manual e escolha '+name+'.',
-  'Digite '+left+' e toque em Guardar quantidade. Se não couber tudo, repita quando abrir espaço. Deixe Receber em Todos os materiais. Confira o contador na TIMBER.',{...spot,visit:true});
+ return lesson('Envie '+left+' × '+name,'Abra o depósito, depois Transferência manual, e escolha '+name+'.',
+  'Digite '+left+' e toque em Guardar quantidade. Se não couber tudo, repita quando abrir espaço. Deixe Receber em Todos os materiais. Confira o contador na TIMBER.',spot);
 }

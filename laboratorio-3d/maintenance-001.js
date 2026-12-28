@@ -1,4 +1,4 @@
-// Manutenção: ordens, serviços presenciais e estações.
+// Manutenção: ordens, serviços manuais e estações.
 // A ordem fica na própria máquina, em m.service, então segue com ela ao mover e nunca há duas para a
 // mesma máquina: {q,p,mode,why,kits,open,n?,by?}
 // q: posição na fila; p: prioridade (0 a 2); mode: manual ou station; why: motivo;
@@ -206,6 +206,7 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   // Sem a leitura da rede (save recém-aberto ou rede refeita), a distribuição espera um tick.
   if(dirty||clock%rules.dispatchTicks===0){if(known)dispatch();else dirty=true;}
   busy.clear();serves.clear();hand=-1;
+  // worker true: o jogador atende de qualquer lugar, uma máquina por vez.
   if(worker&&tools.has('toolbox')&&jobs.size){
    const near=[...jobs].filter(i=>grid[i].service.mode==='manual'&&unlocked(i)&&distance(i)<=rules.manualReach).sort(byQueue);
    for(const i of near){
@@ -240,7 +241,7 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   // Pausa antes de a energia faltar.
   for(const s of worked)if(!power.sustains(s))for(const i of [...running])if(grid[i].service.by===s)release(i,'slack');
  }
- const distance=i=>{const a=place(i);return Math.hypot(Math.max(0,a.x-.5-worker.x,worker.x-a.x2-.5),Math.max(0,a.z-.5-worker.z,worker.z-a.z2-.5));};
+ const distance=i=>{if(worker===true)return 0;const a=place(i);return Math.hypot(Math.max(0,a.x-.5-worker.x,worker.x-a.x2-.5),Math.max(0,a.z-.5-worker.z,worker.z-a.z2-.5));};
 
  function statusOf(i){
   const m=grid[i],s=m.service;
@@ -324,7 +325,7 @@ export function createMaintenance({grid,coords,idx,sizeOf,unlocked,inv,wear,sand
   invalidate(){dirty=true;clearReach();},
   cancelAll(){let n=0;for(const i of [...jobs])if(cancel(i))n++;return n;},
   hasTool:k=>tools.has(k),
-  setWorker(p){worker=p&&Number.isFinite(p.x)&&Number.isFinite(p.z)?{x:p.x,z:p.z}:null;},
+  setWorker(p){worker=p===true?p:p&&Number.isFinite(p.x)&&Number.isFinite(p.z)?{x:p.x,z:p.z}:null;},
   hand:()=>hand>=0&&grid[hand]?.service?describe(hand):null,
   order:i=>grid[i]?.service?describe(i):null,
   orders:()=>[...jobs].sort(byQueue).map(describe),

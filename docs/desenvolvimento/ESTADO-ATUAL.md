@@ -50,6 +50,7 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 06.6 — Capítulo C05, armazenamento | Concluída e mesclada (PR #87, `7ddaa12`) |
 | 06 — Conclusão: C06 a C11, ajuda, microtutoriais, Central e cutscene introdutória | Aprovada e mesclada (PR #88, `9367cca`; `RELATORIO-FASE-06.md`) |
 | Projeto Éter fora dos menus | Aprovada e mesclada (PR #92) |
+| Tudo pelo mapa e pelo Modo operacional (LAB 0.3.127) | Aguardando aprovação (`RELATORIO-COMERCIO-PELO-MAPA.md`) |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial: teste com iniciantes e em aparelho físico | Pendente |
 | Narrativa e cutscene final | Pendente |
@@ -64,6 +65,14 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 4. Three.js e jsdom somente como dependências de desenvolvimento e testes (implementada na Fase 01.1).
 
 ## Registro de entregas
+### Tudo pelo mapa e pelo Modo operacional (28/12/2026)
+- Branch: `claude/gifted-lamport-dm5yo7`; base `13ac5c2`. Versão: 0.3.125 → 0.3.127 (proposta).
+- 0.3.126: tocar numa empresa no mapa abre o painel existente, com venda, compra, entrega e projetos. FERRUM.INC e TIMBER respondem ao toque no prédio.
+- 0.3.127: sem exigência de presença em empresas, depósitos, sucata e manutenção manual, nos dois modos. O serviço manual segue uma máquina por vez.
+- Tutorial: C05-04, C05-05 e C07-07 deixam de se aplicar; IDs preservados.
+- Saves: formato inalterado. Ordens manuais que esperavam o jogador começam ao abrir o jogo, se houver kits.
+- Testes e limitações: `RELATORIO-COMERCIO-PELO-MAPA.md`.
+
 ### Fase 01.1 — Ambiente de testes (23/12/2026)
 - Branch: `lab/fundacao-ambiente-testes`; base `aa1282a`; commits no pull request.
 - Versão do jogo: sem alteração (tarefa técnica e documental).

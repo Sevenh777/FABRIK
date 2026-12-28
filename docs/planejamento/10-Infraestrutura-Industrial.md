@@ -173,8 +173,8 @@ A coluna "05.3" traz o número usado na aprovação.
 | 75 | 27 | Reparo provisório | Removido completamente. |
 | 76 | 28 | Jogo fechado | Nenhuma manutenção. |
 | 77 | 29 | Caixa de ferramentas | Gratuita no inventário inicial e na migração dos saves, sem duplicação. |
-| 78 | 30 | Proximidade | A manutenção manual exige presença física no Modo operacional. |
-| 79 | 31 | Lote manual | Cria fila de serviços presenciais. |
+| 78 | 30 | Proximidade | A manutenção manual não exige presença (decisão de 28/12/2026; antes, exigia estar junto à máquina). |
+| 79 | 31 | Lote manual | Cria fila de serviços manuais. |
 | 80 | 32 | Dinheiro | Manutenção própria consome peças, sem cobrança. Dinheiro só na compra de recursos ou contratação de serviços. |
 | 81 | 33 | Fornecedores | FERRUM: kits mecânicos. VÉRTICE: kits elétricos e avançados. |
 | 82 | 34 | Unidades | Kits inteiros, sem recuperação gratuita por arredondamento. |
@@ -187,7 +187,7 @@ A coluna "05.3" traz o número usado na aprovação.
 
 ## 10. Interpretação técnica da manutenção
 - **Ordem (14):** pertence à máquina, uma por vez. Acompanha a máquina quando ela é movida e fica no save. Por isso, duas estações nunca atendem a mesma.
-- **Quando a máquina para (10 e 21):** só enquanto o serviço é executado. Sem peças, sem energia na estação ou sem o jogador por perto, ela volta a produzir. Assim, a máquina que faz os kits não fica presa à própria manutenção.
+- **Quando a máquina para (10 e 21):** só enquanto o serviço é executado. Sem peças, sem energia na estação ou enquanto espera a vez na fila manual, ela volta a produzir. Assim, a máquina que faz os kits não fica presa à própria manutenção.
 - **Kits por máquina (5, 7 e 8):** cada máquina tem a sua quantidade para a recuperação integral, conforme o porte e a complexidade. Uma fornalha pede 2 kits mecânicos; um gerador a carvão, 44. O mínimo é 2, para a recuperação parcial ser sempre possível.
 - **Consumo de kits (7 e 34):** o kit é gasto ao ser aberto. A sobra de um kit aberto não volta. O custo segue a integridade perdida, arredondada para cima.
 - **Cancelar, remover ou converter (11):** devolve os kits reservados ainda fechados. A integridade já recuperada fica.
@@ -195,7 +195,7 @@ A coluna "05.3" traz o número usado na aprovação.
 - **Previsão (13):** média do ritmo de desgaste de cada máquina, com mais peso no período recente. Sem histórico, não há previsão.
 - **Automação (12, 16 e 40):** vale para as máquinas ao alcance de uma estação. As estações só são obtidas por pesquisa; a preventiva e a preditiva vêm desativadas.
 - **Caixa de ferramentas (4 e 29):** é um registro permanente da partida, não uma carga. Não pode ser vendida, perdida, guardada nem duplicada.
-- **Fila presencial (30 e 31):** o jogador faz um serviço por vez, o de maior prioridade entre os que estão ao alcance. Afastar-se pausa.
+- **Fila manual (30 e 31):** um serviço por vez, o de maior prioridade, de qualquer lugar (decisão de 28/12/2026).
 - **Geradores em estação (22, 23 e 36):** a estação só começa se a rede aguentar sem aquele gerador, e atende um por rede. Para a manutenção não provocar um apagão. À mão, não há essa restrição.
 - **Estações (35 e 37):** uma estação em serviço não atende outras e nunca atende a si mesma. Não há espera circular.
 - **Dinheiro (1 e 32):** o custo do serviço são as peças e a energia da estação. Não há serviço contratado de terceiros nesta fase.

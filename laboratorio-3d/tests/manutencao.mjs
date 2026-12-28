@@ -107,7 +107,7 @@ test('fila presencial: um serviço por vez, por prioridade e ordem, em cada luga
  c.maintenance.setPriority(s.id(1,0),2);s.go(0,1);s.run(5);
  assert.equal(h(a),.8);assert(h(b)>.8,'a prioridade alta vem antes');assert.equal(h(d),.8);
  s.run(ticks('mechanicalKit',2));assert.equal(h(a),1);assert.equal(h(b),1);
- assert.equal(c.maintenance.size(),1);assert.match(presenceText(c,c.N,{x:s.o.x,z:s.o.z}),/1 manutenção manual · Fornalha a \d+ m/);
+ assert.equal(c.maintenance.size(),1);assert.match(presenceText(c,c.N),/1 manutenção manual · (Na fila|Falta)/);
  s.go(12,6);s.run(ticks('mechanicalKit'));assert.equal(h(d),1);
  assert.equal(c.maintenance.order([s.id(0,0)]).ok,false,'nada a recuperar');
 });

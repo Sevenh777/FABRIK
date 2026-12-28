@@ -1,8 +1,8 @@
 // Capítulo C05 — Armazenamento (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines.depot: depósito da faixa da TIMBER (training-lines-001.js). view.open: máquina do painel aberto.
 // view.withdrawn: itens retirados de depósitos nesta etapa. view.exportOff: o jogador desligou a saída dele.
-import {view} from './training-chapters-001.js?v=005';
-import {has,kits,lab,leave,onMap,gather,inside,atDepot,within,placing,placeFocus} from './training-logistics-001.js?v=003';
+import {view} from './training-chapters-001.js?v=006';
+import {has,kits,lab,leave,onMap,gather,inside,atDepot,placing,placeFocus} from './training-logistics-001.js?v=005';
 
 export const lesson={stone:5};
 const depot=w=>view(w).lines?.depot||{};
@@ -59,15 +59,11 @@ export const storageSteps=[
   read:w=>+(!lacksWood(w)&&stones(w)>=lesson.stone)}),
  c05({id:'C05-02',skill:'Posicionamento',title:'Coloque o depósito na marca',action:'Coloque um depósito na marca amarela, com a SAÍDA virada para a Expedição.',help:'As duas células livres até a entrada são para a esteira do próximo pedido. Qualquer entrada da Expedição serve.',
   panel:'build',spot:'storage',frame:true,build:w=>view(w).tool==='storage'||depot(w).turn!==undefined?null:'storage',focus:w=>depot(w).turn!==undefined?[]:placeFocus('storage','logistics')(w),quick:'Coloque o depósito na marca',prompt:setting,read:w=>+built(w)}),
- c05({id:'C05-03',skill:'Inspeção',title:'Veja o que há no depósito',action:'Abra o depósito pelo mapa.',help:'O painel mostra a capacidade, o que está guardado e o que ele recebe.',quick:'Abra o depósito',
+ c05({id:'C05-03',skill:'Inspeção',title:'Veja o que há no depósito',action:'Abra o depósito pelo mapa.',help:'O painel mostra a capacidade, o que está guardado e o que ele recebe. Guarde e retire pelo mapa ou no Modo operacional.',quick:'Abra o depósito',
   prompt:using(inside('storage','Este é outro depósito. Feche e abra o da Expedição')),read:w=>+opened(w)}),
- present({id:'C05-04',skill:'Acesso presencial',title:'Chegue perto do depósito',action:'Entre no Modo operacional e ande até o depósito.',help:'Consultar e configurar dá para fazer pelo mapa. Guardar e retirar exige estar a até 3 células. Se não alcançar, volte ao mapa, toque em Localizar e entre de novo.',
-  focus:['#visitModeButton','#close'],quick:'Chegue perto do depósito',
-  // O painel acabou de abrir: é a hora de ler a capacidade.
-  prompt:using(w=>opened(w)&&!view(w).visiting?{touch:capacity(w)+' Toque em × e chegue perto',mouse:capacity(w)+' Clique em × e chegue perto',pad:capacity(w)+' Pressione B e chegue perto'}:atDepot(w,store(w),lab)),
-  read:w=>+(built(w)&&within(w,store(w)))}),
- present({id:'C05-05',skill:'Acesso presencial',title:'Abra o depósito de perto',action:'Mire no depósito e use Interagir duas vezes.',help:'De perto, a Transferência manual fica liberada.',quick:'Abra o depósito',
-  prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+(opened(w)&&within(w,store(w)))}),
+ // Etapas de aproximação: guardar e retirar já não exige presença. Os IDs ficam por causa dos saves.
+ present({id:'C05-04',title:'Chegue perto do depósito',action:'Abra o depósito.',help:'Guardar e retirar funciona pelo mapa e no Modo operacional.',quick:'Abra o depósito',applies:()=>false,prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+opened(w)}),
+ present({id:'C05-05',title:'Abra o depósito de perto',action:'Abra o depósito.',help:'Guardar e retirar funciona pelo mapa e no Modo operacional.',quick:'Abra o depósito',applies:()=>false,prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+opened(w)}),
  present({id:'C05-06',title:'Guarde 5 pedras',action:'Em Transferência manual, escolha Pedra, quantidade 5 e Guardar quantidade.',help:'Cada material ocupa um volume, em UV. A pedra sai do inventário e passa a ocupar espaço no depósito.',item:'stone',goal:lesson.stone,quick:'Guarde 5 pedras',
   tool:w=>missingStone(w,toStore(w))?'hand':'inspect',target:w=>built(w)&&missingStone(w,toStore(w))?'stone':target(w),focus:w=>storeFocus(w,'[data-store]'),prompt:using(storing(toStore)),read:stored}),
  present({id:'C05-07',title:'Retire 5 pedras',action:'Na mesma Transferência manual, toque em Retirar quantidade.',help:'A pedra volta ao inventário e o espaço fica livre. Nada se perde.',item:'stone',goal:lesson.stone,quick:'Retire 5 pedras',
@@ -81,4 +77,3 @@ export const storageSteps=[
  c05({id:'C05-09',lesson:15,skill:'Modos',title:'Volte ao mapa',action:'Volte ao mapa.',help:'As pedras ficam com você. O depósito será usado no próximo pedido.',focus:['#economyClose','#visitExit'],panel:null,quick:'Volte ao mapa',
   prompt:w=>view(w).screen?lab:leave,read:w=>+!view(w).visiting}),
 ];
-function capacity(w){const s=info(w);return 'Cabem '+s.capacity+' UV. Cada pedra ocupa '+uv(w)+', então 5 usam '+uv(w)*lesson.stone+'.';}

@@ -7,10 +7,10 @@ import {make,factory,engine,playChapter,player,reload,chapter,by,said,copy,ticks
 const worn=s=>{s.c.grid[s.L().furnace].wear.h=.8;return s;};
 const start=s=>{const t=engine(s.c);t.skipChapter(5);t.skipChapter(6);assert.equal(t.id,'C07-01');return t;};
 
-test('C07 inteiro: kits de emergência, ordem, presença e integridade maior',()=>{
+test('C07 inteiro: kits de emergência, ordem, serviço e integridade maior',()=>{
  for(const planB of [false,true]){
   const s=worn(factory({planB})),{c}=s,t=start(s),q=c.coords(s.L().furnace),before=c.conditionAt(q.x,q.z).integrity;assert(before<1);
-  const seen=playChapter(s,t,7);assert.equal(seen.length,10);assert(seen.every(id=>t.status(id)==='done'));
+  const seen=playChapter(s,t,7);assert.equal(seen.length,8,"com a ficha aberta, C07-09 já está feita");assert.equal(t.status('C07-07'),'off');assert(seen.every(id=>t.status(id)==='done'));
   assert.equal(c.counters().services.manual,1);assert.equal(c.inv.iron+c.inv.wood,0);assert(c.inv.mechanicalKit>=8);
  }
 });
@@ -29,15 +29,14 @@ test('save em cada etapa retoma na mesma, com a ordem e o serviço em curso',()=
  playChapter(s,t,7,(t,s)=>{const r=reload(s.c,t),c=make(r.core),u=engine(c,r.training,r.trainingStep);assert.equal(u.id,t.id);assert.equal(c.maintenance.orders().length,s.c.maintenance.orders().length);});
 });
 test('erros: cancelar, sem kit, longe, máquina removida e carvão no fim',()=>{
- const s=worn(factory()),{c,w,v}=s,p=player(s),t=start(s),i=s.L().furnace,q=c.coords(i);
+ const s=worn(factory()),{c,w,v}=s,p=player(s),t=start(s),i=s.L().furnace;
  while(t.id!=='C07-06')t.skip(t.id);t.update(w);p.open(i);assert.match(said(t.step,w),/Falta kit/);
  p.need('iron',12);p.need('wood',4);c.craftKit('mechanicalKit');assert.match(said(t.step,w),/Manutenção manual|Só 1 kit/);
- c.maintenance.order([i],{mode:'manual'});t.update(w);assert.equal(t.id,'C07-07');
+ c.maintenance.order([i],{mode:'manual'});t.update(w);assert.equal(t.status('C07-07'),'off');assert.equal(t.id,'C07-08');
  c.maintenance.cancel(i);assert.match(said(t.step,w),/Manutenção manual|Só 1 kit/,'cancelada: pede de novo');c.maintenance.order([i],{mode:'manual'});
- s.back();v.visiting=true;v.mark={distance:30,side:'à esquerda'};assert.match(said(t.step,w),/30 m/);
- s.back();assert.match(said(t.step,w),/Modo operacional/);
- c.maintenance.setWorker(q);c.tick();t.update(w);assert.equal(t.id,'C07-08');c.maintenance.setWorker(null);c.tick();v.visiting=true;v.mark={distance:20,side:''};assert.match(said(t.step,w),/Ande até/);
- c.maintenance.setWorker(q);ticks(c,400);t.update(w);assert.equal(t.id,'C07-09');s.back();p.open(i);t.update(w);assert.equal(t.id,'C07-10');s.back();
+ s.back();assert.match(said(t.step,w),/Na fila/);
+ c.maintenance.setWorker(true);c.tick();t.update(w);assert.equal(t.id,'C07-08');assert.match(said(t.step,w),/Em serviço/);v.visiting=true;assert.match(said(t.step,w),/Em serviço/,'nos dois modos');
+ ticks(c,400);t.update(w);assert.equal(t.id,'C07-09');s.back();p.open(i);t.update(w);assert.equal(t.id,'C07-10');s.back();
  c.grid[i].buf.coal=0;c.grid[i].heat=0;c.grid[i].out={};c.inv.coal=0;assert.match(said(t.step,w),/carvão/);assert.equal(t.step.target(w),'coal');
  // Fornalha removida: outra máquina serve à lição.
  const d=factory(),u=start(d),f=d.c.coords(d.L().furnace);d.c.collect(f.x,f.z);assert(d.c.removeAt(f.x,f.z).ok);

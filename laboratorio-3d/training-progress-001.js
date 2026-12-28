@@ -1,7 +1,7 @@
 // Capítulo C10 — Progressão e pesquisa (documento 11). Só leitura do estado.
 // As etapas 06 a 12 são opcionais (P3): comprar a região e atender um contrato regular não bloqueia C11.
-import {view,shopAt,screenOf} from './training-chapters-001.js?v=005';
-import {has,lab,gather,onMap,catalog,any,byButton,leave} from './training-logistics-001.js?v=003';
+import {view,shopAt,screenOf} from './training-chapters-001.js?v=006';
+import {has,lab,gather,onMap,catalog,any,byButton,leave} from './training-logistics-001.js?v=005';
 
 export const lesson={region:3,project:'industrialStorage',page:'laboratory',batch:{plank:20,crate:5}};
 const money=n=>'R$ '+n;
@@ -63,7 +63,7 @@ export const progressSteps=[
   applies:w=>!!contract(w)?.active&&handmade(w),target:w=>woodless(w)?'wood':undefined,tool:w=>woodless(w)?'hand':null,build:w=>woodless(w)?null:making(w),focus:w=>['[data-build='+making(w)+']','[data-mode=products]:not(.active)','#bar [data-tool=build]'],
   prompt:w=>!contract(w)?.active?'Pedido encerrado: aceite outro no painel da empresa':woodless(w)?gather(w,'wood',0,Math.ceil(planks(w)/2)):onMap(w=>view(w).screen==='build'?'Produtos → '+(making(w)==='crate'?'Caixa':'Tábua')+' · faltam '+lacking(w)+(product(w)==='crate'?' caixas':' tábuas'):catalog('Produtos',making(w)==='crate'?'Caixa':'Tábua')(w))(w),
   read:w=>has(w,product(w))}),
- deal({id:'C10-11',title:'Entregue na empresa',action:'Vá até a empresa e entregue o que preparou.',help:'O pagamento parcial entra na hora. A entrega à mão só funciona junto à empresa; por esteira, em qualquer momento.',since:true,seller:w=>contract(w)?.key,quick:'Entregue uma parte do pedido',applies:w=>!!contract(w)?.active&&handmade(w),target:w=>contract(w)?.key,
+ deal({id:'C10-11',title:'Entregue na empresa',action:'Abra a empresa e entregue o que preparou.',help:'O pagamento parcial entra na hora. A entrega à mão é feita no painel da empresa; por esteira, em qualquer momento.',since:true,seller:w=>contract(w)?.key,quick:'Entregue uma parte do pedido',applies:w=>!!contract(w)?.active&&handmade(w),target:w=>contract(w)?.key,
   focus:['[data-trade^=delivery-] .buyAction'],prompt:w=>{const c=contract(w);return !has(w,product(w))?'Falta o produto: fabrique mais em Construir → Produtos':shopAt(c.key,c.name,'Entregar → '+w.core.I[product(w)][0]+' → quantidade → Entregar')(w);},read:delivered}),
  deal({id:'C10-12',title:'Acompanhe o contrato',action:'No painel da empresa, toque na linha do pagamento do contrato.',help:'O contrato continua valendo enquanto você explora. Termine quando quiser.',open:opener,field:'reward',focus:['[data-contract] [data-field=reward]'],quick:'Confira quanto falta do contrato',applies:w=>!!contract(w)?.active,
   prompt:w=>view(w).visiting&&!view(w).screen?leave:atOrder(w=>'Faltam '+remaining(w)+' × '+w.core.I[product(w)][0]+' · escolha a linha do pagamento')(w),read:w=>+(view(w).read==='reward'||!contract(w)?.active)}),

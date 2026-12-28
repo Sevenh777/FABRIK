@@ -173,8 +173,8 @@ export const topics=[
   step('Voe','Abra a estação e inicie um voo','Ele mostra a fábrica do alto. Volte antes de a carga acabar.',w=>!!w.view?.flying,{find:['droneStation']}),
  ]),
  topic('MT-27','Sucata industrial',12,w=>w.core.inv.scrap>0||(w.core.counters().collected.scrap||0)>0,[
-  step('Recolha','No Modo operacional, chegue perto da sucata e recolha','Os montes ficam perto de construções antigas. Eles não voltam a aparecer.',({core})=>(core.inv.scrap||0)+(core.counters().sold.manual.scrap||0)),
-  step('Venda na FERRUM','Venda a sucata no balcão da FERRUM','Só a FERRUM compra sucata, e só pessoalmente.',w=>w.scrapSold,{open:'ferrum'}),
+  step('Recolha','Toque num monte de sucata, no mapa ou no Modo operacional','Os montes ficam perto de construções antigas. Eles não voltam a aparecer.',({core})=>(core.inv.scrap||0)+(core.counters().sold.manual.scrap||0)),
+  step('Venda na FERRUM','Venda a sucata no balcão da FERRUM','Só a FERRUM compra sucata.',w=>w.scrapSold,{open:'ferrum'}),
  ]),
  topic('MT-28','Expansão para outra região',12,w=>wide(w.core).length>0,[
   step('Compare','Abra Regiões e compare recurso e preço','Cada compra aumenta o preço da próxima em 50%. Escolha pelo recurso que falta.',screen('regions'),{open:'regions'}),

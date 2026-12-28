@@ -30,7 +30,7 @@ const at=(c,i)=>c.coords(i);
 function build(s,p=s.D().place){s.c.inv.wood+=4;assert(s.c.build('storage',p.x,p.z,p.dir).ok);return s.c.idx(p.x,p.z);}
 const open=(s,i)=>Object.assign(s.v,{screen:'machine',machine:'storage',open:i});
 const stand=(s,i)=>Object.assign(s.v,{visiting:true,position:at(s.c,i)});
-const move=(s,i,k,n,out)=>{const p=at(s.c,i),m=s.c.transferStorage(p.x,p.z,k,n,out,{position:s.v.position});if(out)s.v.withdrawn[k]=(s.v.withdrawn[k]||0)+m;return m;};
+const move=(s,i,k,n,out)=>{const p=at(s.c,i),m=s.c.transferStorage(p.x,p.z,k,n,out,{});if(out)s.v.withdrawn[k]=(s.v.withdrawn[k]||0)+m;return m;};
 const reload=(s,t)=>{
  const state={schema:1,savedAt:1,core:s.c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:t.save(),camera:{position:[110,20,110],target:[96,0,96]}};
  const r=parseSaveFile(serializeSaveFile(buildSaveFile(state,{labVersion:'0.3.112'})),{trainingTaskCount:trainingTasks.length,createCore:createFabrik3DCore});assert(r.ok,r.error);
@@ -48,21 +48,16 @@ test('C05 inteiro, com save recarregado em cada etapa e materiais conservados',(
   assert(s.c.build('storage',p.x,p.z,p.dir).ok);assert.equal(s.c.inv.wood,0,'o depósito custa as 4 madeiras');s.v.pending=null;s.v.tool='inspect';i=s.D().store;assert.equal(i,s.c.idx(p.x,p.z));
  });
  go('C05-03',()=>{assert.match(said(t.step,s.w),/duas vezes no depósito/);open(s,i+1);t.update(s.w);assert.equal(t.id,'C05-03','outro depósito não vale');assert.match(said(t.step,s.w),/outro depósito/);open(s,i);});
- go('C05-04',()=>{
-  assert.match(said(t.step,s.w),/400 UV.*ocupa 4.*usam 20/);s.v.screen=null;assert.match(said(t.step,s.w),/Modo operacional/);
-  const p=at(s.c,i);assert.equal(move(s,i,'stone',5,false),0,'pelo mapa, nada é transferido');
-  Object.assign(s.v,{visiting:true,position:{x:p.x+8,z:p.z},mark:{distance:8,side:'atrás de você'}});t.update(s.w);assert.equal(t.id,'C05-04');assert.match(said(t.step,s.w),/8 m atrás/);
-  assert.equal(move(s,i,'stone',5,false),0,'de longe também não');stand(s,i);
- });
- go('C05-05',()=>{assert.match(said(t.step,s.w),/Interagir/);open(s,i);});
+ // As etapas de aproximação saíram: depois de abrir, já é guardar, no mapa.
+ for(const k of ['C05-04','C05-05'])assert.equal(t.status(k),'off');
  go('C05-06',()=>{assert.match(said(t.step,s.w),/Pedra → 5 → Guardar/);assert.equal(move(s,i,'stone',2,false),2);t.update(s.w);assert.equal(t.progress(s.w),2);assert.match(said(t.step,s.w),/Pedra → 3/);assert.equal(move(s,i,'stone',3,false),3);assert.equal(s.c.inv.stone,0);});
  go('C05-07',()=>{assert.match(said(t.step,s.w),/Pedra → 5 → Retirar/);assert.equal(move(s,i,'stone',5,true),5);assert.equal(s.c.inv.stone,5);});
  go('C05-08',()=>{
-  const p=at(s.c,i);assert.match(said(t.step,s.w),/DESATIVADA: nada sai/);assert(s.c.setStorageExport(p.x,p.z,true));s.v.exportOff=null;t.update(s.w);assert.equal(t.id,'C05-08');
+  const p=at(s.c,i);assert.match(said(t.step,s.w),/DESATIVADA: nada sai/);assert(s.c.setStorageExport(p.x,p.z,true));s.v.exportOff=null;s.v.visiting=true;t.update(s.w);assert.equal(t.id,'C05-08');
   assert.match(said(t.step,s.w),/ATIVADA: os itens saem/);assert(s.c.setStorageExport(p.x,p.z,false));s.v.exportOff=i;
  });
- stepper(t,s)('C05-09',()=>{assert.match(said(t.step,s.w),/× para continuar/);s.v.screen=null;assert.match(said(t.step,s.w),/Voltar ao mapa/);s.v.visiting=false;});
- assert.equal(t.id,'C06-01');assert(steps.every(x=>t.status(x.id)==='done'));
+ assert.equal(t.id,'C05-09');stepper(t,s)('C05-09',()=>{assert.match(said(t.step,s.w),/× para continuar/);s.v.screen=null;assert.match(said(t.step,s.w),/Voltar ao mapa/);s.v.visiting=false;});
+ assert.equal(t.id,'C06-01');assert(steps.every(x=>t.status(x.id)===(['C05-04','C05-05'].includes(x.id)?'off':'done')));
  assert.equal(s.c.inv.stone,5);assert.equal(s.c.getCash(),0);assert.equal(s.c.counters().sold.manual.stone||0,0);
  // A entrega em curso aproveita o depósito da lição.
  const lane=introTimberLane(s.c,s.c.firstTimberOrder());assert.equal(s.c.idx(lane.x,lane.z),i);assert(lane.store);
@@ -105,7 +100,7 @@ test('erros: girado, fora da marca, removido, sem pedra, saída ligada, filtro e
  const s=world(),{c,w,v}=s,p=s.D().place;c.inv.stone=5;c.inv.wood=4;
  assert(c.build('storage',p.x,p.z,(p.dir+1)%4).ok);const i=c.idx(p.x,p.z),t=engine(c);t.update(w);assert.equal(t.id,'C05-02');assert.match(said(t.step,w),/Girar/);
  while(c.grid[i].dir!==p.dir)c.rotateAt(p.x,p.z);
- t.update(w);assert.equal(t.id,'C05-03');open(s,i);t.update(w);stand(s,i);t.update(w);t.update(w);assert.equal(t.id,'C05-06');
+ t.update(w);assert.equal(t.id,'C05-03');open(s,i);t.update(w);assert.equal(t.id,'C05-06');
  const text=()=>said(t.step,w);
  c.setStorageExport(p.x,p.z,true);assert.match(text(),/Desative a Saída/);assert.deepEqual(t.step.focus(w),['[data-export]']);c.setStorageExport(p.x,p.z,false);
  c.setStorageFilter(p.x,p.z,'iron');assert.match(text(),/Todos os materiais/);c.setStorageFilter(p.x,p.z,'all');

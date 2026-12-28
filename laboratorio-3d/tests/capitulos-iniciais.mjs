@@ -58,7 +58,7 @@ test('quem já tem a fornalha não repete coleta nem vendas; o texto usa o preç
  const t=engine(undefined,2);t.update(w);
  assert.equal(t.id,'C03-01');assert.equal(t.status('C02-08'),'known');
  const d=make(),{w:x,v:y}=player(d),buy=trainingScript.steps.find(s=>s.id==='C02-11');
- assert.match(buy.prompt(x),/Vá até/);y.near=true;assert.match(buy.prompt(x).touch,/Mire/);y.screen='ferrum';
+ assert.match(buy.prompt(x).touch,/Toque na FERRUM/);y.visiting=true;assert.match(buy.prompt(x),/Vá até/);y.near=true;assert.match(buy.prompt(x).touch,/Mire/);y.screen='ferrum';
  assert.equal(buy.prompt(x),'Faltam R$ '+furnacePrice(d)+' · Venda mais, ou colete e volte');
  const source=readFileSync(new URL('../training-chapters-001.js',import.meta.url),'utf8');
  assert.doesNotMatch(source,/R\$ \d/,'nenhum preço copiado no roteiro');

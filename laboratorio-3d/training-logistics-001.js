@@ -1,8 +1,8 @@
 // Capítulo C04 — Automação logística (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines: linhas do jogador (training-lines-001.js). view.start: linha cuja saída o jogador já marcou.
 // A ordem da lista é a de jogo: C04-19 a C04-21 (plano B) substituem C04-14 a C04-17, e C04-18 fecha os dois.
-import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=005';
-import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=003';
+import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=006';
+import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=004';
 
 // Quantidades da lição. Preços e receitas vêm sempre do jogo.
 export const lesson={ore:16,coal:4,iron:16,keep:6,fuel:15};
@@ -48,13 +48,10 @@ const inside=(k,text)=>onMap(w=>{
 // O mesmo, para uma máquina determinada: outra do mesmo tipo não serve.
 export const insideAt=(k,i,text,where='')=>w=>{const v=view(w),j=typeof i==='function'?i(w):i;return v.screen==='machine'&&v.open!==j?{touch:'Este é outro equipamento. Toque em × e abra o marcado',mouse:'Este é outro equipamento. Clique em × e abra o marcado',pad:'Este é outro equipamento. Pressione B e abra o marcado'}
  :v.screen!=='machine'&&where&&!v.visiting&&!v.screen&&v.selectedType===null?{touch:'Toque duas vezes '+art(k)+' '+called[k]+' '+where,mouse:'Clique duas vezes '+art(k)+' '+called[k]+' '+where,pad:'Pressione A duas vezes '+art(k)+' '+called[k]+' '+where}:inside(k,text)(w);};
-// O jogador está ao alcance da transferência manual, no Modo operacional?
-export const within=(w,i)=>{const {x,z}=w.core.coords(i),position=view(w).position;return !!view(w).visiting&&!!position&&w.core.manualAccess(x,z,{position}).ok;};
-// Guardar e retirar exige presença: entrar no Modo operacional, chegar perto e abrir o depósito.
+// Guardar e retirar: abrir o depósito, no mapa ou mirando nele no Modo operacional.
 export const atDepot=(w,i,text)=>{
  const v=view(w);
- if(!v.visiting)return v.screen?lab:enter;
- if(!within(w,i))return v.screen?lab:v.mark?'Ande até o depósito · '+Math.round(v.mark.distance)+' m '+v.mark.side:'Volte ao mapa, toque em Localizar e entre de novo';
+ if(!v.visiting)return insideAt('storage',i,text)(w);
  return v.screen==='machine'&&v.open===i?text:v.screen?lab:{touch:'Mire no depósito e toque duas vezes em Interagir',mouse:'Mire no depósito e pressione E duas vezes',pad:'Mire no depósito e pressione A duas vezes'};
 };
 const fuelling=k=>inside(k,w=>has(w,'coal')?'Carvão mineral → +10, até perto de 20':fuelOf(machine(w,k==='mine'?'miner':k))?{touch:'O carvão acabou. Toque em × para continuar',mouse:'O carvão acabou. Clique em × para continuar',pad:'O carvão acabou. Pressione B para continuar'}:'Falta carvão · Feche e colete mais');
@@ -193,7 +190,7 @@ export const logisticsSteps=[
   build:w=>view(w).tool==='storage'?null:'storage',focus:placeFocus('storage','logistics'),quick:'Coloque o depósito na marca',prompt:placing('storage','Logística','Depósito'),read:w=>+!!lines(w).store}),
  planB(belt('store',{id:'C04-20',panel:'build',title:'Ligue a fornalha ao depósito',action:'Marque 1 na saída da fornalha, 2 na entrada do depósito e confirme em ✓.',help:'A etapa termina quando o primeiro ferro chega. '+helpBelt,quick:'Ligue a fornalha ao depósito',
   prompt:w=>done(w,'store')?watching('store','Ferro a caminho do depósito')(w):laying('store',{touch:'Toque em 1 na fornalha, em 2 no depósito e em ✓',mouse:'Clique em 1 na fornalha, em 2 no depósito e em ✓',pad:'Pressione A na fornalha, A no depósito e RT'})(w),read:w=>+(done(w,'store')&&stock(w)>0)})),
- planB({id:'C04-21',lesson:1,skill:'Comércio',title:'Retire e venda o ferro',action:'Chegue perto do depósito, retire o ferro e venda na '+FERRUM+'.',help:'Guardar e retirar exige estar perto, no Modo operacional. Use Transferência manual → Retirar material. Depósito cheio só pausa a linha; retirar libera.',item:'plate',applies:(w,status)=>status('C04-17')==='off'&&ferrum(w),since:true,
+ planB({id:'C04-21',lesson:1,skill:'Comércio',title:'Retire e venda o ferro',action:'Abra o depósito, retire o ferro e venda na '+FERRUM+'.',help:'Use Transferência manual → Retirar material. Depósito cheio só pausa a linha; retirar libera.',item:'plate',applies:(w,status)=>status('C04-17')==='off'&&ferrum(w),since:true,
   seller:w=>selling(w)?'ferrum':null,panel:w=>selling(w)?'ferrum':'machine',near:(l,withdrawn)=>withdrawn?.plate?null:l.store?.target,tool:'inspect',target:w=>stock(w)?{...w.core.coords(lines(w).store.target),radius:1.3}:watched('store')(w),quick:'Retire o ferro e venda',
   focus:w=>selling(w)?['[data-tab=sell]:not(.active)','[data-trade="sale-plate"] .buyAction']:['[data-transfer]:not([open]) summary','[data-withdraw]'],
   prompt:w=>selling(w)?counter('Vender → Ferro → escolha a quantidade → Vender')(w):stock(w)?atDepot(w,lines(w).store.target,'Transferência manual → Ferro → Retirar material'):watching('store','Aguarde o ferro chegar ao depósito')(w),read:w=>sold(w).manual.plate||0}),

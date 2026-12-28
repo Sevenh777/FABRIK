@@ -1,7 +1,7 @@
 // Capítulo C07 — Manutenção (documento 11). Só leitura do estado: kits e serviço são os do jogo.
-import {view} from './training-chapters-001.js?v=005';
-import {lineTrouble} from './training-lines-001.js?v=003';
-import {has,lab,leave,onMap,gather,insideAt,any,byButton,enter} from './training-logistics-001.js?v=003';
+import {view} from './training-chapters-001.js?v=006';
+import {lineTrouble} from './training-lines-001.js?v=004';
+import {has,lab,leave,onMap,gather,insideAt,any,byButton} from './training-logistics-001.js?v=005';
 
 const percent=n=>Math.floor(n*100+1e-6)+'%';
 const cond=(w,i)=>{if(i==null||i<0)return null;const {x,z}=w.core.coords(i);return w.core.conditionAt(x,z);};
@@ -18,7 +18,6 @@ const kindOf=w=>{const t=w.core.grid[unit(w)]?.type;return t==='mine'||t==='elec
 const recipe=w=>w.core.maintenance.kits[kit(w)].emergency;
 const stocked=w=>has(w,kit(w))>=1||!!now(w)?.order||services(w)>0;
 const lack=w=>Object.entries(recipe(w)).find(([k,n])=>has(w,k)<n);
-const reach=w=>w.core.maintenance.rules.manualReach;
 const spot=w=>{const i=unit(w);if(i==null)return null;return {...w.core.coords(i),radius:1.4};};
 const name=k=>({mine:'mineradora',assembler:'montadora',furnace:'fornalha'})[k];
 const opened=w=>view(w).screen==='machine'&&view(w).open===unit(w);
@@ -28,16 +27,13 @@ const order=w=>{const c=now(w),need=c.need,own=has(w,c.kit);return c.integrity>=
 
 const c07=s=>({chapter:7,lesson:4,legacy:19,skill:'Manutenção',fresh:true,guided:true,item:'mechanicalKit',tool:'inspect',panel:any,find:['furnace','iron','wood'],target:spot,...s});
 const panel=s=>c07({open:'condition',target:undefined,...s});
-// No Modo operacional, até o alcance do serviço manual.
-const beside=text=>w=>{
+// Acompanha o serviço manual, de qualquer lugar.
+const serving=w=>{
  const c=now(w),v=view(w),o=c?.order;
  if(!c)return none(w);
  if(!o||o.mode!=='manual')return v.visiting?v.screen?lab:leave:card(order)(w);
  if(o.status==='parts')return v.visiting?leave:'Falta '+w.core.I[c.kit][0].toLowerCase()+': faça mais em Condição industrial → Kits';
- if(!v.visiting)return v.screen?lab:enter;
- if(v.screen)return lab;
- if(o.status==='service')return text(o);
- return v.mark&&v.mark.distance>reach(w)?'Ande até a '+name(kindOf(w))+' · '+Math.round(v.mark.distance)+' m '+v.mark.side:v.mark?'Encoste na '+name(kindOf(w))+' e espere':'Volte ao mapa, toque em Localizar e entre de novo';
+ return o.status==='service'?'Em serviço · '+percent(o.integrity)+' → '+percent(o.goal)+' · '+o.seconds+' s':'Na fila: o serviço manual segue uma máquina por vez';
 };
 const finished=w=>services(w)>0&&now(w)?.order?.mode!=='manual';
 
@@ -56,10 +52,10 @@ export const maintenanceSteps=[
   prompt:w=>{const m=lack(w);return m?onMap(gather(w,m[0],has(w,m[0]),m[1]))(w):view(w).screen==='condition'?'Kits → '+w.core.I[kit(w)][0]+' → Fazer 10 à mão':byButton('Ver condição',w);},read:w=>+stocked(w)}),
  c07({id:'C07-06',title:'Peça a manutenção manual',action:'Na ficha da máquina, toque em Manutenção manual.',help:'Se ela pedir mais kits do que você tem, use Só 1 kit. Cancelar devolve o que não foi usado.',quick:'Peça a manutenção manual',
   focus:w=>opened(w)?now(w)?.need>has(w,kit(w))?['[data-service=single]','[data-service=manual]']:['[data-service=manual]']:[],prompt:w=>none(w)??card(order)(w),read:w=>+(now(w)?.order?.mode==='manual'||services(w)>0)}),
- c07({id:'C07-07',title:'Chegue perto da máquina',action:'Entre no Modo operacional e fique ao lado da máquina.',help:'O serviço manual exige você a até '+2.5.toLocaleString('pt-BR')+' células. A caixa de ferramentas é permanente.',quick:'Chegue perto da máquina',focus:['#visitModeButton','#close'],
-  near:(l,x,w)=>unit(w),prompt:beside(()=>'Serviço iniciado'),read:w=>+(now(w)?.order?.status==='service'||finished(w))}),
- c07({id:'C07-08',title:'Espere o serviço terminar',action:'Fique perto até o serviço terminar.',help:'Afastar-se pausa o serviço, mas não perde o que já foi feito.',quick:'Fique perto até terminar',near:(l,x,w)=>unit(w),focus:['#visitModeButton','#close'],
-  prompt:beside(o=>'Em serviço · '+percent(o.integrity)+' → '+percent(o.goal)+' · '+o.seconds+' s'),read:w=>+finished(w)}),
+ // O serviço já não exige presença. O ID fica por causa dos saves.
+ c07({id:'C07-07',title:'Chegue perto da máquina',action:'Aguarde o serviço começar.',help:'O serviço manual atende uma máquina por vez, de qualquer lugar.',quick:'Aguarde o serviço começar',applies:()=>false,prompt:serving,read:w=>+(now(w)?.order?.status==='service'||finished(w))}),
+ c07({id:'C07-08',title:'Espere o serviço terminar',action:'Aguarde o serviço terminar.',help:'O serviço manual atende uma máquina por vez, de qualquer lugar. A caixa de ferramentas é permanente.',quick:'Aguarde o serviço terminar',near:(l,x,w)=>unit(w),
+  prompt:serving,read:w=>+finished(w)}),
  c07({id:'C07-09',skill:'Desgaste',title:'Confira a integridade',action:'Abra a ficha da máquina e veja a integridade nova.',help:'Ela volta a cair com o uso. Fazer a manutenção cedo gasta menos kits de cada vez.',quick:'Abra a ficha e confira a integridade',
   prompt:w=>none(w)??(view(w).visiting&&!view(w).screen?{touch:'Volte ao mapa ou mire nela e toque duas vezes em Interagir',mouse:'Volte ao mapa ou mire nela e pressione E duas vezes',pad:'Volte ao mapa ou mire nela e pressione A duas vezes'}:view(w).visiting?lab:card('Esta é a ficha da máquina')(w)),read:w=>+opened(w)}),
  c07({id:'C07-10',lesson:4,skill:'Operação',title:'Veja a linha trabalhando',action:'Volte ao mapa e confira se a mineradora e a fornalha estão operando.',help:'Se uma parou, a instrução diz qual e por quê. Reponha carvão se for preciso.',item:'coal',line:'feed',panel:any,quick:'Volte ao mapa e confira a linha',
