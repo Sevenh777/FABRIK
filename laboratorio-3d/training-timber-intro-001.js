@@ -45,6 +45,6 @@ export function introTimberLesson(c){
   'Os dois trechos custam duas madeiras e dois ferros. Confira as setas e confirme em ✓.',spot,'belt');
  if(!lane.store.export)return step('Ative a saída automática','Use Interagir e abra o depósito.',
   'Na linha Saída automática, toque em DESATIVADA para mudar para ATIVADA.',spot);
- return step('Guarde '+remaining+' tábuas no depósito','Abra o depósito, depois Transferência manual, e escolha Tábua.',
+ return step('Guarde '+remaining+' tábuas no depósito','Abra o depósito, depois Guardar e retirar, e escolha Tábua.',
   'Toque em Guardar quantidade. Quando as dez tábuas chegarem, a TIMBER paga o lote.',spot);
 }

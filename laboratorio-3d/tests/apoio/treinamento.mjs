@@ -11,7 +11,8 @@ import {createGuide} from '../../guide-positions-001.js';
 import {createAutonomy} from '../../training-autonomy-001.js';
 import {createLines} from '../../training-lines-001.js';
 
-export const make=(state,extra={})=>createFabrik3DCore({empty:true,size:192,state,roadPlanner:createVillageRoads,...extra});
+// progression:false: contratos abertos desde o início. partida-integral.mjs joga com a regra real.
+export const make=(state,extra={})=>createFabrik3DCore({progression:false,empty:true,size:192,state,roadPlanner:createVillageRoads,...extra});
 export const copy=x=>JSON.parse(JSON.stringify(x));
 export const by=id=>trainingScript.steps.find(s=>s.id===id);
 export const chapter=n=>trainingScript.steps.filter(s=>s.chapter===n);
@@ -126,7 +127,7 @@ export const actions={
  'C08-11':(s,p)=>p.recipe(s.L().plant.gear.index,'gear'),
  'C08-12':(s,p)=>{const {c}=s,l=s.L().plant.gear.line,i=s.L().plant.gear.index;assert.notEqual(l.belt,null);assert(c.removeAt(l.x,l.z).ok);assert.equal(s.L().plant.gear.line.belt,null);const r=c.moveAt?c.moveAt(i,l.x,l.z,l.dir,false):c.move(i,l.x,l.z,l.dir,false);assert(r.ok,r.reason);},
  'C08-13':(s,p)=>{const i=s.L().plant.gear.index;p.need('coal',20);p.load(i,{coal:20});},
- 'C08-14':(s,p)=>{if(s.L().plant.gear.inLine){p.wait(300);return;}const i=s.L().plant.gear.index;s.back();p.plates(2);p.load(i,{plate:2});p.gather(i,'gear',1,true);assert(p.store(s.D().store,'gear',1));const q=s.c.coords(s.D().store);s.c.setStorageExport(q.x,q.z,true);ticks(s.c,80);},
+ 'C08-14':(s,p)=>{if(s.L().plant.gear.inLine){p.wait(300);return;}const i=s.L().plant.gear.index;s.back();p.plates(2);p.load(i,{plate:2});p.gather(i,'gear',1,true);if(!s.L().timber.linked){const path=s.L().timber.path;p.plates(path.length);p.need('wood',path.length);assert(s.c.buildBeltPath(path,0).ok);}assert(p.store(s.D().store,'gear',1));const q=s.c.coords(s.D().store);s.c.setStorageExport(q.x,q.z,true);ticks(s.c,80);},
  'C09-01':(s,p)=>p.earn(s.c.companyPrice('infin','generator',1)),
  'C09-02':(s,p)=>p.buy('infin','generator'),
  'C09-03':(s,p)=>p.buy('vertice','inserter'),

@@ -1,6 +1,6 @@
 // Linhas dos capítulos C04 a C06: mineradora → fornalha → Expedição, ou → depósito no plano B. E o depósito de C05.
 // Só lê o núcleo: segue as esteiras construídas, calcula o trecho que falta e diz por que parou.
-import {introTimberLanes} from './training-timber-intro-001.js?v=003';
+import {introTimberLanes} from './training-timber-intro-001.js?v=004';
 import {readPlant} from './training-plant-001.js?v=001';
 import {beltPath,minePlace,storagePlace,positionRules} from './guide-positions-001.js?v=002';
 

@@ -6,7 +6,7 @@ import {guideConnection,guidePhase} from '../training-belt-001.js';
 import {equipmentLesson} from '../training-equipment-001.js';
 import {trainingTasks,timberLesson,trainingTarget} from '../training-002.js';
 
-const options={empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
+const options={progression:false,empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
 const ticks=(core,n)=>{for(let i=0;i<n;i++)core.tick();};
 const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
 function seeded(seed,fn){

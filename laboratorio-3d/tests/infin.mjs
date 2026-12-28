@@ -14,7 +14,7 @@ function make(state,override,seed=27){
  const old=Math.random;
  try{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-  return createFabrik3DCore({empty:true,size:192,state,roadPlanner:(w,s)=>createVillageRoads(w,s,[],undefined,override)});
+  return createFabrik3DCore({progression:false,empty:true,size:192,state,roadPlanner:(w,s)=>createVillageRoads(w,s,[],undefined,override)});
  }finally{Math.random=old;}
 }
 const site=s=>s.villageRoads.sites.find(p=>p.id===5);

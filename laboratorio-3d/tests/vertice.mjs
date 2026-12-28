@@ -11,7 +11,7 @@ import {buildSaveFile,parseSaveFile,serializeSaveFile} from '../save-transfer-00
 const make=(state,seed=27)=>{const random=Math.random;
  try{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-  return createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads});
+  return createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads});
  }finally{Math.random=random;}
 };
 const site=s=>s.villageRoads.sites.find(p=>p.id===8);
@@ -137,7 +137,7 @@ test('Realocar com um pedido em curso preserva a empresa e substitui os três de
    }
   }
   assert(next);
-  const moved=createFabrik3DCore({size:192,empty:true,state:saved,roadPlanner:(world,roads)=>createVillageRoads(world,roads,[],next)});
+  const moved=createFabrik3DCore({progression:false,size:192,empty:true,state:saved,roadPlanner:(world,roads)=>createVillageRoads(world,roads,[],next)});
   assert.equal(moved.verticeOrder().delivered,1);
   assert.equal(moved.verticeOrder().serial,o.serial);
   assert(!moved.canConnectInput(p.index,p.dir));

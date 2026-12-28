@@ -1,6 +1,6 @@
 # Tudo pelo mapa e pelo Modo operacional — LAB 0.3.127
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.125. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.125. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovada e mesclada (PR #95, 28/12/2026).
 
 ## O que mudou
 | Ação | Antes | Agora |

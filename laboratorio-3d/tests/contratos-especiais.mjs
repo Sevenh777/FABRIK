@@ -14,7 +14,7 @@ function seeded(fn,seed=27){
   return fn();
  }finally{Math.random=random;}
 }
-const make=(state,catalog,seed)=>seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,...(catalog?{specialContracts:catalog}:{})}),seed);
+const make=(state,catalog,seed)=>seeded(()=>createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads,...(catalog?{specialContracts:catalog}:{})}),seed);
 const start=make().exportState();
 start.regions=start.regions.map(()=>true);start.kit.belt=100;
 const holder=(s,key)=>key==='timber'?s.grid.find(m=>m?.type==='lumberyard'):

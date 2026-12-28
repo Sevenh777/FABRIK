@@ -7,7 +7,7 @@ export const lessons=[
  'Arraste o chão para mover a visão. Afaste dois dedos para aproximar ou use a roda do mouse. Gire com dois dedos, com o botão direito do mouse ou com Q e E. No controle, use os analógicos e os gatilhos.',
  'No topo ficam o dinheiro, a hora e a energia fornecida em relação à demanda. 0 / 0 é normal antes de instalar máquinas elétricas.',
  'Toque no objetivo para abrir a explicação. Localizar leva a câmera ao ponto de interesse. A engrenagem no topo abre as opções. Fábrica traz a câmera de volta.'
- ],'O livro abre o Guia industrial. Use a engrenagem e escolha Escola industrial para rever qualquer aula.',''),
+ ],'O livro abre o Guia industrial. Na engrenagem, Ajuda guarda todas as aulas.',''),
  chapter('Coleta e inventário','Aprenda a diferença entre uma jazida, seu estoque e o estoque de uma máquina.',[
  'Escolha Coletar e toque em uma jazida, ou mantenha pressionado para continuar coletando. Pinheiros de madeira podem ser colhidos e crescem de novo com o tempo; os minérios não voltam. Árvores de enfeite não dão recursos.',
  'Abra Inventário na lateral. Confira a quantidade que você carrega. Um minério de ferro ainda precisa ser fundido para virar Ferro.',

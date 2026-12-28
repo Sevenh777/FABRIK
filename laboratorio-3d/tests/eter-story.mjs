@@ -10,7 +10,7 @@ function make(state,sandbox=false){
  let seed=27;const random=Math.random;
  try{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-  return createFabrik3DCore({empty:true,size:192,state,sandbox,roadPlanner:createVillageRoads});
+  return createFabrik3DCore({progression:false,empty:true,size:192,state,sandbox,roadPlanner:createVillageRoads});
  }finally{Math.random=random;}
 }
 function loaded(core){
@@ -67,7 +67,7 @@ test('migração antiga, progresso inválido, isolamento e cópias defensivas',(
  const sandbox=make(s,true),before=sandbox.exportState().eterStory;
  assert(!sandbox.readEterRecord('timber'));assert(!sandbox.acceptEterOrder());assert(!sandbox.consultAuroraRecord());
  sandbox.tick();assert.deepEqual(sandbox.exportState().eterStory,before);
- assert(!createFabrik3DCore({empty:true,size:64}).eterStatus().enabled);
+ assert(!createFabrik3DCore({progression:false,empty:true,size:64}).eterStatus().enabled);
 });
 
 test('encomenda do capítulo exige região e preserva contrato aceito',()=>{

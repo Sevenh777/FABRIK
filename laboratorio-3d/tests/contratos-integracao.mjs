@@ -12,7 +12,7 @@ const suffix={timber:'Lumber',vertice:'Vertice',nexus:'Nexus',infin:'Infin',atla
 const catalog=keys.flatMap(company=>[
  {id:company+'-pista',company,product:goods[company],quantity:20,description:'Texto '+company,clue:'pista-'+company},
  {id:company+'-comercial',company,product:goods[company],quantity:25,description:'Lote '+company,repeat:true}]);
-const make=state=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,specialContracts:catalog});
+const make=state=>createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads,specialContracts:catalog});
 function seeded(seed,fn){
  const random=Math.random;
  try{Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);return fn();}finally{Math.random=random;}

@@ -83,6 +83,16 @@ export const contractRules = Object.freeze({
   minLot: 20, lotStep: 5, lotSteps: 17, lotPerTier: 20, capacityTicks: 4500,
 });
 
+// Variedade de produtos. units: unidades vendidas de um produto fabricado para ele pagar, uma só
+// vez, reward × units × preço base. contracts: o que libera os contratos; uma linha conta quando
+// vende lineUnits unidades por esteira. regular: até lá (contratos concluídos ou produtos
+// vendidos) só há ofertas comuns, uma empresa por vez.
+export const varietyRules = Object.freeze({
+  units: 10, reward: 1, lineUnits: 10,
+  contracts: Object.freeze({ products: 5, linesNeeded: 2 }),
+  regular: Object.freeze({ completed: 5, products: 10 }),
+});
+
 // Personalização das ofertas. Entre o que o jogador já fabrica (ou tem máquina para fabricar),
 // a chance de cada produto é proporcional a 1 + productionWeight × parte já fabricada +
 // capacityWeight × parte da capacidade instalada; as partes vão de 0 a 1, em relação ao maior

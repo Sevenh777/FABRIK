@@ -10,7 +10,7 @@ function make(state,catalog=clue){
  const random=Math.random;let seed=27;
  try{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-  return createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,specialContracts:catalog});
+  return createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads,specialContracts:catalog});
  }finally{Math.random=random;}
 }
 const start=make().exportState();start.regions=start.regions.map(()=>true);start.kit.belt=100;

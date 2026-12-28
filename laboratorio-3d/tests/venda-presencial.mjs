@@ -11,7 +11,7 @@ function seeded(fn,seed=27){
   return fn();
  }finally{Math.random=random;}
 }
-const make=(state,extra)=>seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,...extra}));
+const make=(state,extra)=>seeded(()=>createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads,...extra}));
 const start=make().exportState();
 const load=change=>{const s=structuredClone(start);change?.(s);return make(s);};
 const at=(c,key)=>c.coords([...c.publicRoads[key].lot][0]);

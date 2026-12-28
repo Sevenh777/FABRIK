@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 28/12/2026
-Sem exigência de presença (0.3.127): **83 arquivos, 83 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
+Simplificação, entrega 1 (0.3.128): **84 arquivos, 84 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
 
 | Arquivo | Resultado |
 |---|---|
@@ -103,6 +103,7 @@ Sem exigência de presença (0.3.127): **83 arquivos, 83 aprovados, 0 reprovados
 | `laboratorio-3d/tests/timber-access.mjs` | APROVADO |
 | `laboratorio-3d/tests/timber.mjs` | APROVADO |
 | `laboratorio-3d/tests/venda-presencial.mjs` | APROVADO |
+| `laboratorio-3d/tests/variedade.mjs` | APROVADO |
 | `laboratorio-3d/tests/vendas-esteira.mjs` | APROVADO |
 | `laboratorio-3d/tests/vertice.mjs` | APROVADO |
 | `laboratorio-3d/tests/vidro.mjs` | APROVADO |

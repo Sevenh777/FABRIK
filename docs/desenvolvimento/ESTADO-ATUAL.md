@@ -1,12 +1,12 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
+Atualizado em 28/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #94.
-- Versão do jogo: 0.3.125 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #95.
+- Versão do jogo: 0.3.127 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -50,7 +50,8 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 06.6 — Capítulo C05, armazenamento | Concluída e mesclada (PR #87, `7ddaa12`) |
 | 06 — Conclusão: C06 a C11, ajuda, microtutoriais, Central e cutscene introdutória | Aprovada e mesclada (PR #88, `9367cca`; `RELATORIO-FASE-06.md`) |
 | Projeto Éter fora dos menus | Aprovada e mesclada (PR #92) |
-| Tudo pelo mapa e pelo Modo operacional (LAB 0.3.127) | Aguardando aprovação (`RELATORIO-COMERCIO-PELO-MAPA.md`) |
+| Tudo pelo mapa e pelo Modo operacional (LAB 0.3.127) | Aprovada e mesclada (PR #95; `RELATORIO-COMERCIO-PELO-MAPA.md`) |
+| Simplificação de menus, textos, tutorial, contratos e manutenção | Plano aprovado (`PROPOSTA-SIMPLIFICACAO.md`). Entrega 1 (menus, textos, contratos mais tarde e produto novo, LAB 0.3.128) aguardando aprovação (`RELATORIO-SIMPLIFICACAO-1.md`). Faltam manutenção automática, tutorial curto e Em alta |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial: teste com iniciantes e em aparelho físico | Pendente |
 | Narrativa e cutscene final | Pendente |
@@ -66,7 +67,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 
 ## Registro de entregas
 ### Tudo pelo mapa e pelo Modo operacional (28/12/2026)
-- Branch: `claude/gifted-lamport-dm5yo7`; base `13ac5c2`. Versão: 0.3.125 → 0.3.127 (proposta).
+- Branch: `claude/gifted-lamport-dm5yo7`; base `13ac5c2`. Versão: 0.3.125 → 0.3.127. Mesclada em 28/12/2026 (PR #95).
 - 0.3.126: tocar numa empresa no mapa abre o painel existente, com venda, compra, entrega e projetos. FERRUM.INC e TIMBER respondem ao toque no prédio.
 - 0.3.127: sem exigência de presença em empresas, depósitos, sucata e manutenção manual, nos dois modos. O serviço manual segue uma máquina por vez.
 - Tutorial: C05-04, C05-05 e C07-07 deixam de se aplicar; IDs preservados.
