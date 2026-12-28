@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 28/12/2026
-Validação integrada (0.3.135): **88 arquivos, 88 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
+Conferência de arquivos (0.3.136): **89 arquivos, 89 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
 
 | Arquivo | Resultado |
 |---|---|
