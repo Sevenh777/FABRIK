@@ -11,9 +11,9 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules,varietyRules} from './economy-001.js?v=019';
-import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=013';
-import {specialContracts} from './special-contracts-001.js?v=001';
+import {storyRules,storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules,varietyRules} from './economy-001.js?v=020';
+import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=014';
+import {specialContracts} from './special-contracts-001.js?v=002';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
 import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=006';
 import {createMachineWear} from './machine-wear-001.js?v=003';
@@ -21,7 +21,7 @@ import {createMaintenance,serviceNeed} from './maintenance-001.js?v=007';
 import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,maintenanceCategory,maintenanceCategories} from './maintenance-rules-001.js?v=003';
 import {depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
 import {isDepot,isTank,isPassive,contents,depotUsed,depotRoom,heldProduct,storable,reserveOf,releasable,portCell,portAt,portCount,portState,createFlow,passiveAccepts,passiveReleases,passiveOutputs,rotate,alertLevel,validLimits,createAlertSettings,setRule,setPassivePort,validDepot,depotSettings} from './storage-001.js?v=001';
-import {createVariety} from './variety-001.js?v=001';
+import {createVariety} from './variety-001.js?v=002';
 import {createEvolution} from './storage-evolution-001.js?v=001';
 
 const I = {
@@ -998,6 +998,10 @@ function contractEvent(m,event){
  contractEvents.push({key:companyKey(m),...event});if(contractEvents.length>50)contractEvents.shift();
 }
 const offerEnd=tier=>clock+Math.floor((450+Math.floor(Math.random()*901))*(1+reputationLevels[tier].offerTime));
+// Encomenda narrativa recusada, vencida ou cancelada: volta depois de um intervalo, nunca se perde.
+function postponeStory(c,a){
+ if(specialOrders.some(d=>d.story&&d.id===a.order)&&!c.done?.includes(a.order))(c.wait??={})[a.order]=clock+storyRules.retryTicks;
+}
 function scheduleCompany(c){
  c.offer=null;c.next=clock+75+Math.floor(Math.random()*526);
 }
@@ -1021,6 +1025,7 @@ function validCompany(c,products=lumberProducts){
     (c.priority!==undefined&&!Object.hasOwn(deliveryPriorities,c.priority))||
     (c.mix!==undefined&&!(Number.isFinite(c.mix)&&c.mix>=0&&c.mix<1))||
     (c.done!==undefined&&(!Array.isArray(c.done)||new Set(c.done).size!==c.done.length||!c.done.every(id=>typeof id==='string'&&id)))||
+    (c.wait!==undefined&&(!c.wait||typeof c.wait!=='object'||Array.isArray(c.wait)||!Object.values(c.wait).every(count)))||
     (c.saleRep!==undefined&&!(Number.isFinite(c.saleRep)&&c.saleRep>=0&&c.saleRep<1)))return false;
  if(!validHistory(c,count))return false;
  for(const a of [c.offer,...c.contracts]){
@@ -1192,6 +1197,7 @@ function cancelContract(key,id){
  if(!m.company.contracts.includes(a))return {ok:false,reason:'A encomenda acabou de ser concluída'};
  // A carga que chegava pode ter fechado o ciclo: aí nada fica devendo, como ao desligar a renovação.
  const open=contractOpen(a),lost=loseReputation(m.company,cancelLoss(a));
+ postponeStory(m.company,a);
  const returned=open?closeContract(m,a,'Encomenda cancelada','cancelled',lost):closeContract(m,a,'Fornecimento encerrado','done');
  return {ok:true,lost,returned};
 }
@@ -1215,7 +1221,7 @@ function companyTick(m,index,products){
  if(!contractsOpen()){if(!c.contracts.length)m.status='Compra permanente';return;}
  if(c.offer&&open){
   c.offer.end??=offerEnd(tier);
-  if(clock>=c.offer.end)scheduleCompany(c);
+  if(clock>=c.offer.end){postponeStory(c,c.offer);scheduleCompany(c);}
  }
  // No começo, só uma empresa liberada oferece contrato por vez.
  const busy=!c.offer&&!contractsRegular()&&open&&[[grid[lumberIndex],lumberIndex],[robotics,verticeIndex],[powerSite,infinIndex],[petro,nexusIndex],[builder,atlasIndex]].some(([o,i])=>o!==m&&o?.company?.offer&&unlocked(i));
@@ -1263,7 +1269,9 @@ function generatedOffer(c,products,tier){
 // Encomenda predefinida com os requisitos atendidos, ou null. Não sorteia sem candidatas.
 function specialOffer(m,products,tier){
  const c=m.company,key=companyKey(m),ready=producible();
- const open=specialOrders.filter(({id,company,product,repeat,requires:{reputation=0,completed=0,projects:needs=[],produced:made={}}={}})=>
+ const finished=new Set(companySitesList().flatMap(q=>q.done??[]));
+ const open=specialOrders.filter(({id,company,product,repeat,story,requires:{reputation=0,completed=0,projects:needs=[],produced:made={},contracts:before=[]}={}})=>
+  !(story&&clock<(c.wait?.[id]??0))&&before.every(q=>finished.has(q))&&
   company===key&&products.includes(product)&&(repeat||!c.done?.includes(id))&&!c.contracts.some(a=>a.order===id)&&
   c.rep>=reputation&&c.completed>=completed&&needs.every(p=>projects.has(p))&&Object.entries(made).every(([k,n])=>produced[k]>=n)&&ready(product));
  if(!open.length||Math.random()>=contractTypes.special.chance)return null;
@@ -1358,7 +1366,10 @@ function decideCompany(m,index,serial,accept){
   const i=a.type==='urgent'?c.contracts.findIndex(b=>b.type!=='urgent'):-1;
   c.contracts.splice(i<0?c.contracts.length:i,0,contract);
   m.status='Aguardando entrega';
- }else if(!c.contracts.length)m.status=(m===robotics||m===powerSite||m===petro||m===builder)?'Aguardando encomenda':'Compra permanente';
+ }else{
+  postponeStory(c,a);
+  if(!c.contracts.length)m.status=(m===robotics||m===powerSite||m===petro||m===builder)?'Aguardando encomenda':'Compra permanente';
+ }
  scheduleCompany(c);
  return true;
 }
@@ -1390,6 +1401,7 @@ function creditDelivery(m,a,n,source){
  if(!done)return total;
  const rep=c.rep,tier=companyTier(rep);
  if(a.order&&!c.done?.includes(a.order))(c.done??=[]).push(a.order);
+ if(c.wait){delete c.wait[a.order];if(!Object.keys(c.wait).length)delete c.wait;}
  c.completed++;c.rep=Math.min(100,c.rep+companyGain(a));
  eterStory.record('contract',companyKey(m));
  contractEvent(m,{kind:'done',product:k,cycle:a.type==='recurring'?a.cycle:0,total:a.reward+(a.bonus||0),partial:!!a.partial,

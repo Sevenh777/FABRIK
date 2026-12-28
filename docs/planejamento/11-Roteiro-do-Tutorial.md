@@ -5,6 +5,8 @@
 
 Roteiro executável do treinamento da Fase 06. Os 11 capítulos, a ajuda por inatividade, os 29 microtutoriais, a Central e a abertura estão implementados. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
+> **Desde a 0.3.128:** o capítulo 6 (Contratos) é saltado enquanto os contratos não forem liberados e pode ser feito depois, em Ajuda. Uma versão de 25 etapas foi aprovada em 28/12/2026 e ainda não foi implementada.
+
 ## 1. Visão geral
 
 11 capítulos e **142 microetapas**: 138 no roteiro principal e 4 que só aparecem no plano B (seção 5.3). 7 são opcionais e 8 são diagnósticos controlados. A contagem não é limite.
