@@ -5,6 +5,8 @@
 
 Roteiro executável do treinamento da Fase 06. Os 11 capítulos, a ajuda por inatividade, os 29 microtutoriais, a Central e a abertura estão implementados. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
+> **Desde a 0.3.131 (aguardando aprovação):** só 25 etapas são obrigatórias, de C01-01 a C04-17. Os demais capítulos são aulas opcionais, e os microtutoriais ficam só na Ajuda. Os IDs continuam. Ver `RELATORIO-TUTORIAL-25-ETAPAS.md`.
+>
 > **Desde a 0.3.128:** o capítulo 6 (Contratos) é saltado enquanto os contratos não forem liberados e pode ser feito depois, em Ajuda. Uma versão de 25 etapas foi aprovada em 28/12/2026 e ainda não foi implementada. Na 0.3.130, o capítulo 7 e as etapas de kits do capítulo 8 só existem no modo de manutenção avançada.
 
 ## 1. Visão geral

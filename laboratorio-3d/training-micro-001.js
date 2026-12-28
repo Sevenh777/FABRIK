@@ -2,7 +2,7 @@
 // contato, pode ficar para depois e continua na Central. Só lê o núcleo. Sem DOM.
 // Etapa: {id,title,text,help,read(w),goal,since,open,build,find}
 //  open: painel aberto pelo botão do cartão · build: estrutura que falta · find: máquina a mostrar.
-import {createTraining} from './training-engine-001.js?v=004';
+import {createTraining} from './training-engine-001.js?v=005';
 
 const ends=(m,re)=>re.test(m?.status||'');
 const on=m=>ends(m,/^(Operando|Gerando|Carregando|Fornecendo|Carga completa)/);

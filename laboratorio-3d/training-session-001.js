@@ -1,10 +1,11 @@
 // Sessão do treinamento: roteiro principal, pausa e retomada de capítulos pulados ou não vistos.
 // Tem a mesma interface do motor; com o treinamento em pausa, nenhuma etapa está ativa. Sem DOM.
-import {TRAINING_SAVE} from './training-engine-001.js?v=004';
+import {TRAINING_SAVE} from './training-engine-001.js?v=005';
 
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+// optional(n): capítulo fora do roteiro principal, feito como aula.
 // main: motor do roteiro. build(): outro motor com o mesmo roteiro, no começo.
-export function createSession({main,build,version,saved}){
+export function createSession({main,build,version,saved,optional=()=>false}){
  let extra=null,paused=false,hold=()=>false;
  const list=n=>main.steps.filter(s=>s.chapter===n),numbers=[...new Set(main.steps.map(s=>s.chapter))];
  const passed=n=>list(n).every(s=>!['active','locked'].includes(main.status(s.id)));
@@ -57,11 +58,11 @@ export function createSession({main,build,version,saved}){
   get current(){return extra?.n??main.chapter?.id??null;},
   pause(){if(!extra&&main.finished)return false;paused=true;return true;},
   resume(){paused=false;},
-  // Capítulos: active, done, skipped, new (não visto, disponível), locked (ainda por vir) ou off.
+  // Capítulos: active, done, paused (feito em parte), skipped, new (não visto, disponível), locked (ainda por vir) ou off.
   chapters:()=>numbers.map(n=>{
    const steps=list(n),results=steps.map(s=>main.status(s.id)),done=results.filter(r=>r==='done'||r==='known').length;
    const state=extra?extra.n===n?'active':null:main.chapter?.id===n?'active':null;
-   return {n,done,of:steps.length,state:state??(!passed(n)?main.chapter?.id===n?'active':'locked':results.includes('skipped')?'skipped':done?'done':steps.every(s=>s.applies)?'off':'new')};
+   return {n,done,of:steps.length,state:state??(!passed(n)?main.chapter?.id===n?'active':'locked':results.includes('skipped')?'skipped':done?optional(n)&&steps.some((s,i)=>results[i]==='off'&&!s.applies)?'paused':'done':steps.every(s=>s.applies)?'off':'new')};
   }),
   // Retoma um capítulo pulado ou não visto. O roteiro principal espera no lugar em que está.
   startChapter(n){if(!numbers.includes(n)||!passed(n)||extra)return false;const ok=open(n);if(ok)paused=false;return ok;},

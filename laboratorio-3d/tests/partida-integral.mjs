@@ -1,4 +1,4 @@
-// Partida integral do treinamento: de R$ 0 em mapa novo até o fim de C11, só com ações reais,
+// Partida integral: de R$ 0 em mapa novo, pelo tutorial de 25 etapas e por todas as aulas até C11, só com ações reais,
 // passando pelo arquivo de save entre os capítulos. Nenhum item, dinheiro ou equipamento é dado.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,8 @@ import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createTraining} from '../training-engine-001.js';
 import {createSession} from '../training-session-001.js';
 import {createMicro,topics} from '../training-micro-001.js';
-import {trainingScript,scriptFor} from '../training-script-001.js';
+import {trainingScript,scriptFor,tutorialFor} from '../training-script-001.js';
+import {required,lessonNeeds,LAST_TUTORIAL_CHAPTER} from '../training-path-001.js';
 import {trainingTasks} from '../training-002.js';
 import {createGuide} from '../guide-positions-001.js';
 import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../save-transfer-001.js';
@@ -48,7 +49,15 @@ const first={
  'C05-08':s=>{const q=s.c.coords(s.D().store);assert(s.c.setStorageExport(q.x,q.z,true));assert(s.c.setStorageExport(q.x,q.z,false));s.v.exportOff=s.D().store;},'C05-09':s=>s.back(),
 };
 const acts={...first,...later};
-const engine=(c,saved)=>{const main=createTraining({...scriptFor(c),saved});if(saved)main.restore(saved);return createSession({main,build:()=>createTraining(scriptFor(c)),version:trainingScript.version,saved});};
+// Tutorial de 25 etapas: as que juntam o que antes eram várias.
+const tutorial={...acts,
+ 'C02-06':(s,p)=>p.visit('ferrum'),'C03-06':s=>{const f=s.plan.furnace;assert(s.c.build('furnace',f.x,f.z,f.dir).ok);s.back();},
+ 'C03-01':s=>{s.back();s.v.screen='build';},
+ 'C04-03':(s,p)=>{s.back();smelt(s,p,22);p.sell('ferrum','plate',16);ticks(s.c,2);s.v.screen='ferrum';},
+ 'C04-05':(s,p)=>{acts['C04-04'](s,p);acts['C04-05'](s,p);},
+ 'C04-10':(s,p)=>{smelt(s,p,3);acts['C04-10'](s,p);},'C04-11':(s,p)=>{s.back();burn(s,p,furnace(s));},
+};
+const engine=(c,saved)=>{const main=createTraining({...tutorialFor(c),saved});if(saved)main.restore(saved);return createSession({main,build:()=>createTraining(scriptFor(c)),version:trainingScript.version,saved,optional:n=>n>LAST_TUTORIAL_CHAPTER});};
 // Grava e reabre pelo formato de arquivo do jogo.
 function reopen(s,t,micro){
  const state={schema:1,savedAt:1,camera:{position:[110,20,110],target:[96,0,96]},core:s.c.exportState(),trainingStep:t.legacy,trainingPan:true,trainingZoom:true,training:{...t.save(),plan:s.guide.save(),auto:s.w.autonomy.save(),micro:micro.save()}};
@@ -60,26 +69,32 @@ function reopen(s,t,micro){
 }
 function play(){
  let c,guide,plan;for(let n=0;;n++){assert(n<200);c=make();guide=createGuide();plan=guide.get(c);if(!plan?.mine||!plan.route)continue;break;}
- let s=world(c,guide);s.plan=plan;let t=engine(c),micro=createMicro({v:1,state:{}}),p=player(s),n=1;const seen=[];
+ let s=world(c,guide);s.plan=plan;s.w.pan=s.w.zoom=false;let t=engine(c),micro=createMicro({v:1,state:{}}),p=player(s),n=1,done=null;const seen=[];
  assert.equal(c.getCash(),0);assert.equal(Object.values(c.inv).reduce((a,b)=>a+b,0),0);
  t.update(s.w);
- for(let g=0;t.step;g++){
-  assert(g<200);const id=t.id,cash=s.c.getCash();assert(acts[id],'sem ação para '+id);
-  try{acts[id](s,p,t);}catch(e){e.message=id+': '+e.message;throw e;}
+ for(let g=0,next=[5,8,9,10,11];t.step||next.length;g++){
+  if(!t.step){ // aulas, na ordem em que o assunto costuma aparecer
+   if(g&&!done)done={cash:s.c.getCash(),steps:seen.length,min:s.c.getClock()*.4/60};
+   s.back();[s,t,micro]=reopen(s,t,micro);p=player(s);n=next.shift();assert.equal(lessonNeeds(n,s.w),null);assert(t.startChapter(n),'aula '+n);if(n===11)s.w.autonomy.observe(s.c);t.update(s.w);continue;
+  }
+  assert(g<200);const id=t.id,cash=s.c.getCash(),act=(t.extra?acts:tutorial)[id];assert(act,'sem ação para '+id);
+  try{act(s,p,t);}catch(e){e.message=id+': '+e.message;throw e;}
   if(t.step?.chapter===11)s.w.autonomy.observe(s.c,t.id==='C11-05');
   t.update(s.w);micro.scan(s.w);assert.notEqual(t.id,id,id+' não terminou · '+said(t.step??{prompt:()=>''},s.w)+' · '+cash);seen.push(id);s.v.read=null;s.v.withdrawn={};s.v.stateRead=false;
-  if(t.step&&t.step.chapter!==n){n=t.step.chapter;s.back();[s,t,micro]=reopen(s,t,micro);p=player(s);if(n===11)s.w.autonomy.observe(s.c);t.update(s.w);}
+  if(t.step&&!t.extra&&t.step.chapter!==n){n=t.step.chapter;s.back();[s,t,micro]=reopen(s,t,micro);p=player(s);t.update(s.w);}
  }
- return {s,t,micro,seen};
+ return {s,t,micro,seen,done};
 }
-test('de R$ 0 ao fim de C11, com save entre os capítulos e tudo pago pela própria fábrica',()=>{
+test('de R$ 0 ao fim das aulas, com save entre os capítulos e tudo pago pela própria fábrica',()=>{
  let r;for(let tries=0;!r;tries++)try{r=play();}catch(e){if(tries>=2||!/^C(04-06|04-1|05-02|09-05|11-01|11-03)/.test(e.message))throw e;} // mapa sem lugar para o jogador automático
- const {s,t,micro,seen}=r;
+ const {s,t,micro,seen,done}=r;
+ assert(seen.slice(0,done.steps).every(id=>required.includes(id)));assert(done.steps>=24,'quem já tem carvão na fornalha não refaz essa etapa');assert(required.every(id=>['done','known'].includes(t.status(id))));
  assert(t.finished);assert.equal(t.index,142);// Os contratos ainda não abriram ao passar por C06: o capítulo não se aplica e não trava os seguintes.
- assert(t.chapters().every(c=>c.state===([6,7].includes(c.n)?'off':'done')));
- const list=trainingScript.steps.map(x=>t.status(x.id));assert(!list.includes('skipped'));assert(list.filter(x=>x==='off').length<=39,String(list.filter(x=>x==='off').length));
- assert(seen.length>100,seen.length+' etapas jogadas');assert(s.c.getCash()>0);
+ assert.deepEqual(t.chapters().filter(c=>c.state!=='done').map(c=>c.n),[6,7]);assert(t.chapters().every(c=>c.state==='done'||c.state==='off'));
+ assert(!trainingScript.steps.some(x=>t.status(x.id)==='skipped'));
+ assert(seen.length>75,seen.length+' etapas jogadas');assert(s.c.getCash()>0);
  // Depois do roteiro, os temas encontrados no caminho ficam disponíveis, um por vez.
  assert(micro.list().filter(x=>x.state==='new').length<=topics.length);
+ console.log('    fim do tutorial:',done.steps,'etapas ·',done.min.toFixed(1),'min simulados · R$',done.cash);
  console.log('   ',seen.length,'etapas jogadas · saldo final R$',s.c.getCash(),'·',Math.round(s.c.getClock()*.4/60),'min simulados · produtos vendidos:',s.c.varietyStatus().sold,'· linhas:',s.c.varietyStatus().lines,'· contratos:',s.c.varietyStatus().contracts,'· temas encontrados:',micro.list().filter(x=>x.state==='new').map(x=>x.id).join(' '));
 });

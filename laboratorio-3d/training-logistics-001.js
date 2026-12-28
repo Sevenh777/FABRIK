@@ -1,7 +1,7 @@
 // Capítulo C04 — Automação logística (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines: linhas do jogador (training-lines-001.js). view.start: linha cuja saída o jogador já marcou.
 // A ordem da lista é a de jogo: C04-19 a C04-21 (plano B) substituem C04-14 a C04-17, e C04-18 fecha os dois.
-import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=006';
+import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=007';
 import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=005';
 
 // Quantidades da lição. Preços e receitas vêm sempre do jogo.
@@ -75,6 +75,31 @@ const smelting=left=>onMap(w=>{
  return trouble(w)||'Fundindo · recolha antes de a saída encher';
 });
 const smeltTarget=w=>{const f=machine(w,'furnace');return !f||f.out?.plate||(f.buf?.iron||f.t)&&fuelOf(f)?'furnace':!f.buf?.iron&&!has(w,'iron')?'iron':!fuelOf(f)&&!has(w,'coal')?'coal':'furnace';};
+// Ciclo até ter o que vender: colher um lote, fundir, recolher e vender. A fase sai do que o jogador tem.
+export const forgePhase=w=>{
+ const f=machine(w,'furnace'),v=view(w),ore=oreOf(w),busy=!!f&&(f.t>0||!!f.out?.plate||f.buf?.iron>0),gathering=v.tool==='hand'&&!f?.out?.plate;
+ if(spare(w)||has(w,'plate')>lesson.keep&&(v.visiting||v.screen==='ferrum'))return 'sell';
+ if(ore<lesson.ore&&(gathering||!busy))return 'iron';
+ const coal=Math.ceil(ore/4);
+ if(ore&&coalOf(w)<coal&&(gathering||!coalOf(w)))return 'coal';
+ return 'smelt';
+};
+const selling16=w=>counter('Vender → Ferro → quantidade '+Math.max(1,has(w,'plate')-lesson.keep)+' → Vender')(w);
+const forge=w=>{
+ const k=forgePhase(w);
+ return k==='sell'?selling16(w):k==='iron'?onMap(w=>gather(w,'iron',oreOf(w),lesson.ore))(w):k==='coal'?onMap(w=>gather(w,'coal',coalOf(w),Math.ceil(oreOf(w)/4)))(w):smelting(()=>lesson.ore)(w);
+};
+// Campos da etapa que acompanham a fase. busy: enquanto o ciclo é o assunto da etapa.
+const forging=(busy=()=>true,done={})=>{
+ const pick=(w,name,value)=>busy(w)?value():done[name];
+ return {
+  seller:w=>pick(w,'seller',()=>forgePhase(w)==='sell'?'ferrum':null),panel:w=>pick(w,'panel',()=>forgePhase(w)==='sell'?'ferrum':'machine'),
+  tool:w=>pick(w,'tool',()=>({iron:'hand',coal:'hand',smelt:smeltTool(w)})[forgePhase(w)]??null),pickup:w=>!!pick(w,'pickup',()=>forgePhase(w)==='smelt'&&smeltTool(w)==='hand'),
+  target:w=>pick(w,'target',()=>({iron:'iron',coal:'coal',smelt:smeltTarget(w)})[forgePhase(w)]??'ferrum'),
+  focus:w=>pick(w,'focus',()=>{const f=machine(w,'furnace'),k=forgePhase(w);return k==='sell'?['[data-tab=sell]:not(.active)','[data-trade="sale-plate"] .buyAction']:k!=='smelt'?[]:(f?.buf?.iron||0)<6&&has(w,'iron')?['[data-feed=iron] [data-n="10"]']:!fuelOf(f)?['[data-feed=coal] [data-n="1"]']:[];}),
+ };
+};
+const after=(lead,text)=>typeof text==='string'?lead+text:Object.fromEntries(Object.entries(text).map(([k,v])=>[k,lead+v]));
 const smeltTool=w=>machine(w,'furnace')?.out?.plate?'hand':'inspect';
 
 // Primeira causa de parada. text: o que dizer quando está tudo certo.
@@ -151,15 +176,15 @@ export const logisticsSteps=[
   item:'plate',panel:'machine',tool:smeltTool,pickup:w=>smeltTool(w)==='hand',target:smeltTarget,applies:w=>!owned(w),goal:lesson.iron,since:true,quick:'Funda 16 ferros',
   focus:w=>{const f=machine(w,'furnace');return (f?.buf?.iron||0)<6&&has(w,'iron')?['[data-feed=iron] [data-n="10"]']:!fuelOf(f)?['[data-feed=coal] [data-n="1"]']:[];},
   prompt:smelting(w=>lesson.iron),read:w=>w.core.counters().produced.plate||0}),
- shop({id:'C04-03',legacy:11,title:'Venda 16 ferros na FERRUM',action:'Em Vender, escolha 16 em Ferro e confirme.',help:'O ferro pronto vale mais que o minério. Guarde 6: três deles viram as primeiras esteiras.',item:'plate',applies:buying,since:true,quick:'Venda 16 ferros na '+FERRUM,
-  focus:['[data-tab=sell]:not(.active)','[data-trade="sale-plate"] .buyAction'],prompt:w=>has(w,'plate')?counter('Vender → Ferro → quantidade 16 → Vender')(w):collectIron('O ferro acabou. Funda mais na fornalha')(w),
+ shop({id:'C04-03',legacy:11,title:'Funda e venda 16 ferros',action:'Colete 16 minérios e 4 carvões, funda e venda o ferro na '+FERRUM+'.',help:'O ferro pronto vale mais que o minério. Guarde 6: três deles viram as primeiras esteiras.',item:'plate',applies:buying,since:true,quick:'Funda e venda 16 ferros',
+  ...forging(),prompt:forge,
   read:w=>sold(w).manual.plate||0}),
  shop({id:'C04-04',legacy:13,skill:'Economia',title:'Junte o preço da mineradora',action:'Repita: colete, funda e venda até pagar a mineradora.',help:'Venda também o minério que sobrar. Se o preço cair, alterne minério, carvão e ferro: ele volta em menos de um minuto.',item:'mine',
   applies:ferrum,seller:w=>view(w).visiting||spare(w)?'ferrum':null,panel:w=>view(w).visiting?'ferrum':'machine',tool:w=>view(w).visiting?null:smeltTool(w),pickup:w=>smeltTool(w)==='hand',target:smeltTarget,quick:'Junte o preço da mineradora',
   prompt:w=>'Faltam R$ '+gap(w)+' · '+(view(w).visiting||spare(w)?spare(w)?'venda ferro e minério':'volte ao mapa e funda mais':has(w,'iron')||machine(w,'furnace')?.buf?.iron||machine(w,'furnace')?.out?.plate?'funda, recolha e venda':'colete minério e carvão e funda mais'),
   read:w=>+(owned(w)||!gap(w))}),
- shop({id:'C04-05',legacy:13,title:'Compre a mineradora',action:'Em Comprar, compre uma mineradora.',help:'Ela extrai minério sozinha, enquanto tiver carvão.',item:'mine',applies:ferrum,quick:'Compre a mineradora',
-  focus:['[data-tab=buy]:not(.active)','[data-trade="equipment-mine"] .buyAction'],prompt:w=>gap(w)?'Faltam R$ '+gap(w)+' · venda mais ferro ou minério':counter('Comprar → Mineradora · R$ '+price(w.core))(w),read:w=>+owned(w)}),
+ shop({id:'C04-05',legacy:13,title:'Compre a mineradora',action:'Em Comprar, compre uma mineradora.',help:'Ela extrai minério sozinha, enquanto tiver carvão. Falta dinheiro? Repita: colete, funda e venda.',item:'mine',applies:ferrum,quick:'Compre a mineradora',
+  ...forging(gap,{seller:'ferrum',panel:'ferrum',target:'ferrum',focus:['[data-tab=buy]:not(.active)','[data-trade="equipment-mine"] .buyAction']}),prompt:w=>gap(w)?after('Faltam R$ '+gap(w)+' · ',forge(w)):counter('Comprar → Mineradora · R$ '+price(w.core))(w),read:w=>+owned(w)}),
  c04({id:'C04-06',legacy:14,skill:'Posicionamento',title:'Coloque a mineradora na jazida',action:'Coloque a mineradora na marca amarela, com a SAÍDA virada para onde aponta a seta.',help:'Ela ocupa 2 × 2 células sobre a jazida de ferro. As setas no chão mostram por onde o minério vai seguir. Outro lugar também serve, se a linha alcançar a fornalha.',
   item:'mine',panel:'build',buy:needsMine,spot:'mine',frame:true,line:'feed',build:w=>view(w).tool==='mine'?null:'mine',focus:placeFocus('mine','extract'),quick:'Coloque a mineradora na jazida de ferro',
   prompt:w=>lines(w).furnace===null?'Falta a fornalha: construa outra perto do ferro':mined(w)?'A saída não alcança a fornalha: selecione a mineradora e use Girar ou Mover':placing('mine','Extração','Mineradora')(w),read:w=>+(!!lines(w).feed?.path||fedByLine(w)&&mined(w))}),
@@ -168,8 +193,8 @@ export const logisticsSteps=[
   prompt:laying('feed','Esteira escolhida'),read:w=>+(view(w).tool==='belt'&&!missing(w,'feed')||done(w,'feed'))})),
  c04(belt('feed',{id:'C04-09',legacy:16,panel:'build',skill:'Portas',title:'Marque a saída da mineradora',action:'Marque o ponto 1, na SAÍDA da mineradora.',help:'A linha começa sempre na saída de uma máquina. As setas amarelas no chão mostram o percurso e o sentido.',quick:'Marque a saída da mineradora',
   prompt:laying('feed',{touch:'Toque em 1, na saída da mineradora',mouse:'Clique em 1, na saída da mineradora',pad:'Mire na saída da mineradora e pressione A'}),read:w=>+(view(w).start==='feed'||done(w,'feed'))})),
- c04(belt('feed',{id:'C04-10',legacy:16,panel:'build',title:'Leve a esteira à fornalha',action:'Marque o ponto 2, na ENTRADA da fornalha, e confirme em ✓.',help:'Confira se as setas apontam para a fornalha antes de confirmar. '+helpBelt,quick:'Leve a esteira até a fornalha',
-  prompt:laying('feed',{touch:'Toque em 2, na entrada da fornalha, e em ✓',mouse:'Clique em 2, na entrada da fornalha, e em ✓',pad:'Mire na entrada da fornalha, pressione A e depois RT'}),read:w=>+done(w,'feed')})),
+ c04(belt('feed',{id:'C04-10',legacy:16,panel:'build',title:'Leve a esteira à fornalha',action:'Marque 1 na SAÍDA da mineradora, 2 na ENTRADA da fornalha e confirme em ✓.',help:'Confira se as setas apontam para a fornalha antes de confirmar. '+helpBelt,quick:'Leve a esteira até a fornalha',
+  prompt:w=>laying('feed',view(w).start!=='feed'?{touch:'Toque em 1, na saída da mineradora',mouse:'Clique em 1, na saída da mineradora',pad:'Mire na saída da mineradora e pressione A'}:{touch:'Toque em 2, na entrada da fornalha, e em ✓',mouse:'Clique em 2, na entrada da fornalha, e em ✓',pad:'Mire na entrada da fornalha, pressione A e depois RT'})(w),read:w=>+done(w,'feed')})),
  work('furnace',{id:'C04-11',legacy:16,title:'Abasteça a fornalha',action:'Abra a fornalha e coloque 20 carvões.',help:'O minério agora chega sozinho, mas o carvão ainda é por sua conta.',quick:'Coloque 20 carvões na fornalha',read:w=>+fuelled(w,'furnace')}),
  c04({id:'C04-12',legacy:16,skill:'Diagnóstico',title:'Veja o minério chegar',action:'Acompanhe o minério da mineradora até a fornalha.',help:'Se parar, a instrução aponta a causa: carvão, sentido da esteira ou linha incompleta.',item:'iron',line:'feed',target:watched('feed'),quick:'Acompanhe o minério',
   prompt:watching('feed','Minério a caminho da fornalha'),read:w=>+(!!lines(w).feed?.linked&&fedByLine(w))}),

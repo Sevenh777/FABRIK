@@ -24,11 +24,12 @@ function readProgress(raw,steps,version){
 //  read: medida atual. since: conta só o que acontecer depois de a etapa começar.
 //  legacy: número equivalente nos saves até a 0.3.107. fresh: etapa que não existia neles.
 // legacyIndex: esse número, no save aberto. entry(n): posição correspondente no roteiro atual.
+// only(id): só estas etapas são jogadas; as outras constam como não aplicáveis.
 // end: número de quem terminou. upgrade(saved): traz o progresso de um roteiro anterior.
-export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end=steps.length,upgrade=x=>x}){
+export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end=steps.length,upgrade=x=>x,only=null}){
  const known=new Set(steps.map(s=>s.id));
  if(known.size!==steps.length)throw Error('ID de etapa repetido');
- let results={},active=null,from;
+ let results={},active=null,from,interrupted=null;
  const index=()=>Object.keys(results).length;
  const legacyAt=i=>i>=steps.length?end:steps[i].legacy??i;
 
@@ -41,10 +42,15 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
   const n=Math.max(0,Math.min(steps.length,Number.isInteger(position)?entry(Math.max(0,position)):0));
   results=Object.fromEntries(steps.slice(0,n).map(s=>[s.id,s.fresh?'off':'done']));active=null;from=undefined;
  }
- start(saved,legacyIndex);
-
  const current=()=>steps[index()]??null;
  const finish=result=>{results[current().id]=result;active=null;from=undefined;};
+ // Etapas fora do roteiro que ficaram em aberto num save anterior.
+ function open(state,position){
+  start(state,position);interrupted=null;
+  if(index()&&only&&current()&&!only(current().id))interrupted=current().chapter;
+  while(only&&current()&&!only(current().id))finish('off');
+ }
+ open(saved,legacyIndex);
  const status=id=>!known.has(id)?null:results[id]??(id===current()?.id?'active':'locked');
  const goal=ctx=>{const g=current()?.goal??1;return typeof g==='function'?g(ctx):g;};
  function progress(ctx){
@@ -57,7 +63,7 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
   const changed=[];
   for(let s;(s=current());){
    const seen=active===s.id;
-   if(s.applies&&!s.applies(ctx,status)){changed.push([s.id,'off']);finish('off');continue;}
+   if(only&&!only(s.id)||s.applies&&!s.applies(ctx,status)){changed.push([s.id,'off']);finish('off');continue;}
    if(!seen){active=s.id;from=s.since?Number(s.read(ctx))||0:undefined;}
    // O contador voltou atrás (outro mundo ou save restaurado): conta de novo a partir daqui.
    else if(s.since)from=Math.min(from??Infinity,Number(s.read(ctx))||0);
@@ -76,6 +82,8 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
    return current()?{id:n,at:list.indexOf(current())+1,of:list.length}:null;
   },
   get step(){return current();},
+  // Capítulo que estava em curso ao abrir um save, se o roteiro já não passa por ele.
+  get interrupted(){return interrupted;},
   get id(){return current()?.id??null;},
   get finished(){return !current();},
   is:(...ids)=>ids.includes(current()?.id),
@@ -93,8 +101,8 @@ export function createTraining({steps,version,saved,legacyIndex=0,entry=n=>n,end
    while(current()?.chapter===n)finish('skipped');
    return true;
   },
-  reset(){start(null,0);},
-  restore(state){start(state,undefined);},
+  reset(){open(null,0);},
+  restore(state){open(state,undefined);},
   save:()=>({v:TRAINING_SAVE,script:version,active,steps:{...results},...(from===undefined?{}:{from})}),
  };
 }
