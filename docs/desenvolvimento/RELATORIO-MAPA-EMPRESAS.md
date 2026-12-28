@@ -1,6 +1,6 @@
 # Mapa com as empresas — LAB 0.3.137
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.136. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.136. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovado e mesclado (PR #104).
 
 ## Pedido do proprietário
 Durante o tutorial: falta um mapa que mostre onde ficam as empresas, com o nome delas; e o botão de localizar a empresa troca sozinho para o Modo operacional, o que incomoda.
