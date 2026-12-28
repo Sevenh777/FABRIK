@@ -2,7 +2,7 @@
 // view.lines: linhas do jogador (training-lines-001.js). view.start: linha cuja saída o jogador já marcou.
 // A ordem da lista é a de jogo: C04-19 a C04-21 (plano B) substituem C04-14 a C04-17, e C04-18 fecha os dois.
 import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=006';
-import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=004';
+import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=005';
 
 // Quantidades da lição. Preços e receitas vêm sempre do jogo.
 export const lesson={ore:16,coal:4,iron:16,keep:6,fuel:15};
@@ -190,10 +190,10 @@ export const logisticsSteps=[
   build:w=>view(w).tool==='storage'?null:'storage',focus:placeFocus('storage','logistics'),quick:'Coloque o depósito na marca',prompt:placing('storage','Logística','Depósito'),read:w=>+!!lines(w).store}),
  planB(belt('store',{id:'C04-20',panel:'build',title:'Ligue a fornalha ao depósito',action:'Marque 1 na saída da fornalha, 2 na entrada do depósito e confirme em ✓.',help:'A etapa termina quando o primeiro ferro chega. '+helpBelt,quick:'Ligue a fornalha ao depósito',
   prompt:w=>done(w,'store')?watching('store','Ferro a caminho do depósito')(w):laying('store',{touch:'Toque em 1 na fornalha, em 2 no depósito e em ✓',mouse:'Clique em 1 na fornalha, em 2 no depósito e em ✓',pad:'Pressione A na fornalha, A no depósito e RT'})(w),read:w=>+(done(w,'store')&&stock(w)>0)})),
- planB({id:'C04-21',lesson:1,skill:'Comércio',title:'Retire e venda o ferro',action:'Abra o depósito, retire o ferro e venda na '+FERRUM+'.',help:'Use Transferência manual → Retirar material. Depósito cheio só pausa a linha; retirar libera.',item:'plate',applies:(w,status)=>status('C04-17')==='off'&&ferrum(w),since:true,
+ planB({id:'C04-21',lesson:1,skill:'Comércio',title:'Retire e venda o ferro',action:'Abra o depósito, retire o ferro e venda na '+FERRUM+'.',help:'Use Guardar e retirar → Retirar material. Depósito cheio só pausa a linha; retirar libera.',item:'plate',applies:(w,status)=>status('C04-17')==='off'&&ferrum(w),since:true,
   seller:w=>selling(w)?'ferrum':null,panel:w=>selling(w)?'ferrum':'machine',near:(l,withdrawn)=>withdrawn?.plate?null:l.store?.target,tool:'inspect',target:w=>stock(w)?{...w.core.coords(lines(w).store.target),radius:1.3}:watched('store')(w),quick:'Retire o ferro e venda',
   focus:w=>selling(w)?['[data-tab=sell]:not(.active)','[data-trade="sale-plate"] .buyAction']:['[data-transfer]:not([open]) summary','[data-withdraw]'],
-  prompt:w=>selling(w)?counter('Vender → Ferro → escolha a quantidade → Vender')(w):stock(w)?atDepot(w,lines(w).store.target,'Transferência manual → Ferro → Retirar material'):watching('store','Aguarde o ferro chegar ao depósito')(w),read:w=>sold(w).manual.plate||0}),
+  prompt:w=>selling(w)?counter('Vender → Ferro → escolha a quantidade → Vender')(w):stock(w)?atDepot(w,lines(w).store.target,'Guardar e retirar → Ferro → Retirar material'):watching('store','Aguarde o ferro chegar ao depósito')(w),read:w=>sold(w).manual.plate||0}),
  c04({id:'C04-18',legacy:18,lesson:4,skill:'Operação',title:'Reponha carvão nas duas máquinas',action:'Complete o carvão da mineradora e da fornalha.',help:'O abastecimento ainda é manual. A linha volta sozinha quando há carvão.',item:'coal',panel:'machine',tool:'inspect',buy:needsMine,
   target:w=>lowest(w)==='mine'&&has(w,'coal')?'mine':has(w,'coal')?'furnace':'coal',focus:['[data-feed=coal] [data-n="10"]'],quick:'Reponha carvão nas duas máquinas',
   prompt:onMap(w=>{const k=lowest(w),v=view(w);if(!machine(w,k==='mine'?'miner':k))return lineTrouble(w.core,lines(w),'feed')?.text??'Falta uma máquina';if(!has(w,'coal'))return gather(w,'coal',0,lesson.fuel);

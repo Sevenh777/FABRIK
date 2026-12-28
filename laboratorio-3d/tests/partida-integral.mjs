@@ -11,8 +11,9 @@ import {trainingTasks} from '../training-002.js';
 import {createGuide} from '../guide-positions-001.js';
 import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../save-transfer-001.js';
 import {expedition} from '../training-chapters-001.js';
-import {actions as later,make,world,player,ticks,said,copy} from './apoio/treinamento.mjs';
+import {actions as later,make as raw,world,player,ticks,said,copy} from './apoio/treinamento.mjs';
 
+const make=state=>raw(state,{progression:true});
 const furnace=s=>s.L().furnace,burn=(s,p,i,n=20)=>{const q=s.c.coords(i);p.need('coal',n);for(let k=n;k&&!s.c.feed(q.x,q.z,'coal',k);)k--;};
 // Funde n ferros à mão na única fornalha.
 function smelt(s,p,n){
@@ -74,10 +75,11 @@ function play(){
 test('de R$ 0 ao fim de C11, com save entre os capítulos e tudo pago pela própria fábrica',()=>{
  let r;for(let tries=0;!r;tries++)try{r=play();}catch(e){if(tries>=2||!/^C(04-06|04-1|05-02|09-05|11-01|11-03)/.test(e.message))throw e;} // mapa sem lugar para o jogador automático
  const {s,t,micro,seen}=r;
- assert(t.finished);assert.equal(t.index,142);assert(t.chapters().every(c=>c.state==='done'));
- const list=trainingScript.steps.map(x=>t.status(x.id));assert(!list.includes('skipped'));assert(list.filter(x=>x==='off').length<=11,String(list.filter(x=>x==='off').length));
- assert(seen.length>110,seen.length+' etapas jogadas');assert(s.c.getCash()>0);
+ assert(t.finished);assert.equal(t.index,142);// Os contratos ainda não abriram ao passar por C06: o capítulo não se aplica e não trava os seguintes.
+ assert(t.chapters().every(c=>c.state===(c.n===6?'off':'done')));
+ const list=trainingScript.steps.map(x=>t.status(x.id));assert(!list.includes('skipped'));assert(list.filter(x=>x==='off').length<=26,String(list.filter(x=>x==='off').length));
+ assert(seen.length>100,seen.length+' etapas jogadas');assert(s.c.getCash()>0);
  // Depois do roteiro, os temas encontrados no caminho ficam disponíveis, um por vez.
  assert(micro.list().filter(x=>x.state==='new').length<=topics.length);
- console.log('   ',seen.length,'etapas jogadas · saldo final R$',s.c.getCash(),'·',Math.round(s.c.getClock()*.4/60),'min simulados · temas encontrados:',micro.list().filter(x=>x.state==='new').map(x=>x.id).join(' '));
+ console.log('   ',seen.length,'etapas jogadas · saldo final R$',s.c.getCash(),'·',Math.round(s.c.getClock()*.4/60),'min simulados · produtos vendidos:',s.c.varietyStatus().sold,'· linhas:',s.c.varietyStatus().lines,'· contratos:',s.c.varietyStatus().contracts,'· temas encontrados:',micro.list().filter(x=>x.state==='new').map(x=>x.id).join(' '));
 });

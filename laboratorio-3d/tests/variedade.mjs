@@ -1,0 +1,62 @@
+// Produto novo, marcos e contratos mais tarde (LAB 0.3.128): regra real, sem progression:false.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createFabrik3DCore} from '../fabrik-regiao-043.js';
+import {createVillageRoads} from '../village-roads-001.js';
+import {varietyRules} from '../economy-001.js';
+
+const make=(state,extra={})=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,...extra});
+const base=make().exportState(),copy=x=>structuredClone(x);
+const world=(fn=()=>{})=>{const s=copy(base);fn(s);return make(s);};
+const ticks=(c,n)=>{while(n--)c.tick();};
+const sold=(s,auto,manual=[])=>{for(const k of auto)s.tutorialSales.auto[k]=10;for(const k of manual)s.tutorialSales.manual[k]=1;s.variety={paid:auto};};
+const five=s=>sold(s,['plate','gear'],['wire','plank','brick']);
+const offers=c=>['lumber','vertice','infin','nexus','atlas'].map(k=>c[k+'Order']()).filter(o=>o?.offer);
+
+test('o prêmio sai uma vez, na décima unidade, e não volta ao recarregar',()=>{
+ let c=world(s=>{s.inv.plate=30;s.inv.iron=30;});
+ const value=c.I.plate[2];
+ assert(c.sellToCompany('ferrum','plate',9,c.companyCounter('ferrum')).ok);ticks(c,2);
+ assert.deepEqual(c.takeVarietyEvents(),[]);const before=c.getCash();
+ assert(c.sellToCompany('ferrum','plate',1,c.companyCounter('ferrum')).ok);ticks(c,2);
+ const [event]=c.takeVarietyEvents();assert.equal(event.product,'plate');assert.equal(event.reward,value*10);
+ assert(c.getCash()-before>=value*10&&c.getCash()-before<value*13);
+ assert(c.R[event.next][0].plate>0,'a receita sugerida usa o produto: '+event.next);
+ c=make(c.exportState());const again=c.getCash();
+ assert(c.sellToCompany('ferrum','plate',15,c.companyCounter('ferrum')).ok);ticks(c,2);
+ assert.deepEqual(c.takeVarietyEvents(),[]);assert(c.getCash()-again<value*18);
+ assert(c.sellToCompany('ferrum','iron',30,c.companyCounter('ferrum')).ok);ticks(c,2);
+ assert.deepEqual(c.takeVarietyEvents(),[],'recurso natural não paga prêmio');
+});
+
+test('contratos: nenhuma oferta antes de 5 produtos e 2 linhas; depois, começam pela TIMBER',()=>{
+ for(const fn of [()=>{},s=>sold(s,['plate'],['wire','plank','brick','gear']),s=>sold(s,['plate','gear'],['wire','plank'])]){
+  const c=world(s=>{fn(s);s.regions=s.regions.map(()=>true);});ticks(c,1500);
+  assert.equal(c.varietyStatus().contracts,false);assert.equal(offers(c).length,0);assert.equal(c.lumberOrder().available,false);
+  assert.equal(c.firstTimberOrder(),null);assert.equal(c.acceptFirstTimberOrder(),false);
+ }
+ const c=world(five);assert.equal(c.varietyStatus().contracts,true);assert.equal(c.firstTimberOrder().quantity,10);assert(c.acceptFirstTimberOrder());
+ const back=make(c.exportState());assert.equal(back.firstTimberOrder().accepted,true);
+});
+
+test('no começo dos contratos: uma empresa por vez e só ofertas comuns',()=>{
+ const c=world(s=>{five(s);s.regions=s.regions.map(()=>true);Object.assign(s.produced,{plate:900,gear:900,plank:900,wire:900,brick:900});for(const m of [s.grid.find(m=>m?.type==='lumberyard'),...s.villageRoads.sites])if(m.company)m.company.rep=60;});
+ let seen=0;for(let i=0;i<9000;i++){c.tick();const o=offers(c);assert(o.length<=1);if(o.length){seen++;assert.equal(o[0].offer.type,'common');}}
+ assert(seen>0);
+ const later=world(s=>{five(s);s.regions=s.regions.map(()=>true);s.grid.find(m=>m?.type==='lumberyard').company.completed=varietyRules.regular.completed;Object.assign(s.produced,{plate:900,gear:900,plank:900,wire:900,brick:900});});
+ let most=0;for(let i=0;i<3000;i++){later.tick();most=Math.max(most,offers(later).length);}assert(most>1);
+});
+
+test('saves anteriores: contratos em curso continuam e o que já foi vendido não paga atrasado',()=>{
+ const c=world(s=>{delete s.variety;s.tutorialSales.manual.plate=50;s.inv.plate=20;s.timberIntro={delivered:4};});
+ assert.equal(c.varietyStatus().contracts,true);assert.equal(c.firstTimberOrder().delivered,4);
+ assert(c.sellToCompany('ferrum','plate',20,c.companyCounter('ferrum')).ok);ticks(c,2);assert.deepEqual(c.takeVarietyEvents(),[]);
+ const done=world(s=>{s.grid.find(m=>m?.type==='lumberyard').company.completed=1;});assert.equal(done.varietyStatus().contracts,true);
+ assert.throws(()=>world(s=>{s.variety={paid:['plate','plate']};}));assert.throws(()=>world(s=>{s.variety={};}));
+});
+
+test('Modo Teste não paga prêmio e todo produto do catálogo é fabricado',()=>{
+ const c=make(copy(base),{sandbox:true});assert.deepEqual(c.takeVarietyEvents(),[]);
+ const v=world().varietyStatus();assert.equal(v.sold,0);assert(v.total>=30);assert.equal(v.next,'plate');
+ console.log('   ',v.total,'produtos; primeira sugestão:',v.next);
+});

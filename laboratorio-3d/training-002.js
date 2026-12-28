@@ -93,7 +93,7 @@ export function timberLesson(c){
  const route='Use Localizar para ver as entradas. A saída da máquina ou do depósito deve apontar para uma das três setas amarelas.';
  if(moving||(lane?.linked&&lane.store?.export&&lane.store.dir===lane.dir&&stock))
   return lesson('Recebidos '+o.delivered+' de '+o.quantity,'Acompanhe a entrada de '+name+' na TIMBER.',
-   'Faltam '+left+'. Se a contagem parar, confira a saída automática, o sentido das esteiras e o estoque. Para repor, fabrique '+name+' em Construir → Produtos e use Transferência manual → Guardar quantidade no depósito. Só o último item libera o pagamento.');
+   'Faltam '+left+'. Se a contagem parar, confira a saída automática, o sentido das esteiras e o estoque. Para repor, fabrique '+name+' em Construir → Produtos e use Guardar e retirar → Guardar quantidade no depósito. Só o último item libera o pagamento.');
  if(missing&&!stock&&!['plank','crate'].includes(k))return lesson('Produza '+missing+' × '+name,'Consulte '+name+' no Guia industrial para ver a máquina e os materiais.',
   'Este produto não pode ser feito à mão. Compre a máquina indicada na empresa que a vende e recolha a produção.',null);
  if(missing&&!stock){
@@ -105,7 +105,7 @@ export function timberLesson(c){
    'Cada toque transforma uma madeira em duas tábuas.'+(crates?' Guarde as tábuas para fabricar as caixas.':' Confira a quantidade no estoque antes de sair.'),'lumberyard','plank');
   return lesson('Monte as caixas','Em Produtos, toque em Caixa mais '+missing+(missing===1?' vez.':' vezes.'),'Cada caixa consome quatro tábuas. A TIMBER precisa de caixas prontas para este lote.','lumberyard','crate');
  }
- if(!lane)return lesson('Ligue a produção à TIMBER',route,'Escolha Esteira em Construir → Logística e arraste até a entrada. Para enviar itens do inventário, use um Depósito com Saída automática e Transferência manual → Guardar quantidade.','lumberyard','belt');
+ if(!lane)return lesson('Ligue a produção à TIMBER',route,'Escolha Esteira em Construir → Logística e arraste até a entrada. Para enviar itens do inventário, use um Depósito com Saída automática e Guardar e retirar → Guardar quantidade.','lumberyard','belt');
  if(!lane.store){
   if(c.inv.wood<4&&!c.kit.storage)return lesson('Colete madeira para o depósito','Reúna quatro madeiras para construir um Depósito.',route,'wood');
   return lesson('Posicione o depósito','Localize o círculo. Em Construir → Logística, escolha Depósito.',
@@ -120,6 +120,6 @@ export function timberLesson(c){
  }
  if(!lane.store.export)return lesson('Ative a saída automática','Use Interagir e toque duas vezes no depósito.',
   'Em Saída automática, toque em DESATIVADA para mudar para ATIVADA. Assim a esteira pode retirar os produtos.',spot);
- return lesson('Envie '+left+' × '+name,'Abra o depósito, depois Transferência manual, e escolha '+name+'.',
+ return lesson('Envie '+left+' × '+name,'Abra o depósito, depois Guardar e retirar, e escolha '+name+'.',
   'Digite '+left+' e toque em Guardar quantidade. Se não couber tudo, repita quando abrir espaço. Deixe Receber em Todos os materiais. Confira o contador na TIMBER.',spot);
 }

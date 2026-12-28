@@ -1,6 +1,6 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
+Atualizado em 28/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
@@ -51,7 +51,7 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | 06 — Conclusão: C06 a C11, ajuda, microtutoriais, Central e cutscene introdutória | Aprovada e mesclada (PR #88, `9367cca`; `RELATORIO-FASE-06.md`) |
 | Projeto Éter fora dos menus | Aprovada e mesclada (PR #92) |
 | Tudo pelo mapa e pelo Modo operacional (LAB 0.3.127) | Aprovada e mesclada (PR #95; `RELATORIO-COMERCIO-PELO-MAPA.md`) |
-| Simplificação de menus, textos, tutorial, contratos e manutenção | Proposta em revisão (`PROPOSTA-SIMPLIFICACAO.md`) |
+| Simplificação de menus, textos, tutorial, contratos e manutenção | Plano aprovado (`PROPOSTA-SIMPLIFICACAO.md`). Entrega 1 (menus, textos, contratos mais tarde e produto novo, LAB 0.3.128) aguardando aprovação (`RELATORIO-SIMPLIFICACAO-1.md`). Faltam manutenção automática, tutorial curto e Em alta |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial: teste com iniciantes e em aparelho físico | Pendente |
 | Narrativa e cutscene final | Pendente |

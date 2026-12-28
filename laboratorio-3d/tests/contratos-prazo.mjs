@@ -12,7 +12,7 @@ function seeded(fn,seed=27){
   return fn();
  }finally{Math.random=random;}
 }
-const make=state=>seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads}));
+const make=state=>seeded(()=>createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads}));
 const start=make().exportState();
 start.regions=start.regions.map(()=>true);start.kit.belt=100;
 const load=change=>{const s=structuredClone(start);change?.(s);return make(s);};
@@ -114,7 +114,7 @@ function offers(key,rep,produced){
  for(let seed=1;seed<=60;seed++){
   const s=structuredClone(start);
   Object.assign(holder(s,key).company,{next:0,last:null,offer:null,contracts:undefined,active:null,rep});s.produced=produced;
-  const c=seeded(()=>createFabrik3DCore({size:192,empty:true,state:s,roadPlanner:createVillageRoads}),seed*7919);
+  const c=seeded(()=>createFabrik3DCore({progression:false,size:192,empty:true,state:s,roadPlanner:createVillageRoads}),seed*7919);
   found.push(orderOf(c,key));
  }
  return found.filter(o=>!o.description); // sem as especiais predefinidas

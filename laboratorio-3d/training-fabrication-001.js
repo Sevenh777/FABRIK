@@ -1,9 +1,9 @@
 // Capítulo C08 — Fabricação (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines.plant.gear: montadora do jogador e lugares calculados (training-plant-001.js). view.item: produto do mercado aberto.
 import {view,shopAt} from './training-chapters-001.js?v=006';
-import {fuelOf,lineTrouble} from './training-lines-001.js?v=004';
-import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,machine,sold,any,byButton,selling,stock} from './training-logistics-001.js?v=005';
-import {store,built,info,opened,target as depotTarget} from './training-storage-001.js?v=004';
+import {fuelOf,lineTrouble} from './training-lines-001.js?v=005';
+import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,machine,sold,any,byButton,selling,stock} from './training-logistics-001.js?v=006';
+import {store,built,info,opened,target as depotTarget} from './training-storage-001.js?v=005';
 
 export const lesson={plate:12,coal:3,gears:6,kits:10,fuel:20,enough:15};
 const VERTICE='VÉRTICE';
@@ -25,7 +25,7 @@ export const ironNear=l=>!l.sale?.linked&&l.store?l.store.target:null;
 export const ironTarget=w=>fromStore(w)?at(w,L(w).store.target):lineTrouble(w.core,L(w),planB(w)?'store':'sale')?.machine==='mine'?'mine':L(w).furnace==null?'furnace':{...at(w,L(w).furnace),collect:true};
 export const ironTool=w=>fromStore(w)?'inspect':'hand';
 export const fetchIron=(w,n)=>{
- if(fromStore(w))return atDepot(w,L(w).store.target,'Transferência manual → Ferro → Retirar material');
+ if(fromStore(w))return atDepot(w,L(w).store.target,'Guardar e retirar → Ferro → Retirar material');
  const t=lineTrouble(w.core,L(w),planB(w)?'store':'sale'),f=machine(w,'furnace');
  if(t&&!f?.out?.plate)return onMap(t.text)(w);
  return onMap(w=>view(w).screen&&view(w).screen!=='training'?'Feche e recolha '+n+' × ferro':view(w).tool==='hand'?'Toque e segure na fornalha ou nas esteiras com ferro · faltam '+n:'Escolha Coletar e recolha ferro na fornalha ou na esteira · faltam '+n)(w);
@@ -35,7 +35,7 @@ export const saving=(w,gap)=>{
  const v=view(w),lead='Faltam R$ '+gap+' · ';
  if(planB(w)){
   if(selling(w))return shopAt('ferrum','FERRUM.INC','Vender → Ferro → escolha a quantidade → Vender')(w);
-  if(stock(w))return atDepot(w,L(w).store.target,'Transferência manual → Ferro → Retirar material');
+  if(stock(w))return atDepot(w,L(w).store.target,'Guardar e retirar → Ferro → Retirar material');
  }
  const t=lineTrouble(w.core,L(w),planB(w)?'store':'sale');
  return v.screen&&v.screen!=='training'?lab:lead+(t?t.text:'a linha rende sozinha enquanto houver carvão');

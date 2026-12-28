@@ -11,7 +11,7 @@ import {createGuide} from '../guide-positions-001.js';
 import {createLines,follow} from '../training-lines-001.js';
 import {introTimberLane,introTimberLanes} from '../training-timber-intro-001.js';
 
-const make=state=>createFabrik3DCore({empty:true,size:192,state,roadPlanner:createVillageRoads});
+const make=state=>createFabrik3DCore({progression:false,empty:true,size:192,state,roadPlanner:createVillageRoads});
 const copy=x=>JSON.parse(JSON.stringify(x));
 const steps=trainingScript.steps.filter(s=>s.chapter===5),by=id=>steps.find(s=>s.id===id);
 const said=(s,w,d='touch')=>forDevice(s.prompt(w),d);

@@ -9,7 +9,7 @@ import {createTraining} from '../training-engine-001.js';
 import {expedition,furnacePrice,walkMark,markSide} from '../training-chapters-001.js';
 import {createHold,holdRules} from '../hold-collect-001.js';
 
-const make=state=>createFabrik3DCore({empty:true,size:192,state,roadPlanner:createVillageRoads});
+const make=state=>createFabrik3DCore({progression:false,empty:true,size:192,state,roadPlanner:createVillageRoads});
 const engine=(saved,n)=>createTraining({...trainingScript,saved,legacyIndex:n});
 const spot=(c,k)=>{const d=c.deposits.find(d=>d.k===k&&d.n>0&&d.cells.some(i=>c.unlocked(i)&&!c.grid[i]));return c.coords(d.cells.find(i=>c.unlocked(i)&&!c.grid[i]));};
 const take=(c,k,n)=>{for(let i=0;i<n;i++){const p=spot(c,k);assert(c.collect(p.x,p.z).ok,k);}};
@@ -66,7 +66,7 @@ test('quem já tem a fornalha não repete coleta nem vendas; o texto usa o preç
 });
 
 test('sem empresa no mapa, as etapas do balcão não se aplicam',()=>{
- const c=createFabrik3DCore({empty:true,size:192}),{w,v}=player(c),t=engine(undefined,2);
+ const c=createFabrik3DCore({progression:false,empty:true,size:192}),{w,v}=player(c),t=engine(undefined,2);
  assert(c.canHandBuild('furnace'));v.tool='hand';take(c,'iron',35);take(c,'coal',20);take(c,'wood',10);t.update(w);
  v.screen='inventory';t.update(w);
  assert.equal(t.id,'C03-01');assert.equal(t.status('C02-08'),'off');

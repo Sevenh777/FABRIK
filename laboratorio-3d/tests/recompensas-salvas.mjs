@@ -17,7 +17,7 @@ function seeded(fn,seed=27){
   return fn();
  }finally{Math.random=random;}
 }
-const factory=create=>state=>seeded(()=>create({size:192,empty:true,state,roadPlanner:createVillageRoads}));
+const factory=create=>state=>seeded(()=>create({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads}));
 const make=factory(createFabrik3DCore);
 const site=(s,id)=>s.villageRoads.sites.find(p=>p.id===id);
 const lumber=s=>s.grid.find(m=>m?.type==='lumberyard');

@@ -2,15 +2,15 @@
 // view.read: campo que o jogador tocou. view.item: assunto do painel aberto (empresa, no histórico).
 // Pedido de apresentação da TIMBER; com a região dela já comprada, vale uma encomenda regular (seção 5.4).
 import {view,shopAt} from './training-chapters-001.js?v=006';
-import {lineTrouble} from './training-lines-001.js?v=004';
-import {has,lab,onMap,gather,atDepot,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton} from './training-logistics-001.js?v=005';
-import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=004';
+import {lineTrouble} from './training-lines-001.js?v=005';
+import {has,lab,onMap,gather,atDepot,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton} from './training-logistics-001.js?v=006';
+import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=005';
 
 export const lesson={iron:5};
 export const orderOf=w=>{
  const first=w.core.firstTimberOrder?.();
  if(first)return {...first,first:true};
- const o=w.core.lumberOrder?.();if(!o)return null;
+ const o=w.core.lumberOrder?.();if(!o?.available)return null; // antes de os contratos abrirem, o capítulo não se aplica
  const a=o.contracts?.[0],shown=a??o.offer;
  return {first:false,locked:o.locked,product:shown?.product??null,quantity:shown?.quantity??0,reward:shown?.reward??0,gain:shown?.gain??0,serial:shown?.serial,
   accepted:!!a||o.completed>0,completed:o.completed>0,delivered:a?a.delivered:o.completed>0?shown?.quantity??0:0,next:o.next};
@@ -38,7 +38,7 @@ const craft=onMap(w=>{
 });
 const orderPanel=text=>w=>{
  const v=view(w);
- return v.screen==='yard'?typeof text==='function'?text(w):text:byButton('Ver pedido',w);
+ return v.screen==='yard'?typeof text==='function'?text(w):text:byButton('Ver TIMBER',w);
 };
 const pay=w=>{const o=orderOf(w);return o.quantity+' × '+w.core.I[o.product][0]+' · R$ '+o.reward+' · reputação +'+o.gain;};
 const waiting=w=>{const o=orderOf(w);return !o.product?'Sem pedido agora. Um novo aparece aqui em instantes':o.locked?'A oferta espera a região Florestal':null;};
@@ -88,7 +88,7 @@ export const contractSteps=[
    :laying('timber',{touch:'Toque em 1 no depósito, em 2 na Expedição e em ✓',mouse:'Clique em 1 no depósito, em 2 na Expedição e em ✓',pad:'Pressione A no depósito, A na Expedição e RT'})(w)),read:w=>+(linked(w)||complete(w))})),
  near({id:'C06-07',lesson:7,skill:'Armazenamento',title:'Abra o depósito',action:'Abra o depósito da faixa da TIMBER.',help:'Você vai guardar as tábuas nele, como já fez com as pedras.',quick:'Abra o depósito',
   prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+(complete(w)||opened(w))}),
- near({id:'C06-08',lesson:7,panel:any,title:'Guarde as 10 tábuas',action:'Em Transferência manual, escolha Tábua, quantidade 10 e Guardar quantidade.',help:'Se o depósito recusar, veja em Receber se ele aceita Todos os materiais.',item:'plank',goal:w=>orderOf(w).quantity,quick:'Guarde as 10 tábuas',
+ near({id:'C06-08',lesson:7,panel:any,title:'Guarde as 10 tábuas',action:'Em Guardar e retirar, escolha Tábua, quantidade 10 e Guardar quantidade.',help:'Se o depósito recusar, veja em Receber se ele aceita Todos os materiais.',item:'plank',goal:w=>orderOf(w).quantity,quick:'Guarde as 10 tábuas',
   build:w=>built(w)&&lacking(w)?crafting(w):null,focus:w=>lacking(w)?[]:['[data-transfer]:not([open]) summary','[data-store]'],
   prompt:using(w=>{const d=info(w);return lacking(w)?craft(w):atDepot(w,store(w),d.filter!=='all'&&d.filter!=='plank'?'Em Receber, escolha Todos os materiais':d.capacity-d.used<w.core.itemVolume.plank?'Depósito cheio: retire algum material':'Tábua → '+toStore(w)+' → Guardar quantidade');}),
   read:w=>orderOf(w).delivered+stocked(w,'plank')}),

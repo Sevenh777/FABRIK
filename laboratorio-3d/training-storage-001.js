@@ -2,7 +2,7 @@
 // view.lines.depot: depósito da faixa da TIMBER (training-lines-001.js). view.open: máquina do painel aberto.
 // view.withdrawn: itens retirados de depósitos nesta etapa. view.exportOff: o jogador desligou a saída dele.
 import {view} from './training-chapters-001.js?v=006';
-import {has,kits,lab,leave,onMap,gather,inside,atDepot,placing,placeFocus} from './training-logistics-001.js?v=005';
+import {has,kits,lab,leave,onMap,gather,inside,atDepot,placing,placeFocus} from './training-logistics-001.js?v=006';
 
 export const lesson={stone:5};
 const depot=w=>view(w).lines?.depot||{};
@@ -64,9 +64,9 @@ export const storageSteps=[
  // Etapas de aproximação: guardar e retirar já não exige presença. Os IDs ficam por causa dos saves.
  present({id:'C05-04',title:'Chegue perto do depósito',action:'Abra o depósito.',help:'Guardar e retirar funciona pelo mapa e no Modo operacional.',quick:'Abra o depósito',applies:()=>false,prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+opened(w)}),
  present({id:'C05-05',title:'Abra o depósito de perto',action:'Abra o depósito.',help:'Guardar e retirar funciona pelo mapa e no Modo operacional.',quick:'Abra o depósito',applies:()=>false,prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+opened(w)}),
- present({id:'C05-06',title:'Guarde 5 pedras',action:'Em Transferência manual, escolha Pedra, quantidade 5 e Guardar quantidade.',help:'Cada material ocupa um volume, em UV. A pedra sai do inventário e passa a ocupar espaço no depósito.',item:'stone',goal:lesson.stone,quick:'Guarde 5 pedras',
+ present({id:'C05-06',title:'Guarde 5 pedras',action:'Em Guardar e retirar, escolha Pedra, quantidade 5 e Guardar quantidade.',help:'Cada material ocupa um volume, em UV. A pedra sai do inventário e passa a ocupar espaço no depósito.',item:'stone',goal:lesson.stone,quick:'Guarde 5 pedras',
   tool:w=>missingStone(w,toStore(w))?'hand':'inspect',target:w=>built(w)&&missingStone(w,toStore(w))?'stone':target(w),focus:w=>storeFocus(w,'[data-store]'),prompt:using(storing(toStore)),read:stored}),
- present({id:'C05-07',title:'Retire 5 pedras',action:'Na mesma Transferência manual, toque em Retirar quantidade.',help:'A pedra volta ao inventário e o espaço fica livre. Nada se perde.',item:'stone',goal:lesson.stone,quick:'Retire 5 pedras',
+ present({id:'C05-07',title:'Retire 5 pedras',action:'Na mesma Guardar e retirar, toque em Retirar quantidade.',help:'A pedra volta ao inventário e o espaço fica livre. Nada se perde.',item:'stone',goal:lesson.stone,quick:'Retire 5 pedras',
   tool:w=>missingStone(w,again(w))?'hand':'inspect',target:w=>built(w)&&missingStone(w,again(w))?'stone':target(w),focus:w=>storeFocus(w,again(w)?'[data-store]':'[data-take]'),
   prompt:using(w=>again(w)?storing(again)(w):atDepot(w,store(w),info(w).export?'Desative a Saída automática: ligada, ela manda a pedra embora':'Pedra → '+(lesson.stone-taken(w))+' → Retirar quantidade')),read:taken}),
  present({id:'C05-08',title:'Desative a saída automática',action:'Use o botão da Saída automática e termine em DESATIVADA.',help:'Ligada, o depósito manda os materiais pela saída laranja. Desligada, eles ficam guardados até você retirar.',quick:'Saída automática: DESATIVADA',

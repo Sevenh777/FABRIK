@@ -15,7 +15,7 @@ function make(state,override,seed=27){
  const old=Math.random;
  try{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-  return createFabrik3DCore({empty:true,size:192,state,roadPlanner:(w,s)=>createVillageRoads(w,s,[],undefined,undefined,override)});
+  return createFabrik3DCore({progression:false,empty:true,size:192,state,roadPlanner:(w,s)=>createVillageRoads(w,s,[],undefined,undefined,override)});
  }finally{Math.random=old;}
 }
 
@@ -196,7 +196,7 @@ test('Campanha com estação de lançamento e save antigo sem sede 7 mantêm as 
  const station={x:96,z:158,r:26,kind:'launch-station'};
  const reserved=new Set();
  for(let x=78;x<=114;x++)for(let z=140;z<=176;z++)reserved.add(z*192+x);
- const campaign=state=>createFabrik3DCore({size:192,empty:true,state,sceneryReserved:reserved,
+ const campaign=state=>createFabrik3DCore({progression:false,size:192,empty:true,state,sceneryReserved:reserved,
   roadPlanner:(w,s)=>createVillageRoads(w,s,[station])});
  const random=Math.random;
  let seed=0;

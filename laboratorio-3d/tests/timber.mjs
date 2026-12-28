@@ -15,7 +15,7 @@ const model=(seed,state,withRoads=true)=>{
  const restore=Math.random;
  try{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
-  return createFabrik3DCore({size:192,empty:true,state,roadPlanner:withRoads?(w,s)=>createVillageRoads(w,s,
+  return createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:withRoads?(w,s)=>createVillageRoads(w,s,
    [[forestSite(w),10],[chooseEtherOfficeSite(w,environmentMath),12],[eterSignSite(w),5],[chooseEterLabSite(w,environmentMath),11]]
     .filter(([p])=>p).map(([p,r])=>({...p,r}))):null});
  }finally{Math.random=restore;}

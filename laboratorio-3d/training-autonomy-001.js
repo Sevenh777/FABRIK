@@ -2,7 +2,7 @@
 // createAutonomy compara a fábrica com a do começo do capítulo. Só lê o núcleo; o registro fica
 // no progresso do treinamento, fora de core.
 import {view} from './training-chapters-001.js?v=006';
-import {lab,any,byButton} from './training-logistics-001.js?v=005';
+import {lab,any,byButton} from './training-logistics-001.js?v=006';
 
 export const autonomyRules={
  hold:180, // segundos de jogo seguidos produzindo o produto novo
@@ -98,6 +98,6 @@ export const autonomySteps=[
   prompt:w=>auto(w).stopped?'Uma máquina parou: descubra a causa e resolva':view(w).screen?lab:byButton('Treinar falha',w),read:w=>+!!auto(w).solved}),
  c11({id:'C11-06',lesson:16,skill:'Persistência',title:'Salve a partida',action:'Na engrenagem, escolha Salvar partida.',help:'O jogo também salva sozinho. Exportar save, na engrenagem, guarda uma cópia fora do navegador. Se falhar, mantenha o jogo aberto e exporte.',open:'save',focus:['#saveGame','#close'],quick:'Engrenagem → Salvar partida',
   prompt:()=>({touch:'Engrenagem → Salvar partida',mouse:'Engrenagem → Salvar partida',pad:'Pressione Start e escolha Salvar partida'}),read:w=>+(view(w).read==='saved')}),
- c11({id:'C11-07',lesson:16,skill:'Revisão',title:'Conheça a Central de treinamento',action:'Na engrenagem, abra a Central de treinamento.',help:'Lá você refaz qualquer lição, treina falhas e vê o que ficou para depois.',open:'center',focus:['#schoolOpen','#close'],quick:'Engrenagem → Central de treinamento',
-  prompt:()=>({touch:'Engrenagem → Central de treinamento',mouse:'Engrenagem → Central de treinamento',pad:'Pressione Start e escolha Central de treinamento'}),read:w=>+(view(w).screen==='center')}),
+ c11({id:'C11-07',lesson:16,skill:'Revisão',title:'Conheça a Ajuda',action:'Na engrenagem, abra a Ajuda.',help:'Lá você refaz qualquer lição, treina falhas e vê o que ficou para depois.',open:'center',focus:['#schoolOpen','#close'],quick:'Engrenagem → Ajuda',
+  prompt:()=>({touch:'Engrenagem → Ajuda',mouse:'Engrenagem → Ajuda',pad:'Pressione Start e escolha Ajuda'}),read:w=>+(view(w).screen==='center')}),
 ];

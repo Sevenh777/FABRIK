@@ -13,7 +13,7 @@ function seeded(fn,seed=27){
   return fn();
  }finally{Math.random=random;}
 }
-const make=(state,extra)=>seeded(()=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads,...extra}));
+const make=(state,extra)=>seeded(()=>createFabrik3DCore({progression:false,size:192,empty:true,state,roadPlanner:createVillageRoads,...extra}));
 const start=make().exportState();
 const blank=()=>({next:0,last:null,offer:null,contracts:undefined,active:null,completed:0,rep:0,serial:0});
 const ids={vertice:8,nexus:7,infin:5,atlas:0,ferrum:2};

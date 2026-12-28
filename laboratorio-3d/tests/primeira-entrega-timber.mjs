@@ -5,7 +5,7 @@ import {createVillageRoads} from '../village-roads-001.js';
 import {introTimberLane,introTimberLesson} from '../training-timber-intro-001.js';
 import {tutorialPorts,guideTutorialPorts} from '../training-ports-001.js';
 import {trainingTasks} from '../training-002.js';
-const options={empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
+const options={progression:false,empty:true,size:192,roadPlanner:(w,s)=>createVillageRoads(w,s)};
 const tick=(c,n)=>{while(n--)c.tick();};
 function harvest(c,k,n){
  const i=c.deposits.find(d=>d.k===k&&d.n&&d.cells.some(i=>c.unlocked(i)&&!c.grid[i])).cells.find(i=>c.unlocked(i)&&!c.grid[i]);
