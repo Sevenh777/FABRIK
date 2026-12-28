@@ -1,6 +1,6 @@
 # Correção: partidas com tanque não carregavam — LAB 0.3.132
 
-**Data:** 28/12/2026. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. **Gravidade:** crítica, presente na `main` desde a 0.3.130.
+**Data:** 28/12/2026. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovado e mesclado (PR #99). **Gravidade:** crítica, presente na `main` desde a 0.3.130.
 
 ## Problema
 Ao abrir uma partida anterior à 0.3.130 com tanque ou tanque industrial, a versão 0.3.130 mostra um mapa novo e o aviso "Save indisponível ou inválido". O save continua intacto no aparelho: o salvamento automático fica bloqueado.

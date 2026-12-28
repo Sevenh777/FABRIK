@@ -36,6 +36,8 @@ Começar do zero, com ferramentas básicas e extração manual, e evoluir para u
 
 Desde a 0.3.128, vender 10 unidades de um produto fabricado pela primeira vez paga, uma única vez, o preço base de mais 10 unidades (`varietyRules`, em `economy-001.js`).
 
+Na 0.3.133 (aguardando aprovação), com 3 produtos diferentes vendidos, dois produtos por dia do jogo pagam 50% a mais na venda (`trendRules`). Simulação em `RELATORIO-EM-ALTA.md`.
+
 ## 3. Curva de progressão
 
 O início deve apresentar conquistas frequentes; a automação amplia a capacidade produtiva e libera o jogador de tarefas manuais. A complexidade aumenta com dependências, logística, energia, manutenção e expansão. Não impor tempos de partida ou níveis artificiais como condição geral de avanço. Os tempos de progressão serão medidos em testes.

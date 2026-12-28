@@ -93,6 +93,10 @@ export const varietyRules = Object.freeze({
   regular: Object.freeze({ completed: 5, products: 10 }),
 });
 
+// Em alta. products: produtos diferentes vendidos para liberar. bonus: acréscimo na venda dos dois
+// produtos do dia, sobre o preço de mercado do momento.
+export const trendRules = Object.freeze({ products: 3, bonus: 0.5 });
+
 // Personalização das ofertas. Entre o que o jogador já fabrica (ou tem máquina para fabricar),
 // a chance de cada produto é proporcional a 1 + productionWeight × parte já fabricada +
 // capacityWeight × parte da capacidade instalada; as partes vão de 0 a 1, em relação ao maior
