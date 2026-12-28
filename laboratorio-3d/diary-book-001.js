@@ -1,7 +1,7 @@
 // Diário em 3D: capa rígida e folhas que se curvam ao virar.
 // Cria o renderizador ao abrir e o descarta ao fechar.
 import * as T from 'three';
-import {DIARY_PAGES,DIARY_TITLE} from './ether-safe-001.js?v=001';
+import {DIARY_PAGES,DIARY_TITLE} from './ether-safe-001.js?v=002';
 
 const W=1,H=1.42,SEGMENTS=28,TEX_W=768,TEX_H=1090,GAP=.004;
 const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;

@@ -5,8 +5,8 @@ Atualizado em 26/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #44.
-- Versão do jogo: 0.3.124 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR #94.
+- Versão do jogo: 0.3.125 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -438,8 +438,17 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Testes: 82 de 82 aprovados; três mapas conferidos no Chromium. Não testado em aparelho físico.
 - Mesclagem pedida pelo proprietário em 26/12/2026.
 
+### Diário sem a "Última página" e documentos alinhados (26/12/2026)
+- Branch: `claude/gifted-lamport-dm5yo7`; base `ec61b8e`, atualizada sobre `58888f1`. Versão: 0.3.124 → 0.3.125.
+- O diário do programador passa a ter três anotações (Dia 12, 140 e 203). A "Última página" contradizia o cânone (documento 04).
+- Documentos 04, 05 e 08 alinhados à decisão de tirar o Projeto Éter dos menus.
+- Saves sem alteração: gravam só se o diário foi coletado, não o texto.
+- Testes: 82 de 82 aprovados. Detalhes em `RELATORIO-DIARIO-TRES-PAGINAS.md`.
+- Aprovação e mesclagem: aprovada em 28/12/2026 (PR #94).
+
 ## Pendências
-- Projeto Éter: os documentos 04, 05 e 08 ainda preveem um diário de investigação na interface. Alinhar com a decisão de 26/12/2026.
+- Projeto Éter: escrever as encomendas que intrigam e escolher as dicas visuais do mapa (documento 05, decisões 7 e 13). O acesso à cutscene final está adiado até ela existir.
+- Projeto Éter: o diário do programador espera um novo texto de encerramento (documento 04, seção 3.1).
 - Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
 - Tutorial: faltam os contadores de energia e serviço (documento 11, N03), necessários aos próximos capítulos.
 - Tutorial: capítulo pulado ainda não pode ser revisto; depende da Central de Treinamento (N15).
