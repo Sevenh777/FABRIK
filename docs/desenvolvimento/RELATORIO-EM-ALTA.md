@@ -1,6 +1,6 @@
 # Em alta — LAB 0.3.133
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.132. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. Base: `PROPOSTA-SIMPLIFICACAO.md`, item 6B, e `REVISAO-SIMPLIFICACAO.md`.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.132. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovado e mesclado (PR #100). Base: `PROPOSTA-SIMPLIFICACAO.md`, item 6B, e `REVISAO-SIMPLIFICACAO.md`.
 
 ## Regra
 - Começa com 3 produtos diferentes vendidos. Um aviso curto aparece uma única vez.
