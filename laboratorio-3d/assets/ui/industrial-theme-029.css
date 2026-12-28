@@ -413,3 +413,19 @@
 /* Três algarismos cabem no campo também no celular em pé. */
 #economy:not([data-screen=build]) .storeCard>.qtyRow input{padding:4px 1px;font-size:16px;appearance:textfield;-moz-appearance:textfield}
 #economy:not([data-screen=build]) .storeCard>.qtyRow input::-webkit-inner-spin-button{appearance:none;margin:0}
+
+/* LAB 0.3.139 — confirmação de compra em Construir: um cartão só, centralizado. */
+#economy[data-screen=purchase] .storeCards{display:grid;grid-template-columns:minmax(0,320px);justify-content:center}
+#economy[data-screen=purchase] .storeCard>b+small{display:none}
+#economy[data-screen=purchase] .purchaseActions{display:flex;gap:8px;margin-top:8px}
+#economy[data-screen=purchase] .purchaseActions>button{flex:1;min-width:0;min-height:44px}
+#economy[data-screen=purchase] :is(.tradeNote,.purchaseActions>button)[hidden]{display:none!important}
+/* Celular deitado: imagem, preço e botões lado a lado, para Comprar aparecer sem rolar. */
+@media(max-height:500px) and (orientation:landscape){
+ #economy[data-screen=purchase] .storeCards{grid-template-columns:minmax(0,620px)}
+ #economy[data-screen=purchase] .storeCard{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4px 12px}
+ #economy[data-screen=purchase] .storeCard>*{grid-column:2}
+ #economy[data-screen=purchase] .storeCard>.storeArt{grid-column:1;grid-row:1/span 5}
+ #economy[data-screen=purchase] .storeCard>.qtyRow{grid-column:3;grid-row:1/span 2;margin:0}
+ #economy[data-screen=purchase] .storeCard>.buyAction{grid-column:3;grid-row:3/span 3}
+}
