@@ -109,6 +109,14 @@ export function createVillageScenery(scene){
     const hit=ray.intersectObject(model.root,true).find(h=>h.object.visible&&h.object.name!=='fundacao');
     if(hit&&(!closest||hit.distance<closest.distance))closest={index:current.idx(pose.door.x,pose.door.z),distance:hit.distance};
    }
+   // FERRUM e TIMBER: só o prédio conta. Pátio e calçada seguem a célula tocada.
+   const plan=current?.publicRoads,lot=activeFit?.lot??activeFit?.clear;
+   for(const [model,index] of [[ferrum,lot&&[...lot][0]],[timber,plan?.timber?.owner]]){
+    if(!model?.root.visible||!Number.isInteger(index))continue;
+    model.root.updateWorldMatrix(true,true);
+    const hit=ray.intersectObject(model.root,true).find(h=>h.object.isMesh&&h.object.visible&&h.point.y>.35);
+    if(hit&&(!closest||hit.distance<closest.distance))closest={index,distance:hit.distance};
+   }
    return closest;
   },
   floorAt:(x,z)=>(aurora?auroraFloor(current.publicRoads.aurora,x,z):null)??(atlas?atlasFloor(current.publicRoads.atlas,x,z):null)??(nexus?nexusFloor(current.publicRoads.nexus,x,z):null)??(infin?infinFloor(current.publicRoads.infin,x,z):null)??(vertice?verticeFloor(current.publicRoads.vertice,x,z):null),

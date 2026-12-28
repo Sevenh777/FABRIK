@@ -15,7 +15,7 @@ Restabelecer a motivação industrial por meio do ciclo produzir → vender → 
 | Venda | Venda convencional pelo preço de mercado, sem necessidade de contrato. |
 | Preços | Dinâmicos conforme oferta e demanda. |
 | Aquisição | Equipamentos comuns recebidos no inventário; grandes equipamentos exigem transporte. |
-| Acesso | Comércio presencial inicialmente; acesso remoto desbloqueável. |
+| Acesso | Pelo mapa, tocando na empresa, ou a pé, junto a ela (decisão de 28/12/2026). |
 | Custos | Manutenção e consumo de recursos; sem impostos ou salários recorrentes nesta direção. |
 | Reputação | Descontos, equipamentos exclusivos e contratos melhores. |
 | Fontes de reputação | Vendas convencionais geram reputação, em menor proporção que contratos. |
@@ -44,7 +44,7 @@ Exemplo ilustrativo, não aprovado como preço: venda de 100 vigas por $1.000; c
 
 ## 6. Aquisição, logística e acesso
 
-Equipamentos comuns entram no inventário após a compra. Grandes equipamentos exigem transporte físico. O comércio começa presencialmente e permite desbloquear negociação remota posteriormente. O mecanismo de desbloqueio, a classificação por porte, o local de retirada e os meios de transporte são pendências. A compra não deve consumir dinheiro sem disponibilizar o equipamento conforme as regras aplicáveis.
+Equipamentos comuns entram no inventário após a compra. Grandes equipamentos exigem transporte físico. O jogador negocia no painel da própria empresa, aberto ao tocar nela no mapa ou, no Modo operacional, chegando perto (decisão de 28/12/2026; substitui o comércio remoto desbloqueável). Não há loja universal. A classificação por porte, o local de retirada e os meios de transporte são pendências. A compra não deve consumir dinheiro sem disponibilizar o equipamento conforme as regras aplicáveis.
 
 ## 7. Estoque e reputação
 
@@ -69,7 +69,7 @@ Preservar saves, identificadores e estado das empresas, inventário e sistemas d
 - Preços respondem à oferta e demanda dentro dos limites aprovados.
 - Contratos comuns e narrativos coexistem; ignorar os narrativos não impede progresso.
 - Compras comuns chegam ao inventário e grandes equipamentos seguem a logística definida.
-- Comércio presencial e remoto respeitam seus requisitos.
+- O comércio funciona pelo mapa e a pé, sempre no painel da empresa.
 - Estoques básicos e avançados obedecem às regras distintas.
 - Reputação concede os benefícios definidos sem exigir investigação narrativa.
 - Uma partida sem dinheiro conserva uma rota de recuperação manual.

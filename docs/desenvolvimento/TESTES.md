@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 28/12/2026
-Diário do programador com três anotações (0.3.125): **82 arquivos, 82 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, três por vez.
+Comércio pelo mapa (0.3.126): **83 arquivos, 83 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
 
 | Arquivo | Resultado |
 |---|---|
@@ -56,6 +56,7 @@ Diário do programador com três anotações (0.3.125): **82 arquivos, 82 aprova
 | `laboratorio-3d/tests/capitulo-progressao.mjs` | APROVADO |
 | `laboratorio-3d/tests/capitulos-iniciais.mjs` | APROVADO |
 | `laboratorio-3d/tests/comercio-catalogos.mjs` | APROVADO |
+| `laboratorio-3d/tests/comercio-pelo-mapa.mjs` | APROVADO |
 | `laboratorio-3d/tests/compra-presencial.mjs` | APROVADO |
 | `laboratorio-3d/tests/contratos-especiais.mjs` | APROVADO |
 | `laboratorio-3d/tests/contratos-integracao.mjs` | APROVADO |

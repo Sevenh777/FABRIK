@@ -1,8 +1,8 @@
 // Capítulo C11 — Operação independente (documento 11). Sem posição guiada nem roteiro de botões.
 // createAutonomy compara a fábrica com a do começo do capítulo. Só lê o núcleo; o registro fica
 // no progresso do treinamento, fora de core.
-import {view} from './training-chapters-001.js?v=005';
-import {lab,any,byButton} from './training-logistics-001.js?v=003';
+import {view} from './training-chapters-001.js?v=006';
+import {lab,any,byButton} from './training-logistics-001.js?v=004';
 
 export const autonomyRules={
  hold:180, // segundos de jogo seguidos produzindo o produto novo

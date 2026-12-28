@@ -14,7 +14,7 @@ export function equipmentLesson(c,k){
  }
  const seller=c.sellerOf(k),gap=Math.max(0,c.companyPrice(seller.key,k,1)-c.getCash());
  const target=seller.key;
- const visit='Toque em Ir à '+seller.name+' para entrar no Modo operacional junto à empresa. Mire na empresa e toque em Inspecionar. ';
+ const visit='Toque na '+seller.name+' no mapa para abrir o balcão, ou em Ir à '+seller.name+' para chegar a pé. ';
  if(gap)return {seller,target,build:null,title:'Faltam R$ '+gap+' para a '+name,
   action:'Venda '+(k==='mine'?'ferro e minérios':'minérios')+' na '+seller.name+'.',
   help:visit+'Em Vender, escolha o que tem no inventário. Ela compra ferro, minério de ferro, carvão, pedra e sucata. Se não bastar, volte à jazida e colete mais.'+(k==='mine'?' O ferro pronto vale mais que o minério.':''),

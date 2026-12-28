@@ -1,9 +1,9 @@
 // Capítulo C09 — Energia (documento 11). Só leitura do estado: quem gera, distribui e consome é o núcleo.
 // view.lines.plant: braço, gerador, postes e fornalha de cobre, com os lugares calculados (training-plant-001.js).
-import {view} from './training-chapters-001.js?v=005';
+import {view} from './training-chapters-001.js?v=006';
 import {fuelOf,lineTrouble} from './training-lines-001.js?v=003';
-import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,any,byButton,belt,laying,needs,missing,lineTarget} from './training-logistics-001.js?v=003';
-import {plant,price,purchase,saving,savingSeller,savingTarget,ironNear,ironTarget,ironTool,fetchIron} from './training-fabrication-001.js?v=001';
+import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,any,byButton,belt,laying,needs,missing,lineTarget} from './training-logistics-001.js?v=004';
+import {plant,price,purchase,saving,savingSeller,savingTarget,ironNear,ironTarget,ironTool,fetchIron} from './training-fabrication-001.js?v=002';
 
 export const lesson={coal:40,start:5,hand:20,batch:6};
 const INFIN='INFIN ENERGY',VERTICE='VÉRTICE',FERRUM='FERRUM.INC';

@@ -95,7 +95,7 @@ export function timberLesson(c){
   return lesson('Recebidos '+o.delivered+' de '+o.quantity,'Acompanhe a entrada de '+name+' na TIMBER.',
    'Faltam '+left+'. Se a contagem parar, confira a saída automática, o sentido das esteiras e o estoque. Para repor, fabrique '+name+' em Construir → Produtos e use Transferência manual → Guardar quantidade no depósito. Só o último item libera o pagamento.');
  if(missing&&!stock&&!['plank','crate'].includes(k))return lesson('Produza '+missing+' × '+name,'Consulte '+name+' no Guia industrial para ver a máquina e os materiais.',
-  'Este produto não pode ser feito à mão. Compre a máquina indicada na empresa que a vende, no Modo operacional, e recolha a produção.',null);
+  'Este produto não pode ser feito à mão. Compre a máquina indicada na empresa que a vende e recolha a produção.',null);
  if(missing&&!stock){
   const crates=k==='crate',planks=crates?Math.max(0,4*missing-c.inv.plank):missing;
   const wood=Math.ceil(planks/2);

@@ -1,7 +1,7 @@
 // Capítulo C04 — Automação logística (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines: linhas do jogador (training-lines-001.js). view.start: linha cuja saída o jogador já marcou.
 // A ordem da lista é a de jogo: C04-19 a C04-21 (plano B) substituem C04-14 a C04-17, e C04-18 fecha os dois.
-import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=005';
+import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=006';
 import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=003';
 
 // Quantidades da lição. Preços e receitas vêm sempre do jogo.

@@ -1,7 +1,7 @@
 // Capítulo C07 — Manutenção (documento 11). Só leitura do estado: kits e serviço são os do jogo.
-import {view} from './training-chapters-001.js?v=005';
+import {view} from './training-chapters-001.js?v=006';
 import {lineTrouble} from './training-lines-001.js?v=003';
-import {has,lab,leave,onMap,gather,insideAt,any,byButton,enter} from './training-logistics-001.js?v=003';
+import {has,lab,leave,onMap,gather,insideAt,any,byButton,enter} from './training-logistics-001.js?v=004';
 
 const percent=n=>Math.floor(n*100+1e-6)+'%';
 const cond=(w,i)=>{if(i==null||i<0)return null;const {x,z}=w.core.coords(i);return w.core.conditionAt(x,z);};

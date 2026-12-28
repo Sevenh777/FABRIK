@@ -260,7 +260,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C02-03 | Colete 20 carvões | Extração | C02-02 | G04 | Jazida de carvão | Células livres da jazida |
 | C02-04 | Colete 10 madeiras | Extração | C02-03 | G04 | Pinheiros da jazida de madeira | Células livres da jazida |
 | C02-05 | Confira o que coletou | Inventário | C02-04 | G05 | Inventário → linha Min. ferro | Livre |
-| C02-06 | Vá até a FERRUM | Comércio | C02-05 | G07 G08 | Fachada da FERRUM e marca no chão | Entrada do lote, a até 4 células |
+| C02-06 | Vá até a FERRUM | Comércio | C02-05 | G07 G08 | Fachada da FERRUM no mapa; a pé, marca no chão | Tocar na empresa no mapa ou chegar a até 4 células |
 | C02-07 | Abra o balcão | Comércio | C02-06 | G10 | Fachada da FERRUM | Mesmo lugar |
 | C02-08 | Venda 25 minérios de ferro | Comércio | C02-07; aba Vender | G11 | Cartão Min. ferro | Livre |
 | C02-09 | Venda 12 carvões | Comércio | C02-08 | G11 | Cartão Carvão | Livre |
@@ -275,7 +275,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C02-03 | Tocar na jazida | Inventário com 20 carvões | E01 E19 | Contador 0/20; Localizar leva à jazida | Outra célula livre |
 | C02-04 | Tocar nos pinheiros | Inventário com 10 madeiras | E01 E19 | Distinguir pinheiro coletável de árvore de enfeite | A madeira volta a crescer; usar outro pinheiro |
 | C02-05 | Ler as quantidades | Inventário aberto com o item visível | E19 | Contorno na linha | Repetir |
-| C02-06 | Aproximar-se | companyTrade informa que o jogador está perto | E03 E20 | Seta no chão; Localizar entra no modo diante da empresa | Localizar reposiciona o jogador; não exige a região comprada |
+| C02-06 | Tocar na empresa ou aproximar-se | Painel da FERRUM aberto no mapa ou jogador perto dela (LAB 0.3.126) | E03 E20 | Seta no chão; Localizar entra no modo diante da empresa | Localizar reposiciona o jogador; não exige a região comprada |
 | C02-07 | Interagir com a empresa | Painel da FERRUM aberto | E03 E19 | Contorno no botão Inspecionar | Aproximar-se de novo |
 | C02-08 | Vender | Saldo aumentou por venda manual de minério; faltam R$ 0 ou mais para a próxima meta | E02 E10 | Mostrar preço × quantidade = total antes de confirmar | Vendeu menos: vender o resto. Vendeu tudo: voltar a coletar |
 | C02-09 | Vender | Saldo suficiente para a fornalha (R$ 90) | E10 | Manter 8 carvões; avisar antes de zerar | Faltou saldo: coletar 10 minérios e vender |
@@ -596,7 +596,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C10-08<br>*opcional* | Desbloqueie a região | Expansão | C10-07 | G05 | Desbloquear · R$ 2.000 | Livre |
 | C10-09<br>*opcional* | Aceite uma encomenda | Contratos | C10-08; oferta disponível | G07 G10 G05 | TIMBER → Aceitar encomenda | Entrada do lote |
 | C10-10<br>*opcional* | Prepare um lote parcial | Fabricação manual | C10-09 | G04 G05 G17 | Produto do pedido | Livre |
-| C10-11<br>*opcional* | Entregue na empresa | Contratos | C10-10 | G07 G10 G11 | TIMBER → Entregar | A até 4 células |
+| C10-11<br>*opcional* | Entregue na empresa | Contratos | C10-10 | G07 G10 G11 | TIMBER → Entregar | No mapa ou a até 4 células |
 | C10-12<br>*opcional* | Acompanhe o contrato | Contratos | C10-11 | Leitura | Restante e prioridade | Livre |
 
 | ID | Ação esperada | Validação funcional | Erros | Ajuda contextual | Recuperação |
@@ -615,7 +615,7 @@ Cada etapa aparece em duas tabelas: apresentação e execução. Os códigos G e
 | C10-12 | Consultar | Contrato aberto | E17 | Pode concluir depois, durante a exploração | O contrato continua ativo no save |
 
 **Na implementação (0.3.117):**
-- C10-03 pede a visita à ATLAS: os projetos só aparecem presencialmente.
+- C10-03 pede a visita à ATLAS: os projetos só aparecem no painel dela, pelo mapa ou a pé.
 - C10-06 a C10-12 são opcionais e têm o botão para seguir sem a região ou sem o contrato. Se a região escolhida não tiver empresa, o contrato não se aplica.
 - No controle, Start abre o painel do treinamento, porque os botões do cartão não são alcançáveis no mapa.
 

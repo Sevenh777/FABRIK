@@ -15,10 +15,12 @@ const gathered=(k,goal)=>funding(goal,w=>Math.max(w.core.inv[k]||0,w.core.counte
 
 const enter={touch:'Engrenagem → Modo operacional',mouse:'Engrenagem → Modo operacional',pad:'Pressione Select para entrar no Modo operacional'};
 const inspect={touch:'Mire na '+FERRUM+' e toque em Inspecionar',mouse:'Mire na '+FERRUM+' e pressione E',pad:'Mire na '+FERRUM+' e pressione A'};
+// No mapa, tocar na empresa abre o mesmo balcão.
+export const tapShop=name=>({touch:'Toque na '+name+', no mapa, ou em Ir à loja',mouse:'Clique na '+name+', no mapa, ou em Ir à loja',pad:'Leve a mira até a '+name+' e pressione A'});
 // Instrução das etapas do balcão, conforme onde o jogador está.
 const counter=text=>w=>{
  const v=view(w);
- if(!v.near)return 'Vá até a '+FERRUM;
+ if(!v.near)return v.visiting?'Vá até a '+FERRUM:tapShop(FERRUM);
  if(v.screen!=='ferrum')return inspect;
  return typeof text==='function'?text(w):text;
 };
@@ -26,7 +28,7 @@ const counter=text=>w=>{
 export const screenOf=key=>key==='timber'?'yard':key;
 export const shopAt=(key,name,text)=>w=>{
  const v=view(w);
- if(v.company!==key)return v.visiting?v.screen?{touch:'Toque em × e vá até a '+name,mouse:'Clique em × e vá até a '+name,pad:'Pressione B e vá até a '+name}:'Vá até a '+name:'Toque em Ir à loja: '+name;
+ if(v.company!==key)return v.visiting?v.screen?{touch:'Toque em × e vá até a '+name,mouse:'Clique em × e vá até a '+name,pad:'Pressione B e vá até a '+name}:'Vá até a '+name:tapShop(name);
  if(v.screen!==screenOf(key))return {touch:'Mire na '+name+' e toque em Inspecionar',mouse:'Mire na '+name+' e pressione E',pad:'Mire na '+name+' e pressione A'};
  return typeof text==='function'?text(w):text;
 };
@@ -57,7 +59,7 @@ export const chapterSteps=[
  c01({id:'C01-06',skill:'Interface',title:'Feche o painel',action:'Feche o painel.',help:'Os painéis fecham sempre do mesmo jeito.',
   focus:['#economyClose'],quick:{touch:'Toque em × para fechar',mouse:'Clique em × para fechar',pad:'Pressione B para fechar'},read:w=>+!view(w).screen}),
  c01({id:'C01-07',skill:'Modos',title:'Entre no Modo operacional',action:'Entre no Modo operacional.',
-  help:'Nele você anda pela fábrica e negocia com as empresas. No mapa, você constrói.',focus:['#visitModeButton','#close'],quick:enter,read:w=>+!!view(w).visiting}),
+  help:'Nele você anda pela fábrica e vê tudo de perto. No mapa, você constrói e negocia.',focus:['#visitModeButton','#close'],quick:enter,read:w=>+!!view(w).visiting}),
  c01({id:'C01-08',skill:'Movimento',title:'Ande até o círculo',action:'Ande até o círculo amarelo no chão.',
   help:'No celular, use o direcional virtual e arraste a tela para olhar. No teclado, WASD ou setas, e Shift para correr. No controle, os analógicos. Se ficar preso, volte ao mapa e entre de novo.',
   focus:['#visitModeButton','#close'],
@@ -79,9 +81,9 @@ export const chapterSteps=[
  c02({id:'C02-05',skill:'Inventário',title:'Confira o que coletou',action:'Abra o inventário e confira o Min. ferro.',help:'Min. ferro é a matéria-prima. Ferro é o produto que sai da fornalha.',
   panel:'inventory',focus:['#sideInventory'],quick:{touch:'Abra o inventário, na lateral',mouse:'Abra o inventário, na lateral',pad:'Direcional ↑ abre o inventário'},
   read:funding(1,w=>+(view(w).screen==='inventory'))}),
- shop({id:'C02-06',panel:undefined,title:'Vá até a FERRUM.INC',action:'Vá até a FERRUM.INC.',help:'Ela compra minérios e metais e vende equipamentos. O botão Ir à loja leva você até a porta, no Modo operacional.',
-  prompt:()=>'Vá até a '+FERRUM,quick:'Vá até a '+FERRUM,read:funding(1,w=>+!!view(w).near)}),
- shop({id:'C02-07',title:'Abra o balcão',action:'Mire na FERRUM.INC e interaja.',help:'O balcão só negocia com você por perto.',focus:['#visitInspect'],
+ shop({id:'C02-06',panel:undefined,title:'Vá até a FERRUM.INC',action:'Vá até a FERRUM.INC.',help:'Ela compra minérios e metais e vende equipamentos. Toque nela no mapa para abrir o balcão, ou use Ir à loja para chegar a pé.',
+  prompt:w=>view(w).visiting?'Vá até a '+FERRUM:tapShop(FERRUM),quick:tapShop(FERRUM),read:funding(1,w=>+!!view(w).near)}),
+ shop({id:'C02-07',title:'Abra o balcão',action:'Abra o balcão da FERRUM.INC.',help:'No mapa, toque na empresa. A pé, chegue perto, mire nela e interaja.',focus:['#visitInspect'],
   prompt:counter('Balcão aberto'),quick:inspect,read:funding(1,w=>+(!!view(w).near&&view(w).screen==='ferrum'))}),
  shop({id:'C02-08',title:'Venda 25 minérios de ferro',action:'Em Vender, escolha 25 em Min. ferro e confirme.',help:'Guarde 10 para fundir. O preço cai um pouco quando se vende muito de uma vez.',
   item:'iron',focus:['[data-tab=sell]:not(.active)','[data-trade="sale-iron"] .buyAction'],goal:25,prompt:counter(w=>(w.core.inv.iron||0)?'Vender → Min. ferro → quantidade 25 → Vender':'O minério acabou. Colete mais e volte'),
