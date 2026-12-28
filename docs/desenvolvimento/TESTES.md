@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 28/12/2026
-Encomendas narrativas (0.3.129): **84 arquivos, 84 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
+Manutenção simplificada (0.3.130): **85 arquivos, 85 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez.
 
 | Arquivo | Resultado |
 |---|---|
@@ -82,6 +82,7 @@ Encomendas narrativas (0.3.129): **84 arquivos, 84 aprovados, 0 reprovados, 0 n�
 | `laboratorio-3d/tests/infraestrutura-energetica.mjs` | APROVADO |
 | `laboratorio-3d/tests/integracao-infraestrutura.mjs` | APROVADO |
 | `laboratorio-3d/tests/laboratorio-industrial.mjs` | APROVADO |
+| `laboratorio-3d/tests/manutencao-simples.mjs` | APROVADO |
 | `laboratorio-3d/tests/manutencao.mjs` | APROVADO |
 | `laboratorio-3d/tests/microtutoriais.mjs` | APROVADO |
 | `laboratorio-3d/tests/motor-treinamento.mjs` | APROVADO |

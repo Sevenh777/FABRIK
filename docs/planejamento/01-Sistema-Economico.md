@@ -4,6 +4,8 @@
 **Natureza:** documento de game design; não autoriza implementação.  
 **Referência:** 00 — Direção do FABRIK.
 
+> **Decisão de 28/12/2026, na 0.3.130 (aguardando aprovação):** a manutenção padrão é simplificada. O custo sai do saldo conforme o trabalho das máquinas e pode deixá-lo negativo, sem parar a produção. Desgaste, kits e estações ficam no modo avançado, opcional. Ver `RELATORIO-MANUTENCAO-SIMPLIFICADA.md`.
+
 ## 1. Objetivo
 
 Restabelecer a motivação industrial por meio do ciclo produzir → vender → lucrar → investir → expandir. O dinheiro deve representar capacidade de crescimento e acesso a tecnologia. A experiência industrial deve ser divertida independentemente da investigação do Projeto Éter, dentro do mesmo jogo principal.

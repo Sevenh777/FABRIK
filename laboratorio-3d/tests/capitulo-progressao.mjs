@@ -8,7 +8,7 @@ const start=s=>{const t=engine(s.c);for(const n of [5,6,7,8,9])t.skipChapter(n);
 test('C10 inteiro, com a região paga pela própria linha e o contrato entregue em parte',()=>{
  const s=factory(),t=start(s),{c}=s;
  // Oferta que não se faz à mão dispensa preparar e entregar; a rodada procura uma que se faça.
- const seen=playChapter(s,t,10,(t)=>{if(t.id==='C10-09')for(let g=0;!['plank','crate'].includes(c.lumberOrder().offer?.product)||c.lumberOrder().offer.type==='urgent';g++){assert(g<40000);const o=c.lumberOrder().offer;if(o)c.refuseLumberOrder(o.serial);c.tick();}});
+ const seen=playChapter(s,t,10,(t)=>{if(t.id==='C10-09')for(let g=0;!['plank','crate'].includes(c.lumberOrder().offer?.product)||c.lumberOrder().offer.type==='urgent'||!c.lumberOrder().offer.partial||c.lumberOrder().offer.quantity<=20;g++){assert(g<40000);const o=c.lumberOrder().offer;if(o)c.refuseLumberOrder(o.serial);c.tick();}});
  assert(seen.length>=11,seen.join());assert(chapter(10).every(x=>['done','known'].includes(t.status(x.id))),t.steps.filter(x=>x.chapter===10).map(x=>t.status(x.id)).join());assert(c.regions[3].owned);
  const a=c.lumberOrder().contracts[0];if(a)assert(a.delivered>0&&a.paid>0);
 });
@@ -34,4 +34,15 @@ test('textos em qualquer situação, antes e depois da região',()=>{
  const s=factory(),{c}=s,screens=['yard','atlas','guide','regions','infin'];start(s);checkTexts(s,chapter(10).slice(0,8),screens,['furnace']);
  const p=player(s);p.earn(c.regionPrice(3));assert(c.unlockRegion(3).ok);checkTexts(s,chapter(10).filter(x=>!x.applies||x.applies(s.w,()=>null)),screens,['furnace']);
  for(let g=0;!c.lumberOrder().offer;g++){assert(g<3000);c.tick();}c.acceptLumberOrder(c.lumberOrder().offer.serial);checkTexts(s,chapter(10).filter(x=>!x.applies||x.applies(s.w,()=>null)),screens,['furnace']);
+});
+test('encomenda de lote integral: não pede entrega em partes nem trava o capítulo',()=>{
+ let c,s,t;
+ for(let n=0;!c;n++){
+  assert(n<60);s=factory();const state=s.c.exportState();state.regions[3]=true;const x=make(state);
+  for(let g=0;g<4000&&!x.lumberOrder().offer;g++)x.tick();
+  if(x.lumberOrder().offer?.partial===false)c=x;
+ }
+ t=engine(c);for(const n of [5,6,7,8,9])t.skipChapter(n);const W={...s.w,core:c,get view(){return {...s.v,lines:s.L(),screen:null};}};
+ while(t.id!=='C10-09'){assert.equal(t.step?.chapter,10);t.skip(t.id);t.update(W);}
+ assert(c.acceptLumberOrder(c.lumberOrder().offer.serial));t.update(W);assert.equal(t.id,'C10-12');
 });

@@ -30,7 +30,7 @@ test('inventário: o diário só aparece depois de coletado, abre para leitura e
   ${['button','element','uiSelect'].map(line).join('\n')}
   var panelStart=screen=>{dlg.dataset.screen=screen;body.replaceChildren();};
   var shopTab='inventory',shopQuery='',shopCategory='all',shopPriceRefresh,itemCategories=[],shoppingCart=new Map();
-  var conditionNeeded=false,training={step:null},menuShown=()=>true,openStoragePanel=()=>{};
+  var conditionNeeded=false,simpleUpkeep=()=>false,training={step:null},menuShown=()=>true,openStoragePanel=()=>{};
   var canUseUniversalShop=()=>false,renderHUD=()=>{},cartBadge=()=>{},cartCount=()=>0,stockCount=()=>0,money=String;
   var numberBR={format:String},uiNorm=String,uiName=String,itemCategory=()=>'other',buildThumb=()=>element('i');
   var diaryBook={open:()=>window.opened++};

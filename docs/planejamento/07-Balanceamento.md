@@ -2,6 +2,8 @@
 
 **Versão:** 1.2 — 23/12/2026 — diretrizes aprovadas, calibração pendente
 
+> **Decisão de 28/12/2026, na 0.3.130 (aguardando aprovação):** a manutenção padrão é simplificada. O custo sai do saldo conforme o trabalho das máquinas e pode deixá-lo negativo, sem parar a produção. Desgaste, kits e estações ficam no modo avançado, opcional. Ver `RELATORIO-MANUTENCAO-SIMPLIFICADA.md`.
+
 ## 1. Objetivo
 
 Começar do zero, com ferramentas básicas e extração manual, e evoluir para uma potência industrial. O crescimento deve ser exponencial, com dificuldade crescente, liberdade de especialização e possibilidade de recuperação. Não implementar nesta etapa.

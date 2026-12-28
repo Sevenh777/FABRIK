@@ -12,7 +12,7 @@ import {createAutonomy} from '../../training-autonomy-001.js';
 import {createLines} from '../../training-lines-001.js';
 
 // progression:false: contratos abertos desde o início. partida-integral.mjs joga com a regra real.
-export const make=(state,extra={})=>createFabrik3DCore({progression:false,empty:true,size:192,state,roadPlanner:createVillageRoads,...extra});
+export const make=(state,extra={})=>createFabrik3DCore({progression:false,upkeep:'advanced',empty:true,size:192,state,roadPlanner:createVillageRoads,...extra});
 export const copy=x=>JSON.parse(JSON.stringify(x));
 export const by=id=>trainingScript.steps.find(s=>s.id===id);
 export const chapter=n=>trainingScript.steps.filter(s=>s.chapter===n);

@@ -7,7 +7,7 @@ import {createVillageRoads} from '../village-roads-001.js';
 import {trainingScript} from '../training-script-001.js';
 import {createTraining} from '../training-engine-001.js';
 
-const make=(extra={})=>createFabrik3DCore({empty:true,size:192,roadPlanner:createVillageRoads,...extra});
+const make=(extra={})=>createFabrik3DCore({upkeep:'advanced',empty:true,size:192,roadPlanner:createVillageRoads,...extra});
 const companies=['ferrum','timber','vertice','infin','nexus','atlas','aurora'];
 const source=readFileSync(new URL('../construcao-01.html',import.meta.url),'utf8');
 // As funções reais da página, com a tela simulada.

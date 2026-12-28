@@ -4,6 +4,8 @@
 
 Trata da energia (05.1, seções 1 a 4), do desgaste das máquinas (05.2, seções 5 a 8), da manutenção (05.3, seções 9 a 12) e do armazenamento (05.4, seções 13 a 16). A logística (05.5) foi adiada (seção 17). A integração final (05.6) está nas seções 18 a 20. Jazidas finitas e expansão ficam para etapa própria (decisão 147).
 
+> **Decisão de 28/12/2026, na 0.3.130 (aguardando aprovação):** a manutenção padrão é simplificada. O custo sai do saldo conforme o trabalho das máquinas e pode deixá-lo negativo, sem parar a produção. Desgaste, kits e estações ficam no modo avançado, opcional. Ver `RELATORIO-MANUTENCAO-SIMPLIFICADA.md`.
+
 ## 1. Decisões aprovadas: energia
 | Nº | Tema | Decisão |
 |---|---|---|

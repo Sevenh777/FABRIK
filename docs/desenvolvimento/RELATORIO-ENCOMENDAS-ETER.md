@@ -1,6 +1,6 @@
 # Encomendas narrativas e regras da manutenção — LAB 0.3.129
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.128. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. Decisões: `REVISAO-SIMPLIFICACAO.md`.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.128. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovada e mesclada (PR #97, 28/12/2026). Regras da seção 5 aprovadas. Decisões: `REVISAO-SIMPLIFICACAO.md`.
 
 ## 1. A revisão e o que já existe
 A revisão partiu da 0.3.127. A 0.3.128, já mesclada, atende a quase toda a primeira entrega.

@@ -24,6 +24,8 @@ const back=(c,i,d)=>{const p=c.coords(i);return c.idx(p.x-steps[d][0],p.z-steps[
 const fed=(c,i,d)=>{const j=back(c,i,d);return j>=0&&c.canConnectOutput(j,d);},empties=(c,i,d)=>{const j=ahead(c,i,d);return j>=0&&c.canConnectInput(j,d);};
 // Todas as bocas ligadas: a entrada e as duas saídas do divisor, ou as duas entradas e a saída do combinador.
 const joined=(m,i,{core:c})=>{const list=cells(c,i),ins=list.filter(j=>fed(c,j,m.dir)).length,outs=list.filter(j=>empties(c,j,m.dir)).length;return m.type==='split'?ins>=1&&outs>=2:ins>=2&&outs>=1;};
+// Temas do sistema de manutenção avançada não aparecem no modo simplificado.
+const advanced=c=>c.upkeepMode?.()!=='simple';
 const electric=c=>Object.keys(c.ELECTRIC_BASE),towers=['steelpole','substation'],stores=['warehouse','silo','smartwarehouse'],stations=['maintenance1','maintenance2','maintenance3'];
 const sameNet=(c,a,b)=>{const {byNode}=c.powerNetworks();return byNode.has(a)&&byNode.get(a)===byNode.get(b);};
 const night=['generator','advgenerator','battery','advbattery'];
@@ -143,17 +145,17 @@ export const topics=[
   step('Leia as condições','Abra a empresa que fez a encomenda especial','A encomenda especial é um lote único. Só paga quando o lote inteiro for entregue.',w=>{const o=offered(w.core,'special');return !o||w.view?.screen===companyScreen[o[0]];},{open:w=>offered(w.core,'special')?.[0]}),
   step('Decida','Aceite ou recuse a encomenda','Confira se você já produz o item pedido. Não há entrega em partes.',({core})=>!offered(core,'special')||companies(core).some(([,o])=>o.contracts.some(a=>a.type==='special'||a.special)),{open:w=>offered(w.core,'special')?.[0]}),
  ]),
- topic('MT-21','Estações de manutenção',8,w=>w.had(...stations)||w.core.projects.has('maintenance'),[
+ topic('MT-21','Estações de manutenção',8,w=>advanced(w.core)&&(w.had(...stations)||w.core.projects.has('maintenance')),[
   step('Coloque a estação','Coloque a estação perto das máquinas que mais trabalham','Ela cuida das máquinas dentro da área dela.',have(...stations),{build:'maintenance1'}),
   step('Leve energia','Ligue a estação à rede','Uma MK1 consome 150 kW.',some(stations,m=>m.electricOn),{find:stations,open:'power'}),
   step('Guarde kits','Coloque kits de manutenção dentro da estação','Sem kit, ela não tem com o que trabalhar.',some(stations,m=>total(m.stock)>0),{find:stations}),
   step('Veja trabalhar','Peça uma manutenção em Condição e espere a estação concluir','A ordem vai para a estação que cobre a máquina.',({core})=>total(core.counters().services),{since:true,open:'condition'}),
  ]),
- topic('MT-22','Manutenção preventiva e preditiva',8,w=>placed(w.core,...stations).some(x=>x.m.electricOn),[
+ topic('MT-22','Manutenção preventiva e preditiva',8,w=>advanced(w.core)&&placed(w.core,...stations).some(x=>x.m.electricOn),[
   step('Defina o limite','Em Condição, ligue a manutenção automática e escolha o limite','Preventiva: abaixo de uma integridade. Preditiva: antes da data prevista para a falha.',({core})=>{const s=core.maintenance.settings();return s.preventive!==null||s.predictive!==null;},{open:'condition'}),
   step('Escolha a prioridade','Em Condição, mude a prioridade de uma categoria','As máquinas mais importantes são atendidas primeiro.',({core})=>Object.keys(core.maintenance.settings().priorities).length,{open:'condition'}),
  ]),
- topic('MT-23','Falha e integridade esgotada',8,w=>weak(w.core).length>0,[
+ topic('MT-23','Falha e integridade esgotada',8,w=>advanced(w.core)&&weak(w.core).length>0,[
   step('Reconheça','Abra Condição e ache a máquina com integridade baixa','Máquina gasta trabalha mais devagar. Com zero, ela para.',screen('condition'),{open:'condition'}),
   step('Recupere','Faça a manutenção até nenhuma máquina ficar abaixo de 10%','Leve um kit até ela ou espere a estação. A máquina não se perde.',({core})=>weak(core).length===0,{open:'condition'}),
  ]),
@@ -188,6 +190,7 @@ export const topics=[
 ];
 export const topicBy=id=>topics.find(t=>t.id===id)??null;
 export const MICRO_SAVE=1;
+for(const t of topics)if(['MT-21','MT-22','MT-23'].includes(t.id))t.advanced=true;
 const states=['new','later','done','skipped'];
 
 // Situações em que nenhum tema novo é oferecido. O tema da própria crise pode aparecer.
@@ -233,7 +236,7 @@ export function createMicro(saved){
    for(const t of missing)if(t.test(x))state[t.id]=first?'later':'new';
    first=false;
   },
-  offer(c){const id=Object.keys(state).find(id=>state[id]==='new'&&!inCrisis(c,id));return active?null:topicBy(id);},
+  offer(c){const id=Object.keys(state).find(id=>state[id]==='new'&&(advanced(c)||!topicBy(id)?.advanced)&&!inCrisis(c,id));return active?null:topicBy(id);},
   start(id){if(!state[id])return false;if(['done','skipped'].includes(state[id]))delete progress[id];if(active&&active!==id)this.leave();active=id;engine=make(id);if(state[id]==='new')state[id]='later';return true;},
   later(id){if(state[id]!=='new')return false;state[id]='later';return true;},
   // Guarda o andamento e volta ao jogo.

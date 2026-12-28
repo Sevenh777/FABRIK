@@ -20,7 +20,8 @@ export const contract=w=>{
  return null;
 };
 const product=w=>{const o=contract(w);return (o?.active??o?.offer)?.product??null;};
-const handmade=w=>Object.hasOwn(lesson.batch,product(w)??'');
+// Lote integral (encomendas especiais) não aceita entrega em partes: essas etapas são dispensadas.
+const handmade=w=>contract(w)?.active?.partial!==false&&(Object.hasOwn(lesson.batch,product(w)??''));
 const remaining=w=>{const a=contract(w)?.active;return a?Math.max(0,a.quantity-a.delivered):0;};
 const batch=w=>Math.max(1,Math.min(lesson.batch[product(w)]??1,remaining(w)));
 const delivered=w=>Object.values(w.core.counters().delivered.manual).reduce((n,x)=>n+x,0);

@@ -11,7 +11,7 @@ function seeded(fn,seed=27){
  try{Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);return fn();}
  finally{Math.random=random;}
 }
-const make=(state,sandbox=true)=>seeded(()=>createFabrik3DCore({size:64,sandbox,empty:true,decorativeCompanies:false,state}));
+const make=(state,sandbox=true)=>seeded(()=>createFabrik3DCore({upkeep:'advanced',size:64,sandbox,empty:true,decorativeCompanies:false,state}));
 const near=(a,b,eps=1e-9,text='')=>assert(Math.abs(a-b)<=eps,`${text} ${a} ≠ ${b}`);
 function site(w=12,h=6,{sandbox=true,cash=0}={}){
  let c=make(undefined,sandbox);
