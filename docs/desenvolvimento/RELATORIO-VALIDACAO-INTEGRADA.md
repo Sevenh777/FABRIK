@@ -1,6 +1,6 @@
 # Validação integrada da simplificação — LAB 0.3.135
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.134 (`main`, PR #101). **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** parte automática concluída; correção dos botões aguardando aprovação; falta o teste com pessoas.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.134 (`main`, PR #101). **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** parte automática concluída; correção dos botões aprovada e mesclada (PR #102); falta o teste com pessoas.
 
 ## Resultado
 | Área | Resultado | Como |
