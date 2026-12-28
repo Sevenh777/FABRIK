@@ -1,6 +1,6 @@
 # Correção: página nova com arquivos antigos — LAB 0.3.136
 
-**Data:** 28/12/2026. **Versão anterior:** 0.3.135. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aguardando aprovação; não mesclado. **Gravidade:** crítica, intermitente.
+**Data:** 28/12/2026. **Versão anterior:** 0.3.135. **Branch:** `claude/gifted-lamport-dm5yo7`. **Situação:** aprovado e mesclado (PR #103). **Gravidade:** crítica, intermitente.
 
 ## Problema
 O proprietário abriu a 0.3.135 no celular e o jogo travou em 1 FPS, com `core.takeTrendsOpened is not a function`.
