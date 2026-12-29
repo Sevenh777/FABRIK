@@ -202,6 +202,12 @@
  background:#192c34 var(--fab-art-panel,none) center/100% 100% no-repeat;
  border:1px solid #52636d;border-radius:8px;box-shadow:0 3px 6px #0008;min-width:0;
 }
+/* Listas altas: só o miolo da arte estica; cantos e bordas mantêm a medida. */
+#economy:not([data-screen=build]) .ui-card.tradeList,
+#economy:not([data-screen=build]) .ui-card.moreDetails[open]{
+ background-image:none;border-color:transparent;background-clip:padding-box;
+ border-image:var(--fab-art-panel,none) 14 fill/14px stretch;
+}
 #economy:not([data-screen=build]) .storeCard{
  background-image:var(--fab-art-card-neutral,none);padding:12px 9px;gap:7px;
 }

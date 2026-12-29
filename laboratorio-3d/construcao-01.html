@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.139 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.140 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -142,6 +142,10 @@ body{font-family:system-ui,-apple-system,sans-serif}
 #placementDock{max-width:520px;margin:auto}
 #buildConfirm{background:#82d6a2!important;color:#14261d!important}
 #status.toast{top:calc(112px + env(safe-area-inset-top,0px));max-width:90vw;background:#182a32ed;border-color:#91a6ad;color:#f1f5f5}
+/* Fora do menu, o aviso segue o cartão do tutorial, qualquer que seja a altura dele. */
+#top:not(.minimized) #status.toast{position:relative;top:auto;left:auto;transform:none;margin:6px auto 0}
+/* Ao rolar até um botão, desconta o cabeçalho e a instrução fixos no topo do painel. */
+#economyBody :is(button,[data-company-card]){scroll-margin:116px 0 10px}
 #economy{background:linear-gradient(155deg,#23333c,#132129)!important;border-color:#627781!important;border-radius:18px!important;max-height:80dvh!important;overscroll-behavior:contain}
 #economyTitle{font-size:20px;color:#f4d18d}
 #economy .ui-card{background:linear-gradient(155deg,#2b414a,#20333d);border-color:#435b66;border-radius:12px}
@@ -467,7 +471,7 @@ body:has(#structureActions:not([hidden])) #commerceRail{top:auto;bottom:calc(104
 @media(max-height:450px){#fabrikDialog{border-width:12px;max-height:95dvh}#fabrikDialog .panelHeader{min-height:44px;padding-top:3px;padding-bottom:3px}#fabrikDialogBody{padding:8px;gap:8px}}
 </style>
 <link rel="stylesheet" href="./assets/ui/industrial-art-relative.css?v=018">
-<link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=032">
+<link rel="stylesheet" href="./assets/ui/industrial-theme-029.css?v=033">
 <link rel="stylesheet" href="./console-001.css?v=004">
 <style>
 #selectionDock.beltTools{
@@ -757,7 +761,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.139</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.140</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="button" tabindex="0" aria-label="Energia fornecida: 0 kW de 0 kW. Abrir a rede elétrica" id="energyReadout" title="Rede elétrica: potência fornecida / demanda">
@@ -2228,8 +2232,9 @@ function updateHeading(){
 document.querySelectorAll('[data-heading]').forEach(btn=>btn.onclick=()=>{
  orientation=Number(btn.dataset.heading);
  updateHeading();
- notice('Próxima '+(names[selected]||'estrutura')+': '+icons[orientation]+'. Toque no terreno para construir.');
+ notice(say('Próxima '+(names[selected]||'estrutura')+': '+icons[orientation]+'. Toque no terreno para construir.'));
 });
+const viewHelp={touch:'1 dedo: mover · 2 dedos: zoom, girar ou inclinar.',mouse:'Arraste: mover · Roda: zoom · Botão direito: girar.',pad:'Analógico esquerdo: mover · Direito: girar · RT e LT: zoom.'};
 function setTool(next,announce=true){
  if(next!=='belt')teachingHover=null;
  if(next!=='belt'&&beltHelp)stopBeltHelp();
@@ -2240,14 +2245,14 @@ function setTool(next,announce=true){
  selected=next;
  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===selected||(b.dataset.tool==='select'&&['groupMove','groupCopy'].includes(selected))||(b.dataset.tool==='build'&&!['inspect','hand','select','groupMove','groupCopy'].includes(selected))));
  updateHeading();
- const msg=selected==='inspect'?'1 dedo: mover · 2 dedos: zoom, girar ou inclinar.':
+ const msg=say(selected==='inspect'?viewHelp:
  selected==='hand'?'Toque nos recursos ou produtos para coletar.':
  selected==='belt'?(matchMedia('(pointer:coarse)').matches?'Segure e arraste · + nova linha · Segure ✓ para ver o custo.':'Arraste ou clique nos pontos · + nova linha · Segure ✓ para ver o custo.'):
  ['tunnel','underpipe'].includes(selected)?'Toque nos dois terminais (2 a 6 células).':
  selected==='pipe'?'Arraste para construir tubulações.':
  selected==='move'?'Arraste a prévia ou toque no destino. Confirme para mover.':
  selected==='select'?'Arraste sobre as estruturas para selecionar.':
- 'Toque no terreno; arraste a prévia para ajustar '+(names[selected]||selected)+'.';
+ 'Toque no terreno; arraste a prévia para ajustar '+(names[selected]||selected)+'.');
  document.querySelector('#hint').textContent=msg;
  if(selected==='select')renderGroupSelection();
  if(announce&&!visitCamera?.active&&!guidedType(selected)&&!(selected==='belt'&&!core.sandbox&&training.step?.line))notice(msg);
@@ -2674,7 +2679,7 @@ function renderTunnelPreview(){
  document.querySelector('#placementDock').hidden=false;
  document.querySelector('#previewRotate').hidden=!b||selected==='underpipe';document.querySelector('#previewRotate').textContent='⇄ Inverter';document.querySelector('#previewFlip').hidden=true;
  const btn=document.querySelector('#buildConfirm');btn.disabled=!valid;btn.textContent='✓ Construir par';
- document.querySelector('#placementInfo').textContent=!b?'Toque no destino · 2 a 6 células':valid&&selected==='underpipe'?'Tubo subterrâneo · '+check.dist+' células':valid?'Subterrânea · '+check.dist+' células'+(tunnelAuto?' · sentido ajustado':'')+' · '+(check.input?'Entrada conectada':check.inputPresent?'Entrada invertida':'Sem esteira na entrada')+' · '+(check.output?'Saída conectada':check.outputPresent?'Saída incompatível':'Sem esteira na saída'):check.reason;
+ document.querySelector('#placementInfo').textContent=!b?say('Toque no destino · 2 a 6 células'):valid&&selected==='underpipe'?'Tubo subterrâneo · '+check.dist+' células':valid?'Subterrânea · '+check.dist+' células'+(tunnelAuto?' · sentido ajustado':'')+' · '+(check.input?'Entrada conectada':check.inputPresent?'Entrada invertida':'Sem esteira na entrada')+' · '+(check.output?'Saída conectada':check.outputPresent?'Saída incompatível':'Sem esteira na saída'):check.reason;
  document.querySelector('#placementInfo').style.color=(!b||valid)?'#ffebc2':'#ffb0a0';
 }
 function stagePlacement(point){
@@ -2746,7 +2751,7 @@ confirmBuild.onclick=e=>{
  }
  lastPlacement={flip:p.flip};
  clearPlacement();rebuild();
- notice(name+' · Toque no próximo local ou escolha Interagir para sair.');
+ notice(say(name+' · Toque no próximo local ou escolha Interagir para sair.'));
 };
 
 // A linha de esteiras é definida no sistema de coordenadas do MAPA, não da câmera.
@@ -3777,7 +3782,9 @@ function openRegions(id=null,company=null){
   row.append(button('Ir até lá',()=>visitSeller(company)));if(!core.sandbox)row.append(button('Negociar',()=>{dlg.close();open();}));
   card.append(row);body.append(card);
  }
- if(!r){if(!company)body.append(element('small','ui-caption','Toque numa empresa ou região. ➤ é onde você está.'));body.append(views);if(!dlg.open)dlg.showModal();return;}
+ // Em tela baixa o cartão fica abaixo do mapa: rola só o que falta para ele aparecer.
+ const reveal=e=>{if(!dlg.open)dlg.showModal();e?.scrollIntoView({block:'nearest'});};
+ if(!r){if(!company)body.append(element('small','ui-caption',say('Toque numa empresa ou região. ➤ é onde você está.')));body.append(views);reveal(body.querySelector('[data-company-card]'));return;}
  const detail=element('div','ui-card');detail.append(element('strong','',r.name),element('small','ui-caption',core.regionSize+' × '+core.regionSize+' células'));
  const reserves=core.deposits.filter(d=>core.regionAt(d.cells[0])?.id===r.id);
  for(const k of Object.keys(core.I)){const ds=reserves.filter(d=>d.k===k);if(!ds.length)continue;const row=element('div','regionResource'),info=element('div','regionResourceInfo');info.append(element('strong','',core.I[k][0]),element('small','',ds.length+' jaz. · '+numberBR.format(ds.reduce((n,d)=>n+d.n,0))+(k==='wood'?' · regenera':'')));row.append(regionThumb(k),info);detail.append(row);}
@@ -3804,7 +3811,7 @@ function openRegions(id=null,company=null){
  const yard=core.lumberOrder();
  if(yard&&core.regionAt(yard.index)===r)detail.append(button('Madeireira',()=>showTraining(true)));
  if(!r.owned){const price=core.regionPrice(r.id),adjacent=core.regionAdjacent(r.id),unlock=button(core.sandbox?'Liberar região':'Desbloquear · '+money(price),()=>{const result=core.unlockRegion(r.id);if(!result.ok){notice(result.reason,true);return;}syncRegionOverlay();renderHUD();saveGame();openRegions(r.id);notice('Região '+r.name+' liberada.');});unlock.dataset.unlock='';unlock.disabled=!core.sandbox&&(!adjacent||core.getCash()<price);detail.append(unlock);if(unlock.disabled)detail.append(element('small','ui-caption',!adjacent?'Desbloqueie uma região vizinha primeiro.':'Saldo insuficiente.'));}
- body.append(detail,views);if(!dlg.open)dlg.showModal();
+ body.append(detail,views);reveal(detail);
 }
 document.querySelector('#sideRegions').onclick=()=>openRegions();
 function openShop(){
@@ -4803,7 +4810,7 @@ function companyHere(){
 const tradePosition=key=>core.companyCounter(key);
 const canTrade=key=>!!core.companyTrade(key,tradePosition(key))?.near;
 function tradeSection(name,title){
- const section=element('section','ui-card trainingCard');section.dataset[name]='';
+ const section=element('section','ui-card trainingCard');section.dataset[name]='';section.classList.add('tradeList');
  section.append(element('strong','',title));return section;
 }
 // Cartões da loja reaproveitados; run devolve a mensagem de sucesso ou null.
@@ -5529,7 +5536,8 @@ function cueFocus(list=[]){
  if(dlg.open)for(const q of list){const box=body.querySelector(q)?.closest('.moreDetails:not([open])');if(box)box.open=true;}
  const next=list.map(q=>document.querySelector(q)).find(e=>e?.getClientRects().length&&(!dlg.open||dlg.contains(e)))??null;
  if(next!==highlightedFocus){highlightedFocus?.classList.remove('lessonFocus');highlightedFocus=next;
-  if(next&&training.step?.guided&&body.contains(next))next.scrollIntoView({block:'center'});
+  // Nas empresas (etapas sem guided) só rola o que falta para o botão aparecer.
+  if(next&&body.contains(next))next.scrollIntoView({block:training.step?.guided?'center':'nearest'});
  }
  next?.classList.add('lessonFocus');
 }
@@ -6723,14 +6731,14 @@ function visitMessage(message,error=false){
 }
 function actionLabel(){
  switch(selected){
-  case 'inspect':return 'Toque para selecionar · Segure para mover';
+  case 'inspect':return say({touch:'Toque para selecionar · Segure para mover',mouse:'Clique para selecionar · Segure para mover',pad:'A: selecionar · X: mover'});
   case 'hand':return 'Coletar · Mire no recurso ou produto';
   case 'select':return 'Marque estruturas para selecionar ou desmarcar';
   case 'groupCopy':case 'groupMove':return 'Marque o destino do grupo';
   case 'move':return 'Marque o destino e confirme';
   case 'belt':case 'pipe':return names[selected]+' · Marque os pontos da rota';
   case 'tunnel':case 'underpipe':return 'Marque os dois terminais';
-  default:return (names[selected]||selected)+' · Toque no terreno';
+  default:return say((names[selected]||selected)+' · Toque no terreno');
  }
 }
 function aimAction(p){
