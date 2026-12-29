@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.140 · Mundo 192 × 192</title>
+<html lang="pt-BR" class="lab-loading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FABRIK 3D · LAB 0.3.141 · Mundo 192 × 192</title>
 <link rel="manifest" href="./lab.webmanifest">
 <meta name="theme-color" content="#17242a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -565,7 +565,7 @@ body.visitMode #selectionDock.beltTools:not([hidden]){
 #selectionDock.beltTools #groupCopy{grid-area:1/1}#selectionDock.beltTools #groupMove{grid-area:1/2}#selectionDock.beltTools #groupRemove{grid-area:1/3}#selectionDock.beltTools #groupReset{grid-area:2/1}#selectionDock.beltTools #groupCancel{grid-area:2/2}#selectionDock.beltTools #groupConfirm{grid-area:2/3}
 
 </style>
-<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=124","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=060","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
+<script type="importmap">{"imports":{"./fabrik-regiao-038.js?v=038":"./fabrik-regiao-043.js?v=125","./industrial-items-021.js?v=021":"./industrial-items-024.js?v=060","three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><style>
 #top.minimized{z-index:40}
 body:has(#top.minimized) :is(#commerceRail,#structureActions,#directionDock){visibility:hidden;pointer-events:none}
 #top.minimized #info>.controls{
@@ -685,6 +685,21 @@ body.visitMode:has(:is(#structureActions,#placementDock,#selectionDock):not([hid
 #collectFeedback:has(>span:nth-child(4))>span{padding:2px 5px;gap:3px}
 #collectFeedback:has(>span:nth-child(4))>span>b+span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.visitMode #collectFeedback{bottom:auto;top:26dvh}
+#prizeSeal[hidden]{display:none}
+#prizeSeal{--tier:#ffcf54;position:fixed;z-index:40;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:min(380px,calc(100vw - 24px));padding:12px 16px 12px 12px;background:linear-gradient(120deg,#2a3b45,#101a20);border:2px solid var(--tier);border-radius:16px;box-shadow:0 10px 34px #000a,0 0 26px color-mix(in srgb,var(--tier) 45%,transparent);color:#f4f7fa;text-align:left;font:500 13px/1.3 system-ui;cursor:pointer;animation:sealIn .5s cubic-bezier(.2,1.5,.4,1)}
+#prizeSeal[data-tier=bronze],.sealMedal[data-tier=bronze]{--tier:#e0935a}#prizeSeal[data-tier=silver],.sealMedal[data-tier=silver]{--tier:#d5e2ea}#prizeSeal[data-tier=gold],.sealMedal[data-tier=gold]{--tier:#ffcf54}.sealMedal[data-tier=none]{--tier:#52656f}
+.sealMedal{position:relative;flex:none;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;border:4px solid var(--tier);background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--tier) 70%,#fff),color-mix(in srgb,var(--tier) 45%,#17242a) 45%,#17242a 78%);box-shadow:inset 0 0 0 2px #0006}
+.sealMedal .buildThumb{position:relative;width:48px!important;height:48px!important;object-fit:contain;filter:drop-shadow(0 2px 2px #0009)}
+#prizeSeal>.sealMedal:before{content:'';position:absolute;inset:-34px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--tier) 55%,transparent) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(#000 45%,transparent 70%);mask:radial-gradient(#000 45%,transparent 70%);animation:labSpin 9s linear infinite;pointer-events:none}
+#prizeSeal .sealCopy{position:relative;display:grid;gap:2px;min-width:0;flex:1}#prizeSeal small{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--tier)}#prizeSeal strong{font-size:19px;line-height:1.15}#prizeSeal em{color:#c9d6dc}
+#prizeSeal .sealPrize,.prizeFly{color:#ffd26b;font:800 22px/1.2 system-ui;font-variant-numeric:tabular-nums;justify-self:start}.prizeFly{position:fixed;z-index:41;pointer-events:none;text-shadow:0 2px 6px #000}
+#prizeSeal .sealRow{display:flex;gap:4px;margin:4px 0}#prizeSeal .sealRow .buildThumb{width:30px;height:30px;object-fit:contain}#prizeSeal button{min-height:44px;margin-top:8px;padding:8px 22px;border:1px solid #ffe3a0;border-radius:8px;background:linear-gradient(#ffcf54,#e59a1c);color:#172027;font:800 15px system-ui;text-shadow:none}
+#prizeSeal.big{bottom:auto;top:50%;translate:-50% -50%;flex-direction:column;text-align:center;padding:22px 18px}#prizeSeal.big .sealCopy{justify-items:center}#prizeSeal.big .sealMedal{width:104px;height:104px}#prizeSeal.big .sealMedal .buildThumb{width:72px!important;height:72px!important}#prizeSeal.big strong{font-size:24px}
+@keyframes sealIn{from{opacity:0;scale:.6}}#cashValue.gain{animation:cashGain .9s ease-out}@keyframes cashGain{30%{color:#fff;text-shadow:0 0 14px #ffd26b;scale:1.18}}
+#economyBody .sealNext{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0;padding:18px 20px 18px 16px!important}#economyBody .sealMedal.small{width:50px;height:50px;border-width:3px}#economyBody .sealMedal.small .buildThumb{width:32px!important;height:32px!important}#economyBody .sealMedal[data-tier=none] .buildThumb{filter:grayscale(1) brightness(.75)}
+#economyBody .sealInfo{display:grid;gap:3px;min-width:0;flex:1;font-weight:500}#economyBody .sealInfo progress{width:100%;height:5px}#economyBody .sealInfo em{color:#c9d6dc;font-size:12px;white-space:normal}
+body.hudHidden #prizeSeal{display:none}@media(max-height:480px){#prizeSeal{bottom:82px;padding:8px 14px 8px 10px}#prizeSeal.big{flex-direction:row;padding:12px 18px;width:min(560px,96vw)}}
+@media(prefers-reduced-motion:reduce){#prizeSeal,#prizeSeal>.sealMedal:before,#cashValue.gain{animation:none}}
 #restoreHud[hidden]{display:none!important}
 #restoreHud{position:fixed;z-index:31;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));min-width:44px;min-height:44px;padding:4px 9px;border:1px solid #688089;border-radius:8px;background:#14232bdd;color:#f4f7fa;font-weight:750;touch-action:manipulation}
 #restoreHud:focus-visible{outline:2px solid #ffd875;outline-offset:2px}
@@ -760,7 +775,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
 <section id="labBoot" role="status" aria-live="polite" aria-label="Carregamento do FABRIK"><div class="bootPlate"><strong>FABRIK</strong><div class="bootSpinner" aria-hidden="true"></div><p id="labBootMessage">Preparando região...</p><button id="labBootRetry" hidden onclick="location.reload()">Recarregar</button><noscript>Ative o JavaScript para iniciar o jogo.</noscript></div></section>
 <div id="top"><div id="header"><div class="brand"><h3><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
 <defs><mask id="brandCut"><rect width="40" height="40" fill="white"/><path fill="black" d="M14 10H30L29 15H19L18 18H26L25 23H17L15 30H9Z"/></mask></defs>
-<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.140</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
+<g mask="url(#brandCut)"><circle cx="20" cy="20" r="16"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(0 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(45 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(90 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(135 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(180 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(225 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(270 20 20)"/><rect x="16.5" y="0" width="7" height="8" rx="1" transform="rotate(315 20 20)"/></g></svg>FABRIK <small>3D</small></h3><div class="buildReadout"><span id="version">LAB 0.3.141</span> <span id="fpsHud" class="fpsReadout" aria-label="Quadros por segundo">— FPS</span></div></div><div id="wallet" class="hudMetric" aria-label="Saldo disponível"><small>Saldo</small><span id="cashValue">R$ —</span></div><button id="guideShortcut" title="Guia industrial" aria-label="Guia industrial"><svg class="hudGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a3 3 0 0 1 2 2 3 3 0 0 1 2-2h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4zM12 6v14M7 8h2m6 0h2M7 12h2m6 0h2"/></svg></button><button id="close" title="Mais opções" aria-label="Mais opções">⚙</button></div>
 <div id="instrumentStrip">
  <span class="clockCase"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="worldClock" aria-label="Horário do jogo">09:00 · Dia</span></span>
  <span class="loadCase" role="button" tabindex="0" aria-label="Energia fornecida: 0 kW de 0 kW. Abrir a rede elétrica" id="energyReadout" title="Rede elétrica: potência fornecida / demanda">
@@ -823,7 +838,7 @@ body.dr-flight :is(#top,#commerceRail,#bar,#structureActions,#placementDock,#dir
  </div>
  <div id="visitMessage" role="status" hidden></div><div id="visitHint">Arraste para olhar · Toque na máquina</div>
 </div><dialog id="economy" style="max-width:90vw;max-height:75vh;width:460px;background:#17242a;color:#eaf1f2;border:1px solid #70878c;border-radius:9px;overflow:auto"><header class="panelHeader"><h3 id="economyTitle">Inventário</h3><button id="economyClose" aria-label="Fechar" title="Fechar">×</button></header><div id="economyBody"></div></dialog><dialog id="fabrikDialog" aria-labelledby="fabrikDialogTitle" aria-describedby="fabrikDialogMessage"><header class="panelHeader"><h3 id="fabrikDialogTitle"></h3><button type="button" id="fabrikDialogClose" aria-label="Fechar">×</button></header><div id="fabrikDialogBody"><p id="fabrikDialogMessage"></p><textarea id="fabrikDialogCopy" aria-label="Texto do relatório" readonly hidden></textarea><div id="fabrikDialogActions"><button type="button" id="fabrikDialogCancel">Cancelar</button><button type="button" id="fabrikDialogAccept" class="primary">Confirmar</button></div></div></dialog><div id="hint">1 dedo: mover · 2 dedos: zoom, girar e inclinar · Toque: selecionar</div>
-<script type="application/json" id="labFiles">{"core":"f09d3a0fe89e","files":{"atlas-inc-001.js?v=002":"144bcab065af","atlas-site-001.js?v=001":"cd977e812d15","aurora-inc-001.js?v=001":"69d5e32acf3b","aurora-site-001.js?v=001":"ad05d1284992","belt-project-001.js?v=002":"9eb16203ae8b","belt-route-001.js?v=002":"b629a8fef3ef","belt-route-001.js?v=006":"b629a8fef3ef","benchmark-002.js?v=002":"4ca1f8de7b45","coal-crusher-001.js?v=001":"3041f893a430","coal-family-001.js?v=001":"8afd5f28b923","coal-furnace-001.js?v=001":"c8aeb55c2f4e","coal-generator-001.js?v=001":"a71ffa207fe1","coal-miner-001.js?v=002":"3611fcc4d47b","coal-miner-fx-001.js?v=004":"7d463a79bb7a","company-catalogs-001.js?v=008":"e75880c17107","condition-view-001.js?v=002":"6eeebf125c19","conveyors-001.js?v=001":"457b41e9907e","day-night-028.js?v=032":"fde0e8f5a390","diary-book-001.js?v=002":"c671df99aad5","drone-dock-001.js?v=002":"050304e65bd3","drone-dock-state-001.js?v=002":"4a25dc819e9b","drone-flight-001.js?v=062":"c2784bbff7e9","economy-001.js?v=023":"4b74d99659ce","electric-family-001.js?v=001":"349c040054ef","environment-037.js?v=nexus-road-003":"e4510a4a135a","escola-industrial-001.js?v=021":"7c7c826df50b","eter-lab-001.js?v=001":"ca953b0de661","eter-lab-layout-001.js?v=001":"2b80994e2945","eter-lab-model-001.js?v=001":"58f2dca0a5b8","eter-lab-paint-001.js?v=001":"c50b83defa4b","eter-lab-site-001.js?v=001":"649cbedb609c","eter-mark-001.js?v=001":"7715b5d8c3af","eter-sign-001.js?v=003":"db89e8e9f600","eter-sign-model-001.js?v=002":"53d3e1147f88","eter-story-001.js?v=001":"cbf64ab78ead","ether-office-ruins-001.js?v=003":"48b190608bf1","ether-office-site-001.js":"8634cc7fa259","ether-office-site-001.js?v=001":"8634cc7fa259","ether-safe-001.js?v=002":"a762925ad872","expedicao-001.js?v=002":"289d33a12b46","expedition-market-001.js?v=001":"688bc37d9fc2","fabrik-regiao-043.js?v=124":"6a2d9c582395","ferrum-inc-001.js?v=002":"7e37592c6dad","ferrum-motion-001.js?v=001":"e79cbed7c008","ferrum-site-001.js?v=002":"d2ced3855173","fluid-hardware-001.js?v=001":"176b5fb35480","forest-relic-001.js?v=001":"76815768d6a1","forest-relic-001.js?v=002":"76815768d6a1","fuel-alert-001.js?v=001":"3a9c56b87066","gamepad-001.js?v=002":"b6e39dbd63ba","graphics-001.js?v=002":"ab4dee8c3beb","grid-hardware-001.js?v=004":"d674701909ca","guide-positions-001.js?v=002":"be57de3f0a22","harvest-003.js?v=003":"4dd233bb71f8","hold-collect-001.js?v=001":"c30957bd6f37","hud-visibility-001.js?v=001":"2cde2f0add73","industrial-finish-001.js?v=001":"a3d71c31cc0b","industrial-items-024.js?v=060":"bcc6f851b93e","industrial-pack-023.js?v=028":"d2f3cd51cde5","infin-inc-001.js?v=002":"7cc2394eab7a","infin-site-001.js?v=001":"abf3f8c79e47","input-device-001.js?v=001":"ce67ae976612","intro-cutscene-001.js?v=001":"1299847e18e6","kept-canvas-001.js?v=001":"19a50d89ee13","launch-station-001.js?v=006":"a41b3b7caae5","launch-station-layout-001.js?v=001":"558ba2f93ad2","launch-station-layout-001.js?v=002":"558ba2f93ad2","launch-station-model-001.js?v=005":"8cac009819a0","launch-station-sign-001.js?v=001":"740dfcaaa550","launch-station-site-001.js?v=001":"1bc5a57d1338","machine-wear-001.js?v=004":"a43affc82378","machines-lab-047.js?v=047":"972b7f00342f","maintenance-001.js?v=007":"cec08efcfc22","maintenance-models-001.js?v=001":"f951de63ed0e","maintenance-rules-001.js?v=003":"83495e518918","maintenance-view-001.js?v=005":"1404ba8dd997","next-steps-001.js?v=001":"e07b76bead21","nexus-inc-001.js?v=001":"315d3ba67e60","nexus-site-001.js?v=001":"292e5332e406","number-pad-001.js?v=001":"9bcc9c1b0402","operational-lighting-001.js?v=001":"e0d579c28d30","operational-optics-001.js?v=001":"11d3eb75cc6e","operational-sky-001.js?v=001":"065c6d338c79","power-flow-001.js?v=003":"87e0e9ce3b31","power-grid-001.js?v=006":"e66e3a155649","power-rules-001.js?v=002":"bbd47f007a2a","power-view-001.js?v=002":"c78bb4f5e551","road-surface-001.js?v=003":"cd65e13ac688","safe-view-001.js?v=002":"70bdfc186ec8","save-transfer-001.js?v=001":"8a8de7097e65","scrap-001.js?v=005":"6fa1a4c0bc4f","sky-002.js?v=005":"b03c881fc3af","smart-warehouse-001.js?v=001":"3cf79c25adcb","special-contracts-001.js?v=002":"ff925afdb937","storage-001.js?v=001":"f9e6af6070c7","storage-evolution-001.js?v=001":"6c689ace3023","storage-models-001.js?v=001":"d8a61aa83d7a","storage-rules-001.js?v=001":"8a14051881a2","storage-view-001.js?v=002":"978316c168ae","technical-projects-001.js?v=017":"a7cec8cf849f","timber-development-001.js?v=001":"41d117967d45","timber-inc-001.js?v=005":"6a9f94ffb948","timber-intakes-001.js?v=001":"535a36133c13","timber-motion-001.js?v=001":"473a38353d14","timber-site-001.js?v=003":"04800e21b4ab","timber-site-001.js?v=004":"04800e21b4ab","trail-bike-001.js?v=003":"e05ea250bdc6","training-002.js?v=013":"3f8d468ed13e","training-autonomy-001.js?v=007":"cbe1810079d1","training-belt-001.js?v=003":"5e08163d0395","training-center-001.js?v=002":"3283b465a1f3","training-chapters-001.js?v=008":"b5a895446d12","training-contracts-001.js?v=006":"e0d08daef2dd","training-drills-001.js?v=003":"0b6b92868bee","training-energy-001.js?v=007":"9998774a88db","training-engine-001.js?v=005":"f7eef664ccf0","training-equipment-001.js?v=003":"a70e7464dfad","training-fabrication-001.js?v=007":"3b516756525e","training-help-001.js?v=001":"ec263e54f696","training-lines-001.js?v=005":"562a2cd1568d","training-logistics-001.js?v=008":"d0038147207f","training-maintenance-001.js?v=007":"6408223fa402","training-micro-001.js?v=005":"dd722bc64086","training-path-001.js?v=002":"796fdd3efb06","training-plant-001.js?v=001":"e64067f7a1f0","training-ports-001.js?v=001":"5d60000edca9","training-progress-001.js?v=007":"a0cf1f542769","training-script-001.js?v=012":"d0930d5ac8cb","training-session-001.js?v=002":"0eb2c8971f18","training-storage-001.js?v=007":"4de4ddc9762d","training-timber-intro-001.js?v=004":"6b1b6af14c1c","trends-001.js?v=003":"197217bcc700","upkeep-001.js?v=001":"ceb1f7fd6f41","variety-001.js?v=005":"4cf51f0c5546","vehicle-collision-001.js?v=002":"9d5060e050e2","vehicle-controls-001.js?v=002":"dc9bd60cfcc5","vehicle-drive-001.js?v=001":"47d179120a79","vehicle-fuel-001.js?v=001":"71fa552d3c17","vehicle-interaction-001.js?v=vilas-001":"4c47a4a49462","vehicle-state-001.js?v=056":"693f5afa34f5","vehicle-view-001.js?v=004":"e0d1b968ae4c","vertice-inc-001.js?v=001":"62ecdc94f638","vertice-site-001.js?v=001":"088f1da822a4","village-roads-001.js?v=014":"6f033b46c598","village-scenery-001.js?v=nexus-road-003":"ee09ca2a53d4","visit-camera-024.js?v=041":"a6393e9c73de","visual-sectors-001.js?v=001":"6cff9c0eac59","wear-rules-001.js?v=003":"7d7f84139b40","workshop-001.js?v=003":"08a1bf32165a","workshop-data-003.js?v=003":"c3a7b59927a5","workshop-data-003.js?v=056":"c3a7b59927a5","workshop-data-003.js?v=058":"c3a7b59927a5"}}</script>
+<script type="application/json" id="labFiles">{"core":"f09d3a0fe89e","files":{"achievements-001.js?v=001":"17d981ca91a4","atlas-inc-001.js?v=002":"144bcab065af","atlas-site-001.js?v=001":"cd977e812d15","aurora-inc-001.js?v=001":"69d5e32acf3b","aurora-site-001.js?v=001":"ad05d1284992","belt-project-001.js?v=002":"9eb16203ae8b","belt-route-001.js?v=002":"b629a8fef3ef","belt-route-001.js?v=006":"b629a8fef3ef","benchmark-002.js?v=002":"4ca1f8de7b45","coal-crusher-001.js?v=001":"3041f893a430","coal-family-001.js?v=001":"8afd5f28b923","coal-furnace-001.js?v=001":"c8aeb55c2f4e","coal-generator-001.js?v=001":"a71ffa207fe1","coal-miner-001.js?v=002":"3611fcc4d47b","coal-miner-fx-001.js?v=004":"7d463a79bb7a","company-catalogs-001.js?v=008":"e75880c17107","condition-view-001.js?v=002":"6eeebf125c19","conveyors-001.js?v=001":"457b41e9907e","day-night-028.js?v=032":"fde0e8f5a390","diary-book-001.js?v=002":"c671df99aad5","drone-dock-001.js?v=002":"050304e65bd3","drone-dock-state-001.js?v=002":"4a25dc819e9b","drone-flight-001.js?v=062":"c2784bbff7e9","economy-001.js?v=024":"91f7fa2c3042","electric-family-001.js?v=001":"349c040054ef","environment-037.js?v=nexus-road-003":"e4510a4a135a","escola-industrial-001.js?v=021":"7c7c826df50b","eter-lab-001.js?v=001":"ca953b0de661","eter-lab-layout-001.js?v=001":"2b80994e2945","eter-lab-model-001.js?v=001":"58f2dca0a5b8","eter-lab-paint-001.js?v=001":"c50b83defa4b","eter-lab-site-001.js?v=001":"649cbedb609c","eter-mark-001.js?v=001":"7715b5d8c3af","eter-sign-001.js?v=003":"db89e8e9f600","eter-sign-model-001.js?v=002":"53d3e1147f88","eter-story-001.js?v=001":"cbf64ab78ead","ether-office-ruins-001.js?v=003":"48b190608bf1","ether-office-site-001.js":"8634cc7fa259","ether-office-site-001.js?v=001":"8634cc7fa259","ether-safe-001.js?v=002":"a762925ad872","expedicao-001.js?v=002":"289d33a12b46","expedition-market-001.js?v=001":"688bc37d9fc2","fabrik-regiao-043.js?v=125":"2679aec5f452","ferrum-inc-001.js?v=002":"7e37592c6dad","ferrum-motion-001.js?v=001":"e79cbed7c008","ferrum-site-001.js?v=002":"d2ced3855173","fluid-hardware-001.js?v=001":"176b5fb35480","forest-relic-001.js?v=001":"76815768d6a1","forest-relic-001.js?v=002":"76815768d6a1","fuel-alert-001.js?v=001":"3a9c56b87066","gamepad-001.js?v=002":"b6e39dbd63ba","graphics-001.js?v=002":"ab4dee8c3beb","grid-hardware-001.js?v=004":"d674701909ca","guide-positions-001.js?v=002":"be57de3f0a22","harvest-003.js?v=003":"4dd233bb71f8","hold-collect-001.js?v=001":"c30957bd6f37","hud-visibility-001.js?v=001":"2cde2f0add73","industrial-finish-001.js?v=001":"a3d71c31cc0b","industrial-items-024.js?v=060":"bcc6f851b93e","industrial-pack-023.js?v=028":"d2f3cd51cde5","infin-inc-001.js?v=002":"7cc2394eab7a","infin-site-001.js?v=001":"abf3f8c79e47","input-device-001.js?v=001":"ce67ae976612","intro-cutscene-001.js?v=001":"1299847e18e6","kept-canvas-001.js?v=001":"19a50d89ee13","launch-station-001.js?v=006":"a41b3b7caae5","launch-station-layout-001.js?v=001":"558ba2f93ad2","launch-station-layout-001.js?v=002":"558ba2f93ad2","launch-station-model-001.js?v=005":"8cac009819a0","launch-station-sign-001.js?v=001":"740dfcaaa550","launch-station-site-001.js?v=001":"1bc5a57d1338","machine-wear-001.js?v=004":"a43affc82378","machines-lab-047.js?v=047":"972b7f00342f","maintenance-001.js?v=007":"cec08efcfc22","maintenance-models-001.js?v=001":"f951de63ed0e","maintenance-rules-001.js?v=003":"83495e518918","maintenance-view-001.js?v=005":"1404ba8dd997","next-steps-001.js?v=002":"edf7824c8850","nexus-inc-001.js?v=001":"315d3ba67e60","nexus-site-001.js?v=001":"292e5332e406","number-pad-001.js?v=001":"9bcc9c1b0402","operational-lighting-001.js?v=001":"e0d579c28d30","operational-optics-001.js?v=001":"11d3eb75cc6e","operational-sky-001.js?v=001":"065c6d338c79","power-flow-001.js?v=003":"87e0e9ce3b31","power-grid-001.js?v=006":"e66e3a155649","power-rules-001.js?v=002":"bbd47f007a2a","power-view-001.js?v=002":"c78bb4f5e551","prize-seal-001.js?v=001":"224f7c5a200b","road-surface-001.js?v=003":"cd65e13ac688","safe-view-001.js?v=002":"70bdfc186ec8","save-transfer-001.js?v=001":"8a8de7097e65","scrap-001.js?v=006":"8139c3b29a9f","sky-002.js?v=005":"b03c881fc3af","smart-warehouse-001.js?v=001":"3cf79c25adcb","special-contracts-001.js?v=002":"ff925afdb937","storage-001.js?v=001":"f9e6af6070c7","storage-evolution-001.js?v=001":"6c689ace3023","storage-models-001.js?v=001":"d8a61aa83d7a","storage-rules-001.js?v=001":"8a14051881a2","storage-view-001.js?v=002":"978316c168ae","technical-projects-001.js?v=018":"b674e4533bae","timber-development-001.js?v=001":"41d117967d45","timber-inc-001.js?v=005":"6a9f94ffb948","timber-intakes-001.js?v=001":"535a36133c13","timber-motion-001.js?v=001":"473a38353d14","timber-site-001.js?v=003":"04800e21b4ab","timber-site-001.js?v=004":"04800e21b4ab","trail-bike-001.js?v=003":"e05ea250bdc6","training-002.js?v=013":"3f8d468ed13e","training-autonomy-001.js?v=007":"cbe1810079d1","training-belt-001.js?v=003":"5e08163d0395","training-center-001.js?v=002":"3283b465a1f3","training-chapters-001.js?v=008":"b5a895446d12","training-contracts-001.js?v=006":"e0d08daef2dd","training-drills-001.js?v=003":"0b6b92868bee","training-energy-001.js?v=007":"9998774a88db","training-engine-001.js?v=005":"f7eef664ccf0","training-equipment-001.js?v=003":"a70e7464dfad","training-fabrication-001.js?v=007":"3b516756525e","training-help-001.js?v=001":"ec263e54f696","training-lines-001.js?v=005":"562a2cd1568d","training-logistics-001.js?v=008":"d0038147207f","training-maintenance-001.js?v=007":"6408223fa402","training-micro-001.js?v=005":"dd722bc64086","training-path-001.js?v=002":"796fdd3efb06","training-plant-001.js?v=001":"e64067f7a1f0","training-ports-001.js?v=001":"5d60000edca9","training-progress-001.js?v=007":"a0cf1f542769","training-script-001.js?v=012":"d0930d5ac8cb","training-session-001.js?v=002":"0eb2c8971f18","training-storage-001.js?v=007":"4de4ddc9762d","training-timber-intro-001.js?v=004":"6b1b6af14c1c","trends-001.js?v=004":"149e2c87d877","upkeep-001.js?v=001":"ceb1f7fd6f41","variety-001.js?v=006":"2eec1759c99b","vehicle-collision-001.js?v=002":"9d5060e050e2","vehicle-controls-001.js?v=002":"dc9bd60cfcc5","vehicle-drive-001.js?v=001":"47d179120a79","vehicle-fuel-001.js?v=001":"71fa552d3c17","vehicle-interaction-001.js?v=vilas-001":"4c47a4a49462","vehicle-state-001.js?v=056":"693f5afa34f5","vehicle-view-001.js?v=004":"e0d1b968ae4c","vertice-inc-001.js?v=001":"62ecdc94f638","vertice-site-001.js?v=001":"088f1da822a4","village-roads-001.js?v=014":"6f033b46c598","village-scenery-001.js?v=nexus-road-003":"ee09ca2a53d4","visit-camera-024.js?v=041":"a6393e9c73de","visual-sectors-001.js?v=001":"6cff9c0eac59","wear-rules-001.js?v=003":"7d7f84139b40","workshop-001.js?v=003":"08a1bf32165a","workshop-data-003.js?v=003":"c3a7b59927a5","workshop-data-003.js?v=056":"c3a7b59927a5","workshop-data-003.js?v=058":"c3a7b59927a5"}}</script>
 <script>
 (function(){
  const root=document.documentElement,boot=document.querySelector('#labBoot'),message=document.querySelector('#labBootMessage'),retry=document.querySelector('#labBootRetry');
@@ -914,7 +929,7 @@ import {lessons,nextPractice} from './escola-industrial-001.js?v=021';
 import {guideLine,guidePhase} from './training-belt-001.js?v=003';
 import {beltProject} from './belt-project-001.js?v=002';
 import {planBeltRoute} from './belt-route-001.js?v=006';
-import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=124';
+import {createFabrik3DCore as createCore} from './fabrik-regiao-043.js?v=125';
 import {buildSaveFile,serializeSaveFile,parseSaveFile,SAVE_FILE_MAX_BYTES} from './save-transfer-001.js?v=001';
 import {tutorialPorts,guideTutorialPorts} from './training-ports-001.js?v=001';
 import {trainingTasks,trainingTarget} from './training-002.js?v=013';
@@ -926,8 +941,10 @@ import {createHelp,createDoubtLog,isWaiting,readingScreens} from './training-hel
 import {createAutonomy} from './training-autonomy-001.js?v=007';
 import {startDrill,drillDone,drillHint,drillNames} from './training-drills-001.js?v=003';
 import {scriptFor,tutorialFor,chapterNames,forDevice} from './training-script-001.js?v=012';
-import {createNextSteps} from './next-steps-001.js?v=001';
+import {createNextSteps,nextSteps as stepList,stepsDone} from './next-steps-001.js?v=002';
 import {createFuelAlert} from './fuel-alert-001.js?v=001';
+import {createAchievements,levels as sealLevels} from './achievements-001.js?v=001';
+import {createSeals} from './prize-seal-001.js?v=001';
 import {createLessons,lessonNeeds,tutorialAt,required as tutorialSteps,LAST_TUTORIAL_CHAPTER} from './training-path-001.js?v=002';
 import {expedition,walkMark,markSide,portSide} from './training-chapters-001.js?v=008';
 import {createGuide} from './guide-positions-001.js?v=002';
@@ -989,7 +1006,7 @@ import {chooseEtherOfficeSite} from './ether-office-site-001.js';
 import {legacyEterSignSite} from './eter-sign-001.js?v=003';
 import {chooseEterLabSite} from './eter-lab-site-001.js?v=001';
 import {chooseLaunchStationSite,stationReservation,preferredLaunchStationSite} from './launch-station-site-001.js?v=001';
-import {planScrap,scrapRuins,createScrapView} from './scrap-001.js?v=005';
+import {planScrap,scrapRuins,createScrapView} from './scrap-001.js?v=006';
 await window.labFilesReady(createCore);
 function createFabrik3DCore(options){
  // Estação de Lançamento: em jogos novos o local preferido é reservado antes da geração do mapa.
@@ -3509,7 +3526,7 @@ function renderHUD(){
   const bar=body.querySelector('.machineProgress');if(bar&&m)bar.value=m.t/core.craftTicksOf(m);
  }
  if(dlg.open&&dlg.dataset.screen==='build'&&updateBuildCards)updateBuildCards();
- const cash=core.sandbox?'TESTE':money(core.getCash());
+ const cash=core.sandbox?'TESTE':money(shownCash());
  const cashEl=document.querySelector('#cashValue');
  if(cashEl.textContent!==cash){cashEl.textContent=cash;cashEl.classList.toggle('debt',!core.sandbox&&core.getCash()<0);}
  // Read-only gauge using the existing per-cycle power snapshot.
@@ -4989,6 +5006,50 @@ function projectCards(section,key,reopen){
  }
 }
 // Prêmio de produto novo, próxima receita e liberação dos contratos.
+// Prêmios e conquistas. O selo muda para dentro do painel aberto, que cobriria a tela.
+const stillMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const seals=createSeals({document,window,host:()=>dlg.open?dlg:document.body,paused:()=>document.body.classList.contains('hudHidden')||document.body.classList.contains('introPlaying'),onShow:(s,box)=>{if(s.reward)flyPrize(s.reward,box);}});
+new MutationObserver(()=>seals.place()).observe(dlg,{attributes:true,attributeFilter:['open']});
+// O dinheiro já está na conta; o mostrador só espera o selo para contar até ele.
+let heldPrize=0;
+function shownCash(){const cash=core.getCash();return heldPrize>0&&cash>=heldPrize?cash-heldPrize:cash;}
+function flyPrize(reward,box){
+ const target=document.querySelector('#cashValue'),to=target.getBoundingClientRect(),from=box.querySelector('.sealPrize').getBoundingClientRect(),game=core;
+ const done=()=>{if(core!==game)return;target.classList.remove('gain');void target.offsetWidth;target.classList.add('gain');};
+ if(stillMotion()||!to.width||!from.width){heldPrize=Math.max(0,heldPrize-reward);renderHUD();done();return;}
+ const coin=element('b','prizeFly','+'+money(reward));box.parentNode.append(coin);
+ coin.style.left=from.x+'px';coin.style.top=from.y+'px';
+ coin.animate([{transform:'none',opacity:1},{transform:'translate('+(to.x-from.x)+'px,'+(to.y-from.y)+'px) scale(.8)',opacity:.9}],{duration:700,delay:500,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).finished.catch(()=>{}).then(()=>{
+  coin.remove();done();
+  const start=performance.now();let given=0;
+  const count=now=>{if(core!==game)return;const part=Math.round(reward*Math.min(1,Math.max(0,now-start)/700));heldPrize=Math.max(0,heldPrize-(part-given));given=part;renderHUD();if(part<reward)requestAnimationFrame(count);};
+  requestAnimationFrame(count);
+ });
+}
+function pushPrize(s){if(s.reward){heldPrize+=s.reward;s.prize='+'+money(s.reward);}seals.push(s);}
+const achievementsBook=createAchievements();
+const achievementSeal=a=>({caption:'CONQUISTA · '+sealLevels[a.level-1].toUpperCase(),title:a.name,tier:['bronze','silver','gold'][a.level-1],icons:[sealIcon(a)],
+ text:a.item?numberBR.format(a.goals[a.level-1])+' × '+uiName(a.item)+' por esteira':a.goals[a.level-1]+' produtos vendidos por esteira',phrase:a.phrase});
+const sealIcon=a=>buildThumb(a.item??'shiplarge');
+let stepDone=null,stepsSeen=new Set();
+// Um passo cumprido e o prêmio do produto dele saem no mesmo selo.
+function showPrizes(events,opened){
+ const done=stepsDone(core),fresh=done.filter(k=>!stepsSeen.has(k)),guided=training.main.finished&&!contractsSeen;stepsSeen=new Set(done);
+ const steps=guided?fresh:[],place=k=>done.length-steps.length+steps.indexOf(k)+1;
+ const caption=k=>'PASSO '+place(k)+' DE '+stepList.length+' CONCLUÍDO';
+ for(const e of events){
+  if(e.product)pushPrize({caption:steps.includes(e.product)?caption(e.product):'PRODUTO NOVO',title:uiName(e.product),icons:[buildThumb(e.product)],reward:e.reward});
+  else pushPrize({caption:'PRÊMIO ESPECIAL',title:e.milestone+' produtos vendidos',tier:'gold',icons:[buildThumb('shiplarge')],reward:e.reward});
+ }
+ for(const k of steps){
+  if(!events.some(e=>e.product===k))pushPrize({caption:caption(k),title:stepList.find(s=>s.product===k).title,icons:[buildThumb(k)]});
+  stepDone={n:place(k),title:stepList.find(s=>s.product===k).title,until:performance.now()+4200};
+ }
+ if(opened){
+  const {manual,auto}=core.counters().sold,made=Object.keys(core.R).filter(k=>core.I[k]?.[2]&&!upkeepItem(k)&&(manual[k]||auto[k]));
+  pushPrize({caption:'NOVA FASE',title:'Contratos liberados!',tier:'gold',big:true,icons:[buildThumb('shiplarge'),...made.slice(0,6).map(buildThumb)],text:'Prêmios até aqui: '+money(core.varietyStatus().earned)+'. As empresas agora fazem encomendas.',action:['Ver contratos',()=>showTraining(true)]});
+ }
+}
 const recipeBadge=document.querySelector('#recipeBadge');let varietyCore=null,contractsSeen=false,recipeTimeout,waitingRecipe=null;
 function suggestRecipe(k){
  recipeBadge.replaceChildren(element('small','','AGORA TENTE'),buildThumb(k),element('b','',uiName(k)));
@@ -4998,15 +5059,18 @@ function suggestRecipe(k){
 }
 function watchVariety(){
  if(core.sandbox||benchmark)return;
- if(varietyCore!==core){varietyCore=core;contractsSeen=core.varietyStatus().contracts;recipeBadge.hidden=true;waitingRecipe=null;}
+ if(varietyCore!==core){varietyCore=core;contractsSeen=core.varietyStatus().contracts;recipeBadge.hidden=true;waitingRecipe=null;seals.clear();heldPrize=0;stepDone=null;stepsSeen=new Set(stepsDone(core));achievementsBook.scan(core);}
  const events=core.takeVarietyEvents(),opened=!contractsSeen&&core.varietyStatus().contracts;
  const hot=core.takeTrendsOpened();
  // A sugestão espera o Guia aparecer e não disputa a tela com o cartão Próximo passo.
  waitingRecipe=events.filter(e=>e.next).at(-1)?.next??waitingRecipe;
  if(waitingRecipe&&menuShown('guide')&&training.main.finished){const next=waitingRecipe;waitingRecipe=null;if(nextSteps.off||!nextStep())suggestRecipe(next);}
- if(!events.length&&!opened&&!hot)return;
+ if(events.length||opened||!contractsSeen&&core.getClock()%5===0)showPrizes(events,opened);
+ if(core.getClock()%3===0)for(const a of achievementsBook.scan(core))pushPrize(achievementSeal(a));
+ seals.pump();
  contractsSeen||=opened;
- notice([...events.map(e=>(e.product?'Produto novo: '+uiName(e.product):e.milestone+' produtos vendidos!')+' · +'+money(e.reward)),opened?'Contratos liberados! Veja a TIMBER.':'',hot?'Em alta: produtos com ▲ pagam 50% a mais hoje.':''].filter(Boolean).join(' · '));
+ if(!events.length&&!opened&&!hot)return;
+ if(hot)notice('Em alta: produtos com ▲ pagam 50% a mais hoje.');
  saveGame();
 }
 // Fábrica parada por falta de carvão: um aviso por parada e um botão que fica até resolver.
@@ -5722,10 +5786,16 @@ function renderTopic(){
  if(shownOffer&&offerSeen>offerTime){lessonOffers.dismiss(shownOffer);saveGame();}
  const offer=busy?shownOffer:lessonOffers.offer(trainingWorld(),trainingChapters());
  if(offer!==shownOffer)offerSeen=0;shownOffer=offer;
+ if(stepDone&&performance.now()<stepDone.until&&!nextSteps.off){card('next','PASSO '+stepDone.n+' / '+stepList.length+' CONCLUÍDO','✓ '+stepDone.title,'','');stepBar(stepDone.n);return true;}
  if(shownOffer){card('offer','AULA OPCIONAL ›',chapterNames[shownOffer],'Aprender','Agora não');return true;}
  const next=nextSteps.off?null:nextStep();
- if(next){card('next','PRÓXIMO PASSO · '+next.at+' / '+next.of+(next.reward?' · +'+money(next.reward):'')+' ›',nextText(next),next.label,'Agora não');return true;}
+ if(next){card('next','PRÓXIMO PASSO · '+next.at+' / '+next.of+(next.reward?' · +'+money(next.reward):'')+' ›',nextText(next),next.label,'Agora não');stepBar(next.list.filter(s=>s.done).length);return true;}
  return false;
+}
+function stepBar(done){
+ let bar=trainingTask.querySelector('progress');
+ if(!bar){bar=element('progress');bar.max=stepList.length;bar.setAttribute('aria-label','Passos concluídos');trainingTask.append(bar);}
+ if(bar.value!==done)bar.value=done;
 }
 // Contador só enquanto há vendas parciais: o texto já diz quanto falta.
 const nextText=s=>say(s.text)+(s.count>0&&s.kind&&!s.text.includes('/')?' · '+s.count+'/'+s.goal:'');
@@ -5835,6 +5905,19 @@ function markTrend(slot,k){
  else if(!mark){const up=element('i','trendUp','▲');up.setAttribute('role','img');up.setAttribute('aria-label','Em alta');slot.append(up);}
  return slot;
 }
+const sealBadge=a=>{const m=element('span','sealMedal small');m.dataset.tier=['none','bronze','silver','gold'][a.level];m.append(sealIcon(a));return m;};
+function sealCopy(a,caption){
+ const box=element('span','sealInfo');box.append(element('small','ui-caption',caption),element('strong','',a.name));
+ if(a.goal){const bar=element('progress');bar.max=a.goal;bar.value=a.count;bar.setAttribute('aria-label',a.name);box.append(bar,element('small','',numberBR.format(a.count)+' / '+numberBR.format(a.goal)+(a.item?' '+uiName(a.item):' produtos')+' por esteira'));}
+ if(a.level)box.append(element('em','','“'+a.phrase+'”'));
+ return box;
+}
+function openAchievements(){
+ panelStart('achievements','Conquistas');
+ for(const a of achievementsBook.list(core)){const row=button('',()=>openIndustrialGuide(a.item??''));row.className='ui-card sealNext';row.append(sealBadge(a),sealCopy(a,a.level?sealLevels[a.level-1]:'A conquistar'));body.append(row);}
+ body.append(trainingAction('Guia industrial',()=>openIndustrialGuide()));
+ if(!dlg.open)dlg.showModal();
+}
 function varietyCard(){
  const v=core.varietyStatus(),card=element('section','ui-card trainingCard'),bar=element('progress');bar.max=v.total;bar.value=v.sold;bar.setAttribute('aria-label','Produtos diferentes vendidos');
  card.append(element('strong','','Produtos vendidos: '+v.sold+' / '+v.total),bar);
@@ -5842,6 +5925,9 @@ function varietyCard(){
  else if(v.prize)card.append(element('small','ui-caption','Prêmio de '+money(v.prize.reward)+': '+v.prize.count+' / '+v.prize.needed+' produtos com '+v.prize.units+' vendidos'));
  const hot=core.trending();
  if(hot.length){const row=element('div','yardProducts');for(const k of hot){const chip=button('',()=>openIndustrialGuide(k));chip.append(buildThumb(k),element('span','',uiName(k)));row.append(markTrend(chip,k));}card.append(row);}
+ const goal=achievementsBook.next(core);
+ if(goal){const row=button('',()=>openIndustrialGuide(goal.item??''));row.className='guideMachineNode sealNext';row.append(sealBadge(goal),sealCopy(goal,'Próxima conquista'));card.append(row);}
+ card.append(trainingAction('Conquistas · '+achievementsBook.list(core).reduce((n,a)=>n+a.level,0)+' / '+achievementsBook.list(core).length*sealLevels.length,openAchievements));
  const step=nextStep(),recipe=step?null:v.next;
  if(step)card.append(trainingAction('Próximo passo: '+step.title,()=>showTraining()));
  if(recipe){const next=button('',()=>openIndustrialGuide(recipe));next.className='guideMachineNode';next.append(buildThumb(recipe),element('span','','Agora tente: '+uiName(recipe)));card.append(next);}

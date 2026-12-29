@@ -11,8 +11,8 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {storyRules,storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules,varietyRules,inputRules} from './economy-001.js?v=023';
-import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=017';
+import {storyRules,storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules,varietyRules,inputRules} from './economy-001.js?v=024';
+import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=018';
 import {specialContracts} from './special-contracts-001.js?v=002';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
 import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=006';
@@ -22,8 +22,8 @@ import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,
 import {depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
 import {isDepot,isTank,isPassive,contents,depotUsed,depotRoom,heldProduct,storable,reserveOf,releasable,portCell,portAt,portCount,portState,createFlow,passiveAccepts,passiveReleases,passiveOutputs,rotate,alertLevel,validLimits,createAlertSettings,setRule,setPassivePort,validDepot,depotSettings} from './storage-001.js?v=001';
 import {createUpkeep} from './upkeep-001.js?v=001';
-import {createVariety} from './variety-001.js?v=005';
-import {createTrends} from './trends-001.js?v=003';
+import {createVariety} from './variety-001.js?v=006';
+import {createTrends} from './trends-001.js?v=004';
 import {createEvolution} from './storage-evolution-001.js?v=001';
 
 const I = {

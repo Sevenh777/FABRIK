@@ -38,6 +38,8 @@ Desde a 0.3.128, vender 10 unidades de um produto fabricado pela primeira vez pa
 
 Desde a 0.3.140, cada máquina guarda até 100 unidades de combustível e 20 de cada insumo (`inputRules`, em `economy-001.js`). Uma linha abastecida por completo funciona por mais de 15 minutos.
 
+Desde a 0.3.141, as conquistas (`achievementRules`, em `economy-001.js`) marcam 50, 250 e 1.000 unidades vendidas por esteira. Não pagam dinheiro, para não alterar o balanceamento.
+
 Desde a 0.3.133, com 3 produtos diferentes vendidos, dois produtos por dia do jogo pagam 50% a mais na venda (`trendRules`). Simulação em `RELATORIO-EM-ALTA.md`.
 
 Desde a 0.3.134, 20 produtos com 10 unidades vendidas pagam R$ 10.000 e todos os 68, R$ 250.000, uma única vez (`varietyPrizes`).

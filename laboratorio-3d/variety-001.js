@@ -1,6 +1,6 @@
 // Variedade de produtos: os prêmios de produto novo e por quantidade de produtos e a liberação dos contratos. Só lê as vendas
 // já contadas pelo núcleo; no save ficam apenas os prêmios pagos.
-import {varietyRules,varietyPrizes} from './economy-001.js?v=023';
+import {varietyRules,varietyPrizes} from './economy-001.js?v=024';
 
 // products: tudo o que é fabricado. sold(): {manual,auto} com as unidades vendidas por produto.
 export function createVariety({products,sold,price}){
@@ -9,7 +9,7 @@ export function createVariety({products,sold,price}){
  const kinds=()=>products.filter(k=>units(k)>0).length;
  const lines=()=>products.filter(k=>(sold().auto[k]||0)>=varietyRules.lineUnits).length;
  const counted=()=>products.filter(k=>units(k)>=varietyRules.units).length;
- const goal=p=>p.products??products.length;
+ const goal=p=>p.products??products.length,firstReward=k=>Math.round(price(k)*varietyRules.units*varietyRules.reward);
  function prizes(){
   if(won.size===varietyPrizes.length)return 0;
   const count=counted();let total=0;
@@ -22,13 +22,13 @@ export function createVariety({products,sold,price}){
   award(k){
    if(!list.has(k)||units(k)<varietyRules.units)return 0;
    let reward=0;
-   if(!paid.has(k)){paid.add(k);reward=Math.round(price(k)*varietyRules.units*varietyRules.reward);events.push({product:k,reward});}
+   if(!paid.has(k)){paid.add(k);reward=firstReward(k);events.push({product:k,reward});}
    return reward+prizes();
   },
   // Próximo prêmio por quantidade de produtos, ou null.
   nextPrize(){const p=varietyPrizes.find(p=>!won.has(p.id));return p?{count:counted(),needed:goal(p),units:varietyRules.units,reward:p.reward}:null;},
   takeEvents:()=>events.splice(0),
-  status:()=>({sold:kinds(),total:products.length,lines:lines(),needed:{...varietyRules.contracts}}),
+  status:()=>({sold:kinds(),total:products.length,lines:lines(),needed:{...varietyRules.contracts},earned:[...paid].reduce((n,k)=>n+firstReward(k),0)}),
   ready:()=>kinds()>=varietyRules.contracts.products&&lines()>=varietyRules.contracts.linesNeeded,
   veteran:()=>kinds()>=varietyRules.regular.products,
   snapshot:()=>paid.size||won.size?{paid:[...paid],...(won.size?{prizes:[...won]}:{})}:null,

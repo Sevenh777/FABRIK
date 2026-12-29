@@ -104,6 +104,13 @@ export const varietyPrizes = Object.freeze([
   { id: 'all', products: null, reward: 250000 },
 ].map(Object.freeze));
 
+// Conquistas: unidades vendidas por esteira em cada fase (bronze, prata, ouro). special: metas dos
+// produtos caros e, em variety, produtos diferentes que já vendem por esteira.
+export const achievementRules = Object.freeze({
+  goals: Object.freeze([50, 250, 1000]),
+  special: Object.freeze({ controlModule: Object.freeze([10, 50, 200]), dieselengine: Object.freeze([5, 25, 100]), variety: Object.freeze([5, 15, 30]) }),
+});
+
 // Em alta. products: produtos diferentes vendidos para liberar. bonus: acréscimo na venda dos dois
 // produtos do dia, sobre o preço de mercado do momento.
 export const trendRules = Object.freeze({ products: 3, bonus: 0.5 });

@@ -1,6 +1,6 @@
 // Próximo passo: do fim do tutorial aos contratos, um de cada vez. É sugestão: sai do estado da
 // partida, aceita qualquer ordem e pode ser recolhido. Só lê o núcleo. Sem DOM.
-import {varietyRules} from './economy-001.js?v=023';
+import {varietyRules} from './economy-001.js?v=024';
 import {placed} from './training-micro-001.js?v=005';
 import {fuelOf,follow} from './training-lines-001.js?v=005';
 
@@ -90,6 +90,8 @@ function instruction(c,s,status){
  }
  return craft(missing,k);
 }
+// Passos já cumpridos, com os contratos abertos ou não.
+export function stepsDone(c){const status=c.varietyStatus();return nextSteps.filter(s=>finished(c,s,status)).map(s=>s.product);}
 // saved: 'off' quando o jogador recolheu o cartão.
 export function createNextSteps(saved){
  let off=saved==='off';
