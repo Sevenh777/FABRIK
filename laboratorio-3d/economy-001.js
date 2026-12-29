@@ -72,6 +72,10 @@ export const marketRules = Object.freeze({
   })
 });
 
+// Quanto cada máquina guarda na entrada, por item. fuel: combustível que não é insumo da receita.
+// Aumentar é seguro para os saves; reduzir só impede novas cargas até o estoque baixar.
+export const inputRules = Object.freeze({ item: 20, fuel: 100 });
+
 // Encomendas das empresas: preço-base × quantidade × rewardMultiplier.
 // Produtos: entram na oferta os que o jogador tem tecnologia para fabricar, na ordem do
 // catálogo. São basePool, mais poolPerTier por nível de reputação ou um por encomenda concluída.

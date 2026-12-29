@@ -1,6 +1,6 @@
 # Próximo passo: incentivo depois do tutorial
 
-**Data:** 29/12/2026. **Base:** LAB 0.3.139 (`b37b4e9`). **Situação:** proposta, aguardando o proprietário. Nenhum código do jogo foi alterado.
+**Data:** 29/12/2026. **Base:** LAB 0.3.139 (`b37b4e9`). **Situação:** Entrega 1 aprovada pelo proprietário e implementada na LAB 0.3.140 (`RELATORIO-PROXIMO-PASSO.md`), aguardando aprovação para mesclar. Entrega 2 não autorizada.
 
 ## 1. O problema, medido no jogo
 O tutorial termina com "Agora o jogo é livre" e a tela fica vazia: sem objetivo, sem sugestão, sem prêmio à vista. O incentivo existe (Produto novo, Em alta, contratos), mas o jogador não chega até ele.

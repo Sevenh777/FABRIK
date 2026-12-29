@@ -13,6 +13,7 @@ import {createGuide} from '../guide-positions-001.js';
 import {buildSaveFile,serializeSaveFile,parseSaveFile} from '../save-transfer-001.js';
 import {expedition} from '../training-chapters-001.js';
 import {actions as later,make as raw,world,player,ticks,said,copy} from './apoio/treinamento.mjs';
+import {follow} from './apoio/proximo-passo.mjs';
 
 const make=state=>raw(state,{progression:true,upkeep:undefined});
 const furnace=s=>s.L().furnace,burn=(s,p,i,n=20)=>{const q=s.c.coords(i);p.need('coal',n);for(let k=n;k&&!s.c.feed(q.x,q.z,'coal',k);)k--;};
@@ -67,7 +68,7 @@ function reopen(s,t,micro){
  const still=c=>JSON.parse(JSON.stringify(c.exportState(),(k,v)=>k==='electricOn'?undefined:v?.type==='lumberyard'?{...v,status:''}:v));assert.deepEqual(still(next.c),still(s.c),'a fábrica volta igual');
  return [next,engine(next.c,f.training),createMicro(f.training.micro)];
 }
-function play(){
+function play(lessons=true){
  let c,guide,plan;for(let n=0;;n++){assert(n<200);c=make();guide=createGuide();plan=guide.get(c);if(!plan?.mine||!plan.route)continue;break;}
  let s=world(c,guide);s.plan=plan;s.w.pan=s.w.zoom=false;let t=engine(c),micro=createMicro({v:1,state:{}}),p=player(s),n=1,done=null;const seen=[];
  assert.equal(c.getCash(),0);assert.equal(Object.values(c.inv).reduce((a,b)=>a+b,0),0);
@@ -75,6 +76,7 @@ function play(){
  for(let g=0,next=[5,8,9,10,11];t.step||next.length;g++){
   if(!t.step){ // aulas, na ordem em que o assunto costuma aparecer
    if(g&&!done)done={cash:s.c.getCash(),steps:seen.length,min:s.c.getClock()*.4/60};
+   if(!lessons)return {s,c:s.c,p,done};
    s.back();[s,t,micro]=reopen(s,t,micro);p=player(s);n=next.shift();assert.equal(lessonNeeds(n,s.w),null);assert(t.startChapter(n),'aula '+n);if(n===11)s.w.autonomy.observe(s.c);t.update(s.w);continue;
   }
   assert(g<200);const id=t.id,cash=s.c.getCash(),act=(t.extra?acts:tutorial)[id];assert(act,'sem ação para '+id);
@@ -97,4 +99,13 @@ test('de R$ 0 ao fim das aulas, com save entre os capítulos e tudo pago pela pr
  assert(micro.list().filter(x=>x.state==='new').length<=topics.length);
  console.log('    fim do tutorial:',done.steps,'etapas ·',done.min.toFixed(1),'min simulados · R$',done.cash);
  console.log('   ',seen.length,'etapas jogadas · saldo final R$',s.c.getCash(),'·',Math.round(s.c.getClock()*.4/60),'min simulados · produtos vendidos:',s.c.varietyStatus().sold,'· linhas:',s.c.varietyStatus().lines,'· contratos:',s.c.varietyStatus().contracts,'· temas encontrados:',micro.list().filter(x=>x.state==='new').map(x=>x.id).join(' '));
+});
+test('de R$ 0 aos contratos: o tutorial e depois só o que o cartão pede',()=>{
+ let r,f;for(let n=0;!r;n++){
+  assert(n<10,'nenhum mapa com lugar para o jogador automático');
+  try{f=play(false);}catch(e){if(!/^C(04-06|04-1)/.test(e.message))throw e;continue;}
+  f.s.back();assert(!f.s.c.varietyStatus().contracts);r=follow(f);
+ }
+ const c=f.s.c;assert(c.varietyStatus().contracts);
+ console.log('    tutorial:',f.done.min.toFixed(1),'min · R$',f.done.cash,'· depois, até os contratos:',r.min.toFixed(1),'min · R$',c.getCash());
 });

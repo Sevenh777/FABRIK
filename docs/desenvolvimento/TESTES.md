@@ -35,8 +35,8 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 
 O comando termina com código 1 se algum arquivo não for aprovado.
 
-## Resultado de referência — 28/12/2026
-Compra em Construir (0.3.139): **91 arquivos, 91 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez. `tutorial-curto` e `capitulo-contratos` podem falhar às vezes, por sorteio (`RELATORIO-TELAS-APAGADAS.md`).
+## Resultado de referência — 29/12/2026
+Próximo passo (0.3.140): **92 arquivos, 92 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez. `tutorial-curto` e `capitulo-contratos` podem falhar às vezes, por sorteio (`RELATORIO-TELAS-APAGADAS.md`).
 
 | Arquivo | Resultado |
 |---|---|
@@ -95,6 +95,7 @@ Compra em Construir (0.3.139): **91 arquivos, 91 aprovados, 0 reprovados, 0 não
 | `laboratorio-3d/tests/primeira-entrega-timber.mjs` | APROVADO |
 | `laboratorio-3d/tests/progressao-tecnologica.mjs` | APROVADO |
 | `laboratorio-3d/tests/projetos-tecnicos.mjs` | APROVADO |
+| `laboratorio-3d/tests/proximo-passo.mjs` | APROVADO |
 | `laboratorio-3d/tests/recompensas-salvas.mjs` | APROVADO |
 | `laboratorio-3d/tests/regeneracao-florestal.mjs` | APROVADO |
 | `laboratorio-3d/tests/reputacao-comercial.mjs` | APROVADO |
