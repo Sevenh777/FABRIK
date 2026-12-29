@@ -1,7 +1,7 @@
 import {addHardware,moveJack,fluidFar} from './fluid-hardware-001.js?v=001';
 import * as T from 'three';
-import {isDepot,depotUsed} from './storage-001.js?v=001';
-import {depots} from './storage-rules-001.js?v=001';
+import {isDepot,depotUsed} from './storage-001.js?v=002';
+import {depots} from './storage-rules-001.js?v=002';
 import {industrialBox} from './industrial-finish-001.js?v=001';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const PACK_TYPES=['fabricator','laboratory','saw','crusher','rolling','drawing','forming','blast','steelworks','storage','warehouse','shiplarge','generator','battery','pole','solar','inserter','longinserter','pump','pipe','underpipe','tank','oilrig','refinery','reactor','electrolyzer','hydrogenfurnace','vent'];

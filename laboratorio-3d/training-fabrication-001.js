@@ -1,10 +1,10 @@
 // Capítulo C08 — Fabricação (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines.plant.gear: montadora do jogador e lugares calculados (training-plant-001.js). view.item: produto do mercado aberto.
 import {view,shopAt} from './training-chapters-001.js?v=008';
-import {fuelOf,lineTrouble} from './training-lines-001.js?v=005';
-import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,machine,sold,any,byButton,selling,stock} from './training-logistics-001.js?v=008';
-import {advanced} from './training-maintenance-001.js?v=007';
-import {store,built,info,opened,target as depotTarget} from './training-storage-001.js?v=007';
+import {fuelOf,lineTrouble} from './training-lines-001.js?v=006';
+import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,machine,sold,any,byButton,selling,stock,benched,benchWait} from './training-logistics-001.js?v=009';
+import {advanced} from './training-maintenance-001.js?v=008';
+import {store,built,info,opened,target as depotTarget} from './training-storage-001.js?v=008';
 
 export const lesson={plate:12,coal:3,gears:6,kits:10,fuel:20,enough:15};
 const VERTICE='VÉRTICE';
@@ -21,8 +21,8 @@ export const price=(w,key,k)=>w.core.companyPrice(key,k,1);
 
 // Ferro da fábrica: da fornalha, da esteira ou, no plano B, do depósito que recebe a produção.
 const planB=w=>!L(w).sale?.linked&&!!L(w).store;
-const fromStore=w=>planB(w)&&stock(w)>0;
-export const ironNear=l=>!l.sale?.linked&&l.store?l.store.target:null;
+const fromStore=w=>(planB(w)||L(w).sale?.depot!=null)&&stock(w)>0;
+export const ironNear=l=>(!l.sale?.linked||l.sale.depot!=null)&&l.store?l.store.target:null;
 export const ironTarget=w=>fromStore(w)?at(w,L(w).store.target):lineTrouble(w.core,L(w),planB(w)?'store':'sale')?.machine==='mine'?'mine':L(w).furnace==null?'furnace':{...at(w,L(w).furnace),collect:true};
 export const ironTool=w=>fromStore(w)?'inspect':'hand';
 export const fetchIron=(w,n)=>{
@@ -53,7 +53,8 @@ export const purchase=(key,shop,k,label,s)=>{
 
 // Material que falta em mãos para a etapa: {k,n}. null: tem tudo.
 const supply=(w,need)=>{const e=Object.entries(need).find(([k,n])=>n>has(w,k));return e?{k:e[0],n:e[1]-has(w,e[0]),goal:e[1]}:null;};
-const fetching=(w,s)=>s.k==='plate'?fetchIron(w,s.n):s.k==='gear'?has(w,'plate')<2?fetchIron(w,2-has(w,'plate')):catalog('Produtos','Engrenagem')(w):gather(w,s.k,has(w,s.k),s.goal);
+const fetching=(w,s)=>s.k==='plate'?fetchIron(w,s.n):s.k==='gear'?benched(w,'gear')?benchWait(w):has(w,'plate')<2?fetchIron(w,2-has(w,'plate')):benchWait(w)??catalog('Produtos','Engrenagem')(w):gather(w,s.k,has(w,s.k),s.goal);
+const noIron=w=>has(w,'plate')<2&&!benched(w,'gear');
 const lost=w=>have(w)?null:owns(w)?place(w):'Falta a montadora: compre outra na '+VERTICE;
 const inUnit=(w,text)=>lost(w)??insideAt('assembler',gear(w).index,text,'')(w);
 const recipe=(k,name)=>w=>inUnit(w,'Em Receita, escolha '+name);
@@ -81,7 +82,7 @@ const pick=['select[aria-label=Receita]'];
 const place=placing('assembler','Produção','Montadora','Toque em chão livre perto da Expedição');
 
 const c08=s=>({chapter:8,lesson:10,legacy:19,skill:'Fabricação',fresh:true,guided:true,item:'assembler',tool:'inspect',panel:any,find:['furnace','iron','coal'],...s});
-const work=(need,s)=>c08({target:unitTarget(need),tool:unitTool(need),near:l=>ironNear(l),pickup:w=>unitTool(need)(w)==='hand',focus:need?feedFocus(need):pick,build:w=>source(w,need||(()=>({})))?.k==='gear'&&has(w,'plate')>=2?'gear':null,...s});
+const work=(need,s)=>c08({target:unitTarget(need),tool:unitTool(need),near:l=>ironNear(l),pickup:w=>unitTool(need)(w)==='hand',focus:need?feedFocus(need):pick,build:w=>source(w,need||(()=>({})))?.k==='gear'&&has(w,'plate')>=2&&!w.core.benchStatus()?'gear':null,...s});
 
 // C08-12: a esteira da marca sai, a montadora entra no lugar dela.
 const moving=onMap(w=>{
@@ -110,9 +111,9 @@ const handled=w=>{
 const loose=w=>!gear(w).inLine;
 
 export const fabricationSteps=[
- c08({id:'C08-01',lesson:1,skill:'Fabricação manual',title:'Faça 1 engrenagem à mão',action:'Em Construir → Produtos, toque em Engrenagem.',help:'Dois ferros viram uma engrenagem. Sem ferro? Recolha na fornalha ou direto da esteira da linha.',item:'gear',
-  target:w=>has(w,'plate')<2?ironTarget(w):undefined,tool:w=>has(w,'plate')<2?ironTool(w):null,near:(l,x,w)=>has(w,'plate')<2?ironNear(l):null,pickup:w=>has(w,'plate')<2&&ironTool(w)==='hand',build:w=>has(w,'plate')<2?null:'gear',
-  focus:w=>has(w,'plate')<2?[]:['[data-build=gear]','[data-mode=products]:not(.active)','#bar [data-tool=build]'],quick:'Construir → Produtos → Engrenagem',prompt:w=>has(w,'plate')<2?fetchIron(w,2-has(w,'plate')):catalog('Produtos','Engrenagem')(w),read:w=>+(has(w,'gear')>0||collected(w).gear>0)}),
+ c08({id:'C08-01',lesson:1,skill:'Fabricação manual',title:'Faça 1 engrenagem à mão',action:'Em Construir → Produtos, toque em Engrenagem.',help:'Dois ferros viram uma engrenagem em 12 segundos. A montadora leva menos de 2. Sem ferro? Recolha na fornalha ou direto da esteira da linha.',item:'gear',
+  target:w=>noIron(w)?ironTarget(w):undefined,tool:w=>noIron(w)?ironTool(w):null,near:(l,x,w)=>noIron(w)?ironNear(l):null,pickup:w=>noIron(w)&&ironTool(w)==='hand',build:w=>noIron(w)||w.core.benchStatus()?null:'gear',
+  focus:w=>noIron(w)?[]:['[data-build=gear]','[data-mode=products]:not(.active)','#bar [data-tool=build]'],quick:'Construir → Produtos → Engrenagem',prompt:w=>noIron(w)?fetchIron(w,2-has(w,'plate')):benchWait(w)??catalog('Produtos','Engrenagem')(w),read:w=>+(has(w,'gear')>0||collected(w).gear>0)}),
  c08({id:'C08-02',lesson:12,skill:'Economia',title:'Compare os preços',action:'No Mercado industrial, escolha Engrenagem.',help:'Compare o preço de venda: transformar antes de vender rende mais que vender a matéria-prima.',item:'gear',open:'market',quick:'Mercado industrial → Engrenagem',
   focus:['select[aria-label=Produto]'],prompt:w=>view(w).screen==='market'?'Dois ferros valem R$ '+2*w.core.marketInfo('plate').sell+' · agora escolha Engrenagem na lista':byButton('Ver mercado',w),read:w=>+(view(w).screen==='market'&&view(w).item==='gear')}),
  c08({id:'C08-03',lesson:12,skill:'Economia',title:'Junte o preço da montadora',action:'Espere a linha render o preço da montadora.',help:'Cada engrenagem vale mais que os dois ferros usados nela. Enquanto espera, explore à vontade e reponha carvão.',item:'assembler',quick:'Junte o preço da montadora',

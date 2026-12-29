@@ -2,9 +2,9 @@
 // view.read: campo que o jogador tocou. view.item: assunto do painel aberto (empresa, no histórico).
 // Pedido de apresentação da TIMBER; com a região dela já comprada, vale uma encomenda regular (seção 5.4).
 import {view,shopAt} from './training-chapters-001.js?v=008';
-import {lineTrouble} from './training-lines-001.js?v=005';
-import {has,lab,onMap,gather,atDepot,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton} from './training-logistics-001.js?v=008';
-import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=007';
+import {lineTrouble} from './training-lines-001.js?v=006';
+import {has,lab,onMap,gather,atDepot,placeFocus,watching,watched,laying,belt,needs,missing,collectIron,catalog,autoSold,any,byButton,benched,benchWait} from './training-logistics-001.js?v=009';
+import {store,built,at,info,opened,using,target} from './training-storage-001.js?v=008';
 
 export const lesson={iron:5};
 export const orderOf=w=>{
@@ -24,14 +24,18 @@ const moving=(w,k)=>{const l=view(w).lines?.timber;return l?l.path?.reduce((n,p)
 const stocked=(w,k)=>first(w)?(info(w)?.stock[k]||0)+moving(w,k):0;
 // Prontas para o pedido: em mãos, guardadas, a caminho ou já entregues.
 const ready=w=>{const o=orderOf(w);return Math.min(o.quantity,o.delivered+has(w,o.product)+stocked(w,o.product));};
-const lacking=w=>orderOf(w).quantity-ready(w);
-const woodFor=w=>{const n=lacking(w);return orderOf(w).product==='crate'?Math.ceil(Math.max(0,n*4-has(w,'plank'))/2):Math.ceil(n/2);};
+// O que ainda precisa entrar na bancada.
+const lacking=w=>Math.max(0,orderOf(w).quantity-ready(w)-benched(w,orderOf(w).product));
+const woodFor=w=>{const n=lacking(w);return orderOf(w).product==='crate'?Math.ceil(Math.max(0,n*4-has(w,'plank')-benched(w,'plank'))/2):Math.ceil(n/2);};
 const linked=w=>!!view(w).lines?.timber?.linked;
 const beltWood=w=>!first(w)||linked(w)?0:built(w)&&view(w).lines?.timber?.path?needs(w,'timber').wood:2;
 const woodGoal=w=>woodFor(w)+beltWood(w);
-const crafting=w=>{const k=orderOf(w).product,n=lacking(w);return k==='crate'&&has(w,'plank')<4?'plank':n?k:null;};
+const crafting=w=>{
+ const o=orderOf(w).product,n=lacking(w),k=!n?null:o==='crate'&&has(w,'plank')<4?woodFor(w)?'plank':null:o,b=w.core.benchStatus();
+ return b&&b.k!==k?null:k;
+};
 const craft=onMap(w=>{
- const k=crafting(w);if(!k)return lab;
+ const k=crafting(w);if(!k)return benchWait(w)??lab;
  if(has(w,'wood')<1&&k==='plank')return gather(w,'wood',0,woodFor(w));
  const name=k==='crate'?'Caixa':'Tábua',v=view(w);
  return v.screen==='build'?'Produtos → '+name+' → faltam '+(k==='plank'&&orderOf(w).product==='crate'?plural(woodFor(w)*2,'plank'):plural(lacking(w),orderOf(w).product)):catalog('Produtos',name)(w);
@@ -49,13 +53,14 @@ const card=s=>c06({panel:'yard',open:'order',applies:w=>!!orderOf(w),...s});
 const lane=s=>c06({applies:first,target,panel:'machine',item:'storage',find:['wood','iron','furnace'],...s});
 const near=s=>lane({near:l=>l.depot?.store,...s});
 const complete=w=>orderOf(w).delivered>=orderOf(w).quantity;
-const toStore=w=>Math.max(0,lacking(w)+has(w,'plank'));
+const toStore=w=>Math.max(0,orderOf(w).quantity-orderOf(w).delivered-stocked(w,'plank'));
 
 // Causa da parada, na ordem em que o jogador consegue resolver.
 const cause=w=>{
  if(!built(w))return {text:'Falta o depósito: coloque outro na marca',target:target(w)};
  const t=lineTrouble(w.core,view(w).lines,'timber');if(t)return {text:t.text,target:t.at?{...t.at,radius:1.4}:target(w),build:'belt'};
  const d=info(w),k=orderOf(w).product;
+ if(!lacking(w)&&benched(w,k)&&!stocked(w,k))return {text:benchWait(w),craft:true};
  if(lacking(w))return {text:'Faltam '+plural(lacking(w),k)+': fabrique mais',craft:true};
  if(has(w,k)&&!stocked(w,k))return {text:'Guarde '+plural(Math.min(left(w),has(w,k)),k)+' no depósito',target:target(w),store:true};
  if(!d.export)return {text:'Saída automática DESATIVADA: abra o depósito e ligue',target:target(w)};
@@ -90,7 +95,7 @@ export const contractSteps=[
   prompt:using(w=>atDepot(w,store(w),'Depósito aberto')),read:w=>+(complete(w)||opened(w))}),
  near({id:'C06-08',lesson:7,panel:any,title:'Guarde as 10 tábuas',action:'Em Guardar e retirar, escolha Tábua, quantidade 10 e Guardar quantidade.',help:'Se o depósito recusar, veja em Receber se ele aceita Todos os materiais.',item:'plank',goal:w=>orderOf(w).quantity,quick:'Guarde as 10 tábuas',
   build:w=>built(w)&&lacking(w)?crafting(w):null,focus:w=>lacking(w)?[]:['[data-transfer]:not([open]) summary','[data-store]'],
-  prompt:using(w=>{const d=info(w);return lacking(w)?craft(w):atDepot(w,store(w),d.filter!=='all'&&d.filter!=='plank'?'Em Receber, escolha Todos os materiais':d.capacity-d.used<w.core.itemVolume.plank?'Depósito cheio: retire algum material':'Tábua → '+toStore(w)+' → Guardar quantidade');}),
+  prompt:using(w=>{const d=info(w);return lacking(w)||benched(w,'plank')||!has(w,'plank')?craft(w):atDepot(w,store(w),d.filter!=='all'&&d.filter!=='plank'?'Em Receber, escolha Todos os materiais':d.capacity-d.used<w.core.itemVolume.plank?'Depósito cheio: retire algum material':'Tábua → '+toStore(w)+' → Guardar quantidade');}),
   read:w=>orderOf(w).delivered+stocked(w,'plank')}),
  near({id:'C06-09',lesson:7,skill:'Armazenamento',title:'Ative a saída automática',action:'Toque no botão da Saída automática até aparecer ATIVADA.',help:'Ligada, ela manda as tábuas pela esteira, uma a uma.',quick:'Saída automática: ATIVADA',focus:['[data-export]'],
   prompt:using(w=>opened(w)?'DESATIVADA: toque para ligar e enviar as tábuas':view(w).visiting?atDepot(w,store(w),''):view(w).screen?lab:'Abra o depósito e ligue a Saída automática'),read:w=>+(complete(w)||!!info(w)?.export)}),

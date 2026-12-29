@@ -28,7 +28,7 @@ test('à mão, só componentes simples; a recusa não gasta nada',()=>{
   assert(Object.values(c.recipes).some(list=>list.includes(k)),k+' precisa de uma máquina');
  }
  assert.deepEqual({...c.inv},before);
- for(const k of handmade.items){const n=c.inv[k];assert(c.craftCatalog(k),k);assert.equal(c.inv[k],n+c.R[k][1]);}
+ for(const k of handmade.items){const n=c.inv[k];assert(c.craftCatalog(k),k);assert.equal(c.inv[k],n,'espera a bancada');while(c.benchStatus())c.tick();assert.equal(c.inv[k],n+c.R[k][1]);}
 });
 
 const STORAGE=['warehouse','silo','smartwarehouse','industrialtank']; // vendidos só com o projeto

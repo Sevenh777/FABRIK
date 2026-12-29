@@ -36,7 +36,7 @@ São incluídos `laboratorio-3d/tests/*.mjs` e `tests/lab3d-*.mjs`; arquivos nov
 O comando termina com código 1 se algum arquivo não for aprovado.
 
 ## Resultado de referência — 29/12/2026
-Conquistas (0.3.141): **93 arquivos, 93 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, quatro por vez. `tutorial-curto` e `capitulo-contratos` podem falhar às vezes, por sorteio (`RELATORIO-TELAS-APAGADAS.md`).
+Linha de produção e bancada (0.3.142): **94 arquivos, 94 aprovados, 0 reprovados, 0 não executados.** Executados em paralelo, três por vez. Na rodada final, `capitulo-fabricacao` não terminou: sorteava mapas até achar um que quase não existe mais. O sorteio do teste foi corrigido e ele passou em três execuções seguidas.
 
 | Arquivo | Resultado |
 |---|---|
@@ -44,6 +44,7 @@ Conquistas (0.3.141): **93 arquivos, 93 aprovados, 0 reprovados, 0 não executad
 | `laboratorio-3d/tests/armazenamento.mjs` | APROVADO |
 | `laboratorio-3d/tests/atlas.mjs` | APROVADO |
 | `laboratorio-3d/tests/aurora.mjs` | APROVADO |
+| `laboratorio-3d/tests/bancada.mjs` | APROVADO |
 | `laboratorio-3d/tests/campanha-sem-loja.mjs` | APROVADO |
 | `laboratorio-3d/tests/capitulo-armazenamento.mjs` | APROVADO |
 | `laboratorio-3d/tests/capitulo-autonomia.mjs` | APROVADO |

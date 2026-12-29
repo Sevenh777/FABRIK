@@ -1,8 +1,8 @@
 // Evolução de um depósito ou reservatório no lugar. A estrutura cresce em volta da área atual,
 // absorve só trechos de esteira (ou tubo) ligados a ela e só é oferecida quando toda ligação que
 // existia continua existindo, sem criar ligações novas. O conteúdo e os ajustes ficam na estrutura.
-import {depots} from './storage-rules-001.js?v=001';
-import {isTank,isPassive,portAt,portState} from './storage-001.js?v=001';
+import {depots} from './storage-rules-001.js?v=002';
+import {isTank,isPassive,portAt,portState} from './storage-001.js?v=002';
 
 const key=(t,d)=>t*4+d,DIRS=[0,1,2,3];
 // ctx: funções do núcleo. plan(type,x,z,dir,flip,ignore) valida a área; outputLinks(i) lista {target,d}.

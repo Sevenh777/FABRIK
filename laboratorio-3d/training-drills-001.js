@@ -1,6 +1,6 @@
 // Cenários de diagnóstico da Central (documento 11, seção 7). Só rodam na cópia do Modo Teste.
 // CT-01: máquina quebrada por desgaste. CT-02: uma falha sorteada numa máquina que funcionava.
-import {follow} from './training-lines-001.js?v=005';
+import {follow} from './training-lines-001.js?v=006';
 
 const FUELS=['coal','charcoal','wood'];
 const names=c=>t=>c.N[t]||t;

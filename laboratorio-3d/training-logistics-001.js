@@ -1,8 +1,10 @@
 // Capítulo C04 — Automação logística (documento 11). Só leitura do estado: não dá dinheiro nem item.
 // view.lines: linhas do jogador (training-lines-001.js). view.start: linha cuja saída o jogador já marcou.
-// A ordem da lista é a de jogo: C04-19 a C04-21 (plano B) substituem C04-14 a C04-17, e C04-18 fecha os dois.
+// A ordem da lista é a de jogo: C04-22 a C04-24 são do depósito na saída da fornalha; C04-19 a C04-21
+// (plano B) substituem as da rota até a Expedição, e C04-18 fecha os dois.
 import {view,enter,counter,trouble,FERRUM} from './training-chapters-001.js?v=008';
-import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=005';
+import {isFurnace,isMiner,fuelOf,lineNeeds,lineTrouble} from './training-lines-001.js?v=006';
+import {keepStart} from './storage-rules-001.js?v=002';
 
 // Quantidades da lição. Preços e receitas vêm sempre do jogo.
 export const lesson={ore:16,coal:4,iron:16,keep:6,fuel:15};
@@ -24,6 +26,10 @@ const lab={touch:'Toque em × para continuar',mouse:'Clique em × para continuar
 const leave={touch:'Toque em Voltar ao mapa',mouse:'Pressione Esc para voltar ao mapa',pad:'Pressione Select para voltar ao mapa'};
 const hand={touch:'Escolha Coletar',mouse:'Escolha Coletar',pad:'Direcional ← escolhe Coletar'};
 const catalog=(group,name)=>w=>view(w).screen==='build'?group+' → '+name:{touch:'Construir → '+group+' → '+name,mouse:'Construir → '+group+' → '+name,pad:'Y → '+group+' → '+name};
+
+// Bancada: unidades de k por sair e a espera por elas.
+const benched=(w,k)=>{const b=w.core.benchStatus();return b?.k===k?b.pending:0;};
+const benchWait=w=>{const b=w.core.benchStatus();return b?'Aguarde a bancada: '+w.core.I[b.k][0]+' · '+b.seconds+' s':null;};
 
 // O que falta antes de qualquer ação no mapa.
 const onMap=text=>w=>view(w).visiting?leave:typeof text==='function'?text(w):text;
@@ -116,10 +122,10 @@ const missing=(w,kind)=>{
 const laying=(kind,text)=>onMap(w=>{
  const l=lines(w)[kind];
  if(!l)return lineTrouble(w.core,lines(w),kind)?.text||'Falta uma das pontas da linha';
- if(l.turn!==undefined)return 'Gire '+(kind==='timber'?'o depósito':'a fornalha')+' até a SAÍDA apontar para a seta amarela';
+ if(l.turn!==undefined)return 'Gire '+(kind==='timber'||l.depot!=null?'o depósito':'a fornalha')+' até a SAÍDA apontar para a seta amarela';
  if(l.clear)return 'Suas esteiras fecham o caminho: remova o trecho marcado e refaça';
  if(!l.path)return l.bad?'Esteira virada ou solta: remova o trecho marcado':'Sem caminho livre: mova ou gire a máquina';
- if(missing(w,kind))return missing(w,kind)+' · '+(needs(w,kind).wood>has(w,'wood')?'colete na jazida':'recolha na fornalha');
+ if(missing(w,kind))return missing(w,kind)+' · '+(needs(w,kind).wood>has(w,'wood')?'colete na jazida':l.depot!=null?'retire do depósito':'recolha na fornalha');
  if(view(w).tool!=='belt')return catalog('Logística','Esteira')(w);
  return text;
 });
@@ -151,22 +157,32 @@ const buying=w=>ferrum(w)&&!owned(w);
 const work=(k,s)=>c04({lesson:4,skill:'Abastecimento',panel:'machine',item:'coal',tool:'inspect',buy:k==='mine'?needsMine:undefined,
  target:w=>lacksCoal(w,k==='mine'?'miner':k)?'coal':k,focus:['[data-feed=coal] [data-n="10"]'],prompt:fuelling(k),...s});
 // Etapas da rota até a Expedição. Sem ela, valem as do plano B.
-const direct=s=>c04({legacy:18,lesson:12,applies:w=>lines(w).route||autoSold(w),...s});
+const routed=w=>lines(w).route||autoSold(w);
+const direct=s=>c04({legacy:18,lesson:12,applies:routed,...s});
+// Depósito na saída da fornalha. Quem já ligou a fornalha direto, num save anterior, segue sem ele.
+const hubOf=w=>lines(w).sale?.depot??null;
+const hubAt=w=>{const i=hubOf(w);return i===null?'furnace':{...w.core.coords(i),radius:1.4};};
+const hubInfo=w=>{const i=hubOf(w);if(i===null)return null;const {x,z}=w.core.coords(i);return w.core.storageInfo(x,z);};
+const hubStock=w=>hubInfo(w)?.stock.plate||0;
+// Já há um depósito ali: só falta girar.
+const turning=w=>hubOf(w)!==null||!!lines(w).hub?.turn;
+const buyWood=w=>!turning(w)&&!kits(w.core,'storage')&&has(w,'wood')<w.core.C.storage.wood;
+const hub=s=>direct({applies:w=>routed(w)&&hubOf(w)!==null,...s});
 const planB=s=>c04({legacy:18,lesson:12,applies:(w,status)=>status('C04-17')==='off',...s});
 const belt=(kind,s)=>({belt:kind,line:kind,pickup:true,build:w=>view(w).tool==='belt'||missing(w,kind)||!lines(w)[kind]?.path||lines(w)[kind].linked?null:'belt',target:lineTarget(kind),item:'belt',
  focus:w=>view(w).tool==='belt'?[]:['[data-build=belt]','[data-category=logistics]:not(.active)','[data-mode=structures]:not(.active)','#bar [data-tool=build]'],...s});
 // Antes da esteira vêm o material que falta e o trecho errado.
 const lineTarget=kind=>w=>{
  const l=lines(w)[kind],need=needs(w,kind),at=p=>({...p,radius:1.4});
- if(!l||l.turn!==undefined)return lines(w).furnace===null?'iron':at(w.core.coords(lines(w).furnace));
+ if(!l||l.turn!==undefined)return lines(w).furnace===null?'iron':at(w.core.coords(l?.depot??lines(w).furnace));
  if(l.linked&&kind==='store')return watched('store')(w);
  if(!l.path)return l.bad?at(l.bad):l.source!==undefined?at(w.core.coords(l.source)):'furnace';
- return need.wood>has(w,'wood')?'wood':need.plate>has(w,'plate')?'furnace':'line';
+ return need.wood>has(w,'wood')?'wood':need.plate>has(w,'plate')?l.depot!=null?at(w.core.coords(l.depot)):'furnace':'line';
 };
 const helpBelt='Cada célula custa uma madeira e um ferro. Errou? Remova o trecho: as esteiras voltam ao inventário.';
 
 // Usados também nos capítulos seguintes.
-export {selling,stock,enter,has,kits,lab,leave,onMap,gather,inside,placing,placeFocus,watching,watched,laying,belt,lineTarget,needs,missing,collectIron,catalog,machine,sold,autoSold};
+export {benched,benchWait,selling,stock,enter,has,kits,lab,leave,onMap,gather,inside,placing,placeFocus,watching,watched,laying,belt,lineTarget,needs,missing,collectIron,catalog,machine,sold,autoSold};
 export const logisticsSteps=[
  c04({id:'C04-01',legacy:11,lesson:1,skill:'Extração',title:'Colete 16 minérios e 4 carvões',action:'Junte 16 minérios de ferro e 4 carvões.',help:'É a carga de um lote de 16 ferros. Vender ferro pronto paga a mineradora mais depressa que vender minério.',
   item:'iron',tool:'hand',target:w=>oreOf(w)<lesson.ore?'iron':'coal',quick:'Colete 16 minérios e 4 carvões',
@@ -203,14 +219,23 @@ export const logisticsSteps=[
   prompt:onMap(w=>{const f=machine(w,'furnace');if(f?.status==='Saída bloqueada'){const text=inside('furnace',{touch:'Ela parou de novo. Toque no Estado para ver o motivo',mouse:'Ela parou de novo. Clique no Estado para ver o motivo',pad:'Ela parou de novo. Escolha o Estado e pressione A'})(w);return text==='Toque duas vezes na fornalha.'?'A fornalha parou. '+text:text;}
    return lineTrouble(w.core,lines(w),'feed')?.text??'Espere sem recolher: a saída está enchendo · '+(f?.out?.plate||0)+'/'+(f?w.core.outputCapacity(f):0);}),
   read:w=>+(!!view(w).stateRead||!!lines(w).sale?.linked||!!lines(w).store?.linked||autoSold(w))}),
- direct({id:'C04-14',lesson:4,skill:'Planejamento',title:'Recolha ferro para a rota',action:'Junte um ferro para cada esteira do percurso marcado.',help:'As setas amarelas mostram o caminho até a Expedição. A linha continua produzindo: recolha a cada poucos segundos.',item:'plate',line:'sale',tool:smeltTool,pickup:true,target:watched('feed'),
+ hub({id:'C04-22',lesson:7,skill:'Armazenamento',applies:w=>routed(w)&&(!!lines(w).hub||hubOf(w)!==null&&!done(w,'sale')),title:'Coloque um depósito na saída da fornalha',action:'Coloque o depósito na marca amarela, com a SAÍDA virada para onde aponta a seta.',help:'O ferro cai no depósito em vez de parar na fornalha. Depois você retira a quantidade que quiser, de uma vez. Custa 4 madeiras.',item:'storage',panel:'build',spot:'storage',mark:w=>lines(w).hub?.turn?null:lines(w).hub??null,frame:true,
+  tool:w=>buyWood(w)?'hand':null,target:w=>buyWood(w)?'wood':hubOf(w)!==null?hubAt(w):lines(w).hub?{x:lines(w).hub.x,z:lines(w).hub.z,radius:1.4,keep:true}:'furnace',
+  build:w=>view(w).tool==='storage'||buyWood(w)||turning(w)?null:'storage',focus:w=>buyWood(w)||turning(w)?[]:placeFocus('storage','logistics')(w),quick:'Coloque o depósito na saída da fornalha',
+  prompt:w=>turning(w)?onMap('Selecione o depósito e use Girar até a SAÍDA apontar para a seta amarela')(w):placing('storage','Logística','Depósito','Toque na saída da fornalha')(w),read:w=>+(hubOf(w)!==null&&!!lines(w).sale.path&&lines(w).sale.turn===undefined)}),
+ direct({id:'C04-14',lesson:4,applies:w=>routed(w)&&hubOf(w)===null,skill:'Planejamento',title:'Recolha ferro para a rota',action:'Junte um ferro para cada esteira do percurso marcado.',help:'As setas amarelas mostram o caminho até a Expedição. A linha continua produzindo: recolha a cada poucos segundos.',item:'plate',line:'sale',tool:smeltTool,pickup:true,target:watched('feed'),
   goal:w=>needs(w,'sale').plate,quick:'Recolha ferro para as esteiras',prompt:collectIron(w=>lineTrouble(w.core,lines(w),'feed')?.text??'Percurso de '+needs(w,'sale').cells+' esteiras · aguarde mais ferro'),read:w=>has(w,'plate')}),
  direct({id:'C04-15',lesson:1,skill:'Planejamento',title:'Colete madeira para a rota',action:'Junte uma madeira para cada esteira do percurso.',help:'Cada esteira usa uma madeira e um ferro. A jazida de madeira volta a crescer.',item:'wood',line:'sale',tool:'hand',target:'wood',
   goal:w=>needs(w,'sale').wood,quick:'Colete madeira para as esteiras',prompt:onMap(w=>view(w).tool==='hand'?'Toque e segure na jazida de madeira':'Localizar → colete madeira'),read:w=>has(w,'wood')}),
- direct(belt('sale',{id:'C04-16',panel:'build',title:'Ligue a fornalha à Expedição',action:'Marque 1 na saída da fornalha, 2 na entrada da Expedição e confirme em ✓.',help:'Siga as setas amarelas. Pode construir em trechos: a linha continua de onde parou. '+helpBelt,quick:'Ligue a fornalha à Expedição',
-  prompt:laying('sale',{touch:'Toque em 1 na fornalha, em 2 na Expedição e em ✓',mouse:'Clique em 1 na fornalha, em 2 na Expedição e em ✓',pad:'Pressione A na fornalha, A na Expedição e RT'}),read:w=>+done(w,'sale')})),
+ hub({id:'C04-23',lesson:7,skill:'Armazenamento',title:'Retire o ferro das esteiras',action:'Abra o depósito e retire um ferro para cada esteira do percurso.',help:'Enquanto você colhia madeira, o ferro se juntou aqui. Retire a quantidade de uma vez. Se faltar, espere: a fornalha continua enchendo.',item:'plate',panel:'machine',near:l=>l.sale?.depot??null,tool:'inspect',target:hubAt,
+  goal:w=>needs(w,'sale').plate,quick:'Retire o ferro do depósito',focus:['[data-transfer]:not([open]) summary','[data-take]'],
+  prompt:w=>{const left=needs(w,'sale').plate-has(w,'plate'),held=hubStock(w);return held>=Math.min(left,5)?atDepot(w,hubOf(w),'Ferro → '+Math.min(left,held)+' → Retirar quantidade'):onMap(lineTrouble(w.core,lines(w),'feed')?.text??'Aguarde o ferro encher o depósito · '+held+'/'+left)(w);},read:w=>has(w,'plate')}),
+ direct(belt('sale',{id:'C04-16',panel:'build',title:'Ligue a linha à Expedição',action:'Marque 1 na SAÍDA onde começam as setas amarelas, 2 na entrada da Expedição e confirme em ✓.',help:'Siga as setas amarelas. Pode construir em trechos: a linha continua de onde parou. '+helpBelt,quick:'Ligue a linha à Expedição',
+  prompt:w=>{const from=hubOf(w)!==null?'no depósito':'na fornalha';return laying('sale',{touch:'Toque em 1 '+from+', em 2 na Expedição e em ✓',mouse:'Clique em 1 '+from+', em 2 na Expedição e em ✓',pad:'Pressione A '+from+', A na Expedição e RT'})(w);},read:w=>+done(w,'sale')})),
+ hub({id:'C04-24',lesson:7,skill:'Armazenamento',title:'Guarde 20 e venda o resto',action:'No depósito, toque em Guardar 20 e ligue a Saída automática.',help:'Os 20 ferros guardados ficam à sua disposição para construir. O que passar disso segue para a Expedição.',item:'storage',panel:'machine',near:l=>l.sale?.depot??null,tool:'inspect',target:hubAt,goal:2,quick:'Guardar 20 → Saída automática',
+  focus:w=>hubInfo(w)?.keep?['[data-export]']:['[data-keep="'+keepStart+'"]'],prompt:w=>atDepot(w,hubOf(w),hubInfo(w)?.keep?'Agora ligue a Saída automática':'Em Guardar no depósito, escolha '+keepStart),read:w=>{const d=hubInfo(w);return +!!d?.keep+ +!!d?.export;}}),
  direct({id:'C04-17',skill:'Comércio',title:'Veja a primeira venda automática',action:'Acompanhe o ferro até a Expedição.',help:'Cada ferro que chega é vendido, e o valor entra no saldo sem você fazer nada.',item:'plate',line:'sale',target:watched('sale'),quick:'Acompanhe o ferro até a Expedição',
-  prompt:watching('sale','Ferro a caminho da Expedição · o pagamento entra no saldo'),read:w=>+autoSold(w)}),
+  prompt:watching('sale',w=>{const d=hubInfo(w),held=d?.stock.plate||0;return d?.keep>held?'Aguarde: o depósito guarda os primeiros '+d.keep+' · '+held+'/'+d.keep:'Ferro a caminho da Expedição · o pagamento entra no saldo';}),read:w=>+autoSold(w)}),
  planB({id:'C04-19',title:'Coloque o depósito no fim da linha',action:'Coloque um depósito na marca amarela.',help:'Neste mapa o terreno não deixa a esteira chegar à Expedição. O ferro ficará guardado aqui, e você o vende na '+FERRUM+'.',item:'storage',panel:'build',spot:'storage',frame:true,line:'store',
   build:w=>view(w).tool==='storage'?null:'storage',focus:placeFocus('storage','logistics'),quick:'Coloque o depósito na marca',prompt:placing('storage','Logística','Depósito'),read:w=>+!!lines(w).store}),
  planB(belt('store',{id:'C04-20',panel:'build',title:'Ligue a fornalha ao depósito',action:'Marque 1 na saída da fornalha, 2 na entrada do depósito e confirme em ✓.',help:'A etapa termina quando o primeiro ferro chega. '+helpBelt,quick:'Ligue a fornalha ao depósito',

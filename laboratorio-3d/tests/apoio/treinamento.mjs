@@ -18,6 +18,8 @@ export const by=id=>trainingScript.steps.find(s=>s.id===id);
 export const chapter=n=>trainingScript.steps.filter(s=>s.chapter===n);
 export const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
 export const ticks=(c,n)=>{while(n--)c.tick();};
+// Fabrica à mão n lotes e espera a bancada.
+export const craft=(c,k,n=1)=>{const r=c.craftHand(k,n);assert(r.ok,k+': '+r.reason);for(let g=0;c.benchStatus();g++){assert(g<20000);c.tick();}};
 export const engine=(c,saved,n=19)=>createTraining({...scriptFor(c),saved,legacyIndex:n});
 export const said=(s,w,d='touch')=>forDevice(typeof s.prompt==='function'?s.prompt(w):s.quick,d);
 const idle=()=>({tool:'inspect',screen:null,open:null,machine:null,visiting:false,position:null,mark:null,pending:null,selectedType:null,selected:null,withdrawn:{},exportOff:null,read:null,item:null,below:.9,company:null,stateRead:false,tab:'sell',saved:0,located:null});
@@ -29,7 +31,7 @@ export function world(c=make(),guide=createGuide()){
  return {c,w,v,guide,L:()=>lines.get(c),D:()=>lines.get(c).depot,back(){Object.assign(v,idle());}};
 }
 // Fim de C05: linha de ferro ligada e depósito na faixa da TIMBER. Só o começo é dado; o resto é jogado.
-export function factory({planB=false,tries=300,cash=0}={}){
+export function factory({planB=false,tries=300,cash=0,shared=false}={}){
  for(let n=0;n<tries;n++){
   const guide=createGuide(),c=make(),plan=guide.get(c);if(!plan?.mine||!!plan.route===planB)continue;
   const s=world(c,guide);c.kit.furnace=c.kit.mine=1;Object.assign(c.inv,{wood:300,plate:300,coal:60});
@@ -42,6 +44,8 @@ export function factory({planB=false,tries=300,cash=0}={}){
   assert(c.build('storage',p.x,p.z,p.dir).ok);
   if(!s.L().plant.arm.depotPlace)continue; // raro: sem lado livre para o braço de C09
   if(s.L().timber?.linked)continue; // a faixa da TIMBER já aproveitaria a linha do ferro
+  // Faixa que termina na última esteira do ferro: com as vendas pausadas pelo teste, o ferro parado seguraria as tábuas.
+  if(!shared&&!planB&&s.L().timber?.path?.slice(1,-1).some(q=>s.L().sale.path.some(r=>r.x===q.x&&r.z===q.z)))continue;
   assert(c.feed(m.x,m.z,'coal',20));assert(c.feed(plan.furnace.x,plan.furnace.z,'coal',20));
   Object.assign(c.inv,{wood:0,plate:0,coal:0});if(cash)grant(c,cash);
   ticks(c,120);return s;
@@ -63,7 +67,7 @@ export function player(s){
   collect(k,n){for(let j=0;j<n;j++){const d=c.deposits.find(d=>d.k===k&&d.n&&d.cells.some(i=>c.unlocked(i)&&!c.grid[i]));assert(d,'jazida de '+k);const q=at(d.cells.find(i=>c.unlocked(i)&&!c.grid[i]));assert(c.collect(q.x,q.z).ok);if(j%4===3)c.tick();}},
   need(k,n){if((c.inv[k]||0)<n)p.collect(k,n-c.inv[k]);},
   // Reabastece tudo o que queima carvão e está ligado à linha.
-  refuel(){for(const [i,m] of c.grid.entries())if(m&&['mine','furnace','assembler'].includes(m.type)&&c.unlocked(i)&&(m.buf?.coal||0)<8&&!m.idleTest){p.need('coal',12);const q=at(i);c.feed(q.x,q.z,'coal',12);}},
+  refuel(){for(const [i,m] of c.grid.entries())if(m&&['mine','furnace','assembler','forest','saw'].includes(m.type)&&c.unlocked(i)&&(m.buf?.coal||0)<8&&!m.idleTest){p.need('coal',12);const q=at(i);c.feed(q.x,q.z,'coal',12);}},
   wait(n){for(let i=0;i<n;i+=50){p.refuel();ticks(c,50);}},
   // Ferro da própria linha: da esteira, da saída da fornalha ou do depósito do plano B.
   plates(n){
@@ -97,7 +101,7 @@ export const actions={
  'C06-02':(s)=>{s.v.read='reward';},
  'C06-03':({c})=>assert(c.acceptFirstTimberOrder()),
  'C06-04':(s,p)=>{s.back();p.need('wood',7);},
- 'C06-05':({c})=>{for(let i=0;i<5;i++)assert(c.craftCatalog('plank'));},
+ 'C06-05':({c})=>{craft(c,'plank',5);},
  'C06-06':({c,L},p)=>{p.plates(2);p.need('wood',2);assert(c.buildBeltPath(L().timber.path,0).ok);},
  'C06-07':(s,p)=>{p.stand(s.D().store);p.open(s.D().store);},
  'C06-08':(s,p)=>assert.equal(p.store(s.D().store,'plank',10),10),
@@ -114,7 +118,7 @@ export const actions={
  'C07-08':(s)=>{s.c.maintenance.setWorker(true);for(let g=0;s.c.maintenance.orders().length;g++){assert(g<800);s.c.tick();}},
  'C07-09':(s,p)=>{p.open(s.L().furnace);},
  'C07-10':(s,p)=>{s.c.maintenance.setWorker(null);s.back();p.refuel();ticks(s.c,30);},
- 'C08-01':({c},p)=>{p.plates(2);assert(c.craftCatalog('gear'));},
+ 'C08-01':({c},p)=>{p.plates(2);craft(c,'gear');},
  'C08-02':(s)=>Object.assign(s.v,{screen:'market',item:'gear'}),
  'C08-03':(s,p)=>{s.back();p.earn(s.c.companyPrice('vertice','assembler',1));},
  'C08-04':(s,p)=>p.buy('vertice','assembler'),
@@ -143,7 +147,7 @@ export const actions={
  'C09-13':(s)=>{s.back();const q=s.L().plant.poles.list[0];s.v.pending={type:'pole',x:q.x,z:q.z,dir:0,reason:'Materiais insuficientes'};},
  'C09-14':(s,p)=>{s.back();const i=p.build('furnace',s.L().plant.copper.place);p.recipe(i,'cuplate');},
  'C09-15':(s,p)=>{const i=s.L().plant.copper.index,n=s.L().plant.poles.list.length;for(let done=0;done<n;done+=6){const k=Math.min(6,n-done);p.need('copper',k);p.need('coal',2);p.load(i,{copper:k,coal:2});p.gather(i,'cuplate',(s.c.counters().collected.cuplate||0)+k);}},
- 'C09-16':(s)=>{for(let n=s.L().plant.poles.list.length;n--;)assert(s.c.craftCatalog('wire'));},
+ 'C09-16':(s)=>{craft(s.c,'wire',s.L().plant.poles.list.length);},
  'C09-17':(s,p)=>p.plates(2*s.L().plant.poles.list.length),
  'C09-18':(s,p)=>{for(let g=0;!s.L().plant.poles.linked;g++){assert(g<12);p.build('pole',s.L().plant.poles.list[0]);}},
  'C09-19':(s,p)=>{for(let g=0;!(s.c.grid[s.L().plant.arm.arm].transferTick>=0);g++){assert(g<40,s.c.grid[s.L().plant.arm.arm].status);const P=s.L().plant.power,m=s.c.grid[P.mine??P.generator];if(!m.buf.coal){p.need('coal',5);p.load(P.mine??P.generator,{coal:5});}ticks(s.c,30);}},
@@ -160,7 +164,7 @@ export const actions={
  'C10-07':(s,p)=>p.earn(s.c.regionPrice(3)),
  'C10-08':(s)=>assert(s.c.unlockRegion(3).ok),
  'C10-09':(s)=>{const {c}=s;for(let g=0;!c.lumberOrder().offer;g++){assert(g<3000);c.tick();}s.v.screen='yard';assert(c.acceptLumberOrder(c.lumberOrder().offer.serial));},
- 'C10-10':(s,p,t)=>{s.back();const n=t.goal(s.w),k=s.c.lumberOrder().contracts[0].product,crate=k==='crate';p.need('wood',crate?n*2:Math.ceil(n/2));for(let i=crate?n*2:Math.ceil(n/2);i--;)assert(s.c.craftCatalog('plank'));if(crate)for(let i=n;i--;)assert(s.c.craftCatalog('crate'));},
+ 'C10-10':(s,p,t)=>{s.back();const n=t.goal(s.w),k=s.c.lumberOrder().contracts[0].product,crate=k==='crate',lots=crate?n*2:Math.ceil(n/2);p.need('wood',lots);craft(s.c,'plank',lots);if(crate)craft(s.c,'crate',n);},
  'C10-11':(s,p)=>{const a=s.c.lumberOrder().contracts[0],cash=s.c.getCash();assert(s.c.deliverToCompany('timber',Math.min(s.c.inv[a.product],a.quantity-a.delivered),p.visit('timber')).ok);assert(s.c.getCash()>cash);},
  'C10-12':(s)=>{s.v.read='reward';},
  // C11: linha de cobre refinado, como na simulação econômica do documento 11.

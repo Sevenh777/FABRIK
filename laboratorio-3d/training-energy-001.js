@@ -1,9 +1,9 @@
 // Capítulo C09 — Energia (documento 11). Só leitura do estado: quem gera, distribui e consome é o núcleo.
 // view.lines.plant: braço, gerador, postes e fornalha de cobre, com os lugares calculados (training-plant-001.js).
 import {view} from './training-chapters-001.js?v=008';
-import {fuelOf,lineTrouble} from './training-lines-001.js?v=005';
-import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,any,byButton,belt,laying,needs,missing,lineTarget} from './training-logistics-001.js?v=008';
-import {plant,price,purchase,saving,savingSeller,savingTarget,ironNear,ironTarget,ironTool,fetchIron} from './training-fabrication-001.js?v=007';
+import {fuelOf,lineTrouble} from './training-lines-001.js?v=006';
+import {has,kits,lab,leave,onMap,gather,insideAt,atDepot,placing,placeFocus,catalog,any,byButton,belt,laying,needs,missing,lineTarget,benched,benchWait} from './training-logistics-001.js?v=009';
+import {plant,price,purchase,saving,savingSeller,savingTarget,ironNear,ironTarget,ironTool,fetchIron} from './training-fabrication-001.js?v=008';
 
 export const lesson={coal:40,start:5,hand:20,batch:6};
 const INFIN='INFIN ENERGY',VERTICE='VÉRTICE',FERRUM='FERRUM.INC';
@@ -57,7 +57,9 @@ const rule=w=>w.core.C.pole;
 const left=w=>Math.max(0,(poles(w).list?.length||0)-(w.core.kit.pole||0));
 const wires=w=>left(w)*rule(w).wire,irons=w=>left(w)*rule(w).plate;
 const copperGoal=w=>Math.ceil(wires(w)/w.core.R.wire[1]);
-const copperHas=w=>has(w,'cuplate')+Math.floor(has(w,'wire')/w.core.R.wire[1]);
+const copperHas=w=>has(w,'cuplate')+Math.floor((has(w,'wire')+benched(w,'wire'))/w.core.R.wire[1]);
+// Outra receita na bancada ou fios já encomendados: é esperar.
+const benchWire=w=>w.core.benchStatus()&&(!benched(w,'wire')||has(w,'wire')+benched(w,'wire')>=wires(w))?benchWait(w):null;
 const oven=w=>M(w,copper(w).index);
 const ovenOk=w=>oven(w)?.recipe==='cuplate';
 const lostOven=w=>!oven(w)?'Falta a fornalha de cobre: construa outra perto da linha':!ovenOk(w)?insideAt('furnace',copper(w).index,'Em Receita, escolha '+w.core.I.cuplate[0],'')(w):null;
@@ -130,8 +132,8 @@ export const energySteps=[
  wiring({id:'C09-15',lesson:10,skill:'Produção',title:'Funda 1 cobre por poste',action:'Colete minério de cobre, funda na fornalha nova e recolha.',help:'Cada poste usa dois fios, e um cobre rende dois fios. A jazida de cobre fica na região inicial.',item:'cuplate',goal:w=>Math.max(1,copperGoal(w)),quick:'Funda o cobre dos postes',
   target:copperTarget,tool:copperTool,focus:copperFocus,pickup:w=>copperTool(w)==='hand',prompt:copperText,read:w=>copperGoal(w)?copperHas(w):1}),
  wiring({id:'C09-16',lesson:1,skill:'Fabricação manual',title:'Fabrique os fios',action:'Em Construir → Produtos, toque em Fio de cobre até ter dois por poste.',help:'Um cobre refinado vira dois fios.',item:'wire',panel:w=>copperHas(w)<copperGoal(w)?any(w):'build',goal:w=>Math.max(1,wires(w)),quick:'Construir → Produtos → Fio de cobre',
-  target:w=>copperHas(w)<copperGoal(w)?copperTarget(w):undefined,tool:w=>copperHas(w)<copperGoal(w)?copperTool(w):null,build:w=>copperHas(w)<copperGoal(w)?null:'wire',focus:w=>copperHas(w)<copperGoal(w)?copperFocus(w):['[data-build=wire]','[data-mode=products]:not(.active)','#bar [data-tool=build]'],
-  prompt:w=>copperHas(w)<copperGoal(w)?copperText(w):catalog('Produtos','Fio de cobre')(w),read:w=>wires(w)?has(w,'wire'):1}),
+  target:w=>copperHas(w)<copperGoal(w)?copperTarget(w):undefined,tool:w=>copperHas(w)<copperGoal(w)?copperTool(w):null,build:w=>copperHas(w)<copperGoal(w)||benchWire(w)?null:'wire',focus:w=>copperHas(w)<copperGoal(w)?copperFocus(w):['[data-build=wire]','[data-mode=products]:not(.active)','#bar [data-tool=build]'],
+  prompt:w=>copperHas(w)<copperGoal(w)?copperText(w):benchWire(w)??catalog('Produtos','Fio de cobre')(w),read:w=>wires(w)?has(w,'wire'):1}),
  wiring({id:'C09-17',lesson:5,title:'Junte 2 ferros por poste',action:'Recolha dois ferros para cada poste.',help:'A montadora da linha gasta ferro: recolha na fornalha ou na esteira antes dela.',item:'plate',goal:w=>Math.max(1,irons(w)),quick:'Recolha ferro para os postes',near:l=>ironNear(l),
   target:ironTarget,tool:ironTool,pickup:w=>ironTool(w)==='hand',prompt:w=>fetchIron(w,Math.max(1,irons(w)-has(w,'plate'))),read:w=>irons(w)?has(w,'plate'):1}),
  put('pole','Energia','energy','Poste elétrico',w=>poles(w).list?.[0]??null,{id:'C09-18',skill:'Distribuição',title:'Coloque os postes',action:'Coloque um poste em cada marca, até o braço entrar na rede.',help:'A marca seguinte aparece depois de cada poste. Errou? Remova: o poste volta ao inventário.',quick:'Coloque os postes nas marcas',
@@ -153,6 +155,6 @@ export const energySteps=[
 function enough(w){const need=rule(w);return left(w)===0||has(w,'wire')>=need.wire&&has(w,'plate')>=need.plate;}
 function short(w){
  const need=rule(w);
- return has(w,'wire')<need.wire?{text:w=>has(w,'cuplate')?catalog('Produtos','Fio de cobre')(w):copperText(w),target:w=>has(w,'cuplate')?undefined:copperTarget(w),tool:w=>has(w,'cuplate')?null:copperTool(w)}
+ return has(w,'wire')<need.wire?{text:w=>benched(w,'wire')?benchWait(w):has(w,'cuplate')?catalog('Produtos','Fio de cobre')(w):copperText(w),target:w=>has(w,'cuplate')?undefined:copperTarget(w),tool:w=>has(w,'cuplate')?null:copperTool(w)}
   :{text:w=>fetchIron(w,need.plate-has(w,'plate')),target:ironTarget,tool:ironTool};
 }

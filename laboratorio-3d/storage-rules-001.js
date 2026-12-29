@@ -27,6 +27,9 @@ export const storageRules=Object.freeze({
  reach:3, // distância máxima do jogador até a borda, na transferência manual, em células
  priorities:Object.freeze([1,2,3]),defaultPriority:2, // prioridade das saídas: 3 é a mais alta
 });
+// Reserva simples do Depósito: quanto fica de cada produto quando a saída automática está ligada.
+// Um depósito novo não guarda nada; keepStart é o valor ensinado no tutorial.
+export const keepChoices=Object.freeze([0,20,50,100]),keepStart=20,keepRoom=0.9; // keepRoom: ocupação a partir da qual a reserva cede
 // Alertas, em % da ocupação. 0 desliga o nível. Um produto abaixo da própria reserva também avisa.
 export const alertDefaults=Object.freeze({on:true,low:0,critical:0,full:95});
 

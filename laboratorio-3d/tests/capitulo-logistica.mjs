@@ -94,9 +94,24 @@ test('C04 inteiro pela rota principal: compra, linha, diagnóstico e primeira ve
   assert.match(said(t.step,w),/parou\. Toque duas vezes na fornalha/);v.screen='machine';v.machine='furnace';assert.match(said(t.step,w),/Estado/);v.stateRead=true;t.update(w);v.stateRead=false;v.screen=null;
  });
 c.inv.plate=c.inv.wood=0;
- const need=lineNeeds(c,L().sale);assert(need.cells>0&&need.plate===need.cells);
- step('C04-14',()=>{assert.equal(t.goal(w),need.cells);c.inv.plate=need.plate-1;t.update(w);assert.equal(t.progress(w),need.plate-1);c.inv.plate++;});
+ // Depósito na saída da fornalha: a marca, a madeira que falta e o lado virado.
+ let D,q;const depot=()=>c.storageInfo(q.x,q.z);
+ step('C04-22',()=>{
+  const h=L().hub,out=c.coords(L().furnace);assert.equal(Math.abs(h.x-out.x)+Math.abs(h.z-out.z),1,'encostado na fornalha');
+  assert.match(said(t.step,w),/madeira · 0\/4/);assert.equal(t.step.target(w),'wood');c.inv.wood=4;v.tool='storage';assert.match(said(t.step,w),/saída da fornalha|marca/);
+  const back=dirs.findIndex(([x,z])=>h.x+x===out.x&&h.z+z===out.z);assert(c.build('storage',h.x,h.z,back).ok);t.update(w);assert.equal(t.id,'C04-22','virado para o lado errado não basta');v.tool='inspect';
+  assert.match(said(t.step,w),/Girar/);assert(L().hub.turn);while(c.grid[c.idx(h.x,h.z)].dir!==h.dir)c.rotateAt(h.x,h.z);
+  D=L().sale.depot;q=c.coords(D);assert.deepEqual([q.x,q.z],[h.x,h.z]);
+ });
+ const need=lineNeeds(c,L().sale);assert(need.cells>0&&need.plate===need.cells);assert.equal(t.status('C04-14'),'locked');
  step('C04-15',()=>{assert.equal(t.goal(w),need.wood);c.inv.wood=need.wood;});
+ assert.equal(t.status('C04-14'),'off','com o depósito, ninguém recolhe na fornalha');
+ step('C04-23',()=>{
+  c.inv.plate=0;assert.equal(t.goal(w),need.plate);c.feed(F.x,F.z,'coal',20);const m=c.coords(L().miner);c.inv.coal=40;c.feed(m.x,m.z,'coal',20);
+  if((depot().stock.plate||0)<Math.min(5,need.plate))assert.match(said(t.step,w),/Aguarde o ferro encher|Fornalha|Mineradora/);
+  ticks(c,3000,()=>(depot().stock.plate||0)>=need.plate);assert.match(said(t.step,w),/depósito/);v.screen='machine';v.machine='storage';v.open=D;v.visiting=true;v.position=q;assert.match(said(t.step,w),/Retirar/);
+  assert.equal(c.transferStorage(q.x,q.z,'plate',need.plate,true),need.plate);Object.assign(v,{screen:null,open:null,visiting:false,position:null});
+ });
  // Em trechos: a linha continua de onde parou.
  step('C04-16',()=>{
   // Para num ponto sem curva, onde a última esteira já aponta para a seguinte.
@@ -106,8 +121,14 @@ c.inv.plate=c.inv.wood=0;
   assert.equal(guidePhase(c,guideLine(c,rest),[rest.path[k]]).label,'2 · Entrada','pode recomeçar da última esteira');
   assert(c.buildBeltPath(rest.path,0).ok);v.tool='inspect';
  });
+ step('C04-24',()=>{
+  Object.assign(v,{screen:'machine',machine:'storage',open:D,visiting:true,position:q});assert.match(said(t.step,w),/escolha 20/);assert.deepEqual(t.step.focus(w),['[data-keep="20"]']);
+  assert(c.setStorageKeep(q.x,q.z,20));t.update(w);assert.equal(t.progress(w),1);assert.match(said(t.step,w),/Saída automática/);assert.deepEqual(t.step.focus(w),['[data-export]']);
+  assert(c.setStorageExport(q.x,q.z,true));Object.assign(v,{screen:null,open:null,visiting:false,position:null});
+ });
+ t.update(w);assert.equal(t.id,'C04-17');if((depot().stock.plate||0)<20)assert.match(said(t.step,w),/guarda os primeiros 20|Aguarde/);
  const cash=c.getCash(),ship=()=>c.grid[L().ship];
- step('C04-17',()=>{ticks(c,800,()=>c.counters().sold.auto.plate);assert(ship().revenue>0);assert.equal(c.getCash()-cash,ship().revenue,'o pagamento entrou no saldo');});
+ step('C04-17',()=>{ticks(c,2500,()=>c.counters().sold.auto.plate);assert(ship().revenue>0);assert.equal(c.getCash()-cash,ship().revenue,'o pagamento entrou no saldo');assert(depot().stock.plate>=20,'a reserva fica');});
  // Com carvão de sobra a etapa seria reconhecida direto.
  for(const k of ['miner','furnace'])c.grid[L()[k]].buf.coal=2;
  step('C04-18',()=>{c.inv.coal=60;const m=c.coords(L().miner);c.feed(m.x,m.z,'coal',20);t.update(w);if(t.id==='C04-18')c.feed(F.x,F.z,'coal',20);});
@@ -121,7 +142,7 @@ test('plano B: sem rota até a Expedição, depósito, retirada e venda',()=>{
  c.kit.mine=1;const p=w.view.spot;assert(c.build('mine',p.x,p.z,p.dir).ok);
  Object.assign(c.inv,{wood:40,plate:40,coal:80});c.feed(p.x,p.z,'coal',20);c.feed(F.x,F.z,'coal',20);
  assert(c.buildBeltPath(L().feed.path,0).ok);ticks(c,400,()=>c.grid[c.idx(F.x,F.z)].status==='Saída bloqueada');v.stateRead=true;
- t.update(w);v.stateRead=false;assert.equal(t.id,'C04-19');for(const k of ['C04-14','C04-15','C04-16','C04-17'])assert.equal(t.status(k),'off');
+ t.update(w);v.stateRead=false;assert.equal(t.id,'C04-19');for(const k of ['C04-22','C04-14','C04-15','C04-23','C04-16','C04-24','C04-17'])assert.equal(t.status(k),'off');
  [s,t]=reload(s,t);({c,w,v,F,L}=s);const step=stepper(t,w);
  step('C04-19',()=>{
   c.inv.wood=0;assert.match(said(t.step,w),/madeira · 0\/4/);c.inv.wood=20;v.tool='storage';assert.match(said(t.step,w),/posição marcada/);

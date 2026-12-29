@@ -4,7 +4,7 @@
 // ports: {id:{mode,filter?,priority?}} nas estruturas passivas; inputs: [{enabled,filter}] no inteligente;
 // rules: {produto:{min?,max?}}; mode: 'priority'; nextPort: rodízio das saídas; alert: limites próprios;
 // drain: 'transfer' ou 'drain', reservatório em esvaziamento.
-import {depots,isDepotType,isTankType,isSolidDepotType,storageRules,alertDefaults,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
+import {depots,isDepotType,isTankType,isSolidDepotType,storageRules,alertDefaults,itemVolume,bulkProducts,keepRoom} from './storage-rules-001.js?v=002';
 
 const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(b||0),0);
 export const isDepot=m=>!!m&&isDepotType(m.type);
@@ -22,13 +22,19 @@ export function storable(m,k){
 }
 const ruleOf=(m,k)=>m.rules?.[k];
 export const reserveOf=(m,k)=>ruleOf(m,k)?.min||0;
+// keep: reserva simples do Depósito, igual para todos os produtos. Vale só para as saídas automáticas:
+// o jogador retira à vontade.
+export const keepsStock=type=>type==='storage';
+export function setKeep(m,n){if(!keepsStock(m.type)||!Number.isSafeInteger(n)||n<0||n>depots[m.type].capacity)return false;if(n)m.keep=n;else delete m.keep;return true;}
 // Unidades que ainda cabem, sem passar do limite do produto. Excedentes ficam: só não entra mais.
 export function depotRoom(m,k){
  const free=depots[m.type].capacity-depotUsed(m),unit=isTank(m)?1:itemVolume[k];
  return Math.max(0,Math.min(Math.floor(free/unit),(ruleOf(m,k)?.max??Infinity)-(contents(m)[k]||0)));
 }
 // Unidades disponíveis para as saídas automáticas: a reserva mínima fica.
-export const releasable=(m,k)=>Math.max(0,(contents(m)[k]||0)-reserveOf(m,k));
+// Com pouco espaço livre, a reserva simples cede: guardar nunca pode parar a linha.
+const heldBack=m=>m.keep&&depotUsed(m)<=depots[m.type].capacity*keepRoom?m.keep:0;
+export const releasable=(m,k)=>Math.max(0,(contents(m)[k]||0)-Math.max(heldBack(m),reserveOf(m,k)));
 
 // Portas das estruturas passivas, numeradas no sentido horário a partir da frente. O número é
 // relativo à direção: girar a estrutura leva as portas junto.
@@ -168,6 +174,7 @@ const validPort=(q,known)=>['in','out','off'].includes(q.mode)&&(q.filter===unde
 export function validDepot(m,known){
  const {configurable}=depots[m.type],object=v=>!!v&&typeof v==='object'&&!Array.isArray(v),count=n=>Number.isSafeInteger(n)&&n>=0;
  if(m.alert!==undefined&&!validLimits(m.alert))return false;
+ if(m.keep!==undefined&&(!keepsStock(m.type)||!Number.isSafeInteger(m.keep)||m.keep<1||m.keep>depots[m.type].capacity))return false;
  if(m.drain!==undefined&&(!isTank(m)||!['transfer','drain'].includes(m.drain)))return false;
  if(m.mode!==undefined&&(!configurable||isTank(m)||m.mode!=='priority'))return false;
  if(m.rules!==undefined&&(!configurable||!object(m.rules)||!Object.entries(m.rules).every(([k,r])=>known(k)&&object(r)&&
@@ -180,4 +187,4 @@ export function validDepot(m,known){
  return true;
 }
 // Configuração levada na cópia de uma estrutura; nunca o conteúdo.
-export const depotSettings=m=>structuredClone(Object.fromEntries(['ports','inputs','rules','mode','alert'].filter(k=>m[k]!==undefined).map(k=>[k,m[k]])));
+export const depotSettings=m=>structuredClone(Object.fromEntries(['ports','inputs','rules','mode','alert','keep'].filter(k=>m[k]!==undefined).map(k=>[k,m[k]])));

@@ -3,8 +3,8 @@ import * as T from 'three';
 import {coalParts} from './coal-miner-001.js?v=002';
 import {stationModels,stationSilhouette} from './maintenance-models-001.js?v=001';
 import {storageModels,storageSilhouette,storageGauges} from './storage-models-001.js?v=001';
-import {isDepot,depotUsed} from './storage-001.js?v=001';
-import {depots} from './storage-rules-001.js?v=001';
+import {isDepot,depotUsed} from './storage-001.js?v=002';
+import {depots} from './storage-rules-001.js?v=002';
 const {box,slab,cyl,pipe,bake}=coalParts;
 const ivory=0xe7e7d9,blue=0x4058b5,gun=0x465162,dark=0x232935,black=0x10151f,
  steel=0xbdcad6,copper=0xe47a39,ice=0x49edff,gold=0xffad35;
