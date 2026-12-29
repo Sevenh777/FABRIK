@@ -1,6 +1,6 @@
 # Próximo passo depois do tutorial — LAB 0.3.140
 
-**Data:** 29/12/2026. **Versão anterior:** 0.3.139. **Branch:** `claude/upbeat-tesla-24mum4`. **Situação:** aguardando aprovação para mesclar. Proposta aprovada: `PROPOSTA-PROXIMO-PASSO.md`, Entrega 1.
+**Data:** 29/12/2026. **Versão anterior:** 0.3.139. **Branch:** `claude/upbeat-tesla-24mum4`. **Situação:** aprovada e mesclada (PR #108). Proposta aprovada: `PROPOSTA-PROXIMO-PASSO.md`, Entrega 1.
 
 ## O que mudou para o jogador
 | Situação | Antes | Agora |

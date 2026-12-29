@@ -1,6 +1,6 @@
 # Conquistas com fases
 
-**Data:** 29/12/2026. **Base:** LAB 0.3.140 (`026779f`). **Situação:** aprovada pelo proprietário e implementada na LAB 0.3.141 (`RELATORIO-CONQUISTAS.md`), aguardando aprovação para mesclar.
+**Data:** 29/12/2026. **Base:** LAB 0.3.140 (`026779f`). **Situação:** aprovada pelo proprietário e implementada na LAB 0.3.141 (`RELATORIO-CONQUISTAS.md`), mesclada no PR #108.
 
 ## 1. A ideia
 Cada produto vendido **automaticamente** faz crescer um selo com nome e frase. O selo tem três fases, então a mesma linha continua dando motivo para ampliar.

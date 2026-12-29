@@ -1,6 +1,6 @@
 # Conquistas e selo de prêmio — LAB 0.3.141
 
-**Data:** 29/12/2026. **Versão anterior:** 0.3.140, ainda não mesclada. **Branch:** `claude/upbeat-tesla-24mum4`. **Situação:** aguardando aprovação para mesclar, junto com a 0.3.140 (`RELATORIO-PROXIMO-PASSO.md`). Proposta aprovada: `PROPOSTA-CONQUISTAS.md`.
+**Data:** 29/12/2026. **Versão anterior:** 0.3.140. **Branch:** `claude/upbeat-tesla-24mum4`. **Situação:** aprovada e mesclada (PR #108), junto com a 0.3.140 (`RELATORIO-PROXIMO-PASSO.md`). Proposta aprovada: `PROPOSTA-CONQUISTAS.md`.
 
 ## O que mudou para o jogador
 | Situação | Antes | Agora |
