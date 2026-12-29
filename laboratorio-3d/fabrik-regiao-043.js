@@ -11,8 +11,8 @@ import {DOCK,createDock,installDockDrone,removeDockDrone,restoreDock} from './dr
 import {timberAcceptsSide} from './timber-intakes-001.js?v=001';
 import {createFleet,restoreAssembly} from './vehicle-state-001.js?v=056';
 import {WORKSHOP_SIZE,workshopCells,componentRecipes,dr01,workshopMaterials,workshopInputs,workshopOutput} from './workshop-data-003.js?v=056';
-import {storyRules,storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules,varietyRules} from './economy-001.js?v=022';
-import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=016';
+import {storyRules,storageProjects,itemPrices,machinePrices,pricing,marketRules,contractRules,offerRules,contractHistoryRules,contractTypes,deliveryPriorities,companySaleRules,reputationLevels,exclusiveEquipment,fabricatorRules,laboratoryRules,introOrder,regionPricing,forestRegrowth,scrapRules,varietyRules,inputRules} from './economy-001.js?v=024';
+import {createProjects,equipmentReleased,technicalProjects,newResearch,advanceResearch} from './technical-projects-001.js?v=018';
 import {specialContracts} from './special-contracts-001.js?v=002';
 import {powerRules,powerNodes,powerUse} from './power-rules-001.js?v=002';
 import {createPowerGrid,isPowerNode,isGenerator,newPowerNode,validPowerNode} from './power-grid-001.js?v=006';
@@ -22,8 +22,8 @@ import {maintenanceRules,serviceKits,fullKits,kitFor,stationRules,isStationType,
 import {depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts} from './storage-rules-001.js?v=001';
 import {isDepot,isTank,isPassive,contents,depotUsed,depotRoom,heldProduct,storable,reserveOf,releasable,portCell,portAt,portCount,portState,createFlow,passiveAccepts,passiveReleases,passiveOutputs,rotate,alertLevel,validLimits,createAlertSettings,setRule,setPassivePort,validDepot,depotSettings} from './storage-001.js?v=001';
 import {createUpkeep} from './upkeep-001.js?v=001';
-import {createVariety} from './variety-001.js?v=004';
-import {createTrends} from './trends-001.js?v=002';
+import {createVariety} from './variety-001.js?v=006';
+import {createTrends} from './trends-001.js?v=004';
 import {createEvolution} from './storage-evolution-001.js?v=001';
 
 const I = {
@@ -700,17 +700,54 @@ const trends=createTrends({products:variety.products,sold:()=>variety.status().s
 const companySitesList=()=>[grid[lumberIndex],robotics,powerSite,petro,builder].map(m=>m?.company).filter(Boolean);
 const contractsOpen=()=>!progression||variety.ready()||!!timberIntro||companySitesList().some(c=>c.contracts.length||c.completed||c.history?.length);
 const contractsRegular=()=>!progression||variety.veteran()||companySitesList().reduce((n,c)=>n+c.completed,0)>=varietyRules.regular.completed;
-// Próxima receita sugerida: usa o produto (ou algo já vendido) e ainda não foi vendida; a mais
-// barata ao alcance. Numa partida nova, o ferro.
-function nextRecipe(k){
- const open=variety.products.filter(p=>!variety.units(p)),uses=open.filter(p=>k?R[p][0][k]:Object.keys(R[p][0]).some(a=>variety.units(a)));
- if(!k&&!uses.length&&open.includes('plate'))return 'plate';
- for(const ready of [producible(),producible(true)])for(const list of [uses,open]){
-  const found=list.filter(ready).sort((a,b)=>I[a][2]-I[b][2])[0];if(found)return found;
+// Próxima receita sugerida, entre as que o jogador pode alcançar e que rendem mais que os insumos.
+// Primeiro o que exige menos máquinas novas (nenhuma, se sai à mão ou das que ele tem); entre iguais,
+// o que paga mais rápido as que faltam, para não saltar do fio de cobre ao motor a diesel. k: produto recém-vendido, cujos usos têm preferência. Numa partida nova, o ferro.
+const buyersOf=k=>Object.keys(companyCatalogs).filter(key=>companyCatalogs[key].buys.includes(k)&&companyEntity(key));
+// have: produto que o jogador acabou de vender; ele já sabe como consegui-lo.
+function missingMachines(have){
+ const owned=new Set([...machineRoots].map(i=>grid[i].type)),memo=new Map([[have,new Set()]]),prices=new Map();
+ const price=type=>{
+  if(!prices.has(type)){const seller=sellerOf(type);prices.set(type,owned.has(type)||kit[type]>0?0:seller?companyPrice(seller.key,type,1):Infinity);}
+  return prices.get(type);
+ };
+ // Máquinas que faltam para fazer k desde os recursos; null se não há como.
+ function need(k){
+  if(memo.has(k))return memo.get(k);
+  memo.set(k,null); // receitas em ciclo não se sustentam sozinhas
+  const types=new Set(),add=(type,inputs)=>{
+   if(price(type)===Infinity)return false;if(price(type)>0)types.add(type);
+   return inputs.every(a=>{const n=need(a);n?.forEach(t=>types.add(t));return !!n;});
+  };
+  let ok=true;
+  if(fluidSources[k])ok=add(fluidSources[k][0],fluidSources[k].slice(1));
+  else if(R[k]){
+   const inputs=Object.keys(R[k][0]);
+   if(handmade.items.includes(k))ok=inputs.every(a=>{const n=need(a);n?.forEach(t=>types.add(t));return !!n;});
+   else{const type=Object.keys(recipes).filter(t=>recipes[t].includes(k)).sort((a,b)=>price(a)-price(b))[0];ok=!!type&&add(type,inputs);}
+  }
+  memo.set(k,ok?types:null);return memo.get(k);
  }
- return null;
+ return k=>{const n=need(k);return n&&{count:n.size,cost:[...n].reduce((sum,type)=>sum+price(type),0)};};
 }
-const varietyStatus=()=>({...variety.status(),contracts:contractsOpen(),next:nextRecipe(),prize:variety.nextPrize()});
+const recipeGain=k=>I[k][2]-Object.entries(R[k][0]).reduce((n,[a,q])=>n+(I[a]?.[2]||0)*q,0)/R[k][1];
+// Mesmo insumo único de algo já vendido, sem render mais por unidade dele.
+function outdone(k){
+ const list=Object.entries(R[k][0]);if(list.length!==1)return false;
+ const [a,n]=list[0],worth=(p,q)=>I[p][2]*R[p][1]/q;
+ return variety.products.some(p=>p!==k&&variety.units(p)>0&&Object.keys(R[p][0]).length===1&&R[p][0][a]&&worth(p,R[p][0][a])>=worth(k,n));
+}
+function nextRecipe(k){
+ const open=variety.products.filter(p=>!variety.units(p)&&recipeGain(p)>0);
+ if(!k&&open.includes('plate')&&!variety.status().sold)return 'plate';
+ const ready=producible(true),missing=missingMachines(k);
+ // Sem empresa que compre, só vende por esteira: vale metade.
+ const list=open.filter(ready).map(p=>({p,...missing(p),gain:recipeGain(p)*(buyersOf(p).length?1:.5),uses:!!k&&!!R[p][0][k],weak:outdone(p)})).filter(o=>o.count>=0);
+ const best=list.sort((a,b)=>a.weak-b.weak||a.count-b.count||b.uses-a.uses||a.cost/a.gain-b.cost/b.gain||b.gain-a.gain||I[a.p][2]-I[b.p][2])[0];
+ return best?.p??null;
+}
+// next é calculado só quando alguém lê.
+const varietyStatus=()=>({...variety.status(),contracts:contractsOpen(),prize:variety.nextPrize(),get next(){return nextRecipe();}});
 const takeVarietyEvents=()=>variety.takeEvents().map(e=>({...e,next:e.product?nextRecipe(e.product):null}));
 let nextDockId=1,clock=0,beltVisualMoves=new Map(),tutorialIronProduced=false,tutorialIronDelivered=false;
 const {quantity:INTRO_TIMBER_COUNT,reward:INTRO_TIMBER_PAY,reputation:INTRO_TIMBER_REP}=introOrder;
@@ -1677,8 +1714,8 @@ function accept(i,k,travel,fromArm=false,dry=false){
  if((m.buf[k]||0)<bufferLimit(m,k)){if(!dry)m.buf[k]=(m.buf[k]||0)+1;return true;}return false;
 }
 const pocket=k=>I[k]?inv:kit;
-// Entrada por insumo: 20, ou o que o kit da fabricadora exigir a mais.
-const bufferLimit=(m,k)=>Math.max(20,m.type==='fabricator'?R[m.recipe]?.[0][k]||0:0);
+// Entrada por insumo (inputRules), ou o que o kit da fabricadora exigir a mais.
+const bufferLimit=(m,k)=>Math.max(fuel[k]&&(powered(m)||isGenerator(m))&&!R[m.recipe]?.[0][k]?inputRules.fuel:inputRules.item,m.type==='fabricator'?R[m.recipe]?.[0][k]||0:0);
 function take(o){for(const [k,n] of Object.entries(o||{})){const p=pocket(k);p[k]=(p[k]||0)+n;o[k]=0;}}
 // Distância do jogador até a borda de uma estrutura quadrada.
 function edgeDistance(i,p){const a=coords(i),s=depots[grid[i].type].size-1;return Math.hypot(Math.max(0,a.x-.5-p.x,p.x-a.x-s-.5),Math.max(0,a.z-.5-p.z,p.z-a.z-s-.5));}
@@ -3297,5 +3334,5 @@ function inspectAt(x,z){const j=anchor(idx(x,z)),m=grid[j];return m?{...m,index:
 return {craftTicksOf,outputCapacity,conditionAt,machineConditions,maintenance:{order:orderMaintenance,cancel:cancelMaintenance,cancelAll:maintenance.cancelAll,setPriority:(i,p)=>maintenance.setPriority(anchor(i),p),setCategoryPriority:maintenance.setCategoryPriority,
   setAutomation:maintenance.setAutomation,settings:maintenance.settings,orders:maintenance.orders,size:maintenance.size,missing:maintenance.missing,hand:maintenance.hand,setWorker:maintenance.setWorker,hasTool:maintenance.hasTool,covered:maintenance.covered,
   rules:maintenanceRules,kits:serviceKits,fullKits,kitFor,stations:stationRules,categories:maintenanceCategories,categoryOf:maintenanceCategory},
- upkeepStatus,setUpkeep,upkeepMode:()=>upkeep.state.mode,upkeepAsk:()=>upkeep.state.ask,upkeepHourly:upkeep.hourly,counters,trending:trends.picks,takeTrendsOpened:trends.takeOpened,varietyStatus,takeVarietyEvents,craftKit,setStationPower,upgradeStation,usedKits:wear.used,wearsType:wear.wears,etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,companySpot,companyCounter,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:power.status,powerNodeState:power.nodeState,powerConsumerState:power.consumerState,setGeneratorOn,isPowerNode:t=>isPowerNode({type:t}),powerNodes,powerRules,isWide,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts,storageReach:storageRules.reach,manualAccess,depotState,storageOverview,storagePorts,setStoragePort,setStorageRule,setStorageMode,setStorageAlert,setAlertCategory:storageAlerts.setCategory,alertCategory:storageAlerts.category,setTankFilter,evolutionPlan,evolveStorage,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
+ upkeepStatus,setUpkeep,upkeepMode:()=>upkeep.state.mode,upkeepAsk:()=>upkeep.state.ask,upkeepHourly:upkeep.hourly,counters,trending:trends.picks,takeTrendsOpened:trends.takeOpened,varietyStatus,takeVarietyEvents,craftKit,setStationPower,upgradeStation,usedKits:wear.used,wearsType:wear.wears,etherSafeStatus,openEtherSafe,collectEtherDiary,acceptEterOrder,eterStatus,readEterRecord,consultAuroraRecord,sceneryReserved,publicRoads,auroraTransfer,fleet,installDrone,removeDrone,sellerOf,buyersOf,bufferLimit,companySpot,companyCounter,canHandBuild,canHandCraft,componentTimes,fabricationUnlocked,equipmentRoutes,companyNames,projectOf,conversionProject,conversionUnlocked,researchCheck,startResearch,cancelResearch,companyProjects,buyProject,projects,laboratoryRules,setLabPower,cargoKeys,cargoName,setWorkshopLights,sandbox,water,waterAt,regions,regionSize,regionAt,regionPrice,regionAdjacent,unlockRegion,unlocked,beltCurveSide,FLUID_NAMES,TANK_CAPACITY,PUMP_CAPACITY,fluidPorts,fluidLinks,getFluidInfo,drainTank,setVentLimit,buildPipePath,previewPipePath:points=>buildPipePath(points,true),planTunnel,buildTunnel,suggestTunnelDirection,tunnelStatus,reverseTunnel,TUNNEL_MIN,TUNNEL_MAX,ELECTRIC_UPGRADES,ELECTRIC_BASE,upgradeCost,upgradeAt,powerNetworks,getPowerStatus:power.status,powerNodeState:power.nodeState,powerConsumerState:power.consumerState,setGeneratorOn,isPowerNode:t=>isPowerNode({type:t}),powerNodes,powerRules,isWide,ELECTRIC_POWER,setArmFilter,getClock:()=>clock,canConnectOutput,canConnectInput,exportState,infinOrder,acceptInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,true),refuseInfinOrder:serial=>decideCompany(powerSite,infinIndex,serial,false),atlasOrder,acceptAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,true),refuseAtlasOrder:serial=>decideCompany(builder,atlasIndex,serial,false),nexusOrder,acceptNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,true),refuseNexusOrder:serial=>decideCompany(petro,nexusIndex,serial,false),verticeOrder,acceptVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,true),refuseVerticeOrder:serial=>decideCompany(robotics,verticeIndex,serial,false),companyTrade,saleEstimate,forestStage,scrapCells,scrapPoints,scrapSpotFree,placeScrap,collectScrap,sellToCompany,companyDelivery,deliverToCompany,setContractRenewal,prioritizeContract,cancelContract,setDeliveryPriority,takeContractEvents,contractClues,contractHistory,eterOrderAvailable:()=>!!eterRequest(),buyFromCompany,companyPrice,companyReputation,firstTimberOrder,acceptFirstTimberOrder,lumberOrder,acceptLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,true),refuseLumberOrder:serial=>decideCompany(grid[lumberIndex],lumberIndex,serial,false),tutorialStatus:()=>({platesProduced:produced.plate||0,ironDelivered:tutorialIronDelivered,ironProduced:tutorialIronProduced,sales:tutorialSales}),grid,W,H,OFFSET_X,OFFSET_Z,coords,idx,deposits,land,tick,snapshots,build,buildBeltPath,previewBeltPath:(points,dir)=>buildBeltPath(points,dir,true),removeAt,rotateAt,flipAt,inspectAt,plan,planMove,moveAt,selectArea,groupCells,planGroupMove,moveGroup,planGroupCopy,copyGroup,removeGroup,collect,storageInfo,setSmartOutput,smartLayout,depots,isDepotType,isTankType,storageRules,itemVolume,bulkProducts,storageReach:storageRules.reach,manualAccess,depotState,storageOverview,storagePorts,setStoragePort,setStorageRule,setStorageMode,setStorageAlert,setAlertCategory:storageAlerts.setCategory,alertCategory:storageAlerts.category,setTankFilter,evolutionPlan,evolveStorage,setJunctionFilter,setStorageFilter,setStorageExport,transferStorage,setRecipe,feed,sell,buy,craftCatalog,inv,kit,I,N,C,R,recipes,TYPES,getCash:()=>cash,marketInfo,setSalesPaused,marketSales:()=>Object.fromEntries(Object.entries(salesByProduct).map(([k,v])=>[k,{...v}])),sellPrice:k=>market.quote(k).unitPrice,buyPrice:(k,n=1)=>sandbox?0:market.purchase(k,n,costOf(k)),getMoves:()=>beltVisualMoves};
 }

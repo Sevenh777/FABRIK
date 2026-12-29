@@ -93,6 +93,9 @@ Cada etapa deve ter identificador estável, competência, pré-condições, inst
 ## 7. Erros e recuperação
 Destacar combustível ausente, energia insuficiente, esteira invertida, saída bloqueada, posição inválida e falta de recursos. Mostrar a ação corretiva sem executá-la pelo jogador. Se a condição já estiver satisfeita, reconciliar o estado sem exigir duplicação. Proteger contra perda irreversível dos recursos essenciais; garantir recuperação por extração manual e comércio. Evitar travas caso o jogador pule o tutorial ou altere a fábrica.
 
+### Depois do tutorial (0.3.140)
+O cartão do objetivo continua com o Próximo passo: tábuas, caixas, linha de cobre e fio de cobre, até os contratos abrirem. É sugestão, aceita qualquer ordem e pode ser recolhido em “Agora não”.
+
 ## 8. Persistência e arquitetura
 Proposta técnica: máquina de estados orientada a eventos, com IDs estáveis, versão do roteiro e validação idempotente. Persistir progresso e reconciliar com o estado real do mundo ao carregar. Central de treinamento não deve duplicar recompensas ou destruir construções. Preservar saves, modularidade, desempenho móvel e FABRIK 2D intacto. Não reintroduzir loja universal; usar comércio físico e progressão econômica aprovados. Não inventar máquinas ou APIs existentes sem auditoria.
 
