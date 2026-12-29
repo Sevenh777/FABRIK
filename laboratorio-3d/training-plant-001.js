@@ -48,6 +48,13 @@ export function readPlant(c,l,{own,follow,lineTo}){
     if(!m){line=spot;break;} // a esteira já saiu: é aqui
     line??=spot;
    }
+   // Linha curta: serve qualquer trecho em que o ferro entra reto por trás e segue em frente.
+   const all=l.sale?.path||[];
+   for(let i=1;!line&&i<all.length-1;i++){
+    const a=here(all[i-1]),m=here(all[i]),next=Number.isInteger(a?.dir)&&cell(all[i],a.dir);
+    if(!next||a.type!=='belt'&&a.type!=='storage'||m&&m.type!=='belt'||id(cell(all[i-1],a.dir))!==id(all[i])||id(next)!==id(all[i+1]))continue;
+    line={x:all[i].x,z:all[i].z,dir:a.dir,belt:m?id(all[i]):null};
+   }
   }
   const ship=l.ship<0?main():at(l.ship),place=index!==null||!ship?null:around(ship,2,plantRules.nearShip,p=>fits('assembler',p)&&alone(p)&&!onRoute(p));
   return {index,inLine:inLine!==undefined,line,place:place&&{...place,dir:0}};

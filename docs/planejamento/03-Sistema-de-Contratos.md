@@ -20,7 +20,7 @@ Contratos são oportunidades comerciais, não permissões para vender nem missõ
 - Especial: encomenda predefinida, podendo conter pistas do Projeto Éter. Provisoriamente: 20% das ofertas quando há alguma disponível, cinco encomendas comerciais e recompensa 25% maior.
 
 Decisões de 28/12/2026 (`REVISAO-SIMPLIFICACAO.md`):
-- Os contratos são liberados com 5 produtos diferentes vendidos e 2 linhas automáticas (0.3.128). O critério vale para as encomendas do Projeto Éter.
+- Os contratos são liberados com 4 produtos vendidos por esteira, 10 unidades de cada (0.3.142; antes, 5 produtos e 2 linhas). Partidas que já os tinham abertos continuam com eles. O critério vale para as encomendas do Projeto Éter.
 - Urgentes e recorrentes entram com 10 produtos diferentes ou 5 contratos concluídos. Até lá, uma empresa oferece por vez.
 - As encomendas do Projeto Éter vêm entre as ofertas normais, sem marca, em sequência e sempre opcionais. Recusadas, vencidas ou canceladas, voltam depois de um intervalo (0.3.129; provisoriamente, dois dias de fábrica).
 

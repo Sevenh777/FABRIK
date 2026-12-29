@@ -92,8 +92,11 @@ export const contractRules = Object.freeze({
 // vende lineUnits unidades por esteira. regular: até lá (contratos concluídos ou produtos
 // vendidos) só há ofertas comuns, uma empresa por vez.
 export const varietyRules = Object.freeze({
+  // reward: na unidade units vendida por esteira. contracts: produtos com lineUnits vendidos por esteira.
   units: 10, reward: 1, lineUnits: 10,
-  contracts: Object.freeze({ products: 5, linesNeeded: 2 }),
+  contracts: Object.freeze({ linesNeeded: 4 }),
+  // Regra até a 0.3.141: quem já a cumpria continua com os contratos abertos.
+  before: Object.freeze({ products: 5, linesNeeded: 2 }),
   regular: Object.freeze({ completed: 5, products: 10 }),
 });
 
@@ -103,6 +106,12 @@ export const varietyPrizes = Object.freeze([
   { id: 'twenty', products: 20, reward: 10000 },
   { id: 'all', products: null, reward: 250000 },
 ].map(Object.freeze));
+
+// Bancada: segundos por lote feito à mão. A máquina equivalente leva 1,6 s. queue: lotes, no máximo.
+export const handRules = Object.freeze({
+  tickSeconds: 0.4, queue: 200,
+  seconds: Object.freeze({ plank: 5, wire: 5, gear: 12, crate: 12 }),
+});
 
 // Conquistas: unidades vendidas por esteira em cada fase (bronze, prata, ouro). special: metas dos
 // produtos caros e, em variety, produtos diferentes que já vendem por esteira.

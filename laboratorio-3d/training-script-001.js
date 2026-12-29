@@ -3,21 +3,22 @@
 // O save identifica a etapa pelo ID: nunca reaproveite nem renomeie um.
 import {trainingTasks} from './training-002.js?v=013';
 import {chapterSteps,buildingSteps} from './training-chapters-001.js?v=008';
-import {logisticsSteps} from './training-logistics-001.js?v=008';
-import {storageSteps} from './training-storage-001.js?v=007';
-import {contractSteps} from './training-contracts-001.js?v=006';
-import {maintenanceSteps} from './training-maintenance-001.js?v=007';
-import {autonomySteps} from './training-autonomy-001.js?v=007';
-import {progressSteps} from './training-progress-001.js?v=007';
-import {energySteps} from './training-energy-001.js?v=007';
-import {inTutorial} from './training-path-001.js?v=002';
-import {fabricationSteps} from './training-fabrication-001.js?v=007';
+import {logisticsSteps} from './training-logistics-001.js?v=009';
+import {storageSteps} from './training-storage-001.js?v=008';
+import {contractSteps} from './training-contracts-001.js?v=007';
+import {maintenanceSteps} from './training-maintenance-001.js?v=008';
+import {autonomySteps} from './training-autonomy-001.js?v=008';
+import {progressSteps} from './training-progress-001.js?v=008';
+import {energySteps} from './training-energy-001.js?v=008';
+import {inTutorial} from './training-path-001.js?v=003';
+import {fabricationSteps} from './training-fabrication-001.js?v=008';
 // 1: LAB 0.3.108, vinte etapas. 2: 0.3.109, C01 e C02 no lugar das seis primeiras.
 // 3: 0.3.110, C03 no lugar das cinco da fornalha.
 // 4: 0.3.111, C04 no lugar das oito da mineradora e das esteiras.
 // 5: 0.3.112, C05 antes da entrega à TIMBER.
 // 6: 0.3.113, C06 a C11 no lugar da entrega à TIMBER.
-export const SCRIPT_VERSION=6;
+// 7: 0.3.142, depósito na saída da fornalha (C04-22 a C04-24).
+export const SCRIPT_VERSION=7;
 export const LEGACY_END=trainingTasks.length;
 export const chapterNames={1:'Primeiros passos',2:'Extração e primeiro dinheiro',3:'Construção',4:'Automação logística',5:'Armazenamento',6:'Contratos',7:'Manutenção',8:'Fabricação',9:'Energia',10:'Progressão e pesquisa',11:'Operação independente'};
 
@@ -44,9 +45,9 @@ export function legacyEntry(n,ordered=false){
  return at(n>=FIRST?'C06-01':entries[n]);
 }
 // Ordem das etapas nas versões anteriores do roteiro.
-const ids=list=>list.map(s=>s.id),kept=[delivery];
+const added=['C04-22','C04-23','C04-24'],ids=list=>list.map(s=>s.id).filter(id=>!added.includes(id)),kept=[delivery];
 const orders={1:[...removed,...kept],2:[...ids(chapterSteps),...smelting,...mining,...kept],3:[...ids(chapterSteps),...ids(buildingSteps),...mining,...kept],
- 4:[...ids(chapterSteps),...ids(buildingSteps),...ids(logisticsSteps),...kept],5:[...ids(chapterSteps),...ids(buildingSteps),...ids(logisticsSteps),...ids(storageSteps),...kept]};
+ 4:[...ids(chapterSteps),...ids(buildingSteps),...ids(logisticsSteps),...kept],5:[...ids(chapterSteps),...ids(buildingSteps),...ids(logisticsSteps),...ids(storageSteps),...kept],6:ids(trainingSteps)};
 // Traz o progresso de uma versão anterior: a posição equivalente e os resultados das etapas que
 // continuam existindo. As lições novas que ficaram para trás constam como não aplicáveis.
 export function upgradeProgress(raw,ordered=false){

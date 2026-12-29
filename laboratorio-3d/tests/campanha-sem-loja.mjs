@@ -27,6 +27,8 @@ function put(core,k,x,z,d=0){
  return core.grid[r.index];
 }
 const at=(c,key)=>c.companySpot(key);
+// Um lote à mão, com a espera da bancada.
+const craft=(c,k)=>{assert(c.craftCatalog(k),k);while(c.benchStatus())c.tick();};
 // Compra na empresa; sem saldo, extrai e vende minério na FERRUM.
 function acquire(c,key,k,n=1){
  let trips=0;
@@ -72,7 +74,7 @@ test('Campanha nova: da coleta à TIMBER, com equipamentos comprados nas empresa
  assert(c.feed(fx,fz,'coal',3)); assert(ready(c,8));
  ticks(c,250); assert(ready(c,9)); assert(c.collect(fx,fz).ok);
  assert(ready(c,10)&&ready(c,11));
- assert(c.craftCatalog('gear')); assert(ready(c,12));
+ craft(c,'gear'); assert(ready(c,12));
  assert(!ready(c,13));assert.match(equipmentLesson(c,'mine').title,/mineradora/);
  collect(c,'coal',120);console.log('viagens até a mineradora:',acquire(c,'ferrum','mine'));
  assert(ready(c,13));assert.equal(equipmentLesson(c,'mine'),null);
@@ -128,17 +130,17 @@ test('Campanha nova: da coleta à TIMBER, com equipamentos comprados nas empresa
  const boxes=late.lumberOrder().quantity;
  collect(late,'wood',2*boxes);
  assert.equal(timberLesson(late).build,'plank');
- for(let i=0;i<2*boxes;i++)assert(late.craftCatalog('plank'));
+ for(let i=0;i<2*boxes;i++)craft(late,'plank');
  assert.equal(timberLesson(late).build,'crate');
- for(let i=0;i<boxes;i++)assert(late.craftCatalog('crate'));
+ for(let i=0;i<boxes;i++)craft(late,'crate');
  assert.equal(timberLesson(late).build,'storage');
  const order=c.lumberOrder();assert(c.acceptLumberOrder(order.serial));
  assert(c.lumberOrder().accepted);
  const goodBefore=c.getCash();
  if(order.product==='plank'||order.product==='crate'){
   for(let i=0;i<order.quantity&&c.inv[order.product]<order.quantity;i++){
-   if(order.product==='crate'){collect(c,'wood',2);assert(c.craftCatalog('plank'));assert(c.craftCatalog('plank'));assert(c.craftCatalog('crate'));}
-   else {collect(c,'wood',1);assert(c.craftCatalog('plank'));}
+   if(order.product==='crate'){collect(c,'wood',2);craft(c,'plank');craft(c,'plank');craft(c,'crate');}
+   else {collect(c,'wood',1);craft(c,'plank');}
   }
  }else assert.fail('Produto inesperado no primeiro contrato desta semente: '+order.product);
  collect(c,'wood',6);
@@ -174,7 +176,7 @@ test('energia inicial a partir de saldo zero: gerador comprado e poste feito à 
  const {x,z}=c.coords(root);
  acquire(c,'ferrum','furnace');put(c,'furnace',x+3,z);
  brew(c,x+3,z,'plate','iron',2);brew(c,x+3,z,'cuplate','copper',1);
- assert(c.craftCatalog('wire'));
+ craft(c,'wire');
  acquire(c,'infin','generator');const g=put(c,'generator',x,z);
  put(c,'pole',x+2,z);
  collect(c,'coal',5);assert(c.feed(x,z,'coal',5));ticks(c,5);

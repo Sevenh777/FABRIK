@@ -1,7 +1,7 @@
 // Capítulo C06: primeiro pedido da TIMBER, do aceite ao histórico (Fase 06, C06).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {make,world,factory,engine,playChapter,player,reload,chapter,by,said,copy,ticks,checkTexts} from './apoio/treinamento.mjs';
+import {make,world,factory,engine,playChapter,player,reload,chapter,by,said,copy,ticks,checkTexts,craft} from './apoio/treinamento.mjs';
 import {trainingScript} from '../training-script-001.js';
 
 const start=s=>{const t=engine(s.c);t.skipChapter(5);assert.equal(t.id,'C06-01');return t;};
@@ -27,7 +27,7 @@ test('save em cada etapa retoma na mesma, sem repetir pagamento',()=>{
 });
 
 test('migração do roteiro 5: entrega ativa, pulada, concluída e tutorial terminado',()=>{
- const ids=n=>trainingScript.steps.filter(x=>x.chapter<6).map(x=>x.id),done=Object.fromEntries(ids().map(i=>[i,'done']));
+ const ids=n=>trainingScript.steps.filter(x=>x.chapter<6&&!/^C04-2[234]$/.test(x.id)).map(x=>x.id),done=Object.fromEntries(ids().map(i=>[i,'done']));
  const old=(steps,active)=>({v:1,script:5,active,steps});
  const c=make();let t=engine(c,old(done,'entrega-timber'),19);assert.equal(t.id,'C06-01');assert.equal(t.status('C05-09'),'done');
  c.acceptFirstTimberOrder();t=engine(c,old(done,'entrega-timber'),19);t.update(world(c).w);assert.equal(t.status('C06-03'),'known');assert.equal(t.id,'C06-04');
@@ -39,12 +39,12 @@ test('migração do roteiro 5: entrega ativa, pulada, concluída e tutorial term
 test('erros: tábuas usadas, esteira removida, saída desligada e depósito retirado têm saída',()=>{
  const s=factory(),{c,w,v}=s,p=player(s),t=start(s);
  for(const id of ['C06-01','C06-02','C06-03'])t.skip(id);assert(c.acceptFirstTimberOrder());t.skip('C06-04');
- p.need('wood',3);t.update(w);assert.equal(t.id,'C06-05');c.craftCatalog('plank');assert.equal(t.progress(w),2);assert.match(said(t.step,w),/Tábua/);
+ p.need('wood',3);t.update(w);assert.equal(t.id,'C06-05');assert(c.craftHand('plank',3).ok);assert.match(said(t.step,w),/madeira/,'a bancada tem 6; faltam 4');c.cancelBench();craft(c,'plank');assert.equal(t.progress(w),2);assert.match(said(t.step,w),/Tábua/);
  v.screen='build';assert.match(said(t.step,w),/faltam 8 tábuas/);v.screen=null;
  while(t.id!=='C06-10')t.skip(t.id);t.update(w);
  assert.match(said(t.step,w),/linha não chega|Esteira/);
  p.plates(2);p.need('wood',2);assert(c.buildBeltPath(s.L().timber.path,0).ok);c.inv.wood=0;assert.match(said(t.step,w),/madeira/);
- p.need('wood',4);for(let i=0;i<4;i++)c.craftCatalog('plank');assert.match(said(t.step,w),/duas vezes no depósito|Guarde/);
+ p.need('wood',4);assert(c.craftHand('plank',4).ok);assert.match(said(t.step,w),/Aguarde a bancada/);while(c.benchStatus())c.tick();assert.match(said(t.step,w),/duas vezes no depósito|Guarde/);
  const i=s.D().store,q=c.coords(i);p.store(i,'plank',10);s.back();assert.match(said(t.step,w),/DESATIVADA/);
  c.setStorageExport(q.x,q.z,true);assert.match(said(t.step,w),/a caminho/);
  c.collect(q.x,q.z,{position:q});assert(c.removeAt(q.x,q.z).ok);assert.match(said(t.step,w),/depósito|Depósito/);assert.doesNotThrow(()=>t.update(w));

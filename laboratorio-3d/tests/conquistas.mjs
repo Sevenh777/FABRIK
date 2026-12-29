@@ -46,8 +46,8 @@ test('próxima é a mais perto; variedade conta só linhas reais e nada entra no
  assert.equal(createAchievements().next(start(s=>{s.tutorialSales.auto={};})).id,'plate');
 });
 test('passos cumpridos continuam contados depois dos contratos; total de prêmios confere',()=>{
- const c=start(s=>{for(const k of ['plank','crate','wire'])s.tutorialSales.manual[k]=10;auto({plate:20,cuplate:12})(s);s.variety={paid:['plate','plank','crate','wire','cuplate']};});
- assert(c.varietyStatus().contracts);assert.deepEqual(stepsDone(c),['plank','crate','cuplate','wire']);
+ const c=start(s=>{s.tutorialSales.manual.crate=10;auto({plate:20,cuplate:12,gear:10,plank:10})(s);s.variety={paid:['plate','plank','crate','wire','cuplate']};});
+ assert(c.varietyStatus().contracts);assert.deepEqual(stepsDone(c),['cuplate','gear','plank']);
  assert.equal(c.varietyStatus().earned,['plate','plank','crate','wire','cuplate'].reduce((n,k)=>n+c.I[k][2]*10,0));
 });
 test('selo: fila, por cima do painel, toque fecha, botão age e pausa espera',()=>{

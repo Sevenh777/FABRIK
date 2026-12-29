@@ -35,9 +35,9 @@ test('campanha: marcos na ordem, prêmios uma única vez, narrativa completa e d
  sell('wire');ticks(30);assert.deepEqual(log,['em alta']);assert.equal(c.trending().length,2);assert.equal(c.varietyStatus().contracts,false);reopen();
  // 3. Dívida da manutenção: vendas abatem, contratos e marcos continuam.
  {const s=copy(c.exportState());s.cash=-500;c=make(s);const before=c.getCash();sell('brick',10);assert(c.getCash()>before);reopen();assert(c.getCash()<0);}
- // 4. Cinco produtos sem linhas automáticas não abrem contratos; com duas linhas, abrem.
+ // 4. Vender à mão não abre contratos; quatro produtos por esteira, sim.
  sell('coil');assert.equal(c.varietyStatus().sold,5);assert.equal(c.varietyStatus().contracts,false);
- sell('plate',10,true);assert.equal(c.varietyStatus().contracts,false);sell('plank',10,true);assert.equal(c.varietyStatus().contracts,true);reopen();
+ for(const k of ['plate','plank','wire']){sell(k,10,true);assert.equal(c.varietyStatus().contracts,false);}sell('coil',10,true);assert.equal(c.varietyStatus().contracts,true);reopen();
  // 5. TIMBER primeiro; as demais regiões entram depois, pagas.
  assert(c.firstTimberOrder());assert(c.acceptFirstTimberOrder());reopen();assert(c.firstTimberOrder().accepted);
  {const s=copy(c.exportState());s.cash=5000;s.regions=s.regions.map(()=>true);s.timberIntro={delivered:10,at:s.clock,end:s.clock};for(const k of ['plastic','rubber'])s.produced[k]=1;c=make(s);}
@@ -60,7 +60,7 @@ test('campanha: marcos na ordem, prêmios uma única vez, narrativa completa e d
  }
  assert.deepEqual(done,stories);assert.equal(shown.length,stories.length*2);assert(common>0);
  // 7. Todos os produtos: cada prêmio de produto novo uma vez, e os marcos de 20 e de todos.
- for(const k of all)if(!prizes.includes(k)){sell(k,10);if(prizes.length%9===0)reopen();}
+ for(const k of all)if(!prizes.includes(k)){sell(k,10,true);if(prizes.length%9===0)reopen();}
  assert.deepEqual(prizes.filter(p=>typeof p==='number'),[20,all.length]);
  const products=prizes.filter(p=>typeof p==='string');assert.equal(new Set(products).size,products.length);assert.equal(products.length,all.length);
  assert.equal(c.varietyStatus().prize,null);assert.equal(c.varietyStatus().next,null);assert.equal(c.trending().length,2);

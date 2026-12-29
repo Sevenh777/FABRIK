@@ -1,4 +1,4 @@
-// Tutorial de 25 etapas e aulas opcionais: roteiro, instruções, saves e ofertas (LAB 0.3.131).
+// Tutorial de 28 etapas e aulas opcionais: roteiro, instruções, saves e ofertas (LAB 0.3.142).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTraining} from '../training-engine-001.js';
@@ -15,12 +15,12 @@ const session=(c,saved,n)=>{const m=main(c,saved,n);return createSession({main:m
 const old=(c,id,result='done')=>({v:1,script:trainingScript.version,active:id,steps:Object.fromEntries(trainingScript.steps.slice(0,at(id)).map(s=>[s.id,result]))});
 const smithy=()=>{for(;;){const guide=createGuide(),c=make(),plan=guide.get(c);if(!plan?.mine||!plan.route)continue;const s=world(c,guide);c.kit.furnace=1;const f=plan.furnace;assert(c.build('furnace',f.x,f.z,f.dir).ok);s.f=f;return s;}};
 
-test('25 etapas, na ordem do roteiro, com os IDs de sempre',()=>{
- assert.equal(required.length,25);assert.equal(new Set([...required,...planB]).size,28);
- const order=required.map(at);assert(order.every((n,i)=>n>=0&&(!i||n>order[i-1])));assert.equal(trainingScript.steps.length,142);
- assert.deepEqual(required.map(tutorialAt),required.map((_,i)=>i+1));assert.deepEqual(planB.map(tutorialAt),[23,24,25]);
+test('28 etapas, na ordem do roteiro, com os IDs de sempre',()=>{
+ assert.equal(required.length,28);assert.equal(new Set([...required,...planB]).size,31);
+ const order=required.map(at);assert(order.every((n,i)=>n>=0&&(!i||n>order[i-1])));assert.equal(trainingScript.steps.length,145);
+ assert.deepEqual(required.map(tutorialAt),required.map((_,i)=>i+1));assert.deepEqual(planB.map(tutorialAt),[26,27,28]);
  const c=make(),t=main(c);assert.equal(t.id,'C01-01');const seen=[];while(t.id){seen.push(t.id);t.skip(t.id);t.update({core:c,view:{lines:{route:true}}});}
- assert(t.finished);assert(seen.every(inTutorial));assert.equal(t.legacy,20);assert.equal(Object.keys(t.save().steps).length,142);
+ assert(t.finished);assert(seen.every(inTutorial));assert.equal(t.legacy,20);assert.equal(Object.keys(t.save().steps).length,145);
 });
 test('ciclo guiado: seguir só as fases leva de 6 ferros à mineradora, sem parar',()=>{
  const s=smithy(),{c,w,v,f}=s,p=player(s),t=main(c,old(c,'C04-03'));Object.assign(c.inv,{iron:4,coal:6,plate:6});assert.equal(t.id,'C04-03');
@@ -47,7 +47,7 @@ test('instruções das etapas reunidas: posição, giro, recolher e os dois pont
 });
 test('saves anteriores: quem passou do tutorial termina; quem está no meio segue na etapa certa',()=>{
  const c=make();
- for(const [from,to] of [['C01-05','C02-01'],['C02-04','C02-06'],['C03-04','C03-06'],['C04-01','C04-03'],['C04-12','C04-15'],['C03-08','C03-08']]){const t=main(c,old(c,from));assert.equal(t.id,to,from);assert.equal(t.interrupted,from===to?null:by(from).chapter);}
+ for(const [from,to] of [['C01-05','C02-01'],['C02-04','C02-06'],['C03-04','C03-06'],['C04-01','C04-03'],['C04-12','C04-22'],['C03-08','C03-08']]){const t=main(c,old(c,from));assert.equal(t.id,to,from);assert.equal(t.interrupted,from===to?null:by(from).chapter);}
  for(const id of ['C05-03','C08-06','C11-02']){const t=session(c,old(c,id));assert(t.main.finished,id);assert.equal(t.main.interrupted,by(id).chapter);assert.equal(t.id,null);
   const state=n=>t.chapters().find(x=>x.n===n).state;assert.equal(state(1),'done');assert.equal(state(by(id).chapter),'paused');
   // O mesmo registro serve ao motor sem tutorial curto, como nas versões anteriores.

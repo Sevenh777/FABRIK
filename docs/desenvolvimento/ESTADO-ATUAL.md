@@ -5,8 +5,8 @@ Atualizado em 29/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR #108.
-- Versão do jogo: 0.3.141 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
+- Branch oficial: `main`, no merge do PR da LAB 0.3.142.
+- Versão do jogo: 0.3.142 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
@@ -54,7 +54,7 @@ Atualizado em 29/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | Simplificação de menus, textos, tutorial, contratos e manutenção | Plano aprovado (`PROPOSTA-SIMPLIFICACAO.md`). Entrega 1 (menus, textos, contratos mais tarde e produto novo, LAB 0.3.128) aprovada e mesclada (PR #96; `RELATORIO-SIMPLIFICACAO-1.md`). Decisões do proprietário: `REVISAO-SIMPLIFICACAO.md`. Encomendas narrativas (LAB 0.3.129) aprovadas e mescladas (PR #97; `RELATORIO-ENCOMENDAS-ETER.md`). Manutenção simplificada (LAB 0.3.130) aprovada e mesclada (PR #98; `RELATORIO-MANUTENCAO-SIMPLIFICADA.md`). Tutorial de 25 etapas (LAB 0.3.131; `RELATORIO-TUTORIAL-25-ETAPAS.md`) e correção dos saves com tanque, que não carregavam na 0.3.130 (LAB 0.3.132; `RELATORIO-CORRECAO-SAVE-TANQUES.md`), aprovados e mesclados (PR #99). Em alta (LAB 0.3.133) aprovado e mesclado (PR #100; `RELATORIO-EM-ALTA.md`). Prêmios por 20 e por todos os produtos (LAB 0.3.134) aprovados e mesclados (PR #101; `RELATORIO-PREMIOS-VARIEDADE.md`). Validação integrada: parte automática concluída; correção dos botões − e + (LAB 0.3.135) aprovada e mesclada (PR #102; `RELATORIO-VALIDACAO-INTEGRADA.md`). Correção de página nova com módulos antigos logo após uma publicação (LAB 0.3.136) aprovada e mesclada (PR #103; `RELATORIO-ARQUIVOS-MISTURADOS.md`). Mapa com as empresas e Localizar sem trocar de modo (LAB 0.3.137) mesclado (PR #104; `RELATORIO-MAPA-EMPRESAS.md`). Ícones e placas que se apagavam, moldura dos cartões e teclado numérico do jogo (LAB 0.3.138) mesclados (PR #105; `RELATORIO-TELAS-APAGADAS.md`). Compra direto na tela Construir (LAB 0.3.139) mesclada (PR #106; `RELATORIO-COMPRA-EM-CONSTRUIR.md`). Falta o teste com pessoas |
 | Próximo passo depois do tutorial (LAB 0.3.140) | Entrega 1 aprovada e mesclada (PR #108; `RELATORIO-PROXIMO-PASSO.md`). Entrega 2 não autorizada |
 | Conquistas e selo de prêmio (LAB 0.3.141) | Aprovada e mesclada (PR #108; `RELATORIO-CONQUISTAS.md`) |
-| Fabricação à mão x linha de produção | Proposta aguardando o proprietário (`PROPOSTA-MAO-X-LINHA.md`) |
+| Fabricação à mão x linha de produção e depósito na saída da fornalha (LAB 0.3.142) | Aprovada, com autorização do proprietário para mesclar (`RELATORIO-MAO-X-LINHA.md`) |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial: teste com iniciantes e em aparelho físico | Pendente |
 | Narrativa e cutscene final | Pendente |

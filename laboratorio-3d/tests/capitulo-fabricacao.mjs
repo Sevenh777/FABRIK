@@ -1,7 +1,8 @@
 // Capítulo C08: montadora, receitas, posição na linha e venda de engrenagens (Fase 06, C08).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {make,factory,engine,playChapter,player,reload,chapter,by,said,copy,ticks,checkTexts} from './apoio/treinamento.mjs';
+import {make,factory,engine,playChapter,player,reload,chapter,by,said,copy,ticks,checkTexts,craft} from './apoio/treinamento.mjs';
+import {positionRules} from '../guide-positions-001.js';
 
 const start=s=>{const t=engine(s.c);for(const n of [5,6,7])t.skipChapter(n);assert.equal(t.id,'C08-01');return t;};
 // O depósito de C05 já existe e está ligado à Expedição, como no fim de C06.
@@ -14,7 +15,9 @@ test('C08 com linha: do preço da montadora à venda automática de engrenagens'
 });
 test('sem trecho reto e no plano B a montadora fica solta e a venda sai pelo depósito',()=>{
  for(const planB of [true,false]){
-  let s;do s=ready(factory({planB}));while(!planB&&s.L().plant.gear.line);
+  // Linha curta demais só existe em partidas anteriores à 0.3.142: a posição sugerida agora deixa espaço.
+  const {saleCells}=positionRules;let s;if(!planB)positionRules.saleCells=0;
+  try{do s=ready(factory({planB}));while(!planB&&s.L().plant.gear.line);}finally{positionRules.saleCells=saleCells;}
   const t=start(s),seen=playChapter(s,t,8);assert(!seen.includes('C08-12'));assert.equal(t.status('C08-12'),'off');assert.equal(seen.length,13);assert(s.c.counters().sold.auto.gear>0);
  }
 });
@@ -40,7 +43,7 @@ test('erros: sem ferro, sem carvão, receita errada, montadora removida e linha 
 });
 test('montadora solta com a faixa do depósito incompleta: pede a esteira, não espera em vão',()=>{
  const s=factory({planB:true}),t=start(s),p=player(s);while(t.id!=='C08-14')t.skip(t.id);t.update(s.w);s.c.kit.assembler=1;p.build('assembler',s.L().plant.gear.place);
- p.plates(2);assert(s.c.craftCatalog('gear'));t.update(s.w);assert.match(said(t.step,s.w),/complete as esteiras/);assert.equal(t.step.build(s.w),'belt');
+ p.plates(2);craft(s.c,'gear');s.back();t.update(s.w);assert.match(said(t.step,s.w),/complete as esteiras/);assert.equal(t.step.build(s.w),'belt');
 });
 test('pular não dá nada e os textos cabem em qualquer situação',()=>{
  const s=ready(factory()),t=start(s),before=[s.c.getCash(),copy(s.c.inv),copy(s.c.kit)];assert(t.skipChapter(8));assert.deepEqual([s.c.getCash(),copy(s.c.inv),copy(s.c.kit)],before);

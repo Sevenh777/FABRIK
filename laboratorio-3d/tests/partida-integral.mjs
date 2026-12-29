@@ -1,4 +1,4 @@
-// Partida integral: de R$ 0 em mapa novo, pelo tutorial de 25 etapas e por todas as aulas até C11, só com ações reais,
+// Partida integral: de R$ 0 em mapa novo, pelo tutorial de 28 etapas e por todas as aulas até C11, só com ações reais,
 // passando pelo arquivo de save entre os capítulos. Nenhum item, dinheiro ou equipamento é dado.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,7 +42,10 @@ const first={
  'C04-10':(s,p)=>{s.v.start=null;line(s,p,s.L().feed.path);s.v.tool='inspect';},'C04-11':(s,p)=>burn(s,p,furnace(s)),'C04-12':s=>{for(let i=0;i<400&&!s.c.tutorialStatus().ironDelivered;i++)s.c.tick();},
  'C04-13':(s,p)=>{for(let i=0;i<800&&s.c.grid[furnace(s)].status!=='Saída bloqueada';i++){if(i%100===99)p.refuel();s.c.tick();}Object.assign(s.v,{screen:'machine',machine:'furnace',open:furnace(s),stateRead:true});},
  'C04-14':(s,p,t)=>{s.back();const q=s.c.coords(furnace(s));for(let g=0;s.c.inv.plate<t.goal(s.w);g++){assert(g<200);p.refuel();ticks(s.c,20);s.c.collect(q.x,q.z);}},'C04-15':(s,p,t)=>p.need('wood',t.goal(s.w)),
- 'C04-16':(s,p)=>{line(s,p,s.L().sale.path);},'C04-17':(s,p)=>{for(let g=0;g<40&&!s.c.counters().sold.auto.plate;g++)p.wait(50);},
+ 'C04-22':(s,p)=>{s.back();p.need('wood',4);const h=s.L().hub;assert(h,'sem lugar para o depósito');p.build('storage',h);},
+ 'C04-23':(s,p,t)=>{const q=s.c.coords(s.L().sale.depot);for(let g=0;s.c.inv.plate<t.goal(s.w);g++){assert(g<200);p.refuel();ticks(s.c,20);s.c.transferStorage(q.x,q.z,'plate',Infinity,true);}},
+ 'C04-24':s=>{const q=s.c.coords(s.L().sale.depot);assert(s.c.setStorageKeep(q.x,q.z,20));assert(s.c.setStorageExport(q.x,q.z,true));},
+ 'C04-16':(s,p)=>{line(s,p,s.L().sale.path);},'C04-17':(s,p)=>{for(let g=0;g<80&&!s.c.counters().sold.auto.plate;g++)p.wait(50);},
  'C04-18':(s,p)=>{burn(s,p,s.L().miner);burn(s,p,furnace(s));},
  'C05-01':(s,p)=>{p.need('wood',4);p.need('stone',5);},'C05-02':(s,p)=>p.build('storage',s.D().place),'C05-03':(s,p)=>p.open(s.D().store),
  'C05-06':(s,p)=>{assert.equal(p.store(s.D().store,'stone',5),5);},
@@ -50,7 +53,7 @@ const first={
  'C05-08':s=>{const q=s.c.coords(s.D().store);assert(s.c.setStorageExport(q.x,q.z,true));assert(s.c.setStorageExport(q.x,q.z,false));s.v.exportOff=s.D().store;},'C05-09':s=>s.back(),
 };
 const acts={...first,...later};
-// Tutorial de 25 etapas: as que juntam o que antes eram várias.
+// Tutorial de 28 etapas: as que juntam o que antes eram várias.
 const tutorial={...acts,
  'C02-06':(s,p)=>p.visit('ferrum'),'C03-06':s=>{const f=s.plan.furnace;assert(s.c.build('furnace',f.x,f.z,f.dir).ok);s.back();},
  'C03-01':s=>{s.back();s.v.screen='build';},
@@ -90,8 +93,8 @@ function play(lessons=true){
 test('de R$ 0 ao fim das aulas, com save entre os capítulos e tudo pago pela própria fábrica',()=>{
  let r;for(let tries=0;!r;tries++)try{r=play();}catch(e){if(tries>=2||!/^C(04-06|04-1|05-02|09-05|11-01|11-03)/.test(e.message))throw e;} // mapa sem lugar para o jogador automático
  const {s,t,micro,seen,done}=r;
- assert(seen.slice(0,done.steps).every(id=>required.includes(id)));assert(done.steps>=24,'quem já tem carvão na fornalha não refaz essa etapa');assert(required.every(id=>['done','known'].includes(t.status(id))));
- assert(t.finished);assert.equal(t.index,142);// Os contratos ainda não abriram ao passar por C06: o capítulo não se aplica e não trava os seguintes.
+ assert(seen.slice(0,done.steps).every(id=>required.includes(id)));assert(done.steps>=26,'quem já tem carvão na fornalha não refaz essa etapa');assert(required.every(id=>['done','known'].includes(t.status(id))));
+ assert(t.finished);assert.equal(t.index,145);// Os contratos ainda não abriram ao passar por C06: o capítulo não se aplica e não trava os seguintes.
  assert.deepEqual(t.chapters().filter(c=>c.state!=='done').map(c=>c.n),[6,7]);assert(t.chapters().every(c=>c.state==='done'||c.state==='off'));
  assert(!trainingScript.steps.some(x=>t.status(x.id)==='skipped'));
  assert(seen.length>75,seen.length+' etapas jogadas');assert(s.c.getCash()>0);

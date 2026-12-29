@@ -1,7 +1,7 @@
 // Capítulo C10 — Progressão e pesquisa (documento 11). Só leitura do estado.
 // As etapas 06 a 12 são opcionais (P3): comprar a região e atender um contrato regular não bloqueia C11.
 import {view,shopAt,screenOf} from './training-chapters-001.js?v=008';
-import {has,lab,gather,onMap,catalog,any,byButton,leave} from './training-logistics-001.js?v=008';
+import {has,lab,gather,onMap,catalog,any,byButton,leave,benched,benchWait} from './training-logistics-001.js?v=009';
 
 export const lesson={region:3,project:'industrialStorage',page:'laboratory',batch:{plank:20,crate:5}};
 const money=n=>'R$ '+n;
@@ -35,10 +35,12 @@ const on=(screen,here,label)=>w=>view(w).screen===screen?typeof here==='function
 const atOrder=here=>w=>{const c=contract(w);return on(screenOf(c.key),here,c.key==='timber'?'Ver TIMBER':'Ver '+c.name)(w);};
 
 // Fabricação do lote: tábua sai de madeira; caixa, de tábuas.
-const lacking=w=>Math.max(0,batch(w)-has(w,product(w)));
-const planks=w=>product(w)==='crate'?Math.max(0,lacking(w)*4-has(w,'plank')):lacking(w);
+const lacking=w=>Math.max(0,batch(w)-has(w,product(w))-benched(w,product(w)));
+const planks=w=>product(w)==='crate'?Math.max(0,lacking(w)*4-has(w,'plank')-benched(w,'plank')):lacking(w);
 const making=w=>product(w)==='crate'&&has(w,'plank')>=4&&lacking(w)?'crate':'plank';
-const woodless=w=>making(w)==='plank'&&has(w,'wood')<1;
+// A bancada já tem tudo o que falta, ou está com outra receita.
+const benchBusy=w=>{const b=w.core.benchStatus();return !!b&&(b.k!==making(w)||!lacking(w)||making(w)==='plank'&&!planks(w));};
+const woodless=w=>making(w)==='plank'&&has(w,'wood')<1&&!benchBusy(w);
 
 export const progressSteps=[
  c10({id:'C10-01',skill:'Reputação',title:'Abra a ficha da TIMBER',action:'Abra o painel da TIMBER e veja a Reputação.',help:'Cada empresa guarda a própria reputação com você. O botão ao lado da instrução abre o painel.',open:'order',focus:['[data-reputation]'],quick:'Abra o painel da TIMBER',
@@ -61,8 +63,8 @@ export const progressSteps=[
  deal({id:'C10-09',title:'Aceite uma encomenda',action:'Abra o painel da empresa e aceite a encomenda.',help:'Encomendas regulares pagam conforme a entrega e não têm prazo, a não ser que o cartão diga Urgente.',open:opener,focus:['[data-accept]'],quick:'Aceite uma encomenda',
   prompt:atOrder(w=>contract(w).offer||contract(w).active?'Confira o pedido e escolha Aceitar encomenda':'Sem oferta agora · uma nova aparece em instantes'),read:w=>+!!contract(w)?.active}),
  deal({id:'C10-10',lesson:1,skill:'Fabricação manual',title:'Prepare um lote parcial',action:'Fabrique uma parte do pedido em Construir → Produtos.',help:'O pedido pode ser entregue aos poucos. Para o resto, uma serraria faz as tábuas sozinha.',goal:batch,quick:'Fabrique uma parte do pedido',
-  applies:w=>!!contract(w)?.active&&handmade(w),target:w=>woodless(w)?'wood':undefined,tool:w=>woodless(w)?'hand':null,build:w=>woodless(w)?null:making(w),focus:w=>['[data-build='+making(w)+']','[data-mode=products]:not(.active)','#bar [data-tool=build]'],
-  prompt:w=>!contract(w)?.active?'Pedido encerrado: aceite outro no painel da empresa':woodless(w)?gather(w,'wood',0,Math.ceil(planks(w)/2)):onMap(w=>view(w).screen==='build'?'Produtos → '+(making(w)==='crate'?'Caixa':'Tábua')+' · faltam '+lacking(w)+(product(w)==='crate'?' caixas':' tábuas'):catalog('Produtos',making(w)==='crate'?'Caixa':'Tábua')(w))(w),
+  applies:w=>!!contract(w)?.active&&handmade(w),target:w=>woodless(w)?'wood':undefined,tool:w=>woodless(w)?'hand':null,build:w=>woodless(w)||benchBusy(w)?null:making(w),focus:w=>['[data-build='+making(w)+']','[data-mode=products]:not(.active)','#bar [data-tool=build]'],
+  prompt:w=>!contract(w)?.active?'Pedido encerrado: aceite outro no painel da empresa':benchBusy(w)?benchWait(w):woodless(w)?gather(w,'wood',0,Math.ceil(planks(w)/2)):onMap(w=>view(w).screen==='build'?'Produtos → '+(making(w)==='crate'?'Caixa':'Tábua')+' · faltam '+lacking(w)+(product(w)==='crate'?' caixas':' tábuas'):catalog('Produtos',making(w)==='crate'?'Caixa':'Tábua')(w))(w),
   read:w=>has(w,product(w))}),
  deal({id:'C10-11',title:'Entregue na empresa',action:'Abra a empresa e entregue o que preparou.',help:'O pagamento parcial entra na hora. A entrega à mão é feita no painel da empresa; por esteira, em qualquer momento.',since:true,seller:w=>contract(w)?.key,quick:'Entregue uma parte do pedido',applies:w=>!!contract(w)?.active&&handmade(w),target:w=>contract(w)?.key,
   focus:['[data-trade^=delivery-] .buyAction'],prompt:w=>{const c=contract(w);return !has(w,product(w))?'Falta o produto: fabrique mais em Construir → Produtos':shopAt(c.key,c.name,'Entregar → '+w.core.I[product(w)][0]+' → quantidade → Entregar')(w);},read:delivered}),

@@ -14,7 +14,7 @@ Proporcionar uma sensação concreta de evolução: da extração manual de carv
 |---|---|
 | Desbloqueio | Dinheiro, reputação e aquisição de projetos técnicos. |
 | Contratos | Não são obrigatórios para a progressão tecnológica. |
-| Fabricação manual | Apenas ferramentas e componentes simples. |
+| Fabricação manual | Apenas ferramentas e componentes simples. Desde a 0.3.142, componentes levam tempo na bancada (`handRules`). |
 | Máquinas | Compradas ou fabricadas em equipamentos especializados; nunca por fabricação manual (decisão pós-auditoria de 23/12/2026). |
 | Exclusividade | Somente protótipos e tecnologias muito especiais permanecem exclusivos. |
 | Evolução | Maior eficiência, capacidade e novas funcionalidades. |

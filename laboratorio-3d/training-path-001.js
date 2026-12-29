@@ -1,13 +1,13 @@
-// Tutorial obrigatório (25 etapas) e aulas opcionais, oferecidas quando o assunto aparece. Sem DOM.
+// Tutorial obrigatório (28 etapas) e aulas opcionais, oferecidas quando o assunto aparece. Sem DOM.
 // As outras etapas do roteiro continuam existindo, com os mesmos IDs: fazem parte das aulas.
 import {inCrisis,placed} from './training-micro-001.js?v=005';
 
 export const required=['C01-01','C01-02','C02-01','C02-02','C02-03','C02-06','C02-08','C02-09','C02-11',
- 'C03-01','C03-02','C03-06','C03-07','C03-08','C03-10','C03-13','C04-03','C04-05','C04-06','C04-07','C04-10','C04-11','C04-15','C04-16','C04-17'];
-// Sem caminho até a Expedição, estas três entram no lugar das três últimas.
+ 'C03-01','C03-02','C03-06','C03-07','C03-08','C03-10','C03-13','C04-03','C04-05','C04-06','C04-07','C04-10','C04-11','C04-22','C04-15','C04-23','C04-16','C04-24','C04-17'];
+// Sem caminho até a Expedição, estas três entram no lugar das seis últimas.
 export const planB=['C04-19','C04-20','C04-21'];
 export const inTutorial=id=>required.includes(id)||planB.includes(id);
-// Posição mostrada ao jogador, de 1 a 25.
+// Posição mostrada ao jogador, de 1 a 28.
 export const tutorialAt=id=>planB.includes(id)?required.length-planB.length+planB.indexOf(id)+1:required.indexOf(id)+1;
 export const LAST_TUTORIAL_CHAPTER=4;
 
@@ -18,7 +18,8 @@ const generator=c=>placed(c,'generator').length>0;
 const lockedRegion=w=>w.view.screen==='regions'&&w.view.item!=null&&w.core.regions[w.view.item]?.owned===false;
 // when: o assunto apareceu. needs: aula que vem antes, enquanto fizer falta. C11 só pela Ajuda.
 export const lessonRules=[
- {n:5,when:w=>placed(w.core,'storage','warehouse').length>0},
+ // O depósito da saída da fornalha é do tutorial: a aula espera o segundo.
+ {n:5,when:w=>placed(w.core,'storage','warehouse').length>(w.view.lines?.sale?.depot!=null?1:0)},
  {n:6,when:w=>w.core.varietyStatus().contracts,needs:w=>{const o=w.core.firstTimberOrder?.();return o&&!o.completed&&!depot(w)?5:null;}},
  {n:7,when:w=>w.core.upkeepMode()==='advanced'&&w.core.machineConditions().some(m=>m.integrity<.5)},
  {n:8,when:w=>owns(w.core,'assembler','electricassembler')},

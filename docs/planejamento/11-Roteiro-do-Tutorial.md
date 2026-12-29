@@ -5,20 +5,22 @@
 
 Roteiro executável do treinamento da Fase 06. Os 11 capítulos, a ajuda por inatividade, os 29 microtutoriais, a Central e a abertura estão implementados. Preços, receitas e nomes de botões foram conferidos no código da versão indicada; o motor deve ler os valores vigentes, nunca copiar os daqui.
 
-> **Desde a 0.3.131:** só 25 etapas são obrigatórias, de C01-01 a C04-17. Os demais capítulos são aulas opcionais, e os microtutoriais ficam só na Ajuda. Os IDs continuam. Ver `RELATORIO-TUTORIAL-25-ETAPAS.md`.
+> **Desde a 0.3.142:** são 28 etapas obrigatórias. Entraram C04-22 (depósito na saída da fornalha), C04-23 (retirar o ferro) e C04-24 (guardar 20 e vender o resto), entre C04-13 e C04-17. C04-14 só vale sem o depósito. Ver `RELATORIO-MAO-X-LINHA.md`.
+>
+> **Na 0.3.131:** só 25 etapas eram obrigatórias, de C01-01 a C04-17. Os demais capítulos são aulas opcionais, e os microtutoriais ficam só na Ajuda. Os IDs continuam. Ver `RELATORIO-TUTORIAL-25-ETAPAS.md`.
 >
 > **Desde a 0.3.128:** o capítulo 6 (Contratos) é saltado enquanto os contratos não forem liberados e pode ser feito depois, em Ajuda. Na 0.3.130, o capítulo 7 e as etapas de kits do capítulo 8 só existem no modo de manutenção avançada.
 
 ## 1. Visão geral
 
-11 capítulos e **142 microetapas**: 138 no roteiro principal e 4 que só aparecem no plano B (seção 5.3). 7 são opcionais e 8 são diagnósticos controlados. A contagem não é limite.
+11 capítulos e **145 microetapas**: 141 no roteiro principal e 4 que só aparecem no plano B (seção 5.3). 7 são opcionais e 8 são diagnósticos controlados. A contagem não é limite.
 
 | Capítulo | Microetapas | Depende de |
 |---|---:|---|
 | C01 — Primeiros passos | 9 | — |
 | C02 — Extração e primeiro dinheiro | 12 | C01 |
 | C03 — Construção | 13 | C02 |
-| C04 — Automação logística | 21 (3 plano B) | C03 |
+| C04 — Automação logística | 24 (3 plano B) | C03 |
 | C05 — Armazenamento | 9 | C04 |
 | C06 — Contratos | 12 (1 plano B) | C05 |
 | C07 — Manutenção | 10 | C06 |
@@ -26,7 +28,7 @@ Roteiro executável do treinamento da Fase 06. Os 11 capítulos, a ajuda por ina
 | C09 — Energia | 23 | C08 |
 | C10 — Progressão e pesquisa | 12 (7 opcional) | C09 |
 | C11 — Operação independente | 7 | C10 |
-| **Total** | **142** | |
+| **Total** | **145** | |
 
 ### O que mudou em relação à ordem proposta
 | Mudança | Motivo |

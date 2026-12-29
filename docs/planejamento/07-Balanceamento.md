@@ -34,7 +34,9 @@ Começar do zero, com ferramentas básicas e extração manual, e evoluir para u
 22. Diferentes especializações economicamente viáveis.
 23. Recuperação econômica garantida mesmo com o esgotamento das jazidas. O mecanismo será definido na implementação da economia (decisão pós-auditoria de 23/12/2026).
 
-Desde a 0.3.128, vender 10 unidades de um produto fabricado pela primeira vez paga, uma única vez, o preço base de mais 10 unidades (`varietyRules`, em `economy-001.js`).
+Desde a 0.3.128, vender 10 unidades de um produto fabricado pela primeira vez paga, uma única vez, o preço base de mais 10 unidades (`varietyRules`, em `economy-001.js`). Desde a 0.3.142, só conta a venda por esteira.
+
+Desde a 0.3.142, os componentes feitos à mão levam tempo: tábua e fio, 5 s por lote; engrenagem e caixa, 12 s (`handRules`, em `economy-001.js`). À mão, o ganho máximo é de R$ 72 por minuto, menos da metade de uma linha de ferro.
 
 Desde a 0.3.140, cada máquina guarda até 100 unidades de combustível e 20 de cada insumo (`inputRules`, em `economy-001.js`). Uma linha abastecida por completo funciona por mais de 15 minutos.
 

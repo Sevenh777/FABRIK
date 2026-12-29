@@ -10,27 +10,30 @@ const base=make().exportState(),copy=x=>structuredClone(x);
 const world=(fn=()=>{})=>{const s=copy(base);fn(s);return make(s);};
 const ticks=(c,n)=>{while(n--)c.tick();};
 const sold=(s,auto,manual=[])=>{for(const k of auto)s.tutorialSales.auto[k]=10;for(const k of manual)s.tutorialSales.manual[k]=1;s.variety={paid:auto};};
-const five=s=>sold(s,['plate','gear'],['wire','plank','brick']);
+const five=s=>sold(s,['plate','gear','plank','cuplate'],['wire','brick']);
+// Vendas pela Expedição, sem montar a linha.
+const ship=(c,k,n)=>{const s=copy(c.exportState());s.market.pending.push({product:k,quantity:n,source:'auto',machine:s.grid.findIndex(m=>m?.type==='shiplarge')});const d=make(s);ticks(d,2);return d;};
 const offers=c=>['lumber','vertice','infin','nexus','atlas'].map(k=>c[k+'Order']()).filter(o=>o?.offer);
 
-test('o prêmio sai uma vez, na décima unidade, e não volta ao recarregar',()=>{
- let c=world(s=>{s.inv.plate=30;s.inv.iron=30;});
+test('o prêmio sai uma vez, na décima unidade por esteira, e não volta ao recarregar',()=>{
+ let c=world(s=>{s.inv.plate=40;s.inv.iron=30;});
  const value=c.I.plate[2];
- assert(c.sellToCompany('ferrum','plate',9,c.companyCounter('ferrum')).ok);ticks(c,2);
- assert.deepEqual(c.takeVarietyEvents(),[]);const before=c.getCash();
- assert(c.sellToCompany('ferrum','plate',1,c.companyCounter('ferrum')).ok);ticks(c,2);
+ assert(c.sellToCompany('ferrum','plate',30,c.companyCounter('ferrum')).ok);ticks(c,2);
+ assert.deepEqual(c.takeVarietyEvents(),[],'venda à mão não paga produto novo');
+ c=ship(c,'plate',9);assert.deepEqual(c.takeVarietyEvents(),[]);const before=c.getCash();
+ c=ship(c,'plate',1);
  const [event]=c.takeVarietyEvents();assert.equal(event.product,'plate');assert.equal(event.reward,value*10);
  assert(c.getCash()-before>=value*10&&c.getCash()-before<value*13);
  assert(c.R[event.next][0].plate>0,'a receita sugerida usa o produto: '+event.next);
  c=make(c.exportState());const again=c.getCash();
- assert(c.sellToCompany('ferrum','plate',15,c.companyCounter('ferrum')).ok);ticks(c,2);
+ c=ship(c,'plate',15);
  assert.deepEqual(c.takeVarietyEvents(),[]);assert(c.getCash()-again<value*18);
- assert(c.sellToCompany('ferrum','iron',30,c.companyCounter('ferrum')).ok);ticks(c,2);
+ c=ship(c,'iron',30);
  assert.deepEqual(c.takeVarietyEvents(),[],'recurso natural não paga prêmio');
 });
 
-test('contratos: nenhuma oferta antes de 5 produtos e 2 linhas; depois, começam pela TIMBER',()=>{
- for(const fn of [()=>{},s=>sold(s,['plate'],['wire','plank','brick','gear']),s=>sold(s,['plate','gear'],['wire','plank'])]){
+test('contratos: nenhuma oferta antes de 4 produtos por esteira; depois, começam pela TIMBER',()=>{
+ for(const fn of [()=>{},s=>sold(s,[],['plate','wire','plank','brick','gear','cuplate']),s=>{sold(s,['plate','gear','plank'],['wire','brick','cuplate']);s.variety.contracts=false;}]){
   const c=world(s=>{fn(s);s.regions=s.regions.map(()=>true);});ticks(c,1500);
   assert.equal(c.varietyStatus().contracts,false);assert.equal(offers(c).length,0);assert.equal(c.lumberOrder().available,false);
   assert.equal(c.firstTimberOrder(),null);assert.equal(c.acceptFirstTimberOrder(),false);

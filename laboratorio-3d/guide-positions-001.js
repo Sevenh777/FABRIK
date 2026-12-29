@@ -7,6 +7,7 @@ const steps=[[1,0],[0,1],[-1,0],[0,-1]];
 const minePorts=[[2,0],[0,2],[-1,0],[0,-1]];
 export const positionRules={
  region:4,       // região Inicial
+ saleCells:7,    // percurso mínimo até a Expedição: depósito, esteiras e, depois, a montadora
  beltCells:3,    // esteiras entre a mineradora e a fornalha
  freeOre:2,      // células da jazida que continuam livres para a coleta manual
  searches:16,    // rotas calculadas, no máximo, por consulta
@@ -53,7 +54,8 @@ function mines(c){
 }
 const body=m=>[[0,0],[1,0],[0,1],[1,1]].map(([dx,dz])=>({x:m.x+dx,z:m.z+dz}));
 
-// Mineradora, esteira e fornalha em linha reta, com a menor rota até a Expedição.
+// Mineradora, esteira e fornalha em linha reta, com a menor rota até a Expedição que ainda deixa
+// espaço para o depósito e a montadora. Só com rotas curtas, vale a mais longa delas.
 // route null: o mapa não tem caminho até ela (plano B). null: nem a fornalha coube.
 export function guidedPlan(c){
  const ship=expedition(c),end=ship<0?null:c.coords(ship),options=[];
@@ -72,12 +74,13 @@ export function guidedPlan(c){
    options.push({mine:m,feed,furnace:{...at,dir},exit,busy,least:end?Math.max(0,Math.abs(exit.x-end.x)+Math.abs(exit.z-end.z)-4):0});
   }
  }
- options.sort((a,b)=>a.least-b.least);
+ const cost=n=>n<positionRules.saleCells?1000-n:n;
+ options.sort((a,b)=>cost(a.least)-cost(b.least));
  let best=null,left=positionRules.searches;
  for(const o of end?options:[]){
-  if(best&&o.least>=best.route.length||left--<=0)break;
+  if(best&&cost(o.least)>=cost(best.route.length)||left--<=0)break;
   const route=beltPath(c,o.exit,end,{goal:ship,busy:o.busy})?.slice(0,-1);
-  if(route&&(!best||route.length<best.route.length))best={...o,route};
+  if(route&&(!best||cost(route.length)<cost(best.route.length)))best={...o,route};
  }
  const {mine,feed,furnace,route=null}=best||options[0]||{};
  return furnace?{mine,feed,furnace,route}:loose(c);

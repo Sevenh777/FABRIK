@@ -22,7 +22,7 @@ test('roteiro: IDs únicos e permanentes, na ordem',()=>{
  assert.equal(new Set(trainingSteps.map(s=>s.id)).size,trainingSteps.length);
  const chapter=(c,n)=>Array.from({length:n},(_,i)=>c+'-'+String(i+1).padStart(2,'0'));
  // IDs gravados em saves: mudar esta lista quebra partidas.
- assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',17),'C04-19','C04-20','C04-21','C04-18',...chapter('C05',9),...chapter('C06',12),...chapter('C07',10),...chapter('C08',14),...chapter('C09',23),...chapter('C10',12),...chapter('C11',7)]);
+ assert.deepEqual(trainingSteps.map(s=>s.id),[...chapter('C01',9),...chapter('C02',12),...chapter('C03',13),...chapter('C04',13),'C04-22','C04-14','C04-15','C04-23','C04-16','C04-24','C04-17','C04-19','C04-20','C04-21','C04-18',...chapter('C05',9),...chapter('C06',12),...chapter('C07',10),...chapter('C08',14),...chapter('C09',23),...chapter('C10',12),...chapter('C11',7)]);
  assert(!trainingSteps.some(s=>retired.includes(s.id)),'ID aposentado não volta');
  for(const s of trainingSteps){assert(Number.isInteger(s.lesson)&&s.title&&s.action&&s.help&&s.skill,s.id);assert(s.quick,s.id);}
 });
@@ -143,7 +143,7 @@ test('migração: progresso da 0.3.110 mantém C01 a C03 e entra em C04 pelo pon
 });
 
 test('migração: progresso da 0.3.111 mantém C01 a C04; a entrega depende do pedido da TIMBER',()=>{
- const news=trainingSteps.filter(s=>s.chapter<5),ids=[...news.map(s=>s.id),'entrega-timber'];
+ const news=trainingSteps.filter(s=>s.chapter<5&&!/^C04-2[234]$/.test(s.id)),ids=[...news.map(s=>s.id),'entrega-timber'];
  for(const ordered of [false,true])for(let n=0;n<=ids.length;n++){
   const legacy=n<55?news[n].legacy:n-55+19,since=n<55&&news[n].since;
   const raw={v:1,script:4,active:ids[n]??null,steps:Object.fromEntries(ids.slice(0,n).map((k,i)=>[k,i%2?'known':'done'])),...(since?{from:4}:{})},before=JSON.stringify(raw);

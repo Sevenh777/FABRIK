@@ -1,6 +1,6 @@
 # Fabricação à mão x linha de produção
 
-**Data:** 29/12/2026. **Base:** LAB 0.3.141 (`741b38b`). **Situação:** proposta, aguardando o proprietário. Nenhum código do jogo foi alterado.
+**Data:** 29/12/2026. **Base:** LAB 0.3.141 (`741b38b`). **Situação:** aprovada nos cinco itens e implementada na LAB 0.3.142 (`RELATORIO-MAO-X-LINHA.md`).
 
 **Percepção do proprietário:** "não tenho incentivo pra construir uma linha de produção se posso clicar pra fazer".
 
