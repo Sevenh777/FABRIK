@@ -59,6 +59,26 @@ Dois ferros (R$ 14) viram uma engrenagem (R$ 22), na linha que já existe. O pas
 - Contratos abrem com **4 produtos vendidos por esteira**: ferro, cobre, engrenagem e tábua.
 - Vender à mão continua permitido e paga o preço normal, inclusive para recuperar a economia sem dinheiro.
 
+### 3.4 Depósito na saída da fornalha (sugestão do proprietário)
+Hoje, para construir a linha até a Expedição (20 esteiras no mapa medido), o jogador recolhe ferro aos poucos da fornalha e das esteiras. O depósito só é ensinado numa aula opcional, com pedras, longe da fornalha.
+
+| Depósito na saída da fornalha | Estoque em 1 min | Vendas em 1 min |
+|---|---|---|
+| Saída desligada | 25 ferros | Param (saem só os R$ 32 que já estavam a caminho) |
+| Saída ligada | 0 | R$ 200, igual à linha sem depósito |
+| Saída ligada com reserva de 20 | 20, e fica em 20 | R$ 40 enquanto enche; depois, R$ 200, igual à linha sem depósito |
+
+**O ponto de atenção:** só colocar o depósito não basta. Com a saída ligada, ele fica sempre vazio; desligada, a fábrica para de vender. O que resolve é a **reserva**: guarda 20 e vende o resto. O jogo já tem essa regra, mas só em armazéns maiores. Seria preciso liberá-la no Depósito simples.
+
+Novo trecho do tutorial, no lugar de recolher da esteira:
+1. Coloque um depósito na saída da fornalha (4 madeiras, feito à mão).
+2. O ferro se acumula enquanto você coleta madeira.
+3. Retire do depósito o ferro das esteiras, de uma vez.
+4. Ligue o depósito à Expedição.
+5. Ligue a saída automática. O depósito guarda 20 e vende o resto.
+
+São 3 etapas a mais (de 25 para 28). O depósito também vira o ponto de ligação da linha de engrenagens.
+
 ## 4. Decisões do proprietário
 | # | Decisão | Recomendação |
 |---|---|---|
@@ -66,6 +86,7 @@ Dois ferros (R$ 14) viram uma engrenagem (R$ 22), na linha que já existe. O pas
 | 2 | Produto novo só paga venda por esteira? | Sim |
 | 3 | Contratos com 4 linhas, no lugar de 5 produtos e 2 linhas? | Sim |
 | 4 | Cartão com cobre, engrenagem e tábua, tudo em linha? | Sim |
+| 5 | Depósito na saída da fornalha dentro do tutorial, com reserva de 20? | Sim |
 
 ## 5. Riscos
 - **Contratos demoram mais.** Hoje levam de 2 a 3 minutos de fábrica depois do tutorial. O novo caminho custa cerca de R$ 1.483 em máquinas. O tempo precisa ser simulado antes de fechar os valores.
@@ -107,12 +128,24 @@ Crie uma branch a partir da main. Não mescle.
 - A engrenagem usa a linha de ferro existente: diga onde colocar a montadora.
 - Mantenha "Agora não", ordem livre e o fim quando os contratos abrirem.
 
-## 5. Revise
+## 5. Depósito na saída da fornalha
+- Libere a reserva mínima (rules.min) no Depósito simples, com um campo só: "Guardar: 20". Valor
+  inicial em storage-rules-001.js. Depósitos de saves anteriores continuam sem reserva.
+- Etapas novas no capítulo 4, com IDs próprios (não renomeie nem reutilize os atuais): colocar o
+  depósito na saída da fornalha; retirar o ferro das esteiras; ligar a saída automática.
+- As posições guiadas devem reservar a célula do depósito e a linha de venda deve sair dele.
+- C04-15 a C04-17 passam a partir do depósito. Quem está no meio do tutorial num save antigo
+  segue sem ele. Confira o plano B (C04-19 a C04-21) e a aula C05.
+- Nunca deixe o jogador com a saída desligada sem aviso: a fábrica pararia de vender.
+
+## 6. Revise
 - Aulas C06, C08, C09 e C10 e o primeiro pedido da TIMBER, que pedem fabricação à mão.
 - "Agora tente": a regra que põe primeiro o que sai à mão deixa de valer.
 - Atualize a versão do LAB, os ?v=, labFiles e os documentos 02, 06 e 07.
 
-## 6. Critérios de aceite
+## 7. Critérios de aceite
+- [ ] Com o depósito, a renda por minuto é igual à da linha sem ele, depois de cheia a reserva.
+- [ ] Tutorial novo completo em mapas sorteados, sem recolher ferro da esteira.
 - [ ] À mão, 2 toques por segundo, rende no máximo 50% de uma linha de ferro.
 - [ ] De R$ 0 aos contratos só com o cartão, em teste automatizado e em mapas sorteados.
 - [ ] Sem dinheiro e sem máquinas, o jogador ainda se recupera.
