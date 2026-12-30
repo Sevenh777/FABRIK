@@ -4,7 +4,9 @@ FABRIK é um jogo de fábrica 2D feito em HTML e canvas, sem dependências de bu
 
 ## Jogar
 
-Versão atual (v0.44.11): **https://sevenh777.github.io/FABRIK/**
+**FABRIK 3D** (versão principal, em desenvolvimento): **https://sevenh777.github.io/FABRIK/laboratorio-3d/construcao-01.html**
+
+FABRIK 2D (v0.44.11): https://sevenh777.github.io/FABRIK/
 
 O jogo salva a partida no próprio navegador e avisa quando há uma nova versão disponível.
 
