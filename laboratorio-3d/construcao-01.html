@@ -7094,6 +7094,9 @@ const hudVisibility=bindHudVisibility({root:document.body,restore:byId('restoreH
  }});
 function openHudSettings(){
  panelStart('interface','Configurações · Interface');
+ // Em primeira pessoa o menu da engrenagem do mapa fica oculto: repete aqui os atalhos dele.
+ if(visitCamera?.active)for(const [id,label] of [['graphicsSettings','Qualidade gráfica'],['controlGuideButton','Controle'],['saveGame','Salvar partida'],['schoolOpen','Ajuda']])
+  body.append(button(label,()=>byId(id).click()));
  body.append(element('p','','Oculte os painéis e indicadores para ver o cenário. Os controles de movimento continuam disponíveis. Para voltar, toque em Mostrar HUD ou pressione H.'));
  const toggle=button('Ocultar HUD',()=>{dlg.close();hudVisibility.hide();});
  toggle.id='hideHud';body.append(toggle);
