@@ -1,6 +1,6 @@
 // Conquistas: selos com três fases pelo que a fábrica vende sozinha. Só lê os contadores que o
 // núcleo já grava, por isso não usa campo próprio no save. Não paga dinheiro. Sem DOM.
-import {achievementRules,varietyRules} from './economy-001.js?v=025';
+import {achievementRules,varietyRules} from './economy-001.js?v=026';
 
 export const levels=['Bronze','Prata','Ouro'];
 // item: produto contado. Sem item, conta os produtos diferentes que já vendem por esteira.

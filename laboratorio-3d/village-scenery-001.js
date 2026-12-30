@@ -7,7 +7,7 @@ import {companySites} from './village-roads-001.js?v=014';
 import {NEXUS_ID,blocksNexus,nexusFloor} from './nexus-site-001.js?v=001';
 import {createNexus} from './nexus-inc-001.js?v=001';
 import {INFIN_ID,blocksInfin,infinFloor} from './infin-site-001.js?v=001';
-import {createInfin} from './infin-inc-001.js?v=002';
+import {createInfin} from './infin-inc-001.js?v=003';
 import {VERTICE_ID,blocksVertice,verticeFloor} from './vertice-site-001.js?v=001';
 import {createVertice} from './vertice-inc-001.js?v=001';
 import {TIMBER_REGION} from './timber-site-001.js?v=004';
@@ -55,7 +55,7 @@ export function createVillageScenery(scene){
   atlas=core.publicRoads?.atlas?createAtlas(scene,core.publicRoads.atlas,core.publicRoads.sites.find(p=>p.id===ATLAS_ID)):null;
   nexus?.dispose();
   nexus=core.publicRoads?.nexus?createNexus(scene,core.publicRoads.nexus):null;
-  infin=core.publicRoads?.infin?createInfin(scene,core.publicRoads.infin):null;
+  infin=core.publicRoads?.infin?createInfin(scene,core.publicRoads.infin,core.publicRoads.sites.find(p=>p.id===INFIN_ID)):null;
   vertice?.dispose();
   vertice=core.publicRoads?.vertice?createVertice(scene,core.publicRoads.vertice):null;
   current=core;

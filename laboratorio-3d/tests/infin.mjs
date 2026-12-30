@@ -6,7 +6,7 @@ import {createVillageRoads,companySites} from '../village-roads-001.js';
 import {infinPose,blocksInfin,infinFloor,stair,halls,banks} from '../infin-site-001.js';
 import {companyCatalogs} from '../company-catalogs-001.js';
 import {point} from '../vertice-site-001.js';
-import {createInfin} from '../infin-inc-001.js';
+import {createInfin,tankGlow} from '../infin-inc-001.js';
 import {planBeltRoute} from '../belt-route-001.js';
 import {buildSaveFile,parseSaveFile,serializeSaveFile} from '../save-transfer-001.js';
 
@@ -190,4 +190,18 @@ test('Unidade 6 · luz roxa pulsa no lote existente, respeita pausa e não afeta
  assert.equal(sample(0),high);
  assert(Math.abs(sample(1.8)-low)<1e-6);
  model.dispose();
+});
+
+test('luz roxa: um pouco mais forte a cada encomenda concluída, sem passar do limite',()=>{
+ for(let n=0;n<60;n++)assert(tankGlow(n+1)>tankGlow(n));
+ assert.equal(tankGlow(),1);assert(tankGlow(1)-1>.05&&tankGlow(1)-1<.15);assert(tankGlow(1e6)<=1.9);
+ const peak=site=>{
+  const model=createInfin(new T.Scene(),infinPose({x:150,z:92,turn:0},(x,z)=>x+192*z),site),camera=new T.PerspectiveCamera();camera.position.set(150,2,92);
+  const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <emissivemap_fragment>'};
+  model.root.getObjectByName('subestacao').material.onBeforeCompile(shader);
+  return ()=>{let top=0;for(let i=0;i<80;i++){model.update(camera,null,{night:1,dt:.1});top=Math.max(top,shader.uniforms.tankPulse.value);}return top;};
+ };
+ // Lê o registro da empresa a cada quadro: vale na hora e também com o save recarregado.
+ const site={company:{completed:0}},read=peak(site),none=read();site.company.completed=1;const one=read();site.company.completed=9;const nine=read();
+ assert(none<one&&one<nine);assert.equal(peak(null)(),none);
 });

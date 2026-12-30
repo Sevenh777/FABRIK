@@ -22,6 +22,19 @@ Por decisão do proprietário (26/12/2026), o Projeto Éter não aparece mais no
 
 O único registro acessível pela interface é o **Diário do programador**: coletado no cofre, fica em Inventário › Item especial e pode ser relido sempre. A tabela acima descreve o módulo narrativo, que continua no núcleo sem interface.
 
+## Encomendas da história (LAB 0.3.143)
+
+Sem spoilers: os textos ficam em `special-contracts-001.js`, que é melhor não abrir antes de jogar.
+
+- Algumas encomendas das empresas fazem parte da história. Aparecem como as outras: mesmas condições, sem selo, título nem aviso. Só o texto é mais específico e o pagamento, muito maior. Para um texto não denunciar nada, as comuns também têm um, curto e genérico (`contract-notes-001.js`, fora do save).
+- Sem ordem fixa. O sorteio escolhe primeiro a empresa, entre as liberadas, com mais peso para a que pede algo que o jogador já fabrica e menos para a que já pediu; depois, o pedido. O mapa entra no sorteio. Só a conclusão tem requisito: várias encomendas da história já concluídas.
+- Raras e opcionais: começam depois das primeiras encomendas comuns e com duas empresas liberadas, uma por vez, com intervalo mínimo entre ofertas. Recusadas, vencidas ou canceladas, voltam mais tarde. Parâmetros em `storyRules` (`economy-001.js`).
+- Cancelada com parte entregue, volta pedindo só o que falta: a mesma parte não é paga duas vezes.
+- As cinco encomendas da sequência antiga saíram do sorteio (`retired`), mas continuam no catálogo com os mesmos `id`: ofertas, contratos e históricos salvos abrem e pagam o prometido.
+- Save: campos opcionais por empresa, `storyAt` (última oferta) e `part` (unidades já pagas de uma cancelada).
+- O tanque da INFIN brilha um pouco mais a cada encomenda concluída para ela, até um limite.
+- Teste: `node --test laboratorio-3d/tests/historia-contratos.mjs`.
+
 ## Estado e compatibilidade
 
 `eter-story-001.js` contém narrativa e máquina de estados sem dependência gráfica. `fabrik-regiao-043.js` registra a chegada física do aço, conclusão de encomendas, primeira entrega do tutorial e consulta autorizada ao registro do AURORA. Até o LAB 0.3.122, o HTML integrava diário, objetivos e notificações.

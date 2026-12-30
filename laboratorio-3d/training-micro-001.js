@@ -13,11 +13,12 @@ const some=(types,test)=>w=>placed(w.core,...types).some(x=>test(x.m,x.i,w));
 const total=o=>Object.values(o||{}).reduce((n,v)=>n+v,0);
 const made=(...items)=>({core})=>{const {produced}=core.counters();return items.reduce((n,k)=>n+(produced[k]||0),0);};
 const screen=(...names)=>w=>names.includes(w.view?.screen);
-const companies=c=>[['timber',c.lumberOrder()],['vertice',c.verticeOrder()],['infin',c.infinOrder()],['nexus',c.nexusOrder()],['atlas',c.atlasOrder()]].filter(([,o])=>o&&!o.locked);
-const offered=(c,type)=>companies(c).find(([,o])=>o.offer&&(o.offer.type===type||type==='special'&&o.offer.special));
+const companies=c=>[['timber',c.lumberOrder()],['vertice',c.verticeOrder()],['infin',c.infinOrder()],['nexus',c.nexusOrder()],['atlas',c.atlasOrder()],['ferrum',c.ferrumOrder()]].filter(([,o])=>o&&!o.locked);
+const offered=(c,type)=>companies(c).find(([,o])=>o.offer?.type===type);
+const offering=c=>companies(c).find(([,o])=>o.offer);
 const running=c=>companies(c).reduce((n,[,o])=>n+o.contracts.length,0);
 const typed=(c,type)=>companies(c).some(([,o])=>o.contracts.some(a=>a.type===type));
-const companyScreen={timber:'yard',vertice:'vertice',infin:'infin',nexus:'nexus',atlas:'atlas'};
+const companyScreen={timber:'yard',vertice:'vertice',infin:'infin',nexus:'nexus',atlas:'atlas',ferrum:'ferrum'};
 const cells=(c,i)=>c.groupCells([i]);
 const steps=[[1,0],[0,1],[-1,0],[0,-1]];
 const back=(c,i,d)=>{const p=c.coords(i);return c.idx(p.x-steps[d][0],p.z-steps[d][1]);},ahead=(c,i,d)=>{const p=c.coords(i);return c.idx(p.x+steps[d][0],p.z+steps[d][1]);};
@@ -139,11 +140,11 @@ export const topics=[
  ]),
  topic('MT-19','Vários contratos e entrega por esteira',14,w=>running(w.core)>1,[
   step('Veja a fila','Abra uma empresa com contrato e veja a ordem das entregas','A empresa atende um contrato por vez, na ordem da lista. Você pode mudar a prioridade.',w=>companies(w.core).some(([k,o])=>o.contracts.length&&w.view?.screen===companyScreen[k]),{open:w=>companies(w.core).find(([,o])=>o.contracts.length)?.[0]}),
-  step('Entregue por esteira','Leve uma linha até a entrada da empresa pedida','O que chega pela esteira conta para os contratos. A sobra é vendida.',({core})=>total(core.counters().delivered.auto),{since:true,build:'belt'}),
+  step('Entregue por esteira','Leve uma linha até a entrada da empresa que fez o pedido','O que chega conta para os contratos e a sobra é vendida. A FERRUM recebe na Expedição da região Ferro.',({core})=>total(core.counters().delivered.auto),{since:true,build:'belt'}),
  ]),
- topic('MT-20','Contratos especiais',14,w=>!!offered(w.core,'special'),[
-  step('Leia as condições','Abra a empresa que fez a encomenda especial','A encomenda especial é um lote único. Só paga quando o lote inteiro for entregue.',w=>{const o=offered(w.core,'special');return !o||w.view?.screen===companyScreen[o[0]];},{open:w=>offered(w.core,'special')?.[0]}),
-  step('Decida','Aceite ou recuse a encomenda','Confira se você já produz o item pedido. Não há entrega em partes.',({core})=>!offered(core,'special')||companies(core).some(([,o])=>o.contracts.some(a=>a.type==='special'||a.special)),{open:w=>offered(w.core,'special')?.[0]}),
+ topic('MT-20','Escolher encomendas',14,w=>companies(w.core).some(([,o])=>o.offer&&o.completed>0),[
+  step('Leia a oferta','Abra uma empresa com oferta e veja produto, lote e pagamento','Cada empresa oferece uma encomenda por vez. A oferta expira, mas depois vem outra.',w=>companies(w.core).every(([,o])=>!o.offer)||companies(w.core).some(([k,o])=>o.offer&&w.view?.screen===companyScreen[k]),{open:w=>offering(w.core)?.[0]}),
+  step('Decida','Aceite se você já produz o item. Se não, recuse','Recusar não tira reputação. Depois de aceita, a encomenda comum não tem prazo.',({core})=>!offering(core)||running(core)>0,{open:w=>offering(w.core)?.[0]}),
  ]),
  topic('MT-21','Estações de manutenção',8,w=>advanced(w.core)&&(w.had(...stations)||w.core.projects.has('maintenance')),[
   step('Coloque a estação','Coloque a estação perto das máquinas que mais trabalham','Ela cuida das máquinas dentro da área dela.',have(...stations),{build:'maintenance1'}),

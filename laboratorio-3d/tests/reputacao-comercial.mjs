@@ -21,8 +21,8 @@ const company=(s,key)=>key==='timber'?s.grid.find(m=>m?.type==='lumberyard').com
 const load=change=>{const s=structuredClone(start);change?.(s);return make(s);};
 const withRep=(key,rep,cash=0)=>load(s=>{s.cash=cash;company(s,key).rep=rep;});
 const at=(c,key)=>key==='ferrum'?(({x,z})=>({x,z}))(c.publicRoads.sites.find(p=>p.id===2)):c.coords([...c.publicRoads[key].lot][0]);
-const keys=['timber',...Object.keys(ids)],contractors=keys.filter(k=>k!=='ferrum');
-const orderOf=(c,key)=>c[{timber:'lumberOrder',vertice:'verticeOrder',nexus:'nexusOrder',infin:'infinOrder',atlas:'atlasOrder'}[key]]();
+const keys=['timber',...Object.keys(ids)],contractors=keys;
+const orderOf=(c,key)=>c[{timber:'lumberOrder',vertice:'verticeOrder',nexus:'nexusOrder',infin:'infinOrder',atlas:'atlasOrder',ferrum:'ferrumOrder'}[key]]();
 const seller=k=>keys.find(key=>companyCatalogs[key].sells.includes(k));
 
 test('parâmetros: níveis crescentes, primeiro sem benefício e requisitos coerentes',()=>{

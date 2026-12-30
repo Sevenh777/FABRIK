@@ -138,7 +138,9 @@ function signage(){
  return new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,roughness:.66,metalness:.08});
 }
 
-export function createInfin(scene,pose){
+// O brilho do tanque cresce um pouco a cada encomenda concluída e tende a um limite.
+export const tankGlow=(completed=0)=>1+.9*(1-Math.exp(-Math.max(0,completed)/12));
+export function createInfin(scene,pose,site=null){
  const root=new T.Group();root.name=INFIN_NAME;root.position.set(pose.x,0,pose.z);root.rotation.y=pose.yaw;scene.add(root);
  const {metal,concrete,glow,grain,night,pulse}=surfaces(),sign=signage();
  const main=batch(root,'subestacao',metal),detail=batch(root,'acabamento',metal),
@@ -388,7 +390,7 @@ export function createInfin(scene,pose){
   const {settings={},night:value=0}=frame;
   trim.visible=distance<(settings.operational===0?23:40);
   body.castShadow=!!settings.shadows&&distance<27;
-  pulse.value=(.12+.44*(1-Math.cos(2*Math.PI*pulseTime/period)))*(1-.18*value);
+  pulse.value=(.12+.44*(1-Math.cos(2*Math.PI*pulseTime/period)))*(1-.18*value)*tankGlow(site?.company?.completed);
   night.value=value;glow.color.setScalar(.69+.54*value);
   if(sign)sign.emissiveIntensity=.29+.84*value;
  }

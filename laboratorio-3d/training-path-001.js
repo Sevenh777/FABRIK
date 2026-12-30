@@ -1,6 +1,6 @@
 // Tutorial obrigatório (28 etapas) e aulas opcionais, oferecidas quando o assunto aparece. Sem DOM.
 // As outras etapas do roteiro continuam existindo, com os mesmos IDs: fazem parte das aulas.
-import {inCrisis,placed} from './training-micro-001.js?v=005';
+import {inCrisis,placed} from './training-micro-001.js?v=006';
 
 export const required=['C01-01','C01-02','C02-01','C02-02','C02-03','C02-06','C02-08','C02-09','C02-11',
  'C03-01','C03-02','C03-06','C03-07','C03-08','C03-10','C03-13','C04-03','C04-05','C04-06','C04-07','C04-10','C04-11','C04-22','C04-15','C04-23','C04-16','C04-24','C04-17'];

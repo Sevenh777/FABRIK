@@ -10,7 +10,7 @@ import {specialContracts} from '../special-contracts-001.js';
 import {storyRules} from '../economy-001.js';
 
 const make=state=>createFabrik3DCore({size:192,empty:true,state,roadPlanner:createVillageRoads}),copy=x=>structuredClone(x);
-const keys=['timber','vertice','nexus','infin','atlas'],site={timber:'Lumber',vertice:'Vertice',nexus:'Nexus',infin:'Infin',atlas:'Atlas'};
+const keys=['timber','vertice','nexus','infin','atlas','ferrum'],site={timber:'Lumber',vertice:'Vertice',nexus:'Nexus',infin:'Infin',atlas:'Atlas',ferrum:'Ferrum'};
 const order=(c,k)=>c[site[k].toLowerCase()+'Order']();
 const seller=k=>Object.keys(companyCatalogs).find(q=>companyCatalogs[q].buys.includes(k));
 
@@ -40,16 +40,16 @@ test('campanha: marcos na ordem, prêmios uma única vez, narrativa completa e d
  for(const k of ['plate','plank','wire']){sell(k,10,true);assert.equal(c.varietyStatus().contracts,false);}sell('coil',10,true);assert.equal(c.varietyStatus().contracts,true);reopen();
  // 5. TIMBER primeiro; as demais regiões entram depois, pagas.
  assert(c.firstTimberOrder());assert(c.acceptFirstTimberOrder());reopen();assert(c.firstTimberOrder().accepted);
- {const s=copy(c.exportState());s.cash=5000;s.regions=s.regions.map(()=>true);s.timberIntro={delivered:10,at:s.clock,end:s.clock};for(const k of ['plastic','rubber'])s.produced[k]=1;c=make(s);}
- // 6. Contratos comuns e a sequência narrativa inteira, recusando a primeira aparição de cada uma.
- const stories=specialContracts.filter(d=>d.story).map(d=>d.id),done=[],refused=new Map(),shown=[];let common=0;
+ {const s=copy(c.exportState());s.cash=5000;s.regions=s.regions.map(()=>true);s.timberIntro={delivered:10,at:s.clock,end:s.clock};for(const {product:k} of specialContracts)s.produced[k]||=1;c=make(s);}
+ // 6. Contratos comuns e a história inteira, em ordem livre, recusando a primeira aparição de cada uma.
+ const stories=specialContracts.filter(d=>d.story&&!d.retired).map(d=>d.id),done=[],refused=new Map(),shown=[];let common=0;
  for(let guard=0;done.length<stories.length;guard++){
   assert(guard<6000,'a narrativa parou em '+done);ticks(150);
   for(const k of keys){
    const o=order(c,k)?.offer;if(!o)continue;
-   const raw=c.exportState(),m=k==='timber'?raw.grid.find(q=>q?.type==='lumberyard'):raw.villageRoads.sites.find(q=>q.id==={vertice:8,nexus:7,infin:5,atlas:0}[k]);
+   const m=k==='timber'?c.grid.find(q=>q?.type==='lumberyard'):c.publicRoads.sites.find(q=>q.id==={vertice:8,nexus:7,infin:5,atlas:0,ferrum:2}[k]);
    const id=m.company.offer?.order,story=stories.includes(id);
-   if(story){assert.equal(id,stories[done.length],'fora de ordem');assert(!/[ÉE]ter|programador/i.test(o.description));shown.push(id);
+   if(story){assert(!done.includes(id),'repetida');assert(common+done.length>=storyRules.minCompleted);shown.push(id);
     if(!refused.has(id)){assert(c['refuse'+site[k]+'Order'](o.serial));refused.set(id,c.getClock());reopen();continue;}
     assert(c.getClock()-refused.get(id)>=storyRules.retryTicks,'voltou cedo');}
    if(o.type==='urgent'||o.type==='recurring')assert(c.varietyStatus().sold>=10||done.length+common>=5,'tipo antes da hora');
@@ -58,7 +58,7 @@ test('campanha: marcos na ordem, prêmios uma única vez, narrativa completa e d
    if(story){done.push(id);reopen();}else common++;
   }
  }
- assert.deepEqual(done,stories);assert.equal(shown.length,stories.length*2);assert(common>0);
+ assert.deepEqual(done.slice().sort(),stories.slice().sort());assert.equal(shown.length,stories.length*2);assert(common>0);
  // 7. Todos os produtos: cada prêmio de produto novo uma vez, e os marcos de 20 e de todos.
  for(const k of all)if(!prizes.includes(k)){sell(k,10,true);if(prizes.length%9===0)reopen();}
  assert.deepEqual(prizes.filter(p=>typeof p==='number'),[20,all.length]);

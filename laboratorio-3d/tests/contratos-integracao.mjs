@@ -7,8 +7,8 @@ import {createVillageRoads} from '../village-roads-001.js';
 import {companyCatalogs} from '../company-catalogs-001.js';
 import {contractHistoryRules,deliveryPriorities,contractTypes,offerRules} from '../economy-001.js';
 
-const goods={timber:'plank',vertice:'motor',nexus:'plastic',infin:'wire',atlas:'brick'},keys=Object.keys(goods);
-const suffix={timber:'Lumber',vertice:'Vertice',nexus:'Nexus',infin:'Infin',atlas:'Atlas'};
+const goods={timber:'plank',vertice:'motor',nexus:'plastic',infin:'wire',atlas:'brick',ferrum:'steel'},keys=Object.keys(goods);
+const suffix={timber:'Lumber',vertice:'Vertice',nexus:'Nexus',infin:'Infin',atlas:'Atlas',ferrum:'Ferrum'};
 const catalog=keys.flatMap(company=>[
  {id:company+'-pista',company,product:goods[company],quantity:20,description:'Texto '+company,clue:'pista-'+company},
  {id:company+'-comercial',company,product:goods[company],quantity:25,description:'Lote '+company,repeat:true}]);
@@ -20,7 +20,7 @@ function seeded(seed,fn){
 const start=seeded(27,()=>make().exportState());
 start.regions=start.regions.map(()=>true);start.kit.belt=100;
 const holder=(s,key)=>key==='timber'?s.grid.find(m=>m?.type==='lumberyard'):
- (s.publicRoads??s.villageRoads).sites.find(p=>p.id==={vertice:8,nexus:7,infin:5,atlas:0}[key]);
+ (s.publicRoads??s.villageRoads).sites.find(p=>p.id==={vertice:8,nexus:7,infin:5,atlas:0,ferrum:2}[key]);
 const orderOf=(c,key)=>c[suffix[key].toLowerCase()+'Order']();
 const sum=list=>list.reduce((a,b)=>a+b,0);
 const strip=s=>{for(const m of s.grid)if(m?.type==='lumberyard')delete m.status;return s;};
@@ -34,7 +34,7 @@ function run(seed,belts){return seeded(seed,()=>{
  for(const key of keys)Object.assign(holder(s,key).company,{rep:key==='vertice'?2:80,offer:null,next:0});
  let c=make(s);const accepted=Object.fromEntries(keys.map(k=>[k,new Set()])),types=new Set(),lanes={};
  const rep0=Object.fromEntries(keys.map(k=>[k,holder(c,k).company.rep]));
- if(belts)for(const key of keys)lanes[key]=c.publicRoads[key].ports.map(({connect:{x,z},dir})=>{assert(c.build('belt',x,z,dir).ok);return c.idx(x,z);});
+ if(belts)for(const key of keys)lanes[key]=(c.publicRoads[key]?.ports??[]).map(({connect:{x,z},dir})=>{assert(c.build('belt',x,z,dir).ok);return c.idx(x,z);});
  const rnd=n=>Math.floor(Math.random()*n),pick=list=>list[rnd(list.length)];
  const check=()=>{
   let units=0,paid=0;
@@ -64,12 +64,12 @@ function run(seed,belts){return seeded(seed,()=>{
   const key=pick(keys),o=orderOf(c,key),a=o.contracts.length?pick(o.contracts):null,company=holder(c,key).company,op=rnd(12);
   if(!o.offer)company.next=0;
   if(op<3&&o.offer&&o.contracts.length<6){
-   const id=o.offer.serial;types.add(o.offer.type==='common'&&!o.offer.partial?'special':o.offer.type);
+   const id=o.offer.serial;types.add(o.offer.type==='common'&&o.offer.description?'special':o.offer.type);
    assert(c['accept'+suffix[key]+'Order'](id));accepted[key].add(id);assert(!c['accept'+suffix[key]+'Order'](id));
   }else if(op===3&&o.offer)assert(c['refuse'+suffix[key]+'Order'](o.offer.serial));
   else if(op<8&&a?.open){
    const n=a.partial&&rnd(2)?1+rnd(a.quantity-a.delivered):a.quantity-a.delivered;
-   c.deliverToCompany(key,n,c.coords([...c.publicRoads[key].lot][0]),a.serial);
+   c.deliverToCompany(key,n,c.companyCounter(key),a.serial);
   }else if(op===8&&a&&!rnd(3)){
    // Só não cancela se a carga que chegava acabou de concluir a encomenda.
    if(!c.cancelContract(key,a.serial).ok)assert(belts&&all(c,key).some(r=>r.serial===a.serial&&r.result==='done'));
@@ -80,7 +80,7 @@ function run(seed,belts){return seeded(seed,()=>{
    assert(c.acceptEterOrder());types.add('eter');const m=holder(c,'timber').company;accepted.timber.add(m.contracts.at(-1).id);
   }else if(op===11&&belts){
    assert(c.setDeliveryPriority(key,pick(Object.keys(deliveryPriorities))));
-   if(!rnd(4))c.sellToCompany(key,goods[key],1+rnd(3),c.coords([...c.publicRoads[key].lot][0]));
+   if(!rnd(4))c.sellToCompany(key,goods[key],1+rnd(3),c.companyCounter(key));
   }
   if(belts)for(const key of keys)for(const i of lanes[key])if(!c.grid[i].item&&rnd(2)){
    const list=orderOf(c,key).contracts,k=list.length?pick(list).product:goods[key];c.grid[i].item=k;c.inv[k]--;

@@ -8,9 +8,9 @@ import {storageSteps} from './training-storage-001.js?v=008';
 import {contractSteps} from './training-contracts-001.js?v=007';
 import {maintenanceSteps} from './training-maintenance-001.js?v=008';
 import {autonomySteps} from './training-autonomy-001.js?v=008';
-import {progressSteps} from './training-progress-001.js?v=008';
+import {progressSteps} from './training-progress-001.js?v=009';
 import {energySteps} from './training-energy-001.js?v=008';
-import {inTutorial} from './training-path-001.js?v=003';
+import {inTutorial} from './training-path-001.js?v=004';
 import {fabricationSteps} from './training-fabrication-001.js?v=008';
 // 1: LAB 0.3.108, vinte etapas. 2: 0.3.109, C01 e C02 no lugar das seis primeiras.
 // 3: 0.3.110, C03 no lugar das cinco da fornalha.

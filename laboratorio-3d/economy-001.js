@@ -157,18 +157,27 @@ export const contractTypes = Object.freeze({
   // Cada ciclo é uma entrega completa; o seguinte só abre quando o período acaba.
   recurring: Object.freeze({ partial: true, completionBonus: 0.1, rewardBonus: 0,
     chance: 0.35, minReputation: 75, ticks: 1500, craftFactor: 3, cancelReputation: 1 }),
-  // Encomendas predefinidas (special-contracts-001.js) e do Projeto Éter. chance: probabilidade
-  // de a oferta ser uma predefinida, quando há alguma com os requisitos atendidos.
+  // chance: probabilidade de a oferta ser uma predefinida (special-contracts-001.js, fora as da
+  // história), quando há alguma com os requisitos atendidos. As predefinidas usam as condições de
+  // common, para não se distinguirem; partial e completionBonus valem só para as do capítulo antigo.
   special: Object.freeze({ partial: false, completionBonus: 0, chance: 0.2, cancelReputation: 1 }),
 });
 
-// Encomendas narrativas (story, em special-contracts-001.js): espera até voltar ao sorteio depois de
-// recusada, vencida ou cancelada. Dois dias de fábrica, 24 minutos de jogo.
-export const storyRules = Object.freeze({ retryTicks: 3600 });
+// Encomendas da história (story, em special-contracts-001.js). minCompleted: contratos concluídos,
+// em qualquer empresa, antes da primeira: o jogador já sabe quanto costuma receber. minCompanies:
+// empresas em regiões liberadas, para a história não abrir sempre pela primeira que ele alcança.
+// gapTicks: intervalo mínimo entre duas ofertas, de qualquer empresa (um dia de fábrica, 12 minutos).
+// chance: probabilidade de a empresa sorteada usar a próxima oferta para ela. producedWeight: peso,
+// no sorteio, da empresa que pede algo que o jogador já fabrica (a que só pede o que ele poderia
+// fabricar vale 1).
+// retryTicks: espera até a recusada, vencida ou cancelada voltar ao sorteio (dois dias, 24 minutos).
+export const storyRules = Object.freeze({
+  minCompleted: 3, minCompanies: 2, gapTicks: 1800, chance: 0.5, producedWeight: 4, retryTicks: 3600,
+});
 
 // Destino do que chega por esteira às empresas com entradas físicas (TIMBER, VÉRTICE, INFIN,
-// NEXUS e ATLAS): fração das unidades pedidas por algum contrato que vai para os contratos; o resto é vendido
-// pelo mercado. O excedente dos contratos é sempre vendido. Os nomes ficam no save.
+// NEXUS e ATLAS) ou, no caso da FERRUM, à Expedição da região Ferro: fração das unidades pedidas por
+// algum contrato que vai para os contratos; o resto é vendido pelo mercado. O excedente dos contratos é sempre vendido. Os nomes ficam no save.
 export const deliveryPriorities = Object.freeze({ contracts: 1, balanced: 0.5, market: 0 });
 
 // Venda nas empresas. reputationShare: cada unidade rende esta fração da menor reputação por

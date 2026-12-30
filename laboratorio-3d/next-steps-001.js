@@ -1,7 +1,7 @@
 // Próximo passo: do fim do tutorial aos contratos, uma linha de produção de cada vez. É sugestão: sai do
 // estado da partida, aceita qualquer ordem e pode ser recolhido. Só lê o núcleo. Sem DOM.
-import {varietyRules} from './economy-001.js?v=025';
-import {placed} from './training-micro-001.js?v=005';
+import {varietyRules} from './economy-001.js?v=026';
+import {placed} from './training-micro-001.js?v=006';
 import {fuelOf,follow} from './training-lines-001.js?v=006';
 
 // Fica concluído com varietyRules.units unidades vendidas por esteira.
