@@ -1,6 +1,6 @@
 # FABRIK
 
-FABRIK é um jogo de fábrica 2D feito em HTML e canvas, sem dependências de build. Você constrói linhas de produção, gerencia energia, fluidos, frota e docas, e expande sua operação por regiões.
+FABRIK é um jogo de fábrica feito para o navegador, sem dependências de build. Você constrói linhas de produção, gerencia energia e fluidos e expande sua operação por regiões. A versão principal é o FABRIK 3D, em desenvolvimento; o FABRIK 2D continua disponível.
 
 ## Jogar
 
