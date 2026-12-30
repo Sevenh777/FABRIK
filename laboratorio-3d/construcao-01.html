@@ -1081,7 +1081,7 @@ const grid=new THREE.GridHelper(core.W,core.W,0x91aaa2,0x536d64);
 grid.position.set(mapCenterX,.025,mapCenterZ);grid.material.transparent=true;grid.material.opacity=.34;scene.add(grid);
 const environment=createEnvironment(scene,floor,grid);
 const regionOverlay=new THREE.Group();scene.add(regionOverlay);
-const lockedMaterial=new THREE.MeshBasicMaterial({color:0x111a20,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide});
+const lockedMaterial=new THREE.MeshBasicMaterial({color:0x111a20,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4});
 const regionLineMaterial=new THREE.LineBasicMaterial({color:0xb5b6a2,transparent:true,opacity:.20,depthWrite:false});
 let visualWorldSize=core.W;
 function syncRegionOverlay(){
