@@ -1,6 +1,6 @@
 // Variedade de produtos: os prêmios de produto novo e por quantidade de produtos e a liberação dos contratos. Só lê as vendas
 // já contadas pelo núcleo; no save ficam apenas os prêmios pagos.
-import {varietyRules,varietyPrizes} from './economy-001.js?v=025';
+import {varietyRules,varietyPrizes} from './economy-001.js?v=026';
 
 // products: tudo o que é fabricado. sold(): {manual,auto} com as unidades vendidas por produto.
 export function createVariety({products,sold,price}){

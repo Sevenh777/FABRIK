@@ -11,8 +11,9 @@ export const companyCatalogs=Object.freeze({
   buys:list('wood','plank','crate','pallet','woodbeam','plywood','woodpanel','woodspool','industrialcrate'),
   sells:list('forest','saw','electricforest','electricsaw'),
  }),
- // Mineração e siderurgia. Só compra e vende: não faz encomendas.
+ // Mineração e siderurgia. Compra minério bruto, mas só encomenda metal processado.
  ferrum:Object.freeze({
+  orders:list('plate','cuplate','sheet','cusheet','pig','steel','bar','steelwire','steelsheet','dri'),
   buys:list('iron','copper','coal','stone','limestone','crushed','plate','cuplate','sheet','cusheet','dri','pig','steel','bar','steelsheet','steelwire','scrap'),
   sells:list('mine','furnace','crusher','blast','steelworks','rolling','drawing','forming',
    'electricmine','electricfurnace','electriccrusher','electricblast','electricsteelworks','electricrolling','electricdrawing','electricforming','hydrogenfurnace','mechanicalKit'),

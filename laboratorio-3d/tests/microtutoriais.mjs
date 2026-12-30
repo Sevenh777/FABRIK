@@ -26,7 +26,7 @@ const made=(c,k,n=1)=>{const s=c.exportState();s.produced??={};s.produced[k]=(s.
 const contract=(type,id=1)=>({id,product:'gear',quantity:20,reward:200,type,partial:type!=='special',delivered:0,at:0,...(type==='special'?{special:true}:{})});
 // Núcleo com partes trocadas, para estados que levariam muito tempo de jogo.
 const fake=(c,over)=>({...c,...over});
-const company=(c,{offer=null,contracts=[]})=>fake(c,{verticeOrder:()=>({locked:false,offer,contracts})});
+const company=(c,{offer=null,contracts=[],completed=0})=>fake(c,{verticeOrder:()=>({locked:false,offer,contracts,completed})});
 const count=(c,over)=>fake(c,{counters:()=>({...c.counters(),...over})});
 const produced=(c,...items)=>count(c,{produced:Object.fromEntries(items.map(k=>[k,3]))});
 
@@ -53,7 +53,7 @@ const E={
  'MT-17':[s=>{put(s.c,'electrolyzer').m.status='Operando';},s=>{put(s.c,'tank').m.fluids.hydrogen=2;put(s.c,'vent');},s=>{s.c=produced(s.c,'dri');}],
  'MT-18':[s=>{s.c=company(s.c,{offer:contract('urgent')});},s=>{s.view.screen='vertice';},s=>{s.c=company(s.c,{contracts:[contract('urgent')]});}],
  'MT-19':[s=>{s.c=company(s.c,{contracts:[contract('common',1),contract('common',2)]});},s=>{s.view.screen='vertice';},s=>{s.c=count(s.c,{delivered:{manual:{},auto:{gear:2}}});}],
- 'MT-20':[s=>{s.c=company(s.c,{offer:contract('special')});},s=>{s.view.screen='vertice';},s=>{s.c=company(s.c,{});}],
+ 'MT-20':[s=>{s.c=company(s.c,{offer:contract('common'),completed:1});},s=>{s.view.screen='vertice';},s=>{s.c=company(s.c,{});}],
  'MT-21':[s=>{put(s.c,'maintenance1');},s=>{first(s.c,'maintenance1').electricOn=true;},s=>{first(s.c,'maintenance1').stock.mechanicalKit=2;},s=>{s.c=count(s.c,{services:{mechanicalKit:1}});}],
  'MT-22':[s=>{put(s.c,'maintenance1').m.electricOn=true;},s=>{assert(s.c.maintenance.setAutomation({preventive:.5}));},s=>{assert(s.c.maintenance.setCategoryPriority('extraction',2)!==false);}],
  'MT-23':[s=>{const f=put(s.c,'furnace').m;f.wear={...f.wear,h:.05};},s=>{s.view.screen='condition';},s=>{first(s.c,'furnace').wear.h=1;}],

@@ -4,6 +4,7 @@ import test from 'node:test';
 import {createFabrik3DCore} from '../fabrik-regiao-043.js';
 import {createVillageRoads} from '../village-roads-001.js';
 import {contractHistoryRules} from '../economy-001.js';
+import {contractNote} from '../contract-notes-001.js';
 
 const clue=[{id:'a',company:'timber',product:'plank',quantity:20,description:'Texto original',clue:'pista-1'}];
 function make(state,catalog=clue){
@@ -15,9 +16,9 @@ function make(state,catalog=clue){
 }
 const start=make().exportState();start.regions=start.regions.map(()=>true);start.kit.belt=100;
 const holder=(s,key)=>key==='timber'?s.grid.find(m=>m?.type==='lumberyard'):
- s.villageRoads.sites.find(p=>p.id==={vertice:8,nexus:7,infin:5,atlas:0}[key]);
-const goods={timber:'plank',vertice:'motor',nexus:'plastic',infin:'wire',atlas:'brick'};
-const suffix={timber:'Lumber',vertice:'Vertice',nexus:'Nexus',infin:'Infin',atlas:'Atlas'};
+ s.villageRoads.sites.find(p=>p.id==={vertice:8,nexus:7,infin:5,atlas:0,ferrum:2}[key]);
+const goods={timber:'plank',vertice:'motor',nexus:'plastic',infin:'wire',atlas:'brick',ferrum:'steel'};
+const suffix={timber:'Lumber',vertice:'Vertice',nexus:'Nexus',infin:'Infin',atlas:'Atlas',ferrum:'Ferrum'};
 const world=(key,company,catalog)=>{
  const s=structuredClone(start);Object.assign(holder(s,key).company,{serial:9,next:1e6,offer:null,...company});return make(s,catalog);
 };
@@ -26,7 +27,7 @@ const taken=(key,extra,company,catalog)=>{
  const o=offer(goods[key],extra),c=world(key,{offer:o,last:o.product,...company},catalog);
  assert(c['accept'+suffix[key]+'Order'](9));c.inv[o.product]=500;return c;
 };
-const give=(c,key,n)=>{const r=c.deliverToCompany(key,n,c.coords([...c.publicRoads[key].lot][0]),9);assert(r.ok,r.reason);};
+const give=(c,key,n)=>{const r=c.deliverToCompany(key,n,c.companyCounter(key),9);assert(r.ok,r.reason);};
 const ticks=(c,n)=>{while(n--)c.tick();};
 const reload=(c,catalog)=>{const s=structuredClone(c.exportState()),n=make(s,catalog),t=n.exportState();
  // A mensagem de estado da empresa é refeita ao carregar.
@@ -39,7 +40,7 @@ for(const key of Object.keys(goods)){
   let c=taken(key);const t=c.getClock(),product=goods[key];
   assert.equal(c.contractHistory(key).total,0,'contrato ativo não está no histórico');
   ticks(c,10);give(c,key,5);c=reload(c);give(c,key,15);ticks(c,3);c=reload(c);
-  const base={serial:9,product,quantity:20,reward:200,description:'',cycles:null,accepted:t};
+  const base={serial:9,product,quantity:20,reward:200,description:'',note:contractNote(key,9),cycles:null,accepted:t};
   const rep=c.companyReputation(key).rep;assert(rep>0);
   assert.deepEqual(only(c,key),{...base,type:'common',result:'done',delivered:20,paid:220,bonus:20,rep,ended:t+10});
   assert.equal(c.getCash(),220);

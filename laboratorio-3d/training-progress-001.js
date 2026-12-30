@@ -6,8 +6,8 @@ import {has,lab,gather,onMap,catalog,any,byButton,leave,benched,benchWait} from 
 export const lesson={region:3,project:'industrialStorage',page:'laboratory',batch:{plank:20,crate:5}};
 const money=n=>'R$ '+n;
 // Empresa que atende cada região: a encomenda é da empresa da região comprada.
-const companies=[['timber','TIMBER',3],['vertice','VÉRTICE',8],['infin','INFIN ENERGY',5],['nexus','PETROQUÍMICA NEXUS',7],['atlas','ATLAS',0]];
-const orders={timber:'lumberOrder',vertice:'verticeOrder',infin:'infinOrder',nexus:'nexusOrder',atlas:'atlasOrder'};
+const companies=[['timber','TIMBER',3],['vertice','VÉRTICE',8],['infin','INFIN ENERGY',5],['nexus','PETROQUÍMICA NEXUS',7],['atlas','ATLAS',0],['ferrum','FERRUM.INC',2]];
+const orders={timber:'lumberOrder',vertice:'verticeOrder',infin:'infinOrder',nexus:'nexusOrder',atlas:'atlasOrder',ferrum:'ferrumOrder'};
 const owned=w=>w.core.regions.filter(r=>r.owned&&r.id!==4);
 const expanded=w=>owned(w).length>0;
 const gap=w=>Math.max(0,w.core.regionPrice(lesson.region)-w.core.getCash());
@@ -20,7 +20,7 @@ export const contract=w=>{
  return null;
 };
 const product=w=>{const o=contract(w);return (o?.active??o?.offer)?.product??null;};
-// Lote integral (encomendas especiais) não aceita entrega em partes: essas etapas são dispensadas.
+// Lote integral (só em saves de versões anteriores) não aceita entrega em partes: essas etapas são dispensadas.
 const handmade=w=>contract(w)?.active?.partial!==false&&(Object.hasOwn(lesson.batch,product(w)??''));
 const remaining=w=>{const a=contract(w)?.active;return a?Math.max(0,a.quantity-a.delivered):0;};
 const batch=w=>Math.max(1,Math.min(lesson.batch[product(w)]??1,remaining(w)));

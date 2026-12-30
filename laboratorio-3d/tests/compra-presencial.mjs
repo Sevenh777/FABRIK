@@ -109,16 +109,16 @@ test('FERRUM compra minérios e metais, pelo mercado e com reputação',()=>{
  assert.equal(c.sellToCompany('ferrum','iron',1,vertice(c)).ok,false);
 });
 
-test('saves: FERRUM só ganha registro na primeira venda; registro inválido é recusado',()=>{
- assert(site(start));assert.equal(site(start).company,undefined);
- const c=load();c.companyTrade('ferrum',ferrum(c));c.tick();
- assert.equal(site(c.exportState()).company,undefined);
+test('saves: FERRUM sem registro, das versões anteriores, abre e vende; registro inválido é recusado',()=>{
+ const c=load(s=>{delete site(s).company;}),fresh=site(c.exportState()).company;assert.deepEqual([fresh.rep,fresh.contracts,fresh.offer],[0,[],null]);
  c.inv.steel=2000;assert(c.sellToCompany('ferrum','steel',2000,ferrum(c)).gained>0);
  const s=c.exportState();assert(site(s).company.rep>0);
  const again=make(s);assert.deepEqual(again.exportState(),s);
+ // Região bloqueada: compra e vende, mas não oferece encomenda.
  for(let i=0;i<1200;i++)again.tick();
+ assert.equal(again.regions[FERRUM].owned,false);
  const {offer,contracts}=site(again.exportState()).company;assert.deepEqual([offer,contracts],[null,[]]);
- for(const change of [{rep:101},{rep:-1},{saleRep:1},{contracts:undefined,active:{product:'steel',quantity:20,reward:1,delivered:0},last:'steel',serial:1}]){
+ for(const change of [{rep:101},{rep:-1},{saleRep:1},{contracts:undefined,active:{product:'motor',quantity:20,reward:1,delivered:0},last:'steel',serial:1},{part:{a:-1}},{part:[1]},{storyAt:-1}]){
   const bad=structuredClone(s);Object.assign(site(bad).company,change);
   assert.throws(()=>make(bad),/inválid/i,JSON.stringify(change));
  }

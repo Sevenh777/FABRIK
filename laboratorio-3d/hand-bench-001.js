@@ -1,6 +1,6 @@
 // Bancada: fabricação manual com tempo, uma receita por vez (LAB 0.3.142). Os insumos saem ao entrar
 // na fila e voltam ao cancelar o que ainda não ficou pronto. Só mexe no inventário. Sem DOM.
-import {handRules} from './economy-001.js?v=025';
+import {handRules} from './economy-001.js?v=026';
 
 export const benchTicks=k=>Math.ceil(handRules.seconds[k]/handRules.tickSeconds);
 const count=n=>Number.isSafeInteger(n)&&n>0;

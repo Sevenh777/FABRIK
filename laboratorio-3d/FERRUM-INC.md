@@ -2,6 +2,16 @@
 
 LAB 0.3.48, baseado no LAB 0.3.46 (`b39d639`). A FERRUM.INC substitui o cenário da siderúrgica do polo 2, na região do Ferro. Nenhuma sede adicional, nenhum contrato novo e nenhuma alteração de save, estrada, economia ou território.
 
+> Desde o LAB 0.3.143, a FERRUM também faz encomendas. Ver "Encomendas".
+
+## Encomendas (LAB 0.3.143)
+
+- Encomenda só metal processado (`orders` em `company-catalogs-001.js`); continua comprando tudo o que já comprava (`buys`). Comuns, urgentes e recorrentes seguem as regras das outras empresas: oferta, fila, prioridade, prazo, cancelamento, reputação e histórico.
+- Exige a região Ferro (2) liberada. Vender e comprar no balcão continua sem exigir região.
+- Entrega pelo inventário, no painel, ou por esteira na **Expedição da região Ferro**: a empresa não tem docas. O que uma encomenda pede vai para ela, conforme o destino escolhido; o resto é vendido pelo mercado. Com a venda da Expedição pausada, só o que foi encomendado entra.
+- Save: usa o mesmo registro comercial (`company`) das outras. Saves sem ele, ou só com vendas, abrem e passam a oferecer. Um save gravado na 0.3.143 não abre em versões anteriores.
+- Teste: `node --test laboratorio-3d/tests/contratos-ferrum.mjs`.
+
 ## Instalação e implantação
 
 - Galpão de dois vãos abertos, alto-forno e plataformas ao fundo, moegas e esteiras à esquerda, ponte rolante no pátio central, expedição à direita e portaria alinhada à estrada. A malha inclui corrugação, vãos, grades, estoque metálico, paletes, tambores, marcas de pneus e paredes industriais.
