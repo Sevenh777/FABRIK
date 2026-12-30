@@ -1,13 +1,13 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 29/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
+Atualizado em 30/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
 - Entrada: `laboratorio-3d/construcao-01.html`.
-- Branch oficial: `main`, no merge do PR da LAB 0.3.142.
-- Versão do jogo: 0.3.142 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
-- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
+- Branch oficial: `main`, no merge do PR #113 (`0cbeba1`).
+- Versão do jogo: 0.3.142 na `main` (HUD e título da página). A 0.3.143 está em pull request, à espera de aprovação para mesclar. O README (0.4.0) continua divergente.
+- Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas predefinidas (contém spoilers): `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
 
 ## Progresso
@@ -55,6 +55,7 @@ Atualizado em 29/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 | Próximo passo depois do tutorial (LAB 0.3.140) | Entrega 1 aprovada e mesclada (PR #108; `RELATORIO-PROXIMO-PASSO.md`). Entrega 2 não autorizada |
 | Conquistas e selo de prêmio (LAB 0.3.141) | Aprovada e mesclada (PR #108; `RELATORIO-CONQUISTAS.md`) |
 | Fabricação à mão x linha de produção e depósito na saída da fornalha (LAB 0.3.142) | Aprovada, com autorização do proprietário para mesclar (`RELATORIO-MAO-X-LINHA.md`) |
+| Encomendas da história e contratos da FERRUM (LAB 0.3.143) | Implementada e testada; pull request aberto, à espera de aprovação para mesclar |
 | Jazidas finitas e expansão territorial | Etapa independente futura |
 | Tutorial: teste com iniciantes e em aparelho físico | Pendente |
 | Narrativa e cutscene final | Pendente |
@@ -69,6 +70,20 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 4. Three.js e jsdom somente como dependências de desenvolvimento e testes (implementada na Fase 01.1).
 
 ## Registro de entregas
+### Encomendas da história e contratos da FERRUM (30/12/2026)
+- Branch: `claude/fervent-gauss-w9opzp`; base `987e9af`, atualizada sobre `0cbeba1`. Versão: 0.3.142 → 0.3.143.
+- Sem spoilers: os textos ficam em `special-contracts-001.js`.
+- 26 encomendas novas, entre as seis empresas, sem ordem fixa, selo nem aviso. O sorteio depende do mapa e do que o jogador produz. Substituem a sequência fixa da 0.3.129. Parâmetros em `storyRules`, em `economy-001.js`.
+- As encomendas comuns ganham uma frase curta (`contract-notes-001.js`), fora do save.
+- A FERRUM faz encomendas de metal processado, com reputação, histórico, prazos e prioridades. Exige a região Ferro liberada. Por esteira, recebe na Expedição dessa região.
+- O brilho do reator da INFIN cresce a cada encomenda concluída, até um limite.
+- Economia: as 26 somam cerca de R$ 780 mil, bônus incluídos, pagos uma única vez. Em 10 horas simuladas com produção ideal, as comuns renderam cerca de R$ 5,5 milhões. Uma encomenda cancelada volta só com o que falta.
+- Saves: os anteriores abrem. As cinco encomendas da sequência antiga mantêm os `id`, pagam o prometido e saem do sorteio. Um save da 0.3.143 pode não abrir em versões anteriores.
+- A confirmar pelo proprietário: as encomendas predefinidas passam a pagar por parte entregue, como as comuns, para não se distinguirem. Isso muda a decisão de 24/12/2026 (Fase 04.1), de lote integral.
+- Microtutorial MT-20: "Contratos especiais" passa a "Escolher encomendas"; `id` preservado.
+- Testes: 96 de 96 arquivos aprovados, já com a `main` atual (eram 94). Painel da FERRUM conferido no Chromium, sem erros. Não testado em aparelho físico nem o brilho do reator na cena.
+- Documentos 03, 04, 05 e `TESTES.md` ainda não alinhados a esta entrega.
+
 ### Tudo pelo mapa e pelo Modo operacional (28/12/2026)
 - Branch: `claude/gifted-lamport-dm5yo7`; base `13ac5c2`. Versão: 0.3.125 → 0.3.127. Mesclada em 28/12/2026 (PR #95).
 - 0.3.126: tocar numa empresa no mapa abre o painel existente, com venda, compra, entrega e projetos. FERRUM.INC e TIMBER respondem ao toque no prédio.
@@ -460,6 +475,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Aprovação e mesclagem: aprovada em 28/12/2026 (PR #94).
 
 ## Pendências
+- Encomendas da história: pagamentos, intervalo e chance (`storyRules`) são valores iniciais, a calibrar em partida longa.
 - Projeto Éter: escrever as encomendas que intrigam e escolher as dicas visuais do mapa (documento 05, decisões 7 e 13). O acesso à cutscene final está adiado até ela existir.
 - Projeto Éter: o diário do programador espera um novo texto de encerramento (documento 04, seção 3.1).
 - Subterrâneas: linhas já construídas com curva na boca, em saves anteriores à 0.3.107, continuam paradas até o jogador refazer o trecho.
@@ -474,7 +490,7 @@ Pendente não significa inexistente no código: consultar o inventário do relat
 - Manutenção: a emergência depende de minério de ferro, cobre e madeira. Só a madeira se regenera; com as jazidas de minério esgotadas, resta comprar kits, com o dinheiro da venda de madeira ou sucata.
 - Desgaste: valores provisórios, a calibrar em partida longa. `failTicks`, em `wear-rules-001.js`, também valida o save: reduzi-lo pode fazer saves existentes serem recusados.
 - Energia: valores provisórios, a calibrar. `storage` e `burnTicks`, em `power-rules-001.js`, também validam o save: reduzi-los faz saves existentes serem recusados.
-- Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas cinco empresas.
+- Entre dois ciclos de um recorrente, o que chega por esteira é vendido, nas seis empresas.
 - Efeito de vários contratos recorrentes acumulados na renda: não medido.
 - Urgentes e recorrentes: chances, prazos, duração dos ciclos e reputação mínima são valores iniciais, a calibrar.
 - O documento 03 foi alinhado na Fase 04.3: atraso de urgentes custa reputação, sem multa.
