@@ -284,7 +284,8 @@ export function createEnvironment(scene,floor,grid){
  }
  // One blended ground layer; does not affect picking or the logical grid.
  const wearMat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,transparent:true,depthWrite:false,opacity:.86,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- let wearMesh=null,wearTexture=null,wearPixels=null,wearMask=null,wearSignature='';
+ let wearMesh=null,wearTexture=null,wearPixels=null,wearMask=null,wearSignature='',wearLand=null;
+ const wearTiles=new Uint8Array(16*16);
  const WEAR_RES=512;
  function updateWear(core,force=false){
   const occupied=core.grid.map(v=>v?1:0),signature=occupied.join('');
@@ -292,15 +293,32 @@ export function createEnvironment(scene,floor,grid){
   if(!wearMesh||force){
    if(wearMesh){root.remove(wearMesh);wearMesh.geometry.dispose();wearTexture.dispose();}
    wearPixels=new Uint8Array(WEAR_RES*WEAR_RES*4);wearMask=new Uint8Array(WEAR_RES*WEAR_RES);
+   // Grain and water do not depend on the factory. Bake them once per world.
+   wearLand=new Uint8Array(wearMask.length);
+   for(let j=0;j<wearMask.length;j++){
+    const x=j%WEAR_RES,y=Math.floor(j/WEAR_RES),g=(hash(x,y,126)-.5)*19,i=j*4;
+    const gravel=smooth((noise(x*.39,y*.39,192)-.48)/.36),patch=noise(x*.035,y*.035,193);
+    wearPixels[i]=Math.round(111+gravel*30+patch*9+g);
+    wearPixels[i+1]=Math.round(97+gravel*35+patch*8+g);
+    wearPixels[i+2]=Math.round(76+gravel*42+patch*7+g);
+    const wx=(x+.5)*core.W/WEAR_RES-.5,wz=core.H-.5-(y+.5)*core.H/WEAR_RES;
+    wearLand[j]=core.waterAt?.(core.idx(Math.round(wx),Math.round(wz)))?0:1;
+   }
    wearTexture=new T.DataTexture(wearPixels,WEAR_RES,WEAR_RES,T.RGBAFormat);wearTexture.colorSpace=T.SRGBColorSpace;
    wearTexture.magFilter=T.LinearFilter;wearTexture.minFilter=T.LinearFilter;wearTexture.needsUpdate=true;wearMat.map=wearTexture;wearMat.needsUpdate=true;
-   wearMesh=new T.Mesh(new T.PlaneGeometry(core.W,core.H),wearMat);wearMesh.rotation.x=-Math.PI/2;wearMesh.position.set((core.W-1)/2,GROUND_Y+.013,(core.H-1)/2);root.add(wearMesh);
+   wearMesh=new T.Mesh(new T.PlaneGeometry(core.W,core.H,16,16),wearMat);wearMesh.rotation.x=-Math.PI/2;wearMesh.position.set((core.W-1)/2,GROUND_Y+.013,(core.H-1)/2);root.add(wearMesh);
   }
-  wearMask.fill(0);
+  wearMask.fill(0);wearTiles.fill(0);
   const sx=WEAR_RES/core.W,sz=WEAR_RES/core.H;
   for(let i=0;i<occupied.length;i++)if(occupied[i]){
    const p=core.coords(i),cx=(p.x+.5)*sx,cy=(core.H-.5-p.z)*sz;
    const rx=sx*1.55,ry=sz*1.55;
+   // Cover the entire stamp plus the linear filter footprint. UVs and the
+   // texture remain continuous even across adjacent occupied tiles.
+   const step=WEAR_RES/16;
+   for(let v=Math.max(0,Math.floor((cy-ry-2)/step));v<=Math.min(15,Math.floor((cy+ry+2)/step));v++)
+    for(let u=Math.max(0,Math.floor((cx-rx-2)/step));u<=Math.min(15,Math.floor((cx+rx+2)/step));u++)
+     wearTiles[(15-v)*16+u]=1;
    for(let y=Math.max(0,Math.floor(cy-ry));y<Math.min(WEAR_RES,Math.ceil(cy+ry));y++)
     for(let x=Math.max(0,Math.floor(cx-rx));x<Math.min(WEAR_RES,Math.ceil(cx+rx));x++){
      const d=Math.hypot((x+.5-cx)/sx,(y+.5-cy)/sz);
@@ -309,11 +327,17 @@ export function createEnvironment(scene,floor,grid){
      const j=y*WEAR_RES+x;if(a>wearMask[j])wearMask[j]=a;
     }
   }
-  for(let j=0;j<wearMask.length;j++){
-   const x=j%WEAR_RES,y=Math.floor(j/WEAR_RES),g=(hash(x,y,126)-.5)*19,i=j*4;
-   const gravel=smooth((noise(x*.39,y*.39,192)-.48)/.36),patch=noise(x*.035,y*.035,193);
-   wearPixels[i]=Math.round(111+gravel*30+patch*9+g);wearPixels[i+1]=Math.round(97+gravel*35+patch*8+g);wearPixels[i+2]=Math.round(76+gravel*42+patch*7+g);const wx=(x+.5)*core.W/WEAR_RES-.5,wz=core.H-.5-(y+.5)*core.H/WEAR_RES;wearPixels[i+3]=core.waterAt?.(core.idx(Math.round(wx),Math.round(wz)))?0:wearMask[j];
+  for(let j=0;j<wearMask.length;j++)wearPixels[j*4+3]=wearMask[j]*wearLand[j];
+  // A single indexed draw. Skip empty regions instead of blending an
+  // invisible StandardMaterial over the entire terrain on every frame.
+  const geo=wearMesh.geometry,index=geo.index.array;
+  let n=0;
+  for(let j=0;j<wearTiles.length;j++)if(wearTiles[j]){
+   const a=j+(j>>4),b=a+17;
+   index[n++]=a;index[n++]=b;index[n++]=a+1;
+   index[n++]=b;index[n++]=b+1;index[n++]=a+1;
   }
+  geo.index.needsUpdate=true;geo.setDrawRange(0,n);wearMesh.visible=n>0;
   wearTexture.needsUpdate=true;
  }
  // Strip zero-area triangles at cone tips once, including in older Three builds.
@@ -543,7 +567,21 @@ export function createEnvironment(scene,floor,grid){
   }
  }
  const heading=new T.Vector3();
+ // Pooled foliage bypasses Three's frustum test. Cache a padded view for the
+ // distant, non-shadow-casting bands. Leave close trees in the shadow pass.
+ const view=new T.Frustum(),eye=new T.Vector3(),sample=new T.Sphere();
+ let hasView=false;
+ function cacheView(camera,frustum){
+  if(!camera)return;
+  if(hasView&&eye.distanceToSquared(camera.position)<4&&
+     view.planes.every((p,i)=>p.normal.distanceToSquared(frustum.planes[i].normal)<.0025&&
+      Math.abs(p.distanceToPoint(eye)-frustum.planes[i].distanceToPoint(camera.position))<.1))return;
+  eye.copy(camera.position);view.copy(frustum);dirty=hasView=true;
+ }
  let viewX=0,viewZ=0,cone=-1;
+ function uploadPrefix(attr,count){
+  attr.clearUpdateRanges();attr.addUpdateRange(0,count*attr.itemSize);attr.needsUpdate=true;
+ }
  function upload(){
   totals.fill(0);
   for(const ch of chunks)if(ch.state)for(const b of ch.batches){
@@ -560,6 +598,13 @@ export function createEnvironment(scene,floor,grid){
     // Retain nearby shadow casters behind the viewer. Pad the cone for turns.
     const hidden=cone>=0&&d>100&&dx*viewX+dz*viewZ<Math.sqrt(d)*cone-4;
     const band=hidden?255:d<closeRange?k+6:d<midRange?k:d<farRange&&k<2?5:255;
+    if(hasView&&band<6&&d>121){
+     const p=sample.center.fromArray(a,i*16+12);
+     // Translation <2 cells, rotation error <.05 times range, plus a
+     // conservative bound for the crown, wind and contact decal.
+     sample.radius=(k<2?10:5)+.05*p.distanceTo(eye);
+     if(!view.intersectsSphere(sample)){b.band[i]=255;continue;}
+    }
     b.band[i]=band;
     if(band===255)continue;
     totals[band]++;
@@ -583,7 +628,10 @@ export function createEnvironment(scene,floor,grid){
     }
    }
   }
-  for(const m of pools)if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}
+  for(const m of pools)if(m.count){
+   uploadPrefix(m.instanceMatrix,m.count);
+   if(m.instanceColor)uploadPrefix(m.instanceColor,m.count);
+  }
   dirty=false;
  }
  function sync(core){
@@ -643,6 +691,7 @@ export function createEnvironment(scene,floor,grid){
   if(x!==fx||z!==fz||closeRange!==close||midRange!==mid||farRange!==far){
    fx=x;fz=z;closeRange=close;midRange=mid;farRange=far;dirty=true;
   }
+  cacheView(camera,frustum);
   if(dirty)upload();
   pools[5].geometry=distance>82?skyline:distant;
  }

@@ -104,13 +104,14 @@ function frame(side,near){
  return bake(pieces);
 }
 // Only free ends have a return roller. Machine interfaces use collars.
-function terminal(dock){
+function terminal(dock,near=true){
  const parts=[],{box,pin}=fittings(parts);
  box(0,.166,-.027,.708,.084,.056,dark);
  pin(0,.215,-.012,.044,.59,steel,'x');
  for(const s of [-1,1]){
   box(s*.332,.257,-.025,.079,.174,.071,dock?steel:amber);
   box(s*.332,.324,-.025,.087,.05,.079,dock?dark:gold);
+  if(!near)continue;
   pin(s*.332,.352,-.025,.023,.012,bolt);
   pin(s*.332,.225,.016,.033,.019,dark,'z');
   pin(s*.332,.225,.026,.019,.009,bolt,'z');
@@ -118,6 +119,7 @@ function terminal(dock){
  return bake(parts);
 }
 const ends=[terminal(false),terminal(true)],shapes=new Map(),low=new Map();
+for(let j=0;j<ends.length;j++)low.set(ends[j],terminal(!!j,false));
 export function distanceGeometry(geo){return low.get(geo);}
 export function addTerminal(parent,x,z,dir,dock){
  const o=new T.Mesh(ends[Number(dock)],bodyMat);
