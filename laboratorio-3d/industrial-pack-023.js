@@ -9,6 +9,7 @@ const dirs=[[1,0],[0,1],[-1,0],[0,-1]],angle=d=>[Math.PI/2,0,-Math.PI/2,Math.PI]
 const colors={solarCell:0x23557d,solarGlass:0x3c83a5,frame:0x35434a,base:0x263239,steel:0x88979e,bright:0xb8c4ca,black:0x172125,yellow:0xd5a43c,blue:0x55a8b1,green:0x759780,wood:0xb99461,bark:0x98683e,copper:0xb87943,ceramic:0xc5b59a,rust:0x795345,water:0x438cbe,oil:0x36291e,diesel:0xcda350,naphtha:0x72a797,residue:0x695c78,hydrogen:0x69c7ec,oxygen:0x9bb8df,lit:0x61d5a0,hot:0xff8737};
 const finish={steel:[.62,.38],bright:[.68,.29],copper:[.58,.39],frame:[.42,.58],base:[.32,.76],black:[.04,.89],yellow:[.18,.48],blue:[.18,.46],green:[.18,.54],wood:[0,.92],bark:[0,.96],ceramic:[.02,.86],rust:[.18,.85],solarCell:[.22,.32],solarGlass:[.12,.22],water:[.03,.25],oil:[.03,.48]};
 const mats=Object.fromEntries(Object.entries(colors).map(([k,color])=>{const [metalness,roughness]=finish[k]||[.22,.63];return [k,new T.MeshStandardMaterial({color,metalness,roughness,emissive:k==='hot'?0xff5510:k==='lit'?0x26a967:0,emissiveIntensity:k==='hot'?1.15:k==='lit'?.55:0})]}));
+export const indicatorMaterials=[mats.lit,mats.black];
 const indicators={};
 for(const k of ['oil','water','diesel','naphtha','residue','oxygen','hydrogen']){
  const color=k==='oil'?0x916342:colors[k];

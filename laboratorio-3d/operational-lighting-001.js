@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {createOptics} from './operational-optics-001.js?v=001';
+import {createOptics} from './operational-optics-001.js?v=002';
 
 // Linear-light interpolation. The factory clock and all production rules stay in the core.
 // Hour, horizon, zenith, skylight, reflected ground, sky power, key colour, power, exposure.

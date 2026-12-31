@@ -85,13 +85,19 @@ const blur=`
  varying vec2 vUv;
  uniform highp sampler2D light;
  uniform vec2 spread;
- void main(){
+ // Filter the four broad lobes on the 1/8 target. The full-resolution
+ // pass only needs one bilinear lookup, including on high-DPI screens.
+ vec3 lobe(vec2 uv){
   vec3 b=vec3(0.);
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
-   vec2 at=vUv+vec2(float(x),float(y))*spread;
-   b+=texture2D(light,at).rgb;
+   b+=texture2D(light,uv+vec2(float(x),float(y))*spread).rgb;
   }
-  gl_FragColor=vec4(b/9.,1.);
+  return b;
+ }
+ void main(){
+  vec2 r=spread*2.35;
+  vec3 sum=lobe(vUv+r)+lobe(vUv-r)+lobe(vUv+vec2(r.x,-r.y))+lobe(vUv+vec2(-r.x,r.y));
+  gl_FragColor=vec4(sum/36.,1.);
  }
 `;
 const combine=common+`
@@ -122,9 +128,7 @@ const combine=common+`
   color=mix(color,air,mist*.45);
   color+=key*(scatter.a*nearFade+mist*alignment*.29);
   if(glow>0.){
-   vec2 r=spread*2.35;
-   vec3 soft=(texture2D(wide,vUv+r).rgb+texture2D(wide,vUv-r).rgb
-    +texture2D(wide,vUv+vec2(r.x,-r.y)).rgb+texture2D(wide,vUv+vec2(-r.x,r.y)).rgb)*.25;
+   vec3 soft=texture2D(wide,vUv).rgb;
    color+=glow*(scatter.rgb*.10+soft*.265);
   }
   vec2 v=vUv-.5;

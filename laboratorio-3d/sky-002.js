@@ -58,7 +58,7 @@ export function createProceduralSky(scene){
  }
  `});
  const dome=new T.Mesh(new T.SphereGeometry(900,24,12),material);
- dome.name='procedural_sky';dome.frustumCulled=false;dome.renderOrder=-10000;scene.add(dome);
+ dome.name='procedural_sky';dome.frustumCulled=false;dome.renderOrder=10000;scene.add(dome);
  const dayTop=new T.Color(0x397ab4),nightTop=new T.Color(0x0a1733),warmTop=new T.Color(0x627ba0);
  let operationalSky=null;
  function update(camera,hour,night,clouds,time,sun,stars,lighting=null){
@@ -71,7 +71,7 @@ export function createProceduralSky(scene){
    dome.renderOrder=10000;
    return;
   }
-  dome.material=material;dome.renderOrder=-10000;
+  dome.material=material;dome.renderOrder=10000;
   uniforms.horizon.value.copy(scene.background);
   const angle=(hour-6)*Math.PI/12,alt=Math.sin(angle);
   const twilight=Math.max(0,1-Math.abs(alt)*3.5);
