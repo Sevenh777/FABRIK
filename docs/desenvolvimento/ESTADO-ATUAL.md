@@ -1,6 +1,6 @@
 # FABRIK 3D — Estado atual
 
-Atualizado em 29/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
+Atualizado em 30/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a 05.4, 05.6 e 06 (tutorial) concluídas e mescladas. Fase 04 (contratos) encerrada. Fase 05.5 adiada pelo proprietário. Correção das subterrâneas (0.3.107) mesclada. Fase 06 encerrada na 0.3.122 (PR #88); falta o teste com iniciantes e em aparelho físico.
 
 ## Referência técnica
 - Repositório: `Sevenh777/FABRIK`. Área: `laboratorio-3d/` (HTML, JavaScript, Three.js 0.160.1, sem build).
@@ -9,6 +9,14 @@ Atualizado em 29/12/2026. Estado: Fases 01, 02, 03.1 a 03.5, 04.1 a 04.6, 05.1 a
 - Versão do jogo: 0.3.142 na `main` (HUD e título da página). O README (0.4.0) continua divergente.
 - Parâmetros econômicos: `laboratorio-3d/economy-001.js`. Catálogos das empresas: `laboratorio-3d/company-catalogs-001.js`. Encomendas especiais: `laboratorio-3d/special-contracts-001.js`. Energia: `laboratorio-3d/power-rules-001.js`. Desgaste: `laboratorio-3d/wear-rules-001.js`. Manutenção: `laboratorio-3d/maintenance-rules-001.js`. Armazenamento: `laboratorio-3d/storage-rules-001.js`.
 - Testes: `npm ci` e `npm test` (ver `TESTES.md`).
+
+## Revisão visual em avaliação · LAB 0.3.143
+
+A branch `codex/lab3d-corrigir-superficies` parte de `0cbeba1` (LAB 0.3.142). A correção ajusta encaixes e peças duplicadas nas sete empresas, nos postos de Expedição, nas ruínas, na relíquia, no laboratório e na estação de lançamento. A câmera ganhou precisão de profundidade e os detalhes das empresas têm uma célula de folga na troca de distância. Sem mudanças no formato dos saves, na simulação ou nas colisões.
+
+No Chromium com Three.js 0.160.1, a varredura percorreu os 36 setores internos de 32 × 32 de um mapa novo de 192 × 192 (gerador de teste com semente 17). A comparação por modelo agrupou triângulos opacos com a mesma orientação e plano aproximado, projetou no eixo dominante e contou pares com interseção maior que 0,000001 unidade². Nas sete empresas em detalhe próximo, o total passou de 15.644 para 4.905 pares. A contagem inclui faces ocultas e cruzamentos pequenos e não mede piscadas nem FPS.
+
+Regressão em `laboratorio-3d/tests/superficies.mjs`. Para conferir no aparelho, aproxime e afaste a câmera das grades da TIMBER e da FERRUM, olhe os reservatórios da NEXUS de cima e passe a pé pela janela lateral da INFIN e pela fachada da VÉRTICE. Aguardando validação em celular físico e aprovação para mesclar.
 
 ## Progresso
 | Fase | Estado |

@@ -434,6 +434,7 @@ function structure(detail,env,audit){
   }
   // guarda-corpos no perímetro externo: postes, corrimão, travessa; trechos tortos ou ausentes
   const post=near?1.2:2.4,per=[[-xe,-xe,xe,-xe],[xe,-xe,xe,xe],[xe,xe,-xe,xe],[-xe,xe,-xe,-xe]];
+  const corners=new Set();
   per.forEach(([ax,az,bx,bz],s)=>{
    const L=Math.hypot(bx-ax,bz-az),n=Math.max(2,Math.round(L/post));
    for(let j=0;j<=n;j++){
@@ -441,7 +442,12 @@ function structure(detail,env,audit){
     if(s===2&&j<2&&k!==9)continue;                              // abertura da escada (extremo oeste da face +Z)
     if(rr<.12)continue;                                         // poste arrancado
     const lean=rr>.8?(R(k,s,j+30)-.5)*.5:0;
-    box('metal',.06,1.05,.06,x,top+.5,z,C.rustDark,{kind:'steelDark',rx:lean,rz:lean*.7});
+    // Cada canto recebe só um poste. Um trecho quebrado pode faltar de um lado.
+    const corner=j===0?s:j===n?(s+1)%4:null;
+    if(corner===null||!corners.has(corner)){
+     box('metal',.06,1.05,.06,x,top+.5,z,C.rustDark,{kind:'steelDark',rx:lean,rz:lean*.7});
+     if(corner!==null)corners.add(corner);
+    }
     if(j<n){
      const x2=lerp(ax,bx,(j+1)/n),z2=lerp(az,bz,(j+1)/n),rr2=R(k,s,j+1);
      const gone=rr<.2||rr2<.12||R(k,s,j+60)<.18;
@@ -630,7 +636,7 @@ function structure(detail,env,audit){
  // ================= CERCA PERIMETRAL =================
  setPart('pad');
  {
-  const F=17.7,step=near?2.8:5.6;
+  const F=17.7,step=near?2.8:5.6,corners=new Set();
   const side=(ax,az,bx,bz,seed,gate)=>{
    const L=Math.hypot(bx-ax,bz-az),n=Math.round(L/step);
    for(let j=0;j<=n;j++){
@@ -638,7 +644,11 @@ function structure(detail,env,audit){
     if(gate&&Math.abs(x)<4.8&&z>0)continue;
     if(rr<.1)continue;
     const g=surf(x,z)-.15,lean=rr>.78?(R(seed,j,9)-.5)*.5:0;
-    withM(tr(x,g,z).multiply(eul(lean*.6,0,lean)),()=>{box('metal',.1,2.35,.1,0,1.17,0,C.rustDark,{kind:'steelDark'});});
+    const corner=j===0?seed-1:j===n?seed%4:null;
+    if(corner===null||!corners.has(corner)){
+     withM(tr(x,g,z).multiply(eul(lean*.6,0,lean)),()=>{box('metal',.1,2.35,.1,0,1.17,0,C.rustDark,{kind:'steelDark'});});
+     if(corner!==null)corners.add(corner);
+    }
     if(j<n){
      const x2=lerp(ax,bx,(j+1)/n),z2=lerp(az,bz,(j+1)/n),rr2=R(seed,j+1),gg=surf(x2,z2)-.15;
      if(rr2<.1||R(seed,j,5)<.22||(gate&&Math.abs(x2)<4.8&&z2>0))continue;

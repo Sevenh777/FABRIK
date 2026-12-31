@@ -1,3 +1,4 @@
+import {showCompanyDetail} from './company-detail-001.js?v=001';
 import * as T from 'three';
 import {VERTICE_ID,VERTICE_NAME,halls,deck,stair,floor,transformers,crates} from './vertice-site-001.js?v=001';
 
@@ -189,13 +190,26 @@ export function createVertice(scene,pose){
   }
   box((l+h)/2,y+rise+.067,mid,h-l+.36,.11,.18,zinc);
  }
- for(const [l,h,back,front,y] of halls){
+ // Nas divisórias, só o galpão mais alto leva pilares e frisos até o topo.
+ const posts=new Set();
+ for(const [l,h,back,front,y] of [...halls].sort((a,b)=>b[4]-a[4])){
   const x=(l+h)/2,z=(front+back)/2;
-  box(x,y/2,z,h-l,y,front-back,edge);
-  yard.box(x,.17,z,h-l+.055,.26,front-back+.055,0x99988f);
-  for(const X of [l+.06,h-.06])for(const Z of [front,back])box(X,y/2,Z,.14,y,.15,iron);
+  box(x,(y+.30)/2,z,h-l,y-.30,front-back,edge);
+  // O rodapé avança apenas nas bordas externas do conjunto.
+  const left=l-(halls.some(a=>a[1]===l)?0:.0275),right=h+(halls.some(a=>a[0]===h)?0:.0275);
+  const rear=back-(halls.some(a=>a[3]===back)?0:.0275),end=front+(halls.some(a=>a[2]===front)?0:.0275);
+  yard.box((left+right)/2,.17,(rear+end)/2,right-left,.26,end-rear,0x99988f);
+  for(const X of [l+.08,h-.08])for(const Z of [front,back]){
+   const key=X+','+Z;
+   if(posts.has(key))continue;
+   posts.add(key);box(X,y/2,Z,.14,y,.15,iron);
+  }
   for(const Z of [front,back])box(x,y-.12,Z,h-l,.16,.16,iron);
-  for(let X=l+.22;X<h-.1;X+=.19)for(const Z of [front,back])b(X,(y+.26)/2,Z,.029,y-.26,.05,zinc);
+  for(const Z of [front,back])for(let X=l+.22;X<h-.1;X+=.19){
+   const neighbor=halls.find(([a,e,g,f])=>a<=X&&X<=e&&(Z===front?g===Z:f===Z));
+   const bottom=neighbor?neighbor[4]:.26;
+   if(y>bottom)b(X,(y+bottom)/2,Z,.029,y-bottom,.05,zinc);
+  }
   if(l===-3.35||l===-7.12)pitched(l,h,back,front,y,l===-3.35 ? .59 : .38);
   else box(x,y,z,h-l+.16,.135,front-back+.15,iron);
  }
@@ -209,7 +223,7 @@ export function createVertice(scene,pose){
  for(const x of [-6.10,-4.34])windowBay(x,2.87,-4.25,1.48,1.0,0,true);
  windowBay(-2.21,3.83,-4.25,.76,2.76);
  for(const x of [-.53,1.61])windowBay(x,3.62,-4.25,1.87,1.20,0,true);
- for(const x of [-1.68,.54,2.78])box(x,4.16,-4.16,.103,3.25,.21,iron);
+ for(const x of [-1.68,.54,2.78])box(x,4.16,-4.17,.103,3.25,.21,iron);
  box(.56,5.08,-4.15,4.44,1.045,.19,black);
  for(const z of [-6.55,-4.57])windowBay(7.15,2.54,z,1.66,.89,1);
  for(const x of [-2.42,-.74,.94,2.62]){
@@ -262,7 +276,7 @@ export function createVertice(scene,pose){
    }
   }
   box(x,1.04,-2.36,1.48,2.07,.17,iron);
-  box(x,.96,-2.255,1.26,1.83,.058,black);
+  box(x,.97,-2.255,1.26,1.81,.058,black);
   const bottom=x===1.04 ? .89 : .18;
   box(x,(1.84+bottom)/2,-2.205,1.20,1.84-bottom,.07,zinc);
   for(let y=1.76;y>bottom;y-=.126)b(x,y,-2.163,1.18,.022,.024,edge);
@@ -293,7 +307,7 @@ export function createVertice(scene,pose){
  for(const {local:{x,z},height} of pose.ports){
   box(x,.966,z-.16,.896,.219,.47,iron);
   for(const s of [-1,1])box(x+s*.40,.55,z-.16,.09,.997,.45,edge);
-  box(x,.575,z-.72,.92,1.04,.67,iron);
+  box(x,.575,z-.72,.90,1.04,.67,iron);
   box(x,.532,z-.367,.706,.69,.053,black);
   box(x,height-.056,z+.05,.70,.112,.9,black);
   for(const s of [-1,1]){
@@ -302,7 +316,7 @@ export function createVertice(scene,pose){
    b(x+s*.39,.59,z-.355,.06,1.0,.09,edge);
    lit(x+s*.267,.986,z+.058,.107,.041,.067,led);
   }
-  for(let j=0;j<7;j++)b(x,height+.0009,z+.431-j*.127,.61,.002,.029,edge);
+  for(let j=0;j<7;j++)b(x,height+.002,z+.431-j*.127,.61,.004,.029,edge);
   for(let j=0;j<7;j++)b(x+(j-3)*.089,.177,z+.505,.041,.057,.013,yellow);
   for(const s of [-1,1])r([x+s*.128,height+.009,z+.259],[x,height+.009,z+.122],.028,yellow);
  }
@@ -326,11 +340,13 @@ export function createVertice(scene,pose){
   box(x,.56,-3.99,.59,1.06,.49,zinc);
   b(x,.62,-3.727,.46,.78,.04,edge);lit(x,.81,-3.7,.17,.05,.023,led);
  }
- for(const [x,z,X,Z] of [[-7.25,-3.35,-7.25,.15],[-7.25,.15,-5.06,.15],[-5.06,.15,-5.06,-1.87]]){
+ const fence=[[-7.25,-3.35],[-7.25,.15],[-5.06,.15],[-5.06,-1.87]];
+ for(let side=1;side<fence.length;side++){
+  const [x,z]=fence[side-1],[X,Z]=fence[side];
   const n=Math.ceil(Math.hypot(X-x,Z-z)/.87);
-  for(let i=0;i<=n;i++)box(x+(X-x)*i/n,.54,z+(Z-z)*i/n,.045,1.03,.045,iron);
+  for(let i=side===1?0:1;i<=n;i++)box(x+(X-x)*i/n,.54,z+(Z-z)*i/n,.045,1.03,.045,iron);
   for(const y of [.14,.99])rod([x,y,z],[X,y,Z],.04,zinc);
-  for(let i=1;i<n*5;i++)r([x+(X-x)*i/(n*5),.14,z+(Z-z)*i/(n*5)],[x+(X-x)*i/(n*5),.99,z+(Z-z)*i/(n*5)],.014,iron);
+  for(let i=1;i<n*5;i++)if(i%5)r([x+(X-x)*i/(n*5),.14,z+(Z-z)*i/(n*5)],[x+(X-x)*i/(n*5),.99,z+(Z-z)*i/(n*5)],.014,iron);
  }
  // Bancos de motores, ventilação e dutos de processo.
  for(const [y,z] of [[2.14,-2.26],[3.52,-5.26]]){
@@ -387,7 +403,7 @@ export function createVertice(scene,pose){
   const distance=camera.position.distanceTo(center);
   root.visible=distance<120&&(!frustum||frustum.intersectsSphere(bounds));
   if(!root.visible)return;
-  trim.visible=distance<(settings.operational===0?22:38);
+  showCompanyDetail(trim,distance,settings.operational===0?22:38);
   fans.update(dt,trim.visible&&distance<25&&camera.position.y>3.85);
   structure.castShadow=!!settings.shadows&&distance<26;
   nightLevel.value=night;

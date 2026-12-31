@@ -1,3 +1,4 @@
+import {showCompanyDetail} from './company-detail-001.js?v=001';
 import * as T from 'three';
 import {FERRUM_ID,FERRUM_NAME,FERRUM_MOTTO,FERRUM_SOLIDS,FERRUM_SIZE,LOT} from './ferrum-site-001.js?v=002';
 import {CRANE,sampleCrane,sampleForklift} from './ferrum-motion-001.js?v=001';
@@ -102,7 +103,7 @@ export function createFerrum(scene){
    for(let l=0;l<5;l++)d.box(center,lintel+.025+l*.058,front-.22,door,.031,.055,l%2?C.light:C.graphite);
    for(let j=-3;j<=3;j++)d.box(center+j*w*.055,h*.88,front-.077,.042,h*.21,.018,0x858785);
   }
-  box(x,.14,front,w,.22,.15,C.ink);
+  box(x,.14,front,w,.22,.18,C.ink);
   roof(x,h,z+len*.5,w+.17,len+.22,.45,C.roof);
   for(let p=0;p<4;p++){
    const Z=z+.65+p*(len-.9)/4;
@@ -134,10 +135,10 @@ export function createFerrum(scene){
   d.part('marks',p+shift,.038,q,.035,.004,.19,0x686257,0,Math.atan2(2.9,4.24*u));
  }
  // Trussed chain-link perimeter with an unobstructed central gate.
- function fence(x,z,X,Z){
+ function fence(x,z,X,Z,first=0,last=true){
   const n=Math.ceil(Math.hypot(X-x,Z-z)/.87);
   const dx=(X-x)/n,dz=(Z-z)/n;
-  for(let i=0;i<=n;i++){
+  for(let i=first;i<(last?n+1:n);i++){
    const a=x+dx*i,c=z+dz*i;
    box(a,.14,c,.18,.26,.18,C.cement);box(a,.60,c,.06,.92,.06,C.graphite);
   }
@@ -145,11 +146,13 @@ export function createFerrum(scene){
   for(let i=0;i<n;i++)for(let j=0;j<5;j++){
    const t=(i+j/5)/n,q=(i+(j+1)/5)/n;
    d.line(x+(X-x)*t,.25,z+(Z-z)*t,x+(X-x)*q,1,z+(Z-z)*q,.009,0x717879);
-   d.line(x+(X-x)*q,.25,z+(Z-z)*q,x+(X-x)*t,1,z+(Z-z)*t,.009,0x717879);
+   // A segunda diagonal passa por trás da primeira no cruzamento.
+   const ox=dx===0?.01:0,oz=dz===0?.01:0;
+   d.line(x+(X-x)*q+ox,.25,z+(Z-z)*q+oz,x+(X-x)*t+ox,1,z+(Z-z)*t+oz,.009,0x717879);
   }
  }
- fence(-6.28,.14,-6.28,10.48);fence(6.28,.14,6.28,10.48);fence(-6.28,10.48,6.28,10.48);
- fence(-6.28,.14,-2.03,.14);fence(1.43,.14,6.28,.14);
+ fence(-6.28,.14,-6.28,10.48);fence(6.28,.14,6.28,10.48);fence(-6.28,10.48,6.28,10.48,1,false);
+ fence(-6.28,.14,-2.03,.14,1);fence(1.43,.14,6.28,.14,0,false);
  box(-1.43,.53,.76,1.03,.96,1.04,C.graphite);box(-1.43,1.04,.76,1.15,.12,1.16,C.ink);
  for(const side of [-1,1]){
   box(-1.43+side*.37,.75,.233,.27,.34,.04,0x798788);
@@ -228,7 +231,7 @@ export function createFerrum(scene){
  function hopper(x,z,h,s){
   for(const dx of [-.42,.42])for(const dz of [-.42,.42])line(x+dx*s,.03,z+dz*s,x+dx*s*.72,h,z+dz*s*.72,.07,C.graphite);
   for(const sign of [-1,1]){
-   for(const dx of [-.42,.42])line(x+dx*s,.16,z-.42*s,x+dx*s,h*.75,z+.42*s,.037,C.metal);
+   line(x+sign*.42*s,.16,z-.42*s,x+sign*.42*s,h*.75,z+.42*s,.037,C.metal);
    box(x+sign*.49*s,h,z,.092,s*.28,s,C.orange);box(x,h,z+sign*.49*s,s,s*.28,.092,C.orange);
   }
   box(x,h-.09,z,s,.095,s,0x413837);
@@ -530,8 +533,8 @@ export function createFerrum(scene){
   root.visible=visible;approach.visible=visible&&approach.count>0&&!signOnly;
   if(!visible){visibleLast=false;return;}
   if(signOnly)return;
-  const mode=settings?.detail,near=dist<(mode==='basic'?9:mode==='ultra'?47:34),active=dist<(mode==='basic'?43:70);
-  detail.visible=near;motion.visible=active;
+  const mode=settings?.detail,near=showCompanyDetail(detail,dist,mode==='basic'?9:mode==='ultra'?47:34),active=dist<(mode==='basic'?43:70);
+  motion.visible=active;
   emberGroup.visible=dist<84;lightPools.visible=active&&settings?.lights!==false;
   lit.color.setHex(night>.48?0xffd8a1:0x95846e);signMat.emissiveIntensity=.12+night*.48;
   const pulse=.86+sin(time*2.23)*.11+sin(time*6.73)*.036;

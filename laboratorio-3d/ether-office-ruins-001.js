@@ -354,12 +354,12 @@ function buildOffice(root,site,windMaterial){
  safeBox(safe,'safe_back',1.13,1.04,.1,0,.53,-.39,materials.safe);
  safeBox(safe,'safe_left',.1,1.04,.78,-.52,.53,0,materials.safe);
  safeBox(safe,'safe_right',.1,1.04,.78,.52,.53,0,materials.safe);
- safeBox(safe,'safe_top',1.12,.1,.78,0,1.02,0,materials.safe);
- safeBox(safe,'safe_bottom',1.12,.11,.78,0,.055,0,materials.safe);
+ safeBox(safe,'safe_top',1.12,.1,.77,0,1.02,0,materials.safe);
+ safeBox(safe,'safe_bottom',1.12,.11,.77,0,.055,0,materials.safe);
  safeBox(safe,'safe_inner_floor',.94,.07,.7,0,.16,-.01,materials.safeDark);
  safeBox(safe,'safe_inner_shelf',.94,.045,.58,0,.32,-.035,materials.safeEdge);
  safeBox(safe,'safe_inner_wall',.94,.89,.025,0,.54,-.325,materials.safeDark);
- for(const x of [-.46,.46])safeBox(safe,'safe_front_frame',.095,.94,.085,x,.54,.39,materials.safeEdge);
+ for(const x of [-.46,.46])safeBox(safe,'safe_front_frame',.095,.82,.085,x,.54,.39,materials.safeEdge);
  for(const y of [.09,.99])safeBox(safe,'safe_front_frame',.98,.08,.085,0,y,.39,materials.safeEdge);
  for(const x of [-.5,.5])for(const y of [.12,.94]){
   const spot=safeBox(safe,'safe_rust_edge',.045,.16,.012,x,y,.438,materials.safeRust);

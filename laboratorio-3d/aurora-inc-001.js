@@ -1,3 +1,4 @@
+import {showCompanyDetail} from './company-detail-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {AURORA_NAME,pumps,shop,tank,sign,floor} from './aurora-site-001.js?v=001';
@@ -174,8 +175,8 @@ export function createAurora(scene,pose){
  b(sx,1.763,sz,sw+.15,.129,sd+.16,teal);
  b(sx,1.843,sz,sw+.074,.041,sd+.081,slate);
  for(let j=0;j<15;j++){
-  d(sx,.109+j*.106,front+.002,sw,.009,.011,0x673e33);
-  for(let k=0;k<14;k++)d(sx-2.099+.307*k+(j%2)*.149,.161+j*.106,front+.003,.009,.095,.012,0x633b32);
+  d(sx,.109+j*.106,front+.002,sw-.024,.009,.011,0x673e33);
+  for(let k=0;k<14;k++)d(sx-2.099+.307*k+(j%2)*.149,.161+j*.106,front+.002,.009,.095,.010,0x633b32);
  }
  for(const side of [-1,1]){
   const x=sx+side*.92;
@@ -188,7 +189,7 @@ export function createAurora(scene,pose){
   b(sx+side*1.838,1.223,front+.054,.148,.248,.133,black);
   l(sx+side*1.838,1.225,front+.125,.102,.185,.063,warm);
  }
- b(sx,.705,front+.025,.746,1.382,.068,teal);
+ b(sx,.705,front+.031,.746,1.382,.056,teal);
  for(const s of [-1,1]){
   l(sx+s*.171,.697,front+.066,.298,1.261,.025,0xcb7132);
   d(sx+s*.049,.667,front+.102,.024,.243,.039,black);
@@ -252,7 +253,7 @@ export function createAurora(scene,pose){
   const distance=camera.position.distanceTo(center);
   root.visible=distance<115&&(!frustum||frustum.intersectsSphere(bounds));
   if(!root.visible)return;
-  fine.visible=distance<(settings.detail==='basic'||settings.operational===0?14:32);
+  showCompanyDetail(fine,distance,settings.detail==='basic'||settings.operational===0?14:32);
   body.castShadow=!!settings.shadows&&distance<26;
   reflection.visible=night>.03&&distance<30&&settings.lights!==false;
   spill.opacity=.77*night;

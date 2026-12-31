@@ -1,3 +1,4 @@
+import {showCompanyDetail} from './company-detail-001.js?v=001';
 import * as T from 'three';
 import {NEXUS_NAME,floor,halls,vessels,doorX} from './nexus-site-001.js?v=001';
 
@@ -173,7 +174,7 @@ export function createNexus(scene,pose){
   d(doorX+s*.1,.58,-.85,.034,.25,.058,zinc);
   b(doorX+s*.97,.32,-.6,.115,.54,.115,iron);light(doorX+s*.97,.48,-.6,.12,.135,.12,yellow);
  }
- b(doorX,1.37,-.84,2.27,.16,.67,graphite);light(doorX,1.34,-.498,.85,.059,.02,ivory);
+ b(doorX,1.37,-.84,2.31,.16,.67,graphite);light(doorX,1.34,-.498,.85,.059,.02,ivory);
  b(1.1,.66,-.96,.7,1.21,.22,graphite);grill(1.1,.4,-.84,.55);
  decals?.face(1.1,.94,-.843,.43,.42,[4,4,270,246]);
  hall(2,.91,steel);grill(5.3,.47,-.54,.81);
@@ -223,9 +224,11 @@ export function createNexus(scene,pose){
  for(const [j,[x,z,r,h]] of vessels.entries()){
   const large=j<2;
   drum(x,.21,z,r,.31,iron);
-  drum(x,(h+.32)/2,z,r-.035,h-.32,large?zinc:steel);
+  // O corpo fica entre a base e o anel superior. Só a varanda fecha o topo em h.
+  const low=.365,high=h-.20;
+  drum(x,(low+high)/2,z,r-.035,high-low,large?zinc:steel);
   drum(x,h*.44,z,r,.135*h,orange);
-  drum(x,h-.095,z,r,.21,graphite);
+  drum(x,h-.155,z,r,.09,graphite);
   drum(x,h+.091,z,r-.05,.19,steel,true);
   drum(x,h+.21,z,r*.3,.13,iron);
   balcony(x,h,z,r);
@@ -316,7 +319,7 @@ export function createNexus(scene,pose){
   const distance=camera.position.distanceTo(center);
   root.visible=distance<120&&(!frustum||frustum.intersectsSphere(bounds));
   if(!root.visible)return;
-  detail.visible=distance<(settings.operational===0?23:40);
+  showCompanyDetail(detail,distance,settings.operational===0?23:40);
   body.castShadow=!!settings.shadows&&distance<27;
   time=(time+dt)%tau;
   flame.scale.y=1+.115*Math.sin(11*time)+.08*Math.sin(19*time);

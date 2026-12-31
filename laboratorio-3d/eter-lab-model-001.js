@@ -211,10 +211,11 @@ function structure(fine,env){
 
  // ---- Concreto armado: fundação, corpo, plinto, cornija inclinada e contraforte ----------------
  hexa('solid',[[-4.5,-3,0],[5,-3,0],[5,-3,BODY.z0],[-4.5,-3,BODY.z0],[-4.5,0,0],[5,0,0],[5,0,BODY.z0],[-4.5,0,BODY.z0]],C.foundation,'stone');
- const bodyPts=[[-4.1,-2.5,-.5],[3.5,-2.5,-.5],[3.5,-2.5,BODY.z0],[-4.1,-2.5,BODY.z0]];
+ // O corpo começa onde termina a fundação, sem duplicar a face traseira.
+ const bodyPts=[[-4.1,0,-.5],[3.5,0,-.5],[3.5,0,BODY.z0],[-4.1,0,BODY.z0]];
  hexa('solid',[...bodyPts,[-4.1,faceTop(-4.1),-.5],[3.5,faceTop(3.5),-.5],[3.5,faceTop(3.5),BODY.z0],[-4.1,faceTop(-4.1),BODY.z0]],C.concrete,'stone');
  // Vão da porta: fundo escuro e batentes (nenhum interior é modelado).
- box('solid',DOOR.hw*2+.04,DOOR.h+.04,.04,0,DOOR.h/2,-.52,C.void,{kind:'plain'});
+ box('solid',DOOR.hw*2+.04,DOOR.h+.04,.04,0,DOOR.h/2,-.48,C.void,{kind:'plain'});
  box('solid',.06,DOOR.h,.5,-DOOR.hw-.03,DOOR.h/2,-.26,0x1b1d1b,{kind:'plain'});
  box('solid',.06,DOOR.h,.5,DOOR.hw+.03,DOOR.h/2,-.26,0x1b1d1b,{kind:'plain'});
  // Plinto saliente nos dois lados da porta.
@@ -231,7 +232,7 @@ function structure(fine,env){
  // Contraforte direito: perfil trapezoidal inclinado, canto inferior quebrado.
  const pillar=[[3,0],[4.2,0],[4.32,.32],[4.56,.26],[4.706,.62],[3.95,5.75],[2.8,5.75]];
  poly('solid',pillar,null,1.3,-1.05,C.concrete,'stone');
- box('solid',1.8,2.5,1.3,3.9,-1.25,-.4,C.foundation,{kind:'stone'});
+ box('solid',1.8,2.5,.25,3.9,-1.25,.125,C.foundation,{kind:'stone'});
  // Ala esquerda: muro enviesado que segue a encosta (alturas decrescentes para o fundo).
  {
   const [fx,fz]=WING_LEFT.from,[tx,tz]=WING_LEFT.to,len=Math.hypot(tx-fx,tz-fz);
@@ -301,7 +302,7 @@ function structure(fine,env){
 
  // ---- Moldura da porta blindada (a folha fica em módulo próprio) ---------------------------------
  poly('metal',doorFrameOuter(),[doorOpening()],DOOR.frameDepth,0,C.steelDark,'door');
- box('metal',(DOOR.hw+DOOR.band)*2+.1,.07,.55,0,.035,.28,C.steel,{kind:'metal'});
+ box('metal',(DOOR.hw+DOOR.band)*2+.1,.08,.55,0,.03,.28,C.steel,{kind:'metal'});
  for(const sx of [-1,1]){
   const hw=DOOR.hw+DOOR.band;
   for(const [x,y] of [[sx*(hw-.14),.2],[sx*(hw-.14),DOOR.hMain-.02],[sx*(hw-.62),DOOR.h+.02]]){
