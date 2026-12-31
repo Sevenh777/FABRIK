@@ -1,3 +1,4 @@
+import {showCompanyDetail} from './company-detail-001.js?v=001';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {TIMBER_NAME,TIMBER_PORTS,local,timberPose} from './timber-site-001.js?v=003';
@@ -125,7 +126,7 @@ export function createTimber(scene,core,pose){
  const floor=.045;
  B(12,.055,12,6,.013,6,'concrete');
  for(let j=1;j<6;j++){
-  B(.014,.003,11.5,j*2,.0425,6,'joint');B(11.5,.003,.014,6,.0425,j*2,'joint');
+  B(.014,.003,11.5,j*2,.0425,6,'joint');B(11.5,.004,.014,6,.044,j*2,'joint');
  }
  // Ground features are planar and inside the reservation, never obstacles.
  for(let i=0;i<88;i++){
@@ -243,7 +244,7 @@ export function createTimber(scene,core,pose){
  B(1.24,.095,1.13,3.94,.83,5.99,'roof');
  B(1.17,.65,.081,3.94,.38,6.53,'iron');
  // Feed shielding beyond the blade is modelled as side panels, not a false wall.
- for(const x of [3.27,4.61])B(.07,.43,.94,x,.29,5.66,'steel');
+ for(const x of [3.27,4.61])B(.054,.43,.94,x,.29,5.66,'steel');
  function pile(x,z,n,length=.94,axis='x',rows=3){
   const r=.101;
   for(let level=0;level<rows;level++)for(let k=0;k<n-level;k++){
@@ -274,19 +275,26 @@ export function createTimber(scene,core,pose){
  }
  crate(10.61,8.22,.29);crate(11.27,10.79,.36);crate(11.19,10.45,.30);crate(5.78,11.29,.23);
  // Open gate held up; fence segments stop at conveyor and vehicle apertures.
+ // As duas partes da serraria podem ter escalas diferentes em saves antigos.
+ const fencePosts=new Set();
  function fence(a,b,target=plant){
   const {B,beam}=target,d=target===plant?detailBatch:target;
   const len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(len/.81);
   for(const y of [.083,.83])beam([a[0],y,a[1]],[b[0],y,b[1]],y<.1?.055:.025,y<.1?'concrete':'iron',false,.035);
   for(let j=0;j<=n;j++){
    const t=j/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
+   const px=target===plant?bodyX+x*scaleX:x,pz=target===plant?z*scaleZ:z;
+   const key=Math.round(px*100)+','+Math.round(pz*100);
+   if(fencePosts.has(key))continue;
+   fencePosts.add(key);
    B(.054,.84,.054,x,.436,z,'steel'); B(.106,.08,.106,x,.079,z,'concrete');
   }
   // Shared strip geometry mimics the mesh without a mesh/material per wire.
   for(let j=0;j<len/.18;j++){
    const t=j*.18/len,t2=Math.min(1,t+.29/len);
    const p=(v,y)=>[a[0]+(b[0]-a[0])*v,y,a[1]+(b[1]-a[1])*v];
-   d.beam(p(t,.18),p(t2,.77),.009,'steel');d.beam(p(t2,.18),p(t,.77),.009,'steel');
+   const back=(v,y)=>{const q=p(v,y);q[a[0]===b[0]?0:2]+=.01;return q;};
+   d.beam(p(t,.18),p(t2,.77),.009,'steel');d.beam(back(t2,.18),back(t,.77),.009,'steel');
   }
  }
  fence([.16,.17],[11.84,.17]);fence([11.84,.17],[11.84,11.84]);
@@ -299,7 +307,7 @@ export function createTimber(scene,core,pose){
  B(.88,1.02,1.03,5.90,.555,11.016,'white');B(.98,.1,1.15,5.90,1.105,11.016,'green');
  B(.65,.40,.025,5.9,.76,11.54,'glass');B(.023,.39,.02,5.90,.76,11.56,'iron');
  for(const x of [6.41,8.67]){B(.16,2.12,.16,x,1.10,11.67,'bark');B(.25,.10,.23,x,.09,11.67,'concrete');}
- sign(7.54,1.95,11.70,2.42);
+ sign(7.54,1.95,11.70,2.46);
  B(.18,.52,.20,8.59,.31,11.49,'yellow');beam([8.57,.52,11.49],[7.96,1.70,11.49],.041,'white');
  for(let i=0;i<4;i++)d.B(.14,.046,.095,8.52-i*.142,.62+i*.276,11.49,'gate',0,0,-1.09);
  for(const [x,y,z] of spots){
@@ -355,8 +363,8 @@ export function createTimber(scene,core,pose){
   }
   for(const x of [-w*.41,w*.41])for(const z of [-.44,.08]){
    base.beam([x,.45,z],[x,l?1.40:1.17,z],.036,'iron');
-   if(l)base.B(.019,.48,.41,x,1.05,-.16,'glass');
   }
+  if(l)for(const x of [-w*.41,w*.41])base.B(.019,.48,.41,x,1.05,-.16,'glass');
   base.B(w*.92,.05,.58,0,l?1.42:1.19,-.18,'green');
   base.B(.21,.07,.23,-.06,.53,-.21,'black');base.B(.21,.21,.046,-.06,.63,-.32,'black');
   base.beam([.02,.49,.02],[.02,.71,.075],.024,'steel',true);
@@ -460,7 +468,7 @@ export function createTimber(scene,core,pose){
   visible=distance<105&&(!frustum||frustum.intersectsBox(bounds));root.visible=visible;
   if(!visible)return;
   const near=distance<24,high=settings.operational!==0;
-  details.visible=distance<(high?42:24);mobile.visible=distance<60;
+  showCompanyDetail(details,distance,high?42:24);mobile.visible=distance<60;
   active=distance<36;
   const nextShadow=!!settings.shadows&&near;
   if(shadowing!==nextShadow){shadowing=nextShadow;for(const m of staticGroup.children)m.castShadow=nextShadow;for(const m of intakeGroup.children)m.castShadow=nextShadow;}

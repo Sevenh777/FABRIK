@@ -1,3 +1,4 @@
+import {showCompanyDetail} from './company-detail-001.js?v=001';
 import * as T from 'three';
 import {ATLAS_NAME,buildings,office,legs,silos,cargo,tarp,desk,bridge,mixer,floor,depth,halfWidth} from './atlas-site-001.js?v=001';
 
@@ -335,7 +336,7 @@ export function createAtlas(scene,pose,site){
  }
  ladder(5.51,.082,-6.603,4.43);
  const [mx,mz,mw,md]=mixer;
- b(mx,.417,mz,mw,.722,md,iron);b(mx,.824,mz,mw,.116,md,steel);
+ b(mx,.411,mz,mw,.710,md,iron);b(mx,.824,mz,mw,.116,md,steel);
  for(const s of [-1,1])b(mx+s*.51,1.107,mz,.112,.463,.73,gold);
  barrel.cylinder(0,0,0,.454,1.113,zinc,0,pi/2);
  for(const s of [-1,1]){
@@ -351,9 +352,9 @@ export function createAtlas(scene,pose,site){
    const z=cz+.802*s;
    b(x,.423,z,.42,.281,.438,gold);
    beam([x,.463,z],[x,4.346,cz+s*.222],.271,gold);
-   b(x,4.338,cz+.25*s,.439,.411,.544,gold);
    for(let j=0;j<3;j++)d(x-.112+j*.114,.42,z+s*.227,.058,.124,.022,iron,.45);
   }
+  b(x,4.338,cz,.439,.411,1.044,gold);
   b(x,2.193,cz,.247,.163,1.173,0xc58210);
   b(x,4.804,cz,.613,.694,.92,gold);
   b(x,5.173,cz,.709,.086,.967,iron);
@@ -415,7 +416,7 @@ export function createAtlas(scene,pose,site){
   root.visible=distance<118&&(!frustum||frustum.intersectsSphere(sphere));
   if(!root.visible)return;
   const low=settings.operational===0||settings.detail==='basic';
-  trim.visible=distance<(low?14:39);
+  showCompanyDetail(trim,distance,low?14:39);
   body.castShadow=!!settings.shadows&&distance<28;
   if(dt>0&&distance<(low?19:43)){
    time=(time+dt)%(pi*20);

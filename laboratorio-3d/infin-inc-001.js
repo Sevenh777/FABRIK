@@ -1,3 +1,4 @@
+import {showCompanyDetail} from './company-detail-001.js?v=001';
 import * as T from 'three';
 import {INFIN_NAME,halls,floor,stair,banks,frames,legs,cabinets,fences} from './infin-site-001.js?v=001';
 
@@ -174,9 +175,11 @@ export function createInfin(scene,pose){
   slab.tile(i,j,[0x838689,0x818489,0x85888a][Math.abs(i*13+j*5)%3]);
  for(const [a,e,g,f,h] of halls){
   const x=(a+e)/2,z=(g+f)/2,w=e-a,v=f-g;
-  b(x,(h+floor)/2,z,w,h-floor,v,slate);
+  // A parede começa no rodapé e termina sob a cobertura. Sem tampas internas repetidas.
+  const sill=.265,ceiling=h-.07;
+  b(x,(ceiling+sill)/2,z,w,ceiling-sill,v,slate);
   b(x,h,z,w+.12,.14,v+.12,iron);
-  b(x,.16,z,w+.05,.21,v+.05,0x63666a);
+  b(x,(floor+sill)/2,z,w+.05,sill-floor,v+.05,0x63666a);
   for(const X of [a+.06,e-.06]){
    b(X,h/2,z,.14,h,v+.09,iron);
    for(let j=1;j<=3;j++)d(X===a+.06?a-.02:e+.02,h*.5,g+v*j/4,.05,h*.92,.068,steel);
@@ -191,7 +194,7 @@ export function createInfin(scene,pose){
   for(const X of [x-1.64,x+1.64])b(X,1.05,-1.096,.105,1.97,.14,iron);
   l(x,1.76,-1.088,.51,.058,.14,warm);
  }
- window(-6.51,1,-2.25,1.55,.92,-Math.PI/2);
+ window(-6.56,1,-2.25,1.55,.92,-Math.PI/2);
  b(-2,.943,-1.137,1.47,1.36,.073,black);
  window(-2,.913,-1.094,1.31,1.208);
  b(-2,.91,-1.073,.048,1.235,.041,iron);
@@ -386,7 +389,7 @@ export function createInfin(scene,pose){
   root.visible=distance<120&&(!frustum||frustum.intersectsSphere(bounds));
   if(!root.visible)return;
   const {settings={},night:value=0}=frame;
-  trim.visible=distance<(settings.operational===0?23:40);
+  showCompanyDetail(trim,distance,settings.operational===0?23:40);
   body.castShadow=!!settings.shadows&&distance<27;
   pulse.value=(.12+.44*(1-Math.cos(2*Math.PI*pulseTime/period)))*(1-.18*value);
   night.value=value;glow.color.setScalar(.69+.54*value);

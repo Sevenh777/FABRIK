@@ -212,7 +212,7 @@ export function createVisitCamera({camera,orbit,canvas,getCore,machines,names,pi
   saved={position:old.toArray(),target:p.toArray(),fov:camera.fov,near:camera.near};
   const {x,z}=cell,dx=p.x-x,dz=p.z-z;
   yaw=Math.hypot(dx,dz)>.15?Math.atan2(-dx,-dz):Math.atan2(old.x-p.x,old.z-p.z);
-  pitch=-.30;feet=floorAt(x,z,0);camera.position.set(x,feet+VISIT_EYE_Y,z);camera.fov=70;camera.near=.035;camera.updateProjectionMatrix();orient();
+  pitch=-.30;feet=floorAt(x,z,0);camera.position.set(x,feet+VISIT_EYE_Y,z);camera.fov=70;camera.near=.07;camera.updateProjectionMatrix();orient();
   phase=bob=0;reset();setRun(false);refresh();target(point());
   document.body.classList.add('visitMode');ui.hidden=false;
  }

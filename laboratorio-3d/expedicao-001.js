@@ -77,8 +77,8 @@ function build(catalog){
  B(0x918977,0,.066,0,2.99,.132,1.99,body,0,true);
  for(const s of [-1,1]){
   for(const t of [-1,1]){
-   B(ink,s,.196,t*.826,.7,.095,.348);
-   B(ink,s*1.368,.196,t*.5,.25,.095,.70);
+   B(ink,s,.196,t*.826,.684,.095,.348);
+   B(ink,s*1.368,.196,t*.5,.25,.085,.70);
    for(let i=0;i<4;i++){
     C(steel,s,.229,t*(.72+i*.079),.031,.59,'x');
     C(steel,s*(1.274+i*.062),.031+.198,t*.5,.031,.59,'z');
@@ -95,7 +95,7 @@ function build(catalog){
     for(const y of [.42,1.14,1.56])C(steel,x,y,t*.982,.026,.021,'z');
    }
    // Rolled shutters and work lights.
-   B(pine,s,1.41,t*.875,.79,.48,.087);
+   B(pine,s,1.359,t*.875,.79,.378,.087);
    for(let i=0;i<5;i++)B(i%2?green:leaf,s,1.147+i*.055,t*.926,.75,.05,.043);
    B(steel,s,1.103,t*.916,.77,.047,.064);
    B(green,s,1.398,t*.900,.81,.096,.165,body,0,true);
@@ -211,7 +211,7 @@ export function makeExpedition(core,m,i,catalog){
   parcel:full.getObjectByName('parcel'),lamp:full.getObjectByName('open')};
 }
 export function updateExpedition(a,core,dt,playing,distance,night,thumbnail){
- const near=distance<52;
+ const near=distance<(a.full.visible?53:52);
  a.full.visible=near;a.far.visible=!near;
  if(!near)return;
  refreshQuotes(core,distance<18?thumbnail:null);
